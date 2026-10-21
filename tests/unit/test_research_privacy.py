@@ -2,7 +2,10 @@
 
 import pytest
 
-from pib.memory.research_privacy import contains_research_secret_or_payment_data
+from pib.memory.research_privacy import (
+    contains_research_secret_or_payment_data,
+    mask_research_opaque_identities,
+)
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 
 HASH = "b5f724f5c57ffa78045587476567e775d0c1c8855ce7f454eb051102a1e30a56"
@@ -35,6 +38,7 @@ def test_historical_brief_list_accepts_only_complete_generated_identity_as_opaqu
     "field,prefix",
     [
         ("operation_ref", "tool:"),
+        ("action_ref", "research-action:"),
         ("event_ref", "tool:"),
         ("input_fingerprint", ""),
         ("content_sha256", ""),
@@ -61,6 +65,39 @@ def test_identity_fields_never_exempt_actual_card_or_credential_assignment():
         assert contains_research_secret_or_payment_data({"operation_ref": value})
     assert contains_research_secret_or_payment_data({"data": {"query": "api_key=secret"}})
     assert contains_research_secret_or_payment_data({"password=secret": "innocuous"})
+
+
+@pytest.mark.parametrize(
+    "field", ["action_ref", "investigation_fingerprint", "personalization_context_fingerprint"]
+)
+def test_review_technical_fields_never_exempt_card_credential_or_narrative_material(field):
+    assert not contains_research_secret_or_payment_data({field: HASH})
+    assert mask_research_opaque_identities({field: HASH}) == {field: "opaque-identity"}
+    for value in ("4111 1111 1111 1111", "api_key=" + HASH, "password=secret"):
+        assert contains_research_secret_or_payment_data({field: value})
+    assert contains_research_secret_or_payment_data({"summary": HASH})
+    assert contains_research_secret_or_payment_data({"checkpoints": [{"summary": HASH}]})
+
+
+@pytest.mark.parametrize(
+    "field", ["investigation_fingerprint", "personalization_context_fingerprint"]
+)
+def test_review_digest_projection_requires_complete_sha256_value(field):
+    assert contains_obvious_secret_or_payment_data(HASH)
+    for malformed in ("Digest " + HASH, HASH + "g", "https://example.test/" + HASH):
+        assert contains_research_secret_or_payment_data({field: malformed})
+        assert mask_research_opaque_identities({field: malformed}) == {field: malformed}
+
+
+def test_nested_checkpoint_masks_only_typed_action_identity_without_changing_source():
+    action = "research:" + HASH[:32] + ":research-action:0"
+    original = {"checkpoints": [{"action_ref": action, "summary": "Inspected source."}]}
+    assert contains_obvious_secret_or_payment_data(HASH[:32])
+    assert not contains_research_secret_or_payment_data(original)
+    assert original["checkpoints"][0]["action_ref"] == action
+    assert mask_research_opaque_identities(original)["checkpoints"][0]["action_ref"] == (
+        "research:opaque-identity:research-action:0"
+    )
 
 
 @pytest.mark.parametrize(

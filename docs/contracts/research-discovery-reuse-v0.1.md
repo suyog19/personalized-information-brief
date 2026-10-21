@@ -1,0 +1,63 @@
+# Research discovery and reuse engineering contract v0.1
+
+20 October 2026 accelerated portfolio extension. Owner-approved v0.1 development
+behavior baselines: [RES-02](../implementation/cluster7-res02-behaviors-v0.1.md) and
+[RES-08](../implementation/cluster7-res08-behaviors-v0.1.md). Final functional
+acceptance remains pending. Does not amend CanonicalIntent, Agent #1, independent
+RES-05 review, IAM, consent, Task Privacy or retention boundaries.
+
+`discovery-catalog-v0.1` binds registered capability/provider/tool/version references,
+typed argument contract, description, result bound, maximum cost, tariff reference,
+rights reference and execution kind. These are eligible operations, not provider
+marketing inventories. Credentials, current submission/retention/display grants,
+financial and resource limits, and supported options are server authority. Model
+selection grants nothing. DEV still supports EXA_METADATA or DISABLED only.
+New public-web adapters require an explicit offline MockTransport and tariff basis;
+OFFLINE_ADAPTER and CONTROLLED_SIMULATION cannot pass DEV admission or replay policy.
+
+Research decision v0.6, researcher/prompt v0.12: a search chooses one capability.
+The common envelope is query/result limit; ProviderOptions preserves Tavily topic,
+depth and filters; Parallel objective/mode/source/fetch controls; Brave Web/News
+locality/freshness; Perplexity standalone Search filters and separately admitted
+web/Fast tariffs; Firecrawl Search source families/filters. Registry options remain
+separate TEST interoperability. Wrong/unknown extensions and values fail before
+I/O. Candidates are metadata locators; provider excerpts/answers are not evidence.
+Firecrawl acquisition/extraction, managed agents, monitors, enterprise and background
+jobs are not admitted. Google/Microsoft remain future families.
+
+`search_parallel` supplies two or three explicit choices plus a public purpose.
+No compulsory ranking/fan-out. Trusted code binds separate stable operation IDs,
+a fixed ordered membership set and batch ID. Existing Runtime authority checks
+same run/principal/version/reservation owner, each IAM/resource admission and
+aggregate reservation before dispatch. Durable operation records enforce full
+membership admission and retain dispatch-started markers. Later admission under a
+new provider or batch identity cannot bypass unresolved external work. Tokens are
+identity/fingerprint bound and consumed once; crashes cannot recover them to retry.
+Existing successful replay still revalidates current rights. Known undispatched
+members abort at zero only before any dispatch; dispatched partial outcomes retain
+all known charges and unresolved exposure. A failed member may prevent a not-yet
+dispatched sibling; no successful completion is synthesized from partial ambiguity.
+
+Request validation before I/O returns INVALID at zero. Authoritative usage parsed
+before metadata validation is retained even when metadata must be withheld; a
+settled UNAVAILABLE may inform justified fallback. HTTP/usage uncertainty remains
+STARTED with retained reservation, never a false zero receipt. Known overrun records
+actual cost and freezes new operations. Rights loss after a charged response records
+FAILED/no-content actual usage. Existing RuntimeService fails research on ambiguity
+before another provider/evaluator/publication. No second financial ledger exists.
+
+ResearchHistory/World Knowledge retain existing authorized retrieval, scope and
+live revalidation. Dated source leads remain HISTORICAL_CONTEXT_ONLY with UNKNOWN
+eligibility, separate from observations and permits. Historical gaps/failures and
+evaluator objections guide investigation but cannot establish current claims.
+Exact successful same-run discovery fingerprints include provider/tool/version
+and all effective options. Repetition is prevented unless a specific revalidation
+reason is supplied. No semantic cache or cross-owner/cross-item retrieval is added.
+Merged locator URLs retain provider origins, never implying independent evidence.
+Current original inspection and unchanged independent sufficiency review remain
+required before supported findings/publication.
+
+Versions: discovery portfolio v0.1, reuse guidance v0.2, tool batch v0.1; changed
+research envelopes do not silently resume older work. Provider schema acceptance
+and real-model provider selection remain unrun. [Architecture/challenge](../implementation/cluster7-portfolio-gate-a-v0.2.md)
+and [tests/results/remaining gates](../implementation/cluster7-portfolio-engineering-v0.2.md).

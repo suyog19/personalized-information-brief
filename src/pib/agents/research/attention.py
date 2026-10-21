@@ -3,6 +3,7 @@
 import json
 from collections.abc import Awaitable, Callable
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from pib.core.attention import (
     ATTENTION_REVIEW_VERSION,
@@ -33,6 +34,9 @@ from pib.core.brief_qualifications import (
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
+
+if TYPE_CHECKING:
+    from pib.specialization.consumption import SpecializationSession
 
 ATTENTION_PROMPT_VERSION = "attention-proposal-v0.3"
 ATTENTION_REVIEW_PROMPT_VERSION = "attention-review-v0.3"
@@ -424,6 +428,7 @@ async def assess_attention(
     requirement_semantics: bool = False,
     obligation_consistency: bool = False,
     reference_ownership: bool = False,
+    specialization: "SpecializationSession | None" = None,
 ) -> AttentionDecision:
     context = AttentionContext.model_validate_json(context.model_dump_json())
     if requirement_semantics and not semantic_meaning:
@@ -476,7 +481,12 @@ async def assess_attention(
     if len(json.dumps(payload).encode()) > 192000:
         raise ValueError("attention semantic projection exceeds byte bound")
     await revalidate()
-    proposed = await model.generate(
+    proposal_model = (
+        specialization.model(model, responsibility="decide-what-matters", task_scope="attention")
+        if specialization is not None
+        else model
+    )
+    proposed = await proposal_model.generate(
         ModelRequest(
             operation_ref=decision_ref + ":propose",
             instructions=(
@@ -561,7 +571,17 @@ async def assess_attention(
         review_input["mechanical_coverage"] = attention_mechanical_coverage(context, proposal)
     if len(json.dumps(review_input).encode()) > 192000:
         raise ValueError("attention independent review input exceeds byte bound")
-    reviewed = await model.generate(
+    review_model = (
+        specialization.model(
+            model,
+            responsibility="decide-what-matters",
+            task_scope="attention-evaluation",
+            evaluator=True,
+        )
+        if specialization is not None
+        else model
+    )
+    reviewed = await review_model.generate(
         ModelRequest(
             operation_ref=decision_ref + ":review",
             instructions=(

@@ -1,4 +1,141 @@
+**21 October 2026: Cluster 7 development scope OWNER ACCEPTED; integration review pending.**
+Source Directory AC1–AC6 are explicitly owner accepted within controlled TEST scope,
+including inconclusive effectiveness. All eleven RES acceptances remain unchanged.
+Default directory enablement stays OFF. Recorded input overhead of 75.9% with no
+measured benefit remains a future optimization/effectiveness follow-up. Simulated
+models/providers/sources/identity limit the evidence. Historical USD0.255768 financial
+uncertainty and the unproven IAM incident cause remain separate and unresolved.
+Workbook reconciliation requires no change: 78 existing capabilities, 46 Complete,
+22 Partial, 10 Not Started; all eleven RES already Complete, no directory capability ID.
+[Owner closure and integration stop](../implementation/cluster7-development-owner-accepted-closure-2026-10-21.md).
+No paid execution, hosted CI, deployment, push or merge. Earlier entries are historical.
+
+**21 October 2026: Source Directory controlled acceptance evidence; owner review pending.**
+AC5 controlled observations and AC6 interactive browser witness passed in a USD0
+matched TEST comparison. Both arms had equal coverage, citations and operations;
+enabled guidance increased recorded input context. Effectiveness is inconclusive,
+default remains OFF, and owner review/final closure are pending. The authoritative
+workbook and existing RES acceptances are unchanged.
+[Report](../quality/reports/source-directory-controlled-acceptance-2026-10-21.md).
+Earlier dated entries below are historical.
+
+**21 October 2026: RES-02/07/08/10/11 formally OWNER ACCEPTED: Complete.**
+Acceptance is limited to the approved controlled development scope, using the actual
+TEST browser witness and supporting integration evidence. Models/providers/sources/
+identity were simulated; live semantic effectiveness remains unmeasured. Workbook:
+46 Complete, 22 Partial, 10 Not Started (78); Research & Evidence: 11 Complete.
+[Owner decision, accepted limitations and exact workbook reconciliation](../implementation/cluster7-res-owner-accepted-closure-2026-10-21.md).
+Source Directory AC5 effectiveness and AC6 manual directory browser demonstration
+remain independently outstanding; default enablement remains off. Historical
+USD0.255768 reservation/IAM incident and unrelated capability statuses are unchanged.
+This acceptance authorizes a local commit, not paid execution, push, merge or deployment.
+Earlier dated entries retain their original engineering/acceptance state.
+
+**21 October 2026: Cluster 7 RES controlled browser witness passed; owner review pending.**
+An isolated TEST browser journey and eligible same-item repeat retained both original
+scorecard accounts, corrected 10-run result, citations, independent evaluation, fresh
+inspection lineage and exact historical specialization attribution. Models/providers,
+identity and monetary receipts were simulated; external spend USD0. All five RES
+capabilities are recommended Complete for owner review within that bounded scope;
+the workbook remains Partial and formal closure is not declared. Source Directory
+AC5/AC6 remain separately outstanding.
+[Actual results, limitations and evidence](../quality/reports/cluster7-res-controlled-browser-v0.1.md).
+
+**21 October 2026: Cluster 7 bounded engineering implementation OWNER ACCEPTED.**
+RES-02/07/08 remain Partial; RES-10/11 move from Not Started to Partial. Source
+Directory is engineering-verified, with AC5 effectiveness and AC6 mandatory manual
+browser verification still outstanding. No capability is promoted to Complete.
+[Acceptance scope, revision, evidence and remaining gates](../implementation/cluster7-engineering-acceptance-2026-10-21.md).
+Workbook totals: 41 Complete, 27 Partial, 10 Not Started (78). Historical IAM incident
+and USD0.255768 unresolved reservation remain separate, unchanged risks. Engineering
+acceptance does not authorize functional acceptance, execution or integration.
+
+**21 October 2026: IAM/model receipt integrity correction prepared locally.**
+Known provider usage survives post-response authorization/privacy failure without
+retaining rejected output. Ambiguous outcomes remain held and non-retryable; safe
+IAM diagnostics identify action, phase and correlation.
+[Engineering report](../implementation/iam-model-receipt-integrity-v0.1.json).
+No paid execution or deployment. Incident actual USD0.167968 and unresolved
+reservation USD0.255768 remain unchanged; original IAM cause remains unproven.
+
+**21 October 2026: Source Directory Blocker 1 recovery stopped at binding prerequisite.**
+
+The executed unexpired RES-05 conversation binding fails supported read-only
+preflight with ACTIVITY_BUSY and belongs to a stopped campaign; historical Cluster 6
+bindings are expired. Approved workload-profile validation reports expired/unavailable
+SSO. No overrides, grants, accounting or credentials were changed, and no replacement
+image was built. Existing application remains stopped; new metered expenditure USD0.
+[Recovery inspection and precise prerequisites](../implementation/curated-source-directory-v0.2-startup-diagnosis.md#authorized-recovery-inspection-existing-bindings-and-provisioning).
+
+**21 October 2026: Source Directory preflight Blocker 1 diagnosed, unresolved.**
+The exited application selects an expired historical Cluster 6 program and
+conversation binding. The existing composition guard rejects the missing Research
+service. Its installed image predates and lacks Source Directory code. PostgreSQL
+and Dapr health pass. No safe correction within the financial/IAM exclusions was
+applied; the application remains stopped, with zero paid operations.
+[Diagnosis and verification](../implementation/curated-source-directory-v0.2-startup-diagnosis.md).
+Other preflight blockers, AC5/AC6 and owner acceptance remain pending.
+
+**21 October 2026: Source Directory A/B/browser preflight stopped.**
+Owner authorized at most USD12 and six research runs, conditional on non-paid
+preflight. The local application is exited, the existing tariff/token-plan guard
+fails, and experiment-specific aggregate accounting is not established. No paid
+operations or research runs started (USD0.00). AC5/AC6 remain NOT RUN; default
+enablement stays off. [Preflight evidence and remaining work](../implementation/curated-source-directory-v0.2-preflight.md).
+No functional acceptance, cluster closure or merge is claimed.
+
+**21 October 2026: Source Directory v0.2 local engineering increment.**
+Bounded selection now shares the existing Research decision; optional lookup failures
+are observable, with immutable advisory pins and strict independent acquisition gates.
+Existing sufficiency/revision supports at most one marked directory gap search within
+ordinary budgets. The feature defaults off. [Report and local verification](../implementation/curated-source-directory-v0.2-report.md).
+Semantic relevance/effectiveness and manual browser AC6 remain NOT RUN; no functional
+acceptance, workbook promotion, hosted CI or merge is claimed. RES-05's owner-deferred
+browser status and Issue #107 are unchanged.
+
+**20 October 2026: Curated Source Directory v0.1 local engineering candidate.**
+All 28 candidate pointers (six feeds) have independent metadata attribution and
+optional generic/specialized Research integration. Rights remain REVIEW_REQUIRED;
+ingestion is disabled. [Report](../implementation/curated-source-directory-v0.1-report.md).
+RES-02, RES-07, RES-08, RES-10 and RES-11 await consolidated functional acceptance,
+workbook reconciliation and owner-approved integration. No status is promoted to
+Complete. RES-05's owner-deferred browser status and Issue #107 are unchanged.
+
+**20 October 2026: Specialization v0.3 engineering candidate.** Shared optional domain
+expertise now has scoped application wiring across existing semantic consumers,
+pre-action guidance and separate evaluator criteria. Empty and partial catalogs
+retain generic operation. [Architecture](../architecture/specialization-v0.3.md),
+[consumer matrix](../implementation/specialization-v0.3-semantic-consumer-matrix.md)
+and [engineering evidence](../implementation/cluster7-specialization-v0.3-report.md).
+Owner acceptance and live semantic validation remain pending. RES-05 accepted evidence,
+browser deferral and all workbook statuses are unchanged. Earlier entries are historical.
+
+**20 October 2026: integrated RES module engineering increment.** Research v0.14
+combines the six-provider offline portfolio with dynamic trusted AI/ML and Cricket
+skills from the shared PII specialization registry v0.2, exact run-version
+attribution, lifecycle/revocation controls and contradiction
+investigation under unchanged independent sufficiency/publication gates.
+[Engineering coverage and verification](../implementation/cluster7-res-module-engineering-v0.1.md); [RES Architecture v0.1](../architecture/research-module-v0.1.md).
+Owner functional acceptance remains pending; workbook statuses are unchanged,
+including RES-05 Complete and its owner-deferred browser verification. No live
+provider enablement or paid execution is granted. Earlier dated entries are historical.
+
 **20 October 2026 — RES-05 OWNER ACCEPTED: Complete for development scope.** [Closure, accepted evidence and limits](../quality/reports/res05-owner-accepted-closure.md). Browser verification is **DEFERRED BY OWNER**, never PASS. Independent sufficiency evaluation and publication authority are unchanged. Earlier Partial/BLOCKED/PENDING entries below are historical campaign results; Cluster 6 / Issue #107 admission remains separate. RES-02/RES-08 acceptance is not granted by this closure.
+
+**20 October: coordinated RES-02/08 portfolio engineering candidate.** Both v0.1
+behavior baselines are owner-approved for development; final acceptance remains
+pending. Six provider families, bounded parallel Runtime controls and measured
+current-evidence reuse are implemented offline. [Consolidated evidence](../implementation/cluster7-portfolio-engineering-v0.2.md).
+RES-05 owner-accepted Complete workbook/B04/documentation closure is now merged
+from `sj-integrated`, browser OWNER-DEFERRED. RES-02/08 workbook statuses remain
+Partial pending owner acceptance.
+
+**20 October: RES-02 / RES-08 bounded engineering candidate, owner review pending.**
+A versioned discovery catalog, Exa reuse, TEST-only structured registry and dated
+authorized history leads use the existing Research Agent/Runtime. Separate behavior
+traceability and fixture operation counts are recorded in the [increment report](../implementation/cluster7-increment2-report-v0.1.md).
+This earlier increment did not promote the workbook or close RES-05 and used no
+paid provider/model calls or hosted CI; RES-05 closure is now merged above.
 
 **19 October 2026 — Cluster 6 development-stage engineering closure: OWNER ACCEPTED.** [PR #108](https://github.com/suyog19/personalized-information-brief/pull/108) merged into `sj-integrated` at `698eb014669afbbbabad7f37be21a4d672d8dd34` following successful latest-head Foundation/Onboarding. [Authoritative closure record](../implementation/cluster6-development-stage-engineering-closure-2026-10-19.md). This is engineering-only acceptance: real-model conversational answers and child investigations remain undemonstrated; Task Privacy `THIRD_PARTY_PRIVATE` is unresolved, [Issue #107](https://github.com/suyog19/personalized-information-brief/issues/107) stays open; UX-04/UX-05 and RES-05/07/08 stay Partial. Earlier BLOCKED/NOT RUN entries below are historical campaign results, not the current integration status.
 

@@ -212,3 +212,91 @@ def test_product_boundary_distinguishes_temporary_iam_failure_from_invalid_sessi
         assert responses[0]["status"] == expected_status
 
     asyncio.run(exercise())
+
+
+@pytest.mark.parametrize(
+    "failure,stage,status",
+    [
+        ("network", "transport", None),
+        ("http", "http", 503),
+        ("response", "response_validation", 200),
+        ("signing", "signing", None),
+    ],
+)
+def test_authorization_failure_has_safe_action_stage_and_correlation(
+    monkeypatch,
+    failure,
+    stage,
+    status,
+):
+    from botocore.exceptions import BotoCoreError
+
+    secret = "synthetic-secret-never-record"
+    response = (
+        httpx.ConnectError(secret)
+        if failure == "network"
+        else httpx.Response(
+            503 if failure == "http" else 200,
+            json={"secret": secret},
+            headers={
+                "x-amzn-requestid": "12ab3456-789a-4bcd-8ef0-123456789abc",
+                "authorization": secret,
+            },
+        )
+    )
+    adapter, calls, _ = adapter_fixture(monkeypatch, [response])
+    if failure == "signing":
+
+        def bad_signature(request):
+            raise BotoCoreError()
+
+        monkeypatch.setattr(adapter, "_signed", bad_signature)
+    with pytest.raises(PortError) as captured:
+        asyncio.run(adapter.authorize(REQUEST))
+    diagnostic = captured.value.error.authorization
+    assert diagnostic.action == "pii.research.execute" and diagnostic.stage == stage
+    assert diagnostic.http_status == status
+    assert len(diagnostic.correlation_id) == 32
+    assert (
+        diagnostic.resource_fingerprint
+        and "test-user" not in captured.value.error.model_dump_json()
+    )
+    assert secret not in captured.value.error.model_dump_json()
+    assert "test-session" not in captured.value.error.model_dump_json()
+    if status:
+        assert diagnostic.server_request_id == "12ab3456-789a-4bcd-8ef0-123456789abc"
+    if calls:
+        assert {r.headers["x-pii-correlation-id"] for r in calls} == {diagnostic.correlation_id}
+
+
+def test_concurrent_authorization_failures_do_not_share_diagnostics(monkeypatch):
+    adapter, _, _ = adapter_fixture(monkeypatch, [httpx.Response(503, json={})])
+
+    async def attempt(resource):
+        request = REQUEST.model_copy(update={"resource_ref": resource})
+        try:
+            await adapter.authorize(request)
+        except PortError as error:
+            return error.error.authorization
+        raise AssertionError("fixture must fail")
+
+    async def exercise():
+        return await asyncio.gather(attempt("resource-a"), attempt("resource-b"))
+
+    a, b = asyncio.run(exercise())
+    assert a.correlation_id != b.correlation_id
+    assert a.resource_fingerprint != b.resource_fingerprint
+    assert a.attempt == b.attempt == 3
+
+
+def test_arbitrary_response_header_is_not_retained_as_a_correlation_identifier(monkeypatch):
+    adapter, _, _ = adapter_fixture(
+        monkeypatch,
+        [
+            httpx.Response(503, json={}, headers={"x-amzn-requestid": "synthetic-secret"}),
+        ],
+    )
+    with pytest.raises(PortError) as captured:
+        asyncio.run(adapter.authorize(REQUEST))
+    assert captured.value.error.authorization.server_request_id is None
+    assert "synthetic-secret" not in captured.value.error.model_dump_json()

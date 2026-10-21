@@ -1,0 +1,580 @@
+{
+  "version": "res-module-scenarios-v0.1",
+  "partition": "DEVELOPMENT",
+  "baseline_revision": "afea4e45078c5a0c9e9e530c1679ddec0917f7e5",
+  "scope": "Owner-approved unpaid integrated development implementation; not owner functional acceptance",
+  "evidence_categories": {
+    "DETERMINISTIC": "Schema, authority, provenance, version, lifecycle, financial and publication invariants",
+    "SCRIPTED_SEMANTIC": "Authored choices, findings and independent judgments; not real-model reasoning quality",
+    "LIVE_OBSERVATION": "NOT_RUN: no live provider or model calls authorized",
+    "DEFERRED_PRODUCTION": "Distributed multiwriter administration, production operator surface and live provider enablement deferred"
+  },
+  "scenarios": [
+    {
+      "id": "RESM-01",
+      "capabilities": [
+        "RES-02",
+        "RES-10"
+      ],
+      "expected_behavior": "Ordinary original evidence with appropriate AI skill",
+      "tests": [
+        "tests/runtime/test_res_module_workflow.py::test_skill_and_complementary_provider_selection_survive_durable_review[ai]"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC",
+        "SCRIPTED_SEMANTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-02",
+      "capabilities": [
+        "RES-02",
+        "RES-10"
+      ],
+      "expected_behavior": "Complementary Tavily and Parallel in one adaptive investigation",
+      "tests": [
+        "tests/runtime/test_res_module_workflow.py",
+        "tests/runtime/test_portfolio_research_workflow.py"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC",
+        "SCRIPTED_SEMANTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-03",
+      "capabilities": [
+        "RES-08",
+        "RES-11"
+      ],
+      "expected_behavior": "Relevant historical locator reused with selected skill and fresh observation",
+      "tests": [
+        "tests/unit/test_research_skill_integration.py::test_selected_skill_reuses_history_locator_with_fresh_original_inspection[False]",
+        "tests/integration/test_research_history_context.py"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC",
+        "SCRIPTED_SEMANTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-04",
+      "capabilities": [
+        "RES-08",
+        "RES-11"
+      ],
+      "expected_behavior": "Stale historical locator reinspected with exact selected version",
+      "tests": [
+        "tests/unit/test_research_skill_integration.py::test_selected_skill_reuses_history_locator_with_fresh_original_inspection[True]",
+        "tests/integration/test_res05_longitudinal.py"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC",
+        "SCRIPTED_SEMANTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-05",
+      "capabilities": [
+        "RES-07",
+        "RES-10"
+      ],
+      "expected_behavior": "Apparent AI contradiction preserves population/measurement scope",
+      "tests": [
+        "tests/runtime/test_res_module_workflow.py::test_skill_and_complementary_provider_selection_survive_durable_review[ai]",
+        "tests/unit/test_research_contradictions.py"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC",
+        "SCRIPTED_SEMANTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-06",
+      "capabilities": [
+        "RES-02",
+        "RES-07"
+      ],
+      "expected_behavior": "Genuine same-scope conflict investigates original alternatives",
+      "tests": [
+        "tests/runtime/test_res_module_workflow.py::test_skill_and_complementary_provider_selection_survive_durable_review[cross-domain]"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC",
+        "SCRIPTED_SEMANTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-07",
+      "capabilities": [
+        "RES-07",
+        "RES-10"
+      ],
+      "expected_behavior": "Resolve cricket result using inspected explicit correction, retain original account",
+      "tests": [
+        "tests/runtime/test_res_module_workflow.py::test_skill_and_complementary_provider_selection_survive_durable_review[cricket]"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC",
+        "SCRIPTED_SEMANTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-08",
+      "capabilities": [
+        "RES-07"
+      ],
+      "expected_behavior": "Unresolved actual-measurement conflict remains PARTIAL/QUALIFIED",
+      "tests": [
+        "tests/runtime/test_res_module_workflow.py::test_skill_and_complementary_provider_selection_survive_durable_review[cross-domain]",
+        "tests/unit/test_research_sufficiency.py"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC",
+        "SCRIPTED_SEMANTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-09",
+      "capabilities": [
+        "RES-10",
+        "RES-11"
+      ],
+      "expected_behavior": "AI/ML specialization selected by exact eligible reference",
+      "tests": [
+        "tests/runtime/test_res_module_workflow.py::test_skill_and_complementary_provider_selection_survive_durable_review[ai]"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC",
+        "SCRIPTED_SEMANTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-10",
+      "capabilities": [
+        "RES-10",
+        "RES-11"
+      ],
+      "expected_behavior": "Cricket specialization selected by exact eligible reference",
+      "tests": [
+        "tests/runtime/test_res_module_workflow.py::test_skill_and_complementary_provider_selection_survive_durable_review[cricket]"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC",
+        "SCRIPTED_SEMANTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-11",
+      "capabilities": [
+        "RES-10",
+        "RES-11"
+      ],
+      "expected_behavior": "Generic research selects no specialization",
+      "tests": [
+        "tests/runtime/test_res_module_workflow.py::test_skill_and_complementary_provider_selection_survive_durable_review[generic]"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC",
+        "SCRIPTED_SEMANTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-12",
+      "capabilities": [
+        "RES-10",
+        "RES-11"
+      ],
+      "expected_behavior": "Compatible skills composed with provider decisions",
+      "tests": [
+        "tests/runtime/test_res_module_workflow.py::test_skill_and_complementary_provider_selection_survive_durable_review[cross-domain]",
+        "tests/unit/test_research_specializations.py"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC",
+        "SCRIPTED_SEMANTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-13",
+      "capabilities": [
+        "RES-11"
+      ],
+      "expected_behavior": "Disabled/deprecated/unknown/unauthorized/incompatible selections rejected",
+      "tests": [
+        "tests/unit/test_research_specializations.py",
+        "tests/unit/test_research_skill_integration.py",
+        "tests/integration/test_res_module_skills.py"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-14",
+      "capabilities": [
+        "RES-11"
+      ],
+      "expected_behavior": "Version rollout, rollback, restart and revocation preserve historical attribution",
+      "tests": [
+        "tests/unit/test_research_specializations.py",
+        "tests/unit/test_research_skill_integration.py",
+        "tests/integration/test_res_module_skills.py"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-15",
+      "capabilities": [
+        "RES-07",
+        "RES-11"
+      ],
+      "expected_behavior": "Independent material objection vetoes unsupported certainty",
+      "tests": [
+        "tests/runtime/test_res_module_workflow.py::test_skill_and_complementary_provider_selection_survive_durable_review[unsupported-certainty]"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC",
+        "SCRIPTED_SEMANTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-16",
+      "capabilities": [
+        "RES-02",
+        "RES-08"
+      ],
+      "expected_behavior": "Settled provider failure, ambiguity and financial safeguards retained",
+      "tests": [
+        "tests/runtime/test_portfolio_research_workflow.py",
+        "tests/unit/test_discovery_financial_batch.py",
+        "tests/integration/test_research_budget_freeze.py",
+        "tests/integration/test_research_financial_status.py"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC",
+        "SCRIPTED_SEMANTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-17",
+      "capabilities": [
+        "RES-02",
+        "RES-08",
+        "RES-11"
+      ],
+      "expected_behavior": "Current rights/program/skill revocation fences work and replay",
+      "tests": [
+        "tests/integration/test_research_storage.py",
+        "tests/integration/test_world_knowledge.py",
+        "tests/unit/test_research_skill_integration.py",
+        "tests/unit/test_discovery_reuse.py"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-18",
+      "capabilities": [
+        "RES-07",
+        "RES-11"
+      ],
+      "expected_behavior": "Actual independent review rebound without exact application receipt cannot commit",
+      "tests": [
+        "tests/runtime/test_res_module_workflow.py",
+        "tests/unit/test_research_skill_integration.py::test_selected_guidance_and_exact_snapshot_reach_independent_review"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-19",
+      "capabilities": [
+        "RES-07",
+        "RES-08"
+      ],
+      "expected_behavior": "Historical/World contradictions use exact prior revision and current evidence",
+      "tests": [
+        "tests/integration/test_world_knowledge.py",
+        "tests/integration/test_world_reconciliation_revision.py",
+        "tests/integration/test_res05_longitudinal.py",
+        "tests/unit/test_research_historical_review.py"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC",
+        "SCRIPTED_SEMANTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-20",
+      "capabilities": [
+        "RES-07"
+      ],
+      "expected_behavior": "Common-origin copies are not independent support",
+      "tests": [
+        "tests/unit/test_research_sufficiency.py::test_tc_res05_018_syndicated_windows_retain_a_single_origin",
+        "tests/unit/test_portfolio_investigation.py::test_complementary_contracts_keep_locator_origins_without_claiming_independence"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/implementation/cluster7-res-module-engineering-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.1.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC",
+        "SCRIPTED_SEMANTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    },
+    {
+      "id": "RESM-21",
+      "capabilities": [
+        "RES-10",
+        "RES-11"
+      ],
+      "expected_behavior": "Shared domain has responsibility/task-scoped definitions; hypothetical consumers reuse neutral registry without Research integration or cross-scope selection",
+      "tests": [
+        "tests/unit/test_specialization_catalog.py",
+        "tests/unit/test_research_skill_integration.py::test_research_rejects_other_responsibility_catalog_before_model_call"
+      ],
+      "control_path_result": "PASS",
+      "semantic_reliability": "NOT_ESTABLISHED",
+      "evidence": [
+        "docs/architecture/specialization-v0.2.md",
+        "docs/implementation/cluster7-specialization-v0.2-independent-review.md",
+        "docs/quality/reports/res-module-local-integration-v0.2.md"
+      ],
+      "categories": [
+        "DETERMINISTIC"
+      ],
+      "result_scope": "Deterministic or scripted control-path assertions only; semantic reliability remains NOT_ESTABLISHED"
+    }
+  ],
+  "limits": [
+    "Prompt coverage of geography, date, definition and methodology is not a real-model semantic pass for every dimension",
+    "A source correction demonstrates justified preference; broad authority/methodological strength adjudication remains unmeasured",
+    "Full specialty+historical/stale combination uses real production execution/tools with scripted ports; independent storage/Dapr history fences have separate integration witnesses",
+    "No workbook promotion; no new authorization, provider access, consent, publication authority or paid operations"
+  ],
+  "specialization_architecture": "v0.2",
+  "research_agent_version": "research-agent-v0.14",
+  "local_python_verification": {
+    "command": ".venv-ci/Scripts/python.exe scripts/verify.py fast --part python",
+    "result": "PASS",
+    "passed": 2323,
+    "skipped": 5,
+    "warnings": 2,
+    "mypy_files": 245,
+    "development_scenarios": 34,
+    "pytest_seconds": 104.98
+  },
+  "frontend_verification": {
+    "command": ".venv-ci/Scripts/python.exe scripts/verify.py fast --part web",
+    "result": "PASS",
+    "tests": 134,
+    "test_files": 10,
+    "typescript": "PASS",
+    "vite_build": "PASS"
+  },
+  "retained_windows_logs": [
+    {
+      "name": "pib-res-module-fast-python.log",
+      "sha256": "3e9e688bdc1240e2754e519948bbc889f743c3c8d7db3d7f0e739f65a61c4ed1"
+    },
+    {
+      "name": "pib-res-module-fast-python-final.log",
+      "sha256": "afdbd38f53261725d34e1a98c8a7f20a610208e7f052f447f24cf55ecc9df2e3"
+    },
+    {
+      "name": "pib-res-module-v02-fast-python.log",
+      "sha256": "efc8a71cc723e95bc6eca129b6b9345283b67478209dbf400e97a93b1bab0d28"
+    },
+    {
+      "name": "pib-res-module-fast-web.log",
+      "sha256": "f5ed9159f9a56f64874934544df38ea6eadb0b95a2d9845def9ae9fe935acebf"
+    }
+  ],
+  "current_source_integration_verification": {
+    "result": "PASS",
+    "distinct_tests": 115,
+    "dapr_journeys": 11,
+    "postgresql_tests": 104,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "intentionally_deselected_prior_passed_case": 1,
+    "scoped_run": {
+      "passed": 12,
+      "seconds": 239.14
+    },
+    "remaining_postgresql": {
+      "passed": 103,
+      "seconds": 200.56
+    },
+    "source_sha256": "7116f45f5fd64fc7c6e23f11a5ef047e4fdf5028426a5bb1de7d2479e4ce9a7b"
+  },
+  "retained_prior_v01_integration": {
+    "passed": 113,
+    "failed": 6,
+    "cause": "New TEST fixture reused immutable generic programme ID with different skill grants; fixed only new fixture namespace, all six affected journeys rerun and passed",
+    "evidence": "docs/quality/reports/res-module-local-integration-v0.1.md"
+  }
+}

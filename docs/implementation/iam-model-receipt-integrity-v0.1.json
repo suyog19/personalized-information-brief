@@ -1,0 +1,158 @@
+{
+  "schema_version": "iam-model-receipt-integrity-v0.1",
+  "date": "2026-10-21",
+  "branch": "feat/cluster7-discovery-reuse",
+  "base_commit": "aa2b0bd2622dc71936deb9d0de60e7340e629a65",
+  "state": "Verified local engineering checkpoint committed on the feature branch; owner review pending. Not deployed or functionally accepted. IAM correction is the commit containing this report.",
+  "root_cause": "Policy fences ran after the raw provider response but before DurableModelGateway could persist its result and usage. A fence failure replaced the successful response with an error, losing its receipt. Generic failure diagnostics could not distinguish pre-dispatch rejection, ambiguous dispatch or a withheld successful response.",
+  "correction": [
+    "Versioned, operation-bound content-free ModelExecutionEvidence is attached to guarded failures; rejected output is never included.",
+    "Research keeps existing pre/post IAM, context, source-rights and privacy checks. Pre-dispatch rejection cannot call the provider; only proven non-dispatch records zero.",
+    "Runtime persists FAILED plus known usage and response reference before propagating the original policy error. No rejected text or successful publication is fabricated.",
+    "Missing authoritative usage stays unresolved, including native Runtime deadline cancellation. Runtime and campaign reservations remain held, and another external operation ID cannot bypass the unresolved attempt.",
+    "Guarded failures cannot be automatically retried. Identical FAILED receipt replay reconciles supported budget settlement/event persistence and rethrows the retained error without dispatch.",
+    "Research explicitly opts into receipt preservation in the reusable privacy guard. Other capabilities retain existing exception behavior.",
+    "IAM failure diagnostics record action, stage, attempt, local correlation ID, resource fingerprint, HTTP status and UUID-form server request ID; credentials, signatures, principal/request bodies and raw exception messages are excluded. Correlation context is isolated per async request."
+  ],
+  "production_files": [
+    "src/pib/core/errors.py",
+    "src/pib/model/execution.py",
+    "src/pib/model/guarded.py",
+    "src/pib/runtime/model.py",
+    "src/pib/runtime/policy.py",
+    "src/pib/bootstrap/research_execution.py",
+    "src/pib/adapters/platform_iam/authorization.py",
+    "src/pib/adapters/postgres/runtime.py"
+  ],
+  "regression_files": [
+    "tests/unit/test_guarded_model_accounting.py",
+    "tests/unit/test_platform_iam_recovery.py",
+    "tests/integration/test_guarded_model_accounting.py"
+  ],
+  "validation": {
+    "python": "3.11.9 (.venv-ci)",
+    "unit_and_policy": "325 passed in 8.44s at this checkpoint, including 3 whole-Research IAM fault cases and Source Directory regressions. No skips.",
+    "postgres": "30 passed in 50.61s on isolated disposable PostgreSQL17, including guard failures, accounting interruption/recovery, unknown-fee/deadline new-ID fences, capacity, financial/batch regressions and Source Directory charged-decision replay. No skips.",
+    "mypy": "Success: no issues found in 251 source files",
+    "ruff": "Focused check/format and git diff --check passed; final staged-tree checks recorded privately.",
+    "not_run": "Full repository suite, Dapr workflows, browser acceptance and real-model/provider evaluation were not run. Workflow/UI wiring unchanged; actual PostgreSQL exercised. No live DEV research retry."
+  },
+  "independent_review": {
+    "method": "Separate agent read-only review plus independent Python3.11 tests",
+    "result": "No remaining blocker found after read-only review of final receipt identity and native-deadline deltas. Reviewer separately ran 54 combined accounting/IAM cases, 47 compatibility cases at an earlier checkpoint, and 15 final accounting cases; all passed. No live calls.",
+    "resolved_findings": [
+      "Valid long provider references must not invalidate receipt construction. Fixed and regression-tested.",
+      "Broader regression found default privacy guard exception compatibility; limited receipt conversion to explicit Research opt-in.",
+      "Operation binding prevents a nested privacy receipt being charged to the outer Research operation."
+    ],
+    "checkpoint_result": "No new blocker. Separate read-only review passed 192 IAM/policy/Source Directory tests and independently ran final18 accounting tests including whole-Research fault injection; no live calls."
+  },
+  "initial_test_failures": [
+    "Five new PostgreSQL cases initially failed because the test RunSnapshot omitted required usage; fixture corrected. Existing20 financial/batch cases passed.",
+    "A wider run found one existing KnowledgeDenied expectation changed by a global guard conversion; explicit Research opt-in restored the established contract."
+  ],
+  "incident": {
+    "operation": "res_6d8ae047a9123efd5a6e64e9cb3b3ae3:research-action:6:decide",
+    "recorded_actual_usd": "0.167968",
+    "unresolved_reserved_usd": "0.255768",
+    "settlement_or_release": "NONE; historical operation/reservation unchanged",
+    "iam_cause": "Still unproven; original HTTP/stage/request correlation was not retained; current DEV role lacks Identity log access."
+  },
+  "limitations": [
+    "A process/database failure before receipt commit remains explicitly unresolved; STARTED is an attempt marker, not proof of provider HTTP dispatch.",
+    "A response with missing cost and incomplete token usage cannot be settled as zero. Provider correlation/authoritative evidence is required.",
+    "Failed-receipt replay requires an active authorized compatible context. It does not revive terminal/expired runs or relax rerun admission.",
+    "The correction does not retrospectively establish the historical charge or IAM failure cause. An authorized platform operator must supply the incident-window logs.",
+    "Existing DEV application image remains unchanged. No paid readiness or end-to-end acceptance claim."
+  ],
+  "financial_and_scope": {
+    "paid_calls": 0,
+    "research_retries": 0,
+    "new_allowances_or_grants": 0,
+    "historical_settlements_changed": 0,
+    "hosted_ci": false,
+    "deployment": false,
+    "merge": false
+  },
+  "recommendation": "Engineering checkpoint passes for owner review and preparation of an isolated, non-paid end-to-end verification. Running DEV image is unchanged and not verified with this correction. No paid retry/readiness claim: original IAM cause and USD0.255768 exposure still require authorized operator/provider evidence; no financial or rerun gate may be bypassed.",
+  "preservation": {
+    "incident_operation_matches_prior_snapshot": true,
+    "incident_reserved_usd": "0.255768",
+    "incident_actual_still_null": true,
+    "protected_campaign_files_unchanged": 56,
+    "unrelated_atlas_integrity_and_review_zip": "Not modified by this correction",
+    "new_commits": 2,
+    "application_image_rebuilt_or_restarted": false,
+    "protected_artifacts_excluded": [
+      "research-poc/search-provider-atlas/microsoft/integrity.json",
+      "docs/quality/reports/res05-checkpoint1-owner-review.zip"
+    ]
+  },
+  "validation_commands": [
+    ".venv-ci/Scripts/python.exe -m pytest tests/unit/test_guarded_model_accounting.py tests/unit/test_platform_iam_recovery.py tests/unit/test_research_dialogue_execution.py tests/unit/test_discovery_financial_batch.py tests/runtime/test_policy.py tests/unit/test_model_capacity.py tests/unit/test_conversation_budget.py tests/unit/test_conversation_operating_limits.py tests/unit/test_conversation_continuation.py tests/unit/test_conversation_terminal.py tests/unit/test_feedback_adaptation.py tests/unit/test_specialization_critic_attribution.py -q",
+    "Disposable PostgreSQL: python -m pytest tests/integration/test_guarded_model_accounting.py tests/integration/test_research_financial_status.py tests/integration/test_discovery_financial_batch_postgres.py -q",
+    "Final disposable PostgreSQL: python -m pytest tests/integration/test_guarded_model_accounting.py tests/integration/test_model_capacity_runtime.py -q",
+    ".venv-ci/Scripts/python.exe -m mypy",
+    ".venv-ci/Scripts/python.exe -m ruff check <8 production and 3 test files>",
+    ".venv-ci/Scripts/python.exe -m ruff format --check <8 production and 3 test files>",
+    "Whole-Research fault injection: .venv-ci/Scripts/python.exe -m pytest tests/unit/test_guarded_model_accounting.py -q (18 passed)"
+  ],
+  "evidence_files": [
+    "local-dev-private/iam-financial-correction-20261021/unit-policy-final.log",
+    "local-dev-private/iam-financial-correction-20261021/mypy-final.log",
+    "local-dev-private/iam-financial-correction-20261021/postgres-tests-25-pass.log",
+    "local-dev-private/iam-financial-correction-20261021/postgres-tests.log",
+    "local-dev-private/iam-financial-correction-20261021/preservation.json",
+    "local-dev-private/iam-financial-checkpoint-20261021/unit-policy.log",
+    "local-dev-private/iam-financial-checkpoint-20261021/mypy.log",
+    "local-dev-private/iam-financial-checkpoint-20261021/postgres-tests.log",
+    "local-dev-private/iam-financial-checkpoint-20261021/protected-before.json"
+  ],
+  "reviewed_source_sha256": {
+    "src/pib/core/errors.py": "c8816b38c1f69db7331186f9fc1dae9e4e2d3af0ee0a91e4f42c32886acddd07",
+    "src/pib/model/execution.py": "5cfd0ff2dac855c119e5c5a91739d1660eba1021d5cdd1423b30d7618965d648",
+    "src/pib/model/guarded.py": "2e40562ed88aecc2fe64171b7cc6caf87110eeeb6b4f7b6cc2b17255209d1718",
+    "src/pib/runtime/model.py": "97b40e70db7dde0fa544228cdc966d0f5621ceb3710e73f6ec1e8f3ef4f1ad50",
+    "src/pib/runtime/policy.py": "04851e756546c4bab7c6f50fb11c54ed61932068dbbaeb4fba9d5ebff04f90df",
+    "src/pib/bootstrap/research_execution.py": "86a2cd9a1cbcd8fb278ffaa3ace7a8d465905ab77ab909e0c36649181a87b896",
+    "src/pib/adapters/platform_iam/authorization.py": "a9a447a85b61b0d528aa02f043db3ad6beedf0192c370b692ee6533ab8971421",
+    "src/pib/adapters/postgres/runtime.py": "59879de02995b5492ed8d495219baab3f04bc3c1e3d6907c1d67124bc87c7369",
+    "tests/unit/test_guarded_model_accounting.py": "05e8001d89144cc27fb666013195bee4f7ed05580f3c1c946649c8b78a92b6dd",
+    "tests/unit/test_platform_iam_recovery.py": "0d035696178061832886e7742d0d0f20c0666adf03a01694681798f73daa5e67",
+    "tests/integration/test_guarded_model_accounting.py": "1afd94178097668e02950fc94678994921213303c3a5ea40ffb9e41e73a685fa"
+  },
+  "checkpoint": {
+    "source_directory_commit": "2d24c17652c0feff2686f1e1f7c977066942e279",
+    "iam_commit": "Commit containing this report; git log identifies its exact revision.",
+    "separation": "Source Directory and IAM/model receipt correction are separate commits; shared-file hunks staged independently without altering working files.",
+    "full_diff_review": "Complete relevant diff reviewed; historical README/status encoding drift restored to HEAD bytes. Atlas integrity JSON and protected ZIP excluded."
+  },
+  "regression_coverage": [
+    "Pre-dispatch authorization unavailable: zero provider calls",
+    "Post-dispatch unavailable or definitive denial: known fee retained, rejected output withheld",
+    "Real ResearchExecution.step: no tool dispatch, evaluator/completion/publication after IAM failure",
+    "Authority restored: failed receipt replay does not redispatch provider or continue Research",
+    "Settlement/event interruption: known receipt recovered without repeat call",
+    "Ambiguous provider and native deadline: both budget scopes retain exposure; new operation ID blocked",
+    "Provider receipt identity: nested privacy fee cannot be charged to outer Research",
+    "Safe IAM diagnostics: action, stage, correlation, status; no credentials/raw request/exception contents"
+  ],
+  "operator_log_requirement": {
+    "authorization": "An operator who already has approved DEV log-read access must supply a sanitized export. Do not expand developer/workload IAM or bypass the denied logs:FilterLogEvents permission.",
+    "environment": "DEV only",
+    "identity_log_group": "/aws/lambda/suyogjoshi-platform-dev-identity",
+    "window_utc": "2026-10-21T05:21:58Z through 2026-10-21T05:22:13Z",
+    "window_ist": "21 October 2026, 10:51:58 through 10:52:13 IST",
+    "route": "POST /internal/authorization/pii-v0.1",
+    "requested_evidence": [
+      "API Gateway request IDs, HTTP/integration status, throttle/timeout/error class and latency",
+      "Identity Lambda request IDs, invocation outcome, duration and any execution error",
+      "Authorization action and outcome for the incident; a sanitized subject fingerprint if needed for correlation"
+    ],
+    "exclude": [
+      "Bearer/OTP material, SigV4 headers, AWS keys/session tokens, raw principal or model/user request content"
+    ],
+    "provider_evidence": "Separately obtain operation-correlated provider usage or affirmative non-dispatch evidence before settlement. Missing response ID and 3.282-second latency do not prove zero charge.",
+    "current_limit": "The historical HTTP status and pre/post-dispatch failure phase cannot be reconstructed from local records. New diagnostics do not establish the historical cause."
+  }
+}

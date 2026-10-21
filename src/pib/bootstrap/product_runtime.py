@@ -33,6 +33,7 @@ from pib.bootstrap.knowledge_execution import KnowledgeLearningExecution
 from pib.bootstrap.personalization_budget import require_personalization_budget
 from pib.bootstrap.retention import RetentionHousekeeper
 from pib.bootstrap.runtime_server import RuntimeAPI, product_api
+from pib.bootstrap.specialization import SpecializationPolicy
 from pib.bootstrap.user_understanding import learning_versions, semantic_learning_versions
 from pib.identity.ports import AuthorizationPort
 from pib.model.ports import ModelPort
@@ -61,6 +62,7 @@ def compose_product_runtime(
     dapr_port: str = "50001",
     feedback_configuration: FeedbackConfiguration | None = None,
     conversation_binding: ConversationFinancialBinding | None = None,
+    specialization: SpecializationPolicy | None = None,
 ) -> RuntimeAPI:
     """Required policy injections fail closed; no generic raw-chat fallback.
 
@@ -87,10 +89,13 @@ def compose_product_runtime(
         dapr_port=dapr_port,
         personalization=AuthorizedPersonalization(capability),
         personalization_task=tracking.task_for_run,
+        specialization=specialization,
     )
     versions = (
         learning_versions() if semantics else semantic_learning_versions(provider_name, model_name)
     )
+    if specialization is not None:
+        versions = specialization.versions(versions)
     if feedback_configuration:
         if semantics is not None:
             raise ValueError("Feedback independent review requires ModelPort composition")
@@ -117,6 +122,7 @@ def compose_product_runtime(
                 },
             }
         )
+    learning_repository = PostgresRuntimeRepository(database, versions)
     execution = KnowledgeLearningExecution(
         database,
         semantics,
@@ -127,9 +133,14 @@ def compose_product_runtime(
         model if semantics is None else None,
         input_token_price_usd,
         output_token_price_usd,
+        specialization_session=(
+            specialization.resolver(learning_repository, authorization)
+            if specialization is not None
+            else None
+        ),
     )
     learning = RuntimeService(
-        repository=PostgresRuntimeRepository(database, versions),
+        repository=learning_repository,
         execution=execution,
         authorization=authorization,
         telemetry=telemetry,
@@ -182,8 +193,11 @@ def compose_product_runtime(
                 "capability_versions": {**versions.capability_versions, "task-privacy": "v0.2"},
             }
         )
+        if specialization is not None:
+            feedback_versions = specialization.versions(feedback_versions)
+        feedback_repository = PostgresRuntimeRepository(database, feedback_versions)
         feedback_runtime = RuntimeService(
-            repository=PostgresRuntimeRepository(database, feedback_versions),
+            repository=feedback_repository,
             execution=FeedbackExecution(
                 sources,
                 FeedbackLearning(
@@ -197,6 +211,11 @@ def compose_product_runtime(
                 input_token_price_usd,
                 output_token_price_usd,
                 privacy,
+                specialization_session=(
+                    specialization.resolver(feedback_repository, authorization)
+                    if specialization is not None
+                    else None
+                ),
             ),
             authorization=authorization,
             telemetry=telemetry,

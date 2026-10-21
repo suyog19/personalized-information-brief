@@ -94,7 +94,7 @@ def test_missed_recognition_cannot_opt_out_of_independent_omission_review(repres
             ],
         },
     )
-    assert request.prompt_version == "independent-research-review-v0.4"
+    assert request.prompt_version == "independent-research-review-v0.4-contradiction-v0.1"
     assert json.loads(request.input_json)["world_knowledge_available"] is True
     assert "even when world_knowledge is null" in request.instructions
     assert review.publication_disposition == "WITHHELD"

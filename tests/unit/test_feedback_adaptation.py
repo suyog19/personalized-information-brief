@@ -103,6 +103,47 @@ class WireModel:
         )
 
 
+def test_feedback_author_and_independent_evaluator_can_use_distinct_admitted_models():
+    author, evaluator = WireModel(), WireModel()
+
+    async def check():
+        return None
+
+    result = asyncio.run(
+        understand_feedback(
+            author,
+            observation(),
+            operation_ref="feedback:separate-roles",
+            revalidate=check,
+            reviewer_model=evaluator,
+        )
+    )
+    assert result.accepted()
+    assert [call.operation_ref for call in author.calls] == ["feedback:separate-roles:interpret"]
+    assert [call.operation_ref for call in evaluator.calls] == ["feedback:separate-roles:review"]
+
+
+def test_learning_author_and_independent_critic_can_use_distinct_admitted_models():
+    author, evaluator = WireModel(), WireModel()
+
+    async def check():
+        return None
+
+    signal = LearningSignal("event:separate-roles", ("e",), "IMMEDIATE", 0, ("Likes astronomy",))
+    result = asyncio.run(
+        IndependentlyReviewedLearning(
+            author,
+            check,
+            critic_model=evaluator,
+        ).evaluate(Principal(user_id="user"), signal)
+    )
+    assert result
+    assert len(author.calls) == len(evaluator.calls) == 1
+    assert author.calls[0].operation_ref == "learning:event:separate-roles"
+    assert evaluator.calls[0].operation_ref.endswith(":independent-review")
+    assert "Independently review" in evaluator.calls[0].instructions
+
+
 @pytest.mark.parametrize("dependencies", [[0], [1], [-1], [0, 0]])
 def test_dependency_cycles_forward_foreign_and_duplicate_references_rejected(dependencies):
     value = interpretation(("USER_LEARNING", "FACT_CHECK")).model_dump()

@@ -31,16 +31,16 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 | FUL-07 | Cross-capability orchestration | Complete | TO_DEFINE | 0 | 0 |
 | FUL-08 | Investigation history and provenance | Complete | TO_DEFINE | 0 | 0 |
 | RES-01 | Adaptive investigative reasoning | Complete | TO_DEFINE | 0 | 0 |
-| RES-02 | Search provider abstraction | Partial | TO_DEFINE | 0 | 0 |
+| RES-02 | Search provider abstraction | Complete | TO_DEFINE | 0 | 0 |
 | RES-03 | Original source inspection | Complete | TO_DEFINE | 0 | 0 |
 | RES-04 | Finding and evidence provenance | Complete | TO_DEFINE | 0 | 0 |
 | RES-05 | Evidence sufficiency reasoning | Complete | DEFINED | 12 | 3 |
 | RES-06 | Independent research evaluation | Complete | TO_DEFINE | 0 | 0 |
-| RES-07 | Contradiction handling | Partial | TO_DEFINE | 0 | 0 |
-| RES-08 | Research efficiency and reuse | Partial | TO_DEFINE | 0 | 0 |
+| RES-07 | Contradiction handling | Complete | TO_DEFINE | 0 | 0 |
+| RES-08 | Research efficiency and reuse | Complete | TO_DEFINE | 0 | 0 |
 | RES-09 | Generic research skills | Complete | TO_DEFINE | 0 | 0 |
-| RES-10 | Domain-specialized skills | Not Started | TO_DEFINE | 0 | 0 |
-| RES-11 | Specialization lifecycle | Not Started | TO_DEFINE | 0 | 0 |
+| RES-10 | Domain-specialized skills | Complete | TO_DEFINE | 0 | 0 |
+| RES-11 | Specialization lifecycle | Complete | TO_DEFINE | 0 | 0 |
 | WLD-01 | Reusable World Knowledge | Complete | TO_DEFINE | 0 | 0 |
 | WLD-02 | World Knowledge retrieval | Complete | TO_DEFINE | 0 | 0 |
 | WLD-03 | Knowledge consolidation | Complete | TO_DEFINE | 0 | 0 |
@@ -204,8 +204,8 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 
 Input SHA256 digests:
 
-- `docs/product/pii-functional-capability-baseline.xlsx`: `497e3de8f7426cb051c17926178eb71f7b903dd58399494f57f632fc08e6b2a6`
-- `docs/quality/registry-v0.1.json`: `b6d364af9c88f1e4184f2e2a531870a09530fdce13f5cd20de0e2bc376a3b86f`
+- `docs/product/pii-functional-capability-baseline.xlsx`: `404396000653fc29723e60be7377d63eb4366e54f132d1b9ad3a7fb2ef1cea44`
+- `docs/quality/registry-v0.1.json`: `bdfc41530e917b9e49c27f78965a993c6b25ac514e1c4b78faaa84a4384748f4`
 - `docs/quality/nfr-v0.1.json`: `2e4c764ae48f4cab47f65444c7b375655d40fe477132249a3ce59d8feac7211b`
 - `docs/quality/schemas/registry-v0.1.schema.json`: `c0a98381f97c5cb4d864bcdcb593db5f0319353b926560f99f50c2bc75181bef`
 - `docs/quality/schemas/nfr-v0.1.schema.json`: `dfd9bc261591320fe614cb587a754c1ac53b0d9d4b59361de46d656bd5c25279`

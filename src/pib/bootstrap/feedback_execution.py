@@ -1,10 +1,12 @@
 """Feedback skill on the existing Runtime. No autonomous learner or extra scheduler."""
 
 import json
+from collections.abc import Awaitable, Callable
 from dataclasses import asdict
+from typing import TYPE_CHECKING
 
 from psycopg.types.json import Jsonb
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 from pib.adapters.postgres.database import owner_scope
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
@@ -16,9 +18,10 @@ from pib.core.errors import ErrorCategory
 from pib.core.types import Contract, VersionEnvelope
 from pib.identity.models import Principal
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
+from pib.memory.task_privacy import TypedTaskPrivacyReview
 from pib.memory.user_knowledge import KnowledgeDenied
 from pib.model.guarded import RevalidatingModel
-from pib.model.models import ModelResponse
+from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 from pib.observability.ports import TelemetryPort
 from pib.persistence.models import ConversationEvidence
@@ -27,6 +30,10 @@ from pib.runtime.model import DurableModelGateway
 from pib.runtime.models import ResourceLimits, ResumeRequest, StartRequest
 from pib.runtime.policy import fail, fingerprint
 from pib.runtime.records import AgentRunRecord
+from pib.specialization.consumption import selection_privacy_document
+
+if TYPE_CHECKING:
+    from pib.specialization.consumption import SpecializationSession
 
 
 class FeedbackConfiguration(Contract):
@@ -63,11 +70,15 @@ class FeedbackExecution:
         input_price: float,
         output_price: float,
         privacy: PrivacyReview,
+        specialization_session: (
+            Callable[[Principal, str], Awaitable["SpecializationSession | None"]] | None
+        ) = None,
     ) -> None:
         self.sources, self.learning, self.model = sources, learning, model
         self.telemetry, self.input_price, self.output_price = telemetry, input_price, output_price
         self.privacy = privacy
         self.effects = FeedbackEffectLedger(learning)
+        self.specialization_session = specialization_session
 
     async def prepare_start(self, request: StartRequest) -> Intake:
         if set(request.input) != {"feedback_ref", "approval_ref"}:
@@ -132,7 +143,20 @@ class FeedbackExecution:
             if not live or not live["live"]:
                 raise KnowledgeDenied("Feedback private derivation revoked")
 
-        async def screen(response: ModelResponse) -> None:
+        async def screen(
+            request: ModelRequest, response: ModelResponse, output_type: type[BaseModel]
+        ) -> None:
+            selection = selection_privacy_document(request, response, output_type)
+            if selection is not None:
+                permitted = (
+                    await self.privacy.permit_task_context(principal, selection)
+                    if isinstance(self.privacy, TypedTaskPrivacyReview)
+                    else isinstance(self.privacy, TaskPrivacyReview)
+                    and await self.privacy.permit_task_output(principal, selection.projected_json)
+                )
+                if not permitted:
+                    raise KnowledgeDenied("Feedback selection privacy denied")
+                return
             if contains_research_secret_or_payment_data(response.output) or not (
                 isinstance(self.privacy, TaskPrivacyReview)
                 and await self.privacy.permit_task_output(principal, json.dumps(response.output))
@@ -140,7 +164,7 @@ class FeedbackExecution:
                 raise KnowledgeDenied("Feedback output privacy denied")
 
         model = DurableModelGateway(
-            provider=RevalidatingModel(self.model, check, screen),
+            provider=RevalidatingModel(self.model, check, typed_screen=screen),
             repository=PostgresRuntimeRepository(self.sources.database, record.snapshot.versions),
             principal=principal,
             agent_run_id=record.snapshot.agent_run_id,
@@ -152,13 +176,34 @@ class FeedbackExecution:
             input_token_price_usd=self.input_price,
             output_token_price_usd=self.output_price,
         )
+        specialization = (
+            await self.specialization_session(principal, record.snapshot.agent_run_id)
+            if self.specialization_session is not None
+            else None
+        )
+        author_model = (
+            specialization.model(model, responsibility="learn-and-adapt", task_scope="feedback")
+            if specialization is not None
+            else model
+        )
+        evaluator_model = (
+            specialization.model(
+                model,
+                responsibility="learn-and-adapt",
+                task_scope="feedback-evaluation",
+                evaluator=True,
+            )
+            if specialization is not None
+            else model
+        )
         reviewed = await understand_feedback(
-            model,
+            author_model,
             original,
             operation_ref=self.step_identity(record),
             revalidate=check,
             max_output_tokens=record.limits.max_output_tokens,
             context=context,
+            reviewer_model=evaluator_model,
         )
         await self.effects.capture(principal, reviewed)
         outcomes = await self.effects.reconcile(principal, ref) if reviewed.accepted() else ()

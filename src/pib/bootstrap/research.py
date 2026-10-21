@@ -47,6 +47,8 @@ from pib.persistence.final_briefs import PublishedBrief
 from pib.persistence.research_execution import ResearchProgram, utc_now
 from pib.runtime.execution import RuntimeService
 from pib.runtime.policy import fail, fingerprint
+from pib.source_directory import configured_source_directory
+from pib.tools.discovery import DiscoveryCapability
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.research import DiscoveryRightsGrant, SourceRightsGrant
 
@@ -117,11 +119,32 @@ class AuthorizedResearchTools:
         except (OSError, ValueError):
             return False
 
+    def discovery_catalog(self) -> tuple[DiscoveryCapability, ...]:
+        if not self.ready() or not self.configuration.discovery_admitted():
+            return ()
+        # DEV admission remains the existing single-provider programme. TEST adapters
+        # are constructed separately; registering one cannot enable it in DEV.
+        return tuple(
+            c
+            for c in self.provider.discovery_catalog()
+            if c.tool_name == "research.search"
+            and c.rights_ref == self.configuration.program.provider_rights_ref
+            and c.max_cost_usd <= 0.007
+            and c.execution_kind == "LIVE_ADAPTER"
+        )
+
     def policy(self, tool_name: str) -> ToolPolicy:
+        if tool_name == "research.inspect":
+            maximum = 0.0
+        else:
+            capability = next(
+                (c for c in self.discovery_catalog() if c.tool_name == tool_name), None
+            )
+            if capability is None:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "DISCOVERY_NOT_ADMITTED")
+            maximum = capability.max_cost_usd
         return ToolPolicy(
-            max_cost_usd=0.007
-            if tool_name == "research.search" and self.configuration.discovery_admitted()
-            else 0,
+            max_cost_usd=maximum,
             timeout_seconds=min(60, self.configuration.program.limits.operation_timeout_seconds),
         )
 
@@ -149,11 +172,13 @@ class AuthorizedResearchTools:
             and source.attribution_notice
             and (source.license_url or source.acquisition_origin == "CONTROLLED_FIXTURE")
         )[:50]
-        return self.configuration.discovery_admitted(), scopes
+        return bool(self.discovery_catalog()), scopes
 
     async def execute(self, request: ToolRequest) -> ToolResponse:
         if not self.ready():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_RIGHTS_CONFIGURATION_REVOKED")
+        if request.tool_name != "research.inspect":
+            self.policy(request.tool_name)  # Recheck registration/credentials before dispatch.
         response = await self.provider.execute(request)
         if contains_research_secret_or_payment_data(response.model_dump(mode="json")):
             raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_TOOL_TECHNICAL_PRIVACY_DENIED")
@@ -162,6 +187,8 @@ class AuthorizedResearchTools:
     async def revalidate(self, request: ToolRequest, response: ToolResponse) -> None:
         if not self.ready():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_RIGHTS_CONFIGURATION_REVOKED")
+        if request.tool_name != "research.inspect":
+            self.policy(request.tool_name)
         try:
             await self.provider.revalidate(request, response)
         except SourceDenied:
@@ -217,6 +244,7 @@ def compose_research(
     privacy: PrivacyReview | None = None,
     funded_model: ModelPort | None = None,
 ) -> ResearchApplicationService | None:
+    specialization = getattr(application, "specialization", None)
     path_value = os.environ.get("PIB_RESEARCH_CONFIGURATION")
     if not path_value or os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") != "DEV":
         return None
@@ -288,6 +316,8 @@ def compose_research(
     )
     tools = AuthorizedResearchTools(provider, sessions, path, configuration)
     versions = research_versions(configuration.program)
+    if specialization is not None:
+        versions = specialization.versions(versions)
     operations = PostgresRuntimeRepository(application.database, versions)
     runtime = RuntimeService(
         repository=operations,
@@ -300,12 +330,21 @@ def compose_research(
                 canonical=PostgresCanonicalIntentRepository(application.database),
                 authorization=application.service.authorization,
                 tools=tools,
+                source_directory=configured_source_directory(),
                 telemetry=application.telemetry,
                 tracking=PostgresTrackingRepository(application.database),
                 history=PostgresConversationHistory(application.database),
                 personalization=personalization,
                 personal_state=personal_state,
                 privacy=privacy,
+                specialization_catalog=specialization.catalog
+                if specialization is not None
+                else None,
+                specialization_session=(
+                    specialization.resolver(operations, application.service.authorization)
+                    if specialization is not None
+                    else None
+                ),
             )
         ),
         authorization=application.service.authorization,

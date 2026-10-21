@@ -1,6 +1,56 @@
+**21 October 2026: optional Source Directory integration v0.2.**
+The feature defaults off. For an explicitly approved experiment, set
+`PIB_CURATED_SOURCE_DIRECTORY_ENABLED=true` alongside the reviewed path/digest below;
+unset it or set it to `false` for the baseline. This grants no paid execution.
+New admissions retain the chosen mode. Disabled configuration is not read. Optional
+lookup failures are diagnosed without blocking research; prior admitted metadata
+stays pinned advisory context. New/changed invalid bytes are never admitted. Strict
+rights, IAM, privacy, accounting and evidence-integrity enforcement remain in force.
+[Current behavior](../architecture/curated-source-directory-v0.2.md) and
+[engineering evidence](../implementation/curated-source-directory-v0.2-report.md).
+The following v0.1 path/digest instructions still identify the unchanged data file.
+
+**20 October 2026: optional Curated Source Directory v0.1.**
+Generic and specialized Research work normally without a directory. To opt into
+reviewed metadata, set `PIB_CURATED_SOURCE_DIRECTORY_PATH` to the reviewed JSON and
+`PIB_CURATED_SOURCE_DIRECTORY_SHA256` to its `Get-FileHash -Algorithm SHA256` value
+converted to lowercase; restart through existing authorized development setup.
+The supplied file is `config/source-directory/curated-sources-v0.1.json`.
+Changing bytes requires separately reviewing versions and updating the digest.
+Do not set these variables to acquire sources: all candidates remain
+REVIEW_REQUIRED/CURATED_NOT_ENABLED, with NDTV's additional hold preserved.
+Existing DEV IAM, operating approval, live Source Rights and Runtime controls are
+still required; no paid execution or ingestion is authorized by setup.
+[Configuration/lifecycle contract](../architecture/curated-source-directory-v0.1.md)
+and [local verification](../implementation/curated-source-directory-v0.1-report.md).
+
 # PIB full-stack local developer setup (Windows DEV)
 
-**20 October 2026 — RES-05 OWNER ACCEPTED: Complete for development scope.** [Closure, accepted evidence and limits](../quality/reports/res05-owner-accepted-closure.md). Browser verification is **DEFERRED BY OWNER**, never PASS. Independent sufficiency evaluation and publication authority are unchanged. Earlier Partial/BLOCKED/PENDING entries below are historical campaign results; Cluster 6 / Issue #107 admission remains separate. RES-02/RES-08 acceptance is not granted by this closure.
+**20 October 2026: integrated RES module engineering increment.** Research v0.14
+combines the six-provider offline portfolio with dynamic trusted AI/ML and Cricket
+skills from the shared PII specialization registry v0.2, exact run-version
+attribution, lifecycle/revocation controls and contradiction
+investigation under unchanged independent sufficiency/publication gates.
+[Engineering coverage and verification](../implementation/cluster7-res-module-engineering-v0.1.md); [RES Architecture v0.1](../architecture/research-module-v0.1.md).
+Owner functional acceptance remains pending; workbook statuses are unchanged,
+including RES-05 Complete and its owner-deferred browser verification. No live
+provider enablement or paid execution is granted. Earlier dated entries are historical.
+
+**20 October 2026 â€” RES-05 OWNER ACCEPTED: Complete for development scope.** [Closure, accepted evidence and limits](../quality/reports/res05-owner-accepted-closure.md). Browser verification is **DEFERRED BY OWNER**, never PASS. Independent sufficiency evaluation and publication authority are unchanged. Earlier Partial/BLOCKED/PENDING entries below are historical campaign results; Cluster 6 / Issue #107 admission remains separate. RES-02/RES-08 acceptance is not granted by this closure.
+
+**Accelerated portfolio TEST:** [engineering report](../implementation/cluster7-portfolio-engineering-v0.2.md)
+records Python3.11, offline adapter/unit, isolated PostgreSQL and Dapr commands.
+Use explicit MockTransport/tariff/grants in TEST composition; no new vendor key,
+DEV mode, dependency or migration is required. Do not set real provider credentials
+or reuse approved study ledgers for these fixtures. The existing TEST Compose
+control-plane template is reused with its own network, volumes and loopback ports.
+
+**Cluster 7 discovery/reuse candidate:** [contract](../contracts/research-discovery-reuse-v0.1.md)
+and [local verification](../implementation/cluster7-increment2-report-v0.1.md).
+Use Python 3.11 (`.venv-ci/Scripts/python.exe` in the recorded Windows environment).
+The registry simulation is constructed only in TEST code; no new credential,
+subscription, DEV mode, environment variable or migration is required. Do not
+interpret catalog entries or Atlas documentation as paid execution approval.
 
 RES-05 development uses research v0.8 with `evidence-sufficiency=v0.1`; pending old
 executions must not silently resume under new versions. Run the focused sufficiency
@@ -412,3 +462,72 @@ boundary profile and the historical two-user pilot remain separate.
 Before an authorized model journey, follow [model capacity and financial preflight](../architecture/model-output-capacity-v0.1.md). Configure matching opt-in Runtime/financial profiles only in fresh authorized records; never reinterpret stopped ledgers. Preflight requires no provider calls.
 
 `PIB_MODEL_LOCK_TIMEOUT_SECONDS` bounds funded-model lock acquisition (default 300 seconds; finite positive overrides). A timeout is non-retryable and dispatches no provider call; it never releases another holder or changes financial authority.
+
+## RES module specialization configuration (unpaid development)
+
+Run the consolidated Python/frontend commands in the engineering report and use
+the existing isolated TEST lifecycle for PostgreSQL/Dapr. Never point these fixtures
+at DEV. New provider adapters still require explicit MockTransport and synthetic
+grants/tariffs; ordinary DEV continues its existing Exa/DISABLED modes.
+
+The responsibility-neutral registry/lifecycle lives in `pib.specialization`.
+Research is the only integrated consumer; the adapter supplies scope
+`understand-world` / `investigation`. Each skill also declares domain, task scope
+and governance status. Other consumers must explicitly request their own scope;
+they have contract-test coverage only. V0.1 control files are not silently migrated.
+
+The trusted ResearchProgram's `specialization_skill_ids` grants the allowed IDs
+(`ai-ml-research`, `cricket-news`); an empty tuple keeps generic research. This field
+is platform configuration, not a client/model permission. A catalogue registration
+needs exact version/digest, provenance, approval and independent evaluation references.
+ResearchExecution accepts an injected trusted SpecializationCatalog; default built-ins
+are development instruction definitions and never authorize paid dispatch.
+
+For restart-persistent lifecycle changes, an authorized platform operator initializes
+`default_specialization_catalog(control_path=Path(...), initialize_controls=True)`
+once at an owned local path, then loads that same path without initialization on
+every worker restart. Register all approved retained versions before configuring a
+custom catalog. The file contains lifecycle references only; it cannot load instructions
+or executable plugins. Keep it outside Git. One authorized writer serializes changes;
+readers reload at every eligibility/revalidation boundary. Missing/corrupt configured
+state fails closed. Without a configured path controls are process-local. No HTTP
+administration surface, distributed multiwriter support or new IAM permission is added.
+
+Use platform methods `activate`, `deactivate`, `deprecate` and `rollback`; the model
+can only select eligible exact references in the ordinary research decision. New
+versions affect new runs; existing pins remain exact until explicitly disabled or
+deprecated. A deployment must retain approved older definitions for existing pins.
+Changing active content or grants is never permission to resume an older financial
+campaign or bypass runtime version compatibility.
+
+## Optional specialization development
+
+Specialization v0.3 is explicitly injected at trusted composition through
+`pib.bootstrap.specialization.SpecializationPolicy(catalog, granted_skill_ids,
+approval_ref)`. Do not enable real models, providers or IAM accounts to test it.
+The default remains generic, including topics absent from the catalog. Use Python
+3.11 and `tests/unit/test_specialization_consumption.py`,
+`test_semantic_consumer_specialization.py`, `test_specialization_bootstrap.py` and
+`test_specialization_domains.py` for unpaid controls. Real PostgreSQL/Dapr scenarios
+use the repository's isolated TEST lifecycle, synthetic owners, scripted models and
+fixture sources; deployment credentials, credits, DEV volumes and historical ledgers
+are not test substitutes. See the v0.3 engineering report for reproducible commands.
+
+For guarded Research authorization failures, preserve the original operation and
+financial reservation. A missing response is not proof of zero cost. The local
+[IAM/model receipt correction](../implementation/iam-model-receipt-integrity-v0.1.json)
+adds safe correlation diagnostics and known-fee retention; it does not reconcile
+historical unknown charges or authorize paid retries.
+
+For an explicitly approved controlled RES browser witness, the TEST-only
+`python -m tests.res_browser_local_server` adapter exposes the existing specialized
+Cricket/sequential-provider fixtures through the existing frontend/authentication
+surface and RuntimeAPI lifecycle. It requires `PIB_TEST_DAPR=1`, an isolated TEST
+`PIB_TEST_POSTGRES_DSN`, the usual TEST Dapr settings and built `web/dist`;
+`PIB_TEST_BROWSER_PORT` selects its container port. Use a loopback-only TEST gateway
+and private execution network; never pass real model/provider credentials or DEV
+state. All model/provider/source/identity behavior is simulated. See the
+[approved journey](../implementation/cluster7-res-browser-acceptance-proposal-v0.1.md)
+and [actual browser witness](../quality/reports/cluster7-res-controlled-browser-v0.1.md)
+for exact scope, original source hashes, evidence, failures and unverified behavior.
+This adapter does not grant execution authority or replace owner acceptance.

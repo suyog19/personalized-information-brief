@@ -1,6 +1,69 @@
+**21 October 2026: Cluster 7 development scope owner accepted; integration review pending.**
+Source Directory AC1–AC6 are accepted within controlled TEST scope, including the
+inconclusive comparison. The advisory architecture and default OFF remain unchanged.
+Recorded input overhead was 75.9% without measured benefit; optimization/effectiveness
+remains follow-up. Simulated models/providers/sources/identity do not prove live quality
+or IAM readiness. Historical IAM and USD0.255768 financial uncertainty remain separate.
+[Owner decision and evidence](../implementation/cluster7-development-owner-accepted-closure-2026-10-21.md).
+All eleven RES acceptances remain intact. Earlier entries below are historical.
+
+**21 October 2026: Source Directory v0.2 focused engineering increment.**
+Shared optional metadata supplies compact applicability descriptions to the first
+Research decision, which selects at most four exact advisory references in the same
+operation. Later decisions receive selected full metadata only. Optional lookup
+failures are observable and preserve immutable advisory pins and ordinary research;
+source rights and all existing execution/publication gates remain binding. One
+marked gap discovery shares existing sufficiency, semantic revision and budgets.
+The feature defaults off. [Architecture](curated-source-directory-v0.2.md) and
+[engineering evidence](../implementation/curated-source-directory-v0.2-report.md).
+Effectiveness, manual browser acceptance and integration merge remain pending.
+
+**20 October 2026: Curated Source Directory v0.1 development candidate.**
+A shared optional metadata component supplies bounded source pointers to the
+existing Research decision, independently of Specialization and operational Source
+Rights. Pinned versions and current lifecycle checks accompany existing Runtime
+inspection; pointers never become evidence or acquisition authority.
+[Architecture and boundaries](curated-source-directory-v0.1.md). No additional
+agent, service, polling or World Knowledge store; functional acceptance is pending.
+
+**20 October 2026: Specialization v0.3 engineering candidate.** Shared optional domain
+expertise now has scoped application wiring across existing semantic consumers,
+pre-action guidance and separate evaluator criteria. Empty and partial catalogs
+retain generic operation. [Architecture](../architecture/specialization-v0.3.md),
+[consumer matrix](../implementation/specialization-v0.3-semantic-consumer-matrix.md)
+and [engineering evidence](../implementation/cluster7-specialization-v0.3-report.md).
+Owner acceptance and live semantic validation remain pending. RES-05 accepted evidence,
+browser deferral and all workbook statuses are unchanged. Earlier entries are historical.
+
 # Current working PIB system (development baseline)
 
+**20 October 2026: integrated RES module engineering increment.** Research v0.14
+combines the six-provider offline portfolio with dynamic trusted AI/ML and Cricket
+skills from the shared PII specialization registry v0.2, exact run-version
+attribution, lifecycle/revocation controls and contradiction
+investigation under unchanged independent sufficiency/publication gates.
+[Engineering coverage and verification](../implementation/cluster7-res-module-engineering-v0.1.md); [RES Architecture v0.1](research-module-v0.1.md).
+Owner functional acceptance remains pending; workbook statuses are unchanged,
+including RES-05 Complete and its owner-deferred browser verification. No live
+provider enablement or paid execution is granted. Earlier dated entries are historical.
+
 **20 October 2026 — RES-05 OWNER ACCEPTED: Complete for development scope.** [Closure, accepted evidence and limits](../quality/reports/res05-owner-accepted-closure.md). Browser verification is **DEFERRED BY OWNER**, never PASS. Independent sufficiency evaluation and publication authority are unchanged. Earlier Partial/BLOCKED/PENDING entries below are historical campaign results; Cluster 6 / Issue #107 admission remains separate. RES-02/RES-08 acceptance is not granted by this closure.
+
+**20 October: accelerated public-web portfolio candidate.** Research v0.12 uses
+PII capability-specific options and one, sequential or explicit bounded parallel
+selection; Runtime independently enforces complete reservation, durable batch
+membership, ambiguity and known-charge accounting. New adapters are offline-only;
+DEV remains Exa-only. Exact duplicate prevention and current reinspection preserve
+evidence authority. [Contract](../contracts/research-discovery-reuse-v0.1.md) and
+[engineering evidence](../implementation/cluster7-portfolio-engineering-v0.2.md).
+RES-05 owner-accepted closure is now merged from `sj-integrated`; RES-02/08 remain Partial.
+
+**20 October: discovery and reuse engineering candidate.** Research v0.11 chooses
+one admitted discovery operation from a PII catalog; typed operation-specific
+arguments survive the existing Runtime dispatch. DEV remains Exa-only; a zero-price
+TEST registry adapter demonstrates interoperability. Authorized historical source
+leads retain dated lineage and require inspection for current claims. World
+Knowledge and RES-05 publication authority are unchanged. [Contract and limits](../contracts/research-discovery-reuse-v0.1.md).
 
 [20 October final Validation](../quality/reports/res05-final-validation.md): researcher v0.10 and reviewer supplement v0.5
 improve complete supporting citations. Fresh component controls meet their oracles;
@@ -428,3 +491,11 @@ agent responsibility, canonical meaning, publication authority or retention rule
 changes; DEV pooling remains disabled. Execution evidence is not acceptance.
 
 [Model output capacity v0.1](model-output-capacity-v0.1.md) adds opt-in schema-owned ceilings beneath existing Runtime and financial gates, retaining legacy records and publication authority.
+
+Guarded Research model accounting now carries operation-bound, content-free usage
+evidence across policy failures. Runtime retains FAILED receipts and settles only
+known fees without publishing rejected output; unknown outcomes retain both budget
+reservations and block new external work. IAM failure diagnostics are bounded and
+exclude request bodies and credentials. This is a local engineering correction,
+not deployed DEV behavior or functional acceptance.
+[Scope and limitations](../implementation/iam-model-receipt-integrity-v0.1.json).

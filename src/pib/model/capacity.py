@@ -86,7 +86,7 @@ def operation_role(output_type: type[BaseModel]) -> Role:
     names = {c.__name__ for c in output_type.__mro__}
     if names & {"PrivacyDecision", "TaskPrivacyDecision"}:
         return "privacy"
-    if names & {"ResearchDecision"}:
+    if names & {"ResearchDecision", "SkillSelection"}:
         return "decision"
     if names & {"ResearchPublication", "WorldResearchSynthesis"}:
         return "synthesis"

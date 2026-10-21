@@ -4,7 +4,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from pib.agents.research.models import ResearchDecision, ResearchInput
+from pib.agents.research.models import DirectoryResearchDecision, ResearchDecision, ResearchInput
 from pib.core.research_review import ResearchReviewResponse, SufficiencyResearchReviewResponse
 from pib.memory.task_privacy import Path, TaskPrivacyBuilder, TaskPrivacyDocument
 from pib.persistence.research import ResearchPublication
@@ -16,6 +16,7 @@ def research_output_document(
 ) -> TaskPrivacyDocument:
     if output_type not in {
         ResearchDecision,
+        DirectoryResearchDecision,
         ResearchPublication,
         ResearchReviewResponse,
         SufficiencyResearchReviewResponse,
@@ -31,7 +32,16 @@ def research_output_document(
             raise ValueError("output reference outside admitted resources")
         bindings[path] = ref
 
-    if isinstance(value, ResearchPublication):
+    if isinstance(value, DirectoryResearchDecision):
+        for i, ref in enumerate(value.curated_source_ids):
+            resolve(
+                ("curated_source_ids", i),
+                ref,
+                {s.source_id for s in context.curated_sources.sources}
+                if context.curated_sources is not None
+                else set(),
+            )
+    elif isinstance(value, ResearchPublication):
         for field in ("outcome", "briefing"):
             resolve((field, "run_ref"), getattr(value, field).run_ref, {context.run_ref})
             resolve(

@@ -20,10 +20,12 @@ from pib.bootstrap.focused_investigations import FocusedInvestigations, focused_
 from pib.bootstrap.research import AuthorizedResearchTools
 from pib.bootstrap.research_execution import ResearchExecution, research_versions
 from pib.runtime.execution import RuntimeService
+from pib.source_directory import configured_source_directory
 
 
 def configure_conversations(api: Any, privacy: Any, binding: ConversationFinancialBinding) -> None:
     app, product = api.application, api.product
+    specialization = getattr(app, "specialization", None)
     if product is None or product.conversations is None or product.research is None:
         raise ValueError("Conversation requires supported briefing and knowledge composition")
     model = app.model
@@ -177,6 +179,9 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
     model._conversation_pre_dispatch = raw_dispatch_check
     versions = conversation_versions(app.repository.deployed_versions)
     child_versions = focused_versions(research_versions(research.program))
+    if specialization is not None:
+        versions = specialization.versions(versions)
+        child_versions = specialization.versions(child_versions)
     children = FocusedInvestigations(
         app.database, service, research, app.runtime, child_versions, finance
     )
@@ -201,9 +206,16 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
         canonical=PostgresCanonicalIntentRepository(app.database),
         authorization=app.service.authorization,
         tools=tools,
+        source_directory=configured_source_directory(),
         telemetry=app.telemetry,
         privacy=privacy,
         focused_check=children.check,
+        specialization_catalog=specialization.catalog if specialization is not None else None,
+        specialization_session=(
+            specialization.resolver(child_operations, app.service.authorization)
+            if specialization is not None
+            else None
+        ),
     )
     app.runtime.register_execution_service(
         child_versions.agent_definition,
@@ -225,6 +237,11 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
         input_price=binding.input_price_usd,
         output_price=binding.output_price_usd,
         handoffs=children,
+        specialization_session=(
+            specialization.resolver(operations, app.service.authorization)
+            if specialization is not None
+            else None
+        ),
     )
     execution.max_outcomes = (
         binding.operating_limits.max_outcomes if binding.operating_limits else 12

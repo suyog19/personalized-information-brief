@@ -18,11 +18,12 @@ from urllib.parse import parse_qsl, unquote, urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
 import httpx
-from pydantic import ValidationError
+from pydantic import JsonValue, ValidationError
 
 from pib.core.research import RetrievalStatus, SourceObservation
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
+from pib.tools.discovery import EXA_CAPABILITY, DiscoveryAdapter, DiscoveryCapability
 from pib.tools.models import ToolRequest, ToolResponse
 from pib.tools.research import (
     RESEARCH_TOOL_VERSION,
@@ -454,6 +455,42 @@ class ExaSearchAdapter:
             return grant
         return None
 
+    def capability(self) -> DiscoveryCapability | None:
+        grant = self._grant()
+        if not self.api_key or grant is None:
+            return None
+        return DiscoveryCapability(
+            capability_ref=EXA_CAPABILITY,
+            provider_ref="exa",
+            tool_name="research.search",
+            argument_contract="metadata-query-v0.1",
+            description="General public-web metadata discovery using Exa auto search; "
+            "ranked original URL candidates only, no contents or provider synthesis.",
+            max_results=10,
+            max_cost_usd=self.max_cost_usd,
+            rights_ref=grant.rights_ref,
+            execution_kind="LIVE_ADAPTER",
+        )
+
+    async def discover(self, arguments: dict[str, JsonValue]) -> ToolResponse:
+        try:
+            request = SearchRequest.model_validate(arguments)
+        except ValidationError:
+            return self._result(SourceToolStatus.INVALID, "Invalid bounded discovery arguments")
+        return await self.search(request)
+
+    async def revalidate_discovery(self, result: SearchResult) -> None:
+        if result.status == SourceToolStatus.OK:
+            grant = self._grant()
+            if (
+                not self.api_key
+                or not grant
+                or grant.rights_ref != result.rights_ref
+                or result.retention_until is None
+                or result.retention_until <= self.clock()
+            ):
+                raise SourceDenied("Cached discovery rights expired or revoked")
+
     async def search(self, request: SearchRequest) -> ToolResponse:
         if contains_obvious_secret_or_payment_data(request.query):
             return self._result(SourceToolStatus.DENIED, "Discovery query privacy gate denied")
@@ -509,6 +546,9 @@ class ExaSearchAdapter:
                     "Provider reported tariff overrun; no discovery metadata released",
                     cost=cost,
                 )
+        except (KeyError, TypeError, ValueError, ValidationError) as exc:
+            raise ToolDispatchAmbiguous("Malformed discovery usage; reconcile charge") from exc
+        try:
             raw_candidates = payload["results"]
             if not isinstance(raw_candidates, list) or len(raw_candidates) > request.max_results:
                 raise ValueError("invalid candidate count")
@@ -550,10 +590,12 @@ class ExaSearchAdapter:
                 cost_usd=cost,
                 provider_response_ref=response_ref,
             )
-        except (KeyError, TypeError, ValueError, ValidationError) as exc:
-            raise ToolDispatchAmbiguous(
-                "Malformed discovery response; charge requires reconciliation"
-            ) from exc
+        except (KeyError, TypeError, ValueError, ValidationError):
+            return self._result(
+                SourceToolStatus.UNAVAILABLE,
+                "Completed discovery; malformed metadata withheld",
+                cost=cost,
+            )
 
     @staticmethod
     def _result(status: SourceToolStatus, reason: str, cost: float = 0) -> ToolResponse:
@@ -564,65 +606,97 @@ class ExaSearchAdapter:
 
 
 class ResearchToolProvider:
-    def __init__(self, search: ExaSearchAdapter, inspection: PublicSourceInspector) -> None:
+    def __init__(
+        self,
+        search: ExaSearchAdapter,
+        inspection: PublicSourceInspector,
+        *,
+        additional_discovery: tuple[DiscoveryAdapter, ...] = (),
+    ) -> None:
         self.search = search
         self.inspection = inspection
+        self.discovery: dict[str, DiscoveryAdapter] = {"research.search": search}
+        capability_refs = {EXA_CAPABILITY}
+        for adapter in additional_discovery:
+            capability = adapter.capability()
+            if capability is None:
+                raise ValueError("additional discovery must be admitted at registration")
+            if (
+                capability.tool_name in self.discovery
+                or capability.tool_name == "research.inspect"
+                or capability.capability_ref in capability_refs
+            ):
+                raise ValueError("duplicate discovery registration")
+            self.discovery[capability.tool_name] = adapter
+            capability_refs.add(capability.capability_ref)
+
+    def discovery_catalog(self) -> tuple[DiscoveryCapability, ...]:
+        return tuple(
+            capability
+            for adapter in self.discovery.values()
+            if (capability := adapter.capability()) is not None
+        )
 
     async def execute(self, request: ToolRequest) -> ToolResponse:
         if request.tool_version != RESEARCH_TOOL_VERSION:
             return ExaSearchAdapter._result(SourceToolStatus.INVALID, "Unsupported tool version")
-        try:
-            if request.tool_name == "research.search":
-                response = await self.search.search(SearchRequest.model_validate(request.arguments))
+        if request.tool_name in self.discovery:
+            adapter = self.discovery[request.tool_name]
+            capability = adapter.capability()
+            if capability is None or capability.tool_version != request.tool_version:
+                return ExaSearchAdapter._result(
+                    SourceToolStatus.DENIED, "Discovery operation no longer admitted"
+                )
+            response = await adapter.discover(request.arguments)
+            try:
                 result_search = SearchResult.model_validate(response.content)
-                admitted = []
-                for candidate in result_search.candidates:
-                    try:
-                        grant = self.inspection.grant_for(str(candidate.url))
-                        admitted.append(
-                            candidate.model_copy(
-                                update={
-                                    "source_rights_eligible": True,
-                                    "admission_reason": (
-                                        "Rights granted; DNS and robots remain unchecked"
-                                    ),
-                                    "source_rights_ref": grant.rights_ref,
-                                    "source_rights_expires_at": grant.expires_at,
-                                }
-                            )
+            except ValidationError:
+                return ExaSearchAdapter._result(
+                    SourceToolStatus.UNAVAILABLE,
+                    "Completed discovery; invalid metadata withheld",
+                    cost=response.cost_usd,
+                )
+            admitted = []
+            for candidate in result_search.candidates:
+                try:
+                    grant = self.inspection.grant_for(str(candidate.url))
+                    admitted.append(
+                        candidate.model_copy(
+                            update={
+                                "source_rights_eligible": True,
+                                "admission_reason": (
+                                    "Rights granted; DNS and robots remain unchecked"
+                                ),
+                                "source_rights_ref": grant.rights_ref,
+                                "source_rights_expires_at": grant.expires_at,
+                            }
                         )
-                    except (SourceDenied, ValueError):
-                        admitted.append(candidate)
-                result_search = result_search.model_copy(update={"candidates": tuple(admitted)})
-                return ToolResponse(
-                    content=result_search.model_dump(mode="json"),
-                    cost_usd=response.cost_usd,
-                    provider_response_ref=response.provider_response_ref,
-                )
-            if request.tool_name == "research.inspect":
-                result = await self.inspection.inspect(
-                    InspectRequest.model_validate(request.arguments), request.operation_ref
-                )
-                return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0)
-        except ValidationError:
-            return ExaSearchAdapter._result(
-                SourceToolStatus.INVALID, "Invalid bounded tool arguments"
+                    )
+                except (SourceDenied, ValueError):
+                    admitted.append(candidate)
+            result_search = result_search.model_copy(update={"candidates": tuple(admitted)})
+            return ToolResponse(
+                content=result_search.model_dump(mode="json"),
+                cost_usd=response.cost_usd,
+                provider_response_ref=response.provider_response_ref,
             )
+        if request.tool_name == "research.inspect":
+            try:
+                inspection_request = InspectRequest.model_validate(request.arguments)
+            except ValidationError:
+                return ExaSearchAdapter._result(
+                    SourceToolStatus.INVALID, "Invalid inspection request"
+                )
+            result = await self.inspection.inspect(inspection_request, request.operation_ref)
+            return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0)
         return ExaSearchAdapter._result(SourceToolStatus.INVALID, "Unknown research capability")
 
     async def revalidate(self, request: ToolRequest, response: ToolResponse) -> None:
         """Recheck rights on every Runtime replay; expired content must never be released."""
-        if request.tool_name == "research.search":
+        if request.tool_name in self.discovery:
             result = SearchResult.model_validate(response.content)
+            await self.discovery[request.tool_name].revalidate_discovery(result)
             if result.status == SourceToolStatus.OK:
-                grant = self.search._grant()
-                if (
-                    not grant
-                    or grant.rights_ref != result.rights_ref
-                    or result.retention_until is None
-                    or result.retention_until <= self.search.clock()
-                ):
-                    raise SourceDenied("Cached discovery rights expired or revoked")
                 for candidate in result.candidates:
                     if candidate.source_rights_eligible:
                         current = self.inspection.grant_for(str(candidate.url))
@@ -679,6 +753,9 @@ class ResearchToolProvider:
                         raise SourceDenied(
                             "Cached original navigation provenance or rights invalid"
                         )
+
+        else:
+            raise SourceDenied("Cached discovery capability is no longer registered")
 
     async def revalidate_observation(self, observation: SourceObservation) -> None:
         """Rights recheck for retained evidence before model or owner-view release.

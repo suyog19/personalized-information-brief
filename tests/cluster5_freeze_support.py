@@ -88,6 +88,9 @@ def assert_historical_freeze(study):
     } == {
         "src/pib/agents/research/skills.py",  # Pre-existing versioned author skill drift.
         "src/pib/agents/research/agent.py",
+        # Optional specialization adapters changed; historic paid manifests remain frozen.
+        "src/pib/agents/knowledge_learning/feedback.py",
+        "src/pib/agents/knowledge_learning/independent.py",
         "src/pib/core/research_review.py",
         "src/pib/adapters/model/local_acceptance_budget.py",
         # Active platform-capacity code drift; frozen manifests/gates stay exact.
@@ -95,6 +98,8 @@ def assert_historical_freeze(study):
         "src/pib/adapters/openai/model.py",
         "src/pib/model/models.py",
         "src/pib/runtime/policy.py",
+        # Receipt-safe IAM diagnostics changed active code; archived dispatch stays blocked.
+        "src/pib/adapters/platform_iam/authorization.py",
         "src/pib/adapters/model/local_knowledge_privacy.py",  # Issue #107 policy v0.2.
     }
     # This is the actual dispatch entry, before IAM, provider or financial setup.

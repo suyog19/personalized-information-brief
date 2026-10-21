@@ -1,0 +1,311 @@
+{
+  "schema_version": "development-local-integration-v0.3",
+  "external_expenditure_usd": 0,
+  "real_model_semantic_evidence": false,
+  "owned_test_project": "pii-test-specv3ip-d28a58855f4d4588a13fe05a9ce33194",
+  "initial": {
+    "source_head": "770ec12351b3d3d8cdcf18053a769ccadff84f90",
+    "source_files": 319,
+    "source_sha256": "515f37d3e4a886652fe5ea5b8d4d5a538ca543351aebd270972ad7ca68621533",
+    "source_unchanged": true,
+    "passed": 172,
+    "failed": 1,
+    "skipped": 0,
+    "warnings": 0,
+    "seconds": 1046.29,
+    "postgres_passed": 149,
+    "dapr_passed": 23,
+    "dapr_failed": 1,
+    "failed_test": "test_platform_disabled_legacy_grants_use_generic_without_selector_or_publication_bypass",
+    "failed_run_ref": "res_80f3205b1ed94dc583afc716dedbc678",
+    "error": "RESEARCH_COMPLETION_PRIVACY_DENIED",
+    "cause_field": "review.checkpoints[0].action_ref",
+    "selection": [
+      "tests/integration/test_res_module_skills.py",
+      "tests/integration/test_res05_longitudinal.py",
+      "tests/integration/test_research_storage.py",
+      "tests/integration/test_integrated_research_storage.py",
+      "tests/integration/test_research_budget_freeze.py",
+      "tests/integration/test_research_financial_status.py",
+      "tests/integration/test_research_history_context.py",
+      "tests/integration/test_retained_research_reads.py",
+      "tests/integration/test_world_knowledge.py",
+      "tests/integration/test_world_reconciliation_revision.py",
+      "tests/integration/test_world_historical_duplicates.py",
+      "tests/integration/test_world_continuity_context.py",
+      "tests/integration/test_specialization_learning_conversation.py",
+      "tests/integration/test_conversation_execution.py",
+      "tests/integration/test_feedback_learning.py",
+      "tests/integration/test_model_learning_boundary.py",
+      "tests/integration/test_feedback_effect_recovery.py",
+      "tests/integration/test_feedback_lifecycle_ownership.py",
+      "tests/integration/test_conversation_feedback.py",
+      "tests/integration/test_learning_boundaries.py",
+      "tests/runtime/test_res_module_workflow.py",
+      "tests/runtime/test_portfolio_research_workflow.py",
+      "tests/runtime/test_integrated_research_workflow.py",
+      "tests/runtime/test_final_brief_workflow.py::test_durable_final_composition_history_and_withholding[attention]",
+      "tests/runtime/test_final_brief_workflow.py::test_durable_final_composition_history_and_withholding[attention-world]",
+      "tests/runtime/test_final_brief_workflow.py::test_durable_final_composition_history_and_withholding[attention-unrenderable]"
+    ]
+  },
+  "followup": {
+    "source_head": "dff0f25478e9079f806c465bea0961724b6d97f7",
+    "source_files": 319,
+    "source_sha256": "79c02449536961359d033d14a9990a37571c9ae0c70a9def37e0b57c44c52e36",
+    "source_unchanged": true,
+    "passed": 21,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 0,
+    "seconds": 255.89,
+    "postgres_passed": 15,
+    "dapr_passed": 6,
+    "selection": [
+      "tests/integration/test_specialization_learning_conversation.py",
+      "tests/runtime/test_res_module_workflow.py::test_platform_domain_policy_owns_selection_review_and_publication_without_legacy_grants",
+      "tests/runtime/test_res_module_workflow.py::test_platform_disabled_legacy_grants_use_generic_without_selector_or_publication_bypass",
+      "tests/runtime/test_res_module_workflow.py::test_platform_same_app_domain_intent_planning_research_attention_and_final_brief"
+    ],
+    "synthetic_runtime_ids": [
+      {
+        "run_id": "conversation-runtime:ctn_ec94104a9d525b3d2cf173844be082fb",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "conversation-runtime:ctn_00877b5ba4fec159bd634070ae115a82",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "feedback:61bfd60de229d3fffa21fb9860b3b9249fe76f3a7b95434d92abcac09b3750e5",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "feedback:d60bc62f1a1941fe265ac5d6286ec5f98c2e58527f5942a117c497f85c55dcd5",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "feedback-learning:5d679231fa4372517ebf64950fd2f2b428ba7a08084e34e44ddacb5277b998dc",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "feedback-learning:6808fd779900f5373b1c2a1e8ae02a9fc1f9c9862bca4b3bf47a6b698606e86b",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "conversation-runtime:ctn_6d963a187f1d80856d22cf95c697e425",
+        "status": "FAILED"
+      },
+      {
+        "run_id": "specialized-learning:1833c36905e844b6b9f77e31e130d422",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "specialized-learning:84821885477244dc83b6a72b255e0806",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "specialized-learning:10009090381f483e96b818fe6e879246",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "specialized-learning:5989a92c41f941618e41bf13a910de19",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "specialized-learning:01886615f8af41678bc66618dc567190",
+        "status": "FAILED"
+      },
+      {
+        "run_id": "specialized-learning:ca8b1b459f4f4762b2d99dd599614bc5",
+        "status": "FAILED"
+      },
+      {
+        "run_id": "specialized-learning:54569aefbf964481bef12ff2d187579c",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "specialized-learning:c579e0eb3ff148daa1c708cfa5777303",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "run:28510203c45649b9a638b5d513dca7a1",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "research-runtime:2e02cbe7034f9a2a93286d2126ed8728f45f5a0e8bb4f17e0277ddb7338c347b",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "run:de79ba69c3964bdf84e41b7b76e43c58",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "research-runtime:d99f6388e456fc08915cf7d245ead6230a193922ea40f48af976ded6fec96669",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "run:47b19bc7d73942ceb59ca62d4553652c",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "research-runtime:c4da3d6caf0f6aa53739f97e3d38751da4dc253e0b09dbe1146bbeb2176c2f24",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "run:36df4a661eb94ac9864b033ed77f9a36",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "research-runtime:a12260d0706d8490008a3dfcc208bdd1977391a75d1a03035e0fefe8912a211a",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "run:b68c68c348da497ca5dc39dd8b4a6afe",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "research-runtime:f6249d2fecfa8219f671bfc88dd8ab02e067eac2748276f4f508bd81bd13facf",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "research-runtime:b90fe298349cb02374c98e25d7da6151e67a59f377ec61c55ff8e597e5bbffa3",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "run:ae59f39dc2a94edc80cdabfa8fdc1dff",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "research-runtime:51c3d41ad8d09545ea6cd3aa9f5f935ac618eb1698fcc6e0ad6d7d6ad71e9e96",
+        "status": "COMPLETED"
+      },
+      {
+        "run_id": "research-runtime:425e1e2d0efab1c01ee436c13eead4aeddb8a936d68f6c9e9c9a34f0c17ad43d",
+        "status": "COMPLETED"
+      }
+    ]
+  },
+  "changed_source_hashes_between_witnesses": {
+    "src/pib/memory/research_privacy.py": {
+      "initial": "8116aa0a0373dce478b3241d43912d0586a13d974f63264099ae4722a24b2947",
+      "followup": "024f0e77985e2352cdae30ffa3f33e313ec5896a7530e0a06dbccd2a7833a27c"
+    },
+    "src/pib/model/models.py": {
+      "initial": "eed84145f7ce08beed4a747a2947bb70925609ac8f66e1e5c18cfecfce30da7f",
+      "followup": "6e71394b7f5d24b284b44651751daea8e11560b5784be684e338a2a41bc01cef"
+    },
+    "src/pib/runtime/model.py": {
+      "initial": "d6f6d366cff6d103132c3873c13898762bfaf9983dbd4598c9625123431e7293",
+      "followup": "2bf8e9ed5220fb78be1c4f283f3804afbb48830e95306751c79aa3dcad69d0a4"
+    },
+    "src/pib/specialization/consumption.py": {
+      "initial": "06091550066ec883769baf698fd75b1593771fc6971bd55fc6926d896a90f5fa",
+      "followup": "d97bff8c5b67bdaa9128dedb91e32142683d77fa31895ffb9baba8c506f7ee92"
+    },
+    "tests/integration/test_specialization_learning_conversation.py": {
+      "initial": "c95940fa5712bed366563158ba176545feaf62a3c04d2cd3feb99a234b80b3c1",
+      "followup": "b70fe1eda41ab44962fc305e54ae87ebe2382e002560aecdfbedaf64595ae5dd"
+    },
+    "tests/runtime/res_module_support.py": {
+      "initial": "16e6578c07dfcb53b230f72e85facdd6a96db88fd42f1568ab3a2032d2442158",
+      "followup": "bfea412cc05fad4029359b4d7dee71c8c02bd08593e341a8d01126ea8f71124e"
+    },
+    "tests/runtime/test_res_module_workflow.py": {
+      "initial": "20d0bc934839c9d9459faacdac062a0c922251e7cc1517b5024ae524522f75f7",
+      "followup": "7e9e718dee5eea3436c5cc63eb84985cc18da7291fc4480671144a86286fdf19"
+    },
+    "tests/specialization_support.py": {
+      "initial": "fb2e2cf07d673a6f3a3c7440b59125ff67befa21dee2965b0b4123ea9e197af6",
+      "followup": "75c950c0e54be4e7d14c4be62341c277fc33ce534ebccb841a8d2306d758fddf"
+    }
+  },
+  "local_evidence_sha256": {
+    "specialization-v3-source.json": "1316de4936d0afecf0093768fe049abb95f92020f8189a5c8266c8f5b933c8f9",
+    "specialization-v3-source-after.json": "e332ad159aee04b510bcf08d9e82ce9d75ebcfe0582ab72550f3b1afb8f62970",
+    "specialization-v3-consolidated.log": "61a66adc1783d491809a4bcfdb6885d80b7f744d4b6719b2c91e833f34f2ab15",
+    "specialization-v3-consolidated.xml": "41e8454b13fab850a4c51a9d3287bedda98b8c5b167db1aa91c927f3521a0ab6",
+    "specialization-v3-synthetic-runs.json": "c2aa49c2d3f32d149581b0bb8ab6c85422f61a09b82276c9414c78b40a2bcbfc",
+    "specialization-v3-newline-normalization.json": "dd5de18475b8fe41a7cd00868d39ef2dab0cf0e797660409c0bba276c7683825",
+    "specialization-v3-followup-source.json": "d9e6b6b6700e8ece65e36d5c05d66616c7f01b3a9cc0108136b2878c81853adf",
+    "specialization-v3-followup-source-after.json": "542c5c8bd32e946cd896b821dea13432c0e00007df0a7ea2c85997d8ee9bb25b",
+    "specialization-v3-followup.log": "80a21112202803722aaf53a862c582ec50150f2870a53a2c8b24bdf7b2faffaf",
+    "specialization-v3-followup.xml": "599898439ad738c122f1cd89d5306c9da0589841e8cc7c4de9629be660eded7d",
+    "specialization-v3-followup-synthetic-runs.json": "2bce7ca82f272b6333a1ef712feaa1134ac0de0d230dd96931f00574ed80cfdc",
+    "testdeps-inventory.json": "2f60aaaa3ce7735cceeeed4aee2dd609c471fc1bea03c319d402d481cd31f6c7",
+    "ipam-override.json": "cb9abb2b2d7e1928a7344529a83fb03ecb1d381e4224c8a126112149b407aba5",
+    "specialization-v3-owned-stop.json": "6aadf49aeaf4f8846e195198e03382db041e0cf15845a423fe860378f5171c3a",
+    "specialization-v3-world-attempt1-source.json": "28a4d9a2bd469552b32a352c5cc8b96d353aaaad3e216c1e319618e515aa0c4a",
+    "specialization-v3-world-attempt1-source-after.json": "edc3fbbc77c5dcf8fcabdd54cf0ec79b77afaa703d28afcf5faf8b8e6fe5fd1d",
+    "specialization-v3-world-attempt1.log": "6c1b77ead6edf1186fdf0477b4a4dfb081d09c967efd709f7bee17178a958241",
+    "specialization-v3-world-attempt1.xml": "6a1046ac3360a6b43851132bf8fdba451ac56bd4ca62ff8e8bc38c1040eb1e5d",
+    "specialization-v3-world-source.json": "b1ad7014b144c46a59b0b609e7618ddbe0648c706f1b5c9d077f89628ae6830c",
+    "specialization-v3-world-source-after.json": "d00a5f52fbe8a521f1c05302b46f647921c995244c85e1c81e53263f1ee48531",
+    "specialization-v3-world.log": "3a262912c21cf09e9cb17e23539128b3b4032d19e461655b76d9669294d4a8ef",
+    "specialization-v3-world.xml": "8bf82282096059ced67bd0813333c55ee94421ccfc94e7494072d04d6f420d68",
+    "specialization-v3-world-synthetic-runs.json": "34c3eed48d06851d6bede549cd6bba5b2561e4b997d7d76cbf6f55d7cbf83428",
+    "specialization-v3-world-owned-start.json": "9657b161bcd28eaf85208f23ca7608f9db7d9cc47e24b4433c130b76d7969e93",
+    "specialization-v3-world-owned-stop.json": "c74d903fef19b49d49c30ae5d8406305ad3a9564f84bfe717fba00ba79ef0423"
+  },
+  "owned_resource_shutdown": {
+    "stopped_container_count": 6,
+    "all_stopped": true,
+    "volumes_preserved": true,
+    "networks_preserved": true,
+    "no_prune": true,
+    "final_source_unchanged": true
+  },
+  "world_supplement": {
+    "source_head": "4a6c90f2c0af1b19cc4591b8f6379d5c2e0b8d95",
+    "source_files": 320,
+    "source_sha256": "6cca06ce5f65f8442d2fedca4eb877649c697b337a7e5a1e15b9da1671b0cdb8",
+    "source_unchanged": true,
+    "previous_319_unchanged": true,
+    "production_source_changes": false,
+    "new_test_commit": "4b69d43",
+    "node": "tests/integration/test_specialization_world_reconciliation.py::test_domain_scoped_research_reconciles_authorized_retained_world_atomically",
+    "attempt1": {
+      "passed": 0,
+      "failed": 1,
+      "warnings": 7,
+      "seconds": 9.01,
+      "cause": "Fixture review used a different observation tuple order than authoritative PostgreSQL retrieval; unvalidated model_copy URLs also warned. Existing review fingerprint gate rejected it."
+    },
+    "final": {
+      "passed": 1,
+      "failed": 0,
+      "warnings": 0,
+      "skipped": 0,
+      "seconds": 6.42
+    },
+    "scope": "Actual ResearchAgent/ResearchReviewer direct scripted ModelPort, PostgreSQL source/admission/publication and World authorized retrieval/atomic reconciliation; explicit fixture Runtime checkpoint. Not a new DurableModelGateway/Dapr/platform-policy selection or RES-05 sufficiency witness.",
+    "synthetic_runs": [
+      {
+        "runtime_run_id": "runtime:f657ce74c7af4d8ab61c51f890ae06d3",
+        "status": "COMPLETED",
+        "research_run_ref": "research:01c53e1a5a564453ae252e8660734e7d",
+        "research_commit": true
+      },
+      {
+        "runtime_run_id": "runtime:1d09caa51f054fb29309278c26769ee8",
+        "status": "COMPLETED",
+        "research_run_ref": "research:96829f78afdc467a9dc8c44ab8c96a8c",
+        "research_commit": false
+      },
+      {
+        "runtime_run_id": "runtime:3721e93b6ece453abd7fdb0f8a31b293",
+        "status": "COMPLETED",
+        "research_run_ref": "research:0318918db84a4aa0bd120e292759f33d",
+        "research_commit": true
+      },
+      {
+        "runtime_run_id": "runtime:e93264df35f8448b828b16a92a4f12be",
+        "status": "COMPLETED",
+        "research_run_ref": "research:deaa2d04abd748baa489cfa046f57506",
+        "research_commit": true
+      }
+    ],
+    "all_six_owned_containers_stopped": true,
+    "volumes_preserved": true
+  }
+}

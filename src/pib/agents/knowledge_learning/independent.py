@@ -41,10 +41,12 @@ class IndependentlyReviewedLearning:
         revalidate: Callable[[], Awaitable[None]],
         max_output_tokens: int = 2500,
         contexts: tuple[FeedbackLearningContext, ...] = (),
+        critic_model: ModelPort | None = None,
     ) -> None:
         self.model, self.revalidate = model, revalidate
         self.max_output_tokens = max_output_tokens
         self.contexts = contexts
+        self.critic_model = critic_model if critic_model is not None else model
 
     async def evaluate(
         self,
@@ -89,7 +91,7 @@ class IndependentlyReviewedLearning:
             "review_version": INDEPENDENT_LEARNING_VERSION,
         }
         digest = fingerprint(payload)
-        response = await self.model.generate(
+        response = await self.critic_model.generate(
             ModelRequest(
                 operation_ref=request.operation_ref + ":independent-review",
                 instructions=INSTRUCTIONS,

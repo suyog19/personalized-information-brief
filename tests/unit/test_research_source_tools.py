@@ -387,7 +387,7 @@ def test_source_excerpt_credentials_are_not_released_or_fingerprinted() -> None:
     assert "do-not-retain" not in result.model_dump_json()
 
 
-def test_secret_provider_identifier_keeps_dispatch_ambiguous_without_emitting_secret() -> None:
+def test_secret_provider_identifier_is_withheld_and_known_charge_survives() -> None:
     adapter = ExaSearchAdapter(
         "fixture-only",
         discovery_grant,
@@ -403,9 +403,9 @@ def test_secret_provider_identifier_keeps_dispatch_ambiguous_without_emitting_se
         ),
         clock=lambda: NOW,
     )
-    with pytest.raises(ToolDispatchAmbiguous) as error:
-        asyncio.run(adapter.search(SearchRequest(query="primary")))
-    assert "do-not-retain" not in str(error.value)
+    response = asyncio.run(adapter.search(SearchRequest(query="primary")))
+    assert response.content["status"] == "UNAVAILABLE" and response.cost_usd == 0.007
+    assert "do-not-retain" not in response.model_dump_json()
 
 
 def test_opaque_provider_identifier_is_not_mistaken_for_payment_content() -> None:

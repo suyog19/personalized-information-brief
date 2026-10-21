@@ -1,0 +1,941 @@
+{
+  "version": "specialization-v0.3-local-verification",
+  "scope": "Unpaid development engineering; no owner acceptance or live semantic reliability claim",
+  "reviewed_start": "3ade8878ef89d6f38c7ff305a01ec58dd9f4d083",
+  "integration_ancestor": "b6da4dd7cc49680a8b02c192d76d120f49d8cab9",
+  "branch": "feat/cluster7-discovery-reuse",
+  "external_spend_usd": {
+    "estimated": 0,
+    "actual": 0,
+    "live_model_provider_calls": 0
+  },
+  "verification": {
+    "python": {
+      "command": ".venv-ci/Scripts/python.exe scripts/verify.py fast --part python",
+      "python": "3.11.9",
+      "passed": 2434,
+      "skipped": 5,
+      "warnings": 2,
+      "pytest_seconds": 103.14,
+      "result": "PASS",
+      "development_corpus_count": 34,
+      "limitations": [
+        "Five native Linux/POSIX ACL or ownership checks skipped on Windows",
+        "Two existing negative-fixture Pydantic serializer warnings",
+        "Scripted semantics do not establish real-model quality"
+      ],
+      "source_revision": "182a342",
+      "ruff_files_formatted": 1320,
+      "mypy_source_files": 248
+    },
+    "frontend": {
+      "cwd": "web",
+      "commands": [
+        "npm.cmd test",
+        "npm.cmd run build"
+      ],
+      "passed": 134,
+      "test_files": 10,
+      "result": "PASS",
+      "typescript_vite": "PASS"
+    },
+    "initial_python_failure": {
+      "passed": 2341,
+      "failed": 40,
+      "skipped": 5,
+      "warnings": 2,
+      "seconds": 104.45,
+      "reason": "Four stale current mapping hashes plus expected active-source drift in two approved learning adapters; frozen manifests untouched",
+      "targeted_recheck": {
+        "passed": 144,
+        "seconds": 75.15,
+        "result": "PASS"
+      }
+    },
+    "subsequent_python_before_final_receipt_edges": {
+      "passed": 2404,
+      "skipped": 5,
+      "warnings": 2,
+      "seconds": 102.18,
+      "result": "PASS"
+    },
+    "integration": {
+      "result": "PASS_AFTER_RETAINED_FAILURE_AND_SCOPED_CORRECTION",
+      "interim_postgres_consumers": {
+        "passed": 15,
+        "seconds": 97.11
+      },
+      "interim_platform_dapr": {
+        "passed": 3,
+        "seconds": 86.3
+      },
+      "interim_same_app_full_flow": {
+        "passed": 2,
+        "deselected": 9,
+        "seconds": 86.68,
+        "scope": "Actual Intent/canonical, monitoring planning, Research, Attention/exposure, final Brief; Cricket explicit date/cutoff clarification through HTTP response"
+      },
+      "initial_broad_consolidated": {
+        "passed": 172,
+        "failed": 1,
+        "skipped": 0,
+        "warnings": 0,
+        "seconds": 1046.29,
+        "postgres": {
+          "passed": 149
+        },
+        "dapr": {
+          "passed": 23,
+          "failed": 1
+        },
+        "test_source_revision": "770ec12351b3d3d8cdcf18053a769ccadff84f90",
+        "source_files": 319,
+        "source_sha256": "515f37d3e4a886652fe5ea5b8d4d5a538ca543351aebd270972ad7ca68621533",
+        "failure": "RESEARCH_COMPLETION_PRIVACY_DENIED: generated checkpoint action_ref technical classification"
+      },
+      "final_targeted_source": {
+        "files": 319,
+        "sha256": "79c02449536961359d033d14a9990a37571c9ae0c70a9def37e0b57c44c52e36",
+        "capture_revision": "dff0f25478e9079f806c465bea0961724b6d97f7",
+        "note": "Working-source witness: includes reviewed privacy correction committed separately; original source capture and complete before/after hashes retained in integration report"
+      },
+      "final_affected_paths": {
+        "source_head": "dff0f25478e9079f806c465bea0961724b6d97f7",
+        "source_files": 319,
+        "source_sha256": "79c02449536961359d033d14a9990a37571c9ae0c70a9def37e0b57c44c52e36",
+        "source_unchanged": true,
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "warnings": 0,
+        "seconds": 255.89,
+        "postgres_passed": 15,
+        "dapr_passed": 6,
+        "selection": [
+          "tests/integration/test_specialization_learning_conversation.py",
+          "tests/runtime/test_res_module_workflow.py::test_platform_domain_policy_owns_selection_review_and_publication_without_legacy_grants",
+          "tests/runtime/test_res_module_workflow.py::test_platform_disabled_legacy_grants_use_generic_without_selector_or_publication_bypass",
+          "tests/runtime/test_res_module_workflow.py::test_platform_same_app_domain_intent_planning_research_attention_and_final_brief"
+        ],
+        "synthetic_runtime_ids": [
+          {
+            "run_id": "conversation-runtime:ctn_ec94104a9d525b3d2cf173844be082fb",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "conversation-runtime:ctn_00877b5ba4fec159bd634070ae115a82",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "feedback:61bfd60de229d3fffa21fb9860b3b9249fe76f3a7b95434d92abcac09b3750e5",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "feedback:d60bc62f1a1941fe265ac5d6286ec5f98c2e58527f5942a117c497f85c55dcd5",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "feedback-learning:5d679231fa4372517ebf64950fd2f2b428ba7a08084e34e44ddacb5277b998dc",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "feedback-learning:6808fd779900f5373b1c2a1e8ae02a9fc1f9c9862bca4b3bf47a6b698606e86b",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "conversation-runtime:ctn_6d963a187f1d80856d22cf95c697e425",
+            "status": "FAILED"
+          },
+          {
+            "run_id": "specialized-learning:1833c36905e844b6b9f77e31e130d422",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "specialized-learning:84821885477244dc83b6a72b255e0806",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "specialized-learning:10009090381f483e96b818fe6e879246",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "specialized-learning:5989a92c41f941618e41bf13a910de19",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "specialized-learning:01886615f8af41678bc66618dc567190",
+            "status": "FAILED"
+          },
+          {
+            "run_id": "specialized-learning:ca8b1b459f4f4762b2d99dd599614bc5",
+            "status": "FAILED"
+          },
+          {
+            "run_id": "specialized-learning:54569aefbf964481bef12ff2d187579c",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "specialized-learning:c579e0eb3ff148daa1c708cfa5777303",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "run:28510203c45649b9a638b5d513dca7a1",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "research-runtime:2e02cbe7034f9a2a93286d2126ed8728f45f5a0e8bb4f17e0277ddb7338c347b",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "run:de79ba69c3964bdf84e41b7b76e43c58",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "research-runtime:d99f6388e456fc08915cf7d245ead6230a193922ea40f48af976ded6fec96669",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "run:47b19bc7d73942ceb59ca62d4553652c",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "research-runtime:c4da3d6caf0f6aa53739f97e3d38751da4dc253e0b09dbe1146bbeb2176c2f24",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "run:36df4a661eb94ac9864b033ed77f9a36",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "research-runtime:a12260d0706d8490008a3dfcc208bdd1977391a75d1a03035e0fefe8912a211a",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "run:b68c68c348da497ca5dc39dd8b4a6afe",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "research-runtime:f6249d2fecfa8219f671bfc88dd8ab02e067eac2748276f4f508bd81bd13facf",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "research-runtime:b90fe298349cb02374c98e25d7da6151e67a59f377ec61c55ff8e597e5bbffa3",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "run:ae59f39dc2a94edc80cdabfa8fdc1dff",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "research-runtime:51c3d41ad8d09545ea6cd3aa9f5f935ac618eb1698fcc6e0ad6d7d6ad71e9e96",
+            "status": "COMPLETED"
+          },
+          {
+            "run_id": "research-runtime:425e1e2d0efab1c01ee436c13eead4aeddb8a936d68f6c9e9c9a34f0c17ad43d",
+            "status": "COMPLETED"
+          }
+        ]
+      },
+      "receipt": "docs/quality/reports/specialization-v0.3-integration-receipt.json",
+      "supplemental_world": {
+        "test": "tests/integration/test_specialization_world_reconciliation.py::test_domain_scoped_research_reconciles_authorized_retained_world_atomically",
+        "kind": "scripted_agent_service_postgres_integration",
+        "result": "PASS_AFTER_RETAINED_FIXTURE_FAILURE",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "warnings": 0,
+        "seconds": 6.42,
+        "source_files": 320,
+        "source_sha256": "6cca06ce5f65f8442d2fedca4eb877649c697b337a7e5a1e15b9da1671b0cdb8",
+        "prior_319_files_unchanged": true,
+        "production_changes_after_final_fast": false,
+        "initial_attempt": {
+          "passed": 0,
+          "failed": 1,
+          "warnings": 7,
+          "seconds": 9.01,
+          "cause": "Fixture passed observations in a different order from canonical SQL reload, correctly rejected by stale-review fingerprint; typed URL fixture also emitted warnings"
+        },
+        "correction": "New test fixture reloads authoritative sessions.observations, maps primary/counter by identity and verifies evidence set unchanged; no production fence altered",
+        "limits": "Actual scoped ResearchAgent/ResearchReviewer and authorized WorldKnowledge/PG publication; direct scripted ModelPort, fixture-completed Runtime and original World review v0.3. Not a full Dapr/DurableModelGateway specialized World journey or new RES05 sufficiency evidence",
+        "test_revision": "4b69d43",
+        "review_revision": "bdff80c",
+        "all_six_owned_containers_stopped": true,
+        "sanitized_evidence_key": "world_supplement",
+        "test_sha256": "c876ff710ed5cfbef07fd02632583f41d06e675d4946e66377322783c552b758"
+      },
+      "receipt_sha256": "254df7dd1653ae7dc586a9a0be5652c5cd6fe9e307991755559e210246726c94",
+      "owned_resource_shutdown": {
+        "stopped_container_count": 6,
+        "all_stopped": true,
+        "volumes_preserved": true,
+        "networks_preserved": true,
+        "no_prune": true,
+        "final_source_unchanged": true
+      }
+    },
+    "material_evaluator_context_regression": {
+      "before": {
+        "failed": 4,
+        "passed": 4,
+        "seconds": 2.81
+      },
+      "after_focused": {
+        "passed": 9,
+        "combined_focused_passed": 52,
+        "independent_gateway_and_caller_tests_passed": 11,
+        "independent_seconds": 1.58
+      },
+      "result": "PASS"
+    },
+    "typed_privacy_delta": {
+      "passed": 69,
+      "seconds": 1.57,
+      "scope": "Independent review: generated typed refs/software digests distinguished from literal cards, credentials, URLs and narrative; no authority change"
+    },
+    "python_before_material_context_delta": {
+      "command": ".venv-ci/Scripts/python.exe scripts/verify.py fast --part python",
+      "python": "3.11.9",
+      "passed": 2416,
+      "skipped": 5,
+      "warnings": 2,
+      "pytest_seconds": 126.97,
+      "result": "PASS",
+      "development_corpus_count": 34,
+      "limitations": [
+        "Five native Linux/POSIX ACL or ownership checks skipped on Windows",
+        "Two existing negative-fixture Pydantic serializer warnings",
+        "Scripted semantics do not establish real-model quality"
+      ]
+    },
+    "traceability": {
+      "valid": true,
+      "errors": 0,
+      "changed_current_mapping_hashes": 4,
+      "historical_evidence_relabelled": false,
+      "warnings": [
+        "NFR behavior/verification gap: NFR-AVAIL-01",
+        "NFR behavior/verification gap: NFR-CON-01",
+        "NFR behavior/verification gap: NFR-COST-01",
+        "NFR behavior/verification gap: NFR-DATA-01",
+        "NFR behavior/verification gap: NFR-OBS-01",
+        "NFR behavior/verification gap: NFR-OPS-01",
+        "NFR behavior/verification gap: NFR-PERF-01",
+        "NFR behavior/verification gap: NFR-REL-01",
+        "NFR behavior/verification gap: NFR-RES-01",
+        "NFR behavior/verification gap: NFR-SEC-01",
+        "NFR behavior/verification gap: NFR-UX-01",
+        "behavior verification gap: BRF-06-B03",
+        "behavior verification gap: RES-05-B03",
+        "behavior verification gap: RES-05-B05",
+        "behavior verification gap: RES-05-B06",
+        "behavior verification gap: RES-05-B07",
+        "behavior verification gap: RES-05-B08",
+        "behavior verification gap: RES-05-B09",
+        "behavior verification gap: RES-05-B10",
+        "behavior verification gap: RES-05-B11",
+        "behavior verification gap: RES-05-B12",
+        "behavior verification gap: USR-09-B03",
+        "scenario without executable mapping: SCN-BRF06-SEMANTIC-03@v1",
+        "scenario without executable mapping: SCN-RES05-FOUNDATION-05@v1",
+        "scenario without executable mapping: SCN-RES05-FOUNDATION-06@v1",
+        "scenario without executable mapping: SCN-RES05-FOUNDATION-07@v1",
+        "scenario without executable mapping: SCN-RES05-FOUNDATION-08@v1",
+        "scenario without executable mapping: SCN-RES05-FOUNDATION-09@v1",
+        "scenario without executable mapping: SCN-RES05-FOUNDATION-10@v1",
+        "scenario without executable mapping: SCN-RES05-FOUNDATION-11@v1",
+        "scenario without executable mapping: SCN-RES05-FOUNDATION-12@v1",
+        "scenario without executable mapping: SCN-RES05-SEMANTIC-03@v1",
+        "scenario without executable mapping: SCN-USR09-SEMANTIC-03@v1"
+      ],
+      "warning_count": 33
+    },
+    "browser": {
+      "result": "NOT_RUN",
+      "reason": "No material UI change; RES-05 owner-deferred browser verification remains deferred"
+    },
+    "logs": {
+      "pib-specialization-v03-first-fast.log": {
+        "local_path": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\pib-specialization-v03-first-fast.log",
+        "sha256": "7729dc9b4882267d3bd2ea9baa57a18c6685fc1944cd0a58e3eb73941aba872d"
+      },
+      "pib-specialization-v03-final-fast.log": {
+        "local_path": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\pib-specialization-v03-final-fast.log",
+        "sha256": "51d46efd23296e31190cb6e5dc15169278593975f8c9869c23eb0aabb286c54a"
+      },
+      "pib-specialization-v03-consolidated-python.log": {
+        "local_path": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\pib-specialization-v03-consolidated-python.log",
+        "sha256": "713c44436325116ec18a97389a22086f14be701df8e56e5c2158fc1efa7811f6"
+      },
+      "pib-specialization-v03-final-python-after-review.log": {
+        "local_path": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\pib-specialization-v03-final-python-after-review.log",
+        "sha256": "ca0e0d9c57c7f881a16556d328ba12c8b4f76e071d62eefc1df3f15c0a53ea22"
+      }
+    }
+  },
+  "behavior_evidence": [
+    {
+      "id": "V03-OPTIONAL",
+      "capabilities": [
+        "RES-10",
+        "RES-11"
+      ],
+      "expected": "Empty/no applicable scope and Research-only partial coverage preserve generic requests and capabilities; future activation usable on new admission; invalidity/revocation never silently downgrade",
+      "kind": "deterministic_invariant",
+      "scenarios": [
+        "empty catalog",
+        "Research-only domain",
+        "future activation",
+        "new version, rollback and replay",
+        "disabled feature",
+        "unauthorized reference",
+        "selected revoke or changed digest"
+      ],
+      "tests": [
+        "tests/unit/test_specialization_consumption.py",
+        "tests/unit/test_specialization_domains.py",
+        "tests/unit/test_semantic_consumer_specialization.py::test_actual_empty_scope_session_preserves_generic_calls_and_material_input"
+      ],
+      "result": "PASS",
+      "evidence": "verification.python"
+    },
+    {
+      "id": "V03-FIRST-ACTION",
+      "capabilities": [
+        "RES-02",
+        "RES-10",
+        "RES-11"
+      ],
+      "expected": "Scoped full instructions loaded before actual first material interpretation/provider/query choice; compatible scopes compose; generic remains optional",
+      "kind": "scripted_semantic_control_path",
+      "tests": [
+        "tests/unit/test_semantic_consumer_specialization.py::test_actual_scoped_session_selects_before_material_work_and_separates_critics",
+        "tests/unit/test_research_skill_integration.py::test_selected_guidance_precedes_provider_choice",
+        "tests/unit/test_specialization_research_scopes.py"
+      ],
+      "result": "PASS",
+      "evidence": "verification.python"
+    },
+    {
+      "id": "V03-WORLD-CHANGE",
+      "capabilities": [
+        "RES-07",
+        "RES-08",
+        "RES-10"
+      ],
+      "expected": "Scoped query/reconciliation and change interpretation preserve prior context, current contrary observations and evidence-age fences",
+      "kind": "scripted_semantic_control_path",
+      "tests": [
+        "tests/unit/test_specialization_research_scopes.py::test_world_interpretation_guidance_precedes_actual_research_retrieval_choice",
+        "tests/unit/test_specialization_research_scopes.py::test_change_interpretation_guidance_precedes_world_synthesis_and_keeps_freshness_fence",
+        "tests/integration/test_specialization_world_reconciliation.py::test_domain_scoped_research_reconciles_authorized_retained_world_atomically"
+      ],
+      "result": "PASS",
+      "evidence": "verification.python and verification.integration.supplemental_world"
+    },
+    {
+      "id": "V03-INDEPENDENT",
+      "capabilities": [
+        "RES-07",
+        "RES-10",
+        "RES-11"
+      ],
+      "expected": "Independently scoped evaluator criteria, metadata-only actor context, material-objection veto and exact publication receipts",
+      "kind": "deterministic_invariant_and_scripted_semantic_control_path",
+      "tests": [
+        "tests/unit/test_research_specialization_receipts.py",
+        "tests/unit/test_research_skill_integration.py::test_selected_guidance_and_exact_snapshot_reach_independent_review",
+        "tests/unit/test_semantic_consumer_specialization.py",
+        "tests/runtime/test_res_module_workflow.py"
+      ],
+      "result": "PASS",
+      "evidence": "verification.python and verification.integration"
+    },
+    {
+      "id": "V03-CONVERSATION-LEARNING",
+      "capabilities": [
+        "RES-10",
+        "RES-11"
+      ],
+      "expected": "Authorized conversational follow-up, feedback and learning apply scoped instructions, retain privacy, consent, evidence and existing critic boundaries, and account each selector under actual model-call ceilings",
+      "kind": "scripted_semantic_integration",
+      "tests": [
+        "tests/integration/test_specialization_learning_conversation.py",
+        "tests/unit/test_feedback_adaptation.py"
+      ],
+      "result": "PASS",
+      "evidence": "verification.integration"
+    },
+    {
+      "id": "V03-MODULE-JOURNEYS",
+      "capabilities": [
+        "RES-02",
+        "RES-07",
+        "RES-08",
+        "RES-10",
+        "RES-11"
+      ],
+      "expected": "AI/ML and Cricket investigations coordinate provider choices, scoped guidance, original evidence and independent evaluation; full existing application flows remain functional",
+      "kind": "scripted_semantic_integration",
+      "tests": [
+        "tests/runtime/test_res_module_workflow.py"
+      ],
+      "result": "PASS",
+      "evidence": "verification.integration"
+    }
+  ],
+  "registered_guidance": [
+    {
+      "skill_id": "ai-ml-intent-formation",
+      "version": "v0.3",
+      "digest": "49aae11e8098d79a2055a4534a1f5f3372e5f9aae852ad1c0e3796f3302bdad9",
+      "domain_id": "ai-ml",
+      "responsibility": "understand-need",
+      "task_scope": [
+        "intent-formation"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "cricket-intent-formation",
+      "version": "v0.3",
+      "digest": "6f4656d4db14bbdb68c72c6fbbd376d84018c23e9abfb416ea01b2bccd0e8712",
+      "domain_id": "cricket",
+      "responsibility": "understand-need",
+      "task_scope": [
+        "intent-formation"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "ai-ml-planning",
+      "version": "v0.3",
+      "digest": "f80785497dd9ec32781c74e0701160aa8cafacdf3875f78c7b32a5ed5d2d7dd0",
+      "domain_id": "ai-ml",
+      "responsibility": "plan-fulfilment",
+      "task_scope": [
+        "planning"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "cricket-planning",
+      "version": "v0.3",
+      "digest": "0c6e944cffc884bbced3afab1b32adc01fde6d273bbcab578c97bfdf3f7fc637",
+      "domain_id": "cricket",
+      "responsibility": "plan-fulfilment",
+      "task_scope": [
+        "planning"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "ai-ml-world-interpretation",
+      "version": "v0.3",
+      "digest": "a7d36c31a3025971b3b97f029395ff05217b6b9c750c995912b8082a28729884",
+      "domain_id": "ai-ml",
+      "responsibility": "understand-world",
+      "task_scope": [
+        "world-interpretation"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "cricket-world-interpretation",
+      "version": "v0.3",
+      "digest": "89869b7d4247102d1df8e4ec92405058a5f636bc6d6c1d4c77f63a4e62cb7d97",
+      "domain_id": "cricket",
+      "responsibility": "understand-world",
+      "task_scope": [
+        "world-interpretation"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "ai-ml-change-interpretation",
+      "version": "v0.3",
+      "digest": "f7b0b26cabcd223bba6d2e29d9107f087716a84029372d2ebe35758afd4dac58",
+      "domain_id": "ai-ml",
+      "responsibility": "recognize-meaningful-change",
+      "task_scope": [
+        "change-interpretation"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "cricket-change-interpretation",
+      "version": "v0.3",
+      "digest": "2dc292c7b70092bce72a7d722fbccf00ff4860c206be0d7d861731699b270370",
+      "domain_id": "cricket",
+      "responsibility": "recognize-meaningful-change",
+      "task_scope": [
+        "change-interpretation"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "ai-ml-attention",
+      "version": "v0.3",
+      "digest": "78a8d34d5dd4b34f0125ebb6ab616f427c590e54969051d9aedbd375e8dec4f3",
+      "domain_id": "ai-ml",
+      "responsibility": "decide-what-matters",
+      "task_scope": [
+        "attention"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "cricket-attention",
+      "version": "v0.3",
+      "digest": "7a9de688cbb5edbbf276b6250462ac865d176ce3e4574bc43ec44fc895fe3bf7",
+      "domain_id": "cricket",
+      "responsibility": "decide-what-matters",
+      "task_scope": [
+        "attention"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "ai-ml-brief-composition",
+      "version": "v0.3",
+      "digest": "62f20dea13e402576ac5566d7a7e250de3a77069cb825cc91a5455f8531455c8",
+      "domain_id": "ai-ml",
+      "responsibility": "decide-what-matters",
+      "task_scope": [
+        "brief-composition"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "cricket-brief-composition",
+      "version": "v0.3",
+      "digest": "27008a201d1d05b1891586afcbd73f22494b7732a08ce8d94a1b1c128f523e0d",
+      "domain_id": "cricket",
+      "responsibility": "decide-what-matters",
+      "task_scope": [
+        "brief-composition"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "ai-ml-conversation",
+      "version": "v0.3",
+      "digest": "d2348ee28a82b1a25aa28ca8b70df429b19b2efb94feb8f73954699e3fc447e6",
+      "domain_id": "ai-ml",
+      "responsibility": "understand-need",
+      "task_scope": [
+        "conversation"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "cricket-conversation",
+      "version": "v0.3",
+      "digest": "0ccedd3885a40880a18353a31c5b325ef2253da14d9cc07b7e0724333432597f",
+      "domain_id": "cricket",
+      "responsibility": "understand-need",
+      "task_scope": [
+        "conversation"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "ai-ml-feedback",
+      "version": "v0.3",
+      "digest": "72ecd4645a7edccff759b654cb37601fb0f2026e6422f817e650d19843eb5405",
+      "domain_id": "ai-ml",
+      "responsibility": "learn-and-adapt",
+      "task_scope": [
+        "feedback"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "cricket-feedback",
+      "version": "v0.3",
+      "digest": "5c3e32f2c41daa22b608862eebea89ce11f3ac3f06da478c0b052ed548869779",
+      "domain_id": "cricket",
+      "responsibility": "learn-and-adapt",
+      "task_scope": [
+        "feedback"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "ai-ml-knowledge-learning",
+      "version": "v0.3",
+      "digest": "753a67f5fa643cbee3b0123b1f515655aad325deb5a3dbf3ac6710a39126e23a",
+      "domain_id": "ai-ml",
+      "responsibility": "learn-and-adapt",
+      "task_scope": [
+        "knowledge-learning"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "cricket-knowledge-learning",
+      "version": "v0.3",
+      "digest": "ad294641bc38e301ffeed1bee63a606e2df06b7ac2ee3015236177e96f49458c",
+      "domain_id": "cricket",
+      "responsibility": "learn-and-adapt",
+      "task_scope": [
+        "knowledge-learning"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "ai-ml-intent-evaluation",
+      "version": "v0.3",
+      "digest": "5d9209de11c04a0c1a4dc2e0d556b965a899c4aef04c0f5ecc1485f82de2b0ac",
+      "domain_id": "ai-ml",
+      "responsibility": "understand-need",
+      "task_scope": [
+        "intent-evaluation"
+      ],
+      "purpose": "evaluator",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "cricket-intent-evaluation",
+      "version": "v0.3",
+      "digest": "5cb0e89d855f286eef932525188e6195c52f91de7abb12a054a9ddc37d88973f",
+      "domain_id": "cricket",
+      "responsibility": "understand-need",
+      "task_scope": [
+        "intent-evaluation"
+      ],
+      "purpose": "evaluator",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "ai-ml-research-evaluation",
+      "version": "v0.3",
+      "digest": "ea1bfab8c8fe34a12a277acc0cdbd9bf9a0c6d1659a14548a4a8a04186843a7a",
+      "domain_id": "ai-ml",
+      "responsibility": "understand-world",
+      "task_scope": [
+        "research-evaluation"
+      ],
+      "purpose": "evaluator",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "cricket-research-evaluation",
+      "version": "v0.3",
+      "digest": "e5710f2db4ead6422443f470f27bebd51657ca0293691de16aa5fe9b69126dc0",
+      "domain_id": "cricket",
+      "responsibility": "understand-world",
+      "task_scope": [
+        "research-evaluation"
+      ],
+      "purpose": "evaluator",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "ai-ml-attention-evaluation",
+      "version": "v0.3",
+      "digest": "d882c7f207be3853ccf58d21f769a41fd6c1cb2420de4ca2d76346380fc5a9e1",
+      "domain_id": "ai-ml",
+      "responsibility": "decide-what-matters",
+      "task_scope": [
+        "attention-evaluation"
+      ],
+      "purpose": "evaluator",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "cricket-attention-evaluation",
+      "version": "v0.3",
+      "digest": "75088b470b084b3c0f12c834037b4f086d2a9c44e5eed6c48281779706fd263e",
+      "domain_id": "cricket",
+      "responsibility": "decide-what-matters",
+      "task_scope": [
+        "attention-evaluation"
+      ],
+      "purpose": "evaluator",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "ai-ml-brief-evaluation",
+      "version": "v0.3",
+      "digest": "148750ddd61cc1e894a8733bf0558b1d24cb298a2a404109426b34db222b4244",
+      "domain_id": "ai-ml",
+      "responsibility": "decide-what-matters",
+      "task_scope": [
+        "brief-evaluation"
+      ],
+      "purpose": "evaluator",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "cricket-brief-evaluation",
+      "version": "v0.3",
+      "digest": "51517a5d116a1ba849e6bcf20e6b2e42f9a43c901a5e0abf880c4ac448d777cb",
+      "domain_id": "cricket",
+      "responsibility": "decide-what-matters",
+      "task_scope": [
+        "brief-evaluation"
+      ],
+      "purpose": "evaluator",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "ai-ml-conversation-evaluation",
+      "version": "v0.3",
+      "digest": "8b5073d0cac79ecd6a2461d82dbb5764eed668c93f30032fe5ebfd1e24c22d91",
+      "domain_id": "ai-ml",
+      "responsibility": "understand-need",
+      "task_scope": [
+        "conversation-evaluation"
+      ],
+      "purpose": "evaluator",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "cricket-conversation-evaluation",
+      "version": "v0.3",
+      "digest": "4b6056f5cf68cdf0f627652c94e6a12f14d1e6399eb059a720faef6954dd1c90",
+      "domain_id": "cricket",
+      "responsibility": "understand-need",
+      "task_scope": [
+        "conversation-evaluation"
+      ],
+      "purpose": "evaluator",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "ai-ml-feedback-evaluation",
+      "version": "v0.3",
+      "digest": "433246783860ce85f8b96b866a44206f2b7ef9682fdb5f5e683b8ce3d514c714",
+      "domain_id": "ai-ml",
+      "responsibility": "learn-and-adapt",
+      "task_scope": [
+        "feedback-evaluation"
+      ],
+      "purpose": "evaluator",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "cricket-feedback-evaluation",
+      "version": "v0.3",
+      "digest": "11d30804a154358126d7131e7333f25e4fb8c86c7ee928eef4fa9c5de9ef21f4",
+      "domain_id": "cricket",
+      "responsibility": "learn-and-adapt",
+      "task_scope": [
+        "feedback-evaluation"
+      ],
+      "purpose": "evaluator",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "ai-ml-learning-evaluation",
+      "version": "v0.3",
+      "digest": "03e33fd6c37a2bfe1c24fa543f0463d30ece4ca8b2ee2e6c429d0e3666d2df8e",
+      "domain_id": "ai-ml",
+      "responsibility": "learn-and-adapt",
+      "task_scope": [
+        "learning-evaluation"
+      ],
+      "purpose": "evaluator",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "cricket-learning-evaluation",
+      "version": "v0.3",
+      "digest": "24481c8ab7c14374732ad8358e455b9f3c5e74d99defe4ebc4bc603f3352b9ad",
+      "domain_id": "cricket",
+      "responsibility": "learn-and-adapt",
+      "task_scope": [
+        "learning-evaluation"
+      ],
+      "purpose": "evaluator",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "ai-ml-research",
+      "version": "v0.3",
+      "digest": "8b5922361ee8f171f494a9db8c1a825a8a2eeaee7300ba798e76529bd7f27cb4",
+      "domain_id": "ai-ml",
+      "responsibility": "understand-world",
+      "task_scope": [
+        "investigation",
+        "synthesis"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    },
+    {
+      "skill_id": "cricket-news",
+      "version": "v0.3",
+      "digest": "67fe7839897cd48e7a5097e1cbb740aebda7f5bb0f5c4b4d5b704ec3a006fe3a",
+      "domain_id": "cricket",
+      "responsibility": "understand-world",
+      "task_scope": [
+        "investigation",
+        "synthesis"
+      ],
+      "purpose": "actor",
+      "governance_status": "approved"
+    }
+  ],
+  "guidance_is_factual_evidence": false,
+  "reviews": [
+    "docs/implementation/specialization-v0.3-research-domain-independent-review.md",
+    "docs/implementation/cluster7-specialization-v0.3-cross-boundary-review.md",
+    "docs/implementation/specialization-v0.3-critic-context-independent-review.md",
+    "docs/implementation/cluster7-specialization-v0.3-privacy-delta-review.md",
+    "docs/implementation/specialization-v0.3-world-witness-independent-review.md"
+  ],
+  "preservation": {
+    "workbook_changed": false,
+    "res05_accepted_evidence_changed": false,
+    "res05_browser": "OWNER_DEFERRED",
+    "frozen_corpus_or_manifest_changed": false,
+    "main_changed": false,
+    "protected_uncommitted": {
+      "research-poc/search-provider-atlas/microsoft/integrity.json": "156b2a299e2de523e47e724e285b8e2a133c950b6bfa620e99de9ca01f4f5e20",
+      "docs/quality/reports/res05-checkpoint1-owner-review.zip": "cc890d57a178da7505e03ffdc48877dbd012b57d51fb99daf144cb26401c59ae"
+    },
+    "tracked_workbook_and_res05_evidence_checked": 18,
+    "tracked_protected_files_changed": 0,
+    "added_line_credential_signature_matches": 0
+  },
+  "deferred": [
+    "Real-model skill applicability, selection accuracy, bootstrapping and semantic reliability",
+    "Live providers, production operational rollout and IAM observation",
+    "Distributed multiwriter catalog administration",
+    "Owner functional acceptance and workbook promotion",
+    "Single specialized World journey through complete Dapr/DurableModelGateway; supplemental Agent/service/PostgreSQL path is verified separately"
+  ],
+  "registered_guidance_count": 34,
+  "integration_report": "docs/quality/reports/specialization-local-integration-v0.3.md",
+  "reproducible_commands": {
+    "python": ".venv-ci/Scripts/python.exe scripts/verify.py fast --part python",
+    "frontend": [
+      "cd web",
+      "npm.cmd test",
+      "npm.cmd run build"
+    ],
+    "traceability": ".venv-ci/Scripts/python.exe scripts/quality/traceability.py --format json",
+    "integration": "Exact owned Linux Python 3.11 runner, mounts, environment and pytest selections in docs/quality/reports/specialization-local-integration-v0.3.md; no live model/provider credentials"
+  }
+}

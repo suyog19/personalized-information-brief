@@ -12,10 +12,15 @@ from typing import Any
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 
 _HEX_SEGMENT = re.compile(r"(?<![a-zA-Z0-9])[a-f0-9]{32,64}(?![a-zA-Z0-9])")
+_SHA256 = re.compile(r"[a-f0-9]{64}")
 _BRIEF_REFERENCE = re.compile(r"brf_[a-f0-9]{32}")
+# These reviewer fields are software-computed integrity digests, not prose or
+# model-authored instructions. Malformed values retain the ordinary strict scan.
+_REVIEW_DIGESTS = frozenset({"investigation_fingerprint", "personalization_context_fingerprint"})
 _IDENTITIES = frozenset(
     {
         "operation_ref",
+        "action_ref",
         "tool_operation_ref",
         "event_ref",
         "assessment_ref",
@@ -104,6 +109,12 @@ _IDENTITIES = frozenset(
 )
 
 
+def _opaque_candidate(value: str, field: str) -> str:
+    if field in _REVIEW_DIGESTS and _SHA256.fullmatch(value):
+        return "opaque-identity"
+    return _HEX_SEGMENT.sub("opaque-identity", value) if field in _IDENTITIES else value
+
+
 def contains_research_secret_or_payment_data(value: Any, *, field: str = "") -> bool:
     if isinstance(value, str):
         # Historical brief lists come from authorized published records. Only
@@ -111,7 +122,7 @@ def contains_research_secret_or_payment_data(value: Any, *, field: str = "") -> 
         # malformed values retain the ordinary conservative content scan.
         if field == "brief_refs" and _BRIEF_REFERENCE.fullmatch(value):
             return False
-        candidate = _HEX_SEGMENT.sub("opaque-identity", value) if field in _IDENTITIES else value
+        candidate = _opaque_candidate(value, field)
         return contains_obvious_secret_or_payment_data(candidate)
     if isinstance(value, dict):
         return any(
@@ -142,7 +153,7 @@ def mask_research_opaque_identities(value: Any, *, field: str = "") -> Any:
     durable records retain exact identity; this preview explicitly abbreviates it.
     """
     if isinstance(value, str):
-        return _HEX_SEGMENT.sub("opaque-identity", value) if field in _IDENTITIES else value
+        return _opaque_candidate(value, field)
     if isinstance(value, dict):
         return {
             key: mask_research_opaque_identities(item, field=str(key))

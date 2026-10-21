@@ -573,6 +573,12 @@ class PostgresRuntimeRepository:
                 if previous.status == OperationStatus.SUCCEEDED:
                     return previous
                 if (
+                    previous.status == OperationStatus.FAILED
+                    and previous.error is not None
+                    and previous.error.model_execution is not None
+                ):
+                    return previous  # Reconcile its receipt, then rethrow; no new dispatch.
+                if (
                     previous.status == OperationStatus.STARTED
                     and previous.kind != OperationKind.CANONICALIZE
                 ):
@@ -582,6 +588,58 @@ class PostgresRuntimeRepository:
 
                     if not retryable(previous.error):
                         raise fail(previous.error.category, previous.error.code)
+            if await (
+                await connection.execute(
+                    "SELECT 1 FROM pii.operations WHERE run_id=%s "
+                    "AND record->>'error_code'='TOOL_TARIFF_EXCEEDED' LIMIT 1",
+                    (operation.agent_run_id,),
+                )
+            ).fetchone():
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "TOOL_TARIFF_FROZEN")
+            # A new identity/provider cannot bypass retained uncertain external work.
+            # Only the exact fixed preadmitted batch may coexist while preparing/dispatching.
+            unresolved = await (
+                await connection.execute(
+                    "SELECT record FROM pii.operations WHERE run_id=%s "
+                    "AND operation_ref<>%s AND (record->>'status'='STARTED' OR "
+                    "(record->>'status'='FAILED' AND "
+                    "record->'attribution'->>'financial_outcome'='UNRESOLVED')) "
+                    "AND record->>'kind' IN ('MODEL','TOOL')",
+                    (operation.agent_run_id, operation.operation_ref),
+                )
+            ).fetchall()
+            batch_ref = operation.attribution.get("batch_ref")
+            members = operation.attribution.get("batch_operation_refs")
+            for pending in unresolved:
+                other = RuntimeOperationRecord.model_validate(pending["record"])
+                if not (
+                    operation.kind == OperationKind.TOOL
+                    and batch_ref
+                    and isinstance(members, list)
+                    and 2 <= len(members) <= 3
+                    and len(set(members)) == len(members)
+                    and operation.operation_ref in members
+                    and other.operation_ref in members
+                    and other.attribution.get("batch_ref") == batch_ref
+                    and other.attribution.get("batch_operation_refs") == members
+                ):
+                    raise fail(ErrorCategory.INVALID_OPERATION, "UNRESOLVED_EXTERNAL_OPERATION")
+            # Never expand/change a batch after its first member was reserved.
+            if batch_ref:
+                batch_rows = await (
+                    await connection.execute(
+                        "SELECT record FROM pii.operations WHERE run_id=%s "
+                        "AND record->'attribution'->>'batch_ref'=%s",
+                        (operation.agent_run_id, batch_ref),
+                    )
+                ).fetchall()
+                if any(r["record"]["attribution"].get("dispatch_started") for r in batch_rows):
+                    raise fail(ErrorCategory.INVALID_OPERATION, "TOOL_BATCH_ALREADY_DISPATCHED")
+                if any(
+                    r["record"]["attribution"].get("batch_operation_refs") != members
+                    for r in batch_rows
+                ):
+                    raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "TOOL_BATCH_CONFLICT")
             attempt = (previous.attempt_count if previous else 0) + 1
             limits = record.limits
             usage = record.snapshot.usage.model_dump()
@@ -666,6 +724,53 @@ class PostgresRuntimeRepository:
             )
             return started
 
+    async def mark_batch_dispatched(
+        self,
+        principal: Principal,
+        run_id: str,
+        batch_ref: str,
+        operation_refs: tuple[str, ...],
+    ) -> None:
+        async with self.database.transaction() as connection:
+            record = await _load(connection, run_id, True)
+            _owner(record, principal)
+            compatible(record.snapshot.versions, self.deployed_versions)
+            if record.snapshot.status != RunStatus.RUNNING:
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RUN_NOT_RUNNING")
+            rows = await (
+                await connection.execute(
+                    "SELECT record FROM pii.operations WHERE run_id=%s "
+                    "AND record->'attribution'->>'batch_ref'=%s FOR UPDATE",
+                    (run_id, batch_ref),
+                )
+            ).fetchall()
+            members = [RuntimeOperationRecord.model_validate(r["record"]) for r in rows]
+            if not (
+                2 <= len(operation_refs) <= 3
+                and len(set(operation_refs)) == len(operation_refs)
+                and {m.operation_ref for m in members} == set(operation_refs)
+                and all(
+                    m.kind == OperationKind.TOOL
+                    and m.attribution.get("batch_operation_refs") == list(operation_refs)
+                    and m.status in {OperationStatus.STARTED, OperationStatus.SUCCEEDED}
+                    for m in members
+                )
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "TOOL_BATCH_NOT_FULLY_ADMITTED")
+            for member in members:
+                marked = member.model_copy(
+                    update={
+                        "attribution": {
+                            **member.attribution,
+                            "dispatch_started": True,
+                        }
+                    }
+                )
+                await connection.execute(
+                    "UPDATE pii.operations SET record=%s WHERE run_id=%s AND operation_ref=%s",
+                    (Jsonb(marked.model_dump(mode="json")), run_id, member.operation_ref),
+                )
+
     async def finish_operation(
         self,
         principal: Principal,
@@ -702,11 +807,13 @@ class PostgresRuntimeRepository:
             ):
                 raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "STALE_OPERATION")
             usage = record.snapshot.usage.model_dump()
-            if operation.error_code not in {
-                "MODEL_TIMEOUT",
-                "provider_timeout",
-                "provider_connection",
-            }:
+            outcome = operation.attribution.get("financial_outcome")
+            unresolved = outcome == "UNRESOLVED" or (
+                outcome is None
+                and operation.error_code
+                in {"MODEL_TIMEOUT", "provider_timeout", "provider_connection"}
+            )
+            if not unresolved:
                 usage["reserved_tokens"] -= int(_amount(previous, "token_reservation"))
                 usage["reserved_cost_usd"] = max(
                     0,

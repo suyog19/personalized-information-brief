@@ -18,6 +18,7 @@ from pib.persistence.research_execution import ResearchLaunch
 from pib.runtime.models import ResourceUsage, RunSnapshot
 from pib.runtime.policy import fingerprint
 from pib.runtime.records import AgentRunRecord, RuntimeOperationRecord
+from pib.tools.discovery import DiscoveryCapability
 from tests.integration.test_integrated_research_storage import program
 from tests.presentation_support import OWNER, run
 from tests.unit.test_research_product_service import Authorization, Tracking
@@ -79,7 +80,26 @@ class Artifacts:
         return None
 
 
+def fixture_discovery_catalog():
+    return (
+        DiscoveryCapability(
+            capability_ref="exa.metadata.v0.1",
+            provider_ref="fixture-exa",
+            tool_name="research.search",
+            argument_contract="metadata-query-v0.1",
+            description="Controlled metadata discovery fixture, not live Exa",
+            max_results=10,
+            max_cost_usd=0.007,
+            rights_ref="synthetic-discovery",
+            execution_kind="CONTROLLED_SIMULATION",
+        ),
+    )
+
+
 class Tools:
+    def discovery_catalog(self):
+        return fixture_discovery_catalog() if self.catalog()[0] else ()
+
     def catalog(self):
         return True, ()
 
@@ -104,7 +124,7 @@ class Model:
     async def generate(self, request, output_type):
         self.calls.append(request)
         payload = json.loads(request.input_json)
-        if output_type is ResearchDecision:
+        if issubclass(output_type, ResearchDecision):
             output = {"action": "finish", "skill": "synthesis", "summary": "Stop with evidence"}
         elif output_type in {ResearchPublication, WorldResearchSynthesis}:
             output = self.proposal.model_dump(mode="json")
