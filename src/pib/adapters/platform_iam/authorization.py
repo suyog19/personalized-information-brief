@@ -150,7 +150,14 @@ class PlatformIAM:
             user = response.json()["user"]
             if user["status"] != "ACTIVE" or "USER" not in user["roles"]:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PLATFORM_AUTHENTICATION_DENIED")
-            return Principal(user_id=user["userId"], tenant_id=None)
+            roles = user["roles"]
+            if not isinstance(roles, list) or any(not isinstance(r, str) for r in roles):
+                raise ValueError("invalid authenticated role claims")
+            return Principal(
+                user_id=user["userId"],
+                tenant_id=None,
+                roles=tuple(r for r in roles if r in {"ADMIN", "OPERATOR"}),
+            )
         except (
             _IAMUnavailable,
             TimeoutError,
