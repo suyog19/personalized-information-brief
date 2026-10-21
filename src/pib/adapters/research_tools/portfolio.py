@@ -1,7 +1,6 @@
-"""Offline portfolio HTTP boundary; explicit tariff/rights, exactly one mock dispatch.
+"""Provider discovery with explicit transport, rights and financial admission.
 
-No DEV/production factory uses these adapters. A real transport is deliberately not
-admitted until live account/rights/financial review separately authorizes it.
+Offline fixtures remain the default. Live DEV use requires explicit composition grants.
 """
 
 import json
@@ -45,6 +44,7 @@ class PortfolioSearchAdapter:
         tariff_ref: str | None = None,
         cost_per_unit_usd: float | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
+        allow_live_http: bool = False,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         if not math.isfinite(max_cost_usd) or max_cost_usd < 0:
@@ -56,6 +56,7 @@ class PortfolioSearchAdapter:
         self.api_key, self.grant = api_key, grant
         self.max_cost_usd, self.tariff_ref = max_cost_usd, tariff_ref
         self.cost_per_unit_usd, self.transport, self.clock = cost_per_unit_usd, transport, clock
+        self.allow_live_http = allow_live_http
 
     def _grant(self) -> DiscoveryRightsGrant | None:
         grant = self.grant()
@@ -71,12 +72,9 @@ class PortfolioSearchAdapter:
 
     def capability(self) -> DiscoveryCapability | None:
         grant = self._grant()
-        if (
-            not self.api_key
-            or not grant
-            or not self.tariff_ref
-            or not isinstance(self.transport, httpx.MockTransport)
-        ):
+        mock = isinstance(self.transport, httpx.MockTransport)
+        live = self.allow_live_http and isinstance(self.transport, httpx.AsyncHTTPTransport)
+        if not self.api_key or not grant or not self.tariff_ref or not (mock or live):
             return None
         return DiscoveryCapability(
             capability_ref=self.capability_ref,
@@ -87,7 +85,7 @@ class PortfolioSearchAdapter:
             max_results=self.max_results,
             max_cost_usd=self.max_cost_usd,
             rights_ref=grant.rights_ref,
-            execution_kind="OFFLINE_ADAPTER",
+            execution_kind="LIVE_ADAPTER" if live else "OFFLINE_ADAPTER",
             tariff_ref=self.tariff_ref,
         )
 
@@ -117,7 +115,7 @@ class PortfolioSearchAdapter:
             return self._result(SourceToolStatus.INVALID, "Invalid capability-specific request")
         capability, grant = self.capability(), self._grant()
         if capability is None or grant is None:
-            return self._result(SourceToolStatus.DENIED, "Offline provider admission unavailable")
+            return self._result(SourceToolStatus.DENIED, "Provider admission unavailable")
         if request.max_results > capability.max_results:
             return self._result(SourceToolStatus.INVALID, "Capability result limit exceeded")
         if contains_research_secret_or_payment_data(arguments):
