@@ -25,6 +25,7 @@ from pib.adapters.postgres.evidence import PostgresConversationRepository
 from pib.adapters.postgres.evidence_lifecycle import PostgresEvidenceLifecycle
 from pib.adapters.postgres.fulfilment import PostgresMonitoring
 from pib.adapters.postgres.memory import PostgresMemory
+from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
 from pib.adapters.postgres.presentations import PostgresIntentPresentationRepository
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
 from pib.adapters.postgres.workbench import PostgresConversationHistory
@@ -146,6 +147,7 @@ def product_api(
         )
         if research and research.briefs and knowledge
         else None,
+        administration=PostgresOperatorProviderControls(application.database),
     )
 
 
