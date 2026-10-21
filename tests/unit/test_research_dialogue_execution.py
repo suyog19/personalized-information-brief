@@ -124,7 +124,7 @@ class Model:
     async def generate(self, request, output_type):
         self.calls.append(request)
         payload = json.loads(request.input_json)
-        if output_type is ResearchDecision:
+        if issubclass(output_type, ResearchDecision):
             output = {"action": "finish", "skill": "synthesis", "summary": "Stop with evidence"}
         elif output_type in {ResearchPublication, WorldResearchSynthesis}:
             output = self.proposal.model_dump(mode="json")

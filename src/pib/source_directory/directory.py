@@ -20,6 +20,10 @@ class DirectoryConfigurationError(ValueError):
     """Configured metadata is corrupt, unavailable or lacks exact operator admission."""
 
 
+class DirectoryIntegrityError(DirectoryConfigurationError):
+    """Live metadata changed without a version; reject the lookup, keep the old pin."""
+
+
 class CuratedSource(Contract):
     source_id: Identity
     metadata_version: Label
@@ -76,15 +80,34 @@ class DirectorySnapshot(Contract):
 
 
 class SourceDirectory:
-    """Read-only operator configuration; a configured missing file fails closed.
+    """Strict metadata admission with an optional, fail-open discovery lookup.
 
     Exact byte digest is deployment configuration integrity, not source rights.
     Replacing an admitted file requires updating its operator-configured digest.
     Retain old version-controlled records and persisted per-run snapshots.
     """
 
-    def __init__(self, path: Path | None = None, *, expected_digest: str | None = None):
+    def __init__(
+        self,
+        path: Path | None = None,
+        *,
+        expected_digest: str | None = None,
+        enabled: bool = True,
+    ):
         self.path, self.expected_digest = path, expected_digest
+        self.enabled = enabled
+
+    def lookup(self) -> tuple[DirectorySnapshot, str]:
+        """Optional discovery lookup only; snapshot admission itself remains strict."""
+        if not self.enabled:
+            return DirectorySnapshot(), "DISABLED"
+        try:
+            snapshot = self.snapshot()
+        except DirectoryConfigurationError:
+            return DirectorySnapshot(), "FAILED"
+        if not snapshot.sources:
+            return snapshot, "UNCONFIGURED" if self.path is None else "EMPTY"
+        return snapshot, "AVAILABLE"
 
     def snapshot(self) -> DirectorySnapshot:
         if self.path is None:
@@ -122,7 +145,7 @@ class SourceDirectory:
         if current.url != source.url:
             return "LOCATOR_CHANGED"
         if current.metadata_version == source.metadata_version and current.digest != source.digest:
-            raise DirectoryConfigurationError("source metadata changed without version increment")
+            raise DirectoryIntegrityError("source metadata changed without version increment")
         return "AVAILABLE" if current.digest == source.digest else "UPDATED_METADATA"
 
 
@@ -131,6 +154,6 @@ def configured_source_directory() -> SourceDirectory:
     directory = SourceDirectory(
         Path(path) if path else None,
         expected_digest=os.environ.get("PIB_CURATED_SOURCE_DIRECTORY_SHA256"),
+        enabled=os.environ.get("PIB_CURATED_SOURCE_DIRECTORY_ENABLED", "").lower() == "true",
     )
-    directory.snapshot()  # Configuration errors must not masquerade as absent coverage.
     return directory

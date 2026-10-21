@@ -1,3 +1,13 @@
+**21 October 2026: Source Directory v0.2 focused engineering increment.**
+
+The existing research decision selects zero to four advisory suggestions without
+an extra model call. Optional lookup failures preserve generic research and old
+advisory pins; rights, privacy, accounting and evidence gates remain binding.
+New runs default to directory-disabled pending effectiveness evidence.
+[Current architecture](docs/architecture/curated-source-directory-v0.2.md) and
+[verification/acceptance limits](docs/implementation/curated-source-directory-v0.2-report.md).
+Paid A/B evaluation and manual browser acceptance remain pending.
+
 **20 October 2026: Curated Source Directory v0.1 development candidate.**
 Shared optional metadata now contains all 28 source candidates, including six
 feeds. Generic and specialized Research use the existing semantic decision and

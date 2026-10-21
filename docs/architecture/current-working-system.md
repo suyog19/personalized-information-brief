@@ -1,3 +1,14 @@
+**21 October 2026: Source Directory v0.2 focused engineering increment.**
+Shared optional metadata supplies compact applicability descriptions to the first
+Research decision, which selects at most four exact advisory references in the same
+operation. Later decisions receive selected full metadata only. Optional lookup
+failures are observable and preserve immutable advisory pins and ordinary research;
+source rights and all existing execution/publication gates remain binding. One
+marked gap discovery shares existing sufficiency, semantic revision and budgets.
+The feature defaults off. [Architecture](curated-source-directory-v0.2.md) and
+[engineering evidence](../implementation/curated-source-directory-v0.2-report.md).
+Effectiveness, manual browser acceptance and integration merge remain pending.
+
 **20 October 2026: Curated Source Directory v0.1 development candidate.**
 A shared optional metadata component supplies bounded source pointers to the
 existing Research decision, independently of Specialization and operational Source

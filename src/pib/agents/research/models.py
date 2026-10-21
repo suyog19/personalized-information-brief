@@ -116,6 +116,12 @@ class HistoricalSourceLead(Contract):
 
 
 class ResearchInput(Contract):
+    curated_source_selection: tuple[Reference, ...] | None = Field(
+        default=None, max_length=4, exclude_if=lambda v: v is None
+    )
+    directory_gap_search_available: bool | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     curated_sources: DirectorySnapshot | None = Field(default=None, exclude_if=lambda v: v is None)
     curated_source_conditions: dict[str, str] = Field(
         default_factory=dict, exclude_if=lambda v: not v
@@ -255,6 +261,13 @@ class ResearchDecision(Contract):
         elif self.query is not None or self.url is not None or self.offset or self.section:
             raise ValueError("finish cannot execute a tool")
         return self
+
+
+class DirectoryResearchDecision(ResearchDecision):
+    """Optional v0.2 discovery advice, selected in the existing material decision."""
+
+    curated_source_ids: tuple[Reference, ...] = Field(default=(), max_length=4)
+    directory_gap_target: BriefText | None = None
 
 
 class WorldSynthesisUpdates(Contract):

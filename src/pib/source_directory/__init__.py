@@ -3,6 +3,7 @@
 from pib.source_directory.directory import (
     CuratedSource,
     DirectoryConfigurationError,
+    DirectoryIntegrityError,
     DirectorySnapshot,
     SourceDirectory,
     configured_source_directory,
@@ -11,6 +12,7 @@ from pib.source_directory.directory import (
 __all__ = [
     "CuratedSource",
     "DirectoryConfigurationError",
+    "DirectoryIntegrityError",
     "DirectorySnapshot",
     "SourceDirectory",
     "configured_source_directory",

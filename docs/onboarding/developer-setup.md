@@ -1,3 +1,15 @@
+**21 October 2026: optional Source Directory integration v0.2.**
+The feature defaults off. For an explicitly approved experiment, set
+`PIB_CURATED_SOURCE_DIRECTORY_ENABLED=true` alongside the reviewed path/digest below;
+unset it or set it to `false` for the baseline. This grants no paid execution.
+New admissions retain the chosen mode. Disabled configuration is not read. Optional
+lookup failures are diagnosed without blocking research; prior admitted metadata
+stays pinned advisory context. New/changed invalid bytes are never admitted. Strict
+rights, IAM, privacy, accounting and evidence-integrity enforcement remain in force.
+[Current behavior](../architecture/curated-source-directory-v0.2.md) and
+[engineering evidence](../implementation/curated-source-directory-v0.2-report.md).
+The following v0.1 path/digest instructions still identify the unchanged data file.
+
 **20 October 2026: optional Curated Source Directory v0.1.**
 Generic and specialized Research work normally without a directory. To opt into
 reviewed metadata, set `PIB_CURATED_SOURCE_DIRECTORY_PATH` to the reviewed JSON and

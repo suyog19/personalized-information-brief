@@ -14,7 +14,7 @@ from pathlib import Path
 
 from psycopg.types.json import Jsonb
 
-from pib.agents.research.models import WorldResearchSynthesis
+from pib.agents.research.models import DirectoryResearchDecision, WorldResearchSynthesis
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).parent))
@@ -272,6 +272,7 @@ class ResearchModel(TestModel):
             )
         if output_type not in {
             ResearchDecision,
+            DirectoryResearchDecision,
             ResearchPublication,
             WorldResearchSynthesis,
             ResearchReviewResponse,
@@ -282,14 +283,19 @@ class ResearchModel(TestModel):
         value = json.loads(request.input_json)
         run_ref = value.get("run_ref") or value["proposal"]["outcome"]["run_ref"]
         await count_call(self.database, output_type.__name__, request.operation_ref, run_ref)
-        if output_type in {ResearchDecision, ResearchPublication, WorldResearchSynthesis}:
+        if output_type in {
+            ResearchDecision,
+            DirectoryResearchDecision,
+            ResearchPublication,
+            WorldResearchSynthesis,
+        }:
             # Production context must carry retained evidence, not only the
             # accepted canonical artifact. All HTTP fixtures begin with a user turn.
             assert value["dialogue_status"] == "PARTIAL"
             assert value["original_dialogue"][0]["role"] == "user"
             assert value["original_dialogue"][0]["text"]
             assert value["original_dialogue"][0]["evidence_ref"]
-        if output_type is ResearchDecision:
+        if issubclass(output_type, ResearchDecision):
             if self.mode == "source-only":
                 assert value["discovery_available"] is False
                 assert value["source_scopes"][0]["rights_ref"] == "synthetic-source"
@@ -334,6 +340,11 @@ class ResearchModel(TestModel):
                 }
             else:
                 output = {"action": "finish", "skill": "synthesis", "summary": "Stop honestly"}
+            if output_type is DirectoryResearchDecision:
+                output["curated_source_ids"] = ["synthetic-measurement"]
+                if output["action"] == "search":
+                    output["gaps"] = ["Measured result"]
+                    output["directory_gap_target"] = "Measured result"
         elif output_type in {ResearchPublication, WorldResearchSynthesis}:
             output = self.proposal(value, request.operation_ref)
             if output_type is WorldResearchSynthesis and output.get("world_knowledge"):
@@ -628,6 +639,41 @@ class RightsTools:
         return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0)
 
 
+def fixture_source_directory(mode):
+    """Only unpaid directory modes opt in; existing browser fixtures remain unchanged."""
+    from pydantic import HttpUrl
+
+    from pib.source_directory import DirectorySnapshot, SourceDirectory
+
+    if mode == "directory-unavailable":
+        return SourceDirectory(Path("/unpaid-fixture/nonexistent-directory.json"))
+    if mode == "directory-disabled":
+        return SourceDirectory(Path("/unpaid-fixture/nonexistent-directory.json"), enabled=False)
+    if mode != "directory-guided":
+        return None
+
+    class SyntheticDirectory(SourceDirectory):
+        def snapshot(self):
+            # Reuse the metadata schema, explicitly identify this as synthetic data.
+            root = Path(__file__).resolve().parents[2]
+            snapshot = DirectorySnapshot.model_validate_json(
+                (root / "config/source-directory/curated-sources-v0.1.json").read_bytes()
+            )
+            source = snapshot.sources[0].model_copy(
+                update={
+                    "source_id": "synthetic-measurement",
+                    "name": "Synthetic measurement source",
+                    "url": HttpUrl("https://source.example/measurement"),
+                    "use_for": "Unpaid measurement control-path fixture",
+                    "caution": "Synthetic metadata; no live relevance claim",
+                    "provenance_ref": "UNPAID_FIXTURE_ONLY",
+                }
+            )
+            return DirectorySnapshot(sources=(source,), provenance_ref="UNPAID_FIXTURE_ONLY")
+
+    return SyntheticDirectory()
+
+
 def application(dsn, mode="supported", *, dapr_host=None):
     database = Database(dsn)
     authorization = Authorization()
@@ -681,6 +727,7 @@ def application(dsn, mode="supported", *, dapr_host=None):
         repository=operations,
         execution=(
             execution := ResearchExecution(
+                source_directory=fixture_source_directory(mode),
                 model=model,
                 operations=operations,
                 sessions=sessions,

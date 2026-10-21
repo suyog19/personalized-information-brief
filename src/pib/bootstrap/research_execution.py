@@ -22,6 +22,7 @@ from pib.agents.research.discovery import (
 )
 from pib.agents.research.fulfilment import assess_fulfilment
 from pib.agents.research.models import (
+    DirectoryResearchDecision,
     ResearchCandidate,
     ResearchDecision,
     ResearchDialogueTurn,
@@ -108,7 +109,12 @@ from pib.runtime.policy import fail, fingerprint
 from pib.runtime.records import AgentRunRecord, OperationStatus, RuntimeOperationRecord
 from pib.runtime.tool import RuntimeTool, tool_operation_ref
 from pib.runtime.tool_batch import execute_tool_batch
-from pib.source_directory import DirectoryConfigurationError, DirectorySnapshot, SourceDirectory
+from pib.source_directory import (
+    CuratedSource,
+    DirectoryConfigurationError,
+    DirectorySnapshot,
+    SourceDirectory,
+)
 from pib.specialization import SkillCatalogSnapshot, SkillRef, SpecializationCatalog
 from pib.specialization.consumption import SpecializationSession, selection_privacy_document
 from pib.tools.discovery import DISCOVERY_CATALOG_VERSION, DiscoveryCapability, DiscoveryChoice
@@ -572,19 +578,24 @@ class ResearchExecution:
             else ()
         )
         continuity: dict[str, Any] = {}
-        directory = self.source_directory.snapshot()
+        directory, lookup_status = self.source_directory.lookup()
         directory = DirectorySnapshot.model_validate(
             {
                 **directory.model_dump(),
                 "sources": tuple(s for s in directory.sources if s.governance_status == "approved"),
             }
         )
-        directory_state: dict[str, Any] = {}
+        directory_state: dict[str, Any] = {
+            "directory_enabled": self.source_directory.enabled,
+            "directory_lookup_at_admission": lookup_status,
+        }
         if directory.sources:
-            directory_state = {
-                "curated_sources": directory.model_dump(mode="json"),
-                "curated_sources_fingerprint": fingerprint(directory.model_dump(mode="json")),
-            }
+            directory_state.update(
+                {
+                    "curated_sources": directory.model_dump(mode="json"),
+                    "curated_sources_fingerprint": fingerprint(directory.model_dump(mode="json")),
+                }
+            )
         specialization: dict[str, Any] = {}
         if launch.program.specialization_skill_ids:
             if (
@@ -722,12 +733,6 @@ class ResearchExecution:
                     }
                 )
             return await self._step(record)
-        except DirectoryConfigurationError:
-            if isinstance(self.model, LocalAcceptanceBudget):
-                await self.model.stop_campaign("EXECUTION_FAILED")
-            raise fail(
-                ErrorCategory.AUTHORIZATION_DENIED, "CURATED_DIRECTORY_CONFIGURATION_INVALID"
-            ) from None
         except (ValidationError, ValueError, TypeError, KeyError):
             if isinstance(self.model, LocalAcceptanceBudget):
                 await self.model.stop_campaign("EXECUTION_FAILED")
@@ -736,6 +741,27 @@ class ResearchExecution:
             if isinstance(self.model, LocalAcceptanceBudget):
                 await self.model.stop_campaign("EXECUTION_FAILED")
             raise
+
+    async def _directory_condition(
+        self, source: CuratedSource, principal: Principal, run_ref: str, action_ref: str
+    ) -> str:
+        try:
+            return self.source_directory.condition(source)
+        except DirectoryConfigurationError:
+            # Optional metadata is unavailable. Independent acquisition authority still runs.
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":directory-revalidation-unavailable",
+                    actor="runtime",
+                    kind="curated-directory.lookup",
+                    summary="Directory revalidation unavailable; source rights remain mandatory.",
+                    occurred_at=utc_now(),
+                    data={"status": "FAILED", "attempted": True, "stage": "inspection"},
+                ),
+            )
+            return "LOOKUP_FAILED"
 
     async def _discover(
         self,
@@ -833,6 +859,9 @@ class ResearchExecution:
                 "tool": request.tool_name,
                 "discovery_capability_ref": capability.capability_ref,
             }
+            if isinstance(decision, DirectoryResearchDecision) and decision.directory_gap_target:
+                data["directory_gap_target"] = decision.directory_gap_target
+                data["evidence_acquired"] = False
             if isinstance(outcome, BaseException):
                 failure = failure or outcome
                 data["status"] = "UNRESOLVED_OR_FAILED"
@@ -1105,22 +1134,78 @@ class ResearchExecution:
         )
         directory = None
         conditions: dict[str, str] = {}
-        current_directory = self.source_directory.snapshot()
+        enabled = working.get("directory_enabled", self.source_directory.enabled)
+        if enabled:
+            current_directory, lookup_status = self.source_directory.lookup()
+            if not self.source_directory.enabled:
+                # Removal of optional configuration cannot erase the admitted snapshot.
+                lookup_status = "FAILED"
+        else:
+            current_directory, lookup_status = DirectorySnapshot(), "DISABLED"
         if "curated_sources" in working:
             directory = DirectorySnapshot.model_validate(working["curated_sources"])
             if fingerprint(directory.model_dump(mode="json")) != working.get(
                 "curated_sources_fingerprint"
             ):
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "CURATED_DIRECTORY_SNAPSHOT_CHANGED")
-            conditions = {
-                source.source_id: self.source_directory.condition(
-                    source, current_snapshot=current_directory
-                )
-                for source in directory.sources
-            }
+            if "curated_source_selection" in working:
+                refs = working["curated_source_selection"]
+                if (
+                    len(refs) > 4
+                    or len(set(refs)) != len(refs)
+                    or not set(refs).issubset({s.source_id for s in directory.sources})
+                    or fingerprint(refs) != working.get("curated_source_selection_fingerprint")
+                ):
+                    raise fail(
+                        ErrorCategory.AUTHORIZATION_DENIED, "CURATED_DIRECTORY_SELECTION_CHANGED"
+                    )
+            try:
+                conditions = {
+                    source.source_id: self.source_directory.condition(
+                        source, current_snapshot=current_directory
+                    )
+                    if lookup_status not in {"FAILED", "DISABLED"}
+                    else "LOOKUP_FAILED"
+                    for source in directory.sources
+                }
+            except DirectoryConfigurationError:
+                lookup_status = "FAILED"
+                conditions = {s.source_id: "LOOKUP_FAILED" for s in directory.sources}
+        lookup_data = {
+            "status": lookup_status,
+            "attempted": lookup_status != "DISABLED",
+            "admission_status": working.get("directory_lookup_at_admission", "LEGACY"),
+            "offered_count": len(directory.sources) if directory and enabled else 0,
+            "conditions": conditions,
+        }
+        await self.sessions.event(
+            principal,
+            run_ref,
+            ResearchEvent(
+                # Availability may change after a crash before the step checkpoint.
+                # Each distinct observed outcome has its own immutable event identity.
+                event_ref=action_ref + ":directory-lookup:" + fingerprint(lookup_data),
+                actor="runtime",
+                kind="curated-directory.lookup",
+                summary="Optional source directory lookup: " + lookup_status,
+                occurred_at=utc_now(),
+                data=lookup_data,
+            ),
+        )
         context = ResearchInput(
-            curated_sources=directory,
-            curated_source_conditions=conditions,
+            # Advice is the immutable admitted snapshot, not a mutable lookup result.
+            # Keep decision/replay inputs stable across optional configuration outages.
+            # Current lifecycle and independent rights are checked at tool dispatch.
+            curated_sources=directory if enabled else None,
+            curated_source_conditions={s.source_id: "PINNED_METADATA" for s in directory.sources}
+            if directory and enabled
+            else {},
+            curated_source_selection=tuple(working["curated_source_selection"])
+            if "curated_source_selection" in working and enabled
+            else None,
+            directory_gap_search_available=not working.get("directory_gap_search_used", False)
+            if directory and enabled
+            else None,
             specialization_catalog=self.specialization_catalog.eligible_snapshot(
                 SkillCatalogSnapshot.model_validate(working["specialization_catalog"])
             )
@@ -1439,6 +1524,74 @@ class ResearchExecution:
         state: dict[str, Any] = dict(working)
         state["iteration"] = int(state["iteration"]) + 1
         next_history = list(history)
+        if isinstance(decision, DirectoryResearchDecision):
+            state["curated_source_selection"] = list(decision.curated_source_ids)
+            state["curated_source_selection_fingerprint"] = fingerprint(
+                list(decision.curated_source_ids)
+            )
+            context = context.model_copy(
+                update={"curated_source_selection": decision.curated_source_ids}
+            )
+            assert directory is not None
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":directory-guidance",
+                    actor="researcher",
+                    kind="curated-directory.guidance",
+                    summary="Advisory suggestions selected; no evidence acquired by selection.",
+                    occurred_at=utc_now(),
+                    data=timeline_data(
+                        {
+                            "guidance_exposed": True,
+                            "selected_count": len(decision.curated_source_ids),
+                            "selected": [
+                                {
+                                    "source_id": s.source_id,
+                                    "metadata_version": s.metadata_version,
+                                    "content_sha256": s.digest,
+                                    "origin_group": s.origin_group,
+                                }
+                                for s in directory.sources
+                                if s.source_id in decision.curated_source_ids
+                            ],
+                            "gaps": list(decision.gaps),
+                            "gap_search_available": context.directory_gap_search_available,
+                            "directory_gap_target": decision.directory_gap_target,
+                            "evidence_acquired": False,
+                        }
+                    ),
+                ),
+            )
+            if decision.directory_gap_target:
+                if state.get("directory_gap_search_used", False):
+                    reason = (
+                        "Directory-assisted gap search already used; "
+                        "ordinary exploration remains available."
+                    )
+                    await self.sessions.event(
+                        principal,
+                        run_ref,
+                        ResearchEvent(
+                            event_ref=action_ref + ":directory-gap-limited",
+                            actor="runtime",
+                            kind="curated-directory.gap-search-limited",
+                            summary=reason,
+                            occurred_at=utc_now(),
+                            data={"dispatched": False},
+                        ),
+                    )
+                    next_history.append(
+                        ResearchHistoryItem(
+                            action_ref=action_ref,
+                            action="error",
+                            summary=reason,
+                        )
+                    )
+                    state["history"] = [h.model_dump(mode="json") for h in next_history[-40:]]
+                    return StepResult(working_state=state)
+                state["directory_gap_search_used"] = True
         if decision.action == "retrieve_knowledge":
             if self.world_knowledge is None or decision.knowledge_query is None:
                 raise ValueError("world capability unavailable")
@@ -1520,8 +1673,16 @@ class ResearchExecution:
                         raise fail(
                             ErrorCategory.AUTHORIZATION_DENIED, "CURATED_SOURCE_LINEAGE_INVALID"
                         )
-            condition = self.source_directory.condition(curated) if curated else "AVAILABLE"
-            if curated is not None and condition not in {"AVAILABLE", "UPDATED_METADATA"}:
+            condition = (
+                await self._directory_condition(curated, principal, run_ref, action_ref)
+                if curated
+                else "AVAILABLE"
+            )
+            if curated is not None and condition not in {
+                "AVAILABLE",
+                "UPDATED_METADATA",
+                "LOOKUP_FAILED",
+            }:
                 reason = "Curated source condition: " + condition + "; replan investigation."
                 await self.sessions.event(
                     principal,
@@ -1549,8 +1710,10 @@ class ResearchExecution:
 
             async def check_curated_source() -> None:
                 if curated is not None:
-                    current_condition = self.source_directory.condition(curated)
-                    if current_condition not in {"AVAILABLE", "UPDATED_METADATA"}:
+                    current_condition = await self._directory_condition(
+                        curated, principal, run_ref, action_ref
+                    )
+                    if current_condition not in {"AVAILABLE", "UPDATED_METADATA", "LOOKUP_FAILED"}:
                         await self.sessions.event(
                             principal,
                             run_ref,
@@ -1703,6 +1866,12 @@ class ResearchExecution:
                 ]
             data["status"] = result.status
             data["reason"] = result.reason
+            if curated is not None:
+                data["directory_use"] = "INSPECTION_ATTEMPT"
+                data["suggestion_selected"] = curated.source_id in state.get(
+                    "curated_source_selection", []
+                )
+                data["evidence_acquired"] = bool(observed_refs)
             await self.sessions.event(
                 principal,
                 run_ref,
@@ -1879,6 +2048,12 @@ class ResearchExecution:
                         "verdict": review.verdict,
                         "disposition": review.publication_disposition,
                         "issues": [issue.model_dump(mode="json") for issue in review.issues],
+                        **(
+                            {"coverage": review.sufficiency.model_dump(mode="json")}
+                            if review.sufficiency is not None
+                            and context.curated_sources is not None
+                            else {}
+                        ),
                     }
                 ),
             ),

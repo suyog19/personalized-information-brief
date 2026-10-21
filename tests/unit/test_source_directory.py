@@ -20,6 +20,7 @@ from pib.agents.research.agent import (
 from pib.core.errors import PortError
 from pib.source_directory import (
     DirectoryConfigurationError,
+    DirectoryIntegrityError,
     DirectorySnapshot,
     SourceDirectory,
     configured_source_directory,
@@ -71,8 +72,8 @@ def test_missing_optional_is_normal_but_bad_config_is_distinct(tmp_path, monkeyp
     with pytest.raises(DirectoryConfigurationError, match="unavailable or corrupt"):
         admitted(bad).snapshot()
     monkeypatch.setenv("PIB_CURATED_SOURCE_DIRECTORY_SHA256", "0" * 64)
-    with pytest.raises(DirectoryConfigurationError, match="without a configured path"):
-        configured_source_directory()
+    monkeypatch.setenv("PIB_CURATED_SOURCE_DIRECTORY_ENABLED", "true")
+    assert configured_source_directory().lookup()[1] == "FAILED"
 
 
 @pytest.mark.parametrize("action", ["inspect", "search", "finish"])
@@ -89,10 +90,12 @@ def test_generic_research_may_choose_curated_or_search_or_no_source(action):
     decision = run(ResearchAgent(model=model).decide(input, operation_ref="curated-choice"))
     assert decision.action == action
     payload = json.loads(model.calls[0][0].input_json)
-    assert len(payload["curated_sources"]["sources"]) == 28
+    assert len(payload["directory_catalog"]) == 28
+    assert "curated_sources" not in payload
+    assert "provenance_ref" not in payload["directory_catalog"][0]
     assert input.specialization_catalog is None
     assert "expected gap closure" in model.calls[0][0].instructions
-    assert "curated-directory-v0.1" in model.calls[0][0].prompt_version
+    assert "curated-directory-v0.2" in model.calls[0][0].prompt_version
     # Synthesis/fulfilment payloads do not carry the full discovery directory.
     assert "curated_sources" not in json.loads(research_input_json(input))
     assert input.observations == ()
@@ -119,7 +122,7 @@ def test_lifecycle_and_version_integrity_preserve_pinned_metadata(tmp_path, stat
     assert directory.condition(original) == status.upper()
     updated = original.model_copy(update={"metadata_version": "v0.2", "caution": "New limitation"})
     assert write_directory(tmp_path, [updated]).condition(original) == "UPDATED_METADATA"
-    with pytest.raises(DirectoryConfigurationError, match="without version increment"):
+    with pytest.raises(DirectoryIntegrityError, match="without version increment"):
         write_directory(
             tmp_path, [updated.model_copy(update={"metadata_version": "v0.1"})]
         ).condition(original)
@@ -143,6 +146,9 @@ def test_lifecycle_and_version_integrity_preserve_pinned_metadata(tmp_path, stat
         "reservation-suspension",
         "fetch-suspension",
         "metadata-update",
+        "lookup-failure",
+        "lookup-failure-no-rights",
+        "reservation-lookup-failure",
     ],
 )
 def test_curated_workflow_uses_runtime_and_real_inspection_rights(tmp_path, monkeypatch, rights):
@@ -160,7 +166,7 @@ def test_curated_workflow_uses_runtime_and_real_inspection_rights(tmp_path, monk
         grant = source_grant()
         if rights == "expired":
             grant = grant.model_copy(update={"expires_at": NOW - timedelta(seconds=1)})
-        grants = [] if rights == "missing" else [grant]
+        grants = [] if rights in {"missing", "lookup-failure-no-rights"} else [grant]
 
         def suspend():
             execution.source_directory = write_directory(
@@ -174,6 +180,8 @@ def test_curated_workflow_uses_runtime_and_real_inspection_rights(tmp_path, monk
                 grants.clear()
             if rights == "fetch-suspension" and request.url.path != "/robots.txt":
                 suspend()
+            if rights == "lookup-failure" and request.url.path != "/robots.txt":
+                execution.source_directory.path = tmp_path / "unavailable.json"
             if rights == "authorized" and request.url.path != "/robots.txt":
                 result = httpx.Response(
                     200,
@@ -191,6 +199,8 @@ def test_curated_workflow_uses_runtime_and_real_inspection_rights(tmp_path, monk
         execution.telemetry = SimpleNamespace(emit=lambda _: None)
 
         async def begin(_, operation):
+            if rights in {"lookup-failure-no-rights", "reservation-lookup-failure"}:
+                execution.source_directory.path = tmp_path / "unavailable.json"
             if rights == "reservation-suspension":
                 suspend()
             if rights == "metadata-update":
@@ -255,15 +265,27 @@ def test_curated_workflow_uses_runtime_and_real_inspection_rights(tmp_path, monk
         result = await execution.step(record)
         history = result.working_state["history"][-1]
         assert history["curated_source_attribution"] == source.attribution()
-        allowed = rights in {"authorized", "metadata-update"}
+        allowed = rights in {
+            "authorized",
+            "metadata-update",
+            "lookup-failure",
+            "reservation-lookup-failure",
+        }
         assert history["tool_status"] == ("OK" if allowed else "DENIED")
         assert sessions.store_source.await_count == (1 if allowed else 0)
         assert any(c.action == "pii.runtime.recover" for c in authorization.calls)
         assert repository.finish_operation.await_count == 1
         sessions.reserve.assert_awaited_once()
         sessions.settle.assert_awaited_once()
-        if rights in {"missing", "expired"}:
+        if rights in {"missing", "expired", "lookup-failure-no-rights"}:
             assert dispatched == []
+        inspection_event = next(e for e in sessions.events if e.kind == "research.inspect")
+        assert inspection_event.data["evidence_acquired"] == allowed
+        if rights in {"lookup-failure", "reservation-lookup-failure", "lookup-failure-no-rights"}:
+            assert any(
+                e.kind == "curated-directory.lookup" and e.data["status"] == "FAILED"
+                for e in sessions.events
+            )
         assert not sessions.finished  # Pointer metadata cannot publish a finding.
         if rights == "authorized":
             lead = result.working_state["candidates"][0]
@@ -381,15 +403,22 @@ def test_specialized_research_can_use_directory_without_changing_skill_versions(
     assert skills.definitions[0].reference == AI_ML_RESEARCH.reference
 
 
-def test_configuration_corruption_during_run_has_distinct_error(tmp_path, monkeypatch):
+def test_configuration_corruption_during_run_is_observable_and_fail_open(tmp_path, monkeypatch):
     async def exercise():
-        execution, launch, _, _, model, _, observations = fixture(monkeypatch)
+        execution, launch, _, _, model, sessions, observations = fixture(monkeypatch)
         execution.source_directory = write_directory(tmp_path, [admitted().snapshot().sources[0]])
         record = await runtime_record(execution, launch, observations)
+        pinned = record.working_state["curated_sources"]
         execution.source_directory.path.write_text("{}")
-        with pytest.raises(PortError, match="CURATED_DIRECTORY_CONFIGURATION_INVALID"):
-            await execution.step(record)
-        assert not model.calls
+        result = await execution.step(record)
+        assert result.result_ref
+        assert model.calls
+        assert "curated_sources" not in json.loads(model.calls[0].input_json)
+        assert result.working_state["curated_sources"] == pinned
+        assert any(
+            e.kind == "curated-directory.lookup" and e.data["status"] == "FAILED"
+            for e in sessions.events
+        )
 
     run(exercise())
 

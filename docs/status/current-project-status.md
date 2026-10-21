@@ -1,3 +1,38 @@
+**21 October 2026: Source Directory Blocker 1 recovery stopped at binding prerequisite.**
+
+The executed unexpired RES-05 conversation binding fails supported read-only
+preflight with ACTIVITY_BUSY and belongs to a stopped campaign; historical Cluster 6
+bindings are expired. Approved workload-profile validation reports expired/unavailable
+SSO. No overrides, grants, accounting or credentials were changed, and no replacement
+image was built. Existing application remains stopped; new metered expenditure USD0.
+[Recovery inspection and precise prerequisites](../implementation/curated-source-directory-v0.2-startup-diagnosis.md#authorized-recovery-inspection-existing-bindings-and-provisioning).
+
+**21 October 2026: Source Directory preflight Blocker 1 diagnosed, unresolved.**
+The exited application selects an expired historical Cluster 6 program and
+conversation binding. The existing composition guard rejects the missing Research
+service. Its installed image predates and lacks Source Directory code. PostgreSQL
+and Dapr health pass. No safe correction within the financial/IAM exclusions was
+applied; the application remains stopped, with zero paid operations.
+[Diagnosis and verification](../implementation/curated-source-directory-v0.2-startup-diagnosis.md).
+Other preflight blockers, AC5/AC6 and owner acceptance remain pending.
+
+**21 October 2026: Source Directory A/B/browser preflight stopped.**
+Owner authorized at most USD12 and six research runs, conditional on non-paid
+preflight. The local application is exited, the existing tariff/token-plan guard
+fails, and experiment-specific aggregate accounting is not established. No paid
+operations or research runs started (USD0.00). AC5/AC6 remain NOT RUN; default
+enablement stays off. [Preflight evidence and remaining work](../implementation/curated-source-directory-v0.2-preflight.md).
+No functional acceptance, cluster closure or merge is claimed.
+
+**21 October 2026: Source Directory v0.2 local engineering increment.**
+Bounded selection now shares the existing Research decision; optional lookup failures
+are observable, with immutable advisory pins and strict independent acquisition gates.
+Existing sufficiency/revision supports at most one marked directory gap search within
+ordinary budgets. The feature defaults off. [Report and local verification](../implementation/curated-source-directory-v0.2-report.md).
+Semantic relevance/effectiveness and manual browser AC6 remain NOT RUN; no functional
+acceptance, workbook promotion, hosted CI or merge is claimed. RES-05's owner-deferred
+browser status and Issue #107 are unchanged.
+
 **20 October 2026: Curated Source Directory v0.1 local engineering candidate.**
 All 28 candidate pointers (six feeds) have independent metadata attribution and
 optional generic/specialized Research integration. Rights remain REVIEW_REQUIRED;

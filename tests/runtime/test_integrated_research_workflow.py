@@ -85,6 +85,19 @@ def test_api_research_qualified_and_material_review_veto(research_worker, mode):
     run(exercise(mode))
 
 
+@pytest.mark.parametrize(
+    "mode",
+    [
+        "directory-guided",
+        "directory-unavailable",
+        "directory-disabled",
+    ],
+)
+def test_directory_guidance_and_fail_open_through_real_dapr_postgres(research_worker, mode):
+    research_worker(mode)
+    run(exercise(mode))
+
+
 async def exercise(mode, *, worker=None, restart=None, lifecycle=False):
     app, research, program = application(DSN, mode)
     await install(app, program)
@@ -176,7 +189,7 @@ async def exercise(mode, *, worker=None, restart=None, lifecycle=False):
                 "supported": "SUFFICIENT",
                 "partial": "PARTIAL",
                 "inconclusive": "INCONCLUSIVE",
-            }[mode]
+            }.get(mode, "SUFFICIENT")
             assert ordinary["outcome"]["assessment"] == expected
             assert ordinary["publication"]["eligible"]
             if mode != "inconclusive":
@@ -187,6 +200,33 @@ async def exercise(mode, *, worker=None, restart=None, lifecycle=False):
             else:
                 assert ordinary["outcome"]["findings"] == []
                 assert ordinary["outcome"]["unmet_requirements"]
+        if mode.startswith("directory-"):
+            events = research_view["events"]
+            lookups = [e for e in events if e["kind"] == "curated-directory.lookup"]
+            expected_lookup = {
+                "directory-guided": "AVAILABLE",
+                "directory-unavailable": "FAILED",
+                "directory-disabled": "DISABLED",
+            }[mode]
+            assert lookups and all(e["data"]["status"] == expected_lookup for e in lookups)
+            guidance = [e for e in events if e["kind"] == "curated-directory.guidance"]
+            if mode == "directory-guided":
+                assert guidance and all(e["data"]["selected_count"] == 1 for e in guidance)
+                assert all(not e["data"]["evidence_acquired"] for e in guidance)
+                searches = [e for e in events if e["kind"] == "research.search"]
+                assert len(searches) == 1
+                assert searches[0]["data"]["directory_gap_target"] == "Measured result"
+                assert not searches[0]["data"]["evidence_acquired"]
+                inspection = next(e for e in events if e["kind"] == "research.inspect")
+                assert inspection["data"]["evidence_acquired"]
+                assert inspection["data"]["suggestion_selected"]
+                assert (
+                    inspection["data"]["curated_source_attribution"]["source_id"]
+                    == "synthetic-measurement"
+                )
+            else:
+                assert guidance == []
+            assert research_view["evaluation"]["verdict"] == "ACCEPT"
         assert (
             await client.get(route, headers={"Authorization": "Bearer foreign"})
         ).status_code == 404
