@@ -73,7 +73,7 @@ class PortfolioSearchAdapter:
     def capability(self) -> DiscoveryCapability | None:
         grant = self._grant()
         mock = isinstance(self.transport, httpx.MockTransport)
-        live = self.allow_live_http and isinstance(self.transport, httpx.AsyncHTTPTransport)
+        live = self.allow_live_http and self.transport is None
         if not self.api_key or not grant or not self.tariff_ref or not (mock or live):
             return None
         return DiscoveryCapability(
@@ -129,7 +129,14 @@ class PortfolioSearchAdapter:
         )
         try:
             async with httpx.AsyncClient(
-                transport=self.transport, trust_env=False, follow_redirects=False, timeout=20
+                transport=(
+                    httpx.AsyncHTTPTransport(retries=0, trust_env=False)
+                    if self.allow_live_http and self.transport is None
+                    else self.transport
+                ),
+                trust_env=False,
+                follow_redirects=False,
+                timeout=20,
             ) as client:
                 async with client.stream(
                     self.http_method,
