@@ -187,15 +187,21 @@ class AuthorizedResearchTools:
     def discovery_catalog(self) -> tuple[DiscoveryCapability, ...]:
         if not self.ready() or not self.configuration.discovery_admitted():
             return ()
-        # DEV admission remains the existing single-provider programme. TEST adapters
-        # are constructed separately; registering one cannot enable it in DEV.
+        allowed_rights = {self.configuration.program.provider_rights_ref}
+        if self.configuration.discovery_mode == "LIVE_PORTFOLIO":
+            allowed_rights.update(
+                item.rights.rights_ref for item in self.configuration.live_provider_permissions
+            )
         return tuple(
             c
             for c in self.provider.discovery_catalog()
-            if c.tool_name == "research.search"
-            and c.rights_ref == self.configuration.program.provider_rights_ref
-            and c.max_cost_usd <= 0.007
+            if c.rights_ref in allowed_rights
+            and c.max_cost_usd <= self.configuration.program.limits.max_cost_usd
             and c.execution_kind == "LIVE_ADAPTER"
+            and (
+                self.configuration.discovery_mode == "LIVE_PORTFOLIO"
+                or (c.tool_name == "research.search" and c.max_cost_usd <= 0.007)
+            )
         )
 
     def policy(self, tool_name: str) -> ToolPolicy:
