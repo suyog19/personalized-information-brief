@@ -782,8 +782,11 @@ def create_research_tool_provider(
     api_key: str | None = None,
     discovery_grant: Callable[[], DiscoveryRightsGrant | None] = lambda: None,
     source_grants: Callable[[], tuple[SourceRightsGrant, ...]] = lambda: (),
+    additional_discovery: tuple[DiscoveryAdapter, ...] = (),
 ) -> ResearchToolProvider:
     """Composition-root factory. Grants must remain live/revocable server configuration."""
     return ResearchToolProvider(
-        ExaSearchAdapter(api_key, discovery_grant), PublicSourceInspector(source_grants)
+        ExaSearchAdapter(api_key, discovery_grant),
+        PublicSourceInspector(source_grants),
+        additional_discovery=additional_discovery,
     )
