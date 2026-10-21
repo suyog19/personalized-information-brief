@@ -45,6 +45,7 @@ from pib.bootstrap.retention import RetentionHousekeeper
 from pib.core.errors import ErrorCategory, PortError
 from pib.identity.models import Principal
 from pib.model.ports import ModelPort
+from pib.model.operator_control import OperatorControlledModel
 from pib.observability.models import TelemetryEvent
 from pib.runtime.models import (
     CancelRequest,
@@ -500,6 +501,13 @@ def main() -> None:
                 output_capacity_policy=output_capacity_policy,
                 lock_timeout_seconds=float(os.environ.get("PIB_MODEL_LOCK_TIMEOUT_SECONDS", "300")),
             )
+        # One database-backed operator gate, checked at every actual paid model dispatch.
+        provider = OperatorControlledModel(
+            provider,
+            PostgresOperatorProviderControls(database),
+            input_token_price_usd=input_price,
+            output_token_price_usd=output_price,
+        )
         # Pass the exact funded provider to both independent policy and consumers.
         knowledge_configuration = load_local_knowledge_configuration(database, provider)
         api = compose_local_runtime(
