@@ -13,6 +13,8 @@ from pib.adapters.postgres.database import Database
 from pib.application.models import ProductError
 from pib.core.types import Contract
 from pib.identity.models import Principal
+from pib.core.errors import ErrorCategory
+from pib.runtime.policy import fail
 
 MAX_CONFIGURED_USD = Decimal("1000000.000000")
 
@@ -136,3 +138,91 @@ class PostgresOperatorProviderControls:
                 ),
             )
             return self.projection(updated)
+
+    async def reserve(
+        self,
+        provider: str,
+        operation: str,
+        operation_ref: str,
+        amount: Decimal,
+        *,
+        owner_scope: str = "GLOBAL",
+        task_ref: str = "GLOBAL",
+    ) -> None:
+        """Atomic once-only paid dispatch permission; default absent/zero denies."""
+        if amount <= 0 or amount > MAX_CONFIGURED_USD or len(operation_ref) > 256:
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "OPERATOR_BUDGET_INVALID")
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT * FROM pii.operator_provider_controls "
+                    "WHERE provider=%s AND operation=%s FOR UPDATE",
+                    (provider, operation),
+                )
+            ).fetchone()
+            if row is None or not row["enabled"] or not row["automatic_paid_execution"]:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "OPERATOR_PROVIDER_DISABLED")
+            if (
+                amount > row["max_operation_usd"]
+                or row["spent_usd"] + row["reserved_usd"] + amount
+                > row["aggregate_budget_usd"]
+            ):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "OPERATOR_BUDGET_EXHAUSTED")
+            prior = await (
+                await cx.execute(
+                    "SELECT 1 FROM pii.operator_provider_usage WHERE operation_ref=%s",
+                    (operation_ref,),
+                )
+            ).fetchone()
+            if prior is not None:
+                # A prior charged or ambiguous operation cannot redispatch.
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "OPERATOR_OPERATION_ALREADY_RECORDED")
+            await cx.execute(
+                "INSERT INTO pii.operator_provider_usage "
+                "(operation_ref,provider,operation,owner_scope,task_ref,"
+                "reserved_usd,state,policy_version) "
+                "VALUES(%s,%s,%s,%s,%s,%s,'RESERVED',%s)",
+                (operation_ref, provider, operation, owner_scope, task_ref, amount, row["version"]),
+            )
+            await cx.execute(
+                "UPDATE pii.operator_provider_controls SET reserved_usd=reserved_usd+%s "
+                "WHERE provider=%s AND operation=%s",
+                (amount, provider, operation),
+            )
+
+    async def settle(
+        self,
+        operation_ref: str,
+        actual_cost_usd: Decimal | None,
+    ) -> None:
+        """Unknown provider charges retain the reservation until reconciliation."""
+        async with self.database.transaction() as cx:
+            usage = await (
+                await cx.execute(
+                    "SELECT * FROM pii.operator_provider_usage "
+                    "WHERE operation_ref=%s FOR UPDATE",
+                    (operation_ref,),
+                )
+            ).fetchone()
+            if usage is None or usage["state"] != "RESERVED":
+                raise fail(ErrorCategory.INVALID_OPERATION, "OPERATOR_SETTLEMENT_INVALID")
+            if actual_cost_usd is None:
+                await cx.execute(
+                    "UPDATE pii.operator_provider_usage SET state='UNRESOLVED',"
+                    "updated_at=clock_timestamp() WHERE operation_ref=%s",
+                    (operation_ref,),
+                )
+                return
+            if actual_cost_usd < 0 or actual_cost_usd > MAX_CONFIGURED_USD:
+                raise fail(ErrorCategory.INVALID_OPERATION, "OPERATOR_USAGE_INVALID")
+            await cx.execute(
+                "UPDATE pii.operator_provider_controls SET "
+                "reserved_usd=reserved_usd-%s,spent_usd=spent_usd+%s "
+                "WHERE provider=%s AND operation=%s",
+                (usage["reserved_usd"], actual_cost_usd, usage["provider"], usage["operation"]),
+            )
+            await cx.execute(
+                "UPDATE pii.operator_provider_usage SET state='SETTLED',settled_usd=%s,"
+                "updated_at=clock_timestamp() WHERE operation_ref=%s",
+                (actual_cost_usd, operation_ref),
+            )
