@@ -8,6 +8,8 @@ class Principal(Contract):
 
     user_id: Text
     tenant_id: Text | None = None
+    # Ephemeral, trusted authentication claims; never serialized into runs or IAM requests.
+    roles: tuple[str, ...] = Field(default=(), exclude=True)
 
 
 class AuthorizationRequest(Contract):
