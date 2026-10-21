@@ -1,7 +1,6 @@
 """Guarded model dispatch tests: no provider account or PostgreSQL required."""
 import asyncio
 from decimal import Decimal
-from types import SimpleNamespace
 
 import pytest
 from pydantic import BaseModel
