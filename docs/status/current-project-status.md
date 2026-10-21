@@ -1,3 +1,12 @@
+**21 October 2026: Cluster 7 bounded engineering implementation OWNER ACCEPTED.**
+RES-02/07/08 remain Partial; RES-10/11 move from Not Started to Partial. Source
+Directory is engineering-verified, with AC5 effectiveness and AC6 mandatory manual
+browser verification still outstanding. No capability is promoted to Complete.
+[Acceptance scope, revision, evidence and remaining gates](../implementation/cluster7-engineering-acceptance-2026-10-21.md).
+Workbook totals: 41 Complete, 27 Partial, 10 Not Started (78). Historical IAM incident
+and USD0.255768 unresolved reservation remain separate, unchanged risks. Engineering
+acceptance does not authorize functional acceptance, execution or integration.
+
 **21 October 2026: IAM/model receipt integrity correction prepared locally.**
 Known provider usage survives post-response authorization/privacy failure without
 retaining rejected output. Ambiguous outcomes remain held and non-retryable; safe

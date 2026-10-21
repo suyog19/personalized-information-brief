@@ -3,7 +3,7 @@
   "baseline_revision": "cfdabd18c0bea2f20885cf0ce2e66cbfbec3cb66",
   "workbook": {
     "path": "docs/product/pii-functional-capability-baseline.xlsx",
-    "sha256": "497e3de8f7426cb051c17926178eb71f7b903dd58399494f57f632fc08e6b2a6"
+    "sha256": "c360d18ac9dbffba426d25e8647521141964c68596ff0f4c94c9a4e684ad2851"
   },
   "capabilities": [
     {
@@ -2256,7 +2256,7 @@
         "RES-05"
       ],
       "path": "tests/runtime/test_integrated_research_workflow.py",
-      "sha256": "31513c987777bc191cd0f8e39b0e83d4fcccea72209e89d6e8c4d02eee83571a",
+      "sha256": "a896b10b2b6770ccfb77ae832d6f9bb1cb2d77ba4872c6d6b8223521dcfefe64",
       "selector": "test_api_research_qualified_and_material_review_veto",
       "level": "INTEGRATION",
       "kind": "DETERMINISTIC",
