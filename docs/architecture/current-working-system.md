@@ -1,3 +1,7 @@
+**21 October 2026: Provider Administration privilege correction.** Additive migration
+0043 and final bootstrap restrictions protect configuration identity, immutable
+audit and read-only prototype receipts. [Correction and actual-role evidence](../implementation/provider-administration-privilege-correction-v0.1.md).
+
 **21 October 2026: Provider Administration candidate.** The existing product API
 and React screen use Platform ADMIN and additive migration 0042 for exactly
 provider enabled state, configured budget and OpenAI model selection. The budget

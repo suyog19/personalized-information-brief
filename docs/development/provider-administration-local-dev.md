@@ -49,7 +49,9 @@ aws sts get-caller-identity --profile pii-dev-workload
 `up` builds the existing runtime image, starts the existing PostgreSQL/Dapr
 services, applies packaged migrations through the migrator, then starts PIB on
 `http://127.0.0.1:8123`. It applies unchanged migration 0041 followed by corrective
-0042. New provider records are disabled, budgets zero, and model unselected.
+0042, then privilege correction 0043. The final bootstrap grant transaction
+reasserts 0043 so broad grants cannot restore prototype write permissions. New
+provider records are disabled, budgets zero, and model unselected.
 Existing 0041 financial/audit records are preserved; its prototype operation-level
 settings are no longer operational authority. No schema reset is required.
 

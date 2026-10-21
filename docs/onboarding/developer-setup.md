@@ -1,3 +1,7 @@
+**21 October 2026: Provider Administration privilege correction.** Additive migration
+0043 and final bootstrap restrictions protect configuration identity, immutable
+audit and read-only prototype receipts. [Correction and actual-role evidence](../implementation/provider-administration-privilege-correction-v0.1.md).
+
 **21 October 2026: Provider Administration setup.** Follow the
 [Windows/Docker operator guide](../development/provider-administration-local-dev.md).
 An existing Platform ADMIN configures providers in the React application; keys

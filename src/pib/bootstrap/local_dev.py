@@ -128,6 +128,47 @@ async def knowledge_preflight() -> bool:
     return all(checks.values())
 
 
+async def migrate_database(
+    database: Database, *, migrations_directory: Path = Path("/app/migrations")
+) -> None:
+    """Actual Docker DEV migration sequence, including final application grants."""
+    await database.migrate_all(migrations_directory)
+    async with database.transaction() as connection:
+        await connection.execute("GRANT USAGE ON SCHEMA pii TO pii_app")
+        await connection.execute(
+            "GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA pii TO pii_app"
+        )
+        # This application login must not self-certify a restore.
+        await connection.execute(
+            "REVOKE INSERT, UPDATE, DELETE ON pii.knowledge_restore_gate FROM pii_app"
+        )
+        # Programme ceilings and protected UAT release are operator authority.
+        await connection.execute(
+            "REVOKE INSERT, UPDATE, DELETE ON pii.research_programs FROM pii_app"
+        )
+        await connection.execute("GRANT UPDATE(lock_revision) ON pii.research_programs TO pii_app")
+        await connection.execute(
+            "REVOKE INSERT, UPDATE, DELETE ON pii.research_uat_releases FROM pii_app"
+        )
+        # Local app hosts the authenticated retention worker. Grant
+        # only the narrow purge entrypoints, never role membership.
+        await connection.execute(
+            "GRANT EXECUTE ON FUNCTION pii.purge_expired_evidence(text,text) TO pii_app"
+        )
+        await connection.execute(
+            "GRANT EXECUTE ON FUNCTION pii.purge_research_artifacts(text,text) TO pii_app"
+        )
+        await connection.execute("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA pii TO pii_app")
+        await connection.execute("REVOKE UPDATE,DELETE ON pii.fulfilment_plans FROM pii_app")
+        # Reapply the frozen privilege policy after broad grants, in this same
+        # transaction. Migration-only revokes would be undone on every restart.
+        await connection.execute(
+            (migrations_directory / "0043_provider_administration_privileges.sql").read_text(
+                encoding="utf-8"
+            )
+        )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -137,48 +178,8 @@ def main() -> None:
     args = parser.parse_args()
     try:
         if args.command == "migrate":
-
-            async def migrate() -> None:
-                database = Database(os.environ["PIB_POSTGRES_DSN"])
-                await database.migrate_all(Path("/app/migrations"))
-                async with database.transaction() as connection:
-                    await connection.execute("GRANT USAGE ON SCHEMA pii TO pii_app")
-                    await connection.execute(
-                        "GRANT SELECT, INSERT, UPDATE, DELETE "
-                        "ON ALL TABLES IN SCHEMA pii TO pii_app"
-                    )
-                    # This application login must not self-certify a restore.
-                    await connection.execute(
-                        "REVOKE INSERT, UPDATE, DELETE ON pii.knowledge_restore_gate FROM pii_app"
-                    )
-                    # Programme ceilings and protected UAT release are operator authority.
-                    await connection.execute(
-                        "REVOKE INSERT, UPDATE, DELETE ON pii.research_programs FROM pii_app"
-                    )
-                    await connection.execute(
-                        "GRANT UPDATE(lock_revision) ON pii.research_programs TO pii_app"
-                    )
-                    await connection.execute(
-                        "REVOKE INSERT, UPDATE, DELETE ON pii.research_uat_releases FROM pii_app"
-                    )
-                    # Local app hosts the authenticated retention worker. Grant
-                    # only the narrow purge entrypoints, never role membership.
-                    await connection.execute(
-                        "GRANT EXECUTE ON FUNCTION pii.purge_expired_evidence(text,text) TO pii_app"
-                    )
-                    await connection.execute(
-                        "GRANT EXECUTE ON FUNCTION pii.purge_research_artifacts(text,text) "
-                        "TO pii_app"
-                    )
-                    await connection.execute(
-                        "GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA pii TO pii_app"
-                    )
-                    await connection.execute(
-                        "REVOKE UPDATE,DELETE ON pii.fulfilment_plans FROM pii_app"
-                    )
-                print("PII packaged migrations applied; application DML grants ready.")
-
-            asyncio.run(migrate())
+            asyncio.run(migrate_database(Database(os.environ["PIB_POSTGRES_DSN"])))
+            print("PII packaged migrations applied; application DML grants ready.")
         elif args.command == "runtime":
             from pib.bootstrap.runtime_server import main as serve
 

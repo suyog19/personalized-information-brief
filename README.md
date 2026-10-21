@@ -1,3 +1,7 @@
+**21 October 2026: Provider Administration privilege correction.** Additive migration
+0043 and final bootstrap restrictions protect configuration identity, immutable
+audit and read-only prototype receipts. [Correction and actual-role evidence](docs/implementation/provider-administration-privilege-correction-v0.1.md).
+
 **21 October 2026: minimal Provider Administration candidate.** Existing Platform
 ADMIN users can persist provider enablement, OpenAI model selection and a configured
 budget in PostgreSQL. **Budget — not yet enforced**; all existing financial controls

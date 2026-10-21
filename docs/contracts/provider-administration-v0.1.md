@@ -34,6 +34,10 @@ selections on search providers, credentials and unknown fields are rejected.
 Updates lock the provider record, reject stale versions with 409, and append an
 immutable audit entry in the same transaction. Failed audit means failed update.
 Version, actor and timestamp are metadata, not additional administrative settings.
+Migration 0043 and the final Docker bootstrap transaction restrict the application
+login to SELECT and six non-identity UPDATE columns on this configuration table.
+Obsolete control/usage tables are read-only; audit permits SELECT/INSERT only.
+See the [privilege correction evidence](../implementation/provider-administration-privilege-correction-v0.1.md).
 
 Every request authenticates through Platform IAM `/me`; only current active
 `ADMIN` membership allows administration. Invalid/inactive sessions return 401;
