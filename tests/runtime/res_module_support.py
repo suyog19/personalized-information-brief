@@ -241,7 +241,7 @@ class ModuleModel(portfolio.PortfolioModel):
         output["assessments"] = [
             {
                 **template,
-                "assessment_ref": template["assessment_ref"] + str(i),
+                "assessment_ref": template["assessment_ref"] + ":" + str(i),
                 "observation_ref": o["observation_ref"],
                 "claim": claim,
                 "supporting_excerpt": o["excerpt"],

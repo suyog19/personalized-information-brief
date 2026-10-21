@@ -143,7 +143,15 @@ async def domain_journey(case):
                 result = await client.get(route, headers=headers)
                 body = result.json()
                 if body["status"] in {"COMPLETED", "FAILED", "CANCELLED", "REVOKED"}:
-                    assert body["status"] == "COMPLETED", body
+                    if body["status"] != "COMPLETED":
+                        diagnostic = await research.read(
+                            principal, created.json()["id"], body["run_id"], diagnostics=True
+                        )
+                        pytest.fail(
+                            f"Controlled run {body['run_id']} ended {body['status']}: "
+                            f"{diagnostic.get('runtime_error')}; "
+                            f"events={[(e['kind'], e['summary']) for e in diagnostic['events']]}"
+                        )
                     break
                 await asyncio.sleep(0.2)
         if case == "unsupported-certainty":

@@ -98,3 +98,60 @@ TEST only with simulated models/providers/sources/identity; 75.9% recorded input
 overhead without measured benefit remains follow-up. No paid model/search calls,
 FULL run, new browser experiment or deployment. Pushes are ordinary fast-forward
 feature updates; no force push or merge. **Stop for owner merge review.**
+
+## Subsequent integration result and fixture-reference correction
+
+Foundation run 39566569462 at `a5839c8aaca912fe190d997cf71071e6ddae7e4b`
+passed FAST Python (**2,519 tests, two existing fixture serializer warnings**), FAST
+web (**134 tests and TypeScript/Vite build**), onboarding and the cohort (**eight
+journeys, 64 chronological sessions, one restart, two browser tests, zero skips**).
+Integration completed with **571 passed, one failed in 1,650.85 seconds**. The failed
+test was the Cricket instance of
+`test_platform_domain_policy_owns_selection_review_and_publication_without_legacy_grants`:
+its synthetic Research run `res_e0755f320dd133f075607732b383a829` ended FAILED.
+Foundation correctly failed; the main browser/consent steps after pytest did not run.
+This was a test failure, not a job timeout or a passed integration result.
+
+Retained [runtime artifact 12331283143](https://github.com/suyog19/personalized-information-brief/actions/runs/39566569462/artifacts/12331283143)
+has archive SHA256
+`32ea7be1d0af79b3f20ffeb1de2ce820afbd5d74cd4965bc2413311ed9dfabc2`.
+The matching worker log was empty and the assertion omitted the underlying Runtime
+error. The original failure's exact cause therefore remains **unconfirmed**. An
+isolated local standalone Cricket replay passed, as did the three-case platform
+matrix before the fixture correction (**3 passed in 86.73s**). Neither successful
+replay erases or explains the original CI failure. No blind hosted rerun was issued.
+
+Investigation independently demonstrated a fixture metadata defect:
+`ModuleModel.proposal` concatenated an index directly onto a 64-character digest,
+creating a 65-character hexadecimal assessment identity. That malformed value is
+correctly ineligible for typed opaque-ID handling; a numeric substring can trigger
+the conservative payment-data guard. A pure fixture check rejected **14 of 2,000**
+otherwise identical synthetic publications under varied operation identities.
+This establishes a generic fixture-reference defect; it does not prove that it
+caused the original CI failure, whose recorded proposal digest did not reproduce it.
+
+The TEST fixture now separates the digest and index with `:`. No production privacy
+guard, exemption, schema, evaluator criterion, source passage or expected conclusion
+changed. New unit cases vary 1,024 operation identities for each of AI/ML and Cricket;
+both failed before the fix and pass afterward. The new controls plus existing
+Research privacy/accounting tests recorded **59 passed in 3.10s**. Failure-only runtime
+test diagnostics now include the content-free Runtime error and existing event
+summaries so a future failure is attributable. No failed observation is changed to
+an acceptance, and no known identifier is special-cased to obtain a pass.
+
+Local reproduction uses only a fresh isolated internal-network PostgreSQL/Dapr TEST
+project and existing cached images, with simulated identity/model/providers/sources
+and no external route or credentials. Initial local prerequisites (missing pytest in
+one cached image and unapplied migrations in the fresh database) were corrected
+without changing shared DEV state; those setup failures are not production findings.
+Private reproduction logs and the original CI archive are retained under
+`local-dev-private/cluster7-pr111-diagnosis/`. This does not extend any earlier
+browser export's retention. Original A/B evidence and its source snapshots remain
+unchanged. A new-head normal workflow is justified by the demonstrated fixture fix;
+the PR reports its final outcomes separately, while retaining this failed run and
+the unconfirmed original cause.
+
+The same isolated AI/ML, Cricket and unsupported-certainty platform matrix after
+the fixture correction passed **3 tests in 79.74s**. Ruff/format and production
+mypy passed. Isolated TEST services were stopped after log/receipt collection;
+their volumes remain retained. No original evidence or real financial state changed.
