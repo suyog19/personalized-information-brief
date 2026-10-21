@@ -1,3 +1,24 @@
+**21 October 2026: Cluster 7 development scope OWNER ACCEPTED; integration review pending.**
+Source Directory AC1–AC6 are explicitly owner accepted within controlled TEST scope,
+including inconclusive effectiveness. All eleven RES acceptances remain unchanged.
+Default directory enablement stays OFF. Recorded input overhead of 75.9% with no
+measured benefit remains a future optimization/effectiveness follow-up. Simulated
+models/providers/sources/identity limit the evidence. Historical USD0.255768 financial
+uncertainty and the unproven IAM incident cause remain separate and unresolved.
+Workbook reconciliation requires no change: 78 existing capabilities, 46 Complete,
+22 Partial, 10 Not Started; all eleven RES already Complete, no directory capability ID.
+[Owner closure and integration stop](../implementation/cluster7-development-owner-accepted-closure-2026-10-21.md).
+No paid execution, hosted CI, deployment, push or merge. Earlier entries are historical.
+
+**21 October 2026: Source Directory controlled acceptance evidence; owner review pending.**
+AC5 controlled observations and AC6 interactive browser witness passed in a USD0
+matched TEST comparison. Both arms had equal coverage, citations and operations;
+enabled guidance increased recorded input context. Effectiveness is inconclusive,
+default remains OFF, and owner review/final closure are pending. The authoritative
+workbook and existing RES acceptances are unchanged.
+[Report](../quality/reports/source-directory-controlled-acceptance-2026-10-21.md).
+Earlier dated entries below are historical.
+
 **21 October 2026: RES-02/07/08/10/11 formally OWNER ACCEPTED: Complete.**
 Acceptance is limited to the approved controlled development scope, using the actual
 TEST browser witness and supporting integration evidence. Models/providers/sources/

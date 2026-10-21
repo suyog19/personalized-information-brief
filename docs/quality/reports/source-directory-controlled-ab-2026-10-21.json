@@ -1,0 +1,224 @@
+{
+  "head": "2492b6a2919ef7b6696d956e1afdfaf09bfcc341",
+  "need": "Compare Model R accuracy on adult and child benchmarks, preserving population differences.",
+  "external_spend_usd": 0,
+  "controlled_models_providers_identity_sources": true,
+  "same_source_snapshot": true,
+  "same_canonical_meaning": true,
+  "same_program_and_limits": true,
+  "limits": {
+    "max_steps": 16,
+    "max_attempts": 1,
+    "max_cost_usd": 2.0,
+    "max_tool_calls": 12,
+    "max_model_calls": 16,
+    "max_total_tokens": 200000,
+    "max_output_tokens": 7000,
+    "max_clarifications": 3,
+    "operation_timeout_seconds": 120
+  },
+  "protected_files_and_prior_incident_preserved": true,
+  "runs": {
+    "A": {
+      "tracking_id": "trk_f5c3cba591e742d3b401eccd01ac7f6d",
+      "run_id": "res_dbb8e2adc7e90b8aa354f5c01e7bddda",
+      "retention_until": "2026-10-22T07:48:50.745768+00:00",
+      "status": "COMPLETED",
+      "canonical_version": 1,
+      "categories": [
+        "adult benchmark exact-match result",
+        "child benchmark exact-match result"
+      ],
+      "searches": 2,
+      "inspections": 2,
+      "evaluation": "ACCEPT",
+      "criteria_version": "independent-research-review-v0.2",
+      "publication": {
+        "eligible": true,
+        "disposition": "PUBLISHED",
+        "reason": "Synthetic independent source audit"
+      },
+      "citations": 2,
+      "usage_simulated": {
+        "steps": 5,
+        "model_calls": 9,
+        "tool_calls": 4,
+        "clarifications": 0,
+        "attempts": 13,
+        "retries": 0,
+        "context_calls": 0,
+        "input_tokens": 27194,
+        "output_tokens": 2070,
+        "cost_usd": 0.009699999999999997,
+        "latency_ms": 2885,
+        "reserved_tokens": 0,
+        "reserved_cost_usd": 0.0,
+        "programme_actual_cost_usd": 0.009699999999999997,
+        "programme_unresolved_cost_usd": 0.0,
+        "programme_unsettled_operation_count": 0
+      },
+      "versions": {
+        "agent_definition": "research-agent-v0.15",
+        "agent_contract": "research-agent-v0.1",
+        "prompt": "research-prompt-v0.15",
+        "schema_version": "research-decision-v0.7",
+        "semantic_policy": "independent-research-review-v0.2",
+        "model_provider": "test",
+        "model": "test",
+        "runtime": "pii-runtime-v0.1",
+        "runtime_configuration": "da994ddcd871d4c7a01721a0f3803d5c04fcf7cf3214a1b5bd8ca14f388dc47c+specialization-policy-v0.3:1d0dc3a005370787ee1865991fa902fd82311f6e42c933c2b97925969581202d",
+        "capability_versions": {
+          "search": "v0.1",
+          "inspection": "v0.1",
+          "tool-batch": "v0.1",
+          "platform-iam": "v0.2",
+          "task-privacy": "v0.2",
+          "research-reuse": "v0.2",
+          "specialization": "v0.3",
+          "research-storage": "v0.1",
+          "discovery-catalog": "discovery-catalog-v0.1",
+          "research-revision": "v0.1",
+          "discovery-portfolio": "v0.1",
+          "evidence-sufficiency": "v0.1",
+          "specialization-policy": "1d0dc3a005370787ee1865991fa902fd82311f6e42c933c2b97925969581202d",
+          "research-contradiction": "v0.1",
+          "specialization-consumption": "v0.3"
+        }
+      },
+      "actor": [
+        {
+          "digest": "8b5922361ee8f171f494a9db8c1a825a8a2eeaee7300ba798e76529bd7f27cb4",
+          "version": "v0.3",
+          "skill_id": "ai-ml-research"
+        }
+      ],
+      "reviewer": [
+        {
+          "digest": "ea1bfab8c8fe34a12a277acc0cdbd9bf9a0c6d1659a14548a4a8a04186843a7a",
+          "version": "v0.3",
+          "skill_id": "ai-ml-research-evaluation"
+        }
+      ],
+      "selected_sources": [],
+      "directory_lookup": "DISABLED"
+    },
+    "B": {
+      "tracking_id": "trk_f455ea73f1024bd9a30027cc83c6f2b1",
+      "run_id": "res_a36f7f21e6c9735d59173741671f16b5",
+      "retention_until": "2026-10-22T07:49:02.196066+00:00",
+      "status": "COMPLETED",
+      "canonical_version": 1,
+      "categories": [
+        "adult benchmark exact-match result",
+        "child benchmark exact-match result"
+      ],
+      "searches": 2,
+      "inspections": 2,
+      "evaluation": "ACCEPT",
+      "criteria_version": "independent-research-review-v0.2",
+      "publication": {
+        "eligible": true,
+        "disposition": "PUBLISHED",
+        "reason": "Synthetic independent source audit"
+      },
+      "citations": 2,
+      "usage_simulated": {
+        "steps": 5,
+        "model_calls": 9,
+        "tool_calls": 4,
+        "clarifications": 0,
+        "attempts": 13,
+        "retries": 0,
+        "context_calls": 0,
+        "input_tokens": 47829,
+        "output_tokens": 2070,
+        "cost_usd": 0.009699999999999997,
+        "latency_ms": 2671,
+        "reserved_tokens": 0,
+        "reserved_cost_usd": 0.0,
+        "programme_actual_cost_usd": 0.009699999999999997,
+        "programme_unresolved_cost_usd": 0.0,
+        "programme_unsettled_operation_count": 0
+      },
+      "versions": {
+        "agent_definition": "research-agent-v0.15",
+        "agent_contract": "research-agent-v0.1",
+        "prompt": "research-prompt-v0.15",
+        "schema_version": "research-decision-v0.7",
+        "semantic_policy": "independent-research-review-v0.2",
+        "model_provider": "test",
+        "model": "test",
+        "runtime": "pii-runtime-v0.1",
+        "runtime_configuration": "da994ddcd871d4c7a01721a0f3803d5c04fcf7cf3214a1b5bd8ca14f388dc47c+specialization-policy-v0.3:1d0dc3a005370787ee1865991fa902fd82311f6e42c933c2b97925969581202d",
+        "capability_versions": {
+          "search": "v0.1",
+          "inspection": "v0.1",
+          "tool-batch": "v0.1",
+          "platform-iam": "v0.2",
+          "task-privacy": "v0.2",
+          "research-reuse": "v0.2",
+          "specialization": "v0.3",
+          "research-storage": "v0.1",
+          "discovery-catalog": "discovery-catalog-v0.1",
+          "research-revision": "v0.1",
+          "discovery-portfolio": "v0.1",
+          "evidence-sufficiency": "v0.1",
+          "specialization-policy": "1d0dc3a005370787ee1865991fa902fd82311f6e42c933c2b97925969581202d",
+          "research-contradiction": "v0.1",
+          "specialization-consumption": "v0.3"
+        }
+      },
+      "actor": [
+        {
+          "digest": "8b5922361ee8f171f494a9db8c1a825a8a2eeaee7300ba798e76529bd7f27cb4",
+          "version": "v0.3",
+          "skill_id": "ai-ml-research"
+        }
+      ],
+      "reviewer": [
+        {
+          "digest": "ea1bfab8c8fe34a12a277acc0cdbd9bf9a0c6d1659a14548a4a8a04186843a7a",
+          "version": "v0.3",
+          "skill_id": "ai-ml-research-evaluation"
+        }
+      ],
+      "selected_sources": [
+        {
+          "source_id": "ai-arxiv",
+          "origin_group": "arxiv",
+          "content_sha256": "a9b5adb335637f3dcd3a50e751b249d77ca3caaa52fff12de8ff34fd9abfa604",
+          "metadata_version": "v0.1"
+        },
+        {
+          "source_id": "ai-pmlr",
+          "origin_group": "pmlr",
+          "content_sha256": "fede39f14f8c35f71c2b9fa668fab97fdcbef641f834e41e2a309111a1203506",
+          "metadata_version": "v0.1"
+        }
+      ],
+      "directory_lookup": "AVAILABLE"
+    }
+  },
+  "effectiveness": "INCONCLUSIVE: equal scripted coverage and operations; extra directory input overhead",
+  "ac5": "PASS controlled observations only",
+  "ac6": "PASS interactive browser witness only; owner review pending",
+  "source_manifest_sha256": "2971d775c851bf7c3cf6977bef15103f4a0c9a88dbcd7dea87270142bb5095d2",
+  "artifacts": {
+    "B/01-submission.png": "4bed8d17dba98f94b2f7ec36e3c7e55e04474aa47439e782614119c74af6ca29",
+    "B/02-saved-intent.png": "ef54980a342290dbdb65a5c625ad3d20763281f1a3135b16258931c72783147b",
+    "B/03-briefing-ax.txt": "41ad4ba4be5239882ff9e1ad4e5bcbe288fa0aad95649e66f4a77e55ce8cfbd6",
+    "B/03-briefing.png": "cc329c3bbcbc0a138d50b5117b3046fd664cf15cff0cc80fa4ec40b56976484f",
+    "B/04-corrected-submission.png": "7ff54b2d9f6fcc8518cae1e49c25eca925c885709f3a9790d81cee4f5f99ccaa",
+    "B/05-launch-ax.txt": "12547d55d669391a3fb2cce2e31053be0d0430c3481c8c467b13b1c5320368c9",
+    "B/06-activity-ax.txt": "a5c387ec2824d336d1dbcfdf360546b75b219cfed8cf5c81f4d825ea4e75f7a0",
+    "B/07-guidance-ax.txt": "6c0a5e0e9ea714523b4539dc4ddbcdc5b201450d971a4e0a17ef2ee839f3f8a0",
+    "B/07-guidance.png": "b2b7b3e3897747cd6a97063dc5821bbad1b2f62d911c49edcfb5e784c495cf4a",
+    "B/08-evaluation-ax.txt": "441432062dc33644a3c840c80323fa884fcb30e120f414bc5e45b2a041f83bae",
+    "B/08-evaluation.png": "3bbf6d1835129cff9f4c82417b595d793f06acdbf0127dfb7a460e5c1e6bdcbc",
+    "B/09-final-ax.txt": "8de61954779a4a96c21f74e89b14543de8e6ff05460a26961101ddb1ff368c27",
+    "B/09-final.png": "49d062f990f3f284ba839fb541ac3c75344e624bef70c0fbae5dc379bb1b5b1d",
+    "B/10-limitations.png": "0f03c9243cfd30b14636dc2a4f9f140c163e60a59c5dbf6a97a616caea5e50b5",
+    "B/11-passages-ax.txt": "0fe5504d02cd2df7ac80bc2f4944547667499ebab1ff7fe3e63e8bec1721eafd",
+    "B/11-passages.png": "04fa812380c1432ce2ca88a229e48212cb4eb45740f6556b507bf830aad739dc"
+  }
+}

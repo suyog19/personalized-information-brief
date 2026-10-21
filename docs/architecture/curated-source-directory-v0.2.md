@@ -1,5 +1,12 @@
 # Curated Source Directory integration v0.2
 
+**Subsequent owner decision, 21 October 2026:** AC1–AC6 accepted within controlled
+TEST development scope; default remains OFF. Effectiveness is inconclusive and the
+75.9% recorded input overhead without measured benefit remains follow-up. This
+changes acceptance status, not architecture, rights or live-effectiveness evidence.
+[Cluster 7 closure](../implementation/cluster7-development-owner-accepted-closure-2026-10-21.md).
+The implementation record below retains its original scope and chronology.
+
 21 October 2026. Owner-authorized focused development increment, following the
 Stage A inspection at `aa2b0bd2622dc71936deb9d0de60e7340e629a65`. This amends the
 integration behavior in [v0.1](curated-source-directory-v0.1.md); the 28 curated

@@ -1,5 +1,11 @@
 # Cluster 7 engineering acceptance; functional closure pending
 
+**Subsequent owner decision:** [Final Cluster 7 development closure](cluster7-development-owner-accepted-closure-2026-10-21.md)
+records Source Directory AC1–AC6 owner acceptance and preserves the prior eleven RES
+acceptances. It supersedes the functional-pending statements below within controlled
+TEST scope; default OFF, live-effectiveness limits and financial/IAM risks remain.
+The original engineering decision and its evidence below are historical.
+
 21 October 2026. **OWNER ACCEPTED for bounded engineering only. Functional
 acceptance and formal functional closure remain pending.** The owner explicitly
 accepted RES-02, RES-07, RES-08, RES-10, RES-11 and Source Directory as

@@ -57,3 +57,6 @@
 /evals/research/development/res05-semantic-followup-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
 /scripts/res05_semantic_study.py -text whitespace=trailing-space,space-before-tab,cr-at-eol
 /tests/unit/test_res05_semantic_study.py -text whitespace=trailing-space,space-before-tab,cr-at-eol
+
+# Preserve the exact controlled Source Directory comparison evidence bytes.
+/docs/quality/reports/source-directory-controlled-ab-2026-10-21.json -text whitespace=trailing-space,space-before-tab,cr-at-eol

@@ -1,5 +1,11 @@
 # Cluster 7 RES owner-accepted closure — controlled development scope
 
+**Subsequent owner decision:** Source Directory AC1–AC6 are now accepted within
+controlled TEST development scope, separately from the RES decision below.
+[Final Cluster 7 development closure](cluster7-development-owner-accepted-closure-2026-10-21.md)
+supersedes this record's outstanding-directory statements. The RES acceptances,
+original evidence, financial/IAM uncertainty and workbook reconciliation remain intact.
+
 21 October 2026. **OWNER ACCEPTED: RES-02, RES-07, RES-08, RES-10 and RES-11 are
 Complete within the previously approved controlled development scope.** The owner
 explicitly approved these five promotions using the
