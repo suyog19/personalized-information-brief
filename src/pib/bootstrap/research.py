@@ -26,6 +26,7 @@ from pib.adapters.research_tools.http import (
     SourceDenied,
     create_research_tool_provider,
 )
+from pib.adapters.research_tools.portfolio import PortfolioSearchAdapter
 from pib.adapters.research_tools.tavily_parallel import ParallelSearchAdapter, TavilySearchAdapter
 from pib.adapters.research_tools.web_portfolio import (
     BraveNewsDiscoveryAdapter,
@@ -386,7 +387,7 @@ def compose_research(
 
     additional_discovery: list[DiscoveryAdapter] = []
     if configuration.discovery_mode == "LIVE_PORTFOLIO":
-        constructors = {
+        constructors: dict[str, type[PortfolioSearchAdapter]] = {
             "tavily": TavilySearchAdapter,
             "parallel": ParallelSearchAdapter,
             "brave_web": BraveWebDiscoveryAdapter,
