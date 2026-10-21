@@ -143,7 +143,7 @@ class ResearchConfiguration(Contract):
         now = utc_now()
         return (
             self.portfolio_valid()
-            self.program.expires_at > now
+            and self.program.expires_at > now
             and (self.discovery_mode == "DISABLED" or self.discovery_admitted())
             and self.program.source_policy_ref
             == fingerprint([source.model_dump(mode="json") for source in self.source_rights])
