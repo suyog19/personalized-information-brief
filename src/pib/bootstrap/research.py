@@ -328,6 +328,11 @@ def compose_research(
         configuration.discovery_admitted() and not os.environ.get("EXA_API_KEY")
     ):
         return None
+    if configuration.discovery_mode == "LIVE_PORTFOLIO":
+        if os.environ.get("PIB_LIVE_SEARCH_ENABLED") != "true":
+            return None
+        if any(not os.environ.get(key) for key in set(LIVE_PROVIDER_ENV.values())):
+            return None
     if (
         application.repository.deployed_versions.model_provider
         != configuration.program.model_provider
@@ -380,10 +385,50 @@ def compose_research(
         except (OSError, ValueError):
             return ()
 
+    additional_discovery = []
+    if configuration.discovery_mode == "LIVE_PORTFOLIO":
+        constructors = {
+            "tavily": TavilySearchAdapter,
+            "parallel": ParallelSearchAdapter,
+            "brave_web": BraveWebDiscoveryAdapter,
+            "brave_news": BraveNewsDiscoveryAdapter,
+            "perplexity": PerplexitySearchDiscoveryAdapter,
+            "firecrawl": FirecrawlSearchDiscoveryAdapter,
+        }
+
+        def approved_grant(name: str) -> DiscoveryRightsGrant | None:
+            try:
+                current = load_research_configuration(path)
+                if current != configuration or not current.valid():
+                    return None
+                return next(
+                    (
+                        item.rights
+                        for item in current.live_provider_permissions
+                        if item.provider == name
+                    ),
+                    None,
+                )
+            except (OSError, ValueError):
+                return None
+
+        for item in configuration.live_provider_permissions:
+            additional_discovery.append(
+                constructors[item.provider](
+                    api_key=os.environ[LIVE_PROVIDER_ENV[item.provider]],
+                    grant=lambda name=item.provider: approved_grant(name),
+                    max_cost_usd=item.max_cost_usd,
+                    tariff_ref=item.tariff_ref,
+                    cost_per_unit_usd=item.cost_per_unit_usd,
+                    transport=httpx.AsyncHTTPTransport(retries=0, trust_env=False),
+                    allow_live_http=True,
+                )
+            )
     provider = create_research_tool_provider(
         api_key=os.environ.get("EXA_API_KEY") if configuration.discovery_admitted() else None,
         discovery_grant=discovery,
         source_grants=sources,
+        additional_discovery=tuple(additional_discovery),
     )
     tools = AuthorizedResearchTools(provider, sessions, path, configuration)
     versions = research_versions(configuration.program)
