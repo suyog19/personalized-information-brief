@@ -11,8 +11,10 @@ from psycopg.types.json import Jsonb
 from pydantic import Field
 
 from pib.adapters.openai.scoped_model import ScopedOpenAIModel
+from pib.model.operator_control import OperatorControlledModel
 from pib.adapters.postgres.attention import PostgresAttentionRepository
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
+from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.final_briefs import PostgresFinalBriefs
 from pib.adapters.postgres.personal_research import PostgresPersonalResearch
@@ -108,7 +110,9 @@ class AuthorizedResearchTools:
         sessions: PostgresResearchSessions,
         configuration_path: Path,
         configuration: ResearchConfiguration,
+        controls: PostgresOperatorProviderControls | None = None,
     ) -> None:
+        self.controls = controls
         self.provider, self.sessions = provider, sessions
         self.path, self.configuration = configuration_path, configuration
 
@@ -179,7 +183,32 @@ class AuthorizedResearchTools:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_RIGHTS_CONFIGURATION_REVOKED")
         if request.tool_name != "research.inspect":
             self.policy(request.tool_name)  # Recheck registration/credentials before dispatch.
-        response = await self.provider.execute(request)
+        charged = request.tool_name != "research.inspect" and self.controls is not None
+        if charged:
+            item = next(
+                c for c in self.discovery_catalog() if c.tool_name == request.tool_name
+            )
+            operation = {
+                "research.search": "metadata",
+                "research.search.tavily": "search",
+                "research.search.parallel": "search",
+                "research.search.brave.web": "web",
+                "research.search.brave.news": "news",
+                "research.search.perplexity": "search",
+                "research.search.firecrawl": "search",
+            }[request.tool_name]
+            assert self.controls is not None
+            await self.controls.reserve(item.provider_ref, operation, request.operation_ref)
+        try:
+            response = await self.provider.execute(request)
+        except BaseException:
+            if charged:
+                assert self.controls is not None
+                await self.controls.settle(request.operation_ref, None)
+            raise
+        if charged:
+            assert self.controls is not None
+            await self.controls.settle(request.operation_ref, Decimal(str(response.cost_usd)))
         if contains_research_secret_or_payment_data(response.model_dump(mode="json")):
             raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_TOOL_TECHNICAL_PRIVACY_DENIED")
         return response
@@ -281,11 +310,16 @@ def compose_research(
     else:
         # Legacy research keeps its separately funded programme; never inherit
         # an old intent/presentation allowance or any Cluster 4 reserve.
-        research_model = ScopedOpenAIModel(
-            api_key=os.environ["OPENAI_API_KEY"],
-            model=configuration.program.model,
-            standard_pricing=True,
-            disable_cache_writes=True,
+        research_model = OperatorControlledModel(
+            ScopedOpenAIModel(
+                api_key=os.environ["OPENAI_API_KEY"],
+                model=configuration.program.model,
+                standard_pricing=True,
+                disable_cache_writes=True,
+            ),
+            PostgresOperatorProviderControls(application.database),
+            input_token_price_usd=configuration.program.input_token_price_usd,
+            output_token_price_usd=configuration.program.output_token_price_usd,
         )
     sessions = PostgresResearchSessions(application.database)
     personal_state = PostgresPersonalResearch(application.database, personalization)
@@ -314,7 +348,10 @@ def compose_research(
         discovery_grant=discovery,
         source_grants=sources,
     )
-    tools = AuthorizedResearchTools(provider, sessions, path, configuration)
+    tools = AuthorizedResearchTools(
+        provider, sessions, path, configuration,
+        controls=PostgresOperatorProviderControls(application.database),
+    )
     versions = research_versions(configuration.program)
     if specialization is not None:
         versions = specialization.versions(versions)
