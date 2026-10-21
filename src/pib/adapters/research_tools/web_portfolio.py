@@ -9,7 +9,7 @@ Brave/Perplexity responses have no authoritative monetary usage. They require
 an operator-pinned per-request tariff. Firecrawl requires an operator-pinned USD
 per credit tariff and authoritative creditsUsed. None is supplied by default.
 Brave metadata retention additionally needs an account-specific rights basis;
-the Atlas account established no storage exception. A transport is TEST-only.
+the Atlas account established no storage exception. Live use requires per-account approval.
 """
 
 import math
@@ -191,6 +191,7 @@ class PerplexitySearchDiscoveryAdapter(_PinnedTariffAdapter):
         fast_tariff_ref: str | None = None,
         fast_cost_per_unit_usd: float | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
+        allow_live_http: bool = False,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         super().__init__(
@@ -200,6 +201,7 @@ class PerplexitySearchDiscoveryAdapter(_PinnedTariffAdapter):
             tariff_ref=tariff_ref,
             cost_per_unit_usd=cost_per_unit_usd,
             transport=transport,
+            allow_live_http=allow_live_http,
             clock=clock,
         )
         if fast_cost_per_unit_usd is not None and (
