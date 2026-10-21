@@ -55,7 +55,7 @@ from pib.persistence.research_execution import ResearchProgram, utc_now
 from pib.runtime.execution import RuntimeService
 from pib.runtime.policy import fail, fingerprint
 from pib.source_directory import configured_source_directory
-from pib.tools.discovery import DiscoveryCapability
+from pib.tools.discovery import DiscoveryAdapter, DiscoveryCapability
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.research import DiscoveryRightsGrant, SourceRightsGrant
 
@@ -384,7 +384,7 @@ def compose_research(
         except (OSError, ValueError):
             return ()
 
-    additional_discovery = []
+    additional_discovery: list[DiscoveryAdapter] = []
     if configuration.discovery_mode == "LIVE_PORTFOLIO":
         constructors = {
             "tavily": TavilySearchAdapter,
