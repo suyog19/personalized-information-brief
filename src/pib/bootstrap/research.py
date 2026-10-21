@@ -7,7 +7,6 @@ from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 from typing import Literal
 
-import httpx
 from psycopg.types.json import Jsonb
 from pydantic import Field
 
@@ -420,7 +419,7 @@ def compose_research(
                     max_cost_usd=item.max_cost_usd,
                     tariff_ref=item.tariff_ref,
                     cost_per_unit_usd=item.cost_per_unit_usd,
-                    transport=httpx.AsyncHTTPTransport(retries=0, trust_env=False),
+                    transport=None,
                     allow_live_http=True,
                 )
             )
