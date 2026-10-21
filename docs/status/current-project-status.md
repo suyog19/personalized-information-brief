@@ -1,3 +1,11 @@
+**21 October 2026: IAM/model receipt integrity correction prepared locally.**
+Known provider usage survives post-response authorization/privacy failure without
+retaining rejected output. Ambiguous outcomes remain held and non-retryable; safe
+IAM diagnostics identify action, phase and correlation.
+[Engineering report](../implementation/iam-model-receipt-integrity-v0.1.json).
+No paid execution or deployment. Incident actual USD0.167968 and unresolved
+reservation USD0.255768 remain unchanged; original IAM cause remains unproven.
+
 **21 October 2026: Source Directory Blocker 1 recovery stopped at binding prerequisite.**
 
 The executed unexpired RES-05 conversation binding fails supported read-only

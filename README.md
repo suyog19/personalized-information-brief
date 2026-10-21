@@ -1,3 +1,9 @@
+**21 October 2026: focused IAM/model receipt integrity correction (local only).**
+Guarded Research failures preserve content-free financial receipts while retaining
+IAM, privacy and source-rights vetoes. Unknown outcomes remain reserved.
+[Scope, regression evidence and remaining incident uncertainty](docs/implementation/iam-model-receipt-integrity-v0.1.json).
+Owner review is pending; the running DEV image and historical reservation are unchanged.
+
 **21 October 2026: Source Directory v0.2 focused engineering increment.**
 
 The existing research decision selects zero to four advisory suggestions without

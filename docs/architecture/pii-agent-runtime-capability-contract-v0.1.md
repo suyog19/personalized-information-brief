@@ -823,3 +823,21 @@ Those remain with Agents/Core responsibilities and their domain contracts.
 
 > **Agents should implement intelligence.  
 > The Runtime should make that intelligence dependable in production.**
+
+### Guarded model receipt integrity (additive local correction, 21 October 2026)
+
+Policy permission to consume output and provider financial outcome are independent.
+An operation-bound `model-execution-v0.1` error envelope may retain provider/model,
+response reference and usage, never rejected model text. A proven pre-dispatch
+rejection records no provider dispatch and zero fee. Dispatch without authoritative
+usage remains unresolved. A returned response followed by IAM/privacy/source-rights
+failure records a FAILED operation with its known fee, without authorizing
+continuation or publication. Native deadlines remain ambiguous when no receipt exists.
+
+Runtime records the attempt before external I/O. Process/persistence loss before a
+receipt commit retains ambiguity and must not trigger redispatch. Replaying an
+identical failed receipt may reconcile its known fee/event in an active authorized
+context, then rethrows the original error; no rejected output is released. Unknown
+failed outcomes retain Runtime and programme reservations and cannot be bypassed
+by another operation identity. Historical receipts and rerun/publication gates
+are unchanged. See the [verification report](../implementation/iam-model-receipt-integrity-v0.1.json).

@@ -6,6 +6,7 @@ from contextvars import ContextVar
 
 from pydantic import BaseModel
 
+from pib.model.execution import guarded_model_call
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 
@@ -19,23 +20,29 @@ class RevalidatingModel:
         *,
         typed_screen: Callable[[ModelRequest, ModelResponse, type[BaseModel]], Awaitable[None]]
         | None = None,
+        preserve_receipt: bool = False,
     ) -> None:
         self.delegate, self.check = delegate, check
         self.screen = screen
         self.typed_screen = typed_screen
+        self.preserve_receipt = preserve_receipt
 
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
+        async def after(result: ModelResponse) -> None:
+            await self.check()
+            if self.screen:
+                await self.screen(result)
+                await self.check()
+            if self.typed_screen:
+                await self.typed_screen(request, result, output_type)
+                await self.check()
+
+        if self.preserve_receipt:
+            return await guarded_model_call(self.delegate, request, output_type, self.check, after)
+        # Preserve other capabilities' existing exception/consent contracts.
         await self.check()
         result = await self.delegate.generate(request, output_type)
-        await self.check()
-        if self.screen:
-            await self.screen(result)
-            # Semantic privacy screening may itself await a provider. Recheck
-            # source rights and generations before releasing text to the ledger.
-            await self.check()
-        if self.typed_screen:
-            await self.typed_screen(request, result, output_type)
-            await self.check()
+        await after(result)
         return result
 
 

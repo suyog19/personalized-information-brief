@@ -85,6 +85,7 @@ from pib.memory.task_privacy import (
     public_research_boundary,
     shared_world_boundary,
 )
+from pib.model.execution import guarded_model_call
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 from pib.model.schema import structured_schema
@@ -333,7 +334,7 @@ class ResearchBudgetOperations:
             operation.request_fingerprint,
         )
         claimed = await self.repository.begin_operation(principal, operation)
-        if claimed.status == OperationStatus.SUCCEEDED:
+        if claimed.status in {OperationStatus.SUCCEEDED, OperationStatus.FAILED}:
             cost = claimed.usage.get("cost_usd")
             if cost is not None:
                 await self.sessions.settle(
@@ -412,14 +413,16 @@ class _AuthorizedResearchModel:
         )
         if maximum_input > 240000:
             raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "RESEARCH_SHORT_CONTEXT_TARIFF_LIMIT")
-        await self.gate.check()
-        await self.context_check()
-        await self.tools.revalidate_evidence(self.principal, self.run_ref)
-        result = await self.provider.generate(request, output_type)
-        await self.gate.check()
-        await self.context_check()
-        await self.tools.revalidate_evidence(self.principal, self.run_ref)
-        return result
+
+        async def check() -> None:
+            await self.gate.check()
+            await self.context_check()
+            await self.tools.revalidate_evidence(self.principal, self.run_ref)
+
+        async def after(result: ModelResponse) -> None:
+            await check()
+
+        return await guarded_model_call(self.provider, request, output_type, check, after)
 
 
 class ResearchExecution:
@@ -1385,7 +1388,7 @@ class ResearchExecution:
                     raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PRIVATE_OUTPUT_DENIED")
 
             personal_model: ModelPort = RevalidatingModel(
-                guarded, context_check, typed_screen=screen_research
+                guarded, context_check, typed_screen=screen_research, preserve_receipt=True
             )
         else:
             personal_model = guarded

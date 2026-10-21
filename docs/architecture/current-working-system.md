@@ -482,3 +482,11 @@ agent responsibility, canonical meaning, publication authority or retention rule
 changes; DEV pooling remains disabled. Execution evidence is not acceptance.
 
 [Model output capacity v0.1](model-output-capacity-v0.1.md) adds opt-in schema-owned ceilings beneath existing Runtime and financial gates, retaining legacy records and publication authority.
+
+Guarded Research model accounting now carries operation-bound, content-free usage
+evidence across policy failures. Runtime retains FAILED receipts and settles only
+known fees without publishing rejected output; unknown outcomes retain both budget
+reservations and block new external work. IAM failure diagnostics are bounded and
+exclude request bodies and credentials. This is a local engineering correction,
+not deployed DEV behavior or functional acceptance.
+[Scope and limitations](../implementation/iam-model-receipt-integrity-v0.1.json).

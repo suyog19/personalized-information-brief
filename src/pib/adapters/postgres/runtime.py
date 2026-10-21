@@ -573,6 +573,12 @@ class PostgresRuntimeRepository:
                 if previous.status == OperationStatus.SUCCEEDED:
                     return previous
                 if (
+                    previous.status == OperationStatus.FAILED
+                    and previous.error is not None
+                    and previous.error.model_execution is not None
+                ):
+                    return previous  # Reconcile its receipt, then rethrow; no new dispatch.
+                if (
                     previous.status == OperationStatus.STARTED
                     and previous.kind != OperationKind.CANONICALIZE
                 ):
@@ -595,7 +601,9 @@ class PostgresRuntimeRepository:
             unresolved = await (
                 await connection.execute(
                     "SELECT record FROM pii.operations WHERE run_id=%s "
-                    "AND operation_ref<>%s AND record->>'status'='STARTED' "
+                    "AND operation_ref<>%s AND (record->>'status'='STARTED' OR "
+                    "(record->>'status'='FAILED' AND "
+                    "record->'attribution'->>'financial_outcome'='UNRESOLVED')) "
                     "AND record->>'kind' IN ('MODEL','TOOL')",
                     (operation.agent_run_id, operation.operation_ref),
                 )
@@ -799,11 +807,13 @@ class PostgresRuntimeRepository:
             ):
                 raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "STALE_OPERATION")
             usage = record.snapshot.usage.model_dump()
-            if operation.error_code not in {
-                "MODEL_TIMEOUT",
-                "provider_timeout",
-                "provider_connection",
-            }:
+            outcome = operation.attribution.get("financial_outcome")
+            unresolved = outcome == "UNRESOLVED" or (
+                outcome is None
+                and operation.error_code
+                in {"MODEL_TIMEOUT", "provider_timeout", "provider_connection"}
+            )
+            if not unresolved:
                 usage["reserved_tokens"] -= int(_amount(previous, "token_reservation"))
                 usage["reserved_cost_usd"] = max(
                     0,

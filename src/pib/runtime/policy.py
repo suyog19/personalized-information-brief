@@ -32,6 +32,8 @@ def compatible(recorded: VersionEnvelope, deployed: VersionEnvelope) -> None:
 
 
 def retryable(error: ControlError) -> bool:
+    if error.model_execution is not None:
+        return False  # A guarded paid attempt is never silently repeated.
     # Connection/timeouts are ambiguous: never blindly repeat a paid call.
     return error.category == ErrorCategory.MODEL_UNAVAILABLE and (
         error.code == "provider_http_429"

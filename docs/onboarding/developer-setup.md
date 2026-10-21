@@ -512,3 +512,9 @@ The default remains generic, including topics absent from the catalog. Use Pytho
 use the repository's isolated TEST lifecycle, synthetic owners, scripted models and
 fixture sources; deployment credentials, credits, DEV volumes and historical ledgers
 are not test substitutes. See the v0.3 engineering report for reproducible commands.
+
+For guarded Research authorization failures, preserve the original operation and
+financial reservation. A missing response is not proof of zero cost. The local
+[IAM/model receipt correction](../implementation/iam-model-receipt-integrity-v0.1.json)
+adds safe correlation diagnostics and known-fee retention; it does not reconcile
+historical unknown charges or authorize paid retries.
