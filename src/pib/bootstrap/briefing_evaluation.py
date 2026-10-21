@@ -5,8 +5,10 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
-from pib.adapters.openai.model import OpenAIModelAdapter
+from pib.adapters.model.provider_control import DatabaseControlledOpenAI
 from pib.adapters.platform_iam.authorization import PlatformIAM
+from pib.adapters.postgres.database import Database
+from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
 from pib.core.final_brief import fingerprint
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.model.ports import ModelPort
@@ -45,15 +47,12 @@ async def authorized_evaluation_model(subject: str) -> AsyncIterator[AuthorizedE
                 raise ValueError("Fresh signed DEV IAM denied evaluation")
 
     await check()
-    provider = OpenAIModelAdapter(
-        api_key=os.environ["OPENAI_API_KEY"],
-        model="gpt-6-sol",
+    provider = DatabaseControlledOpenAI(
+        PostgresOperatorProviderControls(Database(os.environ["PIB_POSTGRES_DSN"])),
+        expected_model="gpt-6-sol",
         standard_pricing=True,
         disable_cache_writes=True,
     )
-    try:
-        yield AuthorizedEvaluationContext(
-            provider, fingerprint(principal.model_dump(mode="json")), check
-        )
-    finally:
-        await provider.aclose()
+    yield AuthorizedEvaluationContext(
+        provider, fingerprint(principal.model_dump(mode="json")), check
+    )

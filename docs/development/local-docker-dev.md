@@ -1,3 +1,11 @@
+**21 October 2026: provider setup correction.** The
+[Provider Administration guide](provider-administration-local-dev.md) supersedes
+earlier normal-app provider/model enablement instructions below. Initial Admin
+startup needs no provider keys. PostgreSQL governs enablement/model selection;
+configured provider budgets are stored **but not yet enforced**. Existing campaign
+and programme financial safeguards remain binding. Earlier deployment/evidence
+instructions remain historical and do not grant new spending authority.
+
 # Local Docker DEV: Responsibility #1
 
 Cluster 6 continuation: [integrated engineering/setup report](../implementation/cluster6-engineering-report-v0.2.md).

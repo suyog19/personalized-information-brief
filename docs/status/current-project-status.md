@@ -1,3 +1,10 @@
+**21 October 2026: minimal Provider Administration engineering candidate.**
+PostgreSQL governs provider enablement and OpenAI model selection without redeploy.
+The configured budget is persisted but **not yet enforced**, per owner decision.
+Existing financial mechanisms, publication and source-rights controls remain intact.
+[Implementation and verification](../implementation/provider-administration-v0.1.md).
+No new capability ID/status promotion, paid provider run, DEV deployment or merge.
+
 **21 October 2026: Cluster 7 development scope OWNER ACCEPTED; integration review pending.**
 Source Directory AC1–AC6 are explicitly owner accepted within controlled TEST scope,
 including inconclusive effectiveness. All eleven RES acceptances remain unchanged.

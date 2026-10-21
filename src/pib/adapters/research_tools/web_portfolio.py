@@ -192,6 +192,7 @@ class PerplexitySearchDiscoveryAdapter(_PinnedTariffAdapter):
         fast_cost_per_unit_usd: float | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        live_authorization: Callable[[], bool] | None = None,
     ) -> None:
         super().__init__(
             api_key,
@@ -201,6 +202,7 @@ class PerplexitySearchDiscoveryAdapter(_PinnedTariffAdapter):
             cost_per_unit_usd=cost_per_unit_usd,
             transport=transport,
             clock=clock,
+            live_authorization=live_authorization,
         )
         if fast_cost_per_unit_usd is not None and (
             not math.isfinite(fast_cost_per_unit_usd) or fast_cost_per_unit_usd < 0

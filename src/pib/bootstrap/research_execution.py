@@ -1125,6 +1125,9 @@ class ResearchExecution:
                 - (5 if launch.program.attention_approval_ref else 3),
             ),
         )
+        refresh = getattr(self.tools, "refresh", None)
+        if refresh is not None:
+            await refresh()
         discovery_available, source_scopes = self.tools.catalog()
         remaining_cost = max(
             0.0,

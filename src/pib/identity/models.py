@@ -11,6 +11,14 @@ class Principal(Contract):
     # Ephemeral, trusted authentication claims; never serialized into runs or IAM requests.
     roles: tuple[str, ...] = Field(default=(), exclude=True)
 
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Principal):
+            return NotImplemented
+        return self.user_id == other.user_id and self.tenant_id == other.tenant_id
+
+    def __hash__(self) -> int:
+        return hash((self.user_id, self.tenant_id))
+
 
 class AuthorizationRequest(Contract):
     principal: Principal

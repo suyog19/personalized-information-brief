@@ -117,16 +117,16 @@ export function App() {
     } else setError(friendlyError)
   }
   useEffect(() => {
-    if (!session || resource || knowledgeOpen) return
+    if (!session || resource || knowledgeOpen || adminOpen) return
     const controller = new AbortController()
     setItems(null)
     void request<{ items: Tracking[] }>('/api/v1/tracking', session.accessToken, undefined, controller.signal)
       .then(value => { if (!controller.signal.aborted) setItems(value.items) })
       .catch(cause => { if (!controller.signal.aborted) handleError(cause) })
     return () => controller.abort()
-  }, [session, resource, reload, knowledgeOpen])
+  }, [session, resource, reload, knowledgeOpen, adminOpen])
   useEffect(() => {
-    if (!session || knowledgeOpen || !resource || tracking?.state === 'needs_input' || tracking?.state === 'saved' || tracking?.state === 'error') return
+    if (!session || knowledgeOpen || adminOpen || !resource || tracking?.state === 'needs_input' || tracking?.state === 'saved' || tracking?.state === 'error') return
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout>
     let stopped = false
@@ -140,7 +140,7 @@ export function App() {
     }
     void poll()
     return () => { stopped = true; controller.abort(); clearTimeout(timer) }
-  }, [session, resource, tracking?.state, reload, knowledgeOpen])
+  }, [session, resource, tracking?.state, reload, knowledgeOpen, adminOpen])
 
   async function signIn(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError('')

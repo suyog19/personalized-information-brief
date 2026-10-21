@@ -1,98 +1,116 @@
-"""Guarded model dispatch tests: no provider account or PostgreSQL required."""
+"""DB enablement/model selection only; provider calls use a synthetic method."""
+
 import asyncio
-from decimal import Decimal
 
 import pytest
 from pydantic import BaseModel
 
+from pib.adapters.model.provider_control import DatabaseControlledOpenAI
+from pib.adapters.openai.scoped_model import ScopedOpenAIModel
+from pib.core.errors import ErrorCategory, PortError
 from pib.model.models import ModelRequest, ModelResponse, ModelUsage
-from pib.model.operator_control import OperatorControlledModel
+from pib.runtime.policy import fail
 
 
 class Output(BaseModel):
     answer: str
 
 
-def request() -> ModelRequest:
+def request():
     return ModelRequest(
-        operation_ref="model-operator-gate-0001",
-        instructions="Only fixture instructions",
-        input_json='{"question":"fixture"}',
-        prompt_version="synthetic",
-        output_schema_version="synthetic",
+        operation_ref="synthetic-operation",
+        instructions="fixture",
+        input_json="{}",
+        prompt_version="fixture",
+        output_schema_version="fixture",
         max_output_tokens=100,
     )
 
 
 class Controls:
-    def __init__(self, denied: bool = False) -> None:
-        self.events: list[object] = []
-        self.denied = denied
+    def __init__(self, enabled=True, model="gpt-6-sol"):
+        self.row = {"enabled": enabled, "model_id": model, "budget_usd": 0}
+        self.checks = []
 
-    async def reserve(self, provider: str, operation: str, ref: str) -> None:
-        self.events.append(("reserve", provider, operation, ref))
-        if self.denied:
-            raise RuntimeError("disabled or zero budget")
+    async def current(self, provider):
+        return dict(self.row)
 
-    async def settle(self, ref: str, actual: Decimal | None) -> None:
-        self.events.append(("settle", ref, actual))
+    async def require_enabled(self, provider, *, model_id):
+        self.checks.append((provider, model_id))
+        if not self.row["enabled"] or self.row["model_id"] != model_id:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PROVIDER_REVOKED")
 
 
-class Provider:
-    def __init__(self, failing: bool = False, cost: float | None = 0.002) -> None:
-        self.calls = 0
-        self.failing = failing
-        self.cost = cost
+@pytest.mark.parametrize(
+    "enabled,model", [(False, "gpt-6-sol"), (True, None), (True, "unsupported")]
+)
+def test_disabled_or_unselected_provider_cannot_dispatch(monkeypatch, enabled, model):
+    async def unexpected(*args):
+        raise AssertionError("No provider dispatch permitted")
 
-    async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
-        self.calls += 1
-        if self.failing:
-            raise RuntimeError("synthetic ambiguous provider outcome")
+    monkeypatch.setattr(ScopedOpenAIModel, "generate", unexpected)
+    with pytest.raises(PortError):
+        asyncio.run(DatabaseControlledOpenAI(Controls(enabled, model)).generate(request(), Output))
+
+
+def test_enabled_provider_uses_selected_model_and_does_not_enforce_stored_budget(monkeypatch):
+    calls = []
+
+    async def generate(self, request, output_type):
+        calls.append((self.model, self.api_key))
         return ModelResponse(
             output={"answer": "fixture"},
             provider="openai",
-            model="fixture",
-            usage=ModelUsage(
-                input_tokens=200, output_tokens=50, cost_usd=self.cost
-            ),
+            model=self.model,
+            usage=ModelUsage(input_tokens=1, output_tokens=1),
         )
 
-
-def guard(provider: Provider, controls: Controls) -> OperatorControlledModel:
-    return OperatorControlledModel(
-        provider, controls,
-        input_token_price_usd=0.000002,
-        output_token_price_usd=0.000010,
-    )
-
-
-def test_disabled_control_blocks_before_provider_call() -> None:
-    provider, controls = Provider(), Controls(denied=True)
-    with pytest.raises(RuntimeError):
-        asyncio.run(guard(provider, controls).generate(request(), Output))
-    assert provider.calls == 0
-    assert len(controls.events) == 1
+    monkeypatch.setenv("OPENAI_API_KEY", "synthetic-not-a-real-credential")
+    monkeypatch.setattr(ScopedOpenAIModel, "generate", generate)
+    controls = Controls()
+    response = asyncio.run(DatabaseControlledOpenAI(controls).generate(request(), Output))
+    assert response.model == "gpt-6-sol"
+    assert len(calls) == 1 and controls.checks == [("openai", "gpt-6-sol")]
+    # Controls deliberately expose no reserve/settle API; existing finances own those.
+    assert not hasattr(controls, "reserve") and not hasattr(controls, "settle")
 
 
-def test_approved_operation_settles_actual_usage() -> None:
-    provider, controls = Provider(), Controls()
-    answer = asyncio.run(guard(provider, controls).generate(request(), Output))
-    assert answer.output["answer"] == "fixture"
-    assert provider.calls == 1
-    assert controls.events[-1] == ("settle", request().operation_ref, Decimal("0.002"))
+def test_missing_key_allows_construction_but_prevents_execution(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    provider = DatabaseControlledOpenAI(Controls())
+    with pytest.raises(PortError, match="CREDENTIAL_UNAVAILABLE"):
+        asyncio.run(provider.generate(request(), Output))
 
 
-def test_ambiguous_provider_failure_keeps_unknown_charge_reserved() -> None:
-    provider, controls = Provider(failing=True), Controls()
-    with pytest.raises(RuntimeError):
-        asyncio.run(guard(provider, controls).generate(request(), Output))
-    assert provider.calls == 1
-    assert controls.events[-1] == ("settle", request().operation_ref, None)
+def test_current_change_blocks_next_operation_without_switching_inflight_model(monkeypatch):
+    controls = Controls()
+    calls = []
+
+    async def generate(self, request, output_type):
+        calls.append(self.model)
+        controls.row["model_id"] = None
+        return ModelResponse(
+            output={"answer": "fixture"}, provider="openai", model=self.model, usage=ModelUsage()
+        )
+
+    monkeypatch.setenv("OPENAI_API_KEY", "synthetic")
+    monkeypatch.setattr(ScopedOpenAIModel, "generate", generate)
+
+    async def scenario():
+        provider = DatabaseControlledOpenAI(controls)
+        assert (await provider.generate(request(), Output)).model == "gpt-6-sol"
+        with pytest.raises(PortError):
+            await provider.generate(request(), Output)
+
+    asyncio.run(scenario())
+    assert calls == ["gpt-6-sol"]
 
 
-def test_missing_cost_uses_bounded_known_token_usage() -> None:
-    provider, controls = Provider(cost=None), Controls()
-    asyncio.run(guard(provider, controls).generate(request(), Output))
-    assert controls.events[-1] == (
-        "settle", request().operation_ref, Decimal("0.000900")
-    )
+def test_research_model_pin_does_not_silently_change(monkeypatch):
+    with pytest.raises(PortError, match="PINNED_MODEL"):
+        asyncio.run(
+            DatabaseControlledOpenAI(Controls(), expected_model="retained-model").generate(
+                request(),
+                Output,
+            )
+        )

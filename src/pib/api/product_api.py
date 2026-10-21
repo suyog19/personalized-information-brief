@@ -7,11 +7,6 @@ from typing import Any, Protocol, TypeVar
 
 from pydantic import ValidationError
 
-from pib.adapters.postgres.operator_controls import (
-    PostgresOperatorProviderControls,
-    ProviderControlUpdate,
-    is_operator,
-)
 from pib.application.fulfilment import FulfilmentService
 from pib.application.knowledge_product import (
     ControlMutation,
@@ -26,6 +21,11 @@ from pib.application.models import (
     ProductError,
     TrackingList,
     TrackingView,
+)
+from pib.application.provider_administration import (
+    ProviderAdministration,
+    ProviderControlUpdate,
+    is_admin,
 )
 from pib.application.services.conversations import (
     ConversationApplicationService,
@@ -79,7 +79,7 @@ class ProductAPI:
         research: ResearchApplicationService | None = None,
         monitoring: FulfilmentService | None = None,
         conversations: ConversationApplicationService | None = None,
-        administration: PostgresOperatorProviderControls | None = None,
+        administration: ProviderAdministration | None = None,
     ) -> None:
         self.administration = administration
         self.conversations = conversations
@@ -129,33 +129,26 @@ class ProductAPI:
                     raise ProductError("UNAVAILABLE") from None
                 raise ProductError("NOT_AUTHENTICATED") from None
             method, path = scope["method"], scope["path"]
-            if path == "/api/v1/admin/providers" or path.startswith(
-                "/api/v1/admin/providers/"
-            ):
-                if self.administration is None or not is_operator(principal):
+            if path.startswith("/api/v1/admin/"):
+                if self.administration is None or not is_admin(principal):
                     raise ProductError("NOT_FOUND")
                 if scope.get("query_string", b""):
                     raise ProductError("INVALID_REQUEST")
                 if method == "GET" and path == "/api/v1/admin/providers":
                     result = await self.administration.list(principal)
                 elif method == "PUT":
-                    provider_operation = re.fullmatch(
-                        r"/api/v1/admin/providers/([a-z][a-z0-9_]{0,63})/"
-                        r"([a-z][a-z0-9_.-]{0,95})",
-                        path,
-                    )
-                    if (
-                        provider_operation is None
-                        or headers.get(b"content-type", b"").split(b";", 1)[0]
-                        != b"application/json"
-                    ):
+                    if headers.get(b"content-type", b"").split(b";", 1)[0] != b"application/json":
                         raise ProductError("INVALID_REQUEST")
-                    result = await self.administration.update(
-                        principal,
-                        provider_operation[1],
-                        provider_operation[2],
-                        parse(ProviderControlUpdate, await self.body(receive)),
-                    )
+                    root = re.fullmatch(r"/api/v1/admin/providers/([a-z][a-z0-9_]{0,63})", path)
+                    if root:
+                        result = await self.administration.update(
+                            principal,
+                            root[1],
+                            parse(ProviderControlUpdate, await self.body(receive)),
+                        )
+                        await self.reply(send, 200, result)
+                        return
+                    raise ProductError("NOT_FOUND")
                 else:
                     raise ProductError("NOT_FOUND")
                 await self.reply(send, 200, result)
@@ -242,9 +235,16 @@ class ProductAPI:
             if method == "GET" and path == "/api/v1/capabilities":
                 allowed = self.workbench is not None and await self.workbench.permitted(principal)
                 await self.reply(
-                    send, 200,
-                    {"research_workbench": allowed,
-                     "provider_administration": self.administration is not None and is_operator(principal)},
+                    send,
+                    200,
+                    {
+                        "research_workbench": allowed,
+                        **(
+                            {"provider_administration": True}
+                            if self.administration is not None and is_admin(principal)
+                            else {}
+                        ),
+                    },
                 )
                 return
             diagnostics = re.fullmatch(r"/api/v1/tracking/(trk_[a-f0-9]{32})/workbench", path)

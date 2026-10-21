@@ -64,7 +64,6 @@ try {
         Set-ProcessValue 'PIB_LOCAL_ACCEPTANCE_LEDGER' '/acceptance/active-budget.json'
     }
     if ($Command -in @('up', 'restart-app')) {
-        if (-not $env:OPENAI_API_KEY) { throw 'OPENAI_API_KEY must be present in the host process environment.' }
         $identity = (& aws sts get-caller-identity --profile pii-dev-workload --output json | ConvertFrom-Json)
         if ($LASTEXITCODE -ne 0 -or $identity.Account -ne '533267271027' -or
             $identity.Arn -notlike 'arn:aws:sts::533267271027:assumed-role/PiiDevWorkloadRole/*') {

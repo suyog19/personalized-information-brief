@@ -1,3 +1,11 @@
+**21 October 2026: Provider Administration setup.** Follow the
+[Windows/Docker operator guide](../development/provider-administration-local-dev.md).
+An existing Platform ADMIN configures providers in the React application; keys
+remain deployment environment bootstrap. A provider key is unnecessary for initial
+Admin startup. **Budget — not yet enforced**; retain existing financial authorizations.
+Old environment model selection instructions below describe historical execution
+plans, not the normal application's current provider configuration authority.
+
 **21 October 2026: optional Source Directory integration v0.2.**
 The feature defaults off. For an explicitly approved experiment, set
 `PIB_CURATED_SOURCE_DIRECTORY_ENABLED=true` alongside the reviewed path/digest below;

@@ -94,3 +94,9 @@ header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
 .monitoring-history { padding-left: 1.3rem; }
 .monitoring-history li { margin-block: 1rem; }
 .monitoring-diagnostics { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; }
+.provider-table { overflow-x: auto; margin-top: 1rem; }
+.provider-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.provider-table th, .provider-table td { padding: .6rem; border-bottom: 1px solid #c5cec5; }
+.provider-table input[type=number] { min-width: 8rem; }
+.provider-table input[type=checkbox] { width: 1.2rem; height: 1.2rem; }
+.provider-table small { display: block; min-width: 10rem; }

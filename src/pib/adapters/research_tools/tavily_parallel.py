@@ -94,7 +94,9 @@ class TavilySearchAdapter(PortfolioSearchAdapter):
         if not isinstance(usage, dict):
             raise ToolDispatchAmbiguous("Tavily response lacks authoritative credit usage")
         credits = _integer(usage.get("credits"))
-        return round(credits * 0.008, 12)
+        return round(
+            credits * (self.cost_per_unit_usd if self.cost_per_unit_usd is not None else 0.008), 12
+        )
 
     def parse_response(self, payload: dict[str, Any], request: SearchRequest) -> ToolResponse:
         return _result(
@@ -145,7 +147,11 @@ class ParallelSearchAdapter(PortfolioSearchAdapter):
         if not isinstance(unit, dict) or unit.get("name") != "sku_search":
             raise ToolDispatchAmbiguous("Parallel response returned an unrecognized usage SKU")
         count = _integer(unit.get("count"))
-        tariff = 0.005 if parsed.options.mode in {"basic", "advanced"} else 0.001
+        tariff = (
+            self.cost_per_unit_usd
+            if self.cost_per_unit_usd is not None
+            else (0.005 if parsed.options.mode in {"basic", "advanced"} else 0.001)
+        )
         return round(count * tariff, 12)
 
     def parse_response(self, payload: dict[str, Any], request: SearchRequest) -> ToolResponse:

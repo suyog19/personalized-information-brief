@@ -3,20 +3,20 @@
 import argparse
 import asyncio
 import os
+from contextvars import ContextVar
 from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 from typing import Literal
 
 from psycopg.types.json import Jsonb
-from pydantic import Field
+from pydantic import Field, JsonValue, ValidationError, field_validator
 
-from pib.adapters.openai.scoped_model import ScopedOpenAIModel
-from pib.model.operator_control import OperatorControlledModel
+from pib.adapters.model.provider_control import DatabaseControlledOpenAI
 from pib.adapters.postgres.attention import PostgresAttentionRepository
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
-from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.final_briefs import PostgresFinalBriefs
+from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
 from pib.adapters.postgres.personal_research import PostgresPersonalResearch
 from pib.adapters.postgres.research_execution import PostgresResearchSessions
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
@@ -27,6 +27,14 @@ from pib.adapters.research_tools.http import (
     ResearchToolProvider,
     SourceDenied,
     create_research_tool_provider,
+)
+from pib.adapters.research_tools.portfolio import PortfolioSearchAdapter
+from pib.adapters.research_tools.tavily_parallel import ParallelSearchAdapter, TavilySearchAdapter
+from pib.adapters.research_tools.web_portfolio import (
+    BraveNewsDiscoveryAdapter,
+    BraveWebDiscoveryAdapter,
+    FirecrawlSearchDiscoveryAdapter,
+    PerplexitySearchDiscoveryAdapter,
 )
 from pib.agents.research.models import ResearchSourceScope
 from pib.application.attention import AttentionIntelligence
@@ -50,8 +58,9 @@ from pib.persistence.research_execution import ResearchProgram, utc_now
 from pib.runtime.execution import RuntimeService
 from pib.runtime.policy import fail, fingerprint
 from pib.source_directory import configured_source_directory
-from pib.tools.discovery import DiscoveryCapability
+from pib.tools.discovery import DiscoveryAdapter, DiscoveryCapability
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
+from pib.tools.provider_authority import ProviderDiscoveryAuthority
 from pib.tools.research import DiscoveryRightsGrant, SourceRightsGrant
 
 
@@ -60,6 +69,54 @@ class ResearchConfiguration(Contract):
     discovery_mode: Literal["EXA_METADATA", "DISABLED"] = "EXA_METADATA"
     discovery_rights: DiscoveryRightsGrant | None = None
     source_rights: tuple[SourceRightsGrant, ...] = Field(min_length=1, max_length=100)
+    provider_discovery_authority: dict[str, JsonValue] = Field(
+        default_factory=dict,
+        max_length=5,
+        exclude_if=lambda v: not v,
+    )
+
+    @field_validator("discovery_rights", mode="before")
+    @classmethod
+    def isolate_invalid_exa_authority(cls, value: object) -> DiscoveryRightsGrant | None:
+        if value is None:
+            return None
+        try:
+            return DiscoveryRightsGrant.model_validate(value)
+        except ValidationError:
+            return None  # Original file retained; malformed Exa authority grants nothing.
+
+    def same_core(self, other: "ResearchConfiguration") -> bool:
+        excluded = {"provider_discovery_authority", "discovery_rights", "discovery_mode"}
+        return self.model_dump(exclude=excluded) == other.model_dump(exclude=excluded)
+
+    def provider_authority(self, provider: str) -> ProviderDiscoveryAuthority | None:
+        if provider not in {"tavily", "parallel", "brave", "perplexity", "firecrawl"}:
+            return None
+        try:
+            authority = ProviderDiscoveryAuthority.model_validate(
+                self.provider_discovery_authority.get(provider),
+            )
+        except ValidationError:
+            return None
+        grant = authority.rights
+        now = utc_now()
+        if (
+            grant.expires_at <= now
+            or grant.retention_until <= now
+            or grant.expires_at < self.program.expires_at
+            or grant.retention_until < self.program.expires_at
+            or not grant.allow_query_submission
+            or not grant.allow_metadata_retention
+            or not grant.allow_metadata_display
+            or authority.max_cost_usd > self.program.limits.max_cost_usd
+            or (
+                provider in {"brave", "perplexity", "firecrawl"}
+                and authority.cost_per_unit_usd is None
+            )
+            or (provider != "perplexity" and authority.fast_tariff_ref is not None)
+        ):
+            return None
+        return authority
 
     def discovery_admitted(self) -> bool:
         now = utc_now()
@@ -81,7 +138,6 @@ class ResearchConfiguration(Contract):
         now = utc_now()
         return (
             self.program.expires_at > now
-            and (self.discovery_mode == "DISABLED" or self.discovery_admitted())
             and self.program.source_policy_ref
             == fingerprint([source.model_dump(mode="json") for source in self.source_rights])
             and any(
@@ -115,26 +171,30 @@ class AuthorizedResearchTools:
         self.controls = controls
         self.provider, self.sessions = provider, sessions
         self.path, self.configuration = configuration_path, configuration
+        self._eligible: ContextVar[frozenset[str]] = ContextVar(
+            "admin_search_eligibility",
+            default=frozenset(),
+        )
+
+    async def refresh(self) -> None:
+        if self.controls is not None:
+            self._eligible.set(frozenset(row["provider"] for row in await self.controls.eligible()))
 
     def ready(self) -> bool:
         try:
             current = load_research_configuration(self.path)
-            return current == self.configuration and current.valid()
+            return self.configuration.same_core(current) and current.valid()
         except (OSError, ValueError):
             return False
 
     def discovery_catalog(self) -> tuple[DiscoveryCapability, ...]:
-        if not self.ready() or not self.configuration.discovery_admitted():
+        if not self.ready() or self.provider is None:
             return ()
-        # DEV admission remains the existing single-provider programme. TEST adapters
-        # are constructed separately; registering one cannot enable it in DEV.
         return tuple(
             c
             for c in self.provider.discovery_catalog()
-            if c.tool_name == "research.search"
-            and c.rights_ref == self.configuration.program.provider_rights_ref
-            and c.max_cost_usd <= 0.007
-            and c.execution_kind == "LIVE_ADAPTER"
+            if c.execution_kind == "LIVE_ADAPTER"
+            and (self.controls is None or c.provider_ref in self._eligible.get())
         )
 
     def policy(self, tool_name: str) -> ToolPolicy:
@@ -182,33 +242,14 @@ class AuthorizedResearchTools:
         if not self.ready():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_RIGHTS_CONFIGURATION_REVOKED")
         if request.tool_name != "research.inspect":
-            self.policy(request.tool_name)  # Recheck registration/credentials before dispatch.
-        charged = request.tool_name != "research.inspect" and self.controls is not None
-        if charged:
-            item = next(
-                c for c in self.discovery_catalog() if c.tool_name == request.tool_name
-            )
-            operation = {
-                "research.search": "metadata",
-                "research.search.tavily": "search",
-                "research.search.parallel": "search",
-                "research.search.brave.web": "web",
-                "research.search.brave.news": "news",
-                "research.search.perplexity": "search",
-                "research.search.firecrawl": "search",
-            }[request.tool_name]
-            assert self.controls is not None
-            await self.controls.reserve(item.provider_ref, operation, request.operation_ref)
-        try:
-            response = await self.provider.execute(request)
-        except BaseException:
-            if charged:
-                assert self.controls is not None
-                await self.controls.settle(request.operation_ref, None)
-            raise
-        if charged:
-            assert self.controls is not None
-            await self.controls.settle(request.operation_ref, Decimal(str(response.cost_usd)))
+            await self.refresh()
+            self.policy(request.tool_name)
+            if self.controls is not None:
+                capability = next(
+                    c for c in self.discovery_catalog() if c.tool_name == request.tool_name
+                )
+                await self.controls.require_enabled(capability.provider_ref)
+        response = await self.provider.execute(request)
         if contains_research_secret_or_payment_data(response.model_dump(mode="json")):
             raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_TOOL_TECHNICAL_PRIVACY_DENIED")
         return response
@@ -282,9 +323,7 @@ def compose_research(
         configuration = load_research_configuration(path)
     except (OSError, ValueError):
         return None
-    if not configuration.valid() or (
-        configuration.discovery_admitted() and not os.environ.get("EXA_API_KEY")
-    ):
+    if not configuration.valid():
         return None
     if (
         application.repository.deployed_versions.model_provider
@@ -310,16 +349,11 @@ def compose_research(
     else:
         # Legacy research keeps its separately funded programme; never inherit
         # an old intent/presentation allowance or any Cluster 4 reserve.
-        research_model = OperatorControlledModel(
-            ScopedOpenAIModel(
-                api_key=os.environ["OPENAI_API_KEY"],
-                model=configuration.program.model,
-                standard_pricing=True,
-                disable_cache_writes=True,
-            ),
+        research_model = DatabaseControlledOpenAI(
             PostgresOperatorProviderControls(application.database),
-            input_token_price_usd=configuration.program.input_token_price_usd,
-            output_token_price_usd=configuration.program.output_token_price_usd,
+            expected_model=configuration.program.model,
+            standard_pricing=True,
+            disable_cache_writes=True,
         )
     sessions = PostgresResearchSessions(application.database)
     personal_state = PostgresPersonalResearch(application.database, personalization)
@@ -330,7 +364,11 @@ def compose_research(
             current = load_research_configuration(path)
             return (
                 current.discovery_rights
-                if current == configuration and current.valid() and current.discovery_admitted()
+                if configuration.same_core(current)
+                and current.valid()
+                and current.discovery_admitted()
+                and current.discovery_rights == configuration.discovery_rights
+                and current.discovery_mode == configuration.discovery_mode
                 else None
             )
         except (OSError, ValueError):
@@ -339,20 +377,108 @@ def compose_research(
     def sources() -> tuple[SourceRightsGrant, ...]:
         try:
             current = load_research_configuration(path)
-            return current.source_rights if current == configuration and current.valid() else ()
+            return (
+                current.source_rights
+                if configuration.same_core(current) and current.valid()
+                else ()
+            )
         except (OSError, ValueError):
             return ()
 
+    constructors: dict[str, tuple[type[PortfolioSearchAdapter], ...]] = {
+        "tavily": (TavilySearchAdapter,),
+        "parallel": (ParallelSearchAdapter,),
+        "brave": (BraveWebDiscoveryAdapter, BraveNewsDiscoveryAdapter),
+        "perplexity": (PerplexitySearchDiscoveryAdapter,),
+        "firecrawl": (FirecrawlSearchDiscoveryAdapter,),
+    }
+    additional: list[DiscoveryAdapter] = []
+
+    def current_authority(name: str) -> ProviderDiscoveryAuthority | None:
+        try:
+            current = load_research_configuration(path)
+            expected = configuration.provider_authority(name)
+            actual = current.provider_authority(name)
+            return (
+                actual
+                if (
+                    expected is not None
+                    and expected == actual
+                    and configuration.same_core(current)
+                    and current.valid()
+                )
+                else None
+            )
+        except (OSError, ValueError):
+            return None
+
+    configured_authority = getattr(configuration, "provider_discovery_authority", {})
+    for name, classes in constructors.items() if configured_authority else ():
+        authority = configuration.provider_authority(name)
+        key = os.environ.get(name.upper() + "_API_KEY")
+        if authority is None or not key:
+            continue
+        # Existing shared conversation funding explicitly excludes paid source
+        # discovery. Never bypass that bound for a newly wired provider.
+        if funded_model is not None or configuration.program.personalization_approval_ref:
+            continue
+
+        def rights(provider_name: str = name) -> DiscoveryRightsGrant | None:
+            item = current_authority(provider_name)
+            return item.rights if item is not None else None
+
+        def live(provider_name: str = name) -> bool:
+            return current_authority(provider_name) is not None
+
+        for constructor in classes:
+            item: PortfolioSearchAdapter
+            if constructor is PerplexitySearchDiscoveryAdapter:
+                item = PerplexitySearchDiscoveryAdapter(
+                    key,
+                    rights,
+                    max_cost_usd=authority.max_cost_usd,
+                    tariff_ref=authority.tariff_ref,
+                    cost_per_unit_usd=authority.cost_per_unit_usd,
+                    fast_tariff_ref=authority.fast_tariff_ref,
+                    fast_cost_per_unit_usd=authority.fast_cost_per_unit_usd,
+                    live_authorization=live,
+                )
+            else:
+                item = constructor(
+                    key,
+                    rights,
+                    max_cost_usd=authority.max_cost_usd,
+                    tariff_ref=authority.tariff_ref,
+                    cost_per_unit_usd=authority.cost_per_unit_usd,
+                    live_authorization=live,
+                )
+            if item.capability() is not None:
+                additional.append(item)
     provider = create_research_tool_provider(
         api_key=os.environ.get("EXA_API_KEY") if configuration.discovery_admitted() else None,
         discovery_grant=discovery,
         source_grants=sources,
+        additional_discovery=tuple(additional),
     )
     tools = AuthorizedResearchTools(
-        provider, sessions, path, configuration,
+        provider,
+        sessions,
+        path,
+        configuration,
         controls=PostgresOperatorProviderControls(application.database),
     )
     versions = research_versions(configuration.program)
+    if configured_authority:
+        versions = versions.model_copy(
+            update={
+                "capability_versions": {
+                    **versions.capability_versions,
+                    "provider-discovery-authority": fingerprint(
+                        configuration.provider_discovery_authority
+                    ),
+                }
+            }
+        )
     if specialization is not None:
         versions = specialization.versions(versions)
     operations = PostgresRuntimeRepository(application.database, versions)

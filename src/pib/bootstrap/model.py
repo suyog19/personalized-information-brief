@@ -19,15 +19,14 @@ async def configured_model(
     api_key = os.environ.get("OPENAI_API_KEY", "")
     if not api_key:
         raise ValueError("OPENAI_API_KEY must be configured")
-    from pib.adapters.openai.model import OpenAIModelAdapter
+    from pib.adapters.model.provider_control import DatabaseControlledOpenAI
+    from pib.adapters.postgres.database import Database
+    from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
 
-    adapter = OpenAIModelAdapter(
-        api_key=api_key,
-        model=settings.model,
+    adapter = DatabaseControlledOpenAI(
+        PostgresOperatorProviderControls(Database(os.environ["PIB_POSTGRES_DSN"])),
+        expected_model=settings.model,
         timeout_seconds=settings.limits.operation_timeout_seconds,
         standard_pricing=standard_pricing,
     )
-    try:
-        yield adapter
-    finally:
-        await adapter.aclose()
+    yield adapter  # The scoped adapter closes its client after each attempt.

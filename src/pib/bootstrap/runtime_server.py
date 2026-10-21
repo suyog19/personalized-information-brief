@@ -17,7 +17,7 @@ from pib.adapters.model.presentation import (
     ModelIntentPresentationFidelity,
     ModelIntentPresentationRenderer,
 )
-from pib.adapters.openai.scoped_model import ScopedOpenAIModel
+from pib.adapters.model.provider_control import DatabaseControlledOpenAI
 from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
 from pib.adapters.postgres.conversations import PostgresConversations
@@ -45,7 +45,6 @@ from pib.bootstrap.retention import RetentionHousekeeper
 from pib.core.errors import ErrorCategory, PortError
 from pib.identity.models import Principal
 from pib.model.ports import ModelPort
-from pib.model.operator_control import OperatorControlledModel
 from pib.observability.models import TelemetryEvent
 from pib.runtime.models import (
     CancelRequest,
@@ -421,7 +420,8 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
-    model = os.environ["PIB_MODEL"]
+    # Adapter-compatible Runtime identity; selected model comes from PostgreSQL.
+    model = "gpt-6-sol"
     base_url, region = os.environ["PIB_IAM_BASE_URL"], os.environ["AWS_REGION"]
     from pib.adapters.postgres.database import Database
     from pib.adapters.postgres.pool import PoolSettings
@@ -435,9 +435,9 @@ def main() -> None:
             runner.run(database.migrate_all(args.migrations))
         return
     authentication = PlatformIAM(base_url, region)
-    provider: ModelPort = ScopedOpenAIModel(api_key=os.environ["OPENAI_API_KEY"], model=model)
     input_price = float(os.environ["PIB_INPUT_TOKEN_PRICE_USD"])
     output_price = float(os.environ["PIB_OUTPUT_TOKEN_PRICE_USD"])
+    provider: ModelPort = DatabaseControlledOpenAI(PostgresOperatorProviderControls(database))
     if args.local:
         from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
         from pib.bootstrap.conversation_budget import ConversationFinancialBinding
@@ -486,9 +486,8 @@ def main() -> None:
         if feedback_configuration or personal_research or conversation_binding:
             if not budget_path:
                 raise ValueError("C5 requires an explicit inclusive persistent allowance")
-            provider = ScopedOpenAIModel(
-                api_key=os.environ["OPENAI_API_KEY"],
-                model=model,
+            provider = DatabaseControlledOpenAI(
+                PostgresOperatorProviderControls(database),
                 standard_pricing=True,
                 disable_cache_writes=True,
             )
@@ -501,13 +500,6 @@ def main() -> None:
                 output_capacity_policy=output_capacity_policy,
                 lock_timeout_seconds=float(os.environ.get("PIB_MODEL_LOCK_TIMEOUT_SECONDS", "300")),
             )
-        # One database-backed operator gate, checked at every actual paid model dispatch.
-        provider = OperatorControlledModel(
-            provider,
-            PostgresOperatorProviderControls(database),
-            input_token_price_usd=input_price,
-            output_token_price_usd=output_price,
-        )
         # Pass the exact funded provider to both independent policy and consumers.
         knowledge_configuration = load_local_knowledge_configuration(database, provider)
         api = compose_local_runtime(

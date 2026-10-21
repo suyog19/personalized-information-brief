@@ -62,9 +62,11 @@ def configuration():
 def test_provider_permissions_are_independent_admission_gates(field):
     value = configuration()
     assert value.valid()
-    assert not value.model_copy(
+    changed = value.model_copy(
         update={"discovery_rights": value.discovery_rights.model_copy(update={field: False})}
-    ).valid()
+    )
+    assert not changed.discovery_admitted()
+    assert changed.valid()  # Other source/provider rights remain independent.
 
 
 def test_policy_fingerprint_and_on_disk_revocation_fail_closed(tmp_path):
@@ -83,7 +85,7 @@ def test_policy_fingerprint_and_on_disk_revocation_fail_closed(tmp_path):
 @pytest.mark.parametrize("field", ["expires_at", "retention_until"])
 def test_program_cannot_outlive_provider_metadata_permission(field):
     value = configuration()
-    assert not value.model_copy(
+    changed = value.model_copy(
         update={
             "discovery_rights": value.discovery_rights.model_copy(
                 update={
@@ -91,7 +93,9 @@ def test_program_cannot_outlive_provider_metadata_permission(field):
                 }
             ),
         }
-    ).valid()
+    )
+    assert not changed.discovery_admitted()
+    assert changed.valid()
 
 
 def test_unconfigured_or_non_dev_composition_never_constructs_provider(monkeypatch):
@@ -103,10 +107,16 @@ def test_unconfigured_or_non_dev_composition_never_constructs_provider(monkeypat
 
 
 @pytest.mark.parametrize("denied_subject_allowed", [False, True])
+@pytest.mark.parametrize(
+    "enabled,selected",
+    [(True, "gpt-6-sol"), (False, "gpt-6-sol"), (True, None), (True, "unsupported")],
+)
 def test_preflight_requires_all_allow_and_deny_checks_without_provider_dispatch(
     monkeypatch,
     tmp_path,
     denied_subject_allowed,
+    enabled,
+    selected,
 ):
     owner = Principal(user_id="fixture-owner")
     calls = []
@@ -134,24 +144,36 @@ def test_preflight_requires_all_allow_and_deny_checks_without_provider_dispatch(
         async def program_ready(self, value):
             return True
 
+    class Controls:
+        def __init__(self, *_):
+            pass
+
+        async def eligible(self):
+            return [{"provider": "openai", "model_id": selected}] if enabled else []
+
     monkeypatch.setattr(research_preflight, "PlatformIAM", IAM)
     monkeypatch.setattr(research_preflight, "PostgresResearchSessions", Sessions)
+    monkeypatch.setattr(research_preflight, "PostgresOperatorProviderControls", Controls)
     monkeypatch.setattr(research_preflight, "Database", lambda _: SimpleNamespace())
     for key, value in {
         "PIB_IAM_BASE_URL": "https://iam.example",
         "AWS_REGION": "fixture-region",
         "PIB_POSTGRES_DSN": "fixture-not-a-credential",
         "OPENAI_API_KEY": "fixture",
-        "EXA_API_KEY": "fixture",
         "PIB_DEPLOYMENT_ENVIRONMENT": "DEV",
         "PIB_RESEARCH_WORKBENCH_DEV_OWNERS": owner.user_id,
-        "PIB_MODEL": "fixture",
+        "PIB_MODEL": "obsolete-environment-value-must-not-select-model",
     }.items():
         monkeypatch.setenv(key, value)
     path = tmp_path / "program.json"
-    path.write_text(configuration().model_dump_json(), encoding="utf-8")
+    value = configuration()
+    value = value.model_copy(
+        update={"program": value.program.model_copy(update={"model": "gpt-6-sol"})}
+    )
+    monkeypatch.delenv("EXA_API_KEY", raising=False)
+    path.write_text(value.model_dump_json(), encoding="utf-8")
     proof = asyncio.run(research_preflight.preflight("synthetic-session", path))
-    assert proof["passed"] is (not denied_subject_allowed)
+    assert proof["passed"] is (not denied_subject_allowed and enabled and selected == "gpt-6-sol")
     assert proof["model_provider_dispatches"] == 0
     assert len(calls) == 4
     assert {request.action for request in calls} == {"pii.research.execute", "pii.context.read"}

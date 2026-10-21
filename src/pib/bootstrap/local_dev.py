@@ -14,6 +14,8 @@ from botocore.session import Session  # type: ignore[import-untyped]
 
 from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.adapters.postgres.database import Database
+from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
+from pib.application.provider_administration import SUPPORTED_MODELS
 from pib.bootstrap.durable_runtime import deployed_versions
 from pib.bootstrap.local_knowledge_configuration import load_local_knowledge_configuration
 from pib.core.errors import PortError
@@ -24,7 +26,7 @@ from pib.runtime.policy import fingerprint
 def versions() -> dict[str, Any]:
     return deployed_versions(
         "openai",
-        os.environ["PIB_MODEL"],
+        SUPPORTED_MODELS[0],
         configuration=fingerprint(
             {
                 "input_token_price_usd": float(os.environ["PIB_INPUT_TOKEN_PRICE_USD"]),
@@ -92,9 +94,14 @@ async def diagnostics(token: str) -> bool:
     checks["onboarding_usable"] = (
         checks["knowledge_configured"] and checks["restore_reconciled"] and management.allowed
     )
-    checks["openai_configured"] = bool(os.environ.get("OPENAI_API_KEY"))
+    model_configuration = await PostgresOperatorProviderControls(
+        Database(os.environ["PIB_POSTGRES_DSN"])
+    ).current("openai")
+    checks["openai_configured"] = not model_configuration["enabled"] or bool(
+        os.environ.get("OPENAI_API_KEY")
+    )
     checks["model_configuration"] = (
-        os.environ["PIB_MODEL"] == "gpt-6-sol"
+        (not model_configuration["enabled"] or model_configuration["model_id"] in SUPPORTED_MODELS)
         and float(os.environ["PIB_INPUT_TOKEN_PRICE_USD"]) > 0
         and float(os.environ["PIB_OUTPUT_TOKEN_PRICE_USD"]) > 0
         and os.environ["PIB_IAM_BASE_URL"] == "https://api-dev.suyogjoshi.com"

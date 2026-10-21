@@ -1,3 +1,12 @@
+**21 October 2026: Provider Administration candidate.** The existing product API
+and React screen use Platform ADMIN and additive migration 0042 for exactly
+provider enabled state, configured budget and OpenAI model selection. The budget
+is **stored, not enforced**. Current provider settings are checked at dispatch;
+the existing financial/accounting and semantic boundaries remain unchanged.
+A bounded versioned rights/tariff extension supplies the existing discovery adapters.
+[Contract](../contracts/provider-administration-v0.1.md) and
+[engineering evidence](../implementation/provider-administration-v0.1.md).
+
 **21 October 2026: Cluster 7 development scope owner accepted; integration review pending.**
 Source Directory AC1–AC6 are accepted within controlled TEST scope, including the
 inconclusive comparison. The advisory architecture and default OFF remain unchanged.

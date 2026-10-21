@@ -1,3 +1,13 @@
+**21 October 2026: minimal Provider Administration candidate.** Existing Platform
+ADMIN users can persist provider enablement, OpenAI model selection and a configured
+budget in PostgreSQL. **Budget — not yet enforced**; all existing financial controls
+remain binding. Seven provider rows cover six search families (Brave Web/News share
+one row). Missing credentials/rights deny execution; no paid verification is claimed.
+[Contract](docs/contracts/provider-administration-v0.1.md),
+[Windows/Docker guide](docs/development/provider-administration-local-dev.md) and
+[implementation evidence](docs/implementation/provider-administration-v0.1.md).
+Existing capability statuses and historical acceptance records are unchanged.
+
 **21 October 2026: Cluster 7 development scope owner accepted; integration review pending.**
 Source Directory AC1–AC6 are accepted in controlled TEST scope; default remains OFF.
 Effectiveness is inconclusive, with 75.9% recorded input overhead and no measured
