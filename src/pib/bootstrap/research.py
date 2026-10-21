@@ -7,6 +7,7 @@ from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 from typing import Literal
 
+import httpx
 from psycopg.types.json import Jsonb
 from pydantic import Field
 
@@ -25,6 +26,13 @@ from pib.adapters.research_tools.http import (
     ResearchToolProvider,
     SourceDenied,
     create_research_tool_provider,
+)
+from pib.adapters.research_tools.tavily_parallel import ParallelSearchAdapter, TavilySearchAdapter
+from pib.adapters.research_tools.web_portfolio import (
+    BraveNewsDiscoveryAdapter,
+    BraveWebDiscoveryAdapter,
+    FirecrawlSearchDiscoveryAdapter,
+    PerplexitySearchDiscoveryAdapter,
 )
 from pib.agents.research.models import ResearchSourceScope
 from pib.application.attention import AttentionIntelligence
@@ -53,17 +61,46 @@ from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.research import DiscoveryRightsGrant, SourceRightsGrant
 
 
+LIVE_PORTFOLIO_NAMES = frozenset(
+    {"tavily", "parallel", "brave_web", "brave_news", "perplexity", "firecrawl"}
+)
+LIVE_PROVIDER_ENV = {
+    "tavily": "TAVILY_API_KEY",
+    "parallel": "PARALLEL_API_KEY",
+    "brave_web": "BRAVE_API_KEY",
+    "brave_news": "BRAVE_API_KEY",
+    "perplexity": "PERPLEXITY_API_KEY",
+    "firecrawl": "FIRECRAWL_API_KEY",
+}
+
+
+class LiveProviderPermission(Contract):
+    """Operator-owned approval for one provider; not a grant from a model or user."""
+
+    provider: Literal[
+        "tavily", "parallel", "brave_web", "brave_news", "perplexity", "firecrawl"
+    ]
+    approval_ref: str = Field(min_length=1, max_length=512)
+    rights: DiscoveryRightsGrant
+    tariff_ref: str = Field(min_length=1, max_length=512)
+    max_cost_usd: float = Field(gt=0, le=0.5, allow_inf_nan=False)
+    cost_per_unit_usd: float | None = Field(
+        default=None, gt=0, le=0.5, allow_inf_nan=False
+    )
+
+
 class ResearchConfiguration(Contract):
     program: ResearchProgram
-    discovery_mode: Literal["EXA_METADATA", "DISABLED"] = "EXA_METADATA"
+    discovery_mode: Literal["EXA_METADATA", "LIVE_PORTFOLIO", "DISABLED"] = "EXA_METADATA"
     discovery_rights: DiscoveryRightsGrant | None = None
+    live_provider_permissions: tuple[LiveProviderPermission, ...] = ()
     source_rights: tuple[SourceRightsGrant, ...] = Field(min_length=1, max_length=100)
 
     def discovery_admitted(self) -> bool:
         now = utc_now()
         grant = self.discovery_rights
         return (
-            self.discovery_mode == "EXA_METADATA"
+            self.discovery_mode in {"EXA_METADATA", "LIVE_PORTFOLIO"}
             and grant is not None
             and self.program.expires_at <= grant.expires_at
             and self.program.expires_at <= grant.retention_until
@@ -75,9 +112,37 @@ class ResearchConfiguration(Contract):
             and grant.rights_ref == self.program.provider_rights_ref
         )
 
+    def portfolio_valid(self) -> bool:
+        if self.discovery_mode != "LIVE_PORTFOLIO":
+            return not self.live_provider_permissions
+        entries = self.live_provider_permissions
+        if len(entries) != len(LIVE_PORTFOLIO_NAMES) or {
+            item.provider for item in entries
+        } != LIVE_PORTFOLIO_NAMES:
+            return False
+        now = utc_now()
+        for item in entries:
+            grant = item.rights
+            if not (
+                grant.expires_at >= self.program.expires_at
+                and grant.retention_until >= self.program.expires_at
+                and grant.expires_at > now
+                and grant.retention_until > now
+                and grant.allow_query_submission
+                and grant.allow_metadata_retention
+                and grant.allow_metadata_display
+                and item.max_cost_usd <= self.program.limits.max_cost_usd
+            ):
+                return False
+            if item.provider in {"brave_web", "brave_news", "perplexity", "firecrawl"}:
+                if item.cost_per_unit_usd is None or item.cost_per_unit_usd > item.max_cost_usd:
+                    return False
+        return True
+
     def valid(self) -> bool:
         now = utc_now()
         return (
+            self.portfolio_valid()
             self.program.expires_at > now
             and (self.discovery_mode == "DISABLED" or self.discovery_admitted())
             and self.program.source_policy_ref
