@@ -144,13 +144,13 @@ class PostgresOperatorProviderControls:
         provider: str,
         operation: str,
         operation_ref: str,
-        amount: Decimal,
+        amount: Decimal | None = None,
         *,
         owner_scope: str = "GLOBAL",
         task_ref: str = "GLOBAL",
     ) -> None:
         """Atomic once-only paid dispatch permission; default absent/zero denies."""
-        if amount <= 0 or amount > MAX_CONFIGURED_USD or len(operation_ref) > 256:
+        if len(operation_ref) > 256:
             raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "OPERATOR_BUDGET_INVALID")
         async with self.database.transaction() as cx:
             row = await (
@@ -162,6 +162,10 @@ class PostgresOperatorProviderControls:
             ).fetchone()
             if row is None or not row["enabled"] or not row["automatic_paid_execution"]:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "OPERATOR_PROVIDER_DISABLED")
+            if amount is None:
+                amount = row["max_operation_usd"]
+            if amount <= 0 or amount > MAX_CONFIGURED_USD:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "OPERATOR_BUDGET_INVALID")
             if (
                 amount > row["max_operation_usd"]
                 or row["spent_usd"] + row["reserved_usd"] + amount
