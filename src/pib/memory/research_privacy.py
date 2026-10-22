@@ -14,6 +14,7 @@ from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 _HEX_SEGMENT = re.compile(r"(?<![a-zA-Z0-9])[a-f0-9]{32,64}(?![a-zA-Z0-9])")
 _SHA256 = re.compile(r"[a-f0-9]{64}")
 _BRIEF_REFERENCE = re.compile(r"brf_[a-f0-9]{32}")
+_OBSERVATION_REFERENCE = re.compile(r"(?:obs_[a-f0-9]{32}|source:[a-f0-9]{64})")
 # These reviewer fields are software-computed integrity digests, not prose or
 # model-authored instructions. Malformed values retain the ordinary strict scan.
 _REVIEW_DIGESTS = frozenset({"investigation_fingerprint", "personalization_context_fingerprint"})
@@ -110,6 +111,11 @@ _IDENTITIES = frozenset(
 
 
 def _opaque_candidate(value: str, field: str) -> str:
+    # Competing evidence uses the same application-issued observation identities
+    # as observation_ref. Only a whole generated reference is structural here;
+    # malformed references, literal cards and reference-like prose remain strict.
+    if field == "competing_observation_refs" and _OBSERVATION_REFERENCE.fullmatch(value):
+        return "opaque-identity"
     if field in _REVIEW_DIGESTS and _SHA256.fullmatch(value):
         return "opaque-identity"
     return _HEX_SEGMENT.sub("opaque-identity", value) if field in _IDENTITIES else value

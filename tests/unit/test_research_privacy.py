@@ -11,6 +11,26 @@ from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 HASH = "b5f724f5c57ffa78045587476567e775d0c1c8855ce7f454eb051102a1e30a56"
 
 
+@pytest.mark.parametrize("identity", ["obs_" + HASH[:32], "source:" + HASH])
+def test_competing_observations_accept_only_whole_generated_references(identity):
+    assert contains_obvious_secret_or_payment_data(identity)
+    body = {"proposal": {"assessments": [{"competing_observation_refs": [identity]}]}}
+    assert not contains_research_secret_or_payment_data(body)
+    assert body["proposal"]["assessments"][0]["competing_observation_refs"] == [identity]
+    for value in (
+        "4111 1111 1111 1111",
+        "password=secret",
+        "api_key=" + identity,
+        "Card " + identity,
+        identity + " extra prose",
+        identity[:-1],
+        "https://example.test/" + identity,
+    ):
+        assert contains_research_secret_or_payment_data({"competing_observation_refs": [value]})
+    for field in ("claim", "summary", "excerpt", "unknown"):
+        assert contains_research_secret_or_payment_data({field: identity})
+
+
 def test_historical_brief_list_accepts_only_complete_generated_identity_as_opaque():
     identity = "brf_" + "abcdef" + "4111111111111111" + "abcdefabcd"
     assert contains_obvious_secret_or_payment_data(identity)
