@@ -108,3 +108,11 @@ Exact 8 journey cases, 64 sessions, 1 restart case and 2 browser cases must pass
 without skips; absence is a failure. Existing integration/browser checks remain.
 See the [approved wiring and evidence boundaries](../quality/issue99-hosted-ci-wiring-v1.md).
 This does not authorize automatic reruns, FULL or any paid semantic work.
+
+The disposable integration application role must authenticate with the synthetic
+TEST database password and retain its non-owner, non-privileged restrictions.
+The cohort restart witness waits within a bounded startup deadline for the exact
+owned `/__test/identity`; persisted-state and foreign-owner assertions run once.
+Content-free stage/category diagnostics preserve failure localization without
+publishing exception text or payloads. See the
+[PR #112 CI correction and evidence](../implementation/pr112-ci-correction-2026-10-22.md).

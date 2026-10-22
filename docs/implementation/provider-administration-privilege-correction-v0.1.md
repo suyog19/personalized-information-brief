@@ -116,3 +116,7 @@ The [Windows/Docker guide](../development/provider-administration-local-dev.md)
 now includes migration 0043. Runtime execution continues to use the `pii_app`
 login; migrations use the existing migrator. No PR, hosted workflow, deployment,
 merge, paid operation or historical data deletion is part of this correction.
+
+The subsequent [PR #112 CI correction](pr112-ci-correction-2026-10-22.md) supplies
+the disposable authenticated application-role fixture and corrects the TEST
+restart witness. It preserves this privilege policy and its original assertions.
