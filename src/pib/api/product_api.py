@@ -22,6 +22,11 @@ from pib.application.models import (
     TrackingList,
     TrackingView,
 )
+from pib.application.provider_administration import (
+    ProviderAdministration,
+    ProviderControlUpdate,
+    is_admin,
+)
 from pib.application.services.conversations import (
     ConversationApplicationService,
     OpenConversation,
@@ -74,7 +79,9 @@ class ProductAPI:
         research: ResearchApplicationService | None = None,
         monitoring: FulfilmentService | None = None,
         conversations: ConversationApplicationService | None = None,
+        administration: ProviderAdministration | None = None,
     ) -> None:
+        self.administration = administration
         self.conversations = conversations
         self.monitoring = monitoring
         self.research = research
@@ -122,6 +129,30 @@ class ProductAPI:
                     raise ProductError("UNAVAILABLE") from None
                 raise ProductError("NOT_AUTHENTICATED") from None
             method, path = scope["method"], scope["path"]
+            if path.startswith("/api/v1/admin/"):
+                if self.administration is None or not is_admin(principal):
+                    raise ProductError("NOT_FOUND")
+                if scope.get("query_string", b""):
+                    raise ProductError("INVALID_REQUEST")
+                if method == "GET" and path == "/api/v1/admin/providers":
+                    result = await self.administration.list(principal)
+                elif method == "PUT":
+                    if headers.get(b"content-type", b"").split(b";", 1)[0] != b"application/json":
+                        raise ProductError("INVALID_REQUEST")
+                    root = re.fullmatch(r"/api/v1/admin/providers/([a-z][a-z0-9_]{0,63})", path)
+                    if root:
+                        result = await self.administration.update(
+                            principal,
+                            root[1],
+                            parse(ProviderControlUpdate, await self.body(receive)),
+                        )
+                        await self.reply(send, 200, result)
+                        return
+                    raise ProductError("NOT_FOUND")
+                else:
+                    raise ProductError("NOT_FOUND")
+                await self.reply(send, 200, result)
+                return
             conversation_route = re.fullmatch(
                 r"/api/v1/tracking/(trk_[a-f0-9]{32})/briefs/(brf_[a-f0-9]{32})/conversations"
                 r"(?:/(cvt_[a-f0-9]{32})(?:/(turns|close|cancel|remove))?)?",
@@ -203,7 +234,18 @@ class ProductAPI:
                 return
             if method == "GET" and path == "/api/v1/capabilities":
                 allowed = self.workbench is not None and await self.workbench.permitted(principal)
-                await self.reply(send, 200, {"research_workbench": allowed})
+                await self.reply(
+                    send,
+                    200,
+                    {
+                        "research_workbench": allowed,
+                        **(
+                            {"provider_administration": True}
+                            if self.administration is not None and is_admin(principal)
+                            else {}
+                        ),
+                    },
+                )
                 return
             diagnostics = re.fullmatch(r"/api/v1/tracking/(trk_[a-f0-9]{32})/workbench", path)
             feedback_route = re.fullmatch(

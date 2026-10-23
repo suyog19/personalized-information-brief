@@ -1,7 +1,7 @@
-"""Offline portfolio HTTP boundary; explicit tariff/rights, exactly one mock dispatch.
+"""Portfolio HTTP boundary; rights, tariffs and bounded single attempts.
 
-No DEV/production factory uses these adapters. A real transport is deliberately not
-admitted until live account/rights/financial review separately authorizes it.
+Application composition admits HTTPS only behind current DB controls. Controlled
+transports retain offline attribution; constructing an adapter never enables it.
 """
 
 import json
@@ -46,6 +46,7 @@ class PortfolioSearchAdapter:
         cost_per_unit_usd: float | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        live_authorization: Callable[[], bool] | None = None,
     ) -> None:
         if not math.isfinite(max_cost_usd) or max_cost_usd < 0:
             raise ValueError("bounded tariff ceiling required")
@@ -56,6 +57,7 @@ class PortfolioSearchAdapter:
         self.api_key, self.grant = api_key, grant
         self.max_cost_usd, self.tariff_ref = max_cost_usd, tariff_ref
         self.cost_per_unit_usd, self.transport, self.clock = cost_per_unit_usd, transport, clock
+        self.live_authorization = live_authorization
 
     def _grant(self) -> DiscoveryRightsGrant | None:
         grant = self.grant()
@@ -75,7 +77,10 @@ class PortfolioSearchAdapter:
             not self.api_key
             or not grant
             or not self.tariff_ref
-            or not isinstance(self.transport, httpx.MockTransport)
+            or (
+                not isinstance(self.transport, httpx.MockTransport)
+                and (self.live_authorization is None or not self.live_authorization())
+            )
         ):
             return None
         return DiscoveryCapability(
@@ -87,7 +92,9 @@ class PortfolioSearchAdapter:
             max_results=self.max_results,
             max_cost_usd=self.max_cost_usd,
             rights_ref=grant.rights_ref,
-            execution_kind="OFFLINE_ADAPTER",
+            execution_kind="OFFLINE_ADAPTER"
+            if isinstance(self.transport, httpx.MockTransport)
+            else "LIVE_ADAPTER",
             tariff_ref=self.tariff_ref,
         )
 

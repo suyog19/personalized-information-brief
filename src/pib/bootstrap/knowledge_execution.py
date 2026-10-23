@@ -27,6 +27,7 @@ from pib.application.knowledge_capability import (
     RestoreFence,
     TrackingTaskScope,
 )
+from pib.application.learning_privacy_outputs import learning_output_privacy_text
 from pib.application.user_knowledge_learning import (
     LearningCoordinator,
     LearningSignal,
@@ -405,7 +406,7 @@ class KnowledgeLearningExecution:
                     if not permitted:
                         raise KnowledgeDenied("Learning selection privacy denied")
                     return
-                text = json.dumps(response.output, ensure_ascii=False)
+                text = learning_output_privacy_text(request, response.output, output_type, signal)
                 if contains_obvious_secret_or_payment_data(text):
                     raise KnowledgeDenied("Learning output privacy denied")
                 if not await self.privacy.permit_narrative(record.principal, text):
@@ -587,7 +588,7 @@ class KnowledgeLearningExecution:
                 if not permitted:
                     raise KnowledgeDenied("Learning selection privacy denied")
                 return
-            text = json.dumps(response.output, ensure_ascii=False)
+            text = learning_output_privacy_text(request, response.output, output_type, signal)
             if contains_obvious_secret_or_payment_data(
                 text
             ) or not await self.privacy.permit_narrative(record.principal, text):

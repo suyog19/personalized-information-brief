@@ -1,7 +1,15 @@
+**21 October 2026: provider setup correction.** The
+[Provider Administration guide](provider-administration-local-dev.md) supersedes
+earlier normal-app provider/model enablement instructions below. Initial Admin
+startup needs no provider keys. PostgreSQL governs enablement/model selection;
+configured provider budgets are stored **but not yet enforced**. Existing campaign
+and programme financial safeguards remain binding. Earlier deployment/evidence
+instructions remain historical and do not grant new spending authority.
+
 # Local Docker DEV: Responsibility #1
 
 Cluster 6 continuation: [integrated engineering/setup report](../implementation/cluster6-engineering-report-v0.2.md).
-Migrations now extend through 0039. Semantic execution requires a **new** approved
+The Provider Administration candidate extends migrations through 0042. Semantic execution requires a **new** approved
 inclusive allowance; no calls are authorized by engineering implementation alone.
 Explicit optional `PIB_LOCAL_CONVERSATION_CONFIG` and `PIB_LOCAL_FEEDBACK_CONFIG`
 point to approved JSON files inside the existing `/acceptance` mount. Missing or
@@ -19,8 +27,9 @@ platform IAM requests go only to `https://api-dev.suyogjoshi.com`.
   and enough memory for Python, PostgreSQL and Dapr.
 - Windows PowerShell 5.1 or newer, AWS CLI v2, and the two profiles in
   [AWS DEV access](aws-dev-access.md).
-- `OPENAI_API_KEY` in the calling process environment, obtained from your
-  existing secret source. Never paste it into a command saved in shell history.
+- A provider API key from your existing approved source only when separately
+  authorized paid execution needs it. Initial Admin startup needs no provider key.
+  Never paste credentials into a command saved in shell history.
 - Host Python 3.11 with `.[dev,openai,runtime,iam]` for repository checks and
   the explicit smoke client. The image uses Python 3.11 and hash-locked Linux
   dependencies; Docker/Dapr/PostgreSQL bases are pinned by digest.
@@ -28,7 +37,8 @@ platform IAM requests go only to `https://api-dev.suyogjoshi.com`.
 Python 3.11 is the sole supported baseline. Future upgrades need separate
 evaluation and approval. See the [CI/local profiles](ci-execution-policy.md).
 
-The model is `gpt-6-sol`. Defaults preserve the existing Runtime smoke rates:
+The supported OpenAI selection is `gpt-6-sol`; PostgreSQL initially leaves it
+unselected and the provider disabled. Defaults preserve the existing Runtime smoke rates:
 standard input $2/M and output $10/M, per-token values `0.000002` and `0.000010`
 from `scripts/runtime_smoke_worker.py` and the recorded Runtime evidence.
 They are conservative estimates without cached-input discounts.

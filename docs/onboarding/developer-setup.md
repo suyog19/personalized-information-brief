@@ -1,3 +1,15 @@
+**21 October 2026: Provider Administration privilege correction.** Additive migration
+0043 and final bootstrap restrictions protect configuration identity, immutable
+audit and read-only prototype receipts. [Correction and actual-role evidence](../implementation/provider-administration-privilege-correction-v0.1.md).
+
+**21 October 2026: Provider Administration setup.** Follow the
+[Windows/Docker operator guide](../development/provider-administration-local-dev.md).
+An existing Platform ADMIN configures providers in the React application; keys
+remain deployment environment bootstrap. A provider key is unnecessary for initial
+Admin startup. **Budget — not yet enforced**; retain existing financial authorizations.
+Old environment model selection instructions below describe historical execution
+plans, not the normal application's current provider configuration authority.
+
 **21 October 2026: optional Source Directory integration v0.2.**
 The feature defaults off. For an explicitly approved experiment, set
 `PIB_CURATED_SOURCE_DIRECTORY_ENABLED=true` alongside the reviewed path/digest below;
@@ -303,7 +315,7 @@ These commands do not intentionally request paid model/source work. Integration/
 
 ## Authorized DEV startup
 
-Configure your **own** `platform-dev-sso` and `pii-dev-workload` AWS CLI profiles per the [DEV guide](../development/aws-dev-access.md). Ask the access administrator for assignments rather than copying a pre-existing user's profile/cache. Use the approved secret source to inject your own `OPENAI_API_KEY` in the calling process without echoing or saving it to shell history. The launcher currently checks for this key and a verified temporary workload role before `up`; **`up` is not an offline-only command**.
+Configure your **own** `platform-dev-sso` and `pii-dev-workload` AWS CLI profiles per the [DEV guide](../development/aws-dev-access.md). Ask the access administrator for assignments rather than copying a pre-existing user's profile/cache. The launcher requires a verified temporary workload role before `up`; **`up` is not an offline-only command**. Initial Provider Administration startup needs no provider API key. For separately authorized paid execution, inject the required provider key from your approved source in the calling process without echoing it or saving it in shell history. Enablement/model selection come from PostgreSQL; the stored Admin budget is not yet enforced.
 
 ```powershell
 aws sso login --profile platform-dev-sso
