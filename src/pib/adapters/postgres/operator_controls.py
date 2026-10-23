@@ -4,12 +4,14 @@ import builtins
 from typing import Any
 
 from psycopg.types.json import Jsonb
+from pydantic import ValidationError
 
 from pib.adapters.postgres.database import Database
 from pib.application.models import ProductError
 from pib.application.provider_administration import (
     PROVIDERS,
     SUPPORTED_MODELS,
+    ProviderConfigurationBatch,
     ProviderControlUpdate,
     is_admin,
 )
@@ -117,3 +119,73 @@ class PostgresOperatorProviderControls:
                 ),
             )
         return self.projection(after)
+
+    async def batch(
+        self, principal: Principal, value: ProviderConfigurationBatch
+    ) -> dict[str, Any]:
+        if not is_admin(principal):
+            raise ProductError("NOT_FOUND")
+        # Validate the complete closed request before opening the transaction.
+        try:
+            value = ProviderConfigurationBatch.model_validate(value.model_dump(exclude_unset=True))
+        except ValidationError:
+            raise ProductError("INVALID_REQUEST") from None
+        changed = []
+        async with self.database.transaction() as cx:
+            planned = []
+            # Stable lock ordering also makes overlapping multi-provider batches safe.
+            for patch in sorted(value.updates, key=lambda item: item.provider):
+                before = await (
+                    await cx.execute(
+                        "SELECT * FROM pii.provider_administration WHERE provider=%s FOR UPDATE",
+                        (patch.provider,),
+                    )
+                ).fetchone()
+                if before is None:
+                    raise ProductError("NOT_FOUND")
+                if before["version"] != patch.expected_version:
+                    raise ProductError("CONFLICT")
+                edits = patch.model_dump(
+                    exclude_unset=True, exclude={"provider", "expected_version"}
+                )
+                # Preserve every field not explicitly edited, including historical fractional
+                # budgets. New budget submissions themselves must be whole dollars.
+                after_values = {
+                    key: edits.get(key, before[key])
+                    for key in ("enabled", "budget_usd", "model_id")
+                }
+                if any(after_values[key] != before[key] for key in after_values):
+                    planned.append((before, after_values))
+            # All revisions and inputs are checked before the first UPDATE/audit.
+            for before, fields in planned:
+                after = await (
+                    await cx.execute(
+                        "UPDATE pii.provider_administration SET "
+                        "enabled=%s,budget_usd=%s,model_id=%s,"
+                        "version=version+1,updated_by=%s,updated_at=clock_timestamp() "
+                        "WHERE provider=%s RETURNING *",
+                        (
+                            fields["enabled"],
+                            fields["budget_usd"],
+                            fields["model_id"],
+                            principal.user_id,
+                            before["provider"],
+                        ),
+                    )
+                ).fetchone()
+                assert after is not None
+                await cx.execute(
+                    "INSERT INTO pii.operator_provider_control_audit(provider,operation,actor,"
+                    "previous_version,next_version,previous_policy,next_policy) "
+                    "VALUES(%s,'provider',%s,%s,%s,%s,%s)",
+                    (
+                        before["provider"],
+                        principal.user_id,
+                        before["version"],
+                        after["version"],
+                        Jsonb(self.projection(before)),
+                        Jsonb(self.projection(after)),
+                    ),
+                )
+                changed.append(self.projection(after))
+        return {"items": changed}

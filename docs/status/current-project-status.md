@@ -704,3 +704,19 @@ without rewriting its evidence. This is unpushed TEST tooling and evidence, not
 functional/semantic acceptance or authorization for hosted CI.
 
 Platform output-capacity correction: operation-specific headroom, same-ledger conservative activity bounds and retained provider failure diagnostics are implemented for unpaid verification. [Policy and limits](../architecture/model-output-capacity-v0.1.md). No new real-model or product-acceptance evidence; RES-05 remains Partial.
+
+## Provider Credential Management v0.1 ? pending owner implementation review (23 October 2026)
+
+Prepared on `feat/provider-credential-management` from PR #112 merge `ef3245f`. Includes provider-neutral encrypted local DEV/TEST stores, ADMIN metadata-only credential APIs, per-attempt runtime resolution, atomic settings batches and the combined staged administration page. See [engineering evidence and remaining gates](../implementation/provider-credential-management-v0.1-report.md). No existing DEV deployment, hosted CI, paid provider calls, push, PR or merge is included. Actual Platform DEV browser acceptance remains pending.
+
+**23 October 2026: credential bootstrap owner-review blockers resolved locally.**
+READY FOR LOCAL DEV ACCEPTANCE after focused encrypted-only CLI/preflight/readiness
+and PostgreSQL/Dapr verification plus independent review. No DEV deployment or
+real-session functional acceptance yet. [Evidence and pending owner steps](../implementation/provider-credential-management-blocker-resolution.md).
+**23 October 2026: owner-approved local credential deployment completed.**
+Revision 96e2f2f applied additive migration 0044 after verified cold and logical
+restore backups. Real ADMIN/USER checks passed, including rotation/removal across
+restarts, atomic stale-batch denial and truthful mixed-save failure. Baseline
+settings are restored, all providers disabled and all credentials unconfigured.
+Owner confirmed functional acceptance of the real browser checks and documented limitation; no paid call, push, PR, CI or merge.
+[Acceptance record](../implementation/provider-credential-management-local-dev-acceptance.md).

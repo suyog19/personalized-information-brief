@@ -13,6 +13,7 @@ from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
 from pib.adapters.postgres.research_execution import PostgresResearchSessions
+from pib.adapters.secrets.configuration import credential_configured
 from pib.application.provider_administration import SUPPORTED_MODELS
 from pib.bootstrap.research import load_research_configuration
 from pib.identity.models import AuthorizationRequest, Principal
@@ -97,10 +98,10 @@ async def preflight_authenticated_principal(
     checks = {
         "source_provider_configuration": loaded.valid(),
         "approved_program_registered": await sessions.program_ready(loaded.program),
-        "model_credential_present": bool(os.environ.get("OPENAI_API_KEY")),
+        "model_credential_present": await credential_configured("openai"),
         "discovery_credential_present": "exa" not in enabled
         or not loaded.discovery_admitted()
-        or bool(os.environ.get("EXA_API_KEY")),
+        or await credential_configured("exa"),
         "model_configuration_matches": selected_model in SUPPORTED_MODELS
         and selected_model == loaded.program.model,
         "diagnostics_owner_enabled": os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") == "DEV"

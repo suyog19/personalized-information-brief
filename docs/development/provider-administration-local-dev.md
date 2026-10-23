@@ -174,3 +174,7 @@ owner-approved code rollback, stop the app, retain database/authority history an
 review the older revision's configuration compatibility. Migration 0042 is additive
 and needs no destructive rollback. No cloud deployment or integration merge is
 part of this guide.
+
+## Prepared credential and page refinement extension
+
+The owner-approved extension is documented in [Provider Credential Management v0.1](../architecture/provider-credential-management-v0.1.md). It separates LLM selection from provider settings, stages all edits and uses one Save Changes action. New budget submissions are whole dollars including zero, remain informational and grant no spending authority. [Credential setup and acceptance](provider-credentials-local-dev.md) require a separate owner-approved DEV deployment.

@@ -1,4 +1,5 @@
 # Unpaid infrastructure proof. No credential values are printed or written.
+param([switch]$ProviderCredentials)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $evidence = [ordered]@{ recorded_at = [DateTimeOffset]::UtcNow.ToString('o'); checks = [ordered]@{} }
@@ -18,6 +19,13 @@ function Invoke-CheckedDocker {
     & docker @Arguments
     if ($LASTEXITCODE -ne 0) { throw "Docker $($Arguments[0]) failed." }
 }
+# Refuse an accidental backend change before any writes or service restarts.
+$runtimeEnvironment = & docker inspect --format '{{json .Config.Env}}' pii-local-dev-pii-runtime-1
+if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect current runtime credential backend.' }
+if (($runtimeEnvironment | ConvertFrom-Json) -contains 'PIB_SECRET_BACKEND=encrypted_file' -and -not $ProviderCredentials) {
+    throw 'Encrypted deployment requires verify-local-dev.ps1 -ProviderCredentials.'
+}
+$launcherOptions = @{ ProviderCredentials = [bool]$ProviderCredentials }
 $marker = [guid]::NewGuid().ToString('N')
 $sql = "CREATE SCHEMA IF NOT EXISTS local_dev; CREATE TABLE IF NOT EXISTS local_dev.persistence_probe (id text PRIMARY KEY); INSERT INTO local_dev.persistence_probe VALUES ('$marker');"
 Invoke-CheckedDocker -Arguments @('exec', 'pii-local-dev-postgres-1', 'psql', '-U', 'pii_migrator', '-d', 'pii_dev', '-v', 'ON_ERROR_STOP=1', '-c', $sql)
@@ -28,8 +36,8 @@ foreach ($service in @('pii-runtime', 'pii-runtime-dapr', 'dapr-scheduler', 'dap
     $evidence.checks["restart_$service"] = 'PASS'
     Write-Host "$service restart: PASS"
 }
-& "$PSScriptRoot/local-dev.ps1" down
-& "$PSScriptRoot/local-dev.ps1" up
+& "$PSScriptRoot/local-dev.ps1" down @launcherOptions
+& "$PSScriptRoot/local-dev.ps1" up @launcherOptions
 Wait-LocalHealth
 $count = & docker exec pii-local-dev-postgres-1 psql -U pii_migrator -d pii_dev -tAc "SELECT count(*) FROM local_dev.persistence_probe WHERE id='$marker'"
 if ($LASTEXITCODE -ne 0 -or $count.Trim() -ne '1') { throw 'PostgreSQL persistence proof failed.' }

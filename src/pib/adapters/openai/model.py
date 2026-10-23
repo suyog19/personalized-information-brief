@@ -12,10 +12,12 @@ from openai import (
     BadRequestError,
     PermissionDeniedError,
 )
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, SecretStr, ValidationError
 
+from pib.application.provider_credentials import contains_credential
 from pib.core.errors import ControlError, ErrorCategory, ModelFailureDiagnostics, PortError
 from pib.model.capacity import check_capacity
+from pib.model.execution import execution_failure
 from pib.model.models import ModelRequest, ModelResponse, ModelUsage
 from pib.model.schema import structured_schema
 
@@ -37,6 +39,7 @@ class OpenAIModelAdapter:
         if not api_key.strip():
             raise ValueError("OPENAI_API_KEY must be configured")
         self._model = model
+        self._credential = SecretStr(api_key)
         self._standard_pricing = standard_pricing
         self._disable_cache_writes = disable_cache_writes
         self.last_response_metadata: dict[str, object] = {}
@@ -144,6 +147,47 @@ class OpenAIModelAdapter:
             else "unknown",
             "incomplete_reason": None,
         }
+        try:
+            decoded_output = json.loads(response.output_text)
+        except (ValueError, TypeError):
+            decoded_output = response.output_text
+        if contains_credential(
+            [self.last_response_metadata, decoded_output], self._credential.get_secret_value()
+        ):
+            # Withhold output/identifiers before any response fingerprint or validation
+            # location can retain a credential. Numeric usage remains financial evidence.
+            def safe_count(value: object) -> int | None:
+                return value if type(value) is int and value >= 0 else None
+
+            usage = ModelUsage(
+                input_tokens=safe_count(response.usage.input_tokens) if response.usage else None,
+                output_tokens=safe_count(response.usage.output_tokens) if response.usage else None,
+                reasoning_tokens=safe_count(
+                    getattr(
+                        getattr(response.usage, "output_tokens_details", None),
+                        "reasoning_tokens",
+                        None,
+                    )
+                ),
+                latency_ms=round((time.monotonic() - started) * 1000),
+            )
+            self.last_response_metadata = {
+                "completion_status": "unknown",
+                "usage": {
+                    "input_tokens": usage.input_tokens,
+                    "output_tokens": usage.output_tokens,
+                    "output_tokens_details": {"reasoning_tokens": usage.reasoning_tokens},
+                },
+            }
+            safe_response = ModelResponse(
+                output={}, provider="openai", model=self._model, usage=usage
+            )
+            raise execution_failure(
+                fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "provider_credential_echo"),
+                request,
+                "AFTER_RESPONSE",
+                safe_response,
+            ) from None
         details = getattr(response, "incomplete_details", None)
         if details is not None:
             reason = getattr(details, "reason", None)

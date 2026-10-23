@@ -12,7 +12,7 @@ dependencies = ["pydantic>=2.12,<3", "tzdata==2026.5; sys_platform == 'win32'"]
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "ruff>=0.12,<1", "mypy>=1.15,<2", "build>=1,<2", "types-jsonschema>=4,<5", "jsonschema>=4.23,<5", "types-grpcio>=1,<2"]
 openai = ["openai>=2,<3"]
-runtime = ["psycopg[binary]>=3.2,<4", "psycopg-pool==3.3.3", "dapr-ext-workflow>=1.18,<1.19", "httpx>=0.28,<1", "uvicorn>=0.35,<1"]
+runtime = ["psycopg[binary]>=3.2,<4", "psycopg-pool==3.3.3", "dapr-ext-workflow>=1.18,<1.19", "httpx>=0.28,<1", "uvicorn>=0.35,<1", "cryptography==50.0.2"]
 iam = ["botocore>=1.40,<2"]
 evaluation = ["jsonschema>=4.23,<5"]
 
