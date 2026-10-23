@@ -24,7 +24,19 @@ test('normal local HTTP, PostgreSQL and Dapr consent journey', async ({ page }, 
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
   expect((await created).request().postDataJSON()).toEqual({ message: 'direct' })
   await expect(page.getByRole('heading', { name: 'Saved.', exact: true })).toBeVisible({ timeout: 60000 })
+  const knowledgeRead = page.waitForResponse(r => r.url().endsWith('/api/v1/knowledge') && r.request().method() === 'GET')
   await page.getByRole('button', { name: 'What I know about you' }).click()
+  const knowledgeResponse = await knowledgeRead
+  // Background learning may change the generation during this guarded read.
+  // Verify the product's explicit conflict recovery once; never retry 503/errors.
+  if (knowledgeResponse.status() === 409) {
+    await expect(page.getByRole('alert')).toHaveText('Your knowledge has changed. Refresh before trying again.')
+    const refreshed = page.waitForResponse(r => r.url().endsWith('/api/v1/knowledge') && r.request().method() === 'GET')
+    await page.getByRole('button', { name: 'Refresh knowledge' }).click()
+    expect((await refreshed).status()).toBe(200)
+  } else {
+    expect(knowledgeResponse.status()).toBe(200)
+  }
   await expect(page.getByRole('checkbox', { name: 'Learn from eligible conversations' })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Use knowledge to personalize conversations' })).toBeChecked()
   await expect(async () => {

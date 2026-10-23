@@ -12,9 +12,16 @@ from typing import Any
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 
 _HEX_SEGMENT = re.compile(r"(?<![a-zA-Z0-9])[a-f0-9]{32,64}(?![a-zA-Z0-9])")
+_SHA256 = re.compile(r"[a-f0-9]{64}")
+_BRIEF_REFERENCE = re.compile(r"brf_[a-f0-9]{32}")
+_OBSERVATION_REFERENCE = re.compile(r"(?:obs_[a-f0-9]{32}|source:[a-f0-9]{64})")
+# These reviewer fields are software-computed integrity digests, not prose or
+# model-authored instructions. Malformed values retain the ordinary strict scan.
+_REVIEW_DIGESTS = frozenset({"investigation_fingerprint", "personalization_context_fingerprint"})
 _IDENTITIES = frozenset(
     {
         "operation_ref",
+        "action_ref",
         "tool_operation_ref",
         "event_ref",
         "assessment_ref",
@@ -28,19 +35,100 @@ _IDENTITIES = frozenset(
         "provider_response_ref",
         "content_sha256",
         "input_fingerprint",
+        "affected_refs",
+        "package_fingerprint",
+        "research_review_fingerprint",
+        "historical_context_fingerprint",
+        "research_review_ref",
+        "brief_ref",
+        "review_ref",
+        "review_refs",
+        "context_refs",
+        "evidence_refs",
+        "basis_refs",
         "dialogue_fingerprint",
         "record_fingerprint",
         "assessment_refs",
         "observation_refs",
         "finding_refs",
         "citation_observation_refs",
+        "identity_ref",
+        "identity_refs",
+        "candidate_ref",
+        "duplicate_ref",
+        "original_ref",
+        "qualification_ref",
+        "qualification_fingerprint",
+        "origin_refs",
+        "minimum_finding_refs",
+        "checked_qualification_refs",
+        "expected_qualification_refs",
+        "proposed_signal_refs",
+        "target_ref",
+        "source_run_refs",
+        "new_world_identity_refs",
+        "origin_ref",
+        # Attention typed references use the same opaque-hex rule. Literal cards,
+        # credential assignments and narrative text remain scanned.
+        "decision_ref",
+        "need_ref",
+        "commitment_ref",
+        "feedback_ref",
+        "tracking_ref",
+        "edit_token",
+        "context_fingerprint",
+        "review_fingerprint",
+        "request_fingerprint",
+        "outcome_fingerprint",
+        "operation_refs",
+        "checked_refs",
+        "protected_finding_refs",
+        "personalization_refs",
+        "policy_basis_refs",
+        "correction_of",
+        "replacement_candidate_ref",
+        "snapshot_ref",
+        "source_provenance_refs",
+        "user_knowledge_refs",
+        "group_ref",
+        # C6 typed, integrity-checked references; narrative content is still scanned.
+        "thread_ref",
+        "turn_ref",
+        "original_turn_ref",
+        "child_ref",
+        "focused_scope_ref",
+        "focused_scope_fingerprint",
+        "evaluator_fingerprint",
+        "entry_ref",
+        "source_ref",
+        "dependency_refs",
+        "receipt_fingerprints",
+        "counterevidence_refs",
+        "owner_scope",
+        "interpretation_basis_refs",
     }
 )
 
 
+def _opaque_candidate(value: str, field: str) -> str:
+    # Competing evidence uses the same application-issued observation identities
+    # as observation_ref. Only a whole generated reference is structural here;
+    # malformed references, literal cards and reference-like prose remain strict.
+    if field == "competing_observation_refs" and _OBSERVATION_REFERENCE.fullmatch(value):
+        return "opaque-identity"
+    if field in _REVIEW_DIGESTS and _SHA256.fullmatch(value):
+        return "opaque-identity"
+    return _HEX_SEGMENT.sub("opaque-identity", value) if field in _IDENTITIES else value
+
+
 def contains_research_secret_or_payment_data(value: Any, *, field: str = "") -> bool:
     if isinstance(value, str):
-        candidate = _HEX_SEGMENT.sub("opaque-identity", value) if field in _IDENTITIES else value
+        # Historical brief lists come from authorized published records. Only
+        # the complete generated identity is opaque; reference-like prose and
+        # malformed values retain the ordinary conservative content scan.
+        if field == "brief_refs" and _BRIEF_REFERENCE.fullmatch(value):
+            return False
+        candidate = _opaque_candidate(value, field)
         return contains_obvious_secret_or_payment_data(candidate)
     if isinstance(value, dict):
         return any(
@@ -71,7 +159,7 @@ def mask_research_opaque_identities(value: Any, *, field: str = "") -> Any:
     durable records retain exact identity; this preview explicitly abbreviates it.
     """
     if isinstance(value, str):
-        return _HEX_SEGMENT.sub("opaque-identity", value) if field in _IDENTITIES else value
+        return _opaque_candidate(value, field)
     if isinstance(value, dict):
         return {
             key: mask_research_opaque_identities(item, field=str(key))

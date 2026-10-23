@@ -37,7 +37,9 @@ def test_cli_assembly_keeps_local_and_production_policy_boundaries(
         monkeypatch.setenv("PIB_LOCAL_KNOWLEDGE_POLICY_MODULE", "missing_uup_deployment_policy")
     monkeypatch.delenv("PIB_KNOWLEDGE_RESTORE_EPOCH", raising=False)
     monkeypatch.setattr(sys, "argv", ["runtime", *(["--local"] if local else [])])
-    monkeypatch.setattr(runtime_server, "ScopedOpenAIModel", lambda **kwargs: object())
+    monkeypatch.setattr(
+        runtime_server, "DatabaseControlledOpenAI", lambda *args, **kwargs: object()
+    )
     calls = []
     monkeypatch.setattr(
         local_runtime, "compose_local_runtime", lambda **kwargs: calls.append(kwargs) or object()

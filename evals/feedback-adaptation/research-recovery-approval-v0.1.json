@@ -1,0 +1,7 @@
+{
+    "disposition":  "APPROVE",
+    "reviewer":  "/root/independent_reviewer",
+    "manifest_sha256":  "445f450440ed1b302a2a44f5c8b6032b62b28d54fe8535c53d0eae5e5e664aec",
+    "review_sha256":  "d9b9351ed80459c756b07106a91e3b56e23c9372de382f137303a009350006d8",
+    "resolution_sha256":  "668cd031b8836770c45ea5177c2cf50e4a3cff60939ac7e5acda2111cc86fe49"
+}

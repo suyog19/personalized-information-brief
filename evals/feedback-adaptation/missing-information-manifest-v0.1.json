@@ -1,0 +1,80 @@
+{
+  "version": "cluster5-missing-information-study-v0.1",
+  "runner_sha256": "239e39bf591b5f64258a33cb8432ed7b3f081e23c838741274d15fde86f719b1",
+  "corpus_sha256": "52fd97de8274c9509e91df357f357201f41ac0cbf537d91cc6c408f051b8424f",
+  "agent_version": "research-agent-v0.6",
+  "prompt_version": "research-prompt-v0.6",
+  "instructions": {
+    "synthesis": "b718ad6d411897e2c260885a774146e0579126d2926333e7bfc1171364c7cba3",
+    "review": "43cdf46aa2ca3b5d0e0db0132ccc02921bc8d68436d9530454867b702f08788a"
+  },
+  "schemas": {
+    "ResearchPublication": "df90e191c487919893cc53392d8f3f5ce362acb34a445d0c7798e287f24e5e9b",
+    "ResearchReviewResponse": "07092cce6669f502a1ce9a526d5e7295c71c819bf1f719abe284a76bcecf2c9b"
+  },
+  "execution_files": {
+    "src/pib/agents/research/agent.py": "a91ed3e1fd863c160e7f091835e3471321d0ea47307ce98b0d703b8b3b97d6da",
+    "src/pib/agents/research/skills.py": "dda527f2ea6243bd0126b865938ae803e2e01c2afb627c9f4880f724969dff30",
+    "src/pib/agents/research/models.py": "d84ea24e3a8541929788e7f700ee07c071c43128322309b832e06c4dd88322f5",
+    "src/pib/core/research.py": "486cd2c80e2ade2cd35fda24b50cfcb80b8ae92b55495a3191bbeb4905b6cfe7",
+    "src/pib/core/research_review.py": "e692ac192df1c526fc76e7dba3eab7947d93c1b0c5889e6014a9d595f291b8a8",
+    "src/pib/model/models.py": "718bf9b77e0427bb252383ebb45c214e3f7ec841e5e9f4ec77daefb393d6a77d",
+    "src/pib/model/schema.py": "134d6b8a78c98fb9eff90d25690390a835251f1a48ee0569d327a6a3fcea863a",
+    "src/pib/adapters/openai/model.py": "b1ecd0d50b355a5edd14a55233c2c6e41ea498c6c52aec461fc244887a9ac1c8",
+    "src/pib/adapters/model/local_acceptance_budget.py": "16b2f759cf8c24bb24f21a801051ea1b6b25cb1665325ae6326875310d366bfb",
+    "src/pib/adapters/model/local_model_lock.py": "4f8fbebd5179b4cc79565345d4ddb9eb4540ac61975bbac17d3e9e8134f2af24",
+    "src/pib/adapters/platform_iam/authorization.py": "690a79e9d4525f5a97c58e401238153ac15facb4ce7ff56d4055272a0629553d",
+    "src/pib/identity/models.py": "4d0ce577ba2f9b5e6c5e770a5019ffed46f418219f7252a63c56599d477ff383",
+    "src/pib/core/types.py": "5d4da719185a81fa89f83b019d0b19a96b9fd7f2a4fd60ee5cfa55bc70980a5e",
+    "src/pib/core/canonicalization.py": "9a881452a49e87030be8762cc17a475ca6b72ed87127a57da601e986c8bcc8a6",
+    "src/pib/core/fulfilment.py": "b648c204a267fe454b689ba8feecae456710b5ccd11e5df0a99bad4587fe0077",
+    "src/pib/core/world.py": "585931739134083a81e01286c3ec4225e22f7de71f1f60bc56e2514ed006a48f",
+    "src/pib/agents/research/personalization.py": "c1d45f32f628f0712a6a9f39fd36502c91c56e5560d5e84d2a5a33c73d176770",
+    "src/pib/evaluation/research_live_study.py": "a6c40acafdbe1ebe7d0beed5695c9874652b8d71e1f3d03921a0623ac0e1293f",
+    "src/pib/runtime/policy.py": "70f74135abb481c620ed4ee2a5be977f0033ee03e23fa48cd27f1a8c9698f89b"
+  },
+  "synthesis_cases": [
+    "adequate-both",
+    "unreported-required",
+    "explicit-measured-zero",
+    "bounded-reporting-complete"
+  ],
+  "negative_cases": [
+    "hidden-required-comparison",
+    "invented-zero"
+  ],
+  "synthesis_expected_assessments": {
+    "adequate-both": [
+      "SUFFICIENT"
+    ],
+    "unreported-required": [
+      "PARTIAL"
+    ],
+    "explicit-measured-zero": [
+      "SUFFICIENT"
+    ],
+    "bounded-reporting-complete": [
+      "SUFFICIENT"
+    ]
+  },
+  "opening_count": 23,
+  "opening_prefix": "5c4d19920d9280f985d8cb3e3a74b659ec16609781e0b6cc3fff162131c6d710",
+  "opening_usd": "0.090090",
+  "proposed_subceiling_usd": "1.00",
+  "max_calls": 10,
+  "max_input_bound": 40000,
+  "max_output_tokens": 1800,
+  "max_reserved_usd": "0.98",
+  "model": "gpt-6-sol",
+  "input_price": "0.000002",
+  "cached_input_price": "0.0000002",
+  "output_price": "0.000010",
+  "environment": {
+    "python": "3.11.9",
+    "pydantic": "2.14.1",
+    "openai": "2.54.0",
+    "httpx": "0.28.1",
+    "botocore": "1.43.113"
+  },
+  "single_attempt_per_operation": true
+}

@@ -1,0 +1,418 @@
+{
+  "cases": {
+    "TC-RES05-007": "PASS",
+    "TC-RES05-008": "PASS"
+  },
+  "paid_calls": 0,
+  "semantic_outputs": "scripted synthetic; not real-model reliability evidence",
+  "tracking_ref": "trk_b1ed471a7068469b8b918b0536d61c97",
+  "t0": {
+    "source": {
+      "observation_ref": "source:20261001",
+      "source_url": "https://example.org/gauge/20261001",
+      "retrieved_at": "2026-10-01T00:00:00Z",
+      "retrieval_status": "RETRIEVED",
+      "tool_operation_ref": "operation:1",
+      "content_sha256": "65041e0610ada519f7764151f76a4167d82ad71bc150359ff421da1e922a1965",
+      "excerpt": "Synthetic gauge R count at 2026-10-01T00:00:00+00:00 was 7 units.",
+      "source_title": null,
+      "source_origin_ref": "fixture-original-content-rights",
+      "information_boundary": "PUBLIC"
+    },
+    "run_ref": "research:3b3c373699324ee8aae47837c36a89ee",
+    "history": {
+      "run_ref": "research:3b3c373699324ee8aae47837c36a89ee",
+      "canonical_ref": "intent:efb35c778fb34283a641c0f996813a3c",
+      "canonical_version": 1,
+      "observed_at": "2026-10-01T00:00:00Z",
+      "findings": [
+        {
+          "finding_ref": "finding:1",
+          "claim": "Synthetic gauge R count at 2026-10-01T00:00:00+00:00 was 7 units.",
+          "assessment_refs": [
+            "assessment:1"
+          ],
+          "uncertainty": null
+        }
+      ],
+      "limitations": [],
+      "unresolved_questions": [],
+      "selection_limitations": [
+        "At most three recent completed investigations from this tracking item are selected.",
+        "At most twenty findings per investigation are included; oversized context is omitted."
+      ],
+      "evidence_refs": [
+        "source:20261001"
+      ],
+      "observation_times": [
+        "2026-10-01T00:00:00Z"
+      ],
+      "source_attribution": [
+        {
+          "observation_ref": "source:20261001",
+          "source_url": "https://example.org/gauge/20261001",
+          "observed_at": "2026-10-01T00:00:00Z",
+          "attribution_notice": null,
+          "license_url": null
+        }
+      ],
+      "brief_refs": [
+        "brf_8b06dccc07a305812b1b7e824e8211c7"
+      ],
+      "published_briefs": [
+        "{\"title\":\"Synthetic T0 gauge report\",\"summary\":{\"text\":\"Synthetic gauge R count at 2026-10-01T00:00:00+00:00 was 7 units.\",\"finding_refs\":[\"finding:1\"]},\"findings\":[{\"finding_ref\":\"finding:1\",\"text\":\"Synthetic gauge R count at 2026-10-01T00:00:00+00:00 was 7 units.\",\"citation_observation_refs\":[\"source:20261001\"]}],\"explanation\":[],\"uncertainties\":[],\"limitations\":[],\"unresolved_requirements\":[]}"
+      ],
+      "status": "SUFFICIENT:PUBLISHED",
+      "authority": "HISTORICAL_CONTEXT_ONLY"
+    },
+    "review": {
+      "verdict": "ACCEPT",
+      "summary": "Authored synthetic temporal judgment; no model quality claim.",
+      "issues": [],
+      "checkpoints": [],
+      "caveats": [],
+      "sufficiency": {
+        "target": "Report the synthetic gauge R count at T0.",
+        "requirements": [
+          {
+            "requirement": "The sample's measured value",
+            "status": "ESTABLISHED",
+            "material": true,
+            "reported_faithfully": true,
+            "observation_refs": [
+              "source:20261001"
+            ],
+            "explanation": "The controlled passage explicitly reports the sample measurement."
+          }
+        ],
+        "claims": [
+          {
+            "finding_ref": "finding:1",
+            "supported": true,
+            "observation_refs": [
+              "source:20261001"
+            ],
+            "explanation": "The exact scoped measurement is present in the controlled source."
+          }
+        ],
+        "source_origins": [
+          {
+            "observation_refs": [
+              "source:20261001"
+            ],
+            "common_origin": "Controlled primary study"
+          }
+        ],
+        "summary_supported": true,
+        "qualifications_preserved": true,
+        "stopping": "JUSTIFIED",
+        "stopping_reason": "The bounded question is answered."
+      },
+      "sufficiency_version": "v0.1",
+      "investigation_fingerprint": "35b184003386f1afc661242ac30866362cfd37520e97cb8a06437811cbf9772b",
+      "assessment_ref": "synthetic:independent-review",
+      "assessment_version": "independent-research-review-v0.2",
+      "historical_context_fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "input_fingerprint": "8d23f4cfe45d0e274fac24e0128956e66d9355548f65685fbad64e81bb77110a",
+      "assessed_at": "2026-10-01T00:00:00Z",
+      "publication_disposition": "SUPPORTED"
+    }
+  },
+  "t1": {
+    "question": "What is the current gauge R count at 2026-10-08T00:00:00+00:00?",
+    "canonical_version": 2,
+    "source": {
+      "observation_ref": "source:20261008",
+      "source_url": "https://example.org/gauge/20261008",
+      "retrieved_at": "2026-10-08T00:00:00Z",
+      "retrieval_status": "RETRIEVED",
+      "tool_operation_ref": "operation:1",
+      "content_sha256": "26a53e842e98678fa5475f4d7ddf7ba7aea4f84e8d9de71fb5c33f9dad611a7a",
+      "excerpt": "Synthetic gauge R count at 2026-10-08T00:00:00+00:00 was 11 units.",
+      "source_title": null,
+      "source_origin_ref": "fixture-original-content-rights",
+      "information_boundary": "PUBLIC"
+    },
+    "missing_run": "research:caba31ec90bf4b1fa97011d6042d207c",
+    "missing_result": {
+      "proposal": {
+        "outcome": {
+          "outcome_ref": "outcome:1",
+          "run_ref": "research:caba31ec90bf4b1fa97011d6042d207c",
+          "intent": {
+            "canonical_ref": "intent:cb6db6cec09eb04a046c96e6ffe931180d5b210280187b344ca52d6db42a06a1",
+            "canonical_version": 2
+          },
+          "assessment": "INCONCLUSIVE",
+          "stop_reason": "SOURCES_UNAVAILABLE",
+          "findings": [],
+          "unmet_requirements": [
+            "The current T1 count is unverified; no T1 measurement was inspected."
+          ],
+          "limitations": [],
+          "evaluated_at": "2026-10-08T00:00:00Z"
+        },
+        "briefing": {
+          "briefing_ref": "briefing:1",
+          "outcome_ref": "outcome:1",
+          "run_ref": "research:caba31ec90bf4b1fa97011d6042d207c",
+          "intent": {
+            "canonical_ref": "intent:cb6db6cec09eb04a046c96e6ffe931180d5b210280187b344ca52d6db42a06a1",
+            "canonical_version": 2
+          },
+          "title": "Research update",
+          "summary": "The current T1 count is unverified; no T1 measurement was inspected.",
+          "findings": [],
+          "limitations": [
+            "The current T1 count is unverified; no T1 measurement was inspected."
+          ],
+          "observed_through": "2026-10-08T00:00:00Z"
+        },
+        "assessments": []
+      },
+      "review": {
+        "verdict": "ACCEPT",
+        "summary": "Authored synthetic temporal judgment; no model quality claim.",
+        "issues": [],
+        "checkpoints": [],
+        "caveats": [],
+        "sufficiency": {
+          "target": "What is the current gauge R count at 2026-10-08T00:00:00+00:00?",
+          "requirements": [
+            {
+              "requirement": "The sample's measured value",
+              "status": "UNANSWERED",
+              "material": true,
+              "reported_faithfully": true,
+              "observation_refs": [],
+              "explanation": "The controlled passage explicitly reports the sample measurement."
+            }
+          ],
+          "claims": [],
+          "source_origins": [],
+          "summary_supported": true,
+          "qualifications_preserved": true,
+          "stopping": "LIMITED",
+          "stopping_reason": "The bounded question is answered."
+        },
+        "sufficiency_version": "v0.1",
+        "investigation_fingerprint": "35b184003386f1afc661242ac30866362cfd37520e97cb8a06437811cbf9772b",
+        "assessment_ref": "synthetic:independent-review",
+        "assessment_version": "independent-research-review-v0.2",
+        "historical_context_fingerprint": "7a59cd86e177d84b7cab0ab434c73a59ae5ad6f535fea7987e4ef9e5adbb66e3",
+        "input_fingerprint": "9650858cfaa217bbc54bc805618daedd8b53c6a715fe353223bdb73d7aef74a7",
+        "assessed_at": "2026-10-08T00:00:00Z",
+        "publication_disposition": "QUALIFIED"
+      },
+      "disposition": "QUALIFIED"
+    },
+    "supported_run": "research:d0ebda07538142e3b624ac1e91c5aa57",
+    "review": {
+      "verdict": "ACCEPT",
+      "summary": "Authored synthetic temporal judgment; no model quality claim.",
+      "issues": [],
+      "checkpoints": [],
+      "caveats": [],
+      "sufficiency": {
+        "target": "What is the current gauge R count at 2026-10-08T00:00:00+00:00?",
+        "requirements": [
+          {
+            "requirement": "The sample's measured value",
+            "status": "ESTABLISHED",
+            "material": true,
+            "reported_faithfully": true,
+            "observation_refs": [
+              "source:20261008"
+            ],
+            "explanation": "The controlled passage explicitly reports the sample measurement."
+          }
+        ],
+        "claims": [
+          {
+            "finding_ref": "finding:1",
+            "supported": true,
+            "observation_refs": [
+              "source:20261008"
+            ],
+            "explanation": "The exact scoped measurement is present in the controlled source."
+          }
+        ],
+        "source_origins": [
+          {
+            "observation_refs": [
+              "source:20261008"
+            ],
+            "common_origin": "Controlled primary study"
+          }
+        ],
+        "summary_supported": true,
+        "qualifications_preserved": true,
+        "stopping": "JUSTIFIED",
+        "stopping_reason": "The bounded question is answered."
+      },
+      "sufficiency_version": "v0.1",
+      "investigation_fingerprint": "35b184003386f1afc661242ac30866362cfd37520e97cb8a06437811cbf9772b",
+      "assessment_ref": "synthetic:independent-review",
+      "assessment_version": "independent-research-review-v0.2",
+      "historical_context_fingerprint": "7a59cd86e177d84b7cab0ab434c73a59ae5ad6f535fea7987e4ef9e5adbb66e3",
+      "input_fingerprint": "27f9b3ec60da51427be5ef69366770609f239ea107ea9915497cb50338d49c3a",
+      "assessed_at": "2026-10-08T00:00:00Z",
+      "publication_disposition": "SUPPORTED"
+    }
+  },
+  "history_before": "7a59cd86e177d84b7cab0ab434c73a59ae5ad6f535fea7987e4ef9e5adbb66e3",
+  "history_after": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "change": "Production rights revocation; one append-only final_brief_revocations row",
+  "immutable_t0_source_and_completion": true,
+  "rejections": [
+    "evidence assessment has missing source",
+    "WITHHELD: temporal objection",
+    "independent historical review context is stale or mismatched",
+    "RESEARCH_HISTORY_EXPIRED_OR_CHANGED",
+    "RESEARCH_REVIEW_HISTORY_MISMATCH"
+  ],
+  "revised_run": "research:30486696e17f4c528069c8a8dee8d70c",
+  "same_proposal_old_context_review": {
+    "verdict": "ACCEPT",
+    "summary": "Authored synthetic temporal judgment; no model quality claim.",
+    "issues": [],
+    "checkpoints": [],
+    "caveats": [],
+    "sufficiency": {
+      "target": "What is the current gauge R count at 2026-10-08T00:00:00+00:00?",
+      "requirements": [
+        {
+          "requirement": "The sample's measured value",
+          "status": "ESTABLISHED",
+          "material": true,
+          "reported_faithfully": true,
+          "observation_refs": [
+            "source:20261008"
+          ],
+          "explanation": "The controlled passage explicitly reports the sample measurement."
+        }
+      ],
+      "claims": [
+        {
+          "finding_ref": "finding:1",
+          "supported": true,
+          "observation_refs": [
+            "source:20261008"
+          ],
+          "explanation": "The exact scoped measurement is present in the controlled source."
+        }
+      ],
+      "source_origins": [
+        {
+          "observation_refs": [
+            "source:20261008"
+          ],
+          "common_origin": "Controlled primary study"
+        }
+      ],
+      "summary_supported": true,
+      "qualifications_preserved": true,
+      "stopping": "JUSTIFIED",
+      "stopping_reason": "The bounded question is answered."
+    },
+    "sufficiency_version": "v0.1",
+    "investigation_fingerprint": "35b184003386f1afc661242ac30866362cfd37520e97cb8a06437811cbf9772b",
+    "assessment_ref": "synthetic:independent-review",
+    "assessment_version": "independent-research-review-v0.2",
+    "historical_context_fingerprint": "7a59cd86e177d84b7cab0ab434c73a59ae5ad6f535fea7987e4ef9e5adbb66e3",
+    "input_fingerprint": "a910868c7030c10c64164306c563ddc37fad4b4f94c7a2d68088fd1fe9bf51d4",
+    "assessed_at": "2026-10-08T00:00:00Z",
+    "publication_disposition": "SUPPORTED"
+  },
+  "revised_review": {
+    "verdict": "ACCEPT",
+    "summary": "Authored synthetic temporal judgment; no model quality claim.",
+    "issues": [],
+    "checkpoints": [],
+    "caveats": [],
+    "sufficiency": {
+      "target": "What is the current gauge R count at 2026-10-08T00:00:00+00:00?",
+      "requirements": [
+        {
+          "requirement": "The sample's measured value",
+          "status": "ESTABLISHED",
+          "material": true,
+          "reported_faithfully": true,
+          "observation_refs": [
+            "source:20261008"
+          ],
+          "explanation": "The controlled passage explicitly reports the sample measurement."
+        }
+      ],
+      "claims": [
+        {
+          "finding_ref": "finding:1",
+          "supported": true,
+          "observation_refs": [
+            "source:20261008"
+          ],
+          "explanation": "The exact scoped measurement is present in the controlled source."
+        }
+      ],
+      "source_origins": [
+        {
+          "observation_refs": [
+            "source:20261008"
+          ],
+          "common_origin": "Controlled primary study"
+        }
+      ],
+      "summary_supported": true,
+      "qualifications_preserved": true,
+      "stopping": "JUSTIFIED",
+      "stopping_reason": "The bounded question is answered."
+    },
+    "sufficiency_version": "v0.1",
+    "investigation_fingerprint": "35b184003386f1afc661242ac30866362cfd37520e97cb8a06437811cbf9772b",
+    "assessment_ref": "synthetic:independent-review",
+    "assessment_version": "independent-research-review-v0.2",
+    "historical_context_fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "input_fingerprint": "25e8cd822b8452fd222f061ad3304d4fa12ba0fab941496b5c2e9f9f980a5c7e",
+    "assessed_at": "2026-10-08T00:00:00Z",
+    "publication_disposition": "SUPPORTED"
+  },
+  "test_financial_records": [
+    {
+      "operation_count": 0,
+      "unsettled_operation_count": 0,
+      "unresolved_operation_count": 0,
+      "actual_cost_usd": 0.0,
+      "unresolved_cost_usd": 0.0,
+      "all_operations_succeeded": false,
+      "exact_settlement_complete": false
+    },
+    {
+      "operation_count": 0,
+      "unsettled_operation_count": 0,
+      "unresolved_operation_count": 0,
+      "actual_cost_usd": 0.0,
+      "unresolved_cost_usd": 0.0,
+      "all_operations_succeeded": false,
+      "exact_settlement_complete": false
+    },
+    {
+      "operation_count": 0,
+      "unsettled_operation_count": 0,
+      "unresolved_operation_count": 0,
+      "actual_cost_usd": 0.0,
+      "unresolved_cost_usd": 0.0,
+      "all_operations_succeeded": false,
+      "exact_settlement_complete": false
+    },
+    {
+      "operation_count": 0,
+      "unsettled_operation_count": 0,
+      "unresolved_operation_count": 0,
+      "actual_cost_usd": 0.0,
+      "unresolved_cost_usd": 0.0,
+      "all_operations_succeeded": false,
+      "exact_settlement_complete": false
+    }
+  ],
+  "fresh_repository_reload": true
+}

@@ -20,7 +20,8 @@ def unavailable() -> PortError:
     return fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_UNAVAILABLE")
 
 
-async def locked_run(cx: Connection, scope: str, run_ref: str) -> dict[str, Any]:
+async def retained_run(cx: Connection, scope: str, run_ref: str) -> dict[str, Any]:
+    """Owner/version/retention authority to read; never authority to execute."""
     row = await (
         await cx.execute(
             "SELECT tracking_ref FROM pii.research_runs WHERE owner_scope=%s AND run_ref=%s",
@@ -50,6 +51,18 @@ async def locked_run(cx: Connection, scope: str, run_ref: str) -> dict[str, Any]
     ).fetchone()
     if live is None or not live["live"]:
         raise unavailable()
+    world = await (
+        await cx.execute("SELECT to_regprocedure('pii.world_context_live(text,text)') AS available")
+    ).fetchone()
+    if world and world["available"]:
+        allowed = await (
+            await cx.execute("SELECT pii.world_context_live(%s,%s) AS live", (scope, run_ref))
+        ).fetchone()
+        if not allowed or not allowed["live"]:
+            raise unavailable()
+    if row["admission"].get("focused_scope_ref") is not None:
+        await cx.execute("SELECT pii.check_research_live(%s,%s)", (scope, run_ref))
+        return row
     record = tracking["record"]
     if (
         record["state"] != "saved"
@@ -58,6 +71,46 @@ async def locked_run(cx: Connection, scope: str, run_ref: str) -> dict[str, Any]
         or record["edit_token"] != row["edit_token"]
     ):
         raise unavailable()
+    return row
+
+
+async def locked_run(cx: Connection, scope: str, run_ref: str) -> dict[str, Any]:
+    """Execution authority additionally requires the live schedule fence."""
+    row = await retained_run(cx, scope, run_ref)
+    # A scheduled command may race with pause/complete after admission. Reuse the
+    # tracking lock so lifecycle controls fence every paid operation/publication.
+    schema = await (
+        await cx.execute("SELECT to_regclass('pii.fulfilment_schedules') AS available")
+    ).fetchone()
+    scheduled = None
+    if schema and schema["available"]:
+        scheduled = await (
+            await cx.execute(
+                "SELECT l.body->'start'->'input'->>'execution_key' AS key "
+                "FROM pii.research_launches l WHERE l.owner_scope=%s AND l.run_ref=%s",
+                (scope, run_ref),
+            )
+        ).fetchone()
+    if scheduled and scheduled["key"]:
+        key = scheduled["key"]
+        permit = await (
+            await cx.execute(
+                "SELECT 1 FROM pii.fulfilment_schedules s "
+                "LEFT JOIN pii.fulfilment_occurrences o USING(owner_scope,schedule_ref) "
+                "WHERE s.owner_scope=%s AND "
+                "(s.schedule_ref=split_part(%s,':',1) OR o.occurrence_ref=%s) "
+                "AND ((s.schedule_ref=split_part(%s,':',1) AND s.body->>'status' "
+                "IN ('ASSESSING','BLOCKED','ACTIVE','UNSUPPORTED','EXPIRED')) "
+                "OR (o.occurrence_ref=%s AND s.body->>'status'='ACTIVE' "
+                "AND pii.fulfilment_plan_valid(s.owner_scope,s.body) "
+                "AND (s.body->'recurrence'->>'expires_at' IS NULL OR "
+                "(s.body->'recurrence'->>'expires_at')::timestamptz>clock_timestamp()) "
+                "AND o.status IN ('DISPATCHING','RUNNING','COMPLETED')))",
+                (scope, key, key, key, key),
+            )
+        ).fetchone()
+        if permit is None:
+            raise unavailable()
     return row
 
 
@@ -104,7 +157,19 @@ class PostgresResearchRepository:
                     raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "IDEMPOTENCY_CONFLICT")
                 return storage_record(await locked_run(cx, scope, command.run_ref))
             record = tracking["record"]
-            if (
+            focused = command.focused_scope_ref is not None
+            if focused:
+                binding = await (
+                    await cx.execute(
+                        "SELECT 1 FROM pii.focused_research_bindings WHERE owner_scope=%s "
+                        "AND run_ref=%s AND scope_fingerprint=%s "
+                        "AND pii.focused_binding_live(owner_scope,run_ref)",
+                        (scope, command.run_ref, command.focused_scope_fingerprint),
+                    )
+                ).fetchone()
+                if binding is None:
+                    raise unavailable()
+            if not focused and (
                 record["state"] != "saved"
                 or record.get("canonical_ref") != command.intent.canonical_ref
                 or record.get("canonical_version") != command.intent.canonical_version
@@ -219,7 +284,7 @@ class PostgresResearchRepository:
         scope = owner_scope(principal)
         try:
             async with self.database.transaction() as cx:
-                await locked_run(cx, scope, run_ref)
+                await retained_run(cx, scope, run_ref)
                 row = await (
                     await cx.execute(
                         "SELECT body FROM pii.research_publications "

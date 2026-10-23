@@ -4,13 +4,17 @@ param(
     [string]$Command = 'status',
     [string]$Service = '',
     [string]$ApprovalReference = '',
-    [Security.SecureString]$BearerSession
+    [Security.SecureString]$BearerSession,
+    [switch]$ProviderCredentials
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
 $composeArgs = @('compose', '--project-name', 'pii-local-dev', '--project-directory', $repositoryRoot,
     '--env-file', (Join-Path $repositoryRoot '.env.example'), '-f', (Join-Path $repositoryRoot 'compose.yaml'))
+if ($ProviderCredentials) {
+    $composeArgs += @('-f', (Join-Path $repositoryRoot 'compose.credentials.yaml'))
+}
 
 function Invoke-Compose {
     param([string[]]$Arguments)
@@ -30,7 +34,7 @@ function Get-LocalDatabasePassword {
     if ($LASTEXITCODE -ne 0) { throw 'Cannot create local configuration volume.' }
     $code = "import os,secrets,pathlib; p=pathlib.Path('/config/postgres-password'); p.write_text(secrets.token_hex(32)) if not p.exists() else None; os.chmod(p,0o600); print(p.read_text(),end='')"
     $value = & docker run --rm --mount 'type=volume,source=pii-local-dev-config,target=/config' `
-        --entrypoint python python:3.14.0-slim-bookworm -c $code
+        --entrypoint python python:3.11-slim-bookworm@sha256:8a00ecb83ed9d0864dfd102a1bdb2067fda907ceb30bb86d09da9ee558b19590 -c $code
     if ($LASTEXITCODE -ne 0 -or $value -notmatch '^[0-9a-f]{64}$') {
         throw 'Local PostgreSQL password initialization failed.'
     }
@@ -64,7 +68,6 @@ try {
         Set-ProcessValue 'PIB_LOCAL_ACCEPTANCE_LEDGER' '/acceptance/active-budget.json'
     }
     if ($Command -in @('up', 'restart-app')) {
-        if (-not $env:OPENAI_API_KEY) { throw 'OPENAI_API_KEY must be present in the host process environment.' }
         $identity = (& aws sts get-caller-identity --profile pii-dev-workload --output json | ConvertFrom-Json)
         if ($LASTEXITCODE -ne 0 -or $identity.Account -ne '533267271027' -or
             $identity.Arn -notlike 'arn:aws:sts::533267271027:assumed-role/PiiDevWorkloadRole/*') {

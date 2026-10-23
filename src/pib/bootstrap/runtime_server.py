@@ -6,7 +6,10 @@ import json
 import os
 from collections.abc import Awaitable, Callable
 from pathlib import Path
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
+
+if TYPE_CHECKING:
+    from pib.bootstrap.feedback_execution import FeedbackDispatcher
 
 from pydantic import ValidationError
 
@@ -14,20 +17,28 @@ from pib.adapters.model.presentation import (
     ModelIntentPresentationFidelity,
     ModelIntentPresentationRenderer,
 )
-from pib.adapters.openai.scoped_model import ScopedOpenAIModel
+from pib.adapters.model.provider_control import DatabaseControlledOpenAI
 from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
+from pib.adapters.postgres.conversations import PostgresConversations
+from pib.adapters.postgres.credential_audit import PostgresCredentialAudit
 from pib.adapters.postgres.evidence import PostgresConversationRepository
 from pib.adapters.postgres.evidence_lifecycle import PostgresEvidenceLifecycle
+from pib.adapters.postgres.fulfilment import PostgresMonitoring
 from pib.adapters.postgres.memory import PostgresMemory
+from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
 from pib.adapters.postgres.presentations import PostgresIntentPresentationRepository
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
 from pib.adapters.postgres.workbench import PostgresConversationHistory
+from pib.adapters.secrets.configuration import configured_secret_store
 from pib.api.product_api import ProductAPI
+from pib.application.fulfilment import FulfilmentService
 from pib.application.knowledge_product import KnowledgeProduct
 from pib.application.orchestration.projection import FormationProjection
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.presentation.service import IntentPresentationService
+from pib.application.provider_credentials import ProviderCredentials
+from pib.application.services.conversations import ConversationApplicationService
 from pib.application.services.tracking import TrackingService
 from pib.application.workbench import ResearchWorkbench
 from pib.bootstrap.conversation_learning import ConversationLearningDispatcher
@@ -60,9 +71,25 @@ def product_api(
     application: DurableApplication,
     authentication: Authentication,
     knowledge: KnowledgeProduct | None = None,
+    *,
+    conversation_funded: bool = False,
 ) -> ProductAPI:
     canonical = PostgresCanonicalIntentRepository(application.database)
-    research = compose_research(application)
+    from pib.application.personalization import AuthorizedPersonalization
+
+    research = compose_research(
+        application,
+        personalization=AuthorizedPersonalization(knowledge.capability) if knowledge else None,
+        privacy=knowledge.capability.service.privacy_review if knowledge else None,
+        funded_model=application.model if conversation_funded else None,
+    )
+    monitoring = FulfilmentService(
+        PostgresMonitoring(application.database),
+        PostgresTrackingRepository(application.database),
+        canonical,
+        application.service.authorization,
+        research,
+    )
     configuration = application.repository.deployed_versions
     # Presentation invalidation follows presentation-relevant model identity only.
     # Runtime configuration changes must not regenerate otherwise identical copy.
@@ -111,8 +138,22 @@ def product_api(
             if os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") == "DEV"
             else frozenset(),
             research=research,
+            monitoring=monitoring,
         ),
         research,
+        monitoring,
+        conversations=ConversationApplicationService(
+            PostgresConversations(application.database),
+            research.briefs,
+            knowledge.capability.restore_fence,
+            canonical,
+        )
+        if research and research.briefs and knowledge
+        else None,
+        administration=PostgresOperatorProviderControls(application.database),
+        credentials=ProviderCredentials(
+            configured_secret_store(), PostgresCredentialAudit(application.database)
+        ),
     )
 
 
@@ -125,7 +166,11 @@ class RuntimeAPI:
         product: ProductAPI | None = None,
         retention: RetentionHousekeeper | None = None,
         learning: ConversationLearningDispatcher | None = None,
+        monitoring_interval_seconds: float = 15,
     ) -> None:
+        if not 0 < monitoring_interval_seconds <= 60:
+            raise ValueError("bounded monitoring polling interval required")
+        self.monitoring_interval_seconds = monitoring_interval_seconds
         self.application = application
         self.authentication = authentication
         self.ceilings = ceilings or ResourceLimits()
@@ -133,6 +178,7 @@ class RuntimeAPI:
         self.product = product
         self.retention = retention
         self.learning = learning
+        self.feedback: FeedbackDispatcher | None = None
 
     async def reconcile_retention(self) -> None:
         while True:
@@ -175,7 +221,35 @@ class RuntimeAPI:
                     await self.learning.sweep()
                 except Exception:
                     self.learning.diagnostic("learning:reconciler", "UNAVAILABLE")
+            if self.feedback is not None:
+                try:
+                    await self.feedback.sweep()
+                except Exception:
+                    self.application.telemetry.emit(
+                        TelemetryEvent(
+                            name="feedback.dispatch.unavailable",
+                            agent_run_id="feedback:reconciler",
+                            trace_ref="feedback:reconciler",
+                            attributes={"outcome": "PENDING"},
+                        )
+                    )
             await asyncio.sleep(1)
+
+    async def reconcile_monitoring(self) -> None:
+        while True:
+            if self.product is not None and self.product.monitoring is not None:
+                try:
+                    await self.product.monitoring.sweep()
+                except Exception:
+                    self.application.telemetry.emit(
+                        TelemetryEvent(
+                            name="fulfilment.reconcile.unavailable",
+                            agent_run_id="fulfilment:reconciler",
+                            trace_ref="fulfilment:reconciler",
+                            attributes={"outcome": "PENDING"},
+                        )
+                    )  # durable schedules survive an unavailable sweep
+            await asyncio.sleep(self.monitoring_interval_seconds)
 
     async def reconcile_presentations(self) -> None:
         # Paid presentation work must not delay Runtime/removal reconciliation.
@@ -193,38 +267,50 @@ class RuntimeAPI:
             presentations: asyncio.Task[None] | None = None
             retention: asyncio.Task[None] | None = None
             learning: asyncio.Task[None] | None = None
-            while True:
-                message = await receive()
-                if message["type"] == "lifespan.startup":
-                    self.application.runtime.start_worker()
-                    self.worker_initialized = True
-                    task = asyncio.create_task(self.reconcile())
-                    presentations = asyncio.create_task(self.reconcile_presentations())
-                    retention = asyncio.create_task(self.reconcile_retention())
-                    if self.learning is not None:
-                        learning = asyncio.create_task(self.reconcile_learning())
-                    await send({"type": "lifespan.startup.complete"})
-                elif message["type"] == "lifespan.shutdown":
-                    if learning is not None:
-                        learning.cancel()
-                        with contextlib.suppress(asyncio.CancelledError):
-                            await learning
-                    if retention is not None:
-                        retention.cancel()
-                        with contextlib.suppress(asyncio.CancelledError):
-                            await retention
-                    if presentations is not None:
-                        presentations.cancel()
-                        with contextlib.suppress(asyncio.CancelledError):
-                            await presentations
-                    if task is not None:
-                        task.cancel()
-                        with contextlib.suppress(asyncio.CancelledError):
-                            await task
-                    await asyncio.to_thread(self.application.runtime.stop_worker)
-                    self.worker_initialized = False
-                    await send({"type": "lifespan.shutdown.complete"})
-                    return
+            monitoring: asyncio.Task[None] | None = None
+            try:
+                while True:
+                    message = await receive()
+                    if message["type"] == "lifespan.startup":
+                        try:
+                            await self.application.database.open()
+                            self.application.runtime.start_worker()
+                            self.worker_initialized = True
+                            task = asyncio.create_task(self.reconcile())
+                            presentations = asyncio.create_task(self.reconcile_presentations())
+                            retention = asyncio.create_task(self.reconcile_retention())
+                            monitoring = asyncio.create_task(self.reconcile_monitoring())
+                            if self.learning is not None:
+                                learning = asyncio.create_task(self.reconcile_learning())
+                        except Exception:
+                            await send(
+                                {
+                                    "type": "lifespan.startup.failed",
+                                    "message": "Runtime startup unavailable",
+                                }
+                            )
+                            return
+                        await send({"type": "lifespan.startup.complete"})
+                    elif message["type"] == "lifespan.shutdown":
+                        break
+            finally:
+                for pending in (monitoring, learning, retention, presentations, task):
+                    if pending is not None:
+                        pending.cancel()
+                try:
+                    for pending in (monitoring, learning, retention, presentations, task):
+                        if pending is not None:
+                            with contextlib.suppress(asyncio.CancelledError):
+                                await pending
+                finally:
+                    try:
+                        if self.worker_initialized:
+                            await asyncio.to_thread(self.application.runtime.stop_worker)
+                            self.worker_initialized = False
+                    finally:
+                        await self.application.database.close()
+            await send({"type": "lifespan.shutdown.complete"})
+            return
         elif scope["type"] == "http":
             if self.product is not None and scope["path"].startswith("/api/"):
                 await self.product(scope, receive, send)
@@ -328,7 +414,7 @@ class RuntimeAPI:
         await send({"type": "http.response.body", "body": json.dumps(result).encode("utf-8")})
 
 
-def main() -> None:
+def main(*, local_developer: bool = False) -> None:
     import argparse
 
     import uvicorn
@@ -340,30 +426,113 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
-    model = os.environ["PIB_MODEL"]
+    from pib.bootstrap.developer_runtime import validate_local_mode
+
+    validate_local_mode(dedicated=local_developer)
+    if local_developer and not args.local:
+        raise ValueError("Dedicated developer composition must be local")
+    # Adapter-compatible Runtime identity; selected model comes from PostgreSQL.
+    model = "gpt-6-sol"
     base_url, region = os.environ["PIB_IAM_BASE_URL"], os.environ["AWS_REGION"]
     from pib.adapters.postgres.database import Database
+    from pib.adapters.postgres.pool import PoolSettings
     from pib.adapters.postgres.telemetry import PostgresTelemetry
 
-    database = Database(os.environ["PIB_POSTGRES_DSN"])
+    database = Database(
+        os.environ["PIB_POSTGRES_DSN"], pool_settings=PoolSettings.from_environment()
+    )
     if args.migrate:
         with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
             runner.run(database.migrate_all(args.migrations))
         return
-    authentication = PlatformIAM(base_url, region)
-    provider: ModelPort = ScopedOpenAIModel(api_key=os.environ["OPENAI_API_KEY"], model=model)
+    authentication: Any
+    if local_developer and os.environ["PIB_DEV_AUTH"] == "synthetic":
+        from pib.bootstrap.developer_auth import LocalIdentity
+
+        authentication = LocalIdentity(os.environ["PIB_DEV_INSTANCE"])
+    else:
+        authentication = PlatformIAM(base_url, region)
     input_price = float(os.environ["PIB_INPUT_TOKEN_PRICE_USD"])
     output_price = float(os.environ["PIB_OUTPUT_TOKEN_PRICE_USD"])
+    provider: ModelPort = DatabaseControlledOpenAI(PostgresOperatorProviderControls(database))
     if args.local:
         from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
+        from pib.bootstrap.conversation_budget import ConversationFinancialBinding
+        from pib.bootstrap.feedback_execution import FeedbackConfiguration
         from pib.bootstrap.local_knowledge_configuration import load_local_knowledge_configuration
         from pib.bootstrap.local_runtime import compose_local_runtime
+        from pib.bootstrap.research import load_research_configuration
 
-        # Trusted deployment policy module: exports privacy and sanitizer objects.
-        # No default raw-chat sanitizer and no auto-installation of a restore gate.
+        conversation_path = os.environ.get("PIB_LOCAL_CONVERSATION_CONFIG")
+        if conversation_path and Path(conversation_path).stat().st_size > 16384:
+            raise ValueError("Conversation financial binding exceeds its bounded configuration")
+        conversation_binding = (
+            ConversationFinancialBinding.model_validate_json(
+                Path(conversation_path).read_text(encoding="utf-8-sig")
+            )
+            if conversation_path
+            else None
+        )
+        feedback_path = os.environ.get("PIB_LOCAL_FEEDBACK_CONFIG")
+        feedback_configuration = (
+            FeedbackConfiguration.model_validate_json(Path(feedback_path).read_text())
+            if feedback_path
+            else None
+        )
+        personal_research = False
+        output_capacity_policy = (
+            conversation_binding.output_capacity_policy if conversation_binding else None
+        )
+        research_path = os.environ.get("PIB_RESEARCH_CONFIGURATION")
+        if research_path:
+            try:
+                personal_research = bool(
+                    load_research_configuration(
+                        Path(research_path)
+                    ).program.personalization_approval_ref
+                )
+                configured_capacity = load_research_configuration(
+                    Path(research_path)
+                ).program.limits.output_capacity_policy
+                if output_capacity_policy not in (None, configured_capacity):
+                    raise ValueError("Runtime and conversation output capacities differ")
+                output_capacity_policy = configured_capacity
+            except (OSError, ValueError):
+                pass  # Existing invalid research configuration remains disabled.
         budget_path = os.environ.get("PIB_LOCAL_ACCEPTANCE_LEDGER")
+        if feedback_configuration or personal_research or conversation_binding:
+            if not budget_path:
+                raise ValueError("C5 requires an explicit inclusive persistent allowance")
+            provider = DatabaseControlledOpenAI(
+                PostgresOperatorProviderControls(database),
+                standard_pricing=True,
+                disable_cache_writes=True,
+            )
         if budget_path:
-            provider = LocalAcceptanceBudget(provider, Path(budget_path), input_price, output_price)
+            provider = LocalAcceptanceBudget(
+                provider,
+                Path(budget_path),
+                input_price,
+                output_price,
+                output_capacity_policy=output_capacity_policy,
+                lock_timeout_seconds=float(os.environ.get("PIB_MODEL_LOCK_TIMEOUT_SECONDS", "300")),
+            )
+        if local_developer:
+            if os.environ["PIB_DEV_PROVIDERS"] == "simulated":
+                from pib.bootstrap.developer_runtime import UnavailableLocalModel
+
+                if any((conversation_path, feedback_path, research_path, budget_path)):
+                    raise ValueError("Simulated mode cannot load live execution configuration")
+                provider = UnavailableLocalModel()
+            elif not budget_path or not (conversation_binding or research_path):
+                raise ValueError(
+                    "Live developer mode requires explicit governed configuration and ledger"
+                )
+            elif os.environ["PIB_DEV_AUTH"] != "platform":
+                from pib.bootstrap.developer_runtime import PlatformRequiredLocalModel
+
+                provider = PlatformRequiredLocalModel()
+        # Pass the exact funded provider to both independent policy and consumers.
         knowledge_configuration = load_local_knowledge_configuration(database, provider)
         api = compose_local_runtime(
             database=database,
@@ -371,10 +540,16 @@ def main() -> None:
             authentication=authentication,
             authorization=authentication,
             telemetry=PostgresTelemetry(database.dsn),
-            provider_name="openai",
-            model_name=model,
+            provider_name="local-unavailable-v0.1"
+            if local_developer and os.environ["PIB_DEV_PROVIDERS"] == "simulated"
+            else "openai",
+            model_name="unavailable"
+            if local_developer and os.environ["PIB_DEV_PROVIDERS"] == "simulated"
+            else model,
             input_token_price_usd=input_price,
             output_token_price_usd=output_price,
+            feedback_configuration=feedback_configuration,
+            conversation_binding=conversation_binding,
             privacy=knowledge_configuration.privacy,
             sanitizer=knowledge_configuration.sanitizer,
             restore_fence=knowledge_configuration.restore_fence,
@@ -405,7 +580,12 @@ def main() -> None:
         )
     # psycopg's async Windows transport needs SelectorEventLoop. Uvicorn accepts
     # a factory; run its server in the same explicitly selected loop.
-    config = uvicorn.Config(api, host=args.host, port=args.port, access_log=False, loop="none")
+    surface: Any = api
+    if local_developer and os.environ["PIB_DEV_AUTH"] == "synthetic":
+        from pib.bootstrap.developer_auth import LocalLogin
+
+        surface = LocalLogin(api, authentication)
+    config = uvicorn.Config(surface, host=args.host, port=args.port, access_log=False, loop="none")
     with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
         runner.run(uvicorn.Server(config).serve())
 

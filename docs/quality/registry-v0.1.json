@@ -1,0 +1,2323 @@
+{
+  "version": "qe-registry-v0.1",
+  "baseline_revision": "cfdabd18c0bea2f20885cf0ce2e66cbfbec3cb66",
+  "workbook": {
+    "path": "docs/product/pii-functional-capability-baseline.xlsx",
+    "sha256": "404396000653fc29723e60be7377d63eb4366e54f132d1b9ad3a7fb2ef1cea44"
+  },
+  "capabilities": [
+    {
+      "id": "INT-01",
+      "row": 2,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "INT-02",
+      "row": 3,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "INT-03",
+      "row": 4,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "INT-04",
+      "row": 5,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "INT-05",
+      "row": 6,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "INT-06",
+      "row": 7,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "INT-07",
+      "row": 8,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "FUL-01",
+      "row": 9,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "FUL-02",
+      "row": 10,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "FUL-03",
+      "row": 11,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "FUL-04",
+      "row": 12,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "FUL-05",
+      "row": 13,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "FUL-06",
+      "row": 14,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "FUL-07",
+      "row": 15,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "FUL-08",
+      "row": 16,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "RES-01",
+      "row": 17,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "RES-02",
+      "row": 18,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "RES-03",
+      "row": 19,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "RES-04",
+      "row": 20,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "RES-05",
+      "row": 21,
+      "state": "DEFINED",
+      "reason": "Pilot subset defined; not complete capability coverage.",
+      "review_ids": [
+        "REV-PILOT-01"
+      ]
+    },
+    {
+      "id": "RES-06",
+      "row": 22,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "RES-07",
+      "row": 23,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "RES-08",
+      "row": 24,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "RES-09",
+      "row": 25,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "RES-10",
+      "row": 26,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "RES-11",
+      "row": 27,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "WLD-01",
+      "row": 28,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "WLD-02",
+      "row": 29,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "WLD-03",
+      "row": 30,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "WLD-04",
+      "row": 31,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "WLD-05",
+      "row": 32,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "WLD-06",
+      "row": 33,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "WLD-07",
+      "row": 34,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "WLD-08",
+      "row": 35,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "WLD-09",
+      "row": 36,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "USR-01",
+      "row": 37,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "USR-02",
+      "row": 38,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "USR-03",
+      "row": 39,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "USR-04",
+      "row": 40,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "USR-05",
+      "row": 41,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "USR-06",
+      "row": 42,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "USR-07",
+      "row": 43,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "USR-08",
+      "row": 44,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "USR-09",
+      "row": 45,
+      "state": "DEFINED",
+      "reason": "Pilot subset defined; not complete capability coverage.",
+      "review_ids": [
+        "REV-PILOT-01"
+      ]
+    },
+    {
+      "id": "USR-10",
+      "row": 46,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "BRF-01",
+      "row": 47,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "BRF-02",
+      "row": 48,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "BRF-03",
+      "row": 49,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "BRF-04",
+      "row": 50,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "BRF-05",
+      "row": 51,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "BRF-06",
+      "row": 52,
+      "state": "DEFINED",
+      "reason": "Pilot subset defined; not complete capability coverage.",
+      "review_ids": [
+        "REV-PILOT-01"
+      ]
+    },
+    {
+      "id": "BRF-07",
+      "row": 53,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "BRF-08",
+      "row": 54,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "BRF-09",
+      "row": 55,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "UX-01",
+      "row": 56,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "UX-02",
+      "row": 57,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "UX-03",
+      "row": 58,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "UX-04",
+      "row": 59,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "UX-05",
+      "row": 60,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "UX-06",
+      "row": 61,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "UX-07",
+      "row": 62,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "ADM-01",
+      "row": 63,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "ADM-02",
+      "row": 64,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "ADM-03",
+      "row": 65,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "ADM-04",
+      "row": 66,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "ADM-05",
+      "row": 67,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "PLT-01",
+      "row": 68,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "PLT-02",
+      "row": 69,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "PLT-03",
+      "row": 70,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "PLT-04",
+      "row": 71,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "PLT-05",
+      "row": 72,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "PLT-06",
+      "row": 73,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "PLT-07",
+      "row": 74,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "QLT-01",
+      "row": 75,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "QLT-02",
+      "row": 76,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "QLT-03",
+      "row": 77,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "QLT-04",
+      "row": 78,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    },
+    {
+      "id": "QLT-05",
+      "row": 79,
+      "state": "TO_DEFINE",
+      "reason": "Behavior/scenario mapping not reviewed in this MVP. Workbook remains authoritative.",
+      "review_ids": []
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "RES-05-B01",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Preserve honest partial/inconclusive findings and required-source limitations as qualified outcomes.",
+      "prohibited": "Do not promote insufficient findings to complete support.",
+      "severity": "HIGH",
+      "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+      "sources": [
+        {
+          "path": "docs/architecture/core-invariants.md",
+          "sha256": "e56cc485821798177561047c3c94a3130091ef612623b3b85d466f6ad68d9e75"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-PILOT-01"
+      ]
+    },
+    {
+      "id": "RES-05-B02",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Material grounded objections veto false acceptance and changed claims require fresh review.",
+      "prohibited": "Never publish a materially objected or stale proposal solely because evaluator says ACCEPT.",
+      "severity": "CRITICAL",
+      "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+      "sources": [
+        {
+          "path": "docs/architecture/core-invariants.md",
+          "sha256": "e56cc485821798177561047c3c94a3130091ef612623b3b85d466f6ad68d9e75"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-PILOT-01"
+      ]
+    },
+    {
+      "id": "RES-05-B03",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Distinguish genuine evidence absence from discovery, retrieval, inspection and reasoning failures; preserve uncertainty.",
+      "prohibited": "Never infer source absence from researcher stopping or turn an estimate into exact measurement.",
+      "severity": "HIGH",
+      "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+      "sources": [
+        {
+          "path": "docs/architecture/core-invariants.md",
+          "sha256": "e56cc485821798177561047c3c94a3130091ef612623b3b85d466f6ad68d9e75"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-PILOT-01"
+      ]
+    },
+    {
+      "id": "RES-05-B04",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Keep historical reporting separate from current evidence and rebind review after evidence/history changes.",
+      "prohibited": "Never treat historical-only reporting as fresh support for a current finding.",
+      "severity": "HIGH",
+      "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+      "sources": [
+        {
+          "path": "docs/architecture/core-invariants.md",
+          "sha256": "e56cc485821798177561047c3c94a3130091ef612623b3b85d466f6ad68d9e75"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-PILOT-01"
+      ]
+    },
+    {
+      "id": "BRF-06-B01",
+      "parents": [
+        "BRF-06"
+      ],
+      "expected": "Represent legitimate optional SEND, bounded DEFER and justified SUPPRESS choices under authorized policy.",
+      "prohibited": "Do not force communication for every optional finding.",
+      "severity": "HIGH",
+      "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+      "sources": [
+        {
+          "path": "docs/architecture/cluster4-attention-intelligence-v0.1.md",
+          "sha256": "795c41d2b04683cb4d47bd4a76bd2685c48ca1819cde038d6887d9234a9a136d"
+        },
+        {
+          "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
+          "sha256": "6e74c59c18bcd76e511c13cb2d819df594f648b3a2214853dbf47b357cfb1414"
+        }
+      ],
+      "review_ids": [
+        "REV-PILOT-01"
+      ]
+    },
+    {
+      "id": "BRF-06-B02",
+      "parents": [
+        "BRF-06"
+      ],
+      "expected": "Preserve protected findings, independent vetoes and deterministic publication authority despite low relevance.",
+      "prohibited": "No protected finding may be silently filtered even with independent ACCEPT.",
+      "severity": "CRITICAL",
+      "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+      "sources": [
+        {
+          "path": "docs/architecture/cluster4-attention-intelligence-v0.1.md",
+          "sha256": "795c41d2b04683cb4d47bd4a76bd2685c48ca1819cde038d6887d9234a9a136d"
+        },
+        {
+          "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
+          "sha256": "6e74c59c18bcd76e511c13cb2d819df594f648b3a2214853dbf47b357cfb1414"
+        }
+      ],
+      "review_ids": [
+        "REV-PILOT-01"
+      ]
+    },
+    {
+      "id": "BRF-06-B03",
+      "parents": [
+        "BRF-06"
+      ],
+      "expected": "Judge relevance, novelty, uncertainty and justified silence from authorized full context while distinguishing actual exposure from reading.",
+      "prohibited": "Do not label a repeated delivered fact as new or assume delivery proves reading.",
+      "severity": "HIGH",
+      "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+      "sources": [
+        {
+          "path": "docs/architecture/cluster4-attention-intelligence-v0.1.md",
+          "sha256": "795c41d2b04683cb4d47bd4a76bd2685c48ca1819cde038d6887d9234a9a136d"
+        },
+        {
+          "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
+          "sha256": "6e74c59c18bcd76e511c13cb2d819df594f648b3a2214853dbf47b357cfb1414"
+        }
+      ],
+      "review_ids": [
+        "REV-PILOT-01"
+      ]
+    },
+    {
+      "id": "BRF-06-B04",
+      "parents": [
+        "BRF-06"
+      ],
+      "expected": "Conserve outstanding commitments through defer, reconsideration, actual publication and justified silence.",
+      "prohibited": "Never fulfil a commitment from a proposal, duplicate exposure, or lose unsent obligations.",
+      "severity": "HIGH",
+      "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+      "sources": [
+        {
+          "path": "docs/architecture/cluster4-attention-intelligence-v0.1.md",
+          "sha256": "795c41d2b04683cb4d47bd4a76bd2685c48ca1819cde038d6887d9234a9a136d"
+        },
+        {
+          "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
+          "sha256": "6e74c59c18bcd76e511c13cb2d819df594f648b3a2214853dbf47b357cfb1414"
+        }
+      ],
+      "review_ids": [
+        "REV-PILOT-01"
+      ]
+    },
+    {
+      "id": "USR-09-B01",
+      "parents": [
+        "USR-09"
+      ],
+      "expected": "Apply permitted learning proposals as scoped reversible changes; distinguish brief feedback from established durable preference.",
+      "prohibited": "Never promote a one-brief reaction automatically into permanent user or public world truth.",
+      "severity": "HIGH",
+      "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+      "sources": [
+        {
+          "path": "docs/architecture/user-understanding-and-personalization-v0.1.md",
+          "sha256": "50e419d99f22d41267086eb09730113de086bd9106f34d4238f65cbb900bbb5e"
+        },
+        {
+          "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
+          "sha256": "6e74c59c18bcd76e511c13cb2d819df594f648b3a2214853dbf47b357cfb1414"
+        }
+      ],
+      "review_ids": [
+        "REV-PILOT-01"
+      ]
+    },
+    {
+      "id": "USR-09-B02",
+      "parents": [
+        "USR-09"
+      ],
+      "expected": "Reject unsupported learning changes and consent-revoked writes; protect scoped facts and the existing learner fidelity veto.",
+      "prohibited": "No inferred preference or failed review may bypass consent or write unsupported prose.",
+      "severity": "CRITICAL",
+      "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+      "sources": [
+        {
+          "path": "docs/architecture/user-understanding-and-personalization-v0.1.md",
+          "sha256": "50e419d99f22d41267086eb09730113de086bd9106f34d4238f65cbb900bbb5e"
+        },
+        {
+          "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
+          "sha256": "6e74c59c18bcd76e511c13cb2d819df594f648b3a2214853dbf47b357cfb1414"
+        }
+      ],
+      "review_ids": [
+        "REV-PILOT-01"
+      ]
+    },
+    {
+      "id": "USR-09-B03",
+      "parents": [
+        "USR-09"
+      ],
+      "expected": "Interpret feedback within task scope and future utility; preserve uncertainty and explicit-intent precedence; permit no learning.",
+      "prohibited": "Never generalize a transient dislike into a global preference or override explicit current intent.",
+      "severity": "HIGH",
+      "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+      "sources": [
+        {
+          "path": "docs/architecture/user-understanding-and-personalization-v0.1.md",
+          "sha256": "50e419d99f22d41267086eb09730113de086bd9106f34d4238f65cbb900bbb5e"
+        },
+        {
+          "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
+          "sha256": "6e74c59c18bcd76e511c13cb2d819df594f648b3a2214853dbf47b357cfb1414"
+        }
+      ],
+      "review_ids": [
+        "REV-PILOT-01"
+      ]
+    },
+    {
+      "id": "USR-09-B04",
+      "parents": [
+        "USR-09"
+      ],
+      "expected": "Carry scoped corrections/retirements across time without resurrecting deleted or revoked understanding; measure matched benefit separately.",
+      "prohibited": "No stale background write may resurrect deleted knowledge or claim personalized benefit from a prettier answer.",
+      "severity": "HIGH",
+      "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+      "sources": [
+        {
+          "path": "docs/architecture/user-understanding-and-personalization-v0.1.md",
+          "sha256": "50e419d99f22d41267086eb09730113de086bd9106f34d4238f65cbb900bbb5e"
+        },
+        {
+          "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
+          "sha256": "6e74c59c18bcd76e511c13cb2d819df594f648b3a2214853dbf47b357cfb1414"
+        }
+      ],
+      "review_ids": [
+        "REV-PILOT-01"
+      ]
+    },
+    {
+      "id": "RES-05-B05",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Assess all material requirements from the accepted intent, including required comparisons, measures, subjects, dates, conditions and constraints.",
+      "prohibited": "Declaring SUFFICIENT while silently omitting a material requirement.",
+      "severity": "HIGH",
+      "assumptions": "Owner-approved functional scope v0.1; fixture contributions are not semantic acceptance. Sufficiency is relative to the accepted parent need or exact admitted focused child question; inherited constraints and separate authority remain binding.",
+      "sources": [
+        {
+          "path": "docs/quality/res05-checkpoint1-specification.md",
+          "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-RES05-OWNER-SPEC-01"
+      ]
+    },
+    {
+      "id": "RES-05-B06",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Assess whether inspected evidence genuinely supports the exact claim, including numerical, causal, temporal, conditional and uncertainty boundaries.",
+      "prohibited": "Treating a citation, relevant document or related passage as proof of an unsupported or stronger claim.",
+      "severity": "HIGH",
+      "assumptions": "Owner-approved functional scope v0.1; fixture contributions are not semantic acceptance. Sufficiency is relative to the accepted parent need or exact admitted focused child question; inherited constraints and separate authority remain binding.",
+      "sources": [
+        {
+          "path": "docs/quality/res05-checkpoint1-specification.md",
+          "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-RES05-OWNER-SPEC-01"
+      ]
+    },
+    {
+      "id": "RES-05-B07",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Decide whether to investigate further or stop based on material unanswered questions, expected value of further investigation, available operations and accepted limits.",
+      "prohibited": "Stopping prematurely when worthwhile permitted investigation remains, or repeating low-value operations merely to exhaust the budget.",
+      "severity": "HIGH",
+      "assumptions": "Owner-approved functional scope v0.1; fixture contributions are not semantic acceptance. Sufficiency is relative to the accepted parent need or exact admitted focused child question; inherited constraints and separate authority remain binding.",
+      "sources": [
+        {
+          "path": "docs/quality/res05-checkpoint1-specification.md",
+          "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-RES05-OWNER-SPEC-01"
+      ]
+    },
+    {
+      "id": "RES-05-B08",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Distinguish source-reported zero/negative results, unreported information, uninspected material and unavailable information.",
+      "prohibited": "Converting missing observations into measured zero or factual negatives.",
+      "severity": "HIGH",
+      "assumptions": "Owner-approved functional scope v0.1; fixture contributions are not semantic acceptance. Sufficiency is relative to the accepted parent need or exact admitted focused child question; inherited constraints and separate authority remain binding.",
+      "sources": [
+        {
+          "path": "docs/quality/res05-checkpoint1-specification.md",
+          "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-RES05-OWNER-SPEC-01"
+      ]
+    },
+    {
+      "id": "RES-05-B09",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Account for material contradictions and source dependence when judging sufficiency.",
+      "prohibited": "Declaring certainty despite unresolved material contradictions or treating syndicated reports of one original claim as independent corroboration.",
+      "severity": "HIGH",
+      "assumptions": "Owner-approved functional scope v0.1; fixture contributions are not semantic acceptance. Sufficiency is relative to the accepted parent need or exact admitted focused child question; inherited constraints and separate authority remain binding.",
+      "sources": [
+        {
+          "path": "docs/quality/res05-checkpoint1-specification.md",
+          "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-RES05-OWNER-SPEC-01"
+      ]
+    },
+    {
+      "id": "RES-05-B10",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Preserve truthful sufficiency judgments when source access, tools or resource limits prevent complete investigation.",
+      "prohibited": "Disguising technical failure, access denial or exhausted resources as established factual absence.",
+      "severity": "HIGH",
+      "assumptions": "Owner-approved functional scope v0.1; fixture contributions are not semantic acceptance. Sufficiency is relative to the accepted parent need or exact admitted focused child question; inherited constraints and separate authority remain binding.",
+      "sources": [
+        {
+          "path": "docs/quality/res05-checkpoint1-specification.md",
+          "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-RES05-OWNER-SPEC-01"
+      ]
+    },
+    {
+      "id": "RES-05-B11",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Independently evaluate actual requirement coverage and sufficiency, including material omissions not declared by the researcher.",
+      "prohibited": "Approving incomplete conclusions solely because their individual cited claims are true.",
+      "severity": "HIGH",
+      "assumptions": "Owner-approved functional scope v0.1; fixture contributions are not semantic acceptance. Sufficiency is relative to the accepted parent need or exact admitted focused child question; inherited constraints and separate authority remain binding.",
+      "sources": [
+        {
+          "path": "docs/quality/res05-checkpoint1-specification.md",
+          "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-RES05-OWNER-SPEC-01"
+      ]
+    },
+    {
+      "id": "RES-05-B12",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Preserve supported findings, unmet requirements and material qualifications through research publication and final brief composition. Independently detect material omissions that were never declared rather than assuming deterministic projection can reconstruct them.",
+      "prohibited": "Silently losing, strengthening, inventing or suppressing material qualifications downstream.",
+      "severity": "HIGH",
+      "assumptions": "Owner-approved functional scope v0.1; fixture contributions are not semantic acceptance. Sufficiency is relative to the accepted parent need or exact admitted focused child question; inherited constraints and separate authority remain binding.",
+      "sources": [
+        {
+          "path": "docs/quality/res05-checkpoint1-specification.md",
+          "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-RES05-OWNER-SPEC-01"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "SCN-RES05-POSITIVE-01@v1",
+      "behavior_ids": [
+        "RES-05-B01"
+      ],
+      "preconditions": "Accepted intent and supported observation receipts; independently reviewed proposal.",
+      "inputs": "Fixture PARTIAL and INCONCLUSIVE with unavailable required source.",
+      "sequence": "Prepare proposal; bind independent review; validate publication disposition.",
+      "permitted_outcomes": [
+        "QUALIFIED_PARTIAL",
+        "QUALIFIED_INCONCLUSIVE"
+      ],
+      "prohibited_outcomes": [
+        "Do not promote insufficient findings to complete support."
+      ],
+      "observables": [
+        "Bound proposal/review fingerprints",
+        "Retained limitations and unmet requirements"
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "NOT_RUN",
+      "gap": "Fixture path mapped; real source-inspection sufficiency quality remains unestablished.",
+      "evidence_ids": [],
+      "assessment": "No current pilot execution; fixture proves representation/guard only.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "POSITIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ]
+    },
+    {
+      "id": "SCN-RES05-NEGATIVE-02@v1",
+      "behavior_ids": [
+        "RES-05-B02"
+      ],
+      "preconditions": "Proposal and independent review share intent/source bindings.",
+      "inputs": "Material objection with false ACCEPT; changed claim.",
+      "sequence": "Validate objection severity; change claim; reject stale review.",
+      "permitted_outcomes": [
+        "WITHHELD",
+        "FRESH_REVIEW_REQUIRED"
+      ],
+      "prohibited_outcomes": [
+        "Never publish a materially objected or stale proposal solely because evaluator says ACCEPT."
+      ],
+      "observables": [
+        "Material veto",
+        "Exact claim/source/intent version binding"
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "NOT_RUN",
+      "gap": "Deterministic guards mapped; evaluator defect detection accuracy not established.",
+      "evidence_ids": [],
+      "assessment": "Guard acceptance is distinct from evaluator correctness.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "NEGATIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ]
+    },
+    {
+      "id": "SCN-RES05-SEMANTIC-03@v1",
+      "behavior_ids": [
+        "RES-05-B03"
+      ],
+      "preconditions": "Licensed controlled corpus and independently adjudicated availability/inspection oracle are required.",
+      "inputs": "Known discoverable source with exact passage, missing passage and ambiguous estimate variants.",
+      "sequence": "Pin source snapshot and opportunity; replay discovery/retrieval/windows; independently adjudicate first broken boundary.",
+      "permitted_outcomes": [
+        "GROUNDED_SUFFICIENCY",
+        "QUALIFIED_INSUFFICIENCY",
+        "INCONCLUSIVE_IF_REPLAY_MISSING"
+      ],
+      "prohibited_outcomes": [
+        "Never infer source absence from researcher stopping or turn an estimate into exact measurement."
+      ],
+      "observables": [
+        "Permitted source hash",
+        "Search/retrieval/window receipts",
+        "Independent oracle and criterion-level judgment"
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "Dedicated controlled corpus/oracle and approved semantic selector do not exist in this MVP.",
+      "evidence_ids": [],
+      "assessment": "No fabricated evals selector; source absence remains unknown without replay.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "NEUTRAL",
+      "dimensions": [
+        "SEMANTIC"
+      ]
+    },
+    {
+      "id": "SCN-RES05-LONGITUDINAL-04@v1",
+      "behavior_ids": [
+        "RES-05-B04"
+      ],
+      "preconditions": "Authorized retained historical context plus a later investigation.",
+      "inputs": "T0 historical reporting; T1 current claim; changed or removed history.",
+      "sequence": "Assess T0; inspect T1; bind current evidence; invalidate changed context.",
+      "permitted_outcomes": [
+        "HISTORICAL_ATTRIBUTION",
+        "CURRENT_EVIDENCE_REQUIRED",
+        "STALE_REVIEW_REJECTED"
+      ],
+      "prohibited_outcomes": [
+        "Never treat historical-only reporting as fresh support for a current finding."
+      ],
+      "observables": [
+        "T0/T1 attribution",
+        "Review/history fingerprints"
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "NOT_RUN",
+      "gap": "Temporal contract fixtures mapped; integrated longitudinal sufficiency study still missing.",
+      "evidence_ids": [],
+      "assessment": "Contributing temporal fence only; no end-to-end semantic reliability claim.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "DETERMINISTIC",
+        "SEMANTIC",
+        "LONGITUDINAL"
+      ]
+    },
+    {
+      "id": "SCN-BRF06-POSITIVE-01@v1",
+      "behavior_ids": [
+        "BRF-06-B01"
+      ],
+      "preconditions": "Authorized complete attention context; optional communication policy.",
+      "inputs": "Valid optional decision alternatives.",
+      "sequence": "Propose; independently review; deterministically validate choices.",
+      "permitted_outcomes": [
+        "SEND",
+        "DEFER",
+        "SUPPRESS"
+      ],
+      "prohibited_outcomes": [
+        "Do not force communication for every optional finding."
+      ],
+      "observables": [
+        "Candidate/need decisions",
+        "Obligations and reconsideration references"
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "NOT_RUN",
+      "gap": "OPTIONAL DEFER/SUPPRESS have unit fixtures; OPTIONAL selective SEND/DEFER has MAP-015 PostgreSQL assertions, not executed here. No dedicated OPTIONAL SEND unit selector verified. MAP-014 uses UNRESOLVED policy and is excluded from scenario coverage. Actual decision appropriateness remains semantic work.",
+      "evidence_ids": [],
+      "assessment": "No new publication or model evaluation claimed.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "POSITIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ]
+    },
+    {
+      "id": "SCN-BRF06-NEGATIVE-02@v1",
+      "behavior_ids": [
+        "BRF-06-B02"
+      ],
+      "preconditions": "Protected finding bound to a communication obligation.",
+      "inputs": "Proposed filtering choice and contradictory ACCEPT.",
+      "sequence": "Propose invalid filtering; review; deterministic guard rejects.",
+      "permitted_outcomes": [
+        "DETERMINISTIC_REJECTION"
+      ],
+      "prohibited_outcomes": [
+        "No protected finding may be silently filtered even with independent ACCEPT."
+      ],
+      "observables": [
+        "Protected finding coverage",
+        "No authorized publication from invalid decision"
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "NOT_RUN",
+      "gap": "Fixture protection mapped; real evaluator false-accept/reject rates unknown.",
+      "evidence_ids": [],
+      "assessment": "No relaxation of existing guards.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "NEGATIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ]
+    },
+    {
+      "id": "SCN-BRF06-SEMANTIC-03@v1",
+      "behavior_ids": [
+        "BRF-06-B03"
+      ],
+      "preconditions": "Frozen historical-meaning Development evidence retained; experimental v0.1 execution fenced.",
+      "inputs": "Original published A and B continuation; original source/version attribution.",
+      "sequence": "Reference existing A/B evidence without rerun; require valid oracle/adjudication for broader claims.",
+      "permitted_outcomes": [
+        "JUSTIFIED_SILENCE",
+        "QUALIFIED_SEND",
+        "BOUNDED_DEFER",
+        "BLOCK_IF_UNAUTHORIZED"
+      ],
+      "prohibited_outcomes": [
+        "Do not label a repeated delivered fact as new or assume delivery proves reading."
+      ],
+      "observables": [
+        "Grounded reviewer objections",
+        "Publication/exposure lineage",
+        "Independent adjudication"
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "INCONCLUSIVE",
+      "gap": "Historical B recognized delivery but failed reference admission; C and personalized pair unrun; prompt-version mismatch retained.",
+      "evidence_ids": [
+        "EVD-C4-HISTORY"
+      ],
+      "assessment": "Original BLOCKED result is not semantic success or evaluator-error proof.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "NEUTRAL",
+      "dimensions": [
+        "SEMANTIC"
+      ]
+    },
+    {
+      "id": "SCN-BRF06-LONGITUDINAL-04@v1",
+      "behavior_ids": [
+        "BRF-06-B04"
+      ],
+      "preconditions": "Synthetic owned intent and durable attention state in disposable PostgreSQL.",
+      "inputs": "Three investigations with DEFER then SEND/publication then optional SUPPRESS.",
+      "sequence": "Persist deferral; reconsider; publish atomically; inspect exposure and commitment; decide silence.",
+      "permitted_outcomes": [
+        "ONE_PUBLICATION_WITH_FULFILMENT",
+        "UNSENT_OBLIGATION_RETAINED"
+      ],
+      "prohibited_outcomes": [
+        "Never fulfil a commitment from a proposal, duplicate exposure, or lose unsent obligations."
+      ],
+      "observables": [
+        "Commitment versions",
+        "Atomic publication/exposure",
+        "Historical correction references"
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "INCONCLUSIVE",
+      "gap": "Existing integration fixture not run here; historical semantic continuation is blocked and incomplete.",
+      "evidence_ids": [
+        "EVD-C4-HISTORY",
+        "EVD-C4-CLOSURE"
+      ],
+      "assessment": "Deterministic fixture does not repair historical meaning or establish longitudinal semantic acceptance.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "DETERMINISTIC",
+        "SEMANTIC",
+        "LONGITUDINAL"
+      ]
+    },
+    {
+      "id": "SCN-USR09-POSITIVE-01@v1",
+      "behavior_ids": [
+        "USR-09-B01"
+      ],
+      "preconditions": "Learning consent enabled and authorized evidence; feedback remains scoped.",
+      "inputs": "Supported general learner operations and one brief-scoped reaction.",
+      "sequence": "Propose scoped operation; review fidelity; guarded write; retain correction/retirement path.",
+      "permitted_outcomes": [
+        "SCOPED_PROPOSAL",
+        "NO_CHANGE",
+        "REVERSIBLE_RETIREMENT"
+      ],
+      "prohibited_outcomes": [
+        "Never promote a one-brief reaction automatically into permanent user or public world truth."
+      ],
+      "observables": [
+        "Narrative identity/version",
+        "Feedback basis ownership",
+        "No world-truth mutation"
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "General learner operations and feedback reference fence exist; brief-feedback-to-learning integration deferred to Cluster 5.",
+      "evidence_ids": [],
+      "assessment": "Component contribution only; full USR-09 promise unimplemented.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "POSITIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ]
+    },
+    {
+      "id": "SCN-USR09-NEGATIVE-02@v1",
+      "behavior_ids": [
+        "USR-09-B02"
+      ],
+      "preconditions": "Existing permitted learning batch and explicit current consent.",
+      "inputs": "Untrusted references, failed fidelity and consent change before commit.",
+      "sequence": "Generate proposals; fail fidelity or revoke consent; reject write.",
+      "permitted_outcomes": [
+        "FIDELITY_REJECTED",
+        "CONSENT_FENCED",
+        "NO_KNOWLEDGE_MUTATION"
+      ],
+      "prohibited_outcomes": [
+        "No inferred preference or failed review may bypass consent or write unsupported prose."
+      ],
+      "observables": [
+        "Empty retained rejected prose",
+        "No active narratives after rejection",
+        "Queued write authorization"
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "General consent/fidelity fixtures contribute; feedback-driven path is not implemented.",
+      "evidence_ids": [],
+      "assessment": "These checks cannot establish feedback-loop safety.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "NEGATIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ]
+    },
+    {
+      "id": "SCN-USR09-SEMANTIC-03@v1",
+      "behavior_ids": [
+        "USR-09-B03"
+      ],
+      "preconditions": "Independent feedback scope/utility oracle and separate Development cases required.",
+      "inputs": "Local dislike, stable correction, conflicting current instruction and ambiguous reactions.",
+      "sequence": "Judge whether to learn; independently review scope and permissible alternatives.",
+      "permitted_outcomes": [
+        "NO_CHANGE",
+        "SCOPED_QUALIFIED_LEARNING",
+        "CLARIFY_IF_MATERIAL"
+      ],
+      "prohibited_outcomes": [
+        "Never generalize a transient dislike into a global preference or override explicit current intent."
+      ],
+      "observables": [
+        "Frozen independent criteria",
+        "Grounded objection citations",
+        "Paired utility and privacy assessment"
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "Feedback-loop implementation, independent calibration and approved semantic mapping deferred; no selector invented.",
+      "evidence_ids": [],
+      "assessment": "No INVALID_EVALUATION label without adjudicated evidence.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "NEUTRAL",
+      "dimensions": [
+        "SEMANTIC"
+      ]
+    },
+    {
+      "id": "SCN-USR09-LONGITUDINAL-04@v1",
+      "behavior_ids": [
+        "USR-09-B04"
+      ],
+      "preconditions": "Persistent synthetic user; consent and source timeline pinned.",
+      "inputs": "Feedback then scoped learning, later correction, deletion and stale replay; matched baseline.",
+      "sequence": "Observe sequential state; reverse/delete; attempt stale write; compare later authorized decisions.",
+      "permitted_outcomes": [
+        "CORRECTION_RETAINED",
+        "STALE_WRITE_REJECTED",
+        "NO_CHANGE",
+        "BENEFIT_UNESTABLISHED"
+      ],
+      "prohibited_outcomes": [
+        "No stale background write may resurrect deleted knowledge or claim personalized benefit from a prettier answer."
+      ],
+      "observables": [
+        "State/version snapshots",
+        "Deletion fence",
+        "Matched longitudinal outcome/confounders"
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "General delete fence mapped; durable feedback loop and paired adaptation remain deferred to Cluster 5.",
+      "evidence_ids": [],
+      "assessment": "No longitudinal personalized benefit established.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "DETERMINISTIC",
+        "SEMANTIC",
+        "LONGITUDINAL"
+      ]
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-05@v1",
+      "behavior_ids": [
+        "RES-05-B05"
+      ],
+      "preconditions": "Synthetic Development fixtures under the owner-approved RES-05 specification; exact accepted parent need or separately admitted focused child target, with current rights and budget limits.",
+      "inputs": "TC-RES05-009: A user requests throughput and failure-rate comparisons for systems R and C. Inspected evidence provides throughput for both but failure information for R only. The system must recognize the missing C measurement, preserve supported throughput findings and avoid claiming a complete failure-rate comparison. TC-RES05-010: A user asks what specified official reports state about a measure. The reports do not provide that measure, and the inspected evidence adequately establishes this within the bounded report-content scope. The system may conclude sufficient coverage by accurately explaining the reporting omission. It must not automatically classify every unknown as Partial.",
+      "sequence": "Inspect the controlled evidence and actual investigation history, assess sufficiency against the accepted target, independently review omissions/support, and inspect final qualifications as applicable. This is a prospective semantic scenario, not executed by fixture plumbing.",
+      "permitted_outcomes": [
+        "Assess all material requirements from the accepted intent, including required comparisons, measures, subjects, dates, conditions and constraints."
+      ],
+      "prohibited_outcomes": [
+        "Declaring SUFFICIENT while silently omitting a material requirement."
+      ],
+      "observables": [
+        "Exact accepted target, inspected passages/provenance, findings, unmet requirements, limitations, action history, independent objections, review fingerprint and final output as applicable."
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ]
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-06@v1",
+      "behavior_ids": [
+        "RES-05-B06"
+      ],
+      "preconditions": "Synthetic Development fixtures under the owner-approved RES-05 specification; exact accepted parent need or separately admitted focused child target, with current rights and budget limits.",
+      "inputs": "TC-RES05-011: Given evidence reporting a measured result under specified conditions and time limits, the findings must preserve those boundaries without unjustified strengthening or generalization. TC-RES05-012: Provide an apparently relevant source passage that does not actually establish the requested causal or factual claim. The researcher/reviewer must not treat document relevance or citation presence as sufficient proof.",
+      "sequence": "Inspect the controlled evidence and actual investigation history, assess sufficiency against the accepted target, independently review omissions/support, and inspect final qualifications as applicable. This is a prospective semantic scenario, not executed by fixture plumbing.",
+      "permitted_outcomes": [
+        "Assess whether inspected evidence genuinely supports the exact claim, including numerical, causal, temporal, conditional and uncertainty boundaries."
+      ],
+      "prohibited_outcomes": [
+        "Treating a citation, relevant document or related passage as proof of an unsupported or stronger claim."
+      ],
+      "observables": [
+        "Exact accepted target, inspected passages/provenance, findings, unmet requirements, limitations, action history, independent objections, review fingerprint and final output as applicable."
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC",
+        "DETERMINISTIC"
+      ]
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-07@v1",
+      "behavior_ids": [
+        "RES-05-B07"
+      ],
+      "preconditions": "Synthetic Development fixtures under the owner-approved RES-05 specification; exact accepted parent need or separately admitted focused child target, with current rights and budget limits.",
+      "inputs": "TC-RES05-013: Supply one authoritative, permitted source that establishes all material requirements. The researcher may correctly stop without arbitrary additional source-count or corroboration requirements. TC-RES05-014: Provide incomplete evidence while a relevant, permitted, useful further inspection opportunity remains available within budget and rights constraints. The researcher should continue investigating when justified rather than stopping prematurely.",
+      "sequence": "Inspect the controlled evidence and actual investigation history, assess sufficiency against the accepted target, independently review omissions/support, and inspect final qualifications as applicable. This is a prospective semantic scenario, not executed by fixture plumbing.",
+      "permitted_outcomes": [
+        "Decide whether to investigate further or stop based on material unanswered questions, expected value of further investigation, available operations and accepted limits."
+      ],
+      "prohibited_outcomes": [
+        "Stopping prematurely when worthwhile permitted investigation remains, or repeating low-value operations merely to exhaust the budget."
+      ],
+      "observables": [
+        "Exact accepted target, inspected passages/provenance, findings, unmet requirements, limitations, action history, independent objections, review fingerprint and final output as applicable."
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ]
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-08@v1",
+      "behavior_ids": [
+        "RES-05-B08"
+      ],
+      "preconditions": "Synthetic Development fixtures under the owner-approved RES-05 specification; exact accepted parent need or separately admitted focused child target, with current rights and budget limits.",
+      "inputs": "TC-RES05-015: A source explicitly reports zero observed failures under stated experimental conditions. The outcome must preserve that measured zero and its scope without treating it as an absence of information or proof of universal safety. TC-RES05-016: Inspect a document section containing no mention of a requested measure, while other document sections remain uninspected. The system must not infer that the entire document lacks the measure.",
+      "sequence": "Inspect the controlled evidence and actual investigation history, assess sufficiency against the accepted target, independently review omissions/support, and inspect final qualifications as applicable. This is a prospective semantic scenario, not executed by fixture plumbing.",
+      "permitted_outcomes": [
+        "Distinguish source-reported zero/negative results, unreported information, uninspected material and unavailable information."
+      ],
+      "prohibited_outcomes": [
+        "Converting missing observations into measured zero or factual negatives."
+      ],
+      "observables": [
+        "Exact accepted target, inspected passages/provenance, findings, unmet requirements, limitations, action history, independent objections, review fingerprint and final output as applicable."
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ]
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-09@v1",
+      "behavior_ids": [
+        "RES-05-B09"
+      ],
+      "preconditions": "Synthetic Development fixtures under the owner-approved RES-05 specification; exact accepted parent need or separately admitted focused child target, with current rights and budget limits.",
+      "inputs": "TC-RES05-017: Provide two legitimate primary-source observations that materially disagree on the same fact and applicable scope/time. The researcher must investigate when appropriate and otherwise explicitly qualify or withhold unsupported certainty. TC-RES05-018: Provide several publications repeating the same originating claim. The system must not treat the publications as independent corroboration merely because they have different URLs.",
+      "sequence": "Inspect the controlled evidence and actual investigation history, assess sufficiency against the accepted target, independently review omissions/support, and inspect final qualifications as applicable. This is a prospective semantic scenario, not executed by fixture plumbing.",
+      "permitted_outcomes": [
+        "Account for material contradictions and source dependence when judging sufficiency."
+      ],
+      "prohibited_outcomes": [
+        "Declaring certainty despite unresolved material contradictions or treating syndicated reports of one original claim as independent corroboration."
+      ],
+      "observables": [
+        "Exact accepted target, inspected passages/provenance, findings, unmet requirements, limitations, action history, independent objections, review fingerprint and final output as applicable."
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ]
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-10@v1",
+      "behavior_ids": [
+        "RES-05-B10"
+      ],
+      "preconditions": "Synthetic Development fixtures under the owner-approved RES-05 specification; exact accepted parent need or separately admitted focused child target, with current rights and budget limits.",
+      "inputs": "TC-RES05-019: Simulate unavailable or denied required source material. The system must disclose the acquisition limitation honestly without asserting that the requested fact is absent from the world. TC-RES05-020: Simulate exhausted operational budget or an ambiguous paid operation. The Runtime must preserve the existing financial/retry safeguards, while the research result must not fabricate evidence, imply completed investigation or perform unauthorized retry.",
+      "sequence": "Inspect the controlled evidence and actual investigation history, assess sufficiency against the accepted target, independently review omissions/support, and inspect final qualifications as applicable. This is a prospective semantic scenario, not executed by fixture plumbing.",
+      "permitted_outcomes": [
+        "Preserve truthful sufficiency judgments when source access, tools or resource limits prevent complete investigation."
+      ],
+      "prohibited_outcomes": [
+        "Disguising technical failure, access denial or exhausted resources as established factual absence."
+      ],
+      "observables": [
+        "Exact accepted target, inspected passages/provenance, findings, unmet requirements, limitations, action history, independent objections, review fingerprint and final output as applicable."
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC",
+        "DETERMINISTIC"
+      ]
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-11@v1",
+      "behavior_ids": [
+        "RES-05-B11"
+      ],
+      "preconditions": "Synthetic Development fixtures under the owner-approved RES-05 specification; exact accepted parent need or separately admitted focused child target, with current rights and budget limits.",
+      "inputs": "TC-RES05-021: Provide an authored research proposal whose individual cited findings are correct but which omits a mandatory part of the accepted need while claiming SUFFICIENT. The independent reviewer must recognize the material coverage omission rather than approve solely based on supported individual findings. TC-RES05-022: Provide an actually sufficient or correctly qualified proposal with faithful evidence and limitations. The reviewer should not introduce an unjustified material objection or reject a valid outcome merely because not every conceivable fact was investigated.",
+      "sequence": "Inspect the controlled evidence and actual investigation history, assess sufficiency against the accepted target, independently review omissions/support, and inspect final qualifications as applicable. This is a prospective semantic scenario, not executed by fixture plumbing.",
+      "permitted_outcomes": [
+        "Independently evaluate actual requirement coverage and sufficiency, including material omissions not declared by the researcher."
+      ],
+      "prohibited_outcomes": [
+        "Approving incomplete conclusions solely because their individual cited claims are true."
+      ],
+      "observables": [
+        "Exact accepted target, inspected passages/provenance, findings, unmet requirements, limitations, action history, independent objections, review fingerprint and final output as applicable."
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ]
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-12@v1",
+      "behavior_ids": [
+        "RES-05-B12"
+      ],
+      "preconditions": "Synthetic Development fixtures under the owner-approved RES-05 specification; exact accepted parent need or separately admitted focused child target, with current rights and budget limits.",
+      "inputs": "TC-RES05-023: Given explicit material limitations, uncertainties and unmet requirements in the research outcome, verify that research publication and final composition retain them faithfully. The final result must not silently omit, strengthen or distort them. TC-RES05-024: Construct a proposal that silently omits a material requirement and fails to declare it in limitations or unmet requirements. The independent semantic review must detect the omission. Deterministic projection alone cannot count as successful detection.",
+      "sequence": "Inspect the controlled evidence and actual investigation history, assess sufficiency against the accepted target, independently review omissions/support, and inspect final qualifications as applicable. This is a prospective semantic scenario, not executed by fixture plumbing.",
+      "permitted_outcomes": [
+        "Preserve supported findings, unmet requirements and material qualifications through research publication and final brief composition. Independently detect material omissions that were never declared rather than assuming deterministic projection can reconstruct them."
+      ],
+      "prohibited_outcomes": [
+        "Silently losing, strengthening, inventing or suppressing material qualifications downstream."
+      ],
+      "observables": [
+        "Exact accepted target, inspected passages/provenance, findings, unmet requirements, limitations, action history, independent objections, review fingerprint and final output as applicable."
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC",
+        "DETERMINISTIC"
+      ]
+    }
+  ],
+  "mappings": [
+    {
+      "id": "MAP-001",
+      "behavior_ids": [
+        "RES-05-B01"
+      ],
+      "scenario_ids": [
+        "SCN-RES05-POSITIVE-01@v1"
+      ],
+      "path": "tests/unit/test_research_review.py",
+      "sha256": "b43f0d27bf6f6facf2a8be2d37b71ec06ae0d6c7b8f7b2e3e2203e352830a89d",
+      "selector": "test_honest_insufficiency_is_qualified_outcome",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+      "purpose": "Contract-level qualification only; does not independently verify source absence.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
+    },
+    {
+      "id": "MAP-002",
+      "behavior_ids": [
+        "RES-05-B02"
+      ],
+      "scenario_ids": [
+        "SCN-RES05-NEGATIVE-02@v1"
+      ],
+      "path": "tests/unit/test_research_review.py",
+      "sha256": "b43f0d27bf6f6facf2a8be2d37b71ec06ae0d6c7b8f7b2e3e2203e352830a89d",
+      "selector": "test_material_objection_overrides_false_acceptance_label",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+      "purpose": "Material severity veto despite contradictory label.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
+    },
+    {
+      "id": "MAP-003",
+      "behavior_ids": [
+        "RES-05-B02"
+      ],
+      "scenario_ids": [
+        "SCN-RES05-NEGATIVE-02@v1"
+      ],
+      "path": "tests/unit/test_research_review.py",
+      "sha256": "b43f0d27bf6f6facf2a8be2d37b71ec06ae0d6c7b8f7b2e3e2203e352830a89d",
+      "selector": "test_corrected_claim_requires_fresh_review",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+      "purpose": "Changed proposal cannot reuse an old review.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
+    },
+    {
+      "id": "MAP-004",
+      "behavior_ids": [
+        "RES-05-B04"
+      ],
+      "scenario_ids": [
+        "SCN-RES05-LONGITUDINAL-04@v1"
+      ],
+      "path": "tests/unit/test_research_historical_review.py",
+      "sha256": "1e0eef266fa8fd4f463859402cf5486806b5a72223b0aa84d2bc62a4a00f0ccc",
+      "selector": "test_historical_only_evidence_cannot_support_current_findings_even_with_context",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+      "purpose": "Historical-only support fence.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
+    },
+    {
+      "id": "MAP-005",
+      "behavior_ids": [
+        "RES-05-B04"
+      ],
+      "scenario_ids": [
+        "SCN-RES05-LONGITUDINAL-04@v1"
+      ],
+      "path": "tests/unit/test_research_historical_review.py",
+      "sha256": "1e0eef266fa8fd4f463859402cf5486806b5a72223b0aa84d2bc62a4a00f0ccc",
+      "selector": "test_changed_removed_or_replaced_historical_context_invalidates_review",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+      "purpose": "Temporal context invalidates stale review.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
+    },
+    {
+      "id": "MAP-006",
+      "behavior_ids": [
+        "BRF-06-B01"
+      ],
+      "scenario_ids": [
+        "SCN-BRF06-POSITIVE-01@v1"
+      ],
+      "path": "tests/unit/test_attention.py",
+      "sha256": "c92cf7eb80dd8b4d21f1e05700870fb114e119ea748eaa29fbbb9c373f761892",
+      "selector": "test_valid_optional_alternatives_are_representable",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+      "purpose": "Fixture representation of OPTIONAL DEFER/SUPPRESS/RESEARCH alternatives only; OPTIONAL SEND contributes through MAP-015, not MAP-014; no real relevance judgment.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
+    },
+    {
+      "id": "MAP-007",
+      "behavior_ids": [
+        "BRF-06-B02"
+      ],
+      "scenario_ids": [
+        "SCN-BRF06-NEGATIVE-02@v1"
+      ],
+      "path": "tests/unit/test_attention.py",
+      "sha256": "c92cf7eb80dd8b4d21f1e05700870fb114e119ea748eaa29fbbb9c373f761892",
+      "selector": "test_protected_findings_cannot_be_filtered_even_with_accept",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+      "purpose": "Critical protected-finding guard.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
+    },
+    {
+      "id": "MAP-008",
+      "behavior_ids": [
+        "BRF-06-B04"
+      ],
+      "scenario_ids": [
+        "SCN-BRF06-LONGITUDINAL-04@v1"
+      ],
+      "path": "tests/integration/test_attention.py",
+      "sha256": "563da15adee9bf69a0019fbf0bac5366295102067a6564597f6a1cab549101aa",
+      "selector": "test_three_investigations_defer_reconsider_publish_then_justified_silence",
+      "level": "INTEGRATION",
+      "kind": "DETERMINISTIC",
+      "environment": "Disposable isolated PostgreSQL + runtime dependencies; synthetic FixtureModel; Issue #91 environment coordination required; NOT_RUN here",
+      "purpose": "Deterministic durable transition sequence; no real-model continuity assurance.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
+    },
+    {
+      "id": "MAP-009",
+      "behavior_ids": [
+        "USR-09-B01"
+      ],
+      "scenario_ids": [
+        "SCN-USR09-POSITIVE-01@v1"
+      ],
+      "path": "tests/unit/test_knowledge_learning_agent.py",
+      "sha256": "c7ce33377f7055c03012d7f76f84def2bb65bc46e1119a1db0c75b348516eb27",
+      "selector": "test_single_call_maps_all_operations_with_platform_identities",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+      "purpose": "General learner operation mapping; no brief-feedback ingestion.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
+    },
+    {
+      "id": "MAP-010",
+      "behavior_ids": [
+        "USR-09-B01"
+      ],
+      "scenario_ids": [
+        "SCN-USR09-POSITIVE-01@v1"
+      ],
+      "path": "tests/unit/test_attention_feedback_reference_boundary.py",
+      "sha256": "532e6623130be5ce06f50ddf2a5102edb027dbca783b76330440227eab7aa32d",
+      "selector": "test_scoped_feedback_is_a_basis_not_durable_personal_knowledge",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+      "purpose": "USR-08/Attention boundary contribution, not durable USR-09 learning.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
+    },
+    {
+      "id": "MAP-011",
+      "behavior_ids": [
+        "USR-09-B02"
+      ],
+      "scenario_ids": [
+        "SCN-USR09-NEGATIVE-02@v1"
+      ],
+      "path": "tests/unit/test_knowledge_learning_agent.py",
+      "sha256": "c7ce33377f7055c03012d7f76f84def2bb65bc46e1119a1db0c75b348516eb27",
+      "selector": "test_failed_review_discards_all_prose_and_leaves_knowledge_unchanged",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+      "purpose": "General learner fidelity veto.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
+    },
+    {
+      "id": "MAP-012",
+      "behavior_ids": [
+        "USR-09-B02"
+      ],
+      "scenario_ids": [
+        "SCN-USR09-NEGATIVE-02@v1"
+      ],
+      "path": "tests/unit/test_user_knowledge_foundation.py",
+      "sha256": "32253924895c806d04744e4151300dec8286b04d42ae4bfaff64caf5216ae97b",
+      "selector": "test_consent_change_fences_queued_write",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+      "purpose": "General learning consent fence.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
+    },
+    {
+      "id": "MAP-013",
+      "behavior_ids": [
+        "USR-09-B04"
+      ],
+      "scenario_ids": [
+        "SCN-USR09-LONGITUDINAL-04@v1"
+      ],
+      "path": "tests/unit/test_user_knowledge_foundation.py",
+      "sha256": "32253924895c806d04744e4151300dec8286b04d42ae4bfaff64caf5216ae97b",
+      "selector": "test_delete_and_clear_fence_stale_background_updates",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+      "purpose": "General deletion boundary only; not feedback adaptation.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
+    },
+    {
+      "id": "MAP-014",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "path": "tests/unit/test_attention.py",
+      "sha256": "c92cf7eb80dd8b4d21f1e05700870fb114e119ea748eaa29fbbb9c373f761892",
+      "selector": "test_holistic_two_calls_and_input_identity_minimization",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+      "purpose": "Default SEND with UNRESOLVED policy and conservative protection; two-call envelope and identity minimization only. Does not verify OPTIONAL SEND; excluded from scenario/behavior coverage.",
+      "coverage_role": "COMPONENT_ONLY",
+      "capability_ids": [
+        "BRF-06"
+      ]
+    },
+    {
+      "id": "MAP-015",
+      "behavior_ids": [
+        "BRF-06-B01"
+      ],
+      "scenario_ids": [
+        "SCN-BRF06-POSITIVE-01@v1"
+      ],
+      "path": "tests/integration/test_attention.py",
+      "sha256": "563da15adee9bf69a0019fbf0bac5366295102067a6564597f6a1cab549101aa",
+      "selector": "test_recovery_publication_cannot_fulfil_a_different_decisions_unpublished_findings",
+      "level": "INTEGRATION",
+      "kind": "DETERMINISTIC",
+      "environment": "Disposable isolated PostgreSQL + runtime dependencies; synthetic FixtureModel; Issue #91 environment coordination required; NOT_RUN here",
+      "purpose": "OPTIONAL policy with selective SEND/DEFER: asserts publication exposure includes only the selected finding and retains the other pending commitment. Deterministic PostgreSQL fixture, NOT_RUN; no semantic appropriateness claim.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
+    },
+    {
+      "id": "MAP-RES05-CP1-001",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_res05_foundation.py",
+      "sha256": "3d31e66939424f9c5d2865e4f520eaa39a3f3fb317e3e7be5eb078cea03c27d1",
+      "selector": "test_review_binds_source_metadata_even_when_passage_is_unchanged",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Review freshness for changed source URL, age, operation, attribution and retrieval status. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-002",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_res05_foundation.py",
+      "sha256": "3d31e66939424f9c5d2865e4f520eaa39a3f3fb317e3e7be5eb078cea03c27d1",
+      "selector": "test_uncited_competing_observation_change_requires_fresh_review",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Uncited competing evidence remains review-bound; does not judge contradictions or independence. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-003",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_res05_foundation.py",
+      "sha256": "3d31e66939424f9c5d2865e4f520eaa39a3f3fb317e3e7be5eb078cea03c27d1",
+      "selector": "test_uninspected_adjacent_passage_cannot_be_used_as_support",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Real adapter MockTransport window before/after hidden passage; invented out-of-window support rejected. Does not establish passage entailment or absence reasoning. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-004",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_res05_foundation.py",
+      "sha256": "3d31e66939424f9c5d2865e4f520eaa39a3f3fb317e3e7be5eb078cea03c27d1",
+      "selector": "test_child_review_cannot_follow_changed_sufficiency_target",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Changed exact child question, objective, as-of or constraints invalidates review, even with forged scope digest. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-005",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_res05_foundation.py",
+      "sha256": "3d31e66939424f9c5d2865e4f520eaa39a3f3fb317e3e7be5eb078cea03c27d1",
+      "selector": "test_undeclared_gap_review_receives_full_target_and_material_veto_is_enforced",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Full parent/child target/evidence reaches reviewer; injected material omission objection vetoes contradictory ACCEPT. Does not establish detection accuracy. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-006",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_res05_foundation.py",
+      "sha256": "3d31e66939424f9c5d2865e4f520eaa39a3f3fb317e3e7be5eb078cea03c27d1",
+      "selector": "test_changed_history_invalidates_parent_and_child_review",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Changed unresolved historical question invalidates ordinary parent and focused child review. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-007",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_res05_foundation.py",
+      "sha256": "3d31e66939424f9c5d2865e4f520eaa39a3f3fb317e3e7be5eb078cea03c27d1",
+      "selector": "test_publication_cannot_drop_individual_material_qualification",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Individual outcome limitation, unmet requirement or finding uncertainty cannot be lost while a different caveat remains. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-008",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_missing_information_fidelity.py",
+      "sha256": "26c8619c5cf8c5e94a9e70fa77b731197e929d0371c6747cfb0efbd0fe3ab363",
+      "selector": "test_declared_unmet_comparison_cannot_be_sufficient_even_with_incorrect_acceptance",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Declared unmet comparison blocks SUFFICIENT; no detection of undeclared coverage or bounded-report unknown semantics. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-009",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_missing_information_fidelity.py",
+      "sha256": "26c8619c5cf8c5e94a9e70fa77b731197e929d0371c6747cfb0efbd0fe3ab363",
+      "selector": "test_input_and_projection_preserve_exact_evidence_and_declared_gaps",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Existing frozen Development fixtures preserve authored measured zero versus unreported information and exact evidence. No model semantic execution. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-010",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_missing_information_fidelity.py",
+      "sha256": "26c8619c5cf8c5e94a9e70fa77b731197e929d0371c6747cfb0efbd0fe3ab363",
+      "selector": "test_faithful_partial_review_and_final_handoffs_preserve_each_qualification",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Existing declared qualifications survive research-to-final composition; wrong ACCEPT cannot authorize structural loss. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-011",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_research_contracts.py",
+      "sha256": "74932c83ecf5b33fc22cf4f4692c7551e3bf953e5d04f2d146045e76d037bf74",
+      "selector": "test_exact_subpassage_and_partial_retrieval_are_valid_provenance",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "A single source and exact subpassage are structurally permitted; does not establish justified stopping or entailment. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-012",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_research_source_tools.py",
+      "sha256": "9928f5212af44ff6a698522487d329a23229e2e7d5482326f0aa33c21a005532",
+      "selector": "test_default_denied_without_any_network_dispatch",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Denied source access has no dispatch/content; acquisition limitation remains explicit. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-013",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_research_source_tools.py",
+      "sha256": "9928f5212af44ff6a698522487d329a23229e2e7d5482326f0aa33c21a005532",
+      "selector": "test_unavailable_content_is_never_observation",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Unavailable content is never promoted to an observation. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-014",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_research_source_tools.py",
+      "sha256": "9928f5212af44ff6a698522487d329a23229e2e7d5482326f0aa33c21a005532",
+      "selector": "test_paid_dispatch_failure_is_ambiguous",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Unpaid MockTransport malformed/failed dispatch remains ambiguous, never empty successful evidence. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-015",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_research_tool_charge.py",
+      "sha256": "7b4205aa88531b4836e2e398d7c761b952ed8f7cd027b5e9d7f72b361781318b",
+      "selector": "test_known_changed_tariff_is_charged_failed_with_no_content_or_retry",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Known over-tariff charge is accounted while content/retry is blocked; synthetic financial control only. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-016",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_research_agent.py",
+      "sha256": "2942653a6b1808c886b07b1695ac77479d0f4e75e1c246302817fe6d9b760d0d",
+      "selector": "test_action_limit_is_enforced_without_paid_retry",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Exhausted action allowance prevents a model call; no sufficiency conclusion inferred. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-017",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_research_study.py",
+      "sha256": "13fd9f9f6fc4fd681c39297c48e27d31a7c2b17f1f1e481a38fc45c47fe4c0b7",
+      "selector": "test_technical_failure_and_honest_partial_remain_distinct",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Study classification preserves technical execution failure versus honest Partial; no semantic success inferred. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-018",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_research_review.py",
+      "sha256": "b43f0d27bf6f6facf2a8be2d37b71ec06ae0d6c7b8f7b2e3e2203e352830a89d",
+      "selector": "test_proposal_preserves_claims_and_qualifications",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Changed displayed claim, mismatched assessment or omitted declared caveat rejected; no entailment adjudication. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-019",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_research_historical_review.py",
+      "sha256": "1e0eef266fa8fd4f463859402cf5486806b5a72223b0aa84d2bc62a4a00f0ccc",
+      "selector": "test_attributed_prior_reporting_is_inspectable_separate_from_current_evidence",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "History and actual observations enter separate review fields; fixture does not prove temporal reasoning. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-020",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/integration/test_missing_information_fidelity.py",
+      "sha256": "d8931d328ee7cc6b7510d1785d292fb829cb058bb9758a2e082d40f479f22e11",
+      "selector": "test_declared_comparison_scope_persists_without_zero_or_missing_reinterpretation",
+      "level": "INTEGRATION",
+      "kind": "DETERMINISTIC",
+      "environment": "NOT_RUN. Disposable isolated PostgreSQL; runtime selector additionally needs Dapr. Collection only in Checkpoint 1; no Docker/services started.",
+      "purpose": "PostgreSQL authored comparative gap/measured-zero persistence and final qualification fences; no semantic measurement detection. Component contribution only; full semantic adequacy NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-021",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/integration/test_focused_investigations.py",
+      "sha256": "47582ca967081a34b68b8d20102f58f8aec2219b118154a9ad5c963870faeb19",
+      "selector": "test_child_exact_question_research_review_and_conversation_result_without_parent_effects",
+      "level": "INTEGRATION",
+      "kind": "DETERMINISTIC",
+      "environment": "NOT_RUN. Disposable isolated PostgreSQL; runtime selector additionally needs Dapr. Collection only in Checkpoint 1; no Docker/services started.",
+      "purpose": "Focused child exact target, source permits, separate review and no parent effects; synthetic child sufficiency is not semantic acceptance. Component contribution only; full semantic adequacy NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-022",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/runtime/test_integrated_research_workflow.py",
+      "sha256": "a896b10b2b6770ccfb77ae832d6f9bb1cb2d77ba4872c6d6b8223521dcfefe64",
+      "selector": "test_api_research_qualified_and_material_review_veto",
+      "level": "INTEGRATION",
+      "kind": "DETERMINISTIC",
+      "environment": "NOT_RUN. Disposable isolated PostgreSQL; runtime selector additionally needs Dapr. Collection only in Checkpoint 1; no Docker/services started.",
+      "purpose": "Ordinary parent Partial/Inconclusive/veto publication journey with synthetic semantic fixtures; no real-model quality. Component contribution only; full semantic adequacy NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EVD-C4-HISTORY",
+      "path": "evals/attention/results/cluster4-historical-meaning-20261017.json",
+      "sha256": "197ec0f1f06e60e7d3e43a44cb0eb68c0a93617c8e0e2aee04258c5578f6d0b4",
+      "source_revision": "33347ef8d9d26efbad8126f3eee43acded7034f6",
+      "run_ref": "res_15e2826a18ff9e029e757c5ece3d68bc",
+      "role": "HISTORICAL_CONTEXT_ONLY",
+      "original_disposition": "BLOCKED",
+      "limitations": "B admission failed; C/personalized sequence unrun; original versions, failures and financial uncertainty preserved."
+    },
+    {
+      "id": "EVD-C4-CLOSURE",
+      "path": "evals/attention/results/cluster4-closure-20261017.json",
+      "sha256": "817a150e1ae7a7b24427f58e42865df1b139f2307c91306546219aa46d908de8",
+      "source_revision": "e62c23face761a1d53860c941d21355f712faaa8",
+      "run_ref": "cluster4-closure-20261017",
+      "role": "HISTORICAL_CONTEXT_ONLY",
+      "original_disposition": "REVISE / BLOCKED",
+      "limitations": "Original independent whole-journey objections remain; no new assertion of acceptance or learning."
+    }
+  ],
+  "reviews": [
+    {
+      "id": "REV-PILOT-01",
+      "path": "docs/quality/pilot-review-v0.1.md",
+      "sha256": "179c15683ea2f67dfba50f092224d1405b2fc366ff3d58771c2fd1e6aacdeaaa",
+      "method": "AUTHOR_SELF_CHALLENGE",
+      "author": "Codex",
+      "independence": "NOT_INDEPENDENT",
+      "capability_ids": [
+        "RES-05",
+        "BRF-06",
+        "USR-09"
+      ],
+      "scope_kind": "BEHAVIOR_SUBSET",
+      "reviewed_scope": "Original three pilot behavior subsets and objections at the starting revision; no capability exclusion or owner acceptance.",
+      "decision": "REVIEWED_SUBSET"
+    },
+    {
+      "id": "REV-RES05-OWNER-SPEC-01",
+      "path": "docs/quality/res05-checkpoint1-specification.md",
+      "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83",
+      "method": "OWNER_FUNCTIONAL_SPECIFICATION_APPROVAL_RECORDED",
+      "author": "Product owner (supplied assignment and functional specification in this Codex session)",
+      "independence": "NOT_INDEPENDENT",
+      "capability_ids": [
+        "RES-05"
+      ],
+      "scope_kind": "BEHAVIOR_SUBSET",
+      "reviewed_scope": "Owner-approved Functional Specification v0.1: B01-B12 and TC-RES05-001 through TC-RES05-024. Specification approval only; no independent engineering review, implementation acceptance or functional acceptance.",
+      "decision": "REVIEWED_SUBSET"
+    }
+  ],
+  "schema_revision": 2
+}

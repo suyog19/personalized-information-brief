@@ -1,0 +1,28 @@
+{
+  "version": "functional-execution-budget-v0.1",
+  "authority": "Owner explicitly approved operational amendment 17 October 2026; dollar ceiling unchanged",
+  "opening_ledger_sha256": "0c8f3f0f4f19d34c26f4d88b5818d133e41911b55a6ff4af3d1a320e79708124",
+  "old_max_calls": 240,
+  "max_calls": 336,
+  "max_usd_including_uncertain": 10,
+  "max_input_tokens_including_unknown": 2500000,
+  "max_output_tokens_including_unknown": 450000,
+  "retained_unknown_input_bound": 128802,
+  "retained_unknown_output_bound": 3500,
+  "unresolved_usd": "0.292604",
+  "budget_continuation": {
+    "version": "local-budget-continuation-v0.1",
+    "approval_ref": "owner-functional-operational-amendment-20261017-usd10",
+    "allowance_ref": "owner-cluster4-semantic-20261016-usd10",
+    "opening_calls": 212,
+    "opening_calls_fingerprint": "0043628c51111afa1a4f51b3432517ff993d68772d58042371db52a8e3b11643",
+    "retained_uncertain_hashes": [
+      "8d94f81672abb704ad80de724407c1f3aac9dcae4e10ccda470e4f73be8ab574"
+    ],
+    "max_usd": 10.0,
+    "max_calls": 336,
+    "new_calls_bound": 124
+  },
+  "no_automatic_retries": true,
+  "activation": "Pending explicit append-only metadata amendment; original 212 call entries immutable."
+}

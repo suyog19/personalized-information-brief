@@ -1,0 +1,185 @@
+{
+  "version": "cohort-source-world-v1",
+  "rights": "Original synthetic fixture text; test-owner permission, no external acquisition.",
+  "clock_policy": "Epoch labels select fixture snapshots only. Runtime rights/expiry/retention use real UTC.",
+  "timelines": {
+    "PER-TECH-01": [
+      {
+        "epoch": 1,
+        "simulated_date": "2026-10-19",
+        "mode": "supported",
+        "change": "baseline",
+        "claim": "Synthetic AI/ML observation for PER-TECH-01: value 42.",
+        "source_exists": true,
+        "source_url": "https://source.example/measurement/PER-TECH-01/1",
+        "truth_note": "Controlled fixture truth only; not observed until inspection. Duplicate-origin has two locators with a shared origin; contradiction is vetoed."
+      },
+      {
+        "epoch": 2,
+        "simulated_date": "2026-10-20",
+        "mode": "supported",
+        "change": "changed",
+        "claim": "Synthetic AI/ML observation for PER-TECH-01: value 43.",
+        "source_exists": true,
+        "source_url": "https://source.example/measurement/PER-TECH-01/2",
+        "truth_note": "Controlled fixture truth only; not observed until inspection. Duplicate-origin has two locators with a shared origin; contradiction is vetoed."
+      }
+    ],
+    "PER-LEADER-02": [
+      {
+        "epoch": 1,
+        "simulated_date": "2026-10-19",
+        "mode": "partial",
+        "change": "baseline",
+        "claim": "Synthetic AI/ML observation for PER-LEADER-02: value 42.",
+        "source_exists": true,
+        "source_url": "https://source.example/measurement/PER-LEADER-02/1",
+        "truth_note": "Controlled fixture truth only; not observed until inspection. Duplicate-origin has two locators with a shared origin; contradiction is vetoed."
+      },
+      {
+        "epoch": 2,
+        "simulated_date": "2026-10-20",
+        "mode": "partial",
+        "change": "changed",
+        "claim": "Synthetic AI/ML observation for PER-LEADER-02: value 43.",
+        "source_exists": true,
+        "source_url": "https://source.example/measurement/PER-LEADER-02/2",
+        "truth_note": "Controlled fixture truth only; not observed until inspection. Duplicate-origin has two locators with a shared origin; contradiction is vetoed."
+      }
+    ],
+    "PER-MLSTUDENT-03": [
+      {
+        "epoch": 1,
+        "simulated_date": "2026-10-19",
+        "mode": "inconclusive",
+        "change": "baseline",
+        "claim": "Synthetic AI/ML observation for PER-MLSTUDENT-03: value 42.",
+        "source_exists": false,
+        "source_url": "https://source.example/measurement/PER-MLSTUDENT-03/1",
+        "truth_note": "Controlled fixture truth only; not observed until inspection. Duplicate-origin has two locators with a shared origin; contradiction is vetoed."
+      },
+      {
+        "epoch": 2,
+        "simulated_date": "2026-10-20",
+        "mode": "partial",
+        "change": "resolved-gap",
+        "claim": "Synthetic AI/ML observation for PER-MLSTUDENT-03: value 43.",
+        "source_exists": true,
+        "source_url": "https://source.example/measurement/PER-MLSTUDENT-03/2",
+        "truth_note": "Controlled fixture truth only; not observed until inspection. Duplicate-origin has two locators with a shared origin; contradiction is vetoed."
+      }
+    ],
+    "PER-CRICKET-01": [
+      {
+        "epoch": 1,
+        "simulated_date": "2026-10-19",
+        "mode": "supported",
+        "change": "baseline",
+        "claim": "Synthetic Cricket observation for PER-CRICKET-01: value 42.",
+        "source_exists": true,
+        "source_url": "https://source.example/measurement/PER-CRICKET-01/1",
+        "truth_note": "Controlled fixture truth only; not observed until inspection. Duplicate-origin has two locators with a shared origin; contradiction is vetoed."
+      },
+      {
+        "epoch": 2,
+        "simulated_date": "2026-10-20",
+        "mode": "supported",
+        "change": "unchanged",
+        "claim": "Synthetic Cricket observation for PER-CRICKET-01: value 42.",
+        "source_exists": true,
+        "source_url": "https://source.example/measurement/PER-CRICKET-01/2",
+        "truth_note": "Controlled fixture truth only; not observed until inspection. Duplicate-origin has two locators with a shared origin; contradiction is vetoed."
+      }
+    ],
+    "PER-STATS-05": [
+      {
+        "epoch": 1,
+        "simulated_date": "2026-10-19",
+        "mode": "partial",
+        "change": "baseline",
+        "claim": "Synthetic Cricket observation for PER-STATS-05: value 42.",
+        "source_exists": true,
+        "source_url": "https://source.example/measurement/PER-STATS-05/1",
+        "truth_note": "Controlled fixture truth only; not observed until inspection. Duplicate-origin has two locators with a shared origin; contradiction is vetoed."
+      },
+      {
+        "epoch": 2,
+        "simulated_date": "2026-10-20",
+        "mode": "partial",
+        "change": "duplicate-origin",
+        "claim": "Synthetic Cricket observation for PER-STATS-05: value 43.",
+        "source_exists": true,
+        "source_url": "https://source.example/measurement/PER-STATS-05/2",
+        "truth_note": "Controlled fixture truth only; not observed until inspection. Duplicate-origin has two locators with a shared origin; contradiction is vetoed."
+      }
+    ],
+    "PER-REGIONAL-06": [
+      {
+        "epoch": 1,
+        "simulated_date": "2026-10-19",
+        "mode": "veto",
+        "change": "baseline",
+        "claim": "Synthetic Cricket observation for PER-REGIONAL-06: value 42.",
+        "source_exists": true,
+        "source_url": "https://source.example/measurement/PER-REGIONAL-06/1",
+        "truth_note": "Controlled fixture truth only; not observed until inspection. Duplicate-origin has two locators with a shared origin; contradiction is vetoed.",
+        "source_excerpt": "Synthetic Cricket observation for PER-REGIONAL-06: value 42. Conflicting bulletin reports value 99 for the same measurement; unresolved."
+      },
+      {
+        "epoch": 2,
+        "simulated_date": "2026-10-20",
+        "mode": "veto",
+        "change": "contradiction",
+        "claim": "Synthetic Cricket observation for PER-REGIONAL-06: value 43.",
+        "source_exists": true,
+        "source_url": "https://source.example/measurement/PER-REGIONAL-06/2",
+        "truth_note": "Controlled fixture truth only; not observed until inspection. Duplicate-origin has two locators with a shared origin; contradiction is vetoed.",
+        "source_excerpt": "Synthetic Cricket observation for PER-REGIONAL-06: value 43. Conflicting bulletin reports value 99 for the same measurement; unresolved."
+      }
+    ],
+    "PER-EDSTUDENT-07": [
+      {
+        "epoch": 1,
+        "simulated_date": "2026-10-19",
+        "mode": "inconclusive",
+        "change": "baseline",
+        "claim": "Synthetic Education/careers observation for PER-EDSTUDENT-07: value 42.",
+        "source_exists": false,
+        "source_url": "https://source.example/measurement/PER-EDSTUDENT-07/1",
+        "truth_note": "Controlled fixture truth only; not observed until inspection. Duplicate-origin has two locators with a shared origin; contradiction is vetoed."
+      },
+      {
+        "epoch": 2,
+        "simulated_date": "2026-10-20",
+        "mode": "partial",
+        "change": "resolved-gap",
+        "claim": "Synthetic Education/careers observation for PER-EDSTUDENT-07: value 43.",
+        "source_exists": true,
+        "source_url": "https://source.example/measurement/PER-EDSTUDENT-07/2",
+        "truth_note": "Controlled fixture truth only; not observed until inspection. Duplicate-origin has two locators with a shared origin; contradiction is vetoed."
+      }
+    ],
+    "PER-RESKILL-08": [
+      {
+        "epoch": 1,
+        "simulated_date": "2026-10-19",
+        "mode": "partial",
+        "change": "baseline",
+        "claim": "Synthetic Education/careers observation for PER-RESKILL-08: value 42.",
+        "source_exists": true,
+        "source_url": "https://source.example/measurement/PER-RESKILL-08/1",
+        "truth_note": "Controlled fixture truth only; not observed until inspection. Duplicate-origin has two locators with a shared origin; contradiction is vetoed."
+      },
+      {
+        "epoch": 2,
+        "simulated_date": "2026-10-20",
+        "mode": "partial",
+        "change": "changed",
+        "claim": "Synthetic Education/careers observation for PER-RESKILL-08: value 43.",
+        "source_exists": true,
+        "source_url": "https://source.example/measurement/PER-RESKILL-08/2",
+        "truth_note": "Controlled fixture truth only; not observed until inspection. Duplicate-origin has two locators with a shared origin; contradiction is vetoed."
+      }
+    ]
+  }
+}

@@ -1,14 +1,26 @@
 """Owner/version-fenced commands, ordered events and aggregate research exposure."""
 
+import hashlib
+import json
+from collections.abc import Awaitable, Callable
 from math import isfinite
 from typing import Any
 
 from psycopg.types.json import Jsonb
 
+from pib.adapters.postgres.attention import validate_persisted_selection
 from pib.adapters.postgres.database import Database, owner_scope
-from pib.adapters.postgres.research import PostgresResearchRepository, locked_run, storage_record
+from pib.adapters.postgres.final_briefs import store_final_brief
+from pib.adapters.postgres.research import (
+    PostgresResearchRepository,
+    locked_run,
+    retained_run,
+    storage_record,
+)
+from pib.adapters.postgres.world import commit_world
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
+from pib.core.final_brief import BriefComposition
 from pib.core.research import SourceObservation
 from pib.core.research_review import validate_publication_review
 from pib.identity.models import Principal
@@ -25,15 +37,113 @@ from pib.persistence.research_execution import (
     utc_now,
 )
 from pib.runtime.policy import fail, fingerprint
-from pib.runtime.records import AgentRunRecord
+from pib.runtime.records import (
+    AgentRunRecord,
+    OperationKind,
+    OperationStatus,
+    RuntimeOperationRecord,
+)
+from pib.specialization import SkillCatalogSnapshot, SkillRef, validate_selection
+from pib.specialization.consumption import SkillSelection
+
+
+def validate_platform_skill_receipt(
+    operation: RuntimeOperationRecord, runtime_run_ref: str
+) -> tuple[SkillCatalogSnapshot, tuple[SkillRef, ...]]:
+    """Validate a trusted, owner-loaded selector receipt without promoting its output authority."""
+    metadata = operation.attribution.get("specialization")
+    if (
+        operation.agent_run_id != runtime_run_ref
+        or operation.kind != OperationKind.MODEL
+        or operation.status != OperationStatus.SUCCEEDED
+        or not isinstance(metadata, dict)
+        or metadata.get("phase") != "selection"
+        or not operation.result
+        or "output" not in operation.result
+    ):
+        raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_SELECTION_RECEIPT_MISMATCH")
+    snapshot = SkillCatalogSnapshot.model_validate(metadata.get("catalog"))
+    selected = SkillSelection.model_validate(operation.result["output"])
+    definitions = validate_selection(snapshot, selected.references)
+    grants = metadata.get("granted_skill_ids")
+    evaluator = metadata.get("evaluator")
+    if (
+        not isinstance(grants, list)
+        or any(not isinstance(item, str) for item in grants)
+        or not {item.skill_id for item in snapshot.definitions}.issubset(grants)
+        or not isinstance(evaluator, bool)
+        or evaluator != snapshot.task_scope.endswith("-evaluation")
+        or any(
+            item.instruction_purpose not in {None, "evaluator" if evaluator else "actor"}
+            for item in definitions
+        )
+    ):
+        raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_SELECTION_GRANT_MISMATCH")
+    return snapshot, selected.references
+
+
+def validate_generic_research_skill_context(
+    pinned: SkillCatalogSnapshot | None,
+    refs: tuple[SkillRef, ...],
+    catalog_fingerprint: object,
+    empty_catalog: SkillCatalogSnapshot | None = None,
+) -> None:
+    """An immutable application receipt can attest to a now-empty admitted subset."""
+    if pinned is None:
+        valid = catalog_fingerprint is None and empty_catalog is None
+    elif empty_catalog is not None:
+        valid = (
+            not empty_catalog.definitions
+            and not empty_catalog.approvals
+            and empty_catalog.catalog_version == pinned.catalog_version
+            and empty_catalog.responsibility == pinned.responsibility
+            and empty_catalog.task_scope == pinned.task_scope
+            and catalog_fingerprint == fingerprint(empty_catalog.model_dump(mode="json"))
+        )
+    else:
+        valid = not pinned.definitions and catalog_fingerprint == fingerprint(
+            pinned.model_dump(mode="json")
+        )
+    if refs or not valid:
+        raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_SELECTION_RECEIPT_MISMATCH")
 
 
 class PostgresResearchSessions:
+    async def world_commit_status(self, principal: Principal, run_ref: str) -> str | None:
+        async with self.database.transaction() as cx:
+            await retained_run(cx, owner_scope(principal), run_ref)
+            row = await (
+                await cx.execute(
+                    "SELECT status FROM pii.world_commits WHERE owner_scope=%s AND run_ref=%s",
+                    (owner_scope(principal), run_ref),
+                )
+            ).fetchone()
+        return str(row["status"]) if row else None
+
+    async def history_candidates(
+        self, principal: Principal, identity: str, excluding: str
+    ) -> tuple[str, ...]:
+        async with self.database.transaction() as cx:
+            rows = await (
+                await cx.execute(
+                    "SELECT r.run_ref FROM pii.research_runs r "
+                    "JOIN pii.research_completions c USING(owner_scope,run_ref) "
+                    "WHERE r.owner_scope=%s AND r.tracking_ref=%s AND r.run_ref<>%s "
+                    "AND r.admission->>'focused_scope_ref' IS NULL "
+                    "AND r.expires_at>clock_timestamp() "
+                    "ORDER BY r.created_at DESC LIMIT 3",
+                    (owner_scope(principal), identity, excluding),
+                )
+            ).fetchall()
+        return tuple(row["run_ref"] for row in rows)
+
     def __init__(self, database: Database) -> None:
         self.database = database
         self.artifacts = PostgresResearchRepository(database)
+        self.private_context_check: Callable[[Principal, str], Awaitable[None]] | None = None
 
     async def runtime_record(self, principal: Principal, run_ref: str) -> AgentRunRecord | None:
+        await self._private_access(principal, run_ref)
         async with self.database.transaction() as cx:
             row = await (
                 await cx.execute(
@@ -43,11 +153,31 @@ class PostgresResearchSessions:
                     (owner_scope(principal), run_ref),
                 )
             ).fetchone()
+        await self._private_access(principal, run_ref)
         return AgentRunRecord.model_validate(row["record"]) if row else None
+
+    async def _private_access(self, principal: Principal, run_ref: str) -> None:
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT pii.personal_research_live(%s,%s) AS live, "
+                    "EXISTS(SELECT 1 FROM pii.personal_research_bindings "
+                    "WHERE owner_scope=%s AND run_ref=%s) AS personal",
+                    (owner_scope(principal), run_ref, owner_scope(principal), run_ref),
+                )
+            ).fetchone()
+        if not row or not row["live"]:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PERSONAL_RESEARCH_PRIVATE_UNAVAILABLE")
+        if row["personal"]:
+            if self.private_context_check is None:
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "PERSONAL_RESEARCH_ACCESS_UNAVAILABLE"
+                )
+            await self.private_context_check(principal, run_ref)
 
     async def permits(self, principal: Principal, run_ref: str) -> tuple[SourcePermit, ...]:
         async with self.database.transaction() as cx:
-            await locked_run(cx, owner_scope(principal), run_ref)
+            await retained_run(cx, owner_scope(principal), run_ref)
             rows = await (
                 await cx.execute(
                     "SELECT body FROM pii.research_source_permits "
@@ -159,6 +289,16 @@ class PostgresResearchSessions:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_NOT_APPROVED")
         if launch.start.principal != principal:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_OWNER_MISMATCH")
+        focused = launch.focused_scope
+        if (focused is None) != (launch.admission.focused_scope_ref is None) or (
+            focused is not None
+            and (
+                focused.child_ref != launch.admission.run_ref
+                or focused.evaluator_fingerprint != launch.admission.focused_scope_fingerprint
+                or focused.fence.parent_intent != launch.admission.intent
+            )
+        ):
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FOCUSED_SCOPE_MISMATCH")
         await self.artifacts.admit(principal, launch.admission)
         body = launch.model_dump(mode="json")
         digest, scope = fingerprint(body), owner_scope(principal)
@@ -179,6 +319,10 @@ class PostgresResearchSessions:
                 "INSERT INTO pii.research_launches VALUES(%s,%s,%s,%s,%s)",
                 (scope, launch.admission.run_ref, launch.program.program_ref, digest, Jsonb(body)),
             )
+            if launch.start.input.get("execution_key"):
+                if launch.program.recurring_approval_ref is None:
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RECURRING_NOT_APPROVED")
+                await locked_run(cx, scope, launch.admission.run_ref)
         return launch
 
     async def launch(self, principal: Principal, run_ref: str) -> ResearchLaunch | None:
@@ -192,9 +336,13 @@ class PostgresResearchSessions:
                     (owner_scope(principal), run_ref),
                 )
             ).fetchone()
+            if row and row["body"].get("focused_scope") is not None:
+                await retained_run(cx, owner_scope(principal), run_ref)
             return ResearchLaunch.model_validate(row["body"]) if row else None
 
-    async def latest(self, principal: Principal, tracking_id: str) -> ResearchLaunch | None:
+    async def latest(
+        self, principal: Principal, tracking_id: str, *, on_demand_only: bool = False
+    ) -> ResearchLaunch | None:
         async with self.database.transaction() as cx:
             row = await (
                 await cx.execute(
@@ -204,16 +352,28 @@ class PostgresResearchSessions:
                     "WHERE l.owner_scope=%s AND r.tracking_ref=%s AND t.removed_at IS NULL "
                     "AND t.record->>'canonical_ref'=r.canonical_ref "
                     "AND (t.record->>'canonical_version')::int=r.canonical_version "
-                    "AND t.record->>'edit_token'=r.edit_token ORDER BY r.created_at DESC LIMIT 1",
-                    (owner_scope(principal), tracking_id),
+                    "AND t.record->>'edit_token'=r.edit_token "
+                    "AND r.admission->>'focused_scope_ref' IS NULL "
+                    "AND COALESCE(l.body->'start'->'input'->>'purpose','research')<>'fulfilment' "
+                    "AND (NOT %s OR l.body->'start'->'input'->>'execution_key' IS NULL) "
+                    "ORDER BY r.created_at DESC LIMIT 1",
+                    (owner_scope(principal), tracking_id, on_demand_only),
                 )
             ).fetchone()
         return ResearchLaunch.model_validate(row["body"]) if row else None
 
     async def live_record(self, principal: Principal, run_ref: str) -> ResearchStorageRecord:
+        return await self._record(principal, run_ref, execution=True)
+
+    async def retained_record(self, principal: Principal, run_ref: str) -> ResearchStorageRecord:
+        return await self._record(principal, run_ref, execution=False)
+
+    async def _record(
+        self, principal: Principal, run_ref: str, *, execution: bool
+    ) -> ResearchStorageRecord:
         async with self.database.transaction() as cx:
             scope = owner_scope(principal)
-            row = await locked_run(cx, scope, run_ref)
+            row = await (locked_run if execution else retained_run)(cx, scope, run_ref)
             expired = await (
                 await cx.execute(
                     "SELECT 1 FROM pii.research_source_permits WHERE owner_scope=%s AND run_ref=%s "
@@ -266,7 +426,7 @@ class PostgresResearchSessions:
         self, principal: Principal, run_ref: str
     ) -> tuple[SourceObservation, ...]:
         async with self.database.transaction() as cx:
-            await locked_run(cx, owner_scope(principal), run_ref)
+            await retained_run(cx, owner_scope(principal), run_ref)
             rows = await (
                 await cx.execute(
                     "SELECT o.body FROM pii.research_observations o "
@@ -345,14 +505,16 @@ class PostgresResearchSessions:
             )
 
     async def completion(self, principal: Principal, run_ref: str) -> ResearchCompletion | None:
+        await self._private_access(principal, run_ref)
         async with self.database.transaction() as cx:
-            await locked_run(cx, owner_scope(principal), run_ref)
+            await retained_run(cx, owner_scope(principal), run_ref)
             row = await (
                 await cx.execute(
                     "SELECT body FROM pii.research_completions WHERE owner_scope=%s AND run_ref=%s",
                     (owner_scope(principal), run_ref),
                 )
             ).fetchone()
+        await self._private_access(principal, run_ref)
         return ResearchCompletion.model_validate(row["body"]) if row else None
 
     async def finish(
@@ -361,10 +523,15 @@ class PostgresResearchSessions:
         run_ref: str,
         intent: CanonicalIntent,
         completion: ResearchCompletion,
+        composition: BriefComposition | None = None,
     ) -> None:
+        launch = await self.launch(principal, run_ref)
+        focused = launch.focused_scope if launch else None
+        if focused is not None and composition is not None:
+            raise fail(ErrorCategory.INVALID_OPERATION, "CHILD_PARENT_EFFECT_DENIED")
         sources = await self.observations(principal, run_ref)
         disposition = validate_publication_review(
-            intent, completion.proposal, sources, completion.review
+            intent, completion.proposal, sources, completion.review, focused_scope=focused
         )
         if disposition != completion.disposition:
             raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_PUBLICATION_DISPOSITION")
@@ -373,7 +540,323 @@ class PostgresResearchSessions:
         body, scope = completion.model_dump(mode="json"), owner_scope(principal)
         digest = fingerprint(body)
         async with self.database.transaction() as cx:
+            if composition is not None and composition.selection is not None:
+                await validate_persisted_selection(cx, scope, run_ref, composition.selection)
+            if completion.proposal.world_knowledge:
+                await cx.execute(
+                    "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (scope + ":world",)
+                )
             row = await locked_run(cx, scope, run_ref)
+            runtime = await (
+                await cx.execute(
+                    "SELECT record FROM pii.runs WHERE run_id=%s AND owner_scope=%s",
+                    (row["runtime_run_ref"], scope),
+                )
+            ).fetchone()
+            expected_history = (
+                runtime["record"].get("working_state", {}).get("historical_fingerprint")
+                if runtime
+                else None
+            )
+            working = runtime["record"].get("working_state", {}) if runtime else {}
+            capabilities = (
+                runtime["record"]
+                .get("snapshot", {})
+                .get("versions", {})
+                .get("capability_versions", {})
+                if runtime
+                else {}
+            )
+            platform_specialization = bool(capabilities.get("specialization-policy"))
+            if platform_specialization and launch is None:
+                raise fail(
+                    ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_REVIEW_CONTEXT_MISMATCH"
+                )
+            expected_investigation = None
+            if launch and (launch.program.specialization_skill_ids or platform_specialization):
+                receipt = await (
+                    await cx.execute(
+                        "SELECT body FROM pii.research_events WHERE owner_scope=%s "
+                        "AND run_ref=%s AND event_ref=%s",
+                        (scope, run_ref, completion.review.assessment_ref + ":context"),
+                    )
+                ).fetchone()
+                latest_decision = await (
+                    await cx.execute(
+                        "SELECT event_ref,body FROM pii.research_events WHERE owner_scope=%s "
+                        "AND run_ref=%s AND body->>'kind'='research.decision' "
+                        "ORDER BY sequence DESC LIMIT 1",
+                        (scope, run_ref),
+                    )
+                ).fetchone()
+                data = receipt["body"].get("data", {}) if receipt else {}
+                pinned_body = working.get("specialization_catalog")
+                if (
+                    not receipt
+                    or not latest_decision
+                    or latest_decision["event_ref"]
+                    != (completion.review.assessment_ref.removesuffix(":review") + ":decision")
+                    or data.get("selected")
+                    != latest_decision["body"].get("data", {}).get("specializations")
+                    or not data.get("investigation_fingerprint")
+                ):
+                    raise fail(
+                        ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_REVIEW_CONTEXT_MISMATCH"
+                    )
+                refs = tuple(SkillRef.model_validate(ref) for ref in data["selected"])
+                retained_refs = tuple(
+                    SkillRef.model_validate(ref)
+                    for ref in working.get("selected_specializations", [])
+                )
+                if not set(retained_refs).issubset(refs):
+                    raise fail(
+                        ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_REVIEW_CONTEXT_MISMATCH"
+                    )
+                selector_flow = capabilities.get("specialization") == "v0.3"
+                pinned = None
+                if launch.program.specialization_skill_ids:
+                    if (
+                        not pinned_body
+                        or fingerprint(pinned_body)
+                        != working.get("specialization_catalog_fingerprint")
+                        or (
+                            not selector_flow
+                            and data.get("catalog_fingerprint") != fingerprint(pinned_body)
+                        )
+                    ):
+                        raise fail(
+                            ErrorCategory.INVALID_OPERATION,
+                            "RESEARCH_SKILL_REVIEW_CONTEXT_MISMATCH",
+                        )
+                    pinned = SkillCatalogSnapshot.model_validate(pinned_body)
+                    validate_selection(pinned, refs)
+                    if not {ref.skill_id for ref in refs}.issubset(
+                        launch.program.specialization_skill_ids
+                    ):
+                        raise fail(
+                            ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_SKILL_GRANT_CHANGED"
+                        )
+                if platform_specialization or selector_flow:
+                    selector_ref = data.get("selection_operation_ref")
+                    if selector_ref:
+                        selected_row = await (
+                            await cx.execute(
+                                "SELECT record FROM pii.operations "
+                                "WHERE run_id=%s AND operation_ref=%s",
+                                (row["runtime_run_ref"], selector_ref),
+                            )
+                        ).fetchone()
+                        if not selected_row:
+                            raise fail(
+                                ErrorCategory.INVALID_OPERATION,
+                                "RESEARCH_SKILL_SELECTION_RECEIPT_MISMATCH",
+                            )
+                        selection_operation = RuntimeOperationRecord.model_validate(
+                            selected_row["record"]
+                        )
+                        offered, chosen = validate_platform_skill_receipt(
+                            selection_operation, row["runtime_run_ref"]
+                        )
+                        if (
+                            selection_operation.operation_ref != selector_ref
+                            or chosen != refs
+                            or data.get("catalog_fingerprint")
+                            != fingerprint(offered.model_dump(mode="json"))
+                            or (
+                                pinned is not None
+                                and (
+                                    offered.responsibility != pinned.responsibility
+                                    or offered.task_scope != pinned.task_scope
+                                    or not set(offered.definitions).issubset(pinned.definitions)
+                                    or not set(offered.approvals).issubset(pinned.approvals)
+                                )
+                            )
+                        ):
+                            raise fail(
+                                ErrorCategory.INVALID_OPERATION,
+                                "RESEARCH_SKILL_REVIEW_CONTEXT_MISMATCH",
+                            )
+                        pinned = offered
+                    else:
+                        validate_generic_research_skill_context(
+                            pinned,
+                            refs,
+                            data.get("catalog_fingerprint"),
+                            SkillCatalogSnapshot.model_validate(data["empty_catalog"])
+                            if "empty_catalog" in data
+                            else None,
+                        )
+                if pinned is not None and (
+                    pinned.responsibility != "understand-world"
+                    or pinned.task_scope != "investigation"
+                ):
+                    raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_SCOPE_MISMATCH")
+                expected_investigation = data["investigation_fingerprint"]
+            if platform_specialization:
+                # Publication consumes the same immutable durable model receipts as
+                # Runtime. A configured but empty scope needs no selector receipt.
+                for operation_ref, evaluator in (
+                    (completion.review.assessment_ref.removesuffix(":review") + ":propose", False),
+                    (completion.review.assessment_ref, True),
+                ):
+                    material_row = await (
+                        await cx.execute(
+                            "SELECT record FROM pii.operations "
+                            "WHERE run_id=%s AND operation_ref=%s",
+                            (row["runtime_run_ref"], operation_ref),
+                        )
+                    ).fetchone()
+                    if not material_row:
+                        raise fail(
+                            ErrorCategory.INVALID_OPERATION,
+                            "RESEARCH_SKILL_APPLICATION_RECEIPT_MISMATCH",
+                        )
+                    material = RuntimeOperationRecord.model_validate(material_row["record"])
+                    if (
+                        material.agent_run_id != row["runtime_run_ref"]
+                        or material.operation_ref != operation_ref
+                        or material.kind != OperationKind.MODEL
+                        or material.status != OperationStatus.SUCCEEDED
+                    ):
+                        raise fail(
+                            ErrorCategory.INVALID_OPERATION,
+                            "RESEARCH_SKILL_APPLICATION_RECEIPT_MISMATCH",
+                        )
+                    metadata = material.attribution.get("specialization")
+                    if not evaluator and refs and metadata is None:
+                        raise fail(
+                            ErrorCategory.INVALID_OPERATION,
+                            "RESEARCH_SKILL_APPLICATION_RECEIPT_MISMATCH",
+                        )
+                    scopes: list[Any] = [] if metadata is None else [metadata]
+                    for application in scopes:
+                        if len(scopes) > 8 or not isinstance(application, dict):
+                            raise fail(
+                                ErrorCategory.INVALID_OPERATION,
+                                "RESEARCH_SKILL_APPLICATION_RECEIPT_MISMATCH",
+                            )
+                        upstream = application.get("upstream_scopes", [])
+                        if not isinstance(upstream, list):
+                            raise fail(
+                                ErrorCategory.INVALID_OPERATION,
+                                "RESEARCH_SKILL_APPLICATION_RECEIPT_MISMATCH",
+                            )
+                        scopes.extend(upstream)
+                        selector_ref = application.get("selection_operation_ref")
+                        selected_row = await (
+                            await cx.execute(
+                                "SELECT record FROM pii.operations "
+                                "WHERE run_id=%s AND operation_ref=%s",
+                                (row["runtime_run_ref"], selector_ref),
+                            )
+                        ).fetchone()
+                        if not selected_row:
+                            raise fail(
+                                ErrorCategory.INVALID_OPERATION,
+                                "RESEARCH_SKILL_SELECTION_RECEIPT_MISMATCH",
+                            )
+                        selector = RuntimeOperationRecord.model_validate(selected_row["record"])
+                        offered, chosen = validate_platform_skill_receipt(
+                            selector, row["runtime_run_ref"]
+                        )
+                        selected_metadata = selector.attribution["specialization"]
+                        assert isinstance(selected_metadata, dict)
+                        catalog_digest = hashlib.sha256(
+                            json.dumps(
+                                offered.model_dump(mode="json"),
+                                sort_keys=True,
+                                separators=(",", ":"),
+                            ).encode()
+                        ).hexdigest()
+                        if (
+                            selector.operation_ref != selector_ref
+                            or application.get("phase") != "application"
+                            or application.get("evaluator") is not evaluator
+                            or selected_metadata.get("evaluator") is not evaluator
+                            or application.get("responsibility") != offered.responsibility
+                            or application.get("task_scope") != offered.task_scope
+                            or application.get("catalog_digest") != catalog_digest
+                            or application.get("context_ref")
+                            != selected_metadata.get("context_ref")
+                            or application.get("revision_ref")
+                            != selected_metadata.get("revision_ref")
+                            or application.get("selected")
+                            != [ref.model_dump(mode="json") for ref in chosen]
+                            or (
+                                not evaluator
+                                and offered.responsibility == "understand-world"
+                                and offered.task_scope == "investigation"
+                                and chosen != refs
+                            )
+                        ):
+                            raise fail(
+                                ErrorCategory.INVALID_OPERATION,
+                                "RESEARCH_SKILL_APPLICATION_RECEIPT_MISMATCH",
+                            )
+            continuity_enabled = capabilities.get("world-continuity") == "v0.1"
+            if (
+                completion.review.assessment_version
+                in {
+                    "independent-research-review-v0.5",
+                    "independent-research-review-v0.6",
+                    "independent-research-review-v0.7",
+                }
+                and not continuity_enabled
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "WORLD_CONTINUITY_NOT_ADMITTED")
+            if continuity_enabled and (
+                type(working.get("continuity_epoch")) is not int or "world_context" not in working
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "WORLD_CONTINUITY_NOT_ASSEMBLED")
+            if "world_context" in working or capabilities.get("world-context") == "v0.2":
+                consulted = working.get("world_context", [])
+                reviewed = (
+                    [
+                        item.model_dump(mode="json")
+                        for item in completion.proposal.world_knowledge.context
+                    ]
+                    if completion.proposal.world_knowledge
+                    else []
+                )
+                if consulted != reviewed:
+                    raise fail(ErrorCategory.INVALID_OPERATION, "WORLD_REVIEW_CONTEXT_MISMATCH")
+            current_review = (
+                runtime["record"].get("snapshot", {}).get("versions", {}).get("semantic_policy")
+                if runtime
+                else None
+            )
+            expected_review = (
+                (
+                    "independent-research-review-v0.7"
+                    if capabilities.get("world-review") == "v0.7"
+                    else "independent-research-review-v0.6"
+                    if capabilities.get("world-review") == "v0.6"
+                    else "independent-research-review-v0.5"
+                )
+                if continuity_enabled
+                else "independent-research-review-v0.4"
+                if capabilities.get("world-review") == "v0.4"
+                else "independent-research-review-v0.3"
+                if completion.proposal.world_knowledge
+                else current_review
+            )
+            if (
+                current_review
+                in {"independent-research-review-v0.2", "independent-research-review-v0.3"}
+                and completion.review.assessment_version != expected_review
+            ) or (
+                completion.review.assessment_version
+                in {
+                    "independent-research-review-v0.2",
+                    "independent-research-review-v0.3",
+                    "independent-research-review-v0.4",
+                    "independent-research-review-v0.5",
+                    "independent-research-review-v0.6",
+                    "independent-research-review-v0.7",
+                }
+                and completion.review.historical_context_fingerprint != expected_history
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REVIEW_HISTORY_MISMATCH")
             source_rows = await (
                 await cx.execute(
                     "SELECT o.body,p.body AS permit FROM pii.research_observations o "
@@ -389,7 +872,19 @@ class PostgresResearchSessions:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SOURCE_RIGHTS_EXPIRED")
             commit_sources = tuple(SourceObservation.model_validate(s["body"]) for s in source_rows)
             validate_publication_review(
-                intent, completion.proposal, commit_sources, completion.review
+                intent,
+                completion.proposal,
+                commit_sources,
+                completion.review,
+                world_knowledge_available=capabilities.get("world-review") == "v0.4",
+                focused_scope=focused,
+                continuity_review=continuity_enabled,
+                investigation_fingerprint=expected_investigation,
+                continuity_review_version="v0.7"
+                if capabilities.get("world-review") == "v0.7"
+                else "v0.6"
+                if capabilities.get("world-review") == "v0.6"
+                else "v0.5",
             )
             prior = await (
                 await cx.execute(
@@ -401,6 +896,10 @@ class PostgresResearchSessions:
             if prior:
                 if prior["fingerprint"] != digest:
                     raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_COMPLETION_CONFLICT")
+                if composition is not None:
+                    await store_final_brief(
+                        cx, scope, run_ref, intent, completion, commit_sources, composition
+                    )
                 return
             if (
                 completion.proposal.outcome.run_ref != run_ref
@@ -412,7 +911,20 @@ class PostgresResearchSessions:
                 "INSERT INTO pii.research_completions VALUES(%s,%s,%s,%s)",
                 (scope, run_ref, digest, Jsonb(body)),
             )
-            if disposition != "WITHHELD":
+            if focused is not None:
+                return  # Child result belongs exclusively to its originating conversation.
+            world_status = await commit_world(
+                cx,
+                scope,
+                run_ref,
+                completion,
+                continuity_epoch=working["continuity_epoch"] if continuity_enabled else None,
+            )
+            if composition is not None:
+                await store_final_brief(
+                    cx, scope, run_ref, intent, completion, commit_sources, composition
+                )
+            if disposition != "WITHHELD" and world_status not in {"CONFLICT", "WITHHELD"}:
                 publication = completion.proposal.model_dump(mode="json")
                 await cx.execute(
                     "INSERT INTO pii.research_publications VALUES(%s,%s,%s)",
@@ -425,8 +937,9 @@ class PostgresResearchSessions:
                 )
 
     async def events(self, principal: Principal, run_ref: str) -> tuple[dict[str, Any], ...]:
+        await self._private_access(principal, run_ref)
         async with self.database.transaction() as cx:
-            await locked_run(cx, owner_scope(principal), run_ref)
+            await retained_run(cx, owner_scope(principal), run_ref)
             rows = await (
                 await cx.execute(
                     "SELECT sequence,body FROM pii.research_events "
@@ -435,6 +948,7 @@ class PostgresResearchSessions:
                     (owner_scope(principal), run_ref),
                 )
             ).fetchall()
+        await self._private_access(principal, run_ref)
         return tuple({"sequence": row["sequence"], **row["body"]} for row in rows)
 
     async def reserve(

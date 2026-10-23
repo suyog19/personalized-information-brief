@@ -2,38 +2,98 @@
 
 import json
 from collections.abc import Awaitable, Callable
-from typing import Any, Literal, Protocol
+from typing import Any, Literal, Protocol, cast
 
 from pydantic import BaseModel, ValidationError
 
-from pib.agents.research.agent import ResearchAgent, ResearchReviewer
+from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
+from pib.agents.brief_composer import BriefComposer
+from pib.agents.research.agent import (
+    ResearchAgent,
+    ResearchReviewer,
+    research_input_json,
+    research_investigation_binding,
+)
+from pib.agents.research.attention import ATTENTION_PROMPT_VERSION, ATTENTION_REVIEW_PROMPT_VERSION
+from pib.agents.research.discovery import (
+    discovery_fingerprint,
+    discovery_requests,
+    historical_source_leads,
+)
+from pib.agents.research.fulfilment import assess_fulfilment
 from pib.agents.research.models import (
+    DirectoryResearchDecision,
     ResearchCandidate,
+    ResearchDecision,
     ResearchDialogueTurn,
     ResearchHistoryItem,
     ResearchInput,
     ResearchInspectionWindow,
     ResearchSourceScope,
 )
-from pib.agents.research.skills import AGENT_VERSION, PROMPT_VERSION, REVIEW_VERSION, SCHEMA_VERSION
+from pib.agents.research.skills import (
+    AGENT_VERSION,
+    PROMPT_VERSION,
+    REVIEW_VERSION,
+    SCHEMA_VERSION,
+    WORLD_SYNTHESIS_VERSION,
+)
+from pib.agents.research.specializations import default_specialization_catalog
+from pib.application.attention import AttentionIntelligence
 from pib.application.ports import TrackingRepository
 from pib.application.research import ResearchOperationGate
+from pib.application.research_history import ResearchHistoryPort
+from pib.application.research_personalization import PersonalResearchState
+from pib.application.user_understanding import PrivacyReview, TaskPrivacyReview
 from pib.application.workbench import ConversationHistoryPort
-from pib.core.errors import ErrorCategory
+from pib.application.world import WorldKnowledge, WorldResearchTool
+from pib.core.attention import AttentionNeed, AttentionProposalV04, attention_selection
+from pib.core.errors import ErrorCategory, PortError
+from pib.core.final_brief import (
+    COMPOSER_VERSION,
+    FIDELITY_VERSION,
+    BriefComposition,
+    composition_input,
+)
+from pib.core.fulfilment import (
+    FULFILMENT_CAPABILITY_VERSION,
+    FULFILMENT_VERSION,
+    fulfilment_capabilities,
+)
+from pib.core.research_review import RESEARCH_REVISION_VERSION, research_revision_allowed
+from pib.core.research_sufficiency import SUFFICIENCY_VERSION
 from pib.core.types import VersionEnvelope
+from pib.core.world import (
+    WORLD_CONTEXT_VERSION,
+    WORLD_RETRIEVAL_VERSION,
+    WorldRevision,
+    allocated_world_refs,
+    merge_world_context,
+)
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
+from pib.memory.personalization import AdvisoryContext, PersonalizationPort
 from pib.memory.research_privacy import (
     contains_research_secret_or_payment_data,
     mask_research_opaque_identities,
 )
+from pib.memory.task_privacy import (
+    TaskPrivacyBuilder,
+    TypedTaskPrivacyReview,
+    canonical_bindings,
+    observation_bindings,
+    public_research_boundary,
+    shared_world_boundary,
+)
+from pib.model.execution import guarded_model_call
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 from pib.model.schema import structured_schema
 from pib.observability.ports import TelemetryPort
+from pib.persistence.final_briefs import publication_source_catalog
 from pib.persistence.models import ConversationEvidence
 from pib.persistence.ports import CanonicalIntentRepository
-from pib.persistence.research import ResearchRepository
+from pib.persistence.research import ResearchRepository, ResearchStorageRecord
 from pib.persistence.research_execution import (
     ResearchCompletion,
     ResearchEvent,
@@ -49,6 +109,16 @@ from pib.runtime.persistence import RuntimeOperationRepository
 from pib.runtime.policy import fail, fingerprint
 from pib.runtime.records import AgentRunRecord, OperationStatus, RuntimeOperationRecord
 from pib.runtime.tool import RuntimeTool, tool_operation_ref
+from pib.runtime.tool_batch import execute_tool_batch
+from pib.source_directory import (
+    CuratedSource,
+    DirectoryConfigurationError,
+    DirectorySnapshot,
+    SourceDirectory,
+)
+from pib.specialization import SkillCatalogSnapshot, SkillRef, SpecializationCatalog
+from pib.specialization.consumption import SpecializationSession, selection_privacy_document
+from pib.tools.discovery import DISCOVERY_CATALOG_VERSION, DiscoveryCapability, DiscoveryChoice
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.ports import ToolProvider
 from pib.tools.research import InspectionResult, SearchResult, SourceToolStatus
@@ -57,7 +127,8 @@ RESEARCH_DEFINITION = AGENT_VERSION
 
 
 def timeline_summary(text: str) -> str:
-    return text if len(text) <= 2000 else text[:1986] + " … [truncated]"
+    marker = " \u2026 [truncated]"
+    return text if len(text) <= 2000 else text[: 2000 - len(marker)] + marker
 
 
 def timeline_data(data: dict[str, Any]) -> dict[str, Any]:
@@ -89,10 +160,85 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
         runtime="pii-runtime-v0.1",
         runtime_configuration=fingerprint(program.model_dump(mode="json")),
         capability_versions={
+            **(
+                {
+                    "attention": "v0.1",
+                    "brief-rendering": "v0.2",
+                    "attention-review": "v0.1",
+                    "attention-qualifications": "v0.9",
+                    "attention-qualification-prompt": "attention-proposal-v0.8",
+                    "attention-qualification-review-prompt": "attention-review-v0.7",
+                    "attention-proposal-prompt": ATTENTION_PROMPT_VERSION,
+                    "attention-review-prompt": ATTENTION_REVIEW_PROMPT_VERSION,
+                    "world-attention-boundary": "v0.1",
+                    "attention-research-boundary": "v0.1",
+                }
+                if program.attention_approval_ref
+                else {}
+            ),
+            "task-privacy": "v0.2",
             "search": "v0.1",
+            "discovery-catalog": DISCOVERY_CATALOG_VERSION,
+            "research-reuse": "v0.2",
+            "discovery-portfolio": "v0.1",
+            "tool-batch": "v0.1",
             "inspection": "v0.1",
             "research-storage": "v0.1",
+            "research-revision": RESEARCH_REVISION_VERSION,
+            "research-contradiction": "v0.1",
+            "specialization": "v0.3",
+            "evidence-sufficiency": SUFFICIENCY_VERSION,
             "platform-iam": "v0.2",
+            **(
+                {"research-personalization": "v0.1"} if program.personalization_approval_ref else {}
+            ),
+            **(
+                {
+                    "world-knowledge": "v0.1",
+                    "world-retrieval": WORLD_RETRIEVAL_VERSION,
+                    "world-context": WORLD_CONTEXT_VERSION,
+                    "world-synthesis": WORLD_SYNTHESIS_VERSION,
+                    "world-publication": "v0.2",
+                    "world-review": "v0.7",
+                    "world-continuity": "v0.1",
+                    "world-relationships": "v0.1",
+                    "world-brief-fidelity": "v0.4",
+                }
+                if program.world_knowledge_approval_ref
+                else {}
+            ),
+            **(
+                {
+                    "fulfilment": FULFILMENT_VERSION,
+                    "fulfilment-capabilities": FULFILMENT_CAPABILITY_VERSION,
+                    "research-history": "v0.1",
+                }
+                if program.recurring_approval_ref
+                else {}
+            ),
+            **(
+                {
+                    "brief-composer": COMPOSER_VERSION,
+                    "brief-fidelity": FIDELITY_VERSION,
+                    "final-brief-storage": "v0.1",
+                }
+                if program.brief_composition_approval_ref is not None
+                else {}
+            ),
+            **(
+                {
+                    "attention": "v0.4",
+                    "attention-review": "v0.6",
+                    "attention-meaning": "v0.1",
+                    "brief-rendering": "v0.3",
+                    "attention-proposal-prompt": "attention-proposal-v0.13",
+                    "attention-review-prompt": "attention-review-v0.12",
+                    "attention-reference-ownership": "v0.1",
+                    "brief-fidelity": "brief-fidelity-v0.12",
+                }
+                if program.communication_meaning_version
+                else {}
+            ),
         },
     )
 
@@ -102,21 +248,41 @@ class ResearchToolsPort(ToolProvider, Protocol):
     async def revalidate_evidence(self, principal: Principal, run_ref: str) -> None: ...
     def policy(self, tool_name: str) -> ToolPolicy: ...
     def catalog(self) -> tuple[bool, tuple[ResearchSourceScope, ...]]: ...
+    def discovery_catalog(self) -> tuple[DiscoveryCapability, ...]: ...
+
+
+class InspectionGate:
+    """Keep current directory eligibility beside the existing Runtime operation gate."""
+
+    def __init__(self, gate: ResearchOperationGate, check: Callable[[], Awaitable[None]]) -> None:
+        self.gate, self.source_check = gate, check
+
+    async def check(self) -> None:
+        await self.gate.check()
+        await self.source_check()
 
 
 class ResearchSessionRepository(Protocol):
+    async def live_record(self, principal: Principal, run_ref: str) -> ResearchStorageRecord: ...
     async def launch(self, principal: Principal, run_ref: str) -> ResearchLaunch | None: ...
     async def program_ready(self, program: ResearchProgram) -> bool: ...
     async def event(
         self, principal: Principal, run_ref: str, event: ResearchEvent
     ) -> ResearchEvent: ...
     async def observations(self, principal: Principal, run_ref: str) -> Any: ...
+    async def permits(self, principal: Principal, run_ref: str) -> tuple[SourcePermit, ...]: ...
     async def completion(self, principal: Principal, run_ref: str) -> ResearchCompletion | None: ...
+    async def world_commit_status(self, principal: Principal, run_ref: str) -> str | None: ...
     async def store_source(
         self, principal: Principal, run_ref: str, observation: Any, permit: SourcePermit
     ) -> None: ...
     async def finish(
-        self, principal: Principal, run_ref: str, intent: Any, completion: ResearchCompletion
+        self,
+        principal: Principal,
+        run_ref: str,
+        intent: Any,
+        completion: ResearchCompletion,
+        composition: BriefComposition | None = None,
     ) -> None: ...
     async def reserve(
         self,
@@ -143,6 +309,16 @@ class ResearchBudgetOperations:
     ) -> None:
         self.repository, self.sessions, self.launch, self.gate = repository, sessions, launch, gate
 
+    async def mark_batch_dispatched(
+        self,
+        principal: Principal,
+        run_id: str,
+        batch_ref: str,
+        operation_refs: tuple[str, ...],
+    ) -> None:
+        await self.gate.check()
+        await self.repository.mark_batch_dispatched(principal, run_id, batch_ref, operation_refs)
+
     async def begin_operation(
         self, principal: Principal, operation: RuntimeOperationRecord
     ) -> RuntimeOperationRecord:
@@ -158,7 +334,7 @@ class ResearchBudgetOperations:
             operation.request_fingerprint,
         )
         claimed = await self.repository.begin_operation(principal, operation)
-        if claimed.status == OperationStatus.SUCCEEDED:
+        if claimed.status in {OperationStatus.SUCCEEDED, OperationStatus.FAILED}:
             cost = claimed.usage.get("cost_usd")
             if cost is not None:
                 await self.sessions.settle(
@@ -237,14 +413,16 @@ class _AuthorizedResearchModel:
         )
         if maximum_input > 240000:
             raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "RESEARCH_SHORT_CONTEXT_TARIFF_LIMIT")
-        await self.gate.check()
-        await self.context_check()
-        await self.tools.revalidate_evidence(self.principal, self.run_ref)
-        result = await self.provider.generate(request, output_type)
-        await self.gate.check()
-        await self.context_check()
-        await self.tools.revalidate_evidence(self.principal, self.run_ref)
-        return result
+
+        async def check() -> None:
+            await self.gate.check()
+            await self.context_check()
+            await self.tools.revalidate_evidence(self.principal, self.run_ref)
+
+        async def after(result: ModelResponse) -> None:
+            await check()
+
+        return await guarded_model_call(self.provider, request, output_type, check, after)
 
 
 class ResearchExecution:
@@ -261,7 +439,21 @@ class ResearchExecution:
         telemetry: TelemetryPort,
         tracking: TrackingRepository | None = None,
         history: ConversationHistoryPort | None = None,
+        composition_attempts: int = 2,
+        personalization: PersonalizationPort | None = None,
+        personal_state: PersonalResearchState | None = None,
+        privacy: PrivacyReview | None = None,
+        focused_check: Callable[[Principal, ResearchLaunch], Awaitable[None]] | None = None,
+        specialization_catalog: SpecializationCatalog | None = None,
+        source_directory: SourceDirectory | None = None,
+        specialization_session: Callable[[Principal, str], Awaitable[SpecializationSession | None]]
+        | None = None,
     ) -> None:
+        self.specialization_catalog = specialization_catalog or default_specialization_catalog()
+        self.source_directory = source_directory or SourceDirectory()
+        self.specialization_session = specialization_session
+        self._skill_sessions: dict[str, SpecializationSession] = {}
+        self.focused_check = focused_check
         self.model, self.operations, self.sessions, self.artifacts = (
             model,
             operations,
@@ -274,7 +466,31 @@ class ResearchExecution:
             tools,
             telemetry,
         )
+        if type(composition_attempts) is not int or composition_attempts not in {1, 2}:
+            raise ValueError("composition attempts must be 1 or 2")
+        self.composition_attempts = composition_attempts
         self.tracking, self.history = tracking, history
+        self.research_history: ResearchHistoryPort | None = None
+        self.world_knowledge: WorldKnowledge | None = None
+        self.attention: AttentionIntelligence | None = None
+        self.personalization, self.personal_state, self.privacy = (
+            personalization,
+            personal_state,
+            privacy,
+        )
+
+    async def _personal_context(self, launch: ResearchLaunch) -> AdvisoryContext:
+        if (
+            self.personalization is None
+            or self.personal_state is None
+            or not isinstance(self.privacy, TaskPrivacyReview)
+        ):
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PERSONALIZATION_UNAVAILABLE")
+        return await self.personalization.retrieve(
+            launch.start.principal,
+            launch.admission.tracking_ref,
+            "research",
+        )
 
     async def _dialogue(
         self, launch: ResearchLaunch
@@ -291,6 +507,18 @@ class ResearchExecution:
             )
         ).allowed:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CONTEXT_DENIED")
+        if launch.focused_scope is not None:
+            return (
+                (
+                    ResearchDialogueTurn(
+                        role="user",
+                        text=launch.focused_scope.original_expression,
+                        evidence_ref=launch.focused_scope.turn_ref,
+                    ),
+                ),
+                "PARTIAL",
+                ("Focused child; parent intent is lineage and constraints only.",),
+            )
         if self.tracking is None or self.history is None:
             return (), "UNAVAILABLE", ("Original retained dialogue is unavailable.",)
         record = await self.tracking.get(launch.start.principal, launch.admission.tracking_ref)
@@ -314,25 +542,120 @@ class ResearchExecution:
         if (
             launch is None
             or launch.start != request
+            or not launch.program.execution_supported
             or not await self.sessions.program_ready(launch.program)
         ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_LAUNCH_UNAVAILABLE")
         await ResearchOperationGate(
             self.artifacts, self.authorization, request.principal, run_ref, request.agent_run_id
         ).check()
+        if launch.focused_scope is not None:
+            if self.focused_check is None:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FOCUSED_SPONSOR_UNAVAILABLE")
+            await self.focused_check(request.principal, launch)
+        personal: dict[str, Any] = {}
+        if (
+            launch.focused_scope is None
+            and launch.program.personalization_approval_ref
+            and request.input.get("purpose") != "fulfilment"
+        ):
+            context = await self._personal_context(launch)
+            assert self.personal_state is not None
+            await self.personal_state.bind(request.principal, launch, context)
+            personal = {"personal_context_fingerprint": fingerprint(context.model_payload())}
         dialogue, dialogue_status, dialogue_limits = await self._dialogue(launch)
+        history_refs = (
+            await self.research_history.select(
+                request.principal, launch.admission.tracking_ref, run_ref
+            )
+            if self.research_history
+            and launch.focused_scope is None
+            and request.input.get("purpose") != "fulfilment"
+            else ()
+        )
+        historical = (
+            await self.research_history.assemble(
+                request.principal, launch.admission.tracking_ref, history_refs
+            )
+            if self.research_history
+            else ()
+        )
+        continuity: dict[str, Any] = {}
+        directory, lookup_status = self.source_directory.lookup()
+        directory = DirectorySnapshot.model_validate(
+            {
+                **directory.model_dump(),
+                "sources": tuple(s for s in directory.sources if s.governance_status == "approved"),
+            }
+        )
+        directory_state: dict[str, Any] = {
+            "directory_enabled": self.source_directory.enabled,
+            "directory_lookup_at_admission": lookup_status,
+        }
+        if directory.sources:
+            directory_state.update(
+                {
+                    "curated_sources": directory.model_dump(mode="json"),
+                    "curated_sources_fingerprint": fingerprint(directory.model_dump(mode="json")),
+                }
+            )
+        specialization: dict[str, Any] = {}
+        if launch.program.specialization_skill_ids:
+            if (
+                request.versions.capability_versions.get("specialization") != "v0.3"
+                or request.versions.capability_versions.get("evidence-sufficiency")
+                != SUFFICIENCY_VERSION
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_VERSION_UNSUPPORTED")
+            snapshot = self.specialization_catalog.snapshot(
+                launch.program.specialization_skill_ids,
+                responsibility="understand-world",
+                task_scope="investigation",
+            )
+            specialization = {
+                "specialization_catalog": snapshot.model_dump(mode="json"),
+                "specialization_catalog_fingerprint": fingerprint(snapshot.model_dump(mode="json")),
+                "selected_specializations": [],
+            }
+        if request.versions.capability_versions.get("world-continuity") == "v0.1":
+            if self.world_knowledge is None:
+                raise ValueError("admitted continuity capability unavailable")
+            intent = await self.canonical.get_version(
+                request.principal,
+                str(launch.start.input["conversation_id"]),
+                launch.admission.intent.canonical_version,
+            )
+            if intent is None or intent.canonical_ref != launch.admission.intent.canonical_ref:
+                raise ValueError("continuity canonical unavailable")
+            candidates, epoch = await self.world_knowledge.assemble_continuity(
+                request.principal,
+                run_ref,
+                tuple(x.run_ref for x in historical),
+                intent.semantic_payload.goal.text if intent.semantic_payload.goal else "",
+                include_relationships=(
+                    request.versions.capability_versions.get("world-relationships") == "v0.1"
+                ),
+            )
+            continuity = {
+                "world_context": [x.model_dump(mode="json") for x in candidates],
+                "continuity_epoch": epoch,
+            }
         return Intake(
             conversation_id="research-conversation:" + run_ref,
             evidence=ConversationEvidence(
                 evidence_ref="research-command:" + run_ref,
                 conversation_id="research-conversation:" + run_ref,
-                original_expression="Owner-authorized research of accepted intent "
-                + launch.admission.intent.canonical_ref
-                + "@"
-                + str(launch.admission.intent.canonical_version),
+                # The immutable launch admission retains the exact canonical
+                # reference/version. Command prose is not user evidence and must
+                # not duplicate opaque identities into narrative privacy input.
+                original_expression="Owner-authorized research of accepted intent",
                 role="research_command",
             ),
             working_state={
+                **directory_state,
+                **specialization,
+                **personal,
+                **continuity,
                 "run_ref": run_ref,
                 "iteration": 0,
                 "review_attempts": 0,
@@ -347,6 +670,10 @@ class ResearchExecution:
                 ),
                 "dialogue_status": dialogue_status,
                 "dialogue_limitations": list(dialogue_limits),
+                "historical_refs": list(history_refs),
+                "historical_fingerprint": fingerprint(
+                    [v.model_dump(mode="json") for v in historical]
+                ),
             },
         )
 
@@ -357,25 +684,344 @@ class ResearchExecution:
         return "research-action:" + str(record.working_state["iteration"])
 
     async def step(self, record: AgentRunRecord) -> StepResult:
+        if (
+            self.focused_check is not None
+            and record.snapshot.versions.capability_versions.get("focused-investigation") == "v0.1"
+        ):
+            from pib.model.guarded import model_dispatch_scope
+
+            async def guard() -> None:
+                launch = await self.sessions.launch(
+                    record.principal, str(record.working_state["run_ref"])
+                )
+                if launch is None or launch.focused_scope is None or self.focused_check is None:
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FOCUSED_SPONSOR_UNAVAILABLE")
+                await self.focused_check(record.principal, launch)
+
+            async with model_dispatch_scope(guard):
+                return await self._dispatch_step(record)
+        return await self._dispatch_step(record)
+
+    async def _dispatch_step(self, record: AgentRunRecord) -> StepResult:
         try:
+            if "personal_context_fingerprint" in record.working_state:
+                launch = await self.sessions.launch(
+                    record.principal, str(record.working_state["run_ref"])
+                )
+                if (
+                    launch is None
+                    or not launch.program.execution_supported
+                    or not (await self.sessions.program_ready(launch.program))
+                ):
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_UNAVAILABLE")
+                if (
+                    record.snapshot.versions.capability_versions.get("research-personalization")
+                    != "v0.1"
+                ):
+                    raise fail(
+                        ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PERSONALIZATION_UNAVAILABLE"
+                    )
+                if self.personal_state is None:
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PRIVATE_RESEARCH_UNAVAILABLE")
+                working = await self.personal_state.restore(
+                    record.principal, dict(record.working_state)
+                )
+                result = await self._step(record.model_copy(update={"working_state": working}))
+                return result.model_copy(
+                    update={
+                        "working_state": await self.personal_state.checkpoint(
+                            record.principal,
+                            result.working_state,
+                        )
+                    }
+                )
             return await self._step(record)
         except (ValidationError, ValueError, TypeError, KeyError):
+            if isinstance(self.model, LocalAcceptanceBudget):
+                await self.model.stop_campaign("EXECUTION_FAILED")
             raise fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "RESEARCH_OUTPUT_INVALID") from None
+        except BaseException:
+            if isinstance(self.model, LocalAcceptanceBudget):
+                await self.model.stop_campaign("EXECUTION_FAILED")
+            raise
+
+    async def _directory_condition(
+        self, source: CuratedSource, principal: Principal, run_ref: str, action_ref: str
+    ) -> str:
+        try:
+            return self.source_directory.condition(source)
+        except DirectoryConfigurationError:
+            # Optional metadata is unavailable. Independent acquisition authority still runs.
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":directory-revalidation-unavailable",
+                    actor="runtime",
+                    kind="curated-directory.lookup",
+                    summary="Directory revalidation unavailable; source rights remain mandatory.",
+                    occurred_at=utc_now(),
+                    data={"status": "FAILED", "attempted": True, "stage": "inspection"},
+                ),
+            )
+            return "LOOKUP_FAILED"
+
+    async def _discover(
+        self,
+        record: AgentRunRecord,
+        context: ResearchInput,
+        decision: ResearchDecision,
+        state: dict[str, Any],
+        action_ref: str,
+        operations: ResearchBudgetOperations,
+        gate: ResearchOperationGate,
+        context_check: Callable[[], Awaitable[None]],
+    ) -> StepResult:
+        requests = discovery_requests(decision, context.discovery_capabilities, action_ref)
+        choices: tuple[ResearchDecision | DiscoveryChoice, ...] = (
+            decision.discovery_choices if decision.action == "search_parallel" else (decision,)
+        )
+        principal, run_ref = record.principal, context.run_ref
+        for request in requests:
+            public_arguments = json.dumps(request.arguments, sort_keys=True)
+            if contains_research_secret_or_payment_data(request.arguments) or any(
+                identity in public_arguments
+                for identity in (principal.user_id, principal.tenant_id)
+                if identity
+            ):
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PRIVATE_IDENTIFIER_QUERY")
+        await context_check()
+        outcomes: dict[str, ToolResponse | BaseException] = {}
+        active = []
+        for request, choice in zip(requests, choices, strict=True):
+            repeated = any(
+                h.request_fingerprint == discovery_fingerprint(request)
+                and h.tool_status == SourceToolStatus.OK
+                for h in context.history
+            )
+            if repeated and not choice.revalidation_reason:
+                outcomes[request.operation_ref] = ToolResponse(
+                    content=SearchResult(
+                        status=SourceToolStatus.INVALID,
+                        reason="Duplicate search prevented; use candidates or justify revalidation",
+                    ).model_dump(mode="json"),
+                    cost_usd=0,
+                )
+            else:
+                active.append(request)
+        # Narrow the predispatch batch if an exact successful request was suppressed.
+        if len(active) == 1:
+            active = [active[0].model_copy(update={"batch_ref": None, "batch_operation_refs": ()})]
+        elif len(active) > 1:
+            refs = tuple(request.operation_ref for request in active)
+            active = [
+                request.model_copy(update={"batch_operation_refs": refs}) for request in active
+            ]
+        entries = tuple(
+            (
+                RuntimeTool(
+                    provider=self.tools,
+                    repository=operations,
+                    authorization=self.authorization,
+                    gate=gate,
+                    principal=principal,
+                    agent_run_id=record.snapshot.agent_run_id,
+                    versions=record.snapshot.versions,
+                    policy=self.tools.policy(request.tool_name),
+                    telemetry=self.telemetry,
+                    revalidate=self.tools.revalidate,
+                ),
+                request,
+            )
+            for request in active
+        )
+        if len(entries) > 1:
+            results = await execute_tool_batch(entries)
+            outcomes.update(
+                {
+                    request.operation_ref: result
+                    for (_, request), result in zip(entries, results, strict=True)
+                }
+            )
+        elif entries:
+            tool, request = entries[0]
+            try:
+                outcomes[request.operation_ref] = await tool.execute(request)
+            except BaseException as error:
+                outcomes[request.operation_ref] = error
+        candidates = {str(item.url): item for item in context.candidates}
+        history = list(context.history)
+        failure: BaseException | None = None
+        for request, choice in zip(requests, choices, strict=True):
+            capability = next(
+                c for c in context.discovery_capabilities if c.tool_name == request.tool_name
+            )
+            outcome = outcomes[request.operation_ref]
+            data: dict[str, Any] = {
+                "operation_ref": request.operation_ref,
+                "tool": request.tool_name,
+                "discovery_capability_ref": capability.capability_ref,
+            }
+            if isinstance(decision, DirectoryResearchDecision) and decision.directory_gap_target:
+                data["directory_gap_target"] = decision.directory_gap_target
+                data["evidence_acquired"] = False
+            if isinstance(outcome, BaseException):
+                failure = failure or outcome
+                data["status"] = "UNRESOLVED_OR_FAILED"
+                data["error_code"] = (
+                    outcome.error.code
+                    if isinstance(outcome, PortError)
+                    else ("DISCOVERY_OPERATION_UNRESOLVED")
+                )
+                summary = (
+                    "Discovery failed; retained receipt/exposure requires Runtime disposition."
+                )
+            else:
+                result = SearchResult.model_validate(outcome.content)
+                suppressed = request.operation_ref not in {item.operation_ref for item in active}
+                data.update(
+                    {
+                        "status": result.status,
+                        "cost_usd": outcome.cost_usd,
+                        "query": choice.query,
+                        "duplicate_prevented": suppressed,
+                        "candidate_count": len(result.candidates),
+                    }
+                )
+                for candidate in result.candidates:
+                    key = str(candidate.url)
+                    old = candidates.get(key)
+                    candidates[key] = ResearchCandidate(
+                        curated_source_id=old.curated_source_id if old else None,
+                        url=candidate.url,
+                        title=candidate.title,
+                        eligibility="ELIGIBLE" if candidate.source_rights_eligible else "DENIED",
+                        reason=candidate.admission_reason,
+                        discovery_capability_refs=tuple(
+                            dict.fromkeys(
+                                (
+                                    *(old.discovery_capability_refs if old else ()),
+                                    capability.capability_ref,
+                                )
+                            )
+                        ),
+                    )
+                summary = result.reason
+                history.append(
+                    ResearchHistoryItem(
+                        specializations=context.selected_specializations,
+                        action_ref=request.operation_ref,
+                        action="search",
+                        summary=timeline_summary(decision.summary) + " Tool outcome: " + summary,
+                        tool_status=result.status,
+                        discovery_capability_ref=capability.capability_ref,
+                        discovery_query=choice.query,
+                        registry_options=choice.registry_options,
+                        provider_options=choice.provider_options,
+                        request_fingerprint=discovery_fingerprint(request),
+                    )
+                )
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=request.operation_ref + ":discovery",
+                    actor="tool",
+                    kind=request.tool_name,
+                    summary=summary,
+                    occurred_at=utc_now(),
+                    data=timeline_data(data),
+                ),
+            )
+        # Persisted individual receipts/events survive partial batch failure. Do not
+        # synthesize a successful state checkpoint or invoke an evaluator after ambiguity.
+        if failure is not None:
+            raise failure
+        await context_check()
+        await gate.check()
+        state["iteration"] = int(str(record.working_state["iteration"])) + len(requests)
+        state["history"] = [item.model_dump(mode="json") for item in history[-40:]]
+        state["candidates"] = [
+            item.model_dump(mode="json") for item in list(candidates.values())[-40:]
+        ]
+        return StepResult(working_state=state)
 
     async def _step(self, record: AgentRunRecord) -> StepResult:
         working: dict[str, Any] = dict(record.working_state)
         principal = record.principal
         run_ref = str(record.working_state["run_ref"])
         launch = await self.sessions.launch(principal, run_ref)
-        if launch is None or not await self.sessions.program_ready(launch.program):
+        if (
+            launch is None
+            or not launch.program.execution_supported
+            or not await self.sessions.program_ready(launch.program)
+        ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_UNAVAILABLE")
         dialogue, _, _ = await self._dialogue(launch)
+        advisory_context: AdvisoryContext | None = None
+        if "personal_context_fingerprint" in working:
+            advisory_context = await self._personal_context(launch)
+            assert self.personal_state is not None
+            await self.personal_state.check(principal, run_ref, advisory_context)
         if fingerprint([turn.model_dump(mode="json") for turn in dialogue]) != working.get(
             "dialogue_fingerprint"
         ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_DIALOGUE_EXPIRED_OR_CHANGED")
 
+        specialization: SpecializationSession | None = None
+
         async def context_check() -> None:
+            if specialization is not None:
+                await specialization.revalidate()
+            if not await self.sessions.program_ready(launch.program):
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_UNAVAILABLE")
+            if "specialization_catalog" in working:
+                pinned = SkillCatalogSnapshot.model_validate(working["specialization_catalog"])
+                if fingerprint(pinned.model_dump(mode="json")) != working.get(
+                    "specialization_catalog_fingerprint"
+                ):
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_SKILL_CATALOG_CHANGED")
+                if not {d.skill_id for d in pinned.definitions}.issubset(
+                    launch.program.specialization_skill_ids
+                ):
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_SKILL_GRANT_CHANGED")
+                self.specialization_catalog.revalidate(
+                    pinned,
+                    tuple(
+                        SkillRef.model_validate(ref)
+                        for ref in working.get("selected_specializations", [])
+                    ),
+                )
+            if launch.focused_scope is not None:
+                if self.focused_check is None:
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FOCUSED_SPONSOR_UNAVAILABLE")
+                await self.focused_check(principal, launch)
+            if advisory_context is not None:
+                assert self.personalization is not None and self.personal_state is not None
+                if not await self.personalization.revalidate(principal, advisory_context):
+                    raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_PERSONALIZATION_STALE")
+                await self.personal_state.check(principal, run_ref, advisory_context)
+            if record.snapshot.versions.capability_versions.get("world-continuity") == "v0.1":
+                if self.world_knowledge is None or type(working.get("continuity_epoch")) is not int:
+                    raise ValueError("continuity assembly receipt missing")
+                expected_epoch = working["continuity_epoch"]
+                if await self.sessions.world_commit_status(principal, run_ref) == "COMMITTED":
+                    own = await self.sessions.completion(principal, run_ref)
+                    if own and own.proposal.world_knowledge:
+                        expected_epoch += len(own.proposal.world_knowledge.updates)
+                if expected_epoch != await self.world_knowledge.repository.continuity_epoch(
+                    principal
+                ):
+                    raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "WORLD_CONTINUITY_CHANGED")
+            if self.world_knowledge and launch.focused_scope is None:
+                await self.world_knowledge.revalidate_run(principal, run_ref)
+            world_context = tuple(
+                WorldRevision.model_validate(x) for x in working.get("world_context", [])
+            )
+            if world_context:
+                if self.world_knowledge is None:
+                    raise ValueError("world capability unavailable")
+                await self.world_knowledge.revalidate(principal, world_context)
             current_dialogue, _, _ = await self._dialogue(launch)
             if fingerprint(
                 [turn.model_dump(mode="json") for turn in current_dialogue]
@@ -383,7 +1029,23 @@ class ResearchExecution:
                 raise fail(
                     ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_DIALOGUE_EXPIRED_OR_CHANGED"
                 )
+            current_history = (
+                await self.research_history.assemble(
+                    principal,
+                    launch.admission.tracking_ref,
+                    tuple(working.get("historical_refs", [])),
+                )
+                if self.research_history
+                else ()
+            )
+            if working.get("historical_fingerprint", fingerprint([])) != fingerprint(
+                [v.model_dump(mode="json") for v in current_history]
+            ):
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_HISTORY_EXPIRED_OR_CHANGED"
+                )
 
+        await context_check()
         # A publication committed before a Runtime checkpoint is safe to recover.
         await self.tools.revalidate_evidence(principal, run_ref)
         completed = await self.sessions.completion(principal, run_ref)
@@ -395,6 +1057,36 @@ class ResearchExecution:
             self.artifacts, self.authorization, principal, run_ref, record.snapshot.agent_run_id
         )
         await gate.check()
+        if self.specialization_session is not None:
+            specialization = await self.specialization_session(
+                principal, record.snapshot.agent_run_id
+            )
+            if specialization is not None and "specialization_catalog" in working:
+                specialization.admit_catalog(
+                    SkillCatalogSnapshot.model_validate(working["specialization_catalog"])
+                )
+        elif launch.program.specialization_skill_ids:
+            # Legacy admitted Research grants use the same pre-action consumption boundary.
+            key = record.snapshot.agent_run_id
+            specialization = self._skill_sessions.get(key)
+            if specialization is None:
+                specialization = SpecializationSession(
+                    self.specialization_catalog,
+                    launch.program.specialization_skill_ids,
+                    context_ref=key,
+                    check=gate.check,
+                    admitted_catalogs=(
+                        SkillCatalogSnapshot.model_validate(working["specialization_catalog"]),
+                    ),
+                    load_record=(
+                        lambda ref: cast(Any, self.operations).operation(principal, key, ref)
+                    )
+                    if hasattr(self.operations, "operation")
+                    else None,
+                )
+                if len(self._skill_sessions) >= 128:
+                    self._skill_sessions.pop(next(iter(self._skill_sessions)))
+                self._skill_sessions[key] = specialization
         intent = await self.canonical.get_version(
             principal,
             str(launch.start.input["conversation_id"]),
@@ -428,15 +1120,135 @@ class ResearchExecution:
             min(
                 maximum_actions - int(working["iteration"]),
                 record.limits.max_tool_calls - record.snapshot.usage.tool_calls,
-                record.limits.max_model_calls - record.snapshot.usage.model_calls - 3,
+                record.limits.max_model_calls
+                - record.snapshot.usage.model_calls
+                - (5 if launch.program.attention_approval_ref else 3),
             ),
         )
+        refresh = getattr(self.tools, "refresh", None)
+        if refresh is not None:
+            await refresh()
         discovery_available, source_scopes = self.tools.catalog()
+        remaining_cost = max(
+            0.0,
+            record.limits.max_cost_usd
+            - record.snapshot.usage.cost_usd
+            - record.snapshot.usage.reserved_cost_usd,
+        )
+        discovery_capabilities = tuple(
+            c for c in self.tools.discovery_catalog() if c.max_cost_usd <= remaining_cost
+        )
+        directory = None
+        conditions: dict[str, str] = {}
+        enabled = working.get("directory_enabled", self.source_directory.enabled)
+        if enabled:
+            current_directory, lookup_status = self.source_directory.lookup()
+            if not self.source_directory.enabled:
+                # Removal of optional configuration cannot erase the admitted snapshot.
+                lookup_status = "FAILED"
+        else:
+            current_directory, lookup_status = DirectorySnapshot(), "DISABLED"
+        if "curated_sources" in working:
+            directory = DirectorySnapshot.model_validate(working["curated_sources"])
+            if fingerprint(directory.model_dump(mode="json")) != working.get(
+                "curated_sources_fingerprint"
+            ):
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "CURATED_DIRECTORY_SNAPSHOT_CHANGED")
+            if "curated_source_selection" in working:
+                refs = working["curated_source_selection"]
+                if (
+                    len(refs) > 4
+                    or len(set(refs)) != len(refs)
+                    or not set(refs).issubset({s.source_id for s in directory.sources})
+                    or fingerprint(refs) != working.get("curated_source_selection_fingerprint")
+                ):
+                    raise fail(
+                        ErrorCategory.AUTHORIZATION_DENIED, "CURATED_DIRECTORY_SELECTION_CHANGED"
+                    )
+            try:
+                conditions = {
+                    source.source_id: self.source_directory.condition(
+                        source, current_snapshot=current_directory
+                    )
+                    if lookup_status not in {"FAILED", "DISABLED"}
+                    else "LOOKUP_FAILED"
+                    for source in directory.sources
+                }
+            except DirectoryConfigurationError:
+                lookup_status = "FAILED"
+                conditions = {s.source_id: "LOOKUP_FAILED" for s in directory.sources}
+        lookup_data = {
+            "status": lookup_status,
+            "attempted": lookup_status != "DISABLED",
+            "admission_status": working.get("directory_lookup_at_admission", "LEGACY"),
+            "offered_count": len(directory.sources) if directory and enabled else 0,
+            "conditions": conditions,
+        }
+        await self.sessions.event(
+            principal,
+            run_ref,
+            ResearchEvent(
+                # Availability may change after a crash before the step checkpoint.
+                # Each distinct observed outcome has its own immutable event identity.
+                event_ref=action_ref + ":directory-lookup:" + fingerprint(lookup_data),
+                actor="runtime",
+                kind="curated-directory.lookup",
+                summary="Optional source directory lookup: " + lookup_status,
+                occurred_at=utc_now(),
+                data=lookup_data,
+            ),
+        )
         context = ResearchInput(
+            # Advice is the immutable admitted snapshot, not a mutable lookup result.
+            # Keep decision/replay inputs stable across optional configuration outages.
+            # Current lifecycle and independent rights are checked at tool dispatch.
+            curated_sources=directory if enabled else None,
+            curated_source_conditions={s.source_id: "PINNED_METADATA" for s in directory.sources}
+            if directory and enabled
+            else {},
+            curated_source_selection=tuple(working["curated_source_selection"])
+            if "curated_source_selection" in working and enabled
+            else None,
+            directory_gap_search_available=not working.get("directory_gap_search_used", False)
+            if directory and enabled
+            else None,
+            specialization_catalog=self.specialization_catalog.eligible_snapshot(
+                SkillCatalogSnapshot.model_validate(working["specialization_catalog"])
+            )
+            if "specialization_catalog" in working
+            else None,
+            selected_specializations=tuple(
+                SkillRef.model_validate(ref) for ref in working.get("selected_specializations", [])
+            ),
+            focused_scope=launch.focused_scope,
+            advisory=json.loads(json.dumps(advisory_context.model_payload()))
+            if advisory_context
+            else None,
+            new_world_identity_refs=allocated_world_refs(run_ref)
+            if launch.focused_scope is None and launch.program.world_knowledge_approval_ref
+            else (),
+            world_knowledge_available=(
+                launch.focused_scope is None
+                and self.world_knowledge is not None
+                and launch.program.world_knowledge_approval_ref is not None
+            ),
+            world_context=tuple(
+                WorldRevision.model_validate(x) for x in working.get("world_context", [])
+            ),
             intent=intent,
             run_ref=run_ref,
+            historical_context=(
+                await self.research_history.assemble(
+                    principal,
+                    launch.admission.tracking_ref,
+                    tuple(working.get("historical_refs", [])),
+                )
+                if self.research_history
+                else ()
+            ),
             observations=sources,
-            discovery_available=discovery_available,
+            discovery_available=discovery_available and bool(discovery_capabilities),
+            discovery_capabilities=discovery_capabilities,
             source_scopes=source_scopes,
             original_dialogue=dialogue,
             dialogue_status=working.get("dialogue_status", "UNAVAILABLE"),
@@ -453,12 +1265,138 @@ class ResearchExecution:
             remaining_actions=remaining,
             observed_at=started.occurred_at,
         )
+        context = context.model_copy(
+            update={
+                "historical_source_leads": historical_source_leads(context.historical_context),
+            }
+        )
         operations = ResearchBudgetOperations(self.operations, self.sessions, launch, gate)
         guarded = _AuthorizedResearchModel(
             self.model, gate, self.tools, principal, run_ref, context_check
         )
+        if launch.focused_scope is not None:
+            await context_check()
+            permits = {
+                p.observation_ref: p for p in await self.sessions.permits(principal, run_ref)
+            }
+            body = context.model_dump(mode="json")
+            bindings = {
+                ("run_ref",): run_ref,
+                **{
+                    ("intent", *path): value
+                    for path, value in canonical_bindings(intent).items()
+                    if path != ("authority_fingerprint",)
+                },
+            }
+            # The focused scope is the exact immutable admitted launch, not a model proposal.
+            scope = launch.focused_scope
+            assert scope is not None
+            for field in ("child_ref", "thread_ref", "turn_ref", "context_fingerprint"):
+                bindings[("focused_scope", field)] = getattr(scope, field)
+            for field in ("owner_scope", "tracking_ref", "brief_ref", "edit_token"):
+                bindings[("focused_scope", "fence", field)] = getattr(scope.fence, field)
+            for field in ("parent_intent", "current_intent"):
+                bindings[("focused_scope", "fence", field, "canonical_ref")] = getattr(
+                    scope.fence, field
+                ).canonical_ref
+            for index, ref in enumerate(scope.interpretation_basis_refs):
+                bindings[("focused_scope", "interpretation_basis_refs", index)] = ref
+            for index, history_item in enumerate(history):
+                bindings[("history", index, "action_ref")] = history_item.action_ref
+                for j, ref in enumerate(history_item.observation_refs):
+                    if ref not in {source.observation_ref for source in sources}:
+                        raise ValueError("history observation outside admitted sources")
+                    bindings[("history", index, "observation_refs", j)] = ref
+            for index, source_scope in enumerate(source_scopes):
+                for field in ("scope_ref", "rights_ref", "license_ref"):
+                    bindings[("source_scopes", index, field)] = getattr(source_scope, field)
+            for index, dialogue_turn in enumerate(dialogue):
+                bindings[("original_dialogue", index, "evidence_ref")] = dialogue_turn.evidence_ref
+            for index, source in enumerate(sources):
+                permit = permits.get(source.observation_ref)
+                if permit is None:
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FOCUSED_SOURCE_PERMIT_MISSING")
+                bindings.update(
+                    {
+                        ("observations", index, *path): value
+                        for path, value in observation_bindings(source, permit).items()
+                    }
+                )
+            for index, window in enumerate(context.inspection_windows):
+                bindings[("inspection_windows", index, "observation_ref")] = window.observation_ref
+            builder = TaskPrivacyBuilder()
+            # Mixed task data is never labeled public wholesale. Every original
+            # field remains screened, split only at authoritative source boundaries.
+            for field, role in (
+                ("observations", "RESEARCH_EVIDENCE"),
+                ("world_context", "SHARED_WORLD"),
+            ):
+                values = body.pop(field)
+                for index, item in enumerate(values):
+                    item_bindings = {
+                        path[2:]: value
+                        for path, value in bindings.items()
+                        if path[:2] == (field, index)
+                    }
+                    boundary = (
+                        public_research_boundary(
+                            sources[index], permits[sources[index].observation_ref]
+                        )
+                        if field == "observations"
+                        else shared_world_boundary(context.world_context[index])
+                    )
+                    builder.add(role, item, item_bindings, boundary=boundary)
+            residual_bindings = {
+                path: value
+                for path, value in bindings.items()
+                if path[0] not in {"observations", "world_context"}
+            }
+            builder.add("RESEARCH_INPUT", body, residual_bindings)
+            document = builder.build(
+                "FOCUSED_CONTEXT", fingerprint(context.model_dump(mode="json"))
+            )
+            if not (
+                await self.privacy.permit_task_context(principal, document)
+                if isinstance(self.privacy, TypedTaskPrivacyReview)
+                else isinstance(self.privacy, TaskPrivacyReview)
+                and await self.privacy.permit_task_output(principal, context.model_dump_json())
+            ):
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FOCUSED_CONTEXT_DENIED")
+        if advisory_context is not None or launch.focused_scope is not None:
+            # Screen before the durable model ledger and independent critic.
+            from pib.model.guarded import RevalidatingModel
+
+            async def screen_research(
+                request: ModelRequest, response: ModelResponse, output_type: type[BaseModel]
+            ) -> None:
+                assert self.privacy is not None
+                if launch.focused_scope is not None and isinstance(
+                    self.privacy, TypedTaskPrivacyReview
+                ):
+                    from pib.application.task_privacy_outputs import research_output_document
+
+                    document = selection_privacy_document(request, response, output_type)
+                    if document is None:
+                        document = research_output_document(output_type, response.output, context)
+                    permitted = await self.privacy.permit_task_context(principal, document)
+                else:
+                    permitted = (
+                        not contains_research_secret_or_payment_data(response.output)
+                        and isinstance(self.privacy, TaskPrivacyReview)
+                        and await self.privacy.permit_task_output(
+                            principal, json.dumps(response.output)
+                        )
+                    )
+                if not permitted:
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PRIVATE_OUTPUT_DENIED")
+
+            personal_model: ModelPort = RevalidatingModel(
+                guarded, context_check, typed_screen=screen_research, preserve_receipt=True
+            )
+        else:
+            personal_model = guarded
         model = DurableModelGateway(
-            provider=guarded,
+            provider=personal_model,
             repository=operations,
             principal=principal,
             agent_run_id=record.snapshot.agent_run_id,
@@ -466,11 +1404,110 @@ class ResearchExecution:
             versions=record.snapshot.versions,
             telemetry=self.telemetry,
             timeout_seconds=record.limits.operation_timeout_seconds,
+            output_capacity_policy=record.limits.output_capacity_policy,
             input_token_price_usd=launch.program.input_token_price_usd,
             output_token_price_usd=launch.program.output_token_price_usd,
         )
-        agent = ResearchAgent(model=model, max_output_tokens=record.limits.max_output_tokens)
+        if launch.start.input.get("purpose") == "fulfilment":
+            if launch.program.recurring_approval_ref is None:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RECURRING_NOT_APPROVED")
+            capabilities = fulfilment_capabilities(
+                brief_composition=launch.program.brief_composition_approval_ref is not None,
+                source_inspection=bool(source_scopes),
+                historical_context=self.research_history is not None,
+                source_discovery=discovery_available,
+            )
+            fulfilment_proposal = await assess_fulfilment(
+                model,
+                json.dumps(
+                    {
+                        **json.loads(research_input_json(context)),
+                        "available_fulfilment_capabilities": capabilities.available_capabilities,
+                        "fulfilment_capability_catalogue": capabilities.model_dump(mode="json"),
+                        "operating_limits": record.limits.model_dump(mode="json"),
+                        "operating_approval_expires_at": launch.program.expires_at.isoformat(),
+                    }
+                ),
+                action_ref + ":fulfilment",
+                max_output_tokens=record.limits.max_output_tokens,
+                specialization=specialization,
+            )
+            if not set(fulfilment_proposal.basis_refs).issubset(set(intent.provenance_refs)):
+                raise ValueError("fulfilment fulfilment_proposal has foreign provenance")
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=run_ref + ":fulfilment",
+                    actor="researcher",
+                    kind="fulfilment.assessed",
+                    summary=fulfilment_proposal.explanation[:2000],
+                    occurred_at=utc_now(),
+                    data={
+                        "version": FULFILMENT_VERSION,
+                        "capability_catalogue_version": capabilities.version,
+                        "proposal": fulfilment_proposal.model_dump(mode="json"),
+                    },
+                ),
+            )
+            return StepResult(working_state=working, result_ref="fulfilment-result:" + run_ref)
+        agent = ResearchAgent(
+            specialization=specialization,
+            qualification_provenance_version="v0.3"
+            if record.snapshot.versions.capability_versions.get("attention-qualifications")
+            == "v0.9"
+            else "v0.2"
+            if record.snapshot.versions.capability_versions.get("attention-qualifications")
+            == "v0.8"
+            else "v0.1",
+            qualification_provenance=record.snapshot.versions.capability_versions.get(
+                "attention-qualifications"
+            )
+            in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8", "v0.9"},
+            world_attention_boundary=(
+                record.snapshot.versions.capability_versions.get("world-attention-boundary")
+                == "v0.1"
+            ),
+            model=model,
+            max_output_tokens=record.limits.max_output_tokens,
+            world_synthesis_version=(
+                "v0.3"
+                if record.snapshot.versions.capability_versions.get("world-synthesis") == "v0.3"
+                else "v0.2"
+            ),
+        )
         decision = await agent.decide(context, operation_ref=action_ref + ":decide")
+        if specialization is not None:
+            binding = next(
+                (
+                    b
+                    for b in specialization.bindings
+                    if b.task_scope == "investigation" and not b.evaluator
+                ),
+                None,
+            )
+            if binding is not None:
+                context = context.model_copy(
+                    update={
+                        "specialization_catalog": binding.catalog,
+                        "selected_specializations": binding.references,
+                    }
+                )
+        selected = tuple(
+            dict.fromkeys((*context.selected_specializations, *decision.specializations))
+        )
+        if context.specialization_catalog is not None:
+            (specialization.catalog if specialization else self.specialization_catalog).revalidate(
+                context.specialization_catalog, selected
+            )
+            # Expertise was selected and loaded before this substantive decision.
+            # Retain exact instruction attribution before authorized tool dispatch.
+            if "specialization_catalog" in working:
+                working["selected_specializations"] = [
+                    ref.model_dump(mode="json") for ref in selected
+                ]
+            context = context.model_copy(update={"selected_specializations": selected})
+        await context_check()
         await self.sessions.event(
             principal,
             run_ref,
@@ -484,162 +1521,363 @@ class ResearchExecution:
                     {
                         "action": decision.action,
                         "skill": decision.skill,
+                        "specializations": [ref.model_dump(mode="json") for ref in selected],
                         "gaps": list(decision.gaps),
                     }
                 ),
             ),
         )
-        state: dict[str, Any] = dict(record.working_state)
+        state: dict[str, Any] = dict(working)
         state["iteration"] = int(state["iteration"]) + 1
         next_history = list(history)
-        if decision.action in {"search", "inspect"}:
-            await context_check()
-            if (
-                decision.action == "search"
-                and decision.query
-                and any(
-                    identity in decision.query
-                    for identity in (principal.user_id, principal.tenant_id)
-                    if identity
-                )
-            ):
-                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PRIVATE_IDENTIFIER_QUERY")
-            name = "research." + decision.action
-            arguments: dict[str, Any] = (
-                {"query": decision.query, "max_results": 7}
-                if decision.action == "search"
-                else {
-                    "url": str(decision.url),
-                    "offset": decision.offset,
-                    "max_characters": 6000,
-                    "section": decision.section,
-                }
+        if isinstance(decision, DirectoryResearchDecision):
+            state["curated_source_selection"] = list(decision.curated_source_ids)
+            state["curated_source_selection_fingerprint"] = fingerprint(
+                list(decision.curated_source_ids)
             )
-            operation_ref = tool_operation_ref(action_ref, name)
-            tool = RuntimeTool(
-                provider=self.tools,
+            context = context.model_copy(
+                update={"curated_source_selection": decision.curated_source_ids}
+            )
+            assert directory is not None
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":directory-guidance",
+                    actor="researcher",
+                    kind="curated-directory.guidance",
+                    summary="Advisory suggestions selected; no evidence acquired by selection.",
+                    occurred_at=utc_now(),
+                    data=timeline_data(
+                        {
+                            "guidance_exposed": True,
+                            "selected_count": len(decision.curated_source_ids),
+                            "selected": [
+                                {
+                                    "source_id": s.source_id,
+                                    "metadata_version": s.metadata_version,
+                                    "content_sha256": s.digest,
+                                    "origin_group": s.origin_group,
+                                }
+                                for s in directory.sources
+                                if s.source_id in decision.curated_source_ids
+                            ],
+                            "gaps": list(decision.gaps),
+                            "gap_search_available": context.directory_gap_search_available,
+                            "directory_gap_target": decision.directory_gap_target,
+                            "evidence_acquired": False,
+                        }
+                    ),
+                ),
+            )
+            if decision.directory_gap_target:
+                if state.get("directory_gap_search_used", False):
+                    reason = (
+                        "Directory-assisted gap search already used; "
+                        "ordinary exploration remains available."
+                    )
+                    await self.sessions.event(
+                        principal,
+                        run_ref,
+                        ResearchEvent(
+                            event_ref=action_ref + ":directory-gap-limited",
+                            actor="runtime",
+                            kind="curated-directory.gap-search-limited",
+                            summary=reason,
+                            occurred_at=utc_now(),
+                            data={"dispatched": False},
+                        ),
+                    )
+                    next_history.append(
+                        ResearchHistoryItem(
+                            action_ref=action_ref,
+                            action="error",
+                            summary=reason,
+                        )
+                    )
+                    state["history"] = [h.model_dump(mode="json") for h in next_history[-40:]]
+                    return StepResult(working_state=state)
+                state["directory_gap_search_used"] = True
+        if decision.action == "retrieve_knowledge":
+            if self.world_knowledge is None or decision.knowledge_query is None:
+                raise ValueError("world capability unavailable")
+            await context_check()
+            provider = WorldResearchTool(self.world_knowledge, principal, run_ref)
+            response = await RuntimeTool(
+                provider=provider,
                 repository=operations,
                 authorization=self.authorization,
                 gate=gate,
                 principal=principal,
                 agent_run_id=record.snapshot.agent_run_id,
                 versions=record.snapshot.versions,
-                policy=self.tools.policy(name),
+                policy=ToolPolicy(max_cost_usd=0, timeout_seconds=30),
                 telemetry=self.telemetry,
-                revalidate=self.tools.revalidate,
-            )
-            response = await tool.execute(
+                revalidate=provider.revalidate,
+            ).execute(
                 ToolRequest(
-                    operation_ref=operation_ref,
-                    tool_name=name,
-                    tool_version="v0.1",
-                    arguments=arguments,
+                    operation_ref=tool_operation_ref(action_ref, "research.retrieve_knowledge"),
+                    tool_name="research.retrieve_knowledge",
+                    tool_version=WORLD_RETRIEVAL_VERSION,
+                    information_boundary="OWNER",
+                    arguments=decision.knowledge_query.model_dump(mode="json"),
                 )
             )
+            values = response.content["revisions"]
+            if not isinstance(values, list):
+                raise ValueError("world receipt invalid")
+            try:
+                consulted = merge_world_context(
+                    context.world_context, tuple(WorldRevision.model_validate(x) for x in values)
+                )
+            except ValueError:
+                raise fail(
+                    ErrorCategory.RESOURCE_LIMIT_REACHED, "WORLD_CONTEXT_BOUND_OR_CHANGED"
+                ) from None
+            state["world_context"] = [item.model_dump(mode="json") for item in consulted]
+            next_history.append(
+                ResearchHistoryItem(
+                    action_ref=action_ref,
+                    action="retrieve_knowledge",
+                    specializations=context.selected_specializations,
+                    summary=decision.summary,
+                )
+            )
+            state["history"] = [x.model_dump(mode="json") for x in next_history[-40:]]
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":knowledge",
+                    actor="knowledge",
+                    kind="knowledge.retrieved",
+                    summary="Retrieved authorized prior understanding for investigation.",
+                    occurred_at=utc_now(),
+                    data={"revision_count": len(values)},
+                ),
+            )
+            return StepResult(working_state=state)
+        if decision.action in {"search", "search_parallel"}:
+            return await self._discover(
+                record, context, decision, state, action_ref, operations, gate, context_check
+            )
+        if decision.action == "inspect":
+            await context_check()
+            curated = directory.for_url(str(decision.url)) if directory else None
+            if curated is None and directory is not None:
+                candidate = next((c for c in context.candidates if c.url == decision.url), None)
+                if candidate is not None and candidate.curated_source_id:
+                    curated = next(
+                        (
+                            s
+                            for s in directory.sources
+                            if s.source_id == candidate.curated_source_id
+                        ),
+                        None,
+                    )
+                    if curated is None:
+                        raise fail(
+                            ErrorCategory.AUTHORIZATION_DENIED, "CURATED_SOURCE_LINEAGE_INVALID"
+                        )
+            condition = (
+                await self._directory_condition(curated, principal, run_ref, action_ref)
+                if curated
+                else "AVAILABLE"
+            )
+            if curated is not None and condition not in {
+                "AVAILABLE",
+                "UPDATED_METADATA",
+                "LOOKUP_FAILED",
+            }:
+                reason = "Curated source condition: " + condition + "; replan investigation."
+                await self.sessions.event(
+                    principal,
+                    run_ref,
+                    ResearchEvent(
+                        event_ref=action_ref + ":curated-source",
+                        actor="runtime",
+                        kind="curated-source.blocked",
+                        summary=reason,
+                        occurred_at=utc_now(),
+                        data={**curated.attribution(), "condition": condition},
+                    ),
+                )
+                next_history.append(
+                    ResearchHistoryItem(
+                        action_ref=action_ref,
+                        action="inspect",
+                        summary=reason,
+                        tool_status=SourceToolStatus.DENIED,
+                        curated_source_attribution=curated.attribution(),
+                    )
+                )
+                state["history"] = [item.model_dump(mode="json") for item in next_history[-40:]]
+                return StepResult(working_state=state)
+
+            async def check_curated_source() -> None:
+                if curated is not None:
+                    current_condition = await self._directory_condition(
+                        curated, principal, run_ref, action_ref
+                    )
+                    if current_condition not in {"AVAILABLE", "UPDATED_METADATA", "LOOKUP_FAILED"}:
+                        await self.sessions.event(
+                            principal,
+                            run_ref,
+                            ResearchEvent(
+                                event_ref=action_ref + ":curated-source-revoked",
+                                actor="runtime",
+                                kind="curated-source.blocked",
+                                summary="Selected curated source became " + current_condition,
+                                occurred_at=utc_now(),
+                                data={**curated.attribution(), "condition": current_condition},
+                            ),
+                        )
+                        raise fail(
+                            ErrorCategory.AUTHORIZATION_DENIED, "CURATED_SOURCE_NO_LONGER_AVAILABLE"
+                        )
+
+            async def revalidate_inspection(request: ToolRequest, response: ToolResponse) -> None:
+                await self.tools.revalidate(request, response)
+                await check_curated_source()
+
+            name = "research.inspect"
+            request = ToolRequest(
+                operation_ref=tool_operation_ref(action_ref, name),
+                tool_name=name,
+                tool_version="v0.1",
+                arguments={
+                    "url": str(decision.url),
+                    "offset": decision.offset,
+                    "max_characters": 6000,
+                    "section": decision.section,
+                },
+            )
+            operation_ref = request.operation_ref
+            tool = RuntimeTool(
+                provider=self.tools,
+                repository=operations,
+                authorization=self.authorization,
+                gate=InspectionGate(gate, check_curated_source),
+                principal=principal,
+                agent_run_id=record.snapshot.agent_run_id,
+                versions=record.snapshot.versions,
+                policy=self.tools.policy(name),
+                telemetry=self.telemetry,
+                revalidate=revalidate_inspection,
+            )
+            response = await tool.execute(request)
             await context_check()
             await gate.check()
             data: dict[str, Any] = {
+                **({"curated_source_attribution": curated.attribution()} if curated else {}),
                 "operation_ref": operation_ref,
                 "tool": name,
                 "cost_usd": response.cost_usd,
+                "discovery_capability_ref": next(
+                    (
+                        c.capability_ref
+                        for c in context.discovery_capabilities
+                        if c.tool_name == name
+                    ),
+                    None,
+                ),
+                "registry_options": decision.registry_options.model_dump(mode="json")
+                if decision.registry_options
+                else None,
             }
             observed_refs: tuple[str, ...] = ()
             result: SearchResult | InspectionResult
-            if decision.action == "search":
-                result = SearchResult.model_validate(response.content)
+            result_inspection = InspectionResult.model_validate(response.content)
+            result = result_inspection
+            if result.status == SourceToolStatus.OK and result_inspection.observation:
+                observation = result_inspection.observation
+                if (
+                    result_inspection.retention_until is None
+                    or result_inspection.rights_ref is None
+                ):
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_SOURCE_PERMIT_MISSING")
+                permit = SourcePermit(
+                    observation_ref=observation.observation_ref,
+                    rights_ref=result_inspection.rights_ref,
+                    expires_at=min(
+                        result_inspection.retention_until,
+                        (await self.sessions.live_record(principal, run_ref)).expires_at,
+                    )
+                    if launch.focused_scope
+                    else result_inspection.retention_until,
+                    display_excerpt=True,
+                    offset=result_inspection.text_offset or 0,
+                    source_type=result_inspection.source_type or "text",
+                    truncated=result_inspection.truncated,
+                    attribution_notice=result_inspection.attribution_notice,
+                    license_url=result_inspection.license_url,
+                    source_mapping_url=result_inspection.source_mapping_url,
+                    acquisition_origin=result_inspection.acquisition_origin,
+                    source_lineage=tuple(str(url) for url in result_inspection.source_lineage),
+                    lineage_rights_refs=result_inspection.lineage_rights_refs,
+                )
+                await self.sessions.store_source(principal, run_ref, observation, permit)
+                observed_refs = (observation.observation_ref,)
+                state["observation_refs"] = list(
+                    dict.fromkeys([*allowed_refs, observation.observation_ref])
+                )
+                windows = {item.observation_ref: item for item in context.inspection_windows}
+                windows[observation.observation_ref] = ResearchInspectionWindow(
+                    observation_ref=observation.observation_ref,
+                    offset=permit.offset,
+                    total_characters=result_inspection.total_characters
+                    or len(observation.excerpt or ""),
+                    sections=result_inspection.sections,
+                    source_type=permit.source_type,
+                    truncated=permit.truncated,
+                    # Stripping excerpt-edge whitespace can shorten this length.
+                    # Continuing here may overlap, but cannot skip unseen text.
+                    continuation_offset=min(
+                        result_inspection.total_characters or len(observation.excerpt or ""),
+                        permit.offset + len(observation.excerpt or ""),
+                    )
+                    if permit.truncated
+                    else None,
+                )
+                state["inspection_windows"] = [
+                    item.model_dump(mode="json") for item in windows.values()
+                ]
+                data.update(
+                    {
+                        "observation_ref": observation.observation_ref,
+                        "source_url": str(observation.source_url),
+                        "offset": permit.offset,
+                        "source_type": permit.source_type,
+                        "rights_ref": permit.rights_ref,
+                        "truncated": permit.truncated,
+                        "sections": list(result_inspection.sections),
+                        "license_url": str(permit.license_url) if permit.license_url else None,
+                        "acquisition_origin": permit.acquisition_origin,
+                    }
+                )
                 candidates = {str(item.url): item for item in context.candidates}
-                for item in result.candidates:
-                    candidates[str(item.url)] = ResearchCandidate(
-                        url=item.url,
-                        title=item.title,
-                        eligibility="ELIGIBLE" if item.source_rights_eligible else "DENIED",
-                        reason=item.admission_reason,
+                for locator in result_inspection.nav_candidates:
+                    candidates[str(locator.url)] = ResearchCandidate(
+                        curated_source_id=curated.source_id if curated else None,
+                        url=locator.url,
+                        title=locator.label,
+                        eligibility="ELIGIBLE",
+                        reason="Independent original-page navigation locator; not evidence.",
                     )
                 state["candidates"] = [
                     item.model_dump(mode="json") for item in list(candidates.values())[-40:]
                 ]
-                data.update(
-                    {
-                        "query": decision.query,
-                        "status": result.status,
-                        "candidates": [item.model_dump(mode="json") for item in result.candidates],
-                    }
-                )
-            else:
-                result_inspection = InspectionResult.model_validate(response.content)
-                result = result_inspection
-                if result.status == SourceToolStatus.OK and result_inspection.observation:
-                    observation = result_inspection.observation
-                    if (
-                        result_inspection.retention_until is None
-                        or result_inspection.rights_ref is None
-                    ):
-                        raise fail(
-                            ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_SOURCE_PERMIT_MISSING"
-                        )
-                    permit = SourcePermit(
-                        observation_ref=observation.observation_ref,
-                        rights_ref=result_inspection.rights_ref,
-                        expires_at=result_inspection.retention_until,
-                        display_excerpt=True,
-                        offset=result_inspection.text_offset or 0,
-                        source_type=result_inspection.source_type or "text",
-                        truncated=result_inspection.truncated,
-                        attribution_notice=result_inspection.attribution_notice,
-                        license_url=result_inspection.license_url,
-                        source_mapping_url=result_inspection.source_mapping_url,
-                        acquisition_origin=result_inspection.acquisition_origin,
-                        source_lineage=tuple(str(url) for url in result_inspection.source_lineage),
-                        lineage_rights_refs=result_inspection.lineage_rights_refs,
-                    )
-                    await self.sessions.store_source(principal, run_ref, observation, permit)
-                    observed_refs = (observation.observation_ref,)
-                    state["observation_refs"] = list(
-                        dict.fromkeys([*allowed_refs, observation.observation_ref])
-                    )
-                    windows = {item.observation_ref: item for item in context.inspection_windows}
-                    windows[observation.observation_ref] = ResearchInspectionWindow(
-                        observation_ref=observation.observation_ref,
-                        offset=permit.offset,
-                        total_characters=result_inspection.total_characters
-                        or len(observation.excerpt or ""),
-                        sections=result_inspection.sections,
-                        source_type=permit.source_type,
-                        truncated=permit.truncated,
-                    )
-                    state["inspection_windows"] = [
-                        item.model_dump(mode="json") for item in windows.values()
-                    ]
-                    data.update(
-                        {
-                            "observation_ref": observation.observation_ref,
-                            "source_url": str(observation.source_url),
-                            "offset": permit.offset,
-                            "source_type": permit.source_type,
-                            "rights_ref": permit.rights_ref,
-                            "truncated": permit.truncated,
-                            "sections": list(result_inspection.sections),
-                            "license_url": str(permit.license_url) if permit.license_url else None,
-                            "acquisition_origin": permit.acquisition_origin,
-                        }
-                    )
-                    candidates = {str(item.url): item for item in context.candidates}
-                    for locator in result_inspection.nav_candidates:
-                        candidates[str(locator.url)] = ResearchCandidate(
-                            url=locator.url,
-                            title=locator.label,
-                            eligibility="ELIGIBLE",
-                            reason="Independent original-page navigation locator; not evidence.",
-                        )
-                    state["candidates"] = [
-                        item.model_dump(mode="json") for item in list(candidates.values())[-40:]
-                    ]
-                    data["nav_candidates"] = [
-                        locator.model_dump(mode="json")
-                        for locator in result_inspection.nav_candidates
-                    ]
-                data["status"] = result.status
+                data["nav_candidates"] = [
+                    locator.model_dump(mode="json") for locator in result_inspection.nav_candidates
+                ]
+            data["status"] = result.status
             data["reason"] = result.reason
+            if curated is not None:
+                data["directory_use"] = "INSPECTION_ATTEMPT"
+                data["suggestion_selected"] = curated.source_id in state.get(
+                    "curated_source_selection", []
+                )
+                data["evidence_acquired"] = bool(observed_refs)
             await self.sessions.event(
                 principal,
                 run_ref,
@@ -656,17 +1894,87 @@ class ResearchExecution:
                 ResearchHistoryItem(
                     action_ref=action_ref,
                     action=decision.action,
+                    specializations=context.selected_specializations,
                     summary=timeline_summary(decision.summary) + " Tool outcome: " + result.reason,
+                    tool_status=result.status,
+                    curated_source_attribution=curated.attribution() if curated else None,
+                    discovery_capability_ref=data["discovery_capability_ref"],
+                    discovery_query=None,
+                    registry_options=decision.registry_options,
                     observation_refs=observed_refs,
                 )
             )
             state["history"] = [item.model_dump(mode="json") for item in next_history[-40:]]
             return StepResult(working_state=state)
         next_history.append(
-            ResearchHistoryItem(action_ref=action_ref, action="finish", summary=decision.summary)
+            ResearchHistoryItem(
+                action_ref=action_ref,
+                action="finish",
+                summary=decision.summary,
+                specializations=context.selected_specializations,
+            )
         )
         context = context.model_copy(update={"history": tuple(next_history[-40:])})
         proposal = await agent.propose(context, operation_ref=action_ref + ":propose")
+        # An exhausted investigation can first consume expertise during synthesis.
+        if specialization is not None:
+            binding = next(
+                (
+                    b
+                    for b in specialization.bindings
+                    if b.task_scope == "investigation" and not b.evaluator
+                ),
+                None,
+            )
+            if binding is not None:
+                selected = binding.references
+                context = context.model_copy(
+                    update={
+                        "specialization_catalog": binding.catalog,
+                        "selected_specializations": selected,
+                    }
+                )
+                if "specialization_catalog" in working:
+                    working["selected_specializations"] = [
+                        r.model_dump(mode="json") for r in selected
+                    ]
+        expected_investigation = research_investigation_binding(context)[1]
+        if context.specialization_catalog is not None or specialization is not None:
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":review:context",
+                    actor="application",
+                    kind="research.review-context",
+                    summary="Exact skill context admitted for independent review.",
+                    occurred_at=utc_now(),
+                    data={
+                        "investigation_fingerprint": expected_investigation,
+                        "catalog_fingerprint": fingerprint(
+                            context.specialization_catalog.model_dump(mode="json")
+                        )
+                        if context.specialization_catalog is not None
+                        else None,
+                        "selected": [ref.model_dump(mode="json") for ref in selected],
+                        **(
+                            {
+                                "empty_catalog": context.specialization_catalog.model_dump(
+                                    mode="json"
+                                )
+                            }
+                            if context.specialization_catalog is not None
+                            and not context.specialization_catalog.definitions
+                            else {}
+                        ),
+                        **(
+                            {"selection_operation_ref": binding.selection_operation_ref}
+                            if specialization is not None and binding is not None
+                            else {}
+                        ),
+                    },
+                ),
+            )
         review_event = await self.sessions.event(
             principal,
             run_ref,
@@ -680,18 +1988,58 @@ class ResearchExecution:
             ),
         )
         review = await ResearchReviewer(
-            model=model, max_output_tokens=min(5000, record.limits.max_output_tokens)
+            model=model,
+            specialization=specialization,
+            max_output_tokens=min(5000, record.limits.max_output_tokens),
+            sufficiency_review=record.snapshot.versions.capability_versions.get(
+                "evidence-sufficiency"
+            )
+            == SUFFICIENCY_VERSION,
         ).review(
             intent,
             proposal,
             sources,
+            advisory=context.advisory,
+            focused_scope=launch.focused_scope,
             operation_ref=action_ref + ":review",
             assessed_at=review_event.occurred_at,
             history=context.history,
+            investigation=context,
+            historical_context=context.historical_context,
             original_dialogue=context.original_dialogue,
+            qualification_provenance_version="v0.3"
+            if record.snapshot.versions.capability_versions.get("attention-qualifications")
+            == "v0.9"
+            else "v0.2"
+            if record.snapshot.versions.capability_versions.get("attention-qualifications")
+            == "v0.8"
+            else "v0.1",
+            qualification_provenance=record.snapshot.versions.capability_versions.get(
+                "attention-qualifications"
+            )
+            in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8", "v0.9"},
+            attention_selection_available=(
+                record.snapshot.versions.capability_versions.get("attention-research-boundary")
+                == "v0.1"
+            ),
             dialogue_status=context.dialogue_status,
             dialogue_limitations=context.dialogue_limitations,
+            world_knowledge_available=context.world_knowledge_available,
+            continuity_review=record.snapshot.versions.capability_versions.get("world-review")
+            in {"v0.5", "v0.6", "v0.7"},
+            continuity_review_version=(
+                "v0.7"
+                if record.snapshot.versions.capability_versions.get("world-review") == "v0.7"
+                else "v0.6"
+                if record.snapshot.versions.capability_versions.get("world-review") == "v0.6"
+                else "v0.5"
+            ),
         )
+        if (
+            review.sufficiency_version
+            and review.investigation_fingerprint != expected_investigation
+        ):
+            raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REVIEW_CONTEXT_MISMATCH")
         await self.sessions.event(
             principal,
             run_ref,
@@ -706,14 +2054,18 @@ class ResearchExecution:
                         "verdict": review.verdict,
                         "disposition": review.publication_disposition,
                         "issues": [issue.model_dump(mode="json") for issue in review.issues],
+                        **(
+                            {"coverage": review.sufficiency.model_dump(mode="json")}
+                            if review.sufficiency is not None
+                            and context.curated_sources is not None
+                            else {}
+                        ),
                     }
                 ),
             ),
         )
-        if (
-            review.publication_disposition == "WITHHELD"
-            and int(state["review_attempts"]) < 1
-            and remaining > 1
+        if research_revision_allowed(
+            review, revisions=int(state["review_attempts"]), remaining_actions=remaining
         ):
             state["review_attempts"] = int(state["review_attempts"]) + 1
             state["objections"] = [
@@ -728,7 +2080,10 @@ class ResearchExecution:
                 ]
             next_history.append(
                 ResearchHistoryItem(
-                    action_ref=action_ref + ":review", action="review", summary=review.summary
+                    action_ref=action_ref + ":review",
+                    action="review",
+                    summary=review.summary,
+                    specializations=context.selected_specializations,
                 )
             )
             state["history"] = [item.model_dump(mode="json") for item in next_history[-40:]]
@@ -751,13 +2106,273 @@ class ResearchExecution:
                 },
             ),
         )
-        await self.sessions.finish(
-            principal,
-            run_ref,
-            intent,
-            ResearchCompletion(
-                proposal=proposal, review=review, disposition=review.publication_disposition
-            ),
+        completion = ResearchCompletion(
+            proposal=proposal, review=review, disposition=review.publication_disposition
         )
+        if launch.focused_scope is not None:
+            await self.sessions.finish(principal, run_ref, intent, completion)
+            return StepResult(working_state=state, result_ref="research-result:" + run_ref)
+        composition = None
+        selection = None
+        semantic_meaning = (
+            record.snapshot.versions.capability_versions.get("attention-meaning") == "v0.1"
+        )
+        reviewed_meaning = None
+        brief_input = None
+        if completion.disposition != "WITHHELD" and (
+            launch.program.attention_approval_ref or launch.program.brief_composition_approval_ref
+        ):
+            metadata = (
+                publication_source_catalog(sources, await self.sessions.permits(principal, run_ref))
+                if semantic_meaning
+                else None
+            )
+            brief_input = composition_input(
+                intent, completion, sources, publication_sources=metadata
+            )
+        if launch.program.attention_approval_ref and completion.disposition != "WITHHELD":
+            if self.attention is None:
+                raise ValueError("approved attention capability unavailable")
+            deadline = await self.attention.repository.deadline(principal, run_ref)
+            assert brief_input is not None
+            need = AttentionNeed(
+                tracking_ref=launch.admission.tracking_ref,
+                edit_token=launch.admission.expected_edit_token,
+                brief=brief_input,
+                occurrence_ref=str(launch.start.input["execution_key"])
+                if launch.start.input.get("execution_key")
+                else None,
+            )
+            try:
+                attention_decision = await self.attention.evaluate(
+                    principal,
+                    (need,),
+                    model=model,
+                    specialization=specialization,
+                    operation_key=run_ref + ":attention",
+                    runtime_run_ref=record.snapshot.agent_run_id,
+                    expires_at=deadline,
+                    committed_world=tuple(
+                        WorldRevision.model_validate(x) for x in working.get("world_context", [])
+                    ),
+                    max_output_tokens=record.limits.max_output_tokens,
+                    semantic_meaning=semantic_meaning,
+                    qualifications=not semantic_meaning
+                    and record.snapshot.versions.capability_versions.get("attention-qualifications")
+                    in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8", "v0.9"},
+                    qualification_shared_scope=not semantic_meaning
+                    and record.snapshot.versions.capability_versions.get(
+                        "attention-qualification-prompt"
+                    )
+                    in {
+                        "attention-proposal-v0.5",
+                        "attention-proposal-v0.6",
+                        "attention-proposal-v0.7",
+                        "attention-proposal-v0.8",
+                    },
+                    qualification_partitions=not semantic_meaning
+                    and record.snapshot.versions.capability_versions.get("attention-qualifications")
+                    in {"v0.6", "v0.7", "v0.8", "v0.9"},
+                    qualification_mechanical_coverage=not semantic_meaning
+                    and record.snapshot.versions.capability_versions.get("attention-qualifications")
+                    == "v0.9",
+                    qualification_source_scopes=not semantic_meaning
+                    and record.snapshot.versions.capability_versions.get("attention-qualifications")
+                    in {"v0.7", "v0.8", "v0.9"},
+                )
+                selection = attention_selection(need, attention_decision)
+                if semantic_meaning:
+                    assert isinstance(attention_decision.proposal, AttentionProposalV04)
+                    reviewed_meaning = next(
+                        m
+                        for m in attention_decision.proposal.communication_meanings
+                        if m.need_ref == need.need_ref
+                    )
+            except Exception:
+                await self.tools.revalidate_evidence(principal, run_ref)
+                await context_check()
+                await self.sessions.event(
+                    principal,
+                    run_ref,
+                    ResearchEvent(
+                        event_ref=action_ref + ":attention-failed",
+                        actor="attention",
+                        kind="attention.failed",
+                        summary="Attention failed; research retained without a final brief.",
+                        occurred_at=completion.review.assessed_at,
+                    ),
+                )
+                await self.sessions.finish(principal, run_ref, intent, completion)
+                raise
+
+        if (
+            launch.program.brief_composition_approval_ref is not None
+            and completion.disposition != "WITHHELD"
+            and (selection is None or selection.communicate)
+        ):
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":composition-started",
+                    actor="composer",
+                    kind="brief.composition.started",
+                    summary="Final brief composition admitted.",
+                    occurred_at=utc_now(),
+                    data={
+                        "approval_ref": launch.program.brief_composition_approval_ref,
+                        "composer_version": "brief-composer-v0.1",
+                        "prompt_version": "brief-composition-v0.10"
+                        if semantic_meaning
+                        else "brief-composition-v0.9"
+                        if selection
+                        and record.snapshot.versions.capability_versions.get("brief-rendering")
+                        == "v0.2"
+                        else "brief-composition-v0.8"
+                        if selection
+                        and record.snapshot.versions.capability_versions.get("brief-rendering")
+                        == "v0.1"
+                        else "brief-composition-v0.7"
+                        if selection
+                        and record.snapshot.versions.capability_versions.get(
+                            "attention-qualifications"
+                        )
+                        == "v0.9"
+                        else "brief-composition-v0.6"
+                        if selection and selection.qualification_catalog_version
+                        else "brief-composition-v0.5"
+                        if selection and selection.version == "brief-selection-v0.3"
+                        else "brief-composition-v0.4"
+                        if selection and selection.version == "brief-selection-v0.2"
+                        else "brief-composition-v0.3"
+                        if selection is not None
+                        else "brief-composition-v0.2"
+                        if proposal.world_knowledge is not None
+                        else "brief-composition-v0.1",
+                        "fidelity_version": "brief-fidelity-v0.12"
+                        if semantic_meaning
+                        else "brief-fidelity-v0.11"
+                        if selection
+                        and record.snapshot.versions.capability_versions.get("brief-rendering")
+                        == "v0.2"
+                        else "brief-fidelity-v0.10"
+                        if selection
+                        and record.snapshot.versions.capability_versions.get("brief-rendering")
+                        == "v0.1"
+                        else "brief-fidelity-v0.9"
+                        if selection
+                        and record.snapshot.versions.capability_versions.get(
+                            "attention-qualifications"
+                        )
+                        == "v0.9"
+                        else "brief-fidelity-v0.8"
+                        if selection and selection.qualification_catalog_version
+                        else "brief-fidelity-v0.7"
+                        if selection and selection.version == "brief-selection-v0.3"
+                        else "brief-fidelity-v0.6"
+                        if selection and selection.version == "brief-selection-v0.2"
+                        else "brief-fidelity-v0.5"
+                        if selection is not None
+                        else "brief-fidelity-v0.4"
+                        if proposal.world_knowledge is not None
+                        else FIDELITY_VERSION,
+                    },
+                ),
+            )
+            try:
+                assert brief_input is not None
+                composition = await BriefComposer(
+                    model,
+                    specialization=specialization,
+                    max_output_tokens=min(5000, record.limits.max_output_tokens),
+                    max_attempts=self.composition_attempts,
+                    rendering_contract_enabled=record.snapshot.versions.capability_versions.get(
+                        "brief-rendering"
+                    )
+                    in {"v0.1", "v0.2"},
+                    rendering_package_version=(
+                        "brief-rendering-package-v0.2"
+                        if record.snapshot.versions.capability_versions.get("brief-rendering")
+                        == "v0.2"
+                        else "brief-rendering-package-v0.1"
+                    ),
+                    mechanical_coverage_enabled=not semantic_meaning
+                    and record.snapshot.versions.capability_versions.get("attention-qualifications")
+                    == "v0.9",
+                ).compose(
+                    brief_input,
+                    operation_ref=action_ref + ":brief",
+                    now=utc_now,
+                    selection=selection,
+                    communication_meaning=reviewed_meaning,
+                )
+            except Exception:
+                # Persist a truthful failure without swallowing uncertain charges.
+                await self.sessions.event(
+                    principal,
+                    run_ref,
+                    ResearchEvent(
+                        event_ref=action_ref + ":composition-failed",
+                        actor="composer",
+                        kind="brief.composition.failed",
+                        summary="Final composition failed; no final brief was published.",
+                        occurred_at=utc_now(),
+                    ),
+                )
+                # Retain evaluated research independently of final communication.
+                # Its publication fence still applies; the failed Runtime state
+                # and missing final record prevent any successful-final claim.
+                await self.tools.revalidate_evidence(principal, run_ref)
+                await context_check()
+                await self.sessions.finish(principal, run_ref, intent, completion)
+                raise
+            if composition.attempts[-1].rendering_conflict is not None:
+                conflict = composition.attempts[-1].rendering_conflict
+                await self.sessions.event(
+                    principal,
+                    run_ref,
+                    ResearchEvent(
+                        event_ref=action_ref + ":rendering-conflict",
+                        actor="composer",
+                        kind="brief.rendering.unrenderable",
+                        summary="Rendering conflict preserved for bounded Attention reassessment.",
+                        occurred_at=utc_now(),
+                        data={
+                            "package_fingerprint": conflict.package_fingerprint,
+                            "affected_refs": list(conflict.affected_refs),
+                        },
+                    ),
+                )
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":composition-completed",
+                    actor="fidelity" if composition.attempts[-1].fidelity else "composer",
+                    kind="brief.composition.completed",
+                    summary="Fidelity gates passed; final publication is pending."
+                    if composition.disposition == "PUBLISHED"
+                    else "Fidelity gates withheld final publication.",
+                    occurred_at=utc_now(),
+                    data={
+                        "disposition": composition.disposition,
+                        "attempts": len(composition.attempts),
+                        "input_fingerprint": composition.input_fingerprint,
+                        "review_refs": [
+                            item.fidelity.review_ref
+                            for item in composition.attempts
+                            if item.fidelity
+                        ],
+                    },
+                ),
+            )
+        if composition is None:
+            await self.sessions.finish(principal, run_ref, intent, completion)
+        else:
+            await self.tools.revalidate_evidence(principal, run_ref)
+            await context_check()
+            await self.sessions.finish(principal, run_ref, intent, completion, composition)
         state["history"] = [item.model_dump(mode="json") for item in next_history[-40:]]
+        if completion.disposition == "WITHHELD" and isinstance(self.model, LocalAcceptanceBudget):
+            await self.model.stop_campaign("SEMANTIC_VETO")
         return StepResult(working_state=state, result_ref="research-result:" + run_ref)

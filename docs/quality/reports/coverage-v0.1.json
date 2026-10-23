@@ -1,0 +1,1822 @@
+{
+  "version": "qe-coverage-v0.1",
+  "baseline_revision": "cfdabd18c0bea2f20885cf0ce2e66cbfbec3cb66",
+  "input_sha256": {
+    "docs/product/pii-functional-capability-baseline.xlsx": "404396000653fc29723e60be7377d63eb4366e54f132d1b9ad3a7fb2ef1cea44",
+    "docs/quality/registry-v0.1.json": "bdfc41530e917b9e49c27f78965a993c6b25ac514e1c4b78faaa84a4384748f4",
+    "docs/quality/nfr-v0.1.json": "2e4c764ae48f4cab47f65444c7b375655d40fe477132249a3ce59d8feac7211b",
+    "docs/quality/schemas/registry-v0.1.schema.json": "c0a98381f97c5cb4d864bcdcb593db5f0319353b926560f99f50c2bc75181bef",
+    "docs/quality/schemas/nfr-v0.1.schema.json": "dfd9bc261591320fe614cb587a754c1ac53b0d9d4b59361de46d656bd5c25279",
+    "scripts/quality/traceability.py": "4e72cccd8d7b59f43fe237f973ff7343317fd466faa468075f570c383fbff493"
+  },
+  "valid": true,
+  "errors": [],
+  "warnings": [
+    "NFR behavior/verification gap: NFR-AVAIL-01",
+    "NFR behavior/verification gap: NFR-CON-01",
+    "NFR behavior/verification gap: NFR-COST-01",
+    "NFR behavior/verification gap: NFR-DATA-01",
+    "NFR behavior/verification gap: NFR-OBS-01",
+    "NFR behavior/verification gap: NFR-OPS-01",
+    "NFR behavior/verification gap: NFR-PERF-01",
+    "NFR behavior/verification gap: NFR-REL-01",
+    "NFR behavior/verification gap: NFR-RES-01",
+    "NFR behavior/verification gap: NFR-SEC-01",
+    "NFR behavior/verification gap: NFR-UX-01",
+    "behavior verification gap: BRF-06-B03",
+    "behavior verification gap: RES-05-B03",
+    "behavior verification gap: RES-05-B05",
+    "behavior verification gap: RES-05-B06",
+    "behavior verification gap: RES-05-B07",
+    "behavior verification gap: RES-05-B08",
+    "behavior verification gap: RES-05-B09",
+    "behavior verification gap: RES-05-B10",
+    "behavior verification gap: RES-05-B11",
+    "behavior verification gap: RES-05-B12",
+    "behavior verification gap: USR-09-B03",
+    "scenario without executable mapping: SCN-BRF06-SEMANTIC-03@v1",
+    "scenario without executable mapping: SCN-RES05-FOUNDATION-05@v1",
+    "scenario without executable mapping: SCN-RES05-FOUNDATION-06@v1",
+    "scenario without executable mapping: SCN-RES05-FOUNDATION-07@v1",
+    "scenario without executable mapping: SCN-RES05-FOUNDATION-08@v1",
+    "scenario without executable mapping: SCN-RES05-FOUNDATION-09@v1",
+    "scenario without executable mapping: SCN-RES05-FOUNDATION-10@v1",
+    "scenario without executable mapping: SCN-RES05-FOUNDATION-11@v1",
+    "scenario without executable mapping: SCN-RES05-FOUNDATION-12@v1",
+    "scenario without executable mapping: SCN-RES05-SEMANTIC-03@v1",
+    "scenario without executable mapping: SCN-USR09-SEMANTIC-03@v1"
+  ],
+  "metrics": {
+    "functional_denominator": 78,
+    "accounted": 78,
+    "definition_states": {
+      "DEFINED": 3,
+      "TO_DEFINE": 75
+    },
+    "defined_behaviors": 20,
+    "mapped_behaviors": 9,
+    "scenarios": 20,
+    "mappings": 37,
+    "scenario_mappings": 14,
+    "component_only_mappings": 23,
+    "current_registry_executions": 0,
+    "current_registry_passes": 0,
+    "collection_valid": "UNVERIFIED",
+    "semantic_adequacy": "NOT_ESTABLISHED",
+    "owner_acceptance": "NOT_ASSESSED_BY_THIS_REGISTRY",
+    "nfr_denominator": 11,
+    "approved_nfr_targets": 0
+  },
+  "capabilities": [
+    {
+      "id": "INT-01",
+      "row": "2",
+      "name": "Natural-language intent capture",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "INT-02",
+      "row": "3",
+      "name": "Intent interpretation and canonicalization",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "INT-03",
+      "row": "4",
+      "name": "Clarification and fidelity review",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "INT-04",
+      "row": "5",
+      "name": "Intent editing and revision",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "INT-05",
+      "row": "6",
+      "name": "Intent removal and cancellation",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "INT-06",
+      "row": "7",
+      "name": "Full intent lifecycle",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "INT-07",
+      "row": "8",
+      "name": "Feasibility and support assessment",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "FUL-01",
+      "row": "9",
+      "name": "Adaptive fulfilment planning",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "FUL-02",
+      "row": "10",
+      "name": "On-demand research",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "FUL-03",
+      "row": "11",
+      "name": "Scheduled recurring execution",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "FUL-04",
+      "row": "12",
+      "name": "Event-triggered research",
+      "status": "Not Started",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "FUL-05",
+      "row": "13",
+      "name": "Recurring run lifecycle",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "FUL-06",
+      "row": "14",
+      "name": "Context assembly for research",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "FUL-07",
+      "row": "15",
+      "name": "Cross-capability orchestration",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "FUL-08",
+      "row": "16",
+      "name": "Investigation history and provenance",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "RES-01",
+      "row": "17",
+      "name": "Adaptive investigative reasoning",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "RES-02",
+      "row": "18",
+      "name": "Search provider abstraction",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "RES-03",
+      "row": "19",
+      "name": "Original source inspection",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "RES-04",
+      "row": "20",
+      "name": "Finding and evidence provenance",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "RES-05",
+      "row": "21",
+      "name": "Evidence sufficiency reasoning",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "DEFINED",
+      "behaviors": 12,
+      "mapped_behaviors": 3,
+      "scenario_states": {
+        "GAP": 9,
+        "NOT_RUN": 3
+      }
+    },
+    {
+      "id": "RES-06",
+      "row": "22",
+      "name": "Independent research evaluation",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "RES-07",
+      "row": "23",
+      "name": "Contradiction handling",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "RES-08",
+      "row": "24",
+      "name": "Research efficiency and reuse",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "RES-09",
+      "row": "25",
+      "name": "Generic research skills",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "RES-10",
+      "row": "26",
+      "name": "Domain-specialized skills",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "RES-11",
+      "row": "27",
+      "name": "Specialization lifecycle",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "WLD-01",
+      "row": "28",
+      "name": "Reusable World Knowledge",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "WLD-02",
+      "row": "29",
+      "name": "World Knowledge retrieval",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "WLD-03",
+      "row": "30",
+      "name": "Knowledge consolidation",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "WLD-04",
+      "row": "31",
+      "name": "Freshness and revalidation",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "WLD-05",
+      "row": "32",
+      "name": "Signal identity and deduplication",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "WLD-06",
+      "row": "33",
+      "name": "Signal continuity",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "WLD-07",
+      "row": "34",
+      "name": "Meaningful-change analysis",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "WLD-08",
+      "row": "35",
+      "name": "Temporal world understanding",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "WLD-09",
+      "row": "36",
+      "name": "Cross-user knowledge reuse",
+      "status": "Not Started",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "USR-01",
+      "row": "37",
+      "name": "User Knowledge learning",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "USR-02",
+      "row": "38",
+      "name": "Knowledge reflection",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "USR-03",
+      "row": "39",
+      "name": "Knowledge user controls",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "USR-04",
+      "row": "40",
+      "name": "Learning and personalization consent",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "USR-05",
+      "row": "41",
+      "name": "Task-specific personalization retrieval",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "USR-06",
+      "row": "42",
+      "name": "Personalized research",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "USR-07",
+      "row": "43",
+      "name": "Personal relevance scoring",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "USR-08",
+      "row": "44",
+      "name": "Brief feedback capture",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "USR-09",
+      "row": "45",
+      "name": "Feedback-driven learning",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "DEFINED",
+      "behaviors": 4,
+      "mapped_behaviors": 3,
+      "scenario_states": {
+        "GAP": 4
+      }
+    },
+    {
+      "id": "USR-10",
+      "row": "46",
+      "name": "Longitudinal personalized adaptation",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "BRF-01",
+      "row": "47",
+      "name": "Evidence-backed research outcome",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "BRF-02",
+      "row": "48",
+      "name": "Final user brief composition",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "BRF-03",
+      "row": "49",
+      "name": "Brief history",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "BRF-04",
+      "row": "50",
+      "name": "In-app briefing inbox",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "BRF-05",
+      "row": "51",
+      "name": "External brief delivery",
+      "status": "Not Started",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "BRF-06",
+      "row": "52",
+      "name": "Attention and delivery policy",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "DEFINED",
+      "behaviors": 4,
+      "mapped_behaviors": 3,
+      "scenario_states": {
+        "INCONCLUSIVE": 2,
+        "NOT_RUN": 2
+      }
+    },
+    {
+      "id": "BRF-07",
+      "row": "53",
+      "name": "Exposure history",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "BRF-08",
+      "row": "54",
+      "name": "Correction and retraction delivery",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "BRF-09",
+      "row": "55",
+      "name": "Alternative output formats",
+      "status": "Not Started",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "UX-01",
+      "row": "56",
+      "name": "Authenticated responsive application",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "UX-02",
+      "row": "57",
+      "name": "Intent management UI",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "UX-03",
+      "row": "58",
+      "name": "Research result inspection",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "UX-04",
+      "row": "59",
+      "name": "Conversation about briefs",
+      "status": "Not Started",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "UX-05",
+      "row": "60",
+      "name": "Targeted deeper investigation",
+      "status": "Not Started",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "UX-06",
+      "row": "61",
+      "name": "Monitoring controls",
+      "status": "Not Started",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "UX-07",
+      "row": "62",
+      "name": "Explain personalization influence",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "ADM-01",
+      "row": "63",
+      "name": "Five-view Research Workbench",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "ADM-02",
+      "row": "64",
+      "name": "Complete intent journey dashboard",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "ADM-03",
+      "row": "65",
+      "name": "Admin roles and audit",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "ADM-04",
+      "row": "66",
+      "name": "Operational health dashboard",
+      "status": "Not Started",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "ADM-05",
+      "row": "67",
+      "name": "Administrative cost reporting",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "PLT-01",
+      "row": "68",
+      "name": "Shared agent execution runtime",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "PLT-02",
+      "row": "69",
+      "name": "Application API and persistence",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "PLT-03",
+      "row": "70",
+      "name": "Identity and access controls",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "PLT-04",
+      "row": "71",
+      "name": "Privacy and data lifecycle",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "PLT-05",
+      "row": "72",
+      "name": "Usage budgets and safeguards",
+      "status": "Complete",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "PLT-06",
+      "row": "73",
+      "name": "End-to-end observability",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "PLT-07",
+      "row": "74",
+      "name": "Production resilience/security audit",
+      "status": "Not Started",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "QLT-01",
+      "row": "75",
+      "name": "Intent semantic evaluation",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "QLT-02",
+      "row": "76",
+      "name": "Research semantic evaluation",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "QLT-03",
+      "row": "77",
+      "name": "Longitudinal intelligence evaluation",
+      "status": "Not Started",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "QLT-04",
+      "row": "78",
+      "name": "Personalization benefit evaluation",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    },
+    {
+      "id": "QLT-05",
+      "row": "79",
+      "name": "End-to-end product acceptance",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "definition": "TO_DEFINE",
+      "behaviors": 0,
+      "mapped_behaviors": 0,
+      "scenario_states": {}
+    }
+  ],
+  "selectors": [
+    {
+      "id": "MAP-001",
+      "node": "tests/unit/test_research_review.py::test_honest_insufficiency_is_qualified_outcome",
+      "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "RES-05-B01"
+      ],
+      "scenario_ids": [
+        "SCN-RES05-POSITIVE-01@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "Contract-level qualification only; does not independently verify source absence.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-002",
+      "node": "tests/unit/test_research_review.py::test_material_objection_overrides_false_acceptance_label",
+      "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "RES-05-B02"
+      ],
+      "scenario_ids": [
+        "SCN-RES05-NEGATIVE-02@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "Material severity veto despite contradictory label.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-003",
+      "node": "tests/unit/test_research_review.py::test_corrected_claim_requires_fresh_review",
+      "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "RES-05-B02"
+      ],
+      "scenario_ids": [
+        "SCN-RES05-NEGATIVE-02@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "Changed proposal cannot reuse an old review.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-004",
+      "node": "tests/unit/test_research_historical_review.py::test_historical_only_evidence_cannot_support_current_findings_even_with_context",
+      "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "RES-05-B04"
+      ],
+      "scenario_ids": [
+        "SCN-RES05-LONGITUDINAL-04@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "Historical-only support fence.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-005",
+      "node": "tests/unit/test_research_historical_review.py::test_changed_removed_or_replaced_historical_context_invalidates_review",
+      "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "RES-05-B04"
+      ],
+      "scenario_ids": [
+        "SCN-RES05-LONGITUDINAL-04@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "Temporal context invalidates stale review.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-006",
+      "node": "tests/unit/test_attention.py::test_valid_optional_alternatives_are_representable",
+      "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "BRF-06-B01"
+      ],
+      "scenario_ids": [
+        "SCN-BRF06-POSITIVE-01@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "Fixture representation of OPTIONAL DEFER/SUPPRESS/RESEARCH alternatives only; OPTIONAL SEND contributes through MAP-015, not MAP-014; no real relevance judgment.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-007",
+      "node": "tests/unit/test_attention.py::test_protected_findings_cannot_be_filtered_even_with_accept",
+      "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "BRF-06-B02"
+      ],
+      "scenario_ids": [
+        "SCN-BRF06-NEGATIVE-02@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "Critical protected-finding guard.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-008",
+      "node": "tests/integration/test_attention.py::test_three_investigations_defer_reconsider_publish_then_justified_silence",
+      "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "BRF-06-B04"
+      ],
+      "scenario_ids": [
+        "SCN-BRF06-LONGITUDINAL-04@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "Deterministic durable transition sequence; no real-model continuity assurance.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-009",
+      "node": "tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities",
+      "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "USR-09-B01"
+      ],
+      "scenario_ids": [
+        "SCN-USR09-POSITIVE-01@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "General learner operation mapping; no brief-feedback ingestion.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-010",
+      "node": "tests/unit/test_attention_feedback_reference_boundary.py::test_scoped_feedback_is_a_basis_not_durable_personal_knowledge",
+      "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "USR-09-B01"
+      ],
+      "scenario_ids": [
+        "SCN-USR09-POSITIVE-01@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "USR-08/Attention boundary contribution, not durable USR-09 learning.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-011",
+      "node": "tests/unit/test_knowledge_learning_agent.py::test_failed_review_discards_all_prose_and_leaves_knowledge_unchanged",
+      "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "USR-09-B02"
+      ],
+      "scenario_ids": [
+        "SCN-USR09-NEGATIVE-02@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "General learner fidelity veto.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-012",
+      "node": "tests/unit/test_user_knowledge_foundation.py::test_consent_change_fences_queued_write",
+      "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "USR-09-B02"
+      ],
+      "scenario_ids": [
+        "SCN-USR09-NEGATIVE-02@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "General learning consent fence.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-013",
+      "node": "tests/unit/test_user_knowledge_foundation.py::test_delete_and_clear_fence_stale_background_updates",
+      "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "USR-09-B04"
+      ],
+      "scenario_ids": [
+        "SCN-USR09-LONGITUDINAL-04@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "General deletion boundary only; not feedback adaptation.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-014",
+      "node": "tests/unit/test_attention.py::test_holistic_two_calls_and_input_identity_minimization",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "BRF-06"
+      ],
+      "purpose": "Default SEND with UNRESOLVED policy and conservative protection; two-call envelope and identity minimization only. Does not verify OPTIONAL SEND; excluded from scenario/behavior coverage.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-015",
+      "node": "tests/integration/test_attention.py::test_recovery_publication_cannot_fulfil_a_different_decisions_unpublished_findings",
+      "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "BRF-06-B01"
+      ],
+      "scenario_ids": [
+        "SCN-BRF06-POSITIVE-01@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "OPTIONAL policy with selective SEND/DEFER: asserts publication exposure includes only the selected finding and retains the other pending commitment. Deterministic PostgreSQL fixture, NOT_RUN; no semantic appropriateness claim.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-001",
+      "node": "tests/unit/test_res05_foundation.py::test_review_binds_source_metadata_even_when_passage_is_unchanged",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Review freshness for changed source URL, age, operation, attribution and retrieval status. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-002",
+      "node": "tests/unit/test_res05_foundation.py::test_uncited_competing_observation_change_requires_fresh_review",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Uncited competing evidence remains review-bound; does not judge contradictions or independence. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-003",
+      "node": "tests/unit/test_res05_foundation.py::test_uninspected_adjacent_passage_cannot_be_used_as_support",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Real adapter MockTransport window before/after hidden passage; invented out-of-window support rejected. Does not establish passage entailment or absence reasoning. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-004",
+      "node": "tests/unit/test_res05_foundation.py::test_child_review_cannot_follow_changed_sufficiency_target",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Changed exact child question, objective, as-of or constraints invalidates review, even with forged scope digest. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-005",
+      "node": "tests/unit/test_res05_foundation.py::test_undeclared_gap_review_receives_full_target_and_material_veto_is_enforced",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Full parent/child target/evidence reaches reviewer; injected material omission objection vetoes contradictory ACCEPT. Does not establish detection accuracy. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-006",
+      "node": "tests/unit/test_res05_foundation.py::test_changed_history_invalidates_parent_and_child_review",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Changed unresolved historical question invalidates ordinary parent and focused child review. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-007",
+      "node": "tests/unit/test_res05_foundation.py::test_publication_cannot_drop_individual_material_qualification",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Individual outcome limitation, unmet requirement or finding uncertainty cannot be lost while a different caveat remains. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-008",
+      "node": "tests/unit/test_missing_information_fidelity.py::test_declared_unmet_comparison_cannot_be_sufficient_even_with_incorrect_acceptance",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Declared unmet comparison blocks SUFFICIENT; no detection of undeclared coverage or bounded-report unknown semantics. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-009",
+      "node": "tests/unit/test_missing_information_fidelity.py::test_input_and_projection_preserve_exact_evidence_and_declared_gaps",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Existing frozen Development fixtures preserve authored measured zero versus unreported information and exact evidence. No model semantic execution. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-010",
+      "node": "tests/unit/test_missing_information_fidelity.py::test_faithful_partial_review_and_final_handoffs_preserve_each_qualification",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Existing declared qualifications survive research-to-final composition; wrong ACCEPT cannot authorize structural loss. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-011",
+      "node": "tests/unit/test_research_contracts.py::test_exact_subpassage_and_partial_retrieval_are_valid_provenance",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "A single source and exact subpassage are structurally permitted; does not establish justified stopping or entailment. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-012",
+      "node": "tests/unit/test_research_source_tools.py::test_default_denied_without_any_network_dispatch",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Denied source access has no dispatch/content; acquisition limitation remains explicit. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-013",
+      "node": "tests/unit/test_research_source_tools.py::test_unavailable_content_is_never_observation",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Unavailable content is never promoted to an observation. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-014",
+      "node": "tests/unit/test_research_source_tools.py::test_paid_dispatch_failure_is_ambiguous",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Unpaid MockTransport malformed/failed dispatch remains ambiguous, never empty successful evidence. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-015",
+      "node": "tests/unit/test_research_tool_charge.py::test_known_changed_tariff_is_charged_failed_with_no_content_or_retry",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Known over-tariff charge is accounted while content/retry is blocked; synthetic financial control only. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-016",
+      "node": "tests/unit/test_research_agent.py::test_action_limit_is_enforced_without_paid_retry",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Exhausted action allowance prevents a model call; no sufficiency conclusion inferred. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-017",
+      "node": "tests/unit/test_research_study.py::test_technical_failure_and_honest_partial_remain_distinct",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Study classification preserves technical execution failure versus honest Partial; no semantic success inferred. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-018",
+      "node": "tests/unit/test_research_review.py::test_proposal_preserves_claims_and_qualifications",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Changed displayed claim, mismatched assessment or omitted declared caveat rejected; no entailment adjudication. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-019",
+      "node": "tests/unit/test_research_historical_review.py::test_attributed_prior_reporting_is_inspectable_separate_from_current_evidence",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "History and actual observations enter separate review fields; fixture does not prove temporal reasoning. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-020",
+      "node": "tests/integration/test_missing_information_fidelity.py::test_declared_comparison_scope_persists_without_zero_or_missing_reinterpretation",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "PostgreSQL authored comparative gap/measured-zero persistence and final qualification fences; no semantic measurement detection. Component contribution only; full semantic adequacy NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-021",
+      "node": "tests/integration/test_focused_investigations.py::test_child_exact_question_research_review_and_conversation_result_without_parent_effects",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Focused child exact target, source permits, separate review and no parent effects; synthetic child sufficiency is not semantic acceptance. Component contribution only; full semantic adequacy NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-022",
+      "node": "tests/runtime/test_integrated_research_workflow.py::test_api_research_qualified_and_material_review_veto",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Ordinary parent Partial/Inconclusive/veto publication journey with synthetic semantic fixtures; no real-model quality. Component contribution only; full semantic adequacy NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    }
+  ],
+  "scenario_gaps": [
+    {
+      "id": "SCN-RES05-POSITIVE-01@v1",
+      "state": "NOT_RUN",
+      "orientation": "POSITIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ],
+      "has_valid_mapping": true,
+      "gap": "Fixture path mapped; real source-inspection sufficiency quality remains unestablished.",
+      "evidence_ids": [],
+      "assessment": "No current pilot execution; fixture proves representation/guard only.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-RES05-NEGATIVE-02@v1",
+      "state": "NOT_RUN",
+      "orientation": "NEGATIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ],
+      "has_valid_mapping": true,
+      "gap": "Deterministic guards mapped; evaluator defect detection accuracy not established.",
+      "evidence_ids": [],
+      "assessment": "Guard acceptance is distinct from evaluator correctness.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-RES05-SEMANTIC-03@v1",
+      "state": "GAP",
+      "orientation": "NEUTRAL",
+      "dimensions": [
+        "SEMANTIC"
+      ],
+      "has_valid_mapping": false,
+      "gap": "Dedicated controlled corpus/oracle and approved semantic selector do not exist in this MVP.",
+      "evidence_ids": [],
+      "assessment": "No fabricated evals selector; source absence remains unknown without replay.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-RES05-LONGITUDINAL-04@v1",
+      "state": "NOT_RUN",
+      "orientation": "MIXED",
+      "dimensions": [
+        "DETERMINISTIC",
+        "SEMANTIC",
+        "LONGITUDINAL"
+      ],
+      "has_valid_mapping": true,
+      "gap": "Temporal contract fixtures mapped; integrated longitudinal sufficiency study still missing.",
+      "evidence_ids": [],
+      "assessment": "Contributing temporal fence only; no end-to-end semantic reliability claim.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-BRF06-POSITIVE-01@v1",
+      "state": "NOT_RUN",
+      "orientation": "POSITIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ],
+      "has_valid_mapping": true,
+      "gap": "OPTIONAL DEFER/SUPPRESS have unit fixtures; OPTIONAL selective SEND/DEFER has MAP-015 PostgreSQL assertions, not executed here. No dedicated OPTIONAL SEND unit selector verified. MAP-014 uses UNRESOLVED policy and is excluded from scenario coverage. Actual decision appropriateness remains semantic work.",
+      "evidence_ids": [],
+      "assessment": "No new publication or model evaluation claimed.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-BRF06-NEGATIVE-02@v1",
+      "state": "NOT_RUN",
+      "orientation": "NEGATIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ],
+      "has_valid_mapping": true,
+      "gap": "Fixture protection mapped; real evaluator false-accept/reject rates unknown.",
+      "evidence_ids": [],
+      "assessment": "No relaxation of existing guards.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-BRF06-SEMANTIC-03@v1",
+      "state": "INCONCLUSIVE",
+      "orientation": "NEUTRAL",
+      "dimensions": [
+        "SEMANTIC"
+      ],
+      "has_valid_mapping": false,
+      "gap": "Historical B recognized delivery but failed reference admission; C and personalized pair unrun; prompt-version mismatch retained.",
+      "evidence_ids": [
+        "EVD-C4-HISTORY"
+      ],
+      "assessment": "Original BLOCKED result is not semantic success or evaluator-error proof.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-BRF06-LONGITUDINAL-04@v1",
+      "state": "INCONCLUSIVE",
+      "orientation": "MIXED",
+      "dimensions": [
+        "DETERMINISTIC",
+        "SEMANTIC",
+        "LONGITUDINAL"
+      ],
+      "has_valid_mapping": true,
+      "gap": "Existing integration fixture not run here; historical semantic continuation is blocked and incomplete.",
+      "evidence_ids": [
+        "EVD-C4-HISTORY",
+        "EVD-C4-CLOSURE"
+      ],
+      "assessment": "Deterministic fixture does not repair historical meaning or establish longitudinal semantic acceptance.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-USR09-POSITIVE-01@v1",
+      "state": "GAP",
+      "orientation": "POSITIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ],
+      "has_valid_mapping": true,
+      "gap": "General learner operations and feedback reference fence exist; brief-feedback-to-learning integration deferred to Cluster 5.",
+      "evidence_ids": [],
+      "assessment": "Component contribution only; full USR-09 promise unimplemented.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-USR09-NEGATIVE-02@v1",
+      "state": "GAP",
+      "orientation": "NEGATIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ],
+      "has_valid_mapping": true,
+      "gap": "General consent/fidelity fixtures contribute; feedback-driven path is not implemented.",
+      "evidence_ids": [],
+      "assessment": "These checks cannot establish feedback-loop safety.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-USR09-SEMANTIC-03@v1",
+      "state": "GAP",
+      "orientation": "NEUTRAL",
+      "dimensions": [
+        "SEMANTIC"
+      ],
+      "has_valid_mapping": false,
+      "gap": "Feedback-loop implementation, independent calibration and approved semantic mapping deferred; no selector invented.",
+      "evidence_ids": [],
+      "assessment": "No INVALID_EVALUATION label without adjudicated evidence.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-USR09-LONGITUDINAL-04@v1",
+      "state": "GAP",
+      "orientation": "MIXED",
+      "dimensions": [
+        "DETERMINISTIC",
+        "SEMANTIC",
+        "LONGITUDINAL"
+      ],
+      "has_valid_mapping": true,
+      "gap": "General delete fence mapped; durable feedback loop and paired adaptation remain deferred to Cluster 5.",
+      "evidence_ids": [],
+      "assessment": "No longitudinal personalized benefit established.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-05@v1",
+      "state": "GAP",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ],
+      "has_valid_mapping": false,
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-06@v1",
+      "state": "GAP",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC",
+        "DETERMINISTIC"
+      ],
+      "has_valid_mapping": false,
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-07@v1",
+      "state": "GAP",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ],
+      "has_valid_mapping": false,
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-08@v1",
+      "state": "GAP",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ],
+      "has_valid_mapping": false,
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-09@v1",
+      "state": "GAP",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ],
+      "has_valid_mapping": false,
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-10@v1",
+      "state": "GAP",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC",
+        "DETERMINISTIC"
+      ],
+      "has_valid_mapping": false,
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-11@v1",
+      "state": "GAP",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ],
+      "has_valid_mapping": false,
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-12@v1",
+      "state": "GAP",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC",
+        "DETERMINISTIC"
+      ],
+      "has_valid_mapping": false,
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    }
+  ],
+  "historical_evidence": [
+    {
+      "id": "EVD-C4-HISTORY",
+      "path": "evals/attention/results/cluster4-historical-meaning-20261017.json",
+      "sha256": "197ec0f1f06e60e7d3e43a44cb0eb68c0a93617c8e0e2aee04258c5578f6d0b4",
+      "source_revision": "33347ef8d9d26efbad8126f3eee43acded7034f6",
+      "run_ref": "res_15e2826a18ff9e029e757c5ece3d68bc",
+      "role": "HISTORICAL_CONTEXT_ONLY",
+      "original_disposition": "BLOCKED",
+      "limitations": "B admission failed; C/personalized sequence unrun; original versions, failures and financial uncertainty preserved."
+    },
+    {
+      "id": "EVD-C4-CLOSURE",
+      "path": "evals/attention/results/cluster4-closure-20261017.json",
+      "sha256": "817a150e1ae7a7b24427f58e42865df1b139f2307c91306546219aa46d908de8",
+      "source_revision": "e62c23face761a1d53860c941d21355f712faaa8",
+      "run_ref": "cluster4-closure-20261017",
+      "role": "HISTORICAL_CONTEXT_ONLY",
+      "original_disposition": "REVISE / BLOCKED",
+      "limitations": "Original independent whole-journey objections remain; no new assertion of acceptance or learning."
+    }
+  ],
+  "unmapped_test_inventory": "NOT_SCANNED: no claim about unrelated tests or Holdout"
+}

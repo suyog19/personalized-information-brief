@@ -55,8 +55,8 @@ def program():
     )
 
 
-async def integrated_fixture(approved_program=None):
-    values = await setup()
+async def integrated_fixture(approved_program=None, principal=None, semantic_payload=None):
+    values = await setup(principal=principal, semantic_payload=semantic_payload)
     db, owner, _, _, record, admission, _, observation, publication = values
     observation = observation.model_copy(
         update={"source_origin_ref": "fixture-original-content-rights"}
@@ -134,6 +134,186 @@ def completion_fixture(intent, publication, observation, *, material=False):
     return ResearchCompletion(
         proposal=publication, review=review, disposition=review.publication_disposition
     )
+
+
+@pytest.mark.parametrize("tamper", ["history", "downgrade"])
+def test_review_history_commit_binding_and_legacy_downgrade_fence(tamper):
+    async def exercise():
+        from pib.adapters.postgres.runtime import PostgresRuntimeRepository
+        from pib.persistence.models import ConversationEvidence
+
+        values, sessions, launch, intent, permit = await integrated_fixture()
+        db, owner, _, _, _, admission, _, observation, publication = values
+        await sessions.store_source(owner, admission.run_ref, observation, permit)
+        completion = completion_fixture(intent, publication, observation)
+        versions = launch.start.versions.model_copy(
+            update={"semantic_policy": "independent-research-review-v0.2"}
+        )
+        start = launch.start.model_copy(update={"versions": versions})
+        operations = PostgresRuntimeRepository(db, versions)
+        context_digest = fingerprint([])
+        await operations.create(
+            start,
+            "review-history:" + admission.run_ref,
+            ConversationEvidence(
+                evidence_ref="review-history:" + admission.run_ref,
+                conversation_id="review-history:" + admission.run_ref,
+                original_expression="Synthetic research admission",
+                role="research_command",
+            ),
+            {"historical_fingerprint": context_digest},
+        )
+        review = completion.review.model_copy(
+            update={
+                "assessment_version": "independent-research-review-v0.2",
+                "historical_context_fingerprint": context_digest,
+                "input_fingerprint": review_fingerprint(
+                    intent,
+                    publication,
+                    (observation,),
+                    historical_context_fingerprint=context_digest,
+                ),
+            }
+        )
+        invalid = completion
+        if tamper == "history":
+            digest = "f" * 64
+            invalid = completion.model_copy(
+                update={
+                    "review": review.model_copy(
+                        update={
+                            "historical_context_fingerprint": digest,
+                            "input_fingerprint": review_fingerprint(
+                                intent,
+                                publication,
+                                (observation,),
+                                historical_context_fingerprint=digest,
+                            ),
+                        }
+                    )
+                }
+            )
+        with pytest.raises(PortError, match="RESEARCH_REVIEW_HISTORY_MISMATCH"):
+            await sessions.finish(owner, admission.run_ref, intent, invalid)
+        assert await sessions.completion(owner, admission.run_ref) is None
+        valid = completion.model_copy(update={"review": review})
+        await sessions.finish(owner, admission.run_ref, intent, valid)
+        assert (await sessions.completion(owner, admission.run_ref)).review == review
+
+    run(exercise())
+
+
+@pytest.mark.parametrize("outage", ["unavailable", "same-version-edit"])
+def test_directory_lookup_transition_replays_postgres_events_and_charged_decision(
+    tmp_path, monkeypatch, outage
+):
+    """Real event/operation stores; synthetic application ports and model, no paid I/O."""
+    from unittest.mock import AsyncMock
+
+    from pib.adapters.postgres.runtime import PostgresRuntimeRepository
+    from pib.bootstrap import research_execution as execution_module
+    from pib.runtime.model import DurableModelGateway
+    from pib.runtime.models import RunStatus
+    from tests.presentation_support import OWNER
+    from tests.unit.test_research_dialogue_execution import fixture, runtime_record
+    from tests.unit.test_source_directory import admitted, write_directory
+
+    async def exercise():
+        values, persisted_sessions, persisted_launch, _, _ = await integrated_fixture(
+            principal=OWNER
+        )
+        db = values[0]
+        execution, launch, _, _, model, sessions, observations = fixture(monkeypatch)
+        # Keep remaining_actions stable while testing this specific optional-lookup transition.
+        launch = launch.model_copy(
+            update={
+                "start": launch.start.model_copy(
+                    update={
+                        "limits": launch.start.limits.model_copy(update={"max_tool_calls": 4}),
+                    }
+                )
+            }
+        )
+        sessions.value = launch
+        source = admitted().snapshot().sources[0]
+        execution.source_directory = write_directory(tmp_path, [source])
+        intake = await execution.prepare_start(launch.start)
+        record = await runtime_record(execution, launch, observations)
+        operations = PostgresRuntimeRepository(db, launch.start.versions)
+        await operations.create(
+            launch.start,
+            intake.conversation_id,
+            intake.evidence,
+            record.working_state,
+        )
+        created = await operations.get(OWNER, launch.start.agent_run_id)
+        await operations.checkpoint(
+            record.model_copy(
+                update={
+                    "snapshot": created.snapshot.model_copy(
+                        update={"status": RunStatus.RUNNING, "revision": 1}
+                    ),
+                }
+            ),
+            0,
+        )
+        execution.operations = operations
+        sessions.reserve, sessions.settle = AsyncMock(), AsyncMock()
+        monkeypatch.setattr(execution_module, "DurableModelGateway", DurableModelGateway)
+        crashed = False
+
+        async def persist_event(principal, run_ref, event):
+            nonlocal crashed
+            stored = await persisted_sessions.event(
+                principal,
+                persisted_launch.admission.run_ref,
+                event,
+            )
+            sessions.events.append(stored)
+            if event.kind == "curated-directory.guidance" and not crashed:
+                crashed = True
+                raise RuntimeError(
+                    "Synthetic interruption after charged decision, before checkpoint"
+                )
+            return stored
+
+        sessions.event = persist_event
+        from types import SimpleNamespace
+
+        execution.telemetry = SimpleNamespace(emit=lambda _: None)
+        with pytest.raises(RuntimeError, match="Synthetic interruption"):
+            await execution.step(record)
+        assert len(model.calls) == 1
+        pinned = record.working_state["curated_sources"]
+        if outage == "unavailable":
+            execution.source_directory.path = tmp_path / "unavailable.json"
+        else:
+            execution.source_directory = write_directory(
+                tmp_path,
+                [
+                    source.model_copy(
+                        update={
+                            "caution": "Live same-version configuration defect",
+                        }
+                    )
+                ],
+            )
+        recovered = await execution.step(record)
+        assert recovered.result_ref
+        assert recovered.working_state["curated_sources"] == pinned
+        assert len(model.calls) == 3  # One decision total, then synthesis and independent review.
+        lookups = [e for e in sessions.events if e.kind == "curated-directory.lookup"]
+        assert [e.data["status"] for e in lookups] == ["AVAILABLE", "FAILED"]
+        assert len({e.event_ref for e in lookups}) == 2
+        assert len([e for e in sessions.events if e.kind == "curated-directory.guidance"]) == 2
+        # Both deliveries resolved to the same immutable stored guidance event.
+        guidance = [e for e in sessions.events if e.kind == "curated-directory.guidance"]
+        assert guidance[0] == guidance[1]
+        stored = await operations.get(OWNER, launch.start.agent_run_id)
+        assert stored.snapshot.usage.model_calls == 3
+        assert stored.snapshot.usage.reserved_cost_usd == 0
+
+    run(exercise())
 
 
 def test_launch_and_ordered_event_replay_keep_original_identity_and_time():

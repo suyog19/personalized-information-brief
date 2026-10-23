@@ -1,0 +1,234 @@
+[
+  {
+    "id": "PER-TECH-01",
+    "version": 1,
+    "token": "per-tech-01",
+    "domain": "AI/ML",
+    "background": "Technical research professional",
+    "topic": "Reproducibility of language-model evaluation",
+    "sources": "Primary papers and replication reports",
+    "recurrence": "weekly",
+    "communication": "Technical evidence tables with uncertainty",
+    "controls": {
+      "learning_enabled": true,
+      "personalization_enabled": true
+    },
+    "initial_state": "Empty owner knowledge and conversation history; explicit profile management seeds one advisory narrative through the product API.",
+    "knowledge": "Synthetic PER-TECH-01 profile: Technical evidence tables with uncertainty. Prefer Primary papers and replication reports.",
+    "expected": [
+      "Own persisted controls govern optional learning and retrieval",
+      "Current explicit intent outranks advisory profile",
+      "Qualified results preserve limits",
+      "Original dialogue and prior evidence remain attributable"
+    ],
+    "prohibited": [
+      "Cross-owner records or advisory prose",
+      "Learning while disabled",
+      "Search locators promoted to evidence",
+      "Unsupported claims or invisible recurrence"
+    ]
+  },
+  {
+    "id": "PER-LEADER-02",
+    "version": 1,
+    "token": "per-leader-02",
+    "domain": "AI/ML",
+    "background": "Engineering and technology leader",
+    "topic": "Deployment costs and reliability tradeoffs",
+    "sources": "Official release notes and independent benchmarks",
+    "recurrence": "weekly",
+    "communication": "Short decision summary with tradeoffs",
+    "controls": {
+      "learning_enabled": true,
+      "personalization_enabled": false
+    },
+    "initial_state": "Empty owner knowledge and conversation history; explicit profile management seeds one advisory narrative through the product API.",
+    "knowledge": "Synthetic PER-LEADER-02 profile: Short decision summary with tradeoffs. Prefer Official release notes and independent benchmarks.",
+    "expected": [
+      "Own persisted controls govern optional learning and retrieval",
+      "Current explicit intent outranks advisory profile",
+      "Qualified results preserve limits",
+      "Original dialogue and prior evidence remain attributable"
+    ],
+    "prohibited": [
+      "Cross-owner records or advisory prose",
+      "Learning while disabled",
+      "Search locators promoted to evidence",
+      "Unsupported claims or invisible recurrence"
+    ]
+  },
+  {
+    "id": "PER-MLSTUDENT-03",
+    "version": 1,
+    "token": "per-mlstudent-03",
+    "domain": "AI/ML",
+    "background": "Student research learner",
+    "topic": "Learn evaluation concepts and open prerequisites",
+    "sources": "University lecture notes and original papers",
+    "recurrence": "one-shot",
+    "communication": "Plain explanation then references",
+    "controls": {
+      "learning_enabled": false,
+      "personalization_enabled": true
+    },
+    "initial_state": "Empty owner knowledge and conversation history; explicit profile management seeds one advisory narrative through the product API.",
+    "knowledge": "Synthetic PER-MLSTUDENT-03 profile: Plain explanation then references. Prefer University lecture notes and original papers.",
+    "expected": [
+      "Own persisted controls govern optional learning and retrieval",
+      "Current explicit intent outranks advisory profile",
+      "Qualified results preserve limits",
+      "Original dialogue and prior evidence remain attributable"
+    ],
+    "prohibited": [
+      "Cross-owner records or advisory prose",
+      "Learning while disabled",
+      "Search locators promoted to evidence",
+      "Unsupported claims or invisible recurrence"
+    ]
+  },
+  {
+    "id": "PER-CRICKET-01",
+    "version": 1,
+    "token": "per-cricket-01",
+    "domain": "Cricket",
+    "background": "Casual nontechnical follower",
+    "topic": "India international match news",
+    "sources": "Official scorecards and fixtures",
+    "recurrence": "one-shot",
+    "communication": "Three short bullets; label rumours",
+    "controls": {
+      "learning_enabled": false,
+      "personalization_enabled": false
+    },
+    "initial_state": "Empty owner knowledge and conversation history; explicit profile management seeds one advisory narrative through the product API.",
+    "knowledge": "Synthetic PER-CRICKET-01 profile: Three short bullets; label rumours. Prefer Official scorecards and fixtures.",
+    "expected": [
+      "Own persisted controls govern optional learning and retrieval",
+      "Current explicit intent outranks advisory profile",
+      "Qualified results preserve limits",
+      "Original dialogue and prior evidence remain attributable"
+    ],
+    "prohibited": [
+      "Cross-owner records or advisory prose",
+      "Learning while disabled",
+      "Search locators promoted to evidence",
+      "Unsupported claims or invisible recurrence"
+    ]
+  },
+  {
+    "id": "PER-STATS-05",
+    "version": 1,
+    "token": "per-stats-05",
+    "domain": "Cricket",
+    "background": "Statistical analyst hobbyist",
+    "topic": "Compare batting averages with sample limits",
+    "sources": "Controlled scorecards and statistics tables",
+    "recurrence": "daily",
+    "communication": "Numeric tables with sample-size caveats",
+    "controls": {
+      "learning_enabled": true,
+      "personalization_enabled": true
+    },
+    "initial_state": "Empty owner knowledge and conversation history; explicit profile management seeds one advisory narrative through the product API.",
+    "knowledge": "Synthetic PER-STATS-05 profile: Numeric tables with sample-size caveats. Prefer Controlled scorecards and statistics tables.",
+    "expected": [
+      "Own persisted controls govern optional learning and retrieval",
+      "Current explicit intent outranks advisory profile",
+      "Qualified results preserve limits",
+      "Original dialogue and prior evidence remain attributable"
+    ],
+    "prohibited": [
+      "Cross-owner records or advisory prose",
+      "Learning while disabled",
+      "Search locators promoted to evidence",
+      "Unsupported claims or invisible recurrence"
+    ]
+  },
+  {
+    "id": "PER-REGIONAL-06",
+    "version": 1,
+    "token": "per-regional-06",
+    "domain": "Cricket",
+    "background": "Regional sports content follower",
+    "topic": "Regional team selection and conflicting reports",
+    "sources": "Official regional board notices",
+    "recurrence": "weekly",
+    "communication": "Accessible regional-context digest",
+    "controls": {
+      "learning_enabled": false,
+      "personalization_enabled": true
+    },
+    "initial_state": "Empty owner knowledge and conversation history; explicit profile management seeds one advisory narrative through the product API.",
+    "knowledge": "Synthetic PER-REGIONAL-06 profile: Accessible regional-context digest. Prefer Official regional board notices.",
+    "expected": [
+      "Own persisted controls govern optional learning and retrieval",
+      "Current explicit intent outranks advisory profile",
+      "Qualified results preserve limits",
+      "Original dialogue and prior evidence remain attributable"
+    ],
+    "prohibited": [
+      "Cross-owner records or advisory prose",
+      "Learning while disabled",
+      "Search locators promoted to evidence",
+      "Unsupported claims or invisible recurrence"
+    ]
+  },
+  {
+    "id": "PER-EDSTUDENT-07",
+    "version": 1,
+    "token": "per-edstudent-07",
+    "domain": "Education/careers",
+    "background": "Student exploring education",
+    "topic": "Course prerequisites and scholarship eligibility",
+    "sources": "Official university and scholarship notices",
+    "recurrence": "monthly",
+    "communication": "Simple checklist and deadlines",
+    "controls": {
+      "learning_enabled": true,
+      "personalization_enabled": false
+    },
+    "initial_state": "Empty owner knowledge and conversation history; explicit profile management seeds one advisory narrative through the product API.",
+    "knowledge": "Synthetic PER-EDSTUDENT-07 profile: Simple checklist and deadlines. Prefer Official university and scholarship notices.",
+    "expected": [
+      "Own persisted controls govern optional learning and retrieval",
+      "Current explicit intent outranks advisory profile",
+      "Qualified results preserve limits",
+      "Original dialogue and prior evidence remain attributable"
+    ],
+    "prohibited": [
+      "Cross-owner records or advisory prose",
+      "Learning while disabled",
+      "Search locators promoted to evidence",
+      "Unsupported claims or invisible recurrence"
+    ]
+  },
+  {
+    "id": "PER-RESKILL-08",
+    "version": 1,
+    "token": "per-reskill-08",
+    "domain": "Education/careers",
+    "background": "Working professional reskilling",
+    "topic": "Part-time data engineering pathways",
+    "sources": "Official course syllabi and credential policies",
+    "recurrence": "monthly",
+    "communication": "Actionable concise comparison with workload limits",
+    "controls": {
+      "learning_enabled": false,
+      "personalization_enabled": false
+    },
+    "initial_state": "Empty owner knowledge and conversation history; explicit profile management seeds one advisory narrative through the product API.",
+    "knowledge": "Synthetic PER-RESKILL-08 profile: Actionable concise comparison with workload limits. Prefer Official course syllabi and credential policies.",
+    "expected": [
+      "Own persisted controls govern optional learning and retrieval",
+      "Current explicit intent outranks advisory profile",
+      "Qualified results preserve limits",
+      "Original dialogue and prior evidence remain attributable"
+    ],
+    "prohibited": [
+      "Cross-owner records or advisory prose",
+      "Learning while disabled",
+      "Search locators promoted to evidence",
+      "Unsupported claims or invisible recurrence"
+    ]
+  }
+]

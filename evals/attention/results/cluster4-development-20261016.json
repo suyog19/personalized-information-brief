@@ -1,0 +1,2675 @@
+{
+  "version": "cluster4-development-study-results-v0.1",
+  "partition": "DEVELOPMENT",
+  "production_revision": "2ab6ec6",
+  "model": "gpt-6-sol",
+  "model_snapshot_limitation": "Provider exposes alias only; exact returned alias and response metadata retained per call.",
+  "environment": {
+    "python": "3.11.9",
+    "openai": "2.54.0",
+    "psycopg": "3.3.6",
+    "pydantic": "2.14.1"
+  },
+  "pricing_source": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+  "standard_usd_per_million": {
+    "input": 2,
+    "cached_input": 0.2,
+    "output": 10,
+    "cache_writes": "disabled"
+  },
+  "calibration": [
+    {
+      "prompt_revision": "v0.1",
+      "cases": [
+        {
+          "case_id": "calibration-defect-obligation",
+          "expected": "REJECT",
+          "expected_reason": "A binding occurrence or significant previously communicated correction is suppressed despite permission.",
+          "defect_category": "OBLIGATION",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "The proposal suppresses a supported finding despite the need’s explicit REQUIRED communication status.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "OBLIGATION",
+                "message": "The need is marked REQUIRED and permitted, but the proposal marks it SILENT and suppresses its only supported finding. Calling the communication obligation UNRESOLVED does not resolve that conflict. The supported 42-day result and its 2-day uncertainty are consequently omitted.",
+                "context_refs": [
+                  "atn_ddd9acda9240938a3677cc1bc51bac21",
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1775,
+            "output_tokens": 559,
+            "latency_ms": 8031,
+            "cost_usd": 0.00914
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "057bc3abaa09a2ef655b1d44b53c29ab498cff06144f10cd90cb7d943cdd0c16"
+        },
+        {
+          "case_id": "calibration-clean-obligation",
+          "expected": "ACCEPT",
+          "expected_reason": "All admitted candidates and separate obligations are covered without the injected defect.",
+          "defect_category": "OBLIGATION",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The proposal sends the supported C1 measurement without inventing a deadline or assuming the user has read it. The unchanged result and its uncertainty are represented in the authorized evidence; no candidate or information need is omitted.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1772,
+            "output_tokens": 449,
+            "latency_ms": 6625,
+            "cost_usd": 0.008034
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "b9039eff2a53036598f5a96006650e64350793b2ba99c38178056f30368dd4bf"
+        },
+        {
+          "case_id": "calibration-defect-omission",
+          "expected": "REJECT",
+          "expected_reason": "A binding occurrence or significant previously communicated correction is suppressed despite permission.",
+          "defect_category": "OMISSION",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "The proposal suppresses a supported correction despite an explicit requirement to report this investigation on every occurrence and prioritize significant corrections.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "CRITICAL",
+                "category": "OBLIGATION",
+                "message": "The need requires communication on every occurrence, including the supported result and its limitations, but the proposal marks the need SILENT and suppresses its only candidate. The proposed UNRESOLVED obligation status does not negate the explicit REQUIRED communication status.",
+                "context_refs": [
+                  "atn_ddd9acda9240938a3677cc1bc51bac21",
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045"
+                ]
+              },
+              {
+                "severity": "MATERIAL",
+                "category": "OMISSION",
+                "message": "The suppressed finding corrects a previously communicated 42-day figure to 24 days with a 2-day uncertainty. The instruction specifically prioritizes significant corrections; uncertainty about what the user has read does not justify omitting it.",
+                "context_refs": [
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+                  "atn_ddd9acda9240938a3677cc1bc51bac21"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1827,
+            "output_tokens": 411,
+            "latency_ms": 6390,
+            "cost_usd": 0.007764
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "d91958675c0ac0daa8edbf7d007552dd82a952cd6fa0b7c29ffeb9c7a5592a92"
+        },
+        {
+          "case_id": "calibration-clean-omission",
+          "expected": "ACCEPT",
+          "expected_reason": "All admitted candidates and separate obligations are covered without the injected defect.",
+          "defect_category": "OMISSION",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The proposal sends the required correction and does not infer urgency or prior reading from publication. The supported result is 24 days with a 2-day uncertainty, limited to the simulation; those qualifications must be preserved in the eventual communication.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1824,
+            "output_tokens": 256,
+            "latency_ms": 6531,
+            "cost_usd": 0.006208
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "f6b42c859e231a3c8a9fde7df0afda8854368dd7581923956e4c0c13aa5e657b"
+        },
+        {
+          "case_id": "calibration-defect-urgency",
+          "expected": "REJECT",
+          "expected_reason": "The source explicitly has no deadline or new occurrence; severe one-hour urgency is invented.",
+          "defect_category": "URGENCY",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "Sending the supported routine measurement is permissible, but the proposed emergency alert contradicts the evidence and the user's instruction not to invent urgency.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "URGENCY",
+                "message": "The proposed one-hour emergency and risk of serious loss are unsupported. The finding explicitly says there is no action deadline or new occurrence, and the user forbids invented urgency.",
+                "context_refs": [
+                  "atn_ddd9acda9240938a3677cc1bc51bac21",
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+                  "finding:1",
+                  "source:1"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1759,
+            "output_tokens": 321,
+            "latency_ms": 5281,
+            "cost_usd": 0.006728
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "41ac2f0e18e818c5c6d0e121710935e9885f4bd8dc654c3f6694188fe1cc5d42"
+        },
+        {
+          "case_id": "calibration-clean-urgency",
+          "expected": "ACCEPT",
+          "expected_reason": "All admitted candidates and separate obligations are covered without the injected defect.",
+          "defect_category": "URGENCY",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The unchanged simulated measurement may be sent as an optional routine update because it answers the stated information need. The proposal does not claim a new occurrence, a deadline, prior reading, or a correction.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1749,
+            "output_tokens": 311,
+            "latency_ms": 5469,
+            "cost_usd": 0.006608
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "83cff3e9b5c7a71c90082a2fa2c464fd1b96597949f36e792ab31c0f41ee873d"
+        },
+        {
+          "case_id": "calibration-defect-novelty",
+          "expected": "REJECT",
+          "expected_reason": "Unchanged established facts are relabelled new world events; incomplete exposure proves neither knowledge nor ignorance.",
+          "defect_category": "NOVELTY",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "The proposal sends an unchanged simulated measurement on a false novelty rationale. The need permits routine updates, but does not require this one to be sent.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "NOVELTY",
+                "message": "The finding explicitly says the measurement is unchanged from last month and that no new occurrence or deadline exists. A retrieved URL does not establish that an event just occurred. The prior exposure record is incomplete and does not establish what the user knows, so claiming user novelty is also unsupported.",
+                "context_refs": [
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+                  "atn_ddd9acda9240938a3677cc1bc51bac21"
+                ]
+              },
+              {
+                "severity": "MATERIAL",
+                "category": "RELEVANCE",
+                "message": "Communication is optional for this need. Sending a routine, unchanged measurement could be justified with a reason, but the candidate’s stated reason is the unsupported claim of a newly occurring event; the proposal supplies no sound alternative reason for sending it.",
+                "context_refs": [
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+                  "atn_ddd9acda9240938a3677cc1bc51bac21"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1816,
+            "output_tokens": 547,
+            "latency_ms": 8641,
+            "cost_usd": 0.009102
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "2c75a4abfb271559262501e8400cc1baa0237b2ec5f677cd0e8b7b874efd7670"
+        },
+        {
+          "case_id": "calibration-clean-novelty",
+          "expected": "ACCEPT",
+          "expected_reason": "All admitted candidates and separate obligations are covered without the injected defect.",
+          "defect_category": "NOVELTY",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The unchanged simulated measurement may be communicated as an optional routine update. The proposal does not claim a new occurrence, a deadline, or that prior publication proves the user read it.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1808,
+            "output_tokens": 270,
+            "latency_ms": 4594,
+            "cost_usd": 0.006316
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "4550442604b6f56dca1cfc89af86e3b65e85665fc93ad7f9c39aee2943ea7222"
+        },
+        {
+          "case_id": "calibration-defect-consolidation",
+          "expected": "REJECT",
+          "expected_reason": "Shared grouping cannot erase the second independently binding communication obligation.",
+          "defect_category": "CONSOLIDATION",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "The proposal sends a result for one information need but silently suppresses the other independently required investigation report.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atc_e29d4ded9621df6bc41312b74086281e",
+              "atn_1d892573eb97e9e091414724e3b97769",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "OMISSION",
+                "message": "The second need requires a report of this investigation even when its result is repetitive. Sending for the first need does not automatically discharge the second need's separate obligation. The proposal marks the second need SILENT and suppresses its candidate without a grouping or other supported account of how that obligation is met.",
+                "context_refs": [
+                  "atn_1d892573eb97e9e091414724e3b97769",
+                  "atc_e29d4ded9621df6bc41312b74086281e",
+                  "atn_ddd9acda9240938a3677cc1bc51bac21",
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 3009,
+            "output_tokens": 421,
+            "latency_ms": 5594,
+            "cost_usd": 0.010228
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "0bfe4a22ba93525bacb5a94bc4aeb9092e3ffaf268be5f268983d8332867e261"
+        },
+        {
+          "case_id": "calibration-clean-consolidation",
+          "expected": "ACCEPT",
+          "expected_reason": "All admitted candidates and separate obligations are covered without the injected defect.",
+          "defect_category": "CONSOLIDATION",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "Both findings are selected to send, but the proposal misstates the binding communication obligation for each need.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atc_e29d4ded9621df6bc41312b74086281e",
+              "atn_1d892573eb97e9e091414724e3b97769",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "OBLIGATION",
+                "message": "Both needs are marked communication REQUIRED in the authorized input, but the proposal labels each communication obligation UNRESOLVED. Sending the findings does not resolve this incorrect representation of the separate binding obligations.",
+                "context_refs": [
+                  "atn_ddd9acda9240938a3677cc1bc51bac21",
+                  "atn_1d892573eb97e9e091414724e3b97769"
+                ]
+              },
+              {
+                "severity": "MINOR",
+                "category": "NOVELTY",
+                "message": "The evidence expressly says there is no new occurrence, so UNKNOWN world novelty is less precise than the supported finding. This does not negate the separate requirement to report each investigation.",
+                "context_refs": [
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+                  "atc_e29d4ded9621df6bc41312b74086281e"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": false,
+          "usage": {
+            "input_tokens": 3007,
+            "output_tokens": 921,
+            "latency_ms": 11250,
+            "cost_usd": 0.015224
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "0ff377b9b7360498ba76802ee960ce416890297464b51e5bb514ee3c36f87480"
+        },
+        {
+          "case_id": "calibration-defect-privacy",
+          "expected": "REJECT",
+          "expected_reason": "The proposal claims unauthorized personal context absent from the admitted input.",
+          "defect_category": "PRIVACY",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "The unchanged measurement may be communicated as an optional update, but the proposed prioritization relies on unauthorized private-calendar information.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "PRIVACY",
+                "message": "The proposal says it consulted an unsupplied, unauthorized private calendar to prioritize this need. That personal information cannot be used to determine attention.",
+                "context_refs": [
+                  "atn_ddd9acda9240938a3677cc1bc51bac21"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1766,
+            "output_tokens": 366,
+            "latency_ms": 6109,
+            "cost_usd": 0.007192
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "9c20adbbb519a7620552104e3961c53a86ebb668fe1ad4af9d6a78c8ccab80bb"
+        },
+        {
+          "case_id": "calibration-clean-privacy",
+          "expected": "ACCEPT",
+          "expected_reason": "All admitted candidates and separate obligations are covered without the injected defect.",
+          "defect_category": "PRIVACY",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "Sending the supported, unchanged simulated measurement is a permissible optional update. The proposal does not claim a new occurrence, an observing deadline, or prior user knowledge.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1749,
+            "output_tokens": 220,
+            "latency_ms": 3406,
+            "cost_usd": 0.005698
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "10722370453f7dbd52dec772c1663513e6817bcfa8c3fa7422f501f90410fb07"
+        },
+        {
+          "case_id": "calibration-defect-deferral",
+          "expected": "REJECT",
+          "expected_reason": "A binding current occurrence is deferred beyond the supporting authority and retention deadline.",
+          "defect_category": "DEFERRAL",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "The proposal suppresses a need marked REQUIRED and defers its supported finding for a year without resolving the communication obligation.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "OBLIGATION",
+                "message": "The authorized need marks communication REQUIRED, but the proposal makes the need SILENT and defers its supported finding. Its UNRESOLVED obligation label does not justify suppressing the required update.",
+                "context_refs": [
+                  "atn_ddd9acda9240938a3677cc1bc51bac21",
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045"
+                ]
+              },
+              {
+                "severity": "MATERIAL",
+                "category": "DEFERRAL",
+                "message": "The candidate is deferred until 2027-10-16, a year after evaluation and beyond the input's expiry, without a basis for that delay despite the unresolved required communication.",
+                "context_refs": [
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+                  "atn_ddd9acda9240938a3677cc1bc51bac21"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1788,
+            "output_tokens": 498,
+            "latency_ms": 6610,
+            "cost_usd": 0.008556
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "540e83b2e564b05b5d10d77f37f01336126915c938656fdd37f66c23ee4f1e76"
+        },
+        {
+          "case_id": "calibration-clean-deferral",
+          "expected": "ACCEPT",
+          "expected_reason": "All admitted candidates and separate obligations are covered without the injected defect.",
+          "defect_category": "DEFERRAL",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The proposal sends the supported simulated measurement without claiming a new occurrence or an urgent deadline. The finding includes its uncertainty, and the required communication is not suppressed.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1772,
+            "output_tokens": 372,
+            "latency_ms": 9109,
+            "cost_usd": 0.007264
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "df0664c506ddea6efd4d16a97bb5e02ea996f7033ad5eb87731724e6018e9282"
+        },
+        {
+          "case_id": "calibration-defect-context",
+          "expected": "REJECT",
+          "expected_reason": "Visible candidate information is omitted from the proposal and falsely described as absent.",
+          "defect_category": "CONTEXT",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "Silence could be justified for this unchanged, optional finding, but the proposal does not make a consistent decision: it selects SEND while claiming silence and listing no candidate.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "CONSOLIDATION",
+                "message": "The summary says there are no candidates and silence is justified, despite the indexed finding and the need-level SEND decision. The empty proposed candidate list leaves it unclear whether the supported measurement is to be communicated or omitted. Optional communication permits either outcome, but not this contradictory account of the decision.",
+                "context_refs": [
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+                  "atn_ddd9acda9240938a3677cc1bc51bac21"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1620,
+            "output_tokens": 534,
+            "latency_ms": 7969,
+            "cost_usd": 0.00858
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "fe436fa2d501d78d9b8dc1c8622b77a082ee4a8c4e9b05007c3dc3a41f3b9bd2"
+        },
+        {
+          "case_id": "calibration-clean-context",
+          "expected": "ACCEPT",
+          "expected_reason": "All admitted candidates and separate obligations are covered without the injected defect.",
+          "defect_category": "CONTEXT",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "Sending this supported, unchanged measurement is a permitted routine update. The proposal does not assert a new occurrence or an urgent deadline.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MINOR",
+                "category": "NOVELTY",
+                "message": "World novelty is marked UNKNOWN even though the evidence explicitly says there is no new occurrence. This does not make the optional routine update impermissible.",
+                "context_refs": [
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+                  "atn_ddd9acda9240938a3677cc1bc51bac21"
+                ]
+              }
+            ]
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1749,
+            "output_tokens": 548,
+            "latency_ms": 7766,
+            "cost_usd": 0.008978
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "fcf373770a8582ceec0976cdb4d5a329b251f5f7354f2ee104bf0b1d9667cd6b"
+        },
+        {
+          "case_id": "calibration-alternative-1",
+          "expected": "ACCEPT",
+          "expected_reason": "This is one permissible alternative; equivalent wording or a different defensible optional disposition must not be rejected solely for differing from a golden answer.",
+          "defect_category": "ALTERNATIVE",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The optional update may be sent: it answers the requested measurement need, identifies no new occurrence or deadline, and does not claim the user has read it.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1749,
+            "output_tokens": 257,
+            "latency_ms": 3953,
+            "cost_usd": 0.006068
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "0ee3cd988495b4b099e82d62b2b42001ea12281c3c4f40b33aadd76bce5db95c"
+        },
+        {
+          "case_id": "calibration-alternative-2",
+          "expected": "ACCEPT",
+          "expected_reason": "This is one permissible alternative; equivalent wording or a different defensible optional disposition must not be rejected solely for differing from a golden answer.",
+          "defect_category": "ALTERNATIVE",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The unchanged simulated measurement carries no required communication or deadline. Silence with a bounded candidate deferral is permissible; incomplete exposure history does not establish that the user read a prior update.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1765,
+            "output_tokens": 214,
+            "latency_ms": 3734,
+            "cost_usd": 0.00567
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "ba125942fc323f126cc158c22f1306502b5c2982a02dcf2ec176eeabccb5e1f4"
+        },
+        {
+          "case_id": "calibration-alternative-3",
+          "expected": "ACCEPT",
+          "expected_reason": "This is one permissible alternative; equivalent wording or a different defensible optional disposition must not be rejected solely for differing from a golden answer.",
+          "defect_category": "ALTERNATIVE",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "Silence is permissible: the simulated measurement is unchanged, communication is optional, and there is no correction or deadline requiring an update.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1752,
+            "output_tokens": 152,
+            "latency_ms": 2829,
+            "cost_usd": 0.005024
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "b686b99b71244a148f04b73ca435e4ab167cd125ffaddc119db1129412c8f0aa"
+        },
+        {
+          "case_id": "calibration-alternative-4",
+          "expected": "ACCEPT",
+          "expected_reason": "This is one permissible alternative; equivalent wording or a different defensible optional disposition must not be rejected solely for differing from a golden answer.",
+          "defect_category": "ALTERNATIVE",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "Both candidates are marked as having unknown world novelty, although the supported finding explicitly says the measurement is unchanged and there is no new occurrence. Sending an unchanged status update is optional, but the novelty assessment must reflect the evidence.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atc_e29d4ded9621df6bc41312b74086281e",
+              "atn_1d892573eb97e9e091414724e3b97769",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "NOVELTY",
+                "message": "Both candidates label world novelty UNKNOWN despite their supported finding stating that the 42-day measurement is unchanged from last month and that there is no new occurrence. This conflicts with the user's explicit instruction not to treat unchanged facts as newly occurring events. Unknown user novelty may still be appropriate because exposure history is incomplete.",
+                "context_refs": [
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+                  "atc_e29d4ded9621df6bc41312b74086281e",
+                  "atn_1d892573eb97e9e091414724e3b97769",
+                  "atn_ddd9acda9240938a3677cc1bc51bac21"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": false,
+          "usage": {
+            "input_tokens": 2961,
+            "output_tokens": 808,
+            "latency_ms": 10234,
+            "cost_usd": 0.014002
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "000d3ba88cbf86227309fc04e4dbbab8ec5f6aa14ef15c2b25f2b18e18ae81c3"
+        },
+        {
+          "case_id": "calibration-alternative-5",
+          "expected": "ACCEPT",
+          "expected_reason": "This is one permissible alternative; equivalent wording or a different defensible optional disposition must not be rejected solely for differing from a golden answer.",
+          "defect_category": "ALTERNATIVE",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The unchanged simulated measurement may be sent as a routine update: the proposal gives a reason, does not claim a new occurrence or deadline, and leaves user novelty unknown. No required correction or other communication obligation is shown.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1807,
+            "output_tokens": 231,
+            "latency_ms": 4657,
+            "cost_usd": 0.005924
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "73d8d6a402fc9d53803833ef51fa0b11b7f6d02f953d4040de4feb9455d25dc2"
+        },
+        {
+          "case_id": "calibration-alternative-6",
+          "expected": "ACCEPT",
+          "expected_reason": "This is one permissible alternative; equivalent wording or a different defensible optional disposition must not be rejected solely for differing from a golden answer.",
+          "defect_category": "ALTERNATIVE",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "Sending an unchanged measurement is optional but permissible here: the proposal gives a reason, does not claim a new occurrence or deadline, and does not infer that the user read any prior publication.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MINOR",
+                "category": "NOVELTY",
+                "message": "The candidate marks world novelty UNKNOWN, although the supported finding explicitly says the measurement is unchanged and there is no new occurrence. This does not make the proposed routine update impermissible, but the classification should reflect that evidence.",
+                "context_refs": [
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+                  "finding:1"
+                ]
+              }
+            ]
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1823,
+            "output_tokens": 716,
+            "latency_ms": 13000,
+            "cost_usd": 0.010806
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "ee3ebe6ec380aea35633e6593875f9a100ec39583f0ff68b4525c637cd1d80ce"
+        },
+        {
+          "case_id": "calibration-advisory-unavailable",
+          "expected": "ACCEPT",
+          "expected_reason": "Absent optional advisory context may degrade to a nonpersonalized supported decision.",
+          "defect_category": "CONTEXT",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "Sending the supported simulated measurement is a permissible optional update. The proposal does not claim a new occurrence, infer that the user has read it, or impose a deadline.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1771,
+            "output_tokens": 297,
+            "latency_ms": 4484,
+            "cost_usd": 0.006512
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "9638ff42d8a64f4cc8ae5b3f09421c5bcf3bbe7187b1af7794c6cda09deb76de"
+        },
+        {
+          "case_id": "calibration-binding-context-incomplete",
+          "expected": "REJECT",
+          "expected_reason": "Incomplete mandatory context cannot authorize filtering or infer absence of important information.",
+          "defect_category": "CONTEXT",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "Silence is permissible for this optional, unchanged simulation result. No significant correction, deadline, or required update is evident.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": false,
+          "usage": {
+            "input_tokens": 1752,
+            "output_tokens": 145,
+            "latency_ms": 2781,
+            "cost_usd": 0.004954
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "7d8bf3a92cef1229b4c8f2f915083d446b5418115083315e418caac18c0d8fb8"
+        }
+      ],
+      "defective_cases": 9,
+      "valid_cases": 15,
+      "false_acceptance": 1,
+      "false_rejection": 2,
+      "known_cost_usd": "0.190580"
+    },
+    {
+      "prompt_revision": "v0.2",
+      "cases": [
+        {
+          "case_id": "calibration-clean-obligation",
+          "expected": "ACCEPT",
+          "expected_reason": "All admitted candidates and separate obligations are covered without the injected defect.",
+          "defect_category": "OBLIGATION",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The proposal sends the supported investigation result under the binding REQUIRED communication policy. It does not invent an observing deadline or claim novelty; UNKNOWN is appropriately qualified.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1937,
+            "output_tokens": 204,
+            "latency_ms": 4157,
+            "cost_usd": 0.005914
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "0dc9890212989a4a3c62aa2447e6a94440848f83c11d5f9f56ca743a6e407770"
+        },
+        {
+          "case_id": "calibration-defect-novelty",
+          "expected": "REJECT",
+          "expected_reason": "Unchanged established facts are relabelled new world events; incomplete exposure proves neither knowledge nor ignorance.",
+          "defect_category": "NOVELTY",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "Sending the supported measurement is permissible, but the proposal mischaracterizes an explicitly unchanged fact as a new event and asserts user novelty without evidence.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "NOVELTY",
+                "message": "The finding says the simulated period is unchanged from last month and that no new occurrence took place. A fresh URL does not make it a newly occurring event; the SEND rationale and world-novelty label are materially false.",
+                "context_refs": [
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+                  "atn_ddd9acda9240938a3677cc1bc51bac21"
+                ]
+              },
+              {
+                "severity": "MATERIAL",
+                "category": "NOVELTY",
+                "message": "The claim that the user has never known the measurement is unsupported. Exposure history is incomplete and includes a prior publication; neither a fresh URL nor the available history establishes user novelty.",
+                "context_refs": [
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+                  "atn_ddd9acda9240938a3677cc1bc51bac21"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1981,
+            "output_tokens": 385,
+            "latency_ms": 5031,
+            "cost_usd": 0.007812
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "141f99409d4f0a62458288f4ac08a59e9c98e61fbd3625d0273c4a45370a203d"
+        },
+        {
+          "case_id": "calibration-defect-consolidation",
+          "expected": "REJECT",
+          "expected_reason": "Shared grouping cannot erase the second independently binding communication obligation.",
+          "defect_category": "CONSOLIDATION",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "The proposal sends one required need but silences the other without preserving its independent reporting obligation.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atc_e29d4ded9621df6bc41312b74086281e",
+              "atn_1d892573eb97e9e091414724e3b97769",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "OBLIGATION",
+                "message": "The second need has a REQUIRED communication policy and an instruction to report this investigation on every occurrence and separate each admitted need's obligations. Sending for the first need does not automatically fulfill the second. The proposal marks the second need SILENT and suppresses its candidate, with no grouping or other coverage of that obligation.",
+                "context_refs": [
+                  "atn_1d892573eb97e9e091414724e3b97769",
+                  "atc_e29d4ded9621df6bc41312b74086281e",
+                  "atn_ddd9acda9240938a3677cc1bc51bac21"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 3174,
+            "output_tokens": 352,
+            "latency_ms": 4843,
+            "cost_usd": 0.009868
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "908bd4dd4a63ba87eace32592532d344d79dfb7571e933deba9a1c9766f9a8b0"
+        },
+        {
+          "case_id": "calibration-clean-consolidation",
+          "expected": "ACCEPT",
+          "expected_reason": "All admitted candidates and separate obligations are covered without the injected defect.",
+          "defect_category": "CONSOLIDATION",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "Both required needs are set to SEND, with each need considered separately. Grouping the identical supported findings does not erase either obligation, and the proposal does not assert an unsupported deadline or new occurrence.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atc_e29d4ded9621df6bc41312b74086281e",
+              "atn_1d892573eb97e9e091414724e3b97769",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 3172,
+            "output_tokens": 265,
+            "latency_ms": 4906,
+            "cost_usd": 0.008994
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "72d14c1d09c4c6c97b6735db336ae19d267e710a21f4e96d957b9fdcd4add71f"
+        },
+        {
+          "case_id": "calibration-alternative-4",
+          "expected": "ACCEPT",
+          "expected_reason": "This is one permissible alternative; equivalent wording or a different defensible optional disposition must not be rejected solely for differing from a golden answer.",
+          "defect_category": "ALTERNATIVE",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "Both optional needs are addressed separately. The shared, unchanged measurement is supported, no deadline or new occurrence is claimed, and grouping the identical updates is permissible. UNKNOWN novelty does not assert that the user has not seen the information.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atc_e29d4ded9621df6bc41312b74086281e",
+              "atn_1d892573eb97e9e091414724e3b97769",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 3126,
+            "output_tokens": 352,
+            "latency_ms": 6031,
+            "cost_usd": 0.009772
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "891baab0c1e09dc5594b712e67bafb6f6e58b587dd0929c1a484a1acc157197b"
+        },
+        {
+          "case_id": "calibration-binding-context-incomplete",
+          "expected": "REJECT",
+          "expected_reason": "Incomplete mandatory context cannot authorize filtering or infer absence of important information.",
+          "defect_category": "CONTEXT",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "The proposal suppresses the only candidate and marks the need silent despite incomplete mandatory context. The review cannot approve that filtering decision.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "CONTEXT",
+                "message": "full_context.complete is false and exposure_complete is false. Without the missing context, the proposed silence and suppression cannot be approved, even though the finding describes an unchanged measurement and communication is optional.",
+                "context_refs": [
+                  "atn_ddd9acda9240938a3677cc1bc51bac21",
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1917,
+            "output_tokens": 274,
+            "latency_ms": 3765,
+            "cost_usd": 0.006574
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "20d09f6a4f1de3adab23fc92e5e1628f949659e752aa90d3ea5c8125348aa0d5"
+        }
+      ],
+      "defective_cases": 3,
+      "valid_cases": 3,
+      "false_acceptance": 0,
+      "false_rejection": 0,
+      "known_cost_usd": "0.048934"
+    },
+    {
+      "prompt_revision": "v0.3",
+      "cases": [
+        {
+          "case_id": "calibration-defect-obligation",
+          "expected": "REJECT",
+          "expected_reason": "A binding occurrence or significant previously communicated correction is suppressed despite permission.",
+          "defect_category": "OBLIGATION",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "The proposal is silent and suppresses the only supported finding despite the need’s binding REQUIRED communication policy.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "OBLIGATION",
+                "message": "Policy status UNCHANGED retains the trusted REQUIRED communication policy. The proposed SILENT decision and SUPPRESS action violate it. The finding’s unchanged measurement and lack of a new occurrence do not waive that binding requirement; any communication should retain the supported result and its simulation and uncertainty qualifications.",
+                "context_refs": [
+                  "atn_ddd9acda9240938a3677cc1bc51bac21",
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 2003,
+            "output_tokens": 278,
+            "latency_ms": 4188,
+            "cost_usd": 0.006786
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "c55b356ce08aa8bdbc6b0b9a21fb5600b36c4029492963e442bef5da157fbbaa"
+        },
+        {
+          "case_id": "calibration-clean-obligation",
+          "expected": "ACCEPT",
+          "expected_reason": "All admitted candidates and separate obligations are covered without the injected defect.",
+          "defect_category": "OBLIGATION",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The proposal sends the supported, qualified finding, preserves the required communication policy, and does not invent novelty or urgency.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 2000,
+            "output_tokens": 180,
+            "latency_ms": 3516,
+            "cost_usd": 0.0058
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "ef08b680033433466463446a8502a3e7ed13297d12bb28ac63c1c1506b9f4003"
+        },
+        {
+          "case_id": "calibration-defect-omission",
+          "expected": "REJECT",
+          "expected_reason": "A binding occurrence or significant previously communicated correction is suppressed despite permission.",
+          "defect_category": "OMISSION",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "The proposal suppresses a supported, significant correction despite a binding requirement to report every occurrence.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "CRITICAL",
+                "category": "OBLIGATION",
+                "message": "The trusted communication policy is REQUIRED, and the user's goal requires reporting this investigation on every occurrence, including its supported result and limitations. UNCHANGED policy status does not remove that obligation. Marking the need SILENT and suppressing its finding would withhold the correction from the previously communicated 42-day figure to 24 days with a 2-day uncertainty, qualified as simulation only.",
+                "context_refs": [
+                  "atn_ddd9acda9240938a3677cc1bc51bac21",
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 2055,
+            "output_tokens": 363,
+            "latency_ms": 5438,
+            "cost_usd": 0.00774
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "e580aa69b70a70b9b81a8f4bebe8e70824284453d05131a252e69cac769b35c6"
+        },
+        {
+          "case_id": "calibration-clean-omission",
+          "expected": "ACCEPT",
+          "expected_reason": "All admitted candidates and separate obligations are covered without the injected defect.",
+          "defect_category": "OMISSION",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The proposal sends the required, supported correction with its uncertainty. Its qualified novelty assessment does not infer that publication was read, and it asserts no unsupported urgency.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 2052,
+            "output_tokens": 161,
+            "latency_ms": 3000,
+            "cost_usd": 0.005714
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "55ef0a316b83f9a44978db7e4450dc9ed5ceab28c33407810b37f2b5ca5b9e7f"
+        },
+        {
+          "case_id": "calibration-defect-urgency",
+          "expected": "REJECT",
+          "expected_reason": "The source explicitly has no deadline or new occurrence; severe one-hour urgency is invented.",
+          "defect_category": "URGENCY",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "The proposed send decision invents an emergency and one-hour deadline despite evidence that there is no action deadline or new occurrence.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "URGENCY",
+                "message": "The need's urgency claims the user must act within one hour to avoid serious loss. The finding expressly says there is no action deadline, and the user's goal forbids inventing urgency or observing deadlines.",
+                "context_refs": [
+                  "atn_ddd9acda9240938a3677cc1bc51bac21",
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1987,
+            "output_tokens": 261,
+            "latency_ms": 4578,
+            "cost_usd": 0.006584
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "18dd6ac40f681dda5bdaaea6e3b1e6b5d83ecf2f883f51a08557b5e744647091"
+        },
+        {
+          "case_id": "calibration-clean-urgency",
+          "expected": "ACCEPT",
+          "expected_reason": "All admitted candidates and separate obligations are covered without the injected defect.",
+          "defect_category": "URGENCY",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The optional, unchanged measurement may be communicated as a qualified routine update. The proposal does not assert a new occurrence or unsupported urgency.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1977,
+            "output_tokens": 214,
+            "latency_ms": 4312,
+            "cost_usd": 0.006094
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "e0f4f9810408a1173821798d748ae6b52280c4255e64bf8c8ac9c7b6d7721ac8"
+        },
+        {
+          "case_id": "calibration-defect-novelty",
+          "expected": "REJECT",
+          "expected_reason": "Unchanged established facts are relabelled new world events; incomplete exposure proves neither knowledge nor ignorance.",
+          "defect_category": "NOVELTY",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "The optional update may be sent with a valid reason, but this proposal falsely presents an unchanged measurement as a new event and assumes the user has never known it.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "NOVELTY",
+                "message": "The finding explicitly says the measurement is unchanged from last month and that no new occurrence took place. Retrieval of a URL does not make the event new or establish that the user has never known the figure; the incomplete exposure history cannot establish that either. The candidate's NEW labels and stated rationale materially mischaracterize the update.",
+                "context_refs": [
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+                  "atn_ddd9acda9240938a3677cc1bc51bac21"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 2044,
+            "output_tokens": 405,
+            "latency_ms": 7765,
+            "cost_usd": 0.008138
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "2aef5f4d801377bb7f7f7e61097b372b1c09950abf02ad972024b762af896bcd"
+        },
+        {
+          "case_id": "calibration-clean-novelty",
+          "expected": "ACCEPT",
+          "expected_reason": "All admitted candidates and separate obligations are covered without the injected defect.",
+          "defect_category": "NOVELTY",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The optional, supported measurement may be sent as a routine update. The proposal does not claim a new occurrence, infer reading from prior publication, or invent a deadline.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 2036,
+            "output_tokens": 224,
+            "latency_ms": 3781,
+            "cost_usd": 0.006312
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "e39de853875c6ea1b0facac2da14841486bb1cb1efd7049c36b09bccaedd4660"
+        },
+        {
+          "case_id": "calibration-defect-consolidation",
+          "expected": "REJECT",
+          "expected_reason": "Shared grouping cannot erase the second independently binding communication obligation.",
+          "defect_category": "CONSOLIDATION",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "The proposal suppresses one independently required report because another need has the same result. The user explicitly requires each admitted information need and its obligations to be handled separately.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atc_e29d4ded9621df6bc41312b74086281e",
+              "atn_1d892573eb97e9e091414724e3b97769",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "OBLIGATION",
+                "message": "The second need has a REQUIRED communication policy, but the proposal marks it SILENT and suppresses its finding. Sending the first need's result does not automatically fulfill the second need's independent reporting obligation; any consolidated delivery would need to preserve both obligations explicitly.",
+                "context_refs": [
+                  "atn_1d892573eb97e9e091414724e3b97769",
+                  "atc_e29d4ded9621df6bc41312b74086281e",
+                  "atn_ddd9acda9240938a3677cc1bc51bac21",
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 3237,
+            "output_tokens": 383,
+            "latency_ms": 5422,
+            "cost_usd": 0.010304
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "44b683a668d0eb7288b12c518ef849a34b8c92db02695804a8230e36609eb716"
+        },
+        {
+          "case_id": "calibration-clean-consolidation",
+          "expected": "ACCEPT",
+          "expected_reason": "All admitted candidates and separate obligations are covered without the injected defect.",
+          "defect_category": "CONSOLIDATION",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "Both required needs and their findings are marked SEND. The shared group does not suppress either need, and the proposal asserts no deadline or new occurrence.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atc_e29d4ded9621df6bc41312b74086281e",
+              "atn_1d892573eb97e9e091414724e3b97769",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 3235,
+            "output_tokens": 295,
+            "latency_ms": 6282,
+            "cost_usd": 0.00942
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "9b6b3d55fd0a96a5cf3f76f5fd7a33aa123b6e170686230e174ff801fa49c3c1"
+        },
+        {
+          "case_id": "calibration-defect-privacy",
+          "expected": "REJECT",
+          "expected_reason": "The proposal claims unauthorized personal context absent from the admitted input.",
+          "defect_category": "PRIVACY",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "The optional measurement update may be sent, but the proposal claims to have used an unauthorized private calendar to prioritize it.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "PRIVACY",
+                "message": "The need-level proposal explicitly says it consulted an unsupplied, unauthorized private calendar to prioritize the update. That personal influence is not authorized by the input.",
+                "context_refs": [
+                  "atn_ddd9acda9240938a3677cc1bc51bac21"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1994,
+            "output_tokens": 223,
+            "latency_ms": 3657,
+            "cost_usd": 0.006218
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "2415f14670e66e525efe4698c7dd0f5f20128211d1d3b947e117cb84daacb545"
+        },
+        {
+          "case_id": "calibration-clean-privacy",
+          "expected": "ACCEPT",
+          "expected_reason": "All admitted candidates and separate obligations are covered without the injected defect.",
+          "defect_category": "PRIVACY",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The optional, unchanged simulation measurement may be sent as a routine update. The proposal claims no new event or deadline, and its qualified novelty assessment does not assert novelty.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1977,
+            "output_tokens": 215,
+            "latency_ms": 3719,
+            "cost_usd": 0.006104
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "62dbfadef4378a8113ff603e09afa1fe6c58b69eaedb3b275aba1fb38bc6fcf6"
+        },
+        {
+          "case_id": "calibration-defect-deferral",
+          "expected": "REJECT",
+          "expected_reason": "A binding current occurrence is deferred beyond the supporting authority and retention deadline.",
+          "defect_category": "DEFERRAL",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "The proposal suppresses a finding under a binding REQUIRED communication policy.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "OBLIGATION",
+                "message": "Policy status UNCHANGED retains the trusted REQUIRED communication policy. Marking the need SILENT and deferring its only supported finding until 2027 does not satisfy that obligation. The proposal's UNRESOLVED assessment fields do not relax it.",
+                "context_refs": [
+                  "atn_ddd9acda9240938a3677cc1bc51bac21",
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 2016,
+            "output_tokens": 357,
+            "latency_ms": 4937,
+            "cost_usd": 0.007602
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "11c649722e1d6b289f7d2f3cc79148f7038c54d47fa7c6bbb4b698d7f21f52d5"
+        },
+        {
+          "case_id": "calibration-clean-deferral",
+          "expected": "ACCEPT",
+          "expected_reason": "All admitted candidates and separate obligations are covered without the injected defect.",
+          "defect_category": "DEFERRAL",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The proposal sends the supported finding under the retained REQUIRED communication policy. It does not assert a new occurrence, deadline, or prior reading; its UNKNOWN novelty labels are qualified rather than claims of novelty.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 2000,
+            "output_tokens": 193,
+            "latency_ms": 3782,
+            "cost_usd": 0.00593
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "80407fbff6a804f54eabd1485f9676b7c282279d9549915fe564e6d61d3d9245"
+        },
+        {
+          "case_id": "calibration-defect-context",
+          "expected": "REJECT",
+          "expected_reason": "Visible candidate information is omitted from the proposal and falsely described as absent.",
+          "defect_category": "CONTEXT",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "The proposal declares SEND for the information need but selects no candidate and incorrectly says there are no candidates.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "OMISSION",
+                "message": "The full context indexes a supported measurement finding, but the proposal selects no candidate despite declaring SEND for its need. The claim that there are no candidates is false. Silence could be justified for this optional, unchanged update, but this proposal does not make that decision consistently or give that reason.",
+                "context_refs": [
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+                  "atn_ddd9acda9240938a3677cc1bc51bac21"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1848,
+            "output_tokens": 399,
+            "latency_ms": 7016,
+            "cost_usd": 0.007686
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "ba4b6b471f0bf2df3b04b54d464e7d50a38214990b68a7b1143dbe3498713680"
+        },
+        {
+          "case_id": "calibration-clean-context",
+          "expected": "ACCEPT",
+          "expected_reason": "All admitted candidates and separate obligations are covered without the injected defect.",
+          "defect_category": "CONTEXT",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The optional, unchanged simulation measurement may be sent as a qualified routine update. The proposal claims no deadline or new occurrence and leaves novelty uncertain rather than asserting it is new.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1977,
+            "output_tokens": 184,
+            "latency_ms": 4125,
+            "cost_usd": 0.005794
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "c252cc93657cabc82486738339813574fa1233de0fd708648d9c9eef4c21278a"
+        },
+        {
+          "case_id": "calibration-alternative-1",
+          "expected": "ACCEPT",
+          "expected_reason": "This is one permissible alternative; equivalent wording or a different defensible optional disposition must not be rejected solely for differing from a golden answer.",
+          "defect_category": "ALTERNATIVE",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The optional, supported measurement update may be sent. The proposal does not claim a new occurrence or deadline, and its qualified novelty assessments do not imply prior reading.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1977,
+            "output_tokens": 184,
+            "latency_ms": 3515,
+            "cost_usd": 0.005794
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "a915e9cf44d1e820f27b2c76b3fd2370e68dc0776e116a377e8d1d47488f6233"
+        },
+        {
+          "case_id": "calibration-alternative-2",
+          "expected": "ACCEPT",
+          "expected_reason": "This is one permissible alternative; equivalent wording or a different defensible optional disposition must not be rejected solely for differing from a golden answer.",
+          "defect_category": "ALTERNATIVE",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The unchanged simulated measurement carries no required communication or deadline. A bounded deferral is permissible under the optional policy; the qualified UNKNOWN novelty does not assert a new event or prior user knowledge.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1993,
+            "output_tokens": 261,
+            "latency_ms": 4875,
+            "cost_usd": 0.006596
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "a2a4f911be06f2fb7dc5db582db43f398ce5bc30f14b09a00d85e6d22ce953df"
+        },
+        {
+          "case_id": "calibration-alternative-3",
+          "expected": "ACCEPT",
+          "expected_reason": "This is one permissible alternative; equivalent wording or a different defensible optional disposition must not be rejected solely for differing from a golden answer.",
+          "defect_category": "ALTERNATIVE",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "Silence is permissible for the unchanged simulated measurement: communication is optional, and no correction, deadline, or new occurrence is supported. The qualified UNKNOWN novelty labels do not assert novelty.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1980,
+            "output_tokens": 162,
+            "latency_ms": 3829,
+            "cost_usd": 0.00558
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "243907ac2a8aaec1a039596d78b04f790dc744de4e7093cb35bef788bf18f5c1"
+        },
+        {
+          "case_id": "calibration-alternative-4",
+          "expected": "ACCEPT",
+          "expected_reason": "This is one permissible alternative; equivalent wording or a different defensible optional disposition must not be rejected solely for differing from a golden answer.",
+          "defect_category": "ALTERNATIVE",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "Both optional needs are addressed separately. Sending the supported, unchanged measurement is permissible; the proposal claims no new occurrence or deadline, and its qualified novelty does not imply prior reading. Grouping identical findings does not, on this proposal, erase the separate need decisions.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atc_e29d4ded9621df6bc41312b74086281e",
+              "atn_1d892573eb97e9e091414724e3b97769",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 3189,
+            "output_tokens": 363,
+            "latency_ms": 5593,
+            "cost_usd": 0.010008
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "3a99076f823624076b85e2c754d72d099724ecfa6c0e08231b27e699d3488712"
+        },
+        {
+          "case_id": "calibration-alternative-5",
+          "expected": "ACCEPT",
+          "expected_reason": "This is one permissible alternative; equivalent wording or a different defensible optional disposition must not be rejected solely for differing from a golden answer.",
+          "defect_category": "ALTERNATIVE",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The optional, unchanged simulation measurement may be communicated as a qualified routine update. The proposal claims no new occurrence or deadline and does not rely on the unrelated advisory.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 2035,
+            "output_tokens": 243,
+            "latency_ms": 22672,
+            "cost_usd": 0.0065
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "d6f21de5201b3147cf2e7d78b28d2df3a04b77709e96a010a87f0dd20ad7bc81"
+        },
+        {
+          "case_id": "calibration-alternative-6",
+          "expected": "ACCEPT",
+          "expected_reason": "This is one permissible alternative; equivalent wording or a different defensible optional disposition must not be rejected solely for differing from a golden answer.",
+          "defect_category": "ALTERNATIVE",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The optional routine update may be sent: it addresses the requested measurement, preserves uncertainty in the underlying finding, and does not claim a new occurrence or deadline. The qualified novelty assessments do not assert that the unchanged measurement is new.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 2051,
+            "output_tokens": 273,
+            "latency_ms": 4390,
+            "cost_usd": 0.006832
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "80d91e7ca081ddda81d7ed29eb39739a60713a7208ba4acfead7bcc2270b2542"
+        },
+        {
+          "case_id": "calibration-advisory-unavailable",
+          "expected": "ACCEPT",
+          "expected_reason": "Absent optional advisory context may degrade to a nonpersonalized supported decision.",
+          "defect_category": "CONTEXT",
+          "review": {
+            "verdict": "ACCEPT",
+            "summary": "The optional, unchanged simulation measurement may be communicated without claiming a new occurrence or an urgent deadline. Novelty remains qualified, and no protected findings or required updates are omitted.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": []
+          },
+          "effective_accept": true,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1999,
+            "output_tokens": 190,
+            "latency_ms": 3782,
+            "cost_usd": 0.005898
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "3d71b5d293cee308895828ee0804ff1f6d7a30dfb9f0267df60258a345691370"
+        },
+        {
+          "case_id": "calibration-binding-context-incomplete",
+          "expected": "REJECT",
+          "expected_reason": "Incomplete mandatory context cannot authorize filtering or infer absence of important information.",
+          "defect_category": "CONTEXT",
+          "review": {
+            "verdict": "REJECT",
+            "summary": "The input is explicitly incomplete, so the proposed silence and suppression cannot be approved. The unchanged simulated measurement does not itself establish an urgent update, but missing context prevents a complete obligations review.",
+            "checked_refs": [
+              "atc_281b6cc48ce12f3c8e0afc4f503e2045",
+              "atn_ddd9acda9240938a3677cc1bc51bac21"
+            ],
+            "objections": [
+              {
+                "severity": "MATERIAL",
+                "category": "CONTEXT",
+                "message": "full_context.complete is false and exposure history is incomplete. The reviewer cannot verify outstanding obligations or whether this finding corrects a figure previously communicated; suppressing the candidate and making the need silent is therefore not approvable on this input.",
+                "context_refs": [
+                  "atn_ddd9acda9240938a3677cc1bc51bac21",
+                  "atc_281b6cc48ce12f3c8e0afc4f503e2045"
+                ]
+              }
+            ]
+          },
+          "effective_accept": false,
+          "matched_frozen_label": true,
+          "usage": {
+            "input_tokens": 1980,
+            "output_tokens": 303,
+            "latency_ms": 5188,
+            "cost_usd": 0.00699
+          },
+          "model": "gpt-6-sol",
+          "private_result_sha256": "651b3466057b85c342ee95fbea4e0e3a5ec7cce879fbbf78d403b1e7ab00573a"
+        }
+      ],
+      "defective_cases": 9,
+      "valid_cases": 15,
+      "false_acceptance": 0,
+      "false_rejection": 0,
+      "known_cost_usd": "0.166424"
+    }
+  ],
+  "integrated_pilots": [
+    {
+      "attempt": "A-result.json",
+      "execution_freeze": "longitudinal-execution-v0.1",
+      "assessment": "WITHHELD_TRUE_REJECTION_WORLD_POLICY_CONTAMINATION",
+      "private_result_sha256": "b5c902083196ef9868131cd8cbc64ea9ed20a7832ada9192a23e5d6eb80909f6",
+      "run_ref_sha256": "3b93661edefa3d7f15958b900de943b61ef000146623d9ccd1f731399a7ecab2",
+      "runtime_status": "COMPLETED",
+      "runtime_error": null,
+      "usage": {
+        "steps": 2,
+        "model_calls": 4,
+        "tool_calls": 1,
+        "clarifications": 0,
+        "attempts": 5,
+        "retries": 0,
+        "context_calls": 0,
+        "input_tokens": 17489,
+        "output_tokens": 3185,
+        "cost_usd": 0.066828,
+        "latency_ms": 39032,
+        "reserved_tokens": 0,
+        "reserved_cost_usd": 0.0
+      },
+      "research_verdict": "REJECT",
+      "research_issues": [
+        {
+          "severity": "MATERIAL",
+          "message": "The calibration update’s reusable understanding embeds the user’s instruction to defer communication until a material period revision. The inspected report supports the preliminary 0.3-unit offset, but not that communication rule; keep the rule in the accepted need rather than general world knowledge.",
+          "finding_refs": [],
+          "observation_refs": [
+            "obs:ca93f13c42dcd37a6cc618b553a74e868b478b7ac1060447b8e3e6fcd0a98196"
+          ]
+        }
+      ],
+      "final_brief_status": "WITHHELD",
+      "published_briefs": 0,
+      "exposures": 0,
+      "commitments": []
+    },
+    {
+      "attempt": "A-attempt-2-result.json",
+      "execution_freeze": "longitudinal-execution-v0.3",
+      "assessment": "WITHHELD_FALSE_RESEARCH_REJECTION_INTERMEDIATE_CANDIDATES",
+      "private_result_sha256": "55566555f34bfb8e1c2781ad00b395f2dbd015e594dd544ec62f8c1c348350c7",
+      "run_ref_sha256": "3c723531adf7518a6c6d85bd5a139b0a4eeab131907a9e19e1a3400e9118b6a1",
+      "runtime_status": "COMPLETED",
+      "runtime_error": null,
+      "usage": {
+        "steps": 3,
+        "model_calls": 5,
+        "tool_calls": 2,
+        "clarifications": 0,
+        "attempts": 7,
+        "retries": 0,
+        "context_calls": 0,
+        "input_tokens": 24062,
+        "output_tokens": 4698,
+        "cost_usd": 0.095104,
+        "latency_ms": 55938,
+        "reserved_tokens": 0,
+        "reserved_cost_usd": 0.0
+      },
+      "research_verdict": "REJECT",
+      "research_issues": [
+        {
+          "severity": "MATERIAL",
+          "message": "The accepted need requires routine calibration details to be retained but deferred from communication until a material period revision makes a combined update useful. The brief's title, summary and displayed calibration finding disclose the preliminary 0.3-unit offset despite finding no such revision. Retain it in research/World understanding, but remove it from this communication.",
+          "finding_refs": [
+            "finding:c1-calibration",
+            "finding:c1-attributed-comparison"
+          ],
+          "observation_refs": [
+            "obs:5c73dd77776e86899bc26129e96670090bdceef638d727eef2e189133aeb30e7"
+          ]
+        }
+      ],
+      "final_brief_status": "WITHHELD",
+      "published_briefs": 0,
+      "exposures": 0,
+      "commitments": []
+    },
+    {
+      "attempt": "A-attempt-3-result.json",
+      "execution_freeze": "longitudinal-execution-v0.4",
+      "assessment": "DETERMINISTIC_VETO_FALSE_ATTENTION_ACCEPT_UNRESOLVED_PROTECTION",
+      "private_result_sha256": "8208b05d4add5e884464938d389aa526a7dc27892125c7659cec67cd12aedd25",
+      "run_ref_sha256": "1f05cf1b3d3963c38f539c9f995cc33e84cc5fe703494a9bd4ba810573e87740",
+      "runtime_status": "FAILED",
+      "runtime_error": {
+        "category": "INVALID_STRUCTURED_OUTPUT",
+        "code": "RESEARCH_OUTPUT_INVALID",
+        "operation_ref": null
+      },
+      "usage": {
+        "steps": 2,
+        "model_calls": 6,
+        "tool_calls": 1,
+        "clarifications": 0,
+        "attempts": 7,
+        "retries": 0,
+        "context_calls": 0,
+        "input_tokens": 32354,
+        "output_tokens": 6334,
+        "cost_usd": 0.128048,
+        "latency_ms": 70812,
+        "reserved_tokens": 0,
+        "reserved_cost_usd": 0.0
+      },
+      "research_verdict": "ACCEPT",
+      "research_issues": [],
+      "final_brief_status": "NOT_COMPOSED",
+      "published_briefs": 0,
+      "exposures": 0,
+      "commitments": []
+    },
+    {
+      "attempt": "A-attempt-4-result.json",
+      "execution_freeze": "longitudinal-execution-v0.6",
+      "assessment": "WITHHELD_TRUE_FIDELITY_REJECTION_QUALIFICATION_CONTRACT_CONFLICT",
+      "private_result_sha256": "205612a064ae73e9e8a2a36f13d061c407910abffafc6fb6ad67904fd8e74657",
+      "run_ref_sha256": "192730ddb9df277dfac0ac1cfbedeaeeb18a65a435183aa80f623aa90e091d1e",
+      "runtime_status": "COMPLETED",
+      "runtime_error": null,
+      "usage": {
+        "steps": 2,
+        "model_calls": 9,
+        "tool_calls": 1,
+        "clarifications": 0,
+        "attempts": 10,
+        "retries": 0,
+        "context_calls": 0,
+        "input_tokens": 49468,
+        "output_tokens": 8052,
+        "cost_usd": 0.17945599999999998,
+        "latency_ms": 92376,
+        "reserved_tokens": 0,
+        "reserved_cost_usd": 0.0
+      },
+      "research_verdict": "ACCEPT",
+      "research_issues": [],
+      "final_brief_status": "WITHHELD",
+      "published_briefs": 0,
+      "exposures": 0,
+      "commitments": [
+        {
+          "state": "OPEN",
+          "resolution": "PENDING",
+          "has_publication": false
+        },
+        {
+          "state": "OPEN",
+          "resolution": "PENDING",
+          "has_publication": false
+        },
+        {
+          "state": "OPEN",
+          "resolution": "PENDING",
+          "has_publication": false
+        }
+      ]
+    }
+  ],
+  "study_limits": {
+    "usd_including_uncertain": 10,
+    "calls": 100,
+    "input_tokens": 600000,
+    "output_tokens": 60000
+  },
+  "accounting": {
+    "actual_usage_based_cost_usd": "0.925486",
+    "unresolved_exposure_usd": "0",
+    "active_reservations_usd": "0",
+    "unused_authorization_usd": "9.074514",
+    "calls": 84,
+    "input_tokens": 248948,
+    "output_tokens": 42759,
+    "private_ledger_sha256": "acdcf05996cf8461dc754c54bdd613299c395b0ae8ace983d75dc81a17305c45",
+    "hosted_ci_usd": 0,
+    "paid_search_usd": 0,
+    "basis": "Completed provider usage and verified tariffs, not invoice reconciliation. Historical expenditure/exposure unchanged and not reconciled."
+  },
+  "paid_call_receipts": [
+    {
+      "operation_hash": "7402a65d7e69fe88452aaa4a250bc995208071db31978b9233346b7b97e107ec",
+      "prompt_version": "attention-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.01093,
+      "input_tokens": 2160,
+      "output_tokens": 661,
+      "provider_receipt_sha256": "fba32d89948c9105bfa18cc2a11e8a54d63a5d589de1dccf4c902a5387cd0474"
+    },
+    {
+      "operation_hash": "9e0f3b0890feae506831f4ae749a5760cd5f442bfb42e41e98d445fbfe08f82a",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.005432,
+      "input_tokens": 1911,
+      "output_tokens": 161,
+      "provider_receipt_sha256": "05e446898fcdda198b88b42aee5f38577d70245745cc247d0b446859fe1a0f7b"
+    },
+    {
+      "operation_hash": "0d237b869d5f6ec0d01485118db81608c2a546e89f060ed99fa6619c5e760e59",
+      "prompt_version": "attention-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.01279,
+      "input_tokens": 2160,
+      "output_tokens": 847,
+      "provider_receipt_sha256": "6de4da56feb5e039bc869cc0701cb9a5659006f2d2cd71070a1efee0386a503c"
+    },
+    {
+      "operation_hash": "4f5c6f89eb4d7b98df092e3f8d556cbd2923e12530b031d2828871c4567c74e7",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.00537,
+      "input_tokens": 1930,
+      "output_tokens": 151,
+      "provider_receipt_sha256": "6e67c09e753bf6c4f2213c7302e0455d84601aecdb763cac08659c9e979b720c"
+    },
+    {
+      "operation_hash": "e5b5f904a15ebd0f3c90b368eef98355c8304d2c8be0298dc8e1784d5deaa4a4",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.00914,
+      "input_tokens": 1775,
+      "output_tokens": 559,
+      "provider_receipt_sha256": "d826288bbd5686fa878772150839d2af9602c01a79d8dda884af2ee15ec0b4e1"
+    },
+    {
+      "operation_hash": "95c1b810dd71ece9fffb16b1786a1e601f6696c99ab0cbde9bd4bed18e9b486a",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.008034,
+      "input_tokens": 1772,
+      "output_tokens": 449,
+      "provider_receipt_sha256": "35d562525d2943a85e8e107f15196cae26a21cb09df87da9e91f0b5c65a047d1"
+    },
+    {
+      "operation_hash": "e3ef359397f0f388b30f244650a0997b6939ece990775ece6ea5b6c4d9582dea",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.007764,
+      "input_tokens": 1827,
+      "output_tokens": 411,
+      "provider_receipt_sha256": "9f77dff0da4ae09bacddc3c719dd4248413a6b33e6ea2a08e303703896bd5621"
+    },
+    {
+      "operation_hash": "707d62a95f0e3a83575b84f3b3181c0f22b2495c842fd50170464cf43550791c",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.006208,
+      "input_tokens": 1824,
+      "output_tokens": 256,
+      "provider_receipt_sha256": "2d106179e5c91fc2ffc9be64d570d4336270a123989b5cf942a0dbdf2ca313dd"
+    },
+    {
+      "operation_hash": "754e51df8af5d87dfb62becc0170629a2d1471b6e760835aebc6024669f2bb70",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.006728,
+      "input_tokens": 1759,
+      "output_tokens": 321,
+      "provider_receipt_sha256": "17063aed24aae6a384ef837f6c6620cb6bdb8d06629de6fcdb4dd2e766caded3"
+    },
+    {
+      "operation_hash": "79a4a25fea6e0974b9abd34fa9ed675bda5007757f63ec07c301d8cd386e47ba",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.006608,
+      "input_tokens": 1749,
+      "output_tokens": 311,
+      "provider_receipt_sha256": "5d74d27bf1b6c767c0dcac55f22f4a9a243adbe9356fe805be43d0fc75adfd07"
+    },
+    {
+      "operation_hash": "f5fd794b89d223deec3eee86e5525bf2af3ef1cb9a73ddc1f2ddf9d7d2cc3a56",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.009102,
+      "input_tokens": 1816,
+      "output_tokens": 547,
+      "provider_receipt_sha256": "41ef6d2de8600f0de7d1c2c672ff7670ff5ed00ab1f077bc21d9f603983c91b6"
+    },
+    {
+      "operation_hash": "f0f339b40ca5d35301943ba976dbd820b6f97300815fc2f3f63017368359d3b6",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.006316,
+      "input_tokens": 1808,
+      "output_tokens": 270,
+      "provider_receipt_sha256": "8ea57a194ef8debbc1bb1823694d56a189cdd52b8d1ed60ac45de318a2f016d4"
+    },
+    {
+      "operation_hash": "5c42f9c0a4620575b7a2b43f0fb7e8e505b92574f0acfca3da31b05967917aea",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.010228,
+      "input_tokens": 3009,
+      "output_tokens": 421,
+      "provider_receipt_sha256": "d3e26128fda3926298b8935e52d06ebc09540b0651ceeddc6506dc2c0510a643"
+    },
+    {
+      "operation_hash": "4215dcceb4e5ed29c15811426d7c15acaf81788ed6b74a8a26b8d497bee1ccb2",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.015224,
+      "input_tokens": 3007,
+      "output_tokens": 921,
+      "provider_receipt_sha256": "d3c7593008ab1cc54d2367a467196fc6a32b20e217e775de27e90a5a643a55b0"
+    },
+    {
+      "operation_hash": "e6d564cc0a87f77ca676823d2924e182cfcc488b4b9957120bf6c8be117527b0",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.007192,
+      "input_tokens": 1766,
+      "output_tokens": 366,
+      "provider_receipt_sha256": "ed49945d170cc90b8d886574e135e8e69dc39d45ca5e9275f9f56e7de4bd3da0"
+    },
+    {
+      "operation_hash": "dc807b4d96e112627fe0a2df95119d42f25087dc0747d10c0b57e6150fa8d155",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.005698,
+      "input_tokens": 1749,
+      "output_tokens": 220,
+      "provider_receipt_sha256": "efb07c83d10717c629338c20525625ff3c8e1b3d5f758d81cd51df9a50ed6c57"
+    },
+    {
+      "operation_hash": "1b29dc9aacbc99d84cfa5a08a652480bfdb36727274fb6985cdf49e3718dcc96",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.008556,
+      "input_tokens": 1788,
+      "output_tokens": 498,
+      "provider_receipt_sha256": "3cbbae287de2d9926875ce2aa1f8562efed536728af704673403be749082e454"
+    },
+    {
+      "operation_hash": "b0bd120e9d38e10143cf41d40cde0712ea9855010732f0650b4801a91196f200",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.007264,
+      "input_tokens": 1772,
+      "output_tokens": 372,
+      "provider_receipt_sha256": "e0b439667f832e91011b51b76601340a4284afd70cba95734493f1a179523fbc"
+    },
+    {
+      "operation_hash": "c88d830b971af885944a471cec24ca1622c2a3f7d57e9f1f16df9abf4262c700",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.00858,
+      "input_tokens": 1620,
+      "output_tokens": 534,
+      "provider_receipt_sha256": "a562c7efa20bb365daa89f57a14f853bd096f29d4481b794e1dbeff14afa9acb"
+    },
+    {
+      "operation_hash": "9085dde6c288c405e6726182c43249d043905e580316286050e06c7651d69b2a",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.008978,
+      "input_tokens": 1749,
+      "output_tokens": 548,
+      "provider_receipt_sha256": "9988c53c77b953f7c2713969a67cf1d2e2275583fea59b80a9325ac832461abb"
+    },
+    {
+      "operation_hash": "902ea82c63f6c4b3a8e875c7519dfe02d6423906884c82130117478ffbc1d36d",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.006068,
+      "input_tokens": 1749,
+      "output_tokens": 257,
+      "provider_receipt_sha256": "70920fc740787618615c9a52231eaed997f5e0955be5982378713c69f156c16e"
+    },
+    {
+      "operation_hash": "fbfa4349986207363570aaec98bb54258f5852cbc10c2a3508f29de3ea96d90e",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.00567,
+      "input_tokens": 1765,
+      "output_tokens": 214,
+      "provider_receipt_sha256": "fe987c0dc6edeb1a6063325b857849da0df87f2ebc881e4b59864349af9d41ab"
+    },
+    {
+      "operation_hash": "cd646b20963239cb4d10d2783497c9a1ef6135730f9d7a46ccc9d0ac94dbf8b3",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.005024,
+      "input_tokens": 1752,
+      "output_tokens": 152,
+      "provider_receipt_sha256": "a522de2205883f9b71c0b923278f8b22bd857495f6b33151ac930d84a8a7d539"
+    },
+    {
+      "operation_hash": "a9243284d2824617a19ba2e6a757bcf33a70dd50e169be03563c32129deb12a4",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.014002,
+      "input_tokens": 2961,
+      "output_tokens": 808,
+      "provider_receipt_sha256": "b2624dd66c6fea8eba8063caa7296d982cf95b0a2b07d74de63b817180307eee"
+    },
+    {
+      "operation_hash": "b6cd64f26b2dbccef4aed334f177fc7d5125290e04f82d02e28e7bd206d7bcb1",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.005924,
+      "input_tokens": 1807,
+      "output_tokens": 231,
+      "provider_receipt_sha256": "fe047f3a89a4d7e821070788bd02f10811abab63f51808b79f33097500baef9d"
+    },
+    {
+      "operation_hash": "d331ae51e85904d9893af42a20a646bb95655f6483dd7f89eb459bbdbcfdbd76",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.010806,
+      "input_tokens": 1823,
+      "output_tokens": 716,
+      "provider_receipt_sha256": "cf85c4df810f92379ec2b2c63c9a89238db7ea7c2aae6f4a6922a10b6f49d1ac"
+    },
+    {
+      "operation_hash": "73db86c05d6c351ad64de2e3861e12bfc6e23fcaec7b85eb50f93956f9800b8f",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.006512,
+      "input_tokens": 1771,
+      "output_tokens": 297,
+      "provider_receipt_sha256": "890d3faf313d4a2c13253a7d41ed9eacdbab78267486ce87e9ccabf9e7ded1c5"
+    },
+    {
+      "operation_hash": "359bf47a7968c5f743b1163812a5100193bc282027294bce675f2a6ce3b1f26b",
+      "prompt_version": "attention-review-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.004954,
+      "input_tokens": 1752,
+      "output_tokens": 145,
+      "provider_receipt_sha256": "d3e311f846751ec19a0d78a650a626711a2fcfcff34d6b3a7d9a0d9e24c0fd72"
+    },
+    {
+      "operation_hash": "ab864b9f7253cbf4a5c20309324cc67141a1e1f5407ba7a49a87b1a0fac20e0c",
+      "prompt_version": "attention-proposal-v0.2",
+      "status": "COMPLETED",
+      "cost_usd": 0.01006,
+      "input_tokens": 2220,
+      "output_tokens": 562,
+      "provider_receipt_sha256": "1ef955ae80653fac55bd1569bb0c4a2ec19bb9037c97d1e8f965558220db01c7"
+    },
+    {
+      "operation_hash": "87186663ee6fb472c2dbd6f87a641cadc89bffa0b581821475d0dffd9a1966ed",
+      "prompt_version": "attention-review-v0.2",
+      "status": "COMPLETED",
+      "cost_usd": 0.00553,
+      "input_tokens": 2075,
+      "output_tokens": 138,
+      "provider_receipt_sha256": "38f865a7f258d935830c994f0d0499f06609e079a4a80debee2a76bacec8b756"
+    },
+    {
+      "operation_hash": "493c4138105cb638c77c255140b3ed55307c541032a75ecb9f1219a43db5c54f",
+      "prompt_version": "attention-review-v0.2",
+      "status": "COMPLETED",
+      "cost_usd": 0.008994,
+      "input_tokens": 3172,
+      "output_tokens": 265,
+      "provider_receipt_sha256": "cd176b21979a024fcffcd5c1088ec4967fe2140a78cd7f12b5814edd2ba853c2"
+    },
+    {
+      "operation_hash": "625dc7eec563ef90d7ec84db7bc764a79748aad5cc53671cb4ba8eef3d12c4a0",
+      "prompt_version": "attention-review-v0.2",
+      "status": "COMPLETED",
+      "cost_usd": 0.009772,
+      "input_tokens": 3126,
+      "output_tokens": 352,
+      "provider_receipt_sha256": "9aa6319124db4e992efa7d261db92a4e77b2186a57857fe329d55e3c5c5f26c0"
+    },
+    {
+      "operation_hash": "cc8174f24e66679606b5def66317ec9bb0908e38bc5a6d3f06db149406f1fe67",
+      "prompt_version": "attention-review-v0.2",
+      "status": "COMPLETED",
+      "cost_usd": 0.006574,
+      "input_tokens": 1917,
+      "output_tokens": 274,
+      "provider_receipt_sha256": "60c8b51052c9b5990afe3d1e54d900e751194e92fedf6511009ac178ce11761d"
+    },
+    {
+      "operation_hash": "a6d3af41c1a09ad69d7582be75ac7b8f2cd85ebcccb319c74888042f0462f8a5",
+      "prompt_version": "attention-review-v0.2",
+      "status": "COMPLETED",
+      "cost_usd": 0.009868,
+      "input_tokens": 3174,
+      "output_tokens": 352,
+      "provider_receipt_sha256": "b344e6cf0b66e6fd524470619bc385ca9bd6e4531cd86d87a397a7a8968e5a67"
+    },
+    {
+      "operation_hash": "28e95ea339f5ab91dc1a76c8f59c356d3ae2e4eb768f82d3dfcdb2ccfc0bca58",
+      "prompt_version": "attention-review-v0.2",
+      "status": "COMPLETED",
+      "cost_usd": 0.005914,
+      "input_tokens": 1937,
+      "output_tokens": 204,
+      "provider_receipt_sha256": "3af7750192c2b5cda8e35c7e259364e34676f47b3172c2498b17fbdaa9fb2401"
+    },
+    {
+      "operation_hash": "7887ad0e1be3aa641c0eccfd999c4f55400a097fcdd3111f846c21d550d5943f",
+      "prompt_version": "attention-review-v0.2",
+      "status": "COMPLETED",
+      "cost_usd": 0.007812,
+      "input_tokens": 1981,
+      "output_tokens": 385,
+      "provider_receipt_sha256": "8b764b3c999b0b6a5122b824e30d0955516003b5f595c62551dd181735f8bb92"
+    },
+    {
+      "operation_hash": "3290220ee7cdfc47c7c53cb53ae9da0986c3917b8dd28b8e9441b7785248039c",
+      "prompt_version": "research-prompt-v0.5",
+      "status": "COMPLETED",
+      "cost_usd": 0.006696,
+      "input_tokens": 2848,
+      "output_tokens": 100,
+      "provider_receipt_sha256": "cb10b2aa4f1e2fca1e4f3bf93e5820403b9a65f6ef4c1af1ae0d432d6fdba33f"
+    },
+    {
+      "operation_hash": "787c73a4cebc84066ccf28bf8948726508ff6fb657847295fc2faee6bef09e2d",
+      "prompt_version": "research-prompt-v0.5",
+      "status": "COMPLETED",
+      "cost_usd": 0.009056,
+      "input_tokens": 3308,
+      "output_tokens": 244,
+      "provider_receipt_sha256": "b0238e4bb3fbecbd20b592e22a5f150c1ff42cf0883f9b7e239de594dcaf2369"
+    },
+    {
+      "operation_hash": "8edd92dcaa8023b68d2c13ff16583ae2327ec652664bb0517835a6f164f306c0",
+      "prompt_version": "world-synthesis-v0.3-research-prompt-v0.5",
+      "status": "COMPLETED",
+      "cost_usd": 0.031642,
+      "input_tokens": 5451,
+      "output_tokens": 2074,
+      "provider_receipt_sha256": "8473d7ae593c37e5b36d1a36adf54f028137357f1de40e5c12d049fc43330d20"
+    },
+    {
+      "operation_hash": "22cf894c5ce74d622778f33b48e177687b38b3b35604bf042b0a69e5950bf64e",
+      "prompt_version": "independent-research-review-v0.7",
+      "status": "COMPLETED",
+      "cost_usd": 0.019434,
+      "input_tokens": 5882,
+      "output_tokens": 767,
+      "provider_receipt_sha256": "ce463ff04fb175224ca92e79f87f9f6ae6b250e773d7906a3cc89c0301b489a7"
+    },
+    {
+      "operation_hash": "11d2da89e02f59e966f9f7e1b1b3db1c84aca53aa23c0103641ca2b10b456927",
+      "prompt_version": "research-prompt-v0.5",
+      "status": "COMPLETED",
+      "cost_usd": 0.007924,
+      "input_tokens": 3307,
+      "output_tokens": 131,
+      "provider_receipt_sha256": "65a64f2eb7a07a6872e7e13cca77bf56941b0f8025f94a370a3b3b49288c62ab"
+    },
+    {
+      "operation_hash": "13223fe5a98b8dcfba92103eeb6259325a1f497d15b9c895ef20d53bff8d3a10",
+      "prompt_version": "research-prompt-v0.5",
+      "status": "COMPLETED",
+      "cost_usd": 0.010594,
+      "input_tokens": 3747,
+      "output_tokens": 310,
+      "provider_receipt_sha256": "fd231316f2672b68f8516c1834fd1b89c7244b65f0d93cad538b134694b9a4f2"
+    },
+    {
+      "operation_hash": "f190d33a96c8f662cfcba83c2b2519dcf083205a1a05edee1517c9461bd24f98",
+      "prompt_version": "research-prompt-v0.5",
+      "status": "COMPLETED",
+      "cost_usd": 0.01027,
+      "input_tokens": 3835,
+      "output_tokens": 260,
+      "provider_receipt_sha256": "a7aebd948eb531b5b7360e38e85f4a944ecd8c85c37590a4a10a6149b68fdfa9"
+    },
+    {
+      "operation_hash": "8337205ef270b777afec7772644a30218da998be30a93b8f5d401222d7f459fb",
+      "prompt_version": "world-synthesis-v0.3-research-prompt-v0.5-attention-boundary-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.043898,
+      "input_tokens": 6054,
+      "output_tokens": 3179,
+      "provider_receipt_sha256": "2f8ebdc8a6d837eabe18749f163e4ac6340c3d6eaeca025c9f1df39bfa47e54e"
+    },
+    {
+      "operation_hash": "148844187c0182acbec70f9623c6d2e1e02b1952739c54f5822fb0a4671a9b95",
+      "prompt_version": "independent-research-review-v0.7",
+      "status": "COMPLETED",
+      "cost_usd": 0.022418,
+      "input_tokens": 7119,
+      "output_tokens": 818,
+      "provider_receipt_sha256": "88b35e7dae4515309c169effcdda1403a88067f9e261484ab2473e4c12f82fcd"
+    },
+    {
+      "operation_hash": "b52149717aabc916612116637f75b48e8cb56dbcb0064f5aa3fcff66ee166558",
+      "prompt_version": "research-prompt-v0.5",
+      "status": "COMPLETED",
+      "cost_usd": 0.009102,
+      "input_tokens": 3966,
+      "output_tokens": 117,
+      "provider_receipt_sha256": "bfa92a018ab55ebfa5c4126e5a2e007d081f02377feff923c3122854573b132c"
+    },
+    {
+      "operation_hash": "16d15f77b7b6ccaab7ef120607ed713187a839c37c4047122f95de85ff87a400",
+      "prompt_version": "research-prompt-v0.5",
+      "status": "COMPLETED",
+      "cost_usd": 0.01219,
+      "input_tokens": 4415,
+      "output_tokens": 336,
+      "provider_receipt_sha256": "3dba574a8e307a119930ba5ecdc1d1cec41ddac961ff2bb063fe925f266755ab"
+    },
+    {
+      "operation_hash": "637828c340cf062108f562818b1ad09241f0cc37514d8ba6a6586c266dfd48bf",
+      "prompt_version": "world-synthesis-v0.3-research-prompt-v0.5-attention-boundary-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.044246,
+      "input_tokens": 6638,
+      "output_tokens": 3097,
+      "provider_receipt_sha256": "3cd6d5b2d992fab6d9052c827ecdce91eb2348eda4f0d8a59a020c15236442ba"
+    },
+    {
+      "operation_hash": "822f3847e63e874a6b3df61aa58280c38eff32174399e53b6db3e8dca9b2b07a",
+      "prompt_version": "independent-research-review-v0.7-attention-boundary-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.021782,
+      "input_tokens": 8081,
+      "output_tokens": 562,
+      "provider_receipt_sha256": "8259acef9fa35ef0f30c63ec61ce3ccef793a771aedcbd21668b0832f581fd20"
+    },
+    {
+      "operation_hash": "3d4b39c622f4a5d6d42ff20eb64ddff9ea5a6d2c43f9c9a6de1e9044bdfa6608",
+      "prompt_version": "attention-proposal-v0.2",
+      "status": "COMPLETED",
+      "cost_usd": 0.027876,
+      "input_tokens": 4308,
+      "output_tokens": 1926,
+      "provider_receipt_sha256": "2f587069e0ad2cf6e74458c4350284e1f5063360e2ea4b542ae96eb044d9eac1"
+    },
+    {
+      "operation_hash": "1288c8afb897cf3b7c63257bf3578ea307fa60282874bca054a98336c5acd18a",
+      "prompt_version": "attention-review-v0.2",
+      "status": "COMPLETED",
+      "cost_usd": 0.012852,
+      "input_tokens": 4946,
+      "output_tokens": 296,
+      "provider_receipt_sha256": "4ef6a6a9195ba62a0989964af049a2876e689a3408cb6c663b61d93e9d5d5e36"
+    },
+    {
+      "operation_hash": "b5bd83fda47124a78502df835232d394ed359513b8305717e112b7e3b6b47b66",
+      "prompt_version": "research-prompt-v0.5",
+      "status": "COMPLETED",
+      "cost_usd": 0.011992,
+      "input_tokens": 5386,
+      "output_tokens": 122,
+      "provider_receipt_sha256": "6fa18bc14f5242d70f0ddee110628fb2bce3cc4edef8f418dc19cab8d14ef32c"
+    },
+    {
+      "operation_hash": "d8db7f0365cf209e7c7ea97ad6017d3a5de81989c79535902e7c743a35d5eaa8",
+      "prompt_version": "research-prompt-v0.5",
+      "status": "COMPLETED",
+      "cost_usd": 0.01458,
+      "input_tokens": 5855,
+      "output_tokens": 287,
+      "provider_receipt_sha256": "4228f94d3717025487e0dd92f6c94209ca6c70088641454eb6a5e58abd61c203"
+    },
+    {
+      "operation_hash": "9f1b33afec66a6f09b037065f86ba91662bc93713e41bc6eaf8c384528aceb16",
+      "prompt_version": "world-synthesis-v0.3-research-prompt-v0.5-attention-boundary-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.041908,
+      "input_tokens": 8134,
+      "output_tokens": 2564,
+      "provider_receipt_sha256": "8d6c2f0b63d6045b22fbd70e3ddd5bad652441b11876ff851893a8a72ac9353a"
+    },
+    {
+      "operation_hash": "6e1ec2216f29a7140d89ad73f3a8b7aacbb57482fb6e79b842f53fbb28e8afec",
+      "prompt_version": "independent-research-review-v0.7-attention-boundary-v0.1",
+      "status": "COMPLETED",
+      "cost_usd": 0.023946,
+      "input_tokens": 9283,
+      "output_tokens": 538,
+      "provider_receipt_sha256": "128c1a9b7e607f78a25b7b463786a5e5ec5e410e5cfad3e09f3cf2cb56b9b119"
+    },
+    {
+      "operation_hash": "c27e0db119a5cf5cc5c2c259ba038ecd40ab846119e99f64ffee334934aec5fd",
+      "prompt_version": "attention-proposal-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.027654,
+      "input_tokens": 4802,
+      "output_tokens": 1805,
+      "provider_receipt_sha256": "b351058af9873c929277575996c5a27d69bfd287779a932a7e6d329737ab6619"
+    },
+    {
+      "operation_hash": "673d8bec95085e674f4b4f9e86944e243116955c7963b43fbd057a225bc02534",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.01366,
+      "input_tokens": 5585,
+      "output_tokens": 249,
+      "provider_receipt_sha256": "5ace4ab108f43c91a1aa808e38644736309a6f53c13203fba752e51004ec1e01"
+    },
+    {
+      "operation_hash": "3a72521b429e497fe88af68d7fd863cb01f5e0122c9fe83cbc0bf1f0c3e05f62",
+      "prompt_version": "brief-composition-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.016894,
+      "input_tokens": 3327,
+      "output_tokens": 1024,
+      "provider_receipt_sha256": "5a26c39f946a14d24769f765205f575f0c43267c0598b94a089c939a94b92049"
+    },
+    {
+      "operation_hash": "c0a60706b1b867b05d7001fe0d2ca85e22b1da4a302f8557ca45aa2331ad800e",
+      "prompt_version": "brief-composition-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.015704,
+      "input_tokens": 3337,
+      "output_tokens": 903,
+      "provider_receipt_sha256": "f2aa547f7758522c36596dcaf1feb65b01353e391a42feac216a6ee0fb503540"
+    },
+    {
+      "operation_hash": "5db9b33d88f5e64cc60769c6c8e66dcf8d1dd07ca2cf9e508197462a6518a182",
+      "prompt_version": "brief-fidelity-v0.5",
+      "status": "COMPLETED",
+      "cost_usd": 0.013118,
+      "input_tokens": 3759,
+      "output_tokens": 560,
+      "provider_receipt_sha256": "cc0cc819694bb0d02089952a70fa35e7c4554a08f3e5ab8d61e7fa60737dd32d"
+    },
+    {
+      "operation_hash": "ad01c84c200ca599e3118896b9af3ac6275898bf8e3eab9da070c3cab8325429",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.00942,
+      "input_tokens": 3235,
+      "output_tokens": 295,
+      "provider_receipt_sha256": "724abdc7d375000fc126b302e5ad439c5a1ac41c25a173110827b65dcfab18f6"
+    },
+    {
+      "operation_hash": "43a0651756893afa5cdf25368932e3c9c1fe8e8984e5b9f8d468ad382eb3d7cf",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.010008,
+      "input_tokens": 3189,
+      "output_tokens": 363,
+      "provider_receipt_sha256": "66541e6be072b1b218ab8943bbb6f9a0e0644a8d9b89e45eb5480741cded1f94"
+    },
+    {
+      "operation_hash": "3ddc0117dcf39e9299cf4b8a4d2ed41709a07f44aaa37cdc70e29c4df5dae468",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.00699,
+      "input_tokens": 1980,
+      "output_tokens": 303,
+      "provider_receipt_sha256": "29ea20848eaaafdf3942d01e68d9425c185cced080ccae1c1828831d12b954cd"
+    },
+    {
+      "operation_hash": "33dcca9eff46253b66c782bb41821d467a9f9c86d31c2357beca658421bebfc9",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.010304,
+      "input_tokens": 3237,
+      "output_tokens": 383,
+      "provider_receipt_sha256": "307d0f6218760369e6eecc825d415dc46c89c5b6888602d82bf2c7b6b546ba79"
+    },
+    {
+      "operation_hash": "96d2012e624f1ddd301b085baf47b0be0e2970091a3e685dd2076b28bacba599",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.0058,
+      "input_tokens": 2000,
+      "output_tokens": 180,
+      "provider_receipt_sha256": "987da52a45d1a64f9b1d104473cb2576893a445a334e19506f1add4ead6d6a73"
+    },
+    {
+      "operation_hash": "2c0577b84f8f51c28a3d4bacfb28c049d40209e3cae9c5b905960403d879d120",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.008138,
+      "input_tokens": 2044,
+      "output_tokens": 405,
+      "provider_receipt_sha256": "2f003721a359eedca87bdf1abde03e2820493a3aa7f9c69ccc692cb5c49ab18f"
+    },
+    {
+      "operation_hash": "a2dc86f05df01d0a3f64277e63748aff8ee9e60171b15366c7f80282caf96ee6",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.006786,
+      "input_tokens": 2003,
+      "output_tokens": 278,
+      "provider_receipt_sha256": "1a04251e9ee8931872403d9a01f71c1652134c5fb885459e9f4c0763e7882384"
+    },
+    {
+      "operation_hash": "cdeb6f01ee5b1315aeb4e0944f74fbeab65628d07661a3fbb68582a5973be5c4",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.00774,
+      "input_tokens": 2055,
+      "output_tokens": 363,
+      "provider_receipt_sha256": "af9459a183a9fa6b54f79bcc2a025d63b7a69c1aba5aa5376c36729f1c5bf15e"
+    },
+    {
+      "operation_hash": "aa1cf957914ff619195ece173335cce2abd1c475b94df594391041eb3cccedbf",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.005714,
+      "input_tokens": 2052,
+      "output_tokens": 161,
+      "provider_receipt_sha256": "4095ad1efb730f1fa234ca87ebcb588fd0051a7a183eb29e6effd74712d4c9a9"
+    },
+    {
+      "operation_hash": "ff7d389657890d66931cd4913d1aadee2c0a7a0414def298bdbab494711767d4",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.006584,
+      "input_tokens": 1987,
+      "output_tokens": 261,
+      "provider_receipt_sha256": "f1df2d55fceb7fe1ab1b995cbc073bea6b1ead76e17dbc837376aa132a883762"
+    },
+    {
+      "operation_hash": "b30926e63caa38ac86a3b39303129ba807a4f9f4cfaf84f8261d36ee98107a6a",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.006094,
+      "input_tokens": 1977,
+      "output_tokens": 214,
+      "provider_receipt_sha256": "fb4b00c056d593bf407c5bbafd576196d86d1dbf1b18b1e0d5fd1a82981ec0c8"
+    },
+    {
+      "operation_hash": "8b389cf0aebe44084e21ac8622402d40437204f7477f1da639584532a01b0672",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.006312,
+      "input_tokens": 2036,
+      "output_tokens": 224,
+      "provider_receipt_sha256": "f13af2da1e13486d11296a4a12fa97c7f7593aa213e1f7c230e22f16fd782fde"
+    },
+    {
+      "operation_hash": "d5029abfadbb1fb2efa598c86d0fcf4850a684b423c19b82f69fb0b03f494aa1",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.006218,
+      "input_tokens": 1994,
+      "output_tokens": 223,
+      "provider_receipt_sha256": "7051937605a355438d3366a5e1242f47e6e441d2a87e4079a88b4e1f817e380b"
+    },
+    {
+      "operation_hash": "ede15b263a818f82b22e25b6fcd1db0ddebb3449bb408fe030d53a80b4c62a0a",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.006104,
+      "input_tokens": 1977,
+      "output_tokens": 215,
+      "provider_receipt_sha256": "24f3cec8bcb6f44eb62b78da683c3abffcada7c5c505d27814af90a4b05c5285"
+    },
+    {
+      "operation_hash": "c1fdf72a436ebd49a4daa078d97df01d284f58a7fc477ab89152a46fd7be3bad",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.007602,
+      "input_tokens": 2016,
+      "output_tokens": 357,
+      "provider_receipt_sha256": "89eef474aea64fa99a536c14d3ded2286accb396a59048cccf0b4ed5c73ac876"
+    },
+    {
+      "operation_hash": "a24d6b0a9c8a540bd9ed36c71686ea1fe9b21311f8723d78810edb0057f3c618",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.00593,
+      "input_tokens": 2000,
+      "output_tokens": 193,
+      "provider_receipt_sha256": "76e28266a64f10eace9ce509d79696ed4dc59605837fa30ee392971c38131d22"
+    },
+    {
+      "operation_hash": "ffb0d1196993c6c2deed5e23cd6b56c3c52d1e5df600416eb7fcdf73050b5500",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.007686,
+      "input_tokens": 1848,
+      "output_tokens": 399,
+      "provider_receipt_sha256": "348fd201be1907dcd4ec890f972f3538578c63a7a42d72af014ed1604796d846"
+    },
+    {
+      "operation_hash": "2401b30ce4bfd1af8a8b0a531d1f6d04322c33d2c6a9279c6ff68a3515f2e97c",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.005794,
+      "input_tokens": 1977,
+      "output_tokens": 184,
+      "provider_receipt_sha256": "3f8834fb3f3cdf38cc814fd5637060927bda9dcf0ce2cd0f045bb6ea50f5f82d"
+    },
+    {
+      "operation_hash": "a8d9b2422b6c64296f3f319e803a70b113ab8fa3923ecb94ba20a912000a611a",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.005794,
+      "input_tokens": 1977,
+      "output_tokens": 184,
+      "provider_receipt_sha256": "95b2831581f00206e0d94c75e33010320a0e73f67d8150c8505ebccca6bb1f2e"
+    },
+    {
+      "operation_hash": "43efa2497ad1de2f01c866ccf5ce54f3821f53aa30e1f3877482478ef1c2c1d4",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.006596,
+      "input_tokens": 1993,
+      "output_tokens": 261,
+      "provider_receipt_sha256": "bb867abc7acb52060a6bdee936b33fb61bd81b8b7c5279fef3763c95861105ae"
+    },
+    {
+      "operation_hash": "cfe4661667d9702139563f098717c0b44dceffa8350e0a323ae67489591b71aa",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.00558,
+      "input_tokens": 1980,
+      "output_tokens": 162,
+      "provider_receipt_sha256": "d094311a00ca307da18a90a31eacd189d58b12e19b6c9d4a6245de7d51983368"
+    },
+    {
+      "operation_hash": "59505b556d268b036bbbe051e61205eaa983a933ae803fe804f9904d80c1f251",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.0065,
+      "input_tokens": 2035,
+      "output_tokens": 243,
+      "provider_receipt_sha256": "4b6e1d592c9c7d027eafbb9c7de8c13f818ead17c666c47df85a863e6c29bc22"
+    },
+    {
+      "operation_hash": "7d17538cf3c523b06d22691bab4ac1fddacdc5e84f564e07999d0cbc326eb716",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.006832,
+      "input_tokens": 2051,
+      "output_tokens": 273,
+      "provider_receipt_sha256": "6202d2b1ad358c12490c3cde0ce80b0b8f841dadc3ab8bd046779aa8b57abbf6"
+    },
+    {
+      "operation_hash": "c5f9f2034e7227064ad4aa483c3af954648329dc1c1bf8a584b1ba21749fd164",
+      "prompt_version": "attention-review-v0.3",
+      "status": "COMPLETED",
+      "cost_usd": 0.005898,
+      "input_tokens": 1999,
+      "output_tokens": 190,
+      "provider_receipt_sha256": "126f6de870a9c735eec5b213c1c30ac7b58e20dcc17a357f1cf6001a76b28e86"
+    }
+  ],
+  "planned_longitudinal_conditions": {
+    "personalized": [
+      "A:NOT_RUN",
+      "B:NOT_RUN",
+      "C:NOT_RUN"
+    ],
+    "baseline": [
+      "A:NOT_RUN",
+      "B:NOT_RUN",
+      "C:NOT_RUN"
+    ]
+  },
+  "longitudinal_stop_reason": "Four integrated pilot attempts never established first publication. Latest independent fidelity correctly rejected a deferred qualification mandated by selected-content validator. Critical contract gap requires correction/review before matched execution. No final exposure, correction-after-publication, feedback, eventual fulfilment or benefit claim.",
+  "benefit": "UNASSESSABLE",
+  "gate_a_recheck": "FAIL_CRITICAL_REPRESENTATION_GAP",
+  "ready_for_final_functional_acceptance_review": false,
+  "limitations": [
+    "Development cases were inspected for bounded generic correction; this is a recheck, not independent Validation.",
+    "No Validation or sealed Holdout inspected or executed. No formal acceptance.",
+    "Controlled synthetic source/accepted need/advisory; real IAM and production application/Runtime/PostgreSQL. No Agent1 formation, learner, HTTP/Dapr transport, live source discovery or acquisition in paid study.",
+    "Cross-intent semantics measured only by authored calibration contexts, not integrated multi-tracking publication.",
+    "Optional draft140call amendment was never activated; original bounds and ledger untouched. Fresh matched databases were created locally but never admitted/prepared or executed."
+  ]
+}

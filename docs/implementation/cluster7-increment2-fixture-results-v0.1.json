@@ -1,0 +1,75 @@
+{
+  "version": "cluster7-controlled-counts-v0.1",
+  "date": "2026-10-20",
+  "baseline": "c04a2425d6d22b975e50174a4f7ba5e396d21d3f",
+  "source_revision": "commit containing this artifact; source bytes pinned below",
+  "source_files_sha256": {
+    "src/pib/tools/discovery.py": "2ede0a69dc5122daeff2bbcbec31f530b2e77b740eabf852cd2900c03bb82e27",
+    "src/pib/agents/research/models.py": "91e412a78ae155920e08c4def22cddedee8342860bae05dabf8d8cf2fabc4bfd",
+    "src/pib/agents/research/discovery.py": "9d187e88b40966da18c2327c331b8d13f1d649c560b684ef9d875c5dce7c481d",
+    "src/pib/agents/research/agent.py": "1a75211bb945a238fec224949bea97c764821736b4ac7067b04fb8d2b02529eb",
+    "src/pib/agents/research/skills.py": "0de51ef5bc68900d99a19a51ce33be76e469f006ea1e36172f10117f51214252",
+    "src/pib/adapters/research_tools/http.py": "b2b51cda28265eed8409bd57bc87f0f9731072e9d3f7848e6e3e5d297ca22d67",
+    "src/pib/adapters/research_tools/simulated.py": "ab40e71427d37cee44555c9dac1db482df03f306ff1f935446fcbe94c2be30a2",
+    "src/pib/bootstrap/research.py": "f020491815ff0d0865a922f593ac99a8af76847fe517a74a4be581d27334fd01",
+    "src/pib/bootstrap/research_execution.py": "189c288709ab70d4c758059dd65e74a3ef4c42a9a4787dba232fe264d4c26e46",
+    "tests/unit/test_discovery_reuse.py": "4cc5232e31f921a72c17d3ea98ef4ecd903a834df44d12d8efc4014c3557d8b0",
+    "tests/integration/test_discovery_reuse.py": "53476f5e213c5acf0a0476878880200ed6e1bc337d3646a953dd3c655a2045d4"
+  },
+  "evidence_kind": "SCRIPTED_CONTROL_PATH_ONLY",
+  "source": "pib-res0208-targeted.xml pytest properties; local raw receipt retained outside Git",
+  "actual_provider_model_spend_usd": 0,
+  "actual_unresolved_charge_exposure_usd": 0,
+  "results": [
+    {
+      "nodeid": "tests/unit/test_discovery_reuse.py::test_efficiency_counts_real_agent_tool_coordination[new-1-1]",
+      "status": "PASS",
+      "measurements": {
+        "discovery_operations": 1,
+        "inspection_operations": 1,
+        "durable_receipts": 2
+      }
+    },
+    {
+      "nodeid": "tests/unit/test_discovery_reuse.py::test_efficiency_counts_real_agent_tool_coordination[repeat-0-1]",
+      "status": "PASS",
+      "measurements": {
+        "discovery_operations": 0,
+        "inspection_operations": 1,
+        "durable_receipts": 1
+      }
+    },
+    {
+      "nodeid": "tests/unit/test_discovery_reuse.py::test_efficiency_counts_real_agent_tool_coordination[stale-0-1]",
+      "status": "PASS",
+      "measurements": {
+        "discovery_operations": 0,
+        "inspection_operations": 1,
+        "durable_receipts": 1
+      }
+    },
+    {
+      "nodeid": "tests/unit/test_discovery_reuse.py::test_efficiency_counts_real_agent_tool_coordination[unsuitable-2-1]",
+      "status": "PASS",
+      "measurements": {
+        "discovery_operations": 2,
+        "inspection_operations": 1,
+        "durable_receipts": 3
+      }
+    },
+    {
+      "nodeid": "tests/unit/test_discovery_reuse.py::test_efficiency_counts_real_agent_tool_coordination[unavailable-2-1]",
+      "status": "PASS",
+      "measurements": {
+        "discovery_operations": 2,
+        "inspection_operations": 1,
+        "durable_receipts": 3
+      }
+    }
+  ],
+  "limitations": [
+    "Scripted choices do not establish model intelligence or generalized efficiency.",
+    "Exa MockTransport and registry fixtures do not verify live second-provider integration.",
+    "Counts establish one avoided discovery, not monetary savings."
+  ]
+}

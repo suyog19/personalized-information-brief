@@ -1,0 +1,143 @@
+{
+  "version": "issue107-task-privacy-evidence-v0.2",
+  "date": "2026-10-19",
+  "issue": "https://github.com/suyog19/personalized-information-brief/issues/107",
+  "branch": "feat/cluster6-conversational-intelligence",
+  "starting_head": "b89bacf",
+  "scope": "Offline engineering and deterministic/in-process Runtime/PostgreSQL verification only",
+  "environment": {
+    "python": "3.11",
+    "host": "Windows",
+    "database": "disposable PostgreSQL 17.6, 256MiB/1CPU; removed after tests",
+    "identity": "synthetic test owners only",
+    "model_and_tools": "scripted fixtures only",
+    "dapr_sidecar": "NOT RUN",
+    "new_browser_real_IAM": "NOT RUN"
+  },
+  "policy_versions": {
+    "raw_task": "local-task-privacy-v0.2",
+    "typed_document_prompt": "typed-task-privacy-v0.2",
+    "typed_decision": "typed-task-privacy-decision-v0.2",
+    "runtime_capability": "task-privacy:v0.2",
+    "user_knowledge": "local-knowledge-privacy-v0.2 (unchanged)"
+  },
+  "prompt_sha256": {
+    "task": "7295626716cb022c471c44bb9026e1c394a4fe7f45c4ec8f34b2ab6c1e501cbd",
+    "user_knowledge": "9006e4790792fcfa554d58222bea0d67448707cf0a094ad1237e5f19adce8936"
+  },
+  "checks": [
+    {
+      "command": ".venv-ci/Scripts/python.exe scripts/verify.py fast",
+      "result": "PASS",
+      "ruff": "PASS",
+      "format": "PASS",
+      "mypy": "228 files PASS",
+      "python": {
+        "passed": 2017,
+        "skipped": 5,
+        "warnings": 2,
+        "seconds": 99.01
+      },
+      "skip_reason": "Existing Linux/POSIX ACL/descriptor tests on Windows",
+      "warnings": "Existing test_final_brief Pydantic fixture serialization warnings",
+      "development_corpus_inspection": {
+        "scenario_count": 34,
+        "result": "PASS"
+      },
+      "frontend": {
+        "vitest": 134,
+        "files": 10,
+        "typescript_build": "PASS",
+        "vite_build": "PASS"
+      },
+      "wrapper_exit": 1,
+      "wrapper_note": "All component results PASS; Windows PowerShell redirected npm stderr notices into NativeCommandError. Do not interpret wrapper as exit0."
+    },
+    {
+      "command": "pytest tests/integration/test_cluster6_readiness.py -q -s --tb=short",
+      "result": "PASS",
+      "passed": 21,
+      "seconds": 350.0,
+      "coverage": "Original observations, rights denial/purge, conversation-to-child with independent answer/research review, duplicate/recovery, retained-original-ledger continuation, public research and privacy veto, saved attestation tampering"
+    },
+    {
+      "command": "pytest tests/integration/test_conversation_feedback.py tests/integration/test_personalized_research.py -q --tb=short",
+      "result": "PASS",
+      "passed": 9,
+      "seconds": 149.46,
+      "coverage": "C5 consent OFF/ON, bounded feedback, private checkpoint and source-origin rights, revocation and exact publication binding"
+    },
+    {
+      "command": "Focused privacy/conversation/research/feedback/UserKnowledge/World unit collection",
+      "result": "PASS",
+      "passed": 277,
+      "seconds": 2.36
+    },
+    {
+      "command": "pytest tests/unit/test_cluster5_study.py tests/unit/test_cluster5_recovery_study.py tests/unit/test_cluster5_research_recovery.py -q --tb=short",
+      "result": "PASS",
+      "passed": 29,
+      "seconds": 2.16,
+      "coverage": "Archived semantic inputs exact; active changed policy cannot dispatch stale approvals"
+    },
+    {
+      "command": "Independent reviewer pytest tests/unit/test_task_privacy_v02.py tests/unit/test_typed_task_privacy.py -q --tb=short",
+      "result": "PASS",
+      "passed": 70,
+      "seconds": 0.68
+    },
+    {
+      "command": "Python subprocess capture: scripts/verify.py fast --part web",
+      "result": "PASS",
+      "child_exit": 0,
+      "vitest_passed": 134,
+      "typescript_vite_build": "PASS",
+      "reason": "Confirm final web command exits independently of PowerShell stderr formatting"
+    }
+  ],
+  "adverse_results_preserved": [
+    "Initial version-transition run: 59 PASS/3 obsolete version assertions FAIL; corrected to active explicit v0.2.",
+    "Next focused run: 89 PASS/1 expired positive World fixture FAIL; future validity fixed, expiry negative retained.",
+    "First broad FAST: 2014 PASS/3 historical freeze-assumption FAIL/5 SKIP; immutable manifests/runners/corpora retained, test-only exact reconstruction added.",
+    "Intermediate lint-only stop on long exact archived prompt literal; split literal preserving identical bytes."
+  ],
+  "independent_review": {
+    "reviewer": "/root/issue107_security_review",
+    "method": "Separate agent read issue, production diff, final contract/test helper; independently executed 70 tests",
+    "finding": "Major: frozen boundary consistency must precede cached PERMIT lookup",
+    "resolution": "Validate before cache; include frozen boundaries in document digest; cached tamper regression test",
+    "final_disposition": "PASS",
+    "unresolved_critical_major": 0,
+    "semantic_calibration": "NOT RUN"
+  },
+  "financial": {
+    "new_paid_calls": 0,
+    "new_cost_usd": "0",
+    "ledger_unchanged": true,
+    "receipt_unchanged": true,
+    "historical_known_calls": 4,
+    "historical_input_tokens": 18804,
+    "historical_output_tokens": 467,
+    "historical_metered_estimate_usd": "0.042278",
+    "unknown_charge_exposure_usd": "0",
+    "retained_gross_exposure_usd": "4.89216",
+    "ceiling_usd": "5",
+    "aggregate_headroom_usd": "0.10784",
+    "stopped_state_preserved": true,
+    "reservation_releases_or_amendments": 0
+  },
+  "atlas_unchanged": true,
+  "frozen_artifacts_unchanged": true,
+  "verdict": "READY for offline engineering correction; actual model calibration NOT RUN, Cluster6 acceptance BLOCKED",
+  "historical_denial": "THIRD_PARTY_PRIVATE observed; exact triggering content remains unconfirmed",
+  "log_sha256": {
+    "fast-results.log": "f3932eafc7aafd64190d6f17d2387a5d1107ba80560c3c5964656ae5b238b0c1",
+    "fast-final-results.log": "4e1c4fa86fcac5181aa5c7d1f7f81519d0abf6440220a1c39ca7cd1c554ea5a6",
+    "fast-complete-results.log": "37695d8fc2bd0d9ec9b7c0ddc7a56dc7faab13d416c86b51ae4354fdd6c072e2",
+    "pg-results.log": "4338bb540737401a42cd217149d5fd421fac7c0426b7a84456be0137fa7c2dc4",
+    "pg-cross-capability.log": "58d78bf802bb9bdbfd32568223d9fae0f5949333a3be39464c2d17ecca7adc0f",
+    "unit-results.log": "2196f9b3f477131763cd2885a89d531671febd9a476dfa409a2f3cedadc74f1e",
+    "web-confirmation.log": "f1380c815bfb1b0922ad94fed1646f770c7aec36a780bf2108ee57c35d0bfcaf"
+  },
+  "implementation_commit": "15d6e0f8b26dfdb6ddc7b10655b1ff1dcf071533"
+}

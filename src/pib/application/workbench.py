@@ -3,13 +3,14 @@
 from datetime import datetime
 from typing import Any, Literal, Protocol
 
+from pib.application.fulfilment import FulfilmentService
 from pib.application.models import ProductError, TrackingRecord
 from pib.application.ports import TrackingRepository
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.types import Contract
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
-from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
+from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.persistence.ports import CanonicalIntentRepository
 
 
@@ -37,6 +38,8 @@ class WorkbenchView(Contract):
     research_status: Literal["NOT_RESEARCHED", "AVAILABLE"] = "NOT_RESEARCHED"
     research_available: bool = False
     research: dict[str, Any] | None = None
+    brief_history: tuple[dict[str, Any], ...] = ()
+    monitoring: dict[str, Any] | None = None
 
 
 class ResearchDetailsPort(Protocol):
@@ -59,7 +62,9 @@ class ResearchWorkbench:
         *,
         dev_owners: frozenset[Principal] = frozenset(),
         research: ResearchDetailsPort | None = None,
+        monitoring: FulfilmentService | None = None,
     ) -> None:
+        self.monitoring = monitoring
         self.tracking, self.canonical, self.history = tracking, canonical, history
         self.authorization, self.dev_owners = authorization, dev_owners
         self.research = research
@@ -100,9 +105,12 @@ class ResearchWorkbench:
             or intent.committed_by.tenant_id != principal.tenant_id
         ):
             raise ProductError("CONFLICT")
-        if contains_obvious_secret_or_payment_data(intent.semantic_payload.model_dump_json()):
+        if contains_research_secret_or_payment_data(
+            intent.semantic_payload.model_dump(mode="json")
+        ):
             raise ProductError("UNAVAILABLE")
         history = await self.history.read(record)
+        research: dict[str, Any]
         if run_ref is not None:
             if self.research is None:
                 raise ProductError("NOT_FOUND")
@@ -130,10 +138,14 @@ class ResearchWorkbench:
         if not await self.permitted(principal):
             raise ProductError("NOT_FOUND")
         return WorkbenchView(
+            monitoring=await self.monitoring.read(principal, identity, diagnostics=True)
+            if self.monitoring
+            else None,
             tracking_id=identity,
             canonical=intent,
             conversation=history,
             research_status="AVAILABLE" if research["run"] else "NOT_RESEARCHED",
             research_available=research["available"],
             research=research["run"],
+            brief_history=tuple(research.get("brief_history", ())),
         )

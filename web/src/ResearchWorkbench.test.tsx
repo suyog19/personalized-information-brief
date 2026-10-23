@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { ResearchWorkbench, type Workbench } from './ResearchWorkbench'
 import { researchFixture } from './research-fixtures'
+import { finalBriefFixture } from './brief-fixtures'
 
 export const fixture: Workbench = {
   tracking_id: 'trk_' + '1'.repeat(32), research_status: 'NOT_RESEARCHED',
@@ -56,6 +57,22 @@ test('expired session invokes reauthentication', async () => {
   const expired = vi.fn()
   show(expired)
   await waitFor(() => expect(expired).toHaveBeenCalledOnce())
+})
+
+test('historical final publication remains inspectable without invented research activity', async () => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ ...fixture,
+    brief_history: [{ ...finalBriefFixture, current_need: false, run_ref: 'original-run',
+      outcome_ref: 'original-outcome', research_review_ref: 'original-review',
+      research_eligibility: 'QUALIFIED', composition: { composer_version: 'brief-composer-v0.1',
+        prompt_version: 'brief-composition-v0.1', fidelity_version: 'brief-fidelity-v0.2' } }],
+  })))
+  show(); await screen.findByText('Accepted intent · version 7')
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Final result' }))
+  expect(screen.getByRole('heading', { name: 'Persisted final briefs' })).toBeVisible()
+  await userEvent.setup().click(screen.getByText(/Study result ·/))
+  expect(screen.getByText('original-run / original-outcome')).toBeVisible()
+  expect(screen.getByText('This brief answers an earlier version of this information need.')).toBeVisible()
+  expect(screen.queryByText('Final composition admitted')).not.toBeInTheDocument()
 })
 
 test('selected saved run uses a protected read without any research command', async () => {
@@ -183,4 +200,22 @@ test.each([null, '2000-01-01T00:00:00Z', 'invalid'])('source-bearing export requ
   await userEvent.setup().click(await screen.findByRole('button', { name: 'Export research record' }))
   expect(screen.getByRole('alert')).toHaveTextContent('Source retention is unavailable or expired')
   expect(download.create).not.toHaveBeenCalled()
+})
+
+test('monitoring workbench shows actual plans, lifecycle and run associations', async () => {
+  const monitoring = { status: 'ACTIVE', reason: 'Monitoring is active.',
+    schedule: { schedule_ref: 'sch_test', version: 'fulfilment-v0.1', canonical_version: 7 },
+    plans: [{ run_ref: 'res_plan', data: { version: 'accepted-fulfilment-plan-v0.1', accepted_plan: {
+      plan_ref: 'pln_test', valid_until: '2030-01-01T00:00:00Z', required_capabilities: ['research'],
+      recurrence: {kind: 'INTERVAL', timezone: 'UTC', interval_minutes: 60, starts_at:'2026-10-15T03:00:00Z', expires_at:null} } } }],
+    history: [{ occurrence_ref: 'occ_test', due_at: '2026-10-15T03:30:00Z', status: 'COMPLETED', decision: 'Completed with a final brief.', run_ref: researchFixture.run_id }],
+    transitions: [{ status: 'ACTIVE', reason: 'Plan admitted', occurred_at: '2026-10-15T03:00:00Z' }], executions: [researchFixture] }
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify({ ...fixture, monitoring })))
+  show()
+  await screen.findByText('Accepted intent · version 7')
+  await userEvent.click(screen.getByRole('button', { name: 'Monitoring' }))
+  expect(screen.getByText('pln_test')).toBeVisible()
+  expect(screen.getByText(/Planning execution details have separate authorization and retention/)).toBeVisible()
+  expect(screen.getByText('Completed with a final brief.')).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Inspect investigation' })).toBeVisible()
 })

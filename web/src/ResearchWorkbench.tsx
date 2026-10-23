@@ -3,10 +3,23 @@ import { ApiError, request } from './api'
 import { ResearchSummary, SourceReferences } from './ResearchResult'
 import { activeResearch } from './research-api'
 import type { ResearchView } from './research-api'
+import { BriefContent } from './BriefInbox'
+import type { FinalBrief } from './BriefInbox'
 
 type Meaning = { text: string; authority: string; evidence_refs: string[] }
 type Requirement = { meaning: Meaning; strength: string; polarity: string; condition?: Meaning | null }
 export type Workbench = {
+  brief_history?: (FinalBrief & { run_ref: string; outcome_ref: string; research_review_ref: string; research_eligibility: string; composition: ResearchView['composition'] })[]
+  monitoring?: {
+    status: string; reason: string
+    schedule?: { schedule_ref: string; version: string; canonical_version: number; plan_run_ref?: string } | null
+    plans?: { run_ref: string; revoked_at?: string | null; data: { version: string; accepted_plan: {
+      plan_ref: string; required_capabilities: string[]; valid_until: string
+      recurrence: { kind: string; timezone: string; interval_minutes?: number | null; starts_at: string; expires_at: string | null }
+    } } }[]
+    history: { occurrence_ref: string; due_at: string; status: string; decision: string; run_ref?: string | null }[]
+    executions?: ResearchView[]; transitions?: { status: string; reason: string; occurred_at: string }[]
+  } | null
   tracking_id: string; research_status: string; research?: ResearchView | null; research_available?: boolean
   canonical: {
     canonical_ref: string; version: number; provenance_refs: string[]
@@ -22,7 +35,7 @@ export type Workbench = {
     turns: { role: 'user' | 'assistant'; text: string; evidence_ref: string; recorded_at?: string | null }[]
   }
 }
-const views = ['Conversation', 'Finalized intent', 'Research activity', 'Final result', 'Evaluation'] as const
+const views = ['Conversation', 'Finalized intent', 'Research activity', 'Final result', 'Evaluation', 'Monitoring'] as const
 
 export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
   token: string; id: string; etag?: string; onExpired: () => void; onBack: () => void
@@ -132,7 +145,34 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
       <nav aria-label="Research views" className="workbench-nav">{views.map(name =>
         <button key={name} className="quiet" aria-current={view === name ? 'page' : undefined}
           onClick={() => setView(name)}>{name}</button>)}</nav>
-      {view === 'Conversation' && <>
+      {view === 'Monitoring' && <section><h2>Recurring fulfilment</h2>
+          <p>Schedule versions, decisions, occurrences, associated research and accounting references.</p>
+          {value.monitoring ? <>
+            <p><strong>{value.monitoring.status}</strong>: {value.monitoring.reason}</p>
+            {value.monitoring.schedule && <dl><dt>Schedule version</dt><dd>{value.monitoring.schedule.version} ? {value.monitoring.schedule.schedule_ref}</dd>
+              <dt>Accepted need version</dt><dd>{value.monitoring.schedule.canonical_version}</dd></dl>}
+            {value.monitoring.plans?.map(plan => <article key={plan.data.accepted_plan.plan_ref}><h3>Accepted execution plan - {plan.data.version}</h3>
+              <p>{plan.data.accepted_plan.plan_ref}</p>
+              <p>Required capabilities: {plan.data.accepted_plan.required_capabilities.join(', ')}</p>
+              <p>Schedule: {plan.data.accepted_plan.recurrence.kind.toLowerCase()} in {plan.data.accepted_plan.recurrence.timezone}.
+                {plan.data.accepted_plan.recurrence.interval_minutes && <> Every {plan.data.accepted_plan.recurrence.interval_minutes} minutes.</>}</p>
+              <p>Authority ends: {new Date(plan.data.accepted_plan.valid_until).toLocaleString()}</p>
+              {plan.revoked_at && <p>Revoked: {new Date(plan.revoked_at).toLocaleString()}</p>}
+              <p>Assessment run: {plan.run_ref}</p>
+              <p>Planning execution details have separate authorization and retention. They may be unavailable while the accepted execution plan remains valid.</p>
+              <details><summary>Accepted execution controls and provenance</summary><pre>{JSON.stringify(plan.data.accepted_plan, null, 2)}</pre></details>
+            </article>)}
+            <h3>Scheduled investigation history</h3><ol>{value.monitoring.history.map(item => <li key={item.occurrence_ref}>
+              <time>{new Date(item.due_at).toLocaleString()}</time> ? {item.status}<p>{item.decision}</p>
+              {item.run_ref && <button className="quiet" onClick={() => { setSelectedRun(item.run_ref!); setRunInput(item.run_ref!); setView('Research activity') }}>Inspect investigation</button>}
+            </li>)}</ol>
+            <h3>Lifecycle decisions</h3><ol>{value.monitoring.transitions?.map((item, index) => <li key={index}>
+              {new Date(item.occurred_at).toLocaleString()} ? {item.status}: {item.reason}</li>)}</ol>
+            <details><summary>Execution accounting and historical context references</summary>
+              <pre className="monitoring-diagnostics">{JSON.stringify(value.monitoring.executions?.map(run => ({ run_id: run.run_id, status: run.status, usage: run.usage,
+                historical_context_refs: run.historical_context_refs, versions: run.versions })), null, 2)}</pre></details>
+          </> : <p>No recurring fulfilment record is available.</p>}</section>}
+        {view === 'Conversation' && <>
         <p role="status">{value.conversation.status === 'UNAVAILABLE' ? 'Historical conversation unavailable.' : 'Retained conversation · incomplete history'}</p>
         <ul className="note">{value.conversation.limitations.map(text => <li key={text}>{text}</li>)}</ul>
         <ol className="conversation-history">{value.conversation.turns.map((turn, index) => <li key={`${turn.evidence_ref}-${index}`}>
@@ -191,6 +231,19 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
         <ResearchSummary run={value.research} />
         {value.research.publication.disposition === 'WITHHELD' && value.research.outcome && <details><summary>Withheld research proposal — diagnostic only</summary><pre>{JSON.stringify(value.research.outcome, null, 2)}</pre></details>}
       </>}
+      {view === 'Final result' && !!value.brief_history?.length && <section aria-label="Persisted final briefs">
+        <h2>Persisted final briefs</h2>
+        <p className="note">Original publication associations are retained. This does not restore revoked research execution or purged research activity.</p>
+        {value.brief_history.map(brief => <details key={brief.brief_id}>
+          <summary>{brief.title} · {new Date(brief.published_at).toLocaleString()}</summary>
+          <dl className="saved-details"><div><dt>Publication</dt><dd>{brief.brief_id}</dd></div>
+            <div><dt>Research / outcome</dt><dd>{brief.run_ref} / {brief.outcome_ref}</dd></div>
+            <div><dt>Original intent version</dt><dd>{brief.need_version}</dd></div>
+            <div><dt>Research eligibility</dt><dd>{brief.research_eligibility} · {brief.research_review_ref}</dd></div>
+            <div><dt>Composition / fidelity</dt><dd>{brief.composition?.composer_version} · {brief.composition?.prompt_version} · {brief.composition?.fidelity_version}</dd></div>
+          </dl><BriefContent brief={brief} />
+        </details>)}
+      </section>}
       {value.research && view === 'Evaluation' && <>
         <h2>Independent evaluation</h2>
         {!value.research.evaluation ? <p role="status">Not evaluated. No independent assessment has been recorded.</p> : <>
@@ -211,6 +264,30 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
         </>}
         <h2>Publication decision</h2><p>{value.research.publication.disposition.replaceAll('_', ' ').toLowerCase()} · {value.research.publication.eligible ? 'Eligible' : 'Not eligible'}</p>
         <p>{value.research.publication.reason}</p>
+        <h2>Final brief composition and fidelity</h2>
+        {!value.research.composition ? <p>No completed final composition receipt is available. Recorded activity shows any initiation or failure.</p> : <>
+          <p role="status">{value.research.final_brief_status === 'WITHHELD' ? 'Publication withheld' : value.research.composition.disposition.toLowerCase()}</p>
+          {value.research.knowledge_commit === 'CONFLICT' && <p>This is a retained composition attempt, not a published brief. World reconciliation is required.</p>}
+          <p className="note">Composer {value.research.composition.composer_version} · Prompt {value.research.composition.prompt_version} · Schema {value.research.composition.schema_version} · Fidelity {value.research.composition.fidelity_version}</p>
+          <ol>{value.research.composition.attempts.map(attempt => <li key={attempt.operation_ref}>
+            <p>Attempt {attempt.attempt + 1} · {attempt.provider} / {attempt.model}</p>
+            <small>Usage receipt: {attempt.operation_ref}</small>
+            {attempt.withholding_reason && <p>{attempt.withholding_reason}</p>}
+            {attempt.fidelity && <><p>{attempt.fidelity.verdict} · {attempt.fidelity.summary}</p>
+              <small>{attempt.fidelity.review_ref} · {new Date(attempt.fidelity.reviewed_at).toLocaleString()}</small>
+              <ul>{attempt.fidelity.objections.map((item, index) => <li key={index}>{item.severity} · {item.category}: {item.message}
+                {!!item.context_refs?.length && <><small>References: {item.context_refs.join(', ')}</small>
+                  <SourceReferences run={value.research!} refs={item.context_refs.filter(ref => value.research!.observations.some(source => source.observation_ref === ref))} /></>}
+              </li>)}</ul></>}
+            {attempt.content != null && <details><summary>Persisted composition</summary><pre>{JSON.stringify(attempt.content, null, 2)}</pre></details>}
+          </li>)}</ol>
+        </>}
+        {value.research.knowledge_proposal != null && <details><summary>Knowledge reconciliation and provenance</summary>
+          <p>Commit: {value.research.knowledge_commit || 'Not committed'}</p>
+          <pre>{JSON.stringify(value.research.knowledge_proposal, null, 2)}</pre>
+        </details>}
+        {!!value.research.final_publications?.length && <><h3>Published brief history</h3><ul>{value.research.final_publications.map(item =>
+          <li key={item.brief_id}>{item.title} · {item.brief_id} · intent version {item.need_version} · {new Date(item.published_at).toLocaleString()} · {item.current_need ? 'current need' : 'historical need'}</li>)}</ul></>}
       </>}
     </>}
   </section>

@@ -11,7 +11,10 @@ from uuid import uuid4
 
 from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.adapters.postgres.database import Database
+from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
 from pib.adapters.postgres.research_execution import PostgresResearchSessions
+from pib.adapters.secrets.configuration import credential_configured
+from pib.application.provider_administration import SUPPORTED_MODELS
 from pib.bootstrap.research import load_research_configuration
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.persistence.research_execution import utc_now
@@ -86,14 +89,21 @@ async def preflight_authenticated_principal(
             "reason_code": decision.reason_code,
         }
     loaded = load_research_configuration(configuration)
-    sessions = PostgresResearchSessions(Database(os.environ["PIB_POSTGRES_DSN"]))
+    database = Database(os.environ["PIB_POSTGRES_DSN"])
+    sessions = PostgresResearchSessions(database)
+    enabled = {
+        row["provider"]: row for row in await PostgresOperatorProviderControls(database).eligible()
+    }
+    selected_model = enabled.get("openai", {}).get("model_id")
     checks = {
         "source_provider_configuration": loaded.valid(),
         "approved_program_registered": await sessions.program_ready(loaded.program),
-        "model_credential_present": bool(os.environ.get("OPENAI_API_KEY")),
-        "discovery_credential_present": not loaded.discovery_admitted()
-        or bool(os.environ.get("EXA_API_KEY")),
-        "model_configuration_matches": os.environ.get("PIB_MODEL") == loaded.program.model,
+        "model_credential_present": await credential_configured("openai"),
+        "discovery_credential_present": "exa" not in enabled
+        or not loaded.discovery_admitted()
+        or await credential_configured("exa"),
+        "model_configuration_matches": selected_model in SUPPORTED_MODELS
+        and selected_model == loaded.program.model,
         "diagnostics_owner_enabled": os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") == "DEV"
         and principal.user_id
         in [

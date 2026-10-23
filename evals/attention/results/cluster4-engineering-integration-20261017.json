@@ -1,0 +1,92 @@
+{
+  "version": "cluster4-engineering-integration-v0.1",
+  "evidence_kind": "unpaid engineering verification; no semantic acceptance",
+  "target": "sj-integrated",
+  "target_revision": "93e1dccb66772be5122b151e8422c211e39e8514",
+  "target_is_ancestor": true,
+  "code_revision": "7a0aa36b175dbac5fd1fbd1ffa57343c817645c4",
+  "owner_authority": "Controlled engineering integration approval in principle; not functional acceptance or final merge approval",
+  "integration_status": "local candidate; integrated for development, functional acceptance pending upon merge",
+  "admission_fence": {
+    "field": "ResearchProgram.communication_meaning_version",
+    "unsupported": "v0.1",
+    "nonserialized_property": "execution_supported",
+    "enforced_by": [
+      "ResearchApplicationService.available/start",
+      "ResearchExecution.prepare_start",
+      "ResearchExecution._step"
+    ],
+    "historical_schema_and_rights_validation_unchanged": true,
+    "legacy_all_findings_enabled": true,
+    "silent_fallback": false
+  },
+  "unfixed_defects": [
+    "historical finding reference admission",
+    "runtime prompt attribution for history-bearing semantic executions"
+  ],
+  "verification": {
+    "focused_python": 235,
+    "final_admission_tests": 5,
+    "attention_postgres_dapr": 45,
+    "shared_postgres": 21,
+    "ruff": "PASS",
+    "format_files": 1014,
+    "mypy_source_files": 198,
+    "vitest": 131,
+    "typescript_vite": "PASS",
+    "onboarding": "PASS",
+    "complete_python_integration_repeated": false,
+    "fresh_clone_browser_native_excel_hosted_review": "Unrun"
+  },
+  "integrity": {
+    "nine_principles_unchanged": true,
+    "accepted_Agent1_and_UserUnderstanding_implementations_unchanged": true,
+    "canonical_semantics_and_invariants_unchanged": true,
+    "target_migrations_unchanged": true,
+    "all_preexisting_attention_evidence_preserved": true,
+    "accepted_workbook_rows_unchanged": true,
+    "model_ledger_sha256": "370ba15799e4e9dd8d7d1acccae900b4a52f29c8dbab2724b7cf19b2d91e9ff6",
+    "crlf_recognition": "Git attributes retain immutable bytes while retaining trailing-space/space-before-tab checks",
+    "scanner_fixture_reviews": "three exact path/line/value digests for the ordered lowercase alphabet with token prefix; tests/scanner patterns unchanged"
+  },
+  "capabilities": {
+    "engineering_implementation": "retained",
+    "real_model_publication": "demonstrated in prior attributed evidence",
+    "longitudinal_continuity": "incomplete",
+    "personalization_benefit": "unverified",
+    "Cluster5_learning": "not implemented",
+    "formal_Cluster4_acceptance": "pending"
+  },
+  "github": {
+    "PR": null,
+    "push_performed": false,
+    "CI_dispatched": false,
+    "merge_performed": false,
+    "live_branch_protection": "Branch not protected",
+    "live_rulesets": [],
+    "required_by_policy": [
+      "latest-head Foundation gate",
+      "five review lanes and shared-contract cross-boundary review",
+      "owner final merge confirmation"
+    ],
+    "next_authorization": "one ready PR hosted run; expected 11-13 rounded runner minutes, proposed 35 Linux runner-minute / USD0.21 compute ceiling at documented USD0.006 per minute plus existing storage; account billing unverified"
+  },
+  "financial": {
+    "new_model_spend_usd": "0",
+    "settled_usd": "5.190680",
+    "unresolved_usd": "0.292604",
+    "remaining_model_authorization_usd": "4.516716",
+    "model_ceiling_usd": "10"
+  },
+  "private_logs_sha256": {
+    "integration-focused-unit-v0.1.log": "089e52ec9a00833ac6c81a573245fc0ba06b13505c2239a24a4f0d72c94baff5",
+    "integration-attention-runtime-v0.1.log": "117acd982522b10c59b92fbccc4a021f3c0b7e508ae1434dbdc6efe570d5dbe6",
+    "integration-shared-postgres-v0.1.log": "cf56f65fe60cc1f48de7749558c3855ebddba90d930a075c519b88f31d86e0c6",
+    "integration-web-test-v0.1.log": "d4692f4a961aaa6a7cd762550473808476383592d5617ec4ede5a5066f711214",
+    "integration-web-build-v0.1.log": "1a65e1929f9597a0c8a33c6afe548baa7494a9d6bb83ac5b494cbae351f3bf1f",
+    "integration-onboarding-v0.1.log": "d62c30517233b8c6f9dbf0f70a5bf0715dcc314f7e6c9694c54bbde552924e6d",
+    "integration-onboarding-v0.2.log": "83ae3aad3ac35bf9058a09a28fbc9c83fd18bb195b2cc1630b53f7c7d7c22de4",
+    "integration-onboarding-final-v0.1.log": "0f6533fa34faf58b6944887b312096cbd66be7f9ddcf2636bf8e76a2aba978aa",
+    "integration-workbook-verification.json": "d0f628192345fe865b1360b76a7ae57a4b0258bc26ba3457b79b1a390175fabe"
+  }
+}

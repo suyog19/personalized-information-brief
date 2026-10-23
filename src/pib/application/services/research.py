@@ -2,9 +2,12 @@
 
 from typing import Any, Protocol
 
+from pib.application.attention import AttentionIntelligence
 from pib.application.models import ProductError, TrackingRecord
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.ports import TrackingRepository
+from pib.application.services.briefs import BriefApplicationService
+from pib.application.world import WorldKnowledge
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.research import CanonicalIntentLink
 from pib.core.types import VersionEnvelope
@@ -21,12 +24,42 @@ from pib.runtime.models import StartRequest
 from pib.runtime.policy import fingerprint
 
 
+def research_start_fingerprint(
+    principal: Principal,
+    identity: str,
+    canonical_ref: str,
+    canonical_version: int,
+    token: str,
+    versions: VersionEnvelope,
+    *,
+    execution_key: str | None = None,
+    purpose: str = "research",
+    rerun_of: str | None = None,
+) -> str:
+    return fingerprint(
+        [
+            principal.model_dump(mode="json"),
+            identity,
+            canonical_ref,
+            canonical_version,
+            token,
+            *(["recurring", execution_key, purpose] if execution_key else []),
+            *(["explicit-rerun", rerun_of, versions.model_dump(mode="json")] if rerun_of else []),
+        ]
+    )
+
+
 class ResearchProductRepository(Protocol):
+    async def world_commit_status(self, principal: Principal, run_ref: str) -> str | None: ...
+
     async def program_ready(self, program: ResearchProgram) -> bool: ...
     async def admit(self, principal: Principal, launch: ResearchLaunch) -> ResearchLaunch: ...
     async def launch(self, principal: Principal, run_ref: str) -> ResearchLaunch | None: ...
-    async def latest(self, principal: Principal, tracking_id: str) -> ResearchLaunch | None: ...
+    async def latest(
+        self, principal: Principal, tracking_id: str, *, on_demand_only: bool = False
+    ) -> ResearchLaunch | None: ...
     async def live_record(self, principal: Principal, run_ref: str) -> Any: ...
+    async def retained_record(self, principal: Principal, run_ref: str) -> Any: ...
     async def completion(self, principal: Principal, run_ref: str) -> Any: ...
     async def observations(self, principal: Principal, run_ref: str) -> Any: ...
     async def permits(self, principal: Principal, run_ref: str) -> Any: ...
@@ -42,7 +75,15 @@ class ResearchReadRights(Protocol):
     async def revalidate_evidence(self, principal: Principal, run_ref: str) -> None: ...
 
 
+class BriefDiagnostics(Protocol):
+    async def composition(self, principal: Principal, run_ref: str) -> dict[str, Any] | None: ...
+
+
 class ResearchApplicationService:
+    external_activity_only: bool = False
+    world_knowledge: WorldKnowledge | None = None
+    attention: AttentionIntelligence | None = None
+
     def __init__(
         self,
         *,
@@ -54,10 +95,13 @@ class ResearchApplicationService:
         rights: ResearchReadRights,
         program: ResearchProgram,
         versions: VersionEnvelope,
+        briefs: BriefApplicationService | None = None,
+        final_briefs: BriefDiagnostics | None = None,
     ) -> None:
         self.tracking, self.canonical, self.sessions = tracking, canonical, sessions
         self.orchestrator, self.authorization, self.rights = orchestrator, authorization, rights
         self.program, self.versions = program, versions
+        self.briefs, self.final_briefs = briefs, final_briefs
 
     def _rerun_eligible(
         self, launch: ResearchLaunch, runtime: Any, financial: ResearchFinancialStatus
@@ -85,6 +129,25 @@ class ResearchApplicationService:
                 before.capability_versions.get("platform-iam")
                 != after.capability_versions.get("platform-iam")
             )
+        if (
+            self.program.attention_approval_ref
+            and before.capability_versions.get("attention")
+            and after.capability_versions.get("attention")
+            and any(
+                after.capability_versions.get(key)
+                and before.capability_versions.get(key) != after.capability_versions.get(key)
+                for key in (
+                    "attention-proposal-prompt",
+                    "attention-review-prompt",
+                    "attention-qualifications",
+                    "attention-qualification-prompt",
+                    "attention-qualification-review-prompt",
+                    "world-attention-boundary",
+                    "attention-research-boundary",
+                )
+            )
+        ):
+            return True
         return (before.prompt, before.schema_version, before.semantic_policy) != (
             after.prompt,
             after.schema_version,
@@ -106,7 +169,8 @@ class ResearchApplicationService:
 
     async def available(self, principal: Principal, identity: str) -> bool:
         return (
-            self.rights.ready()
+            self.program.execution_supported
+            and self.rights.ready()
             and await self.sessions.program_ready(self.program)
             and await self._allowed(principal, "pii.research.execute", identity)
         )
@@ -124,11 +188,31 @@ class ResearchApplicationService:
             if launch
             else None
         )
-        return {"available": available, "run": view}
+        return {
+            "available": available,
+            "run": view,
+            **({"briefs_available": True} if self.briefs is not None else {}),
+            **(
+                {"brief_history": await self.briefs.diagnostic_history(principal, identity)}
+                if diagnostics and self.briefs is not None
+                else {}
+            ),
+        }
 
     async def start(
-        self, principal: Principal, identity: str, token: str, rerun_of: str | None = None
+        self,
+        principal: Principal,
+        identity: str,
+        token: str,
+        rerun_of: str | None = None,
+        *,
+        execution_key: str | None = None,
+        purpose: str = "research",
     ) -> dict[str, Any]:
+        if self.external_activity_only:
+            raise ProductError("UNAVAILABLE")
+        if execution_key is not None and self.program.recurring_approval_ref is None:
+            raise ProductError("UNAVAILABLE")
         record = await self._owned(principal, identity)
         if record.edit_token != token or record.state != "saved":
             raise ProductError("CONFLICT")
@@ -136,7 +220,11 @@ class ResearchApplicationService:
             raise ProductError("NOT_FOUND")
         if not await self.available(principal, identity):
             raise ProductError("UNAVAILABLE")
-        prior = await self.sessions.latest(principal, identity) if rerun_of is None else None
+        prior = (
+            await self.sessions.latest(principal, identity, on_demand_only=True)
+            if rerun_of is None and execution_key is None
+            else None
+        )
         if rerun_of is not None:
             predecessor = await self.sessions.launch(principal, rerun_of)
             if predecessor is None or predecessor.admission.tracking_ref != identity:
@@ -167,19 +255,16 @@ class ResearchApplicationService:
         intent = await self.canonical.get_version(principal, conversation, record.canonical_version)
         if intent is None or intent.canonical_ref != record.canonical_ref:
             raise ProductError("NOT_FOUND")
-        stable = fingerprint(
-            [
-                principal.model_dump(mode="json"),
-                identity,
-                record.canonical_ref,
-                record.canonical_version,
-                token,
-                *(
-                    ["explicit-rerun", rerun_of, self.versions.model_dump(mode="json")]
-                    if rerun_of
-                    else []
-                ),
-            ]
+        stable = research_start_fingerprint(
+            principal,
+            identity,
+            record.canonical_ref,
+            record.canonical_version,
+            token,
+            self.versions,
+            execution_key=execution_key,
+            purpose=purpose,
+            rerun_of=rerun_of,
         )
         run_ref, runtime_ref = "res_" + stable[:32], "research-runtime:" + stable
         admission = ResearchAdmission(
@@ -203,6 +288,7 @@ class ResearchApplicationService:
                 "conversation_id": conversation,
                 "canonical_ref": record.canonical_ref,
                 "canonical_version": record.canonical_version,
+                **({"execution_key": execution_key, "purpose": purpose} if execution_key else {}),
                 **({"rerun_of": rerun_of} if rerun_of is not None else {}),
             },
             versions=self.versions,
@@ -223,7 +309,11 @@ class ResearchApplicationService:
         if not await self._allowed(principal, "pii.context.read", identity):
             raise ProductError("NOT_FOUND")
         launch = await self.sessions.launch(principal, run_ref)
-        if launch is None or launch.admission.tracking_ref != identity:
+        if (
+            launch is None
+            or launch.admission.tracking_ref != identity
+            or launch.focused_scope is not None
+        ):
             raise ProductError("NOT_FOUND")
         runtime = await self.sessions.runtime_record(principal, run_ref)
         usage = (
@@ -241,6 +331,8 @@ class ResearchApplicationService:
         view: dict[str, Any] = {
             "run_id": run_ref,
             "rerun_of": launch.start.input.get("rerun_of"),
+            "scheduled": bool(launch.start.input.get("execution_key"))
+            and launch.start.input.get("purpose") != "fulfilment",
             "versions": launch.start.versions.model_dump(mode="json"),
             "retention_until": launch.program.expires_at.isoformat(),
             "canonical_ref": launch.admission.intent.canonical_ref,
@@ -265,6 +357,13 @@ class ResearchApplicationService:
             if runtime and runtime.snapshot.status in {"COMPLETED", "FAILED", "CANCELLED"}
             else None,
         }
+        if diagnostics and runtime:
+            view["historical_context_refs"] = runtime.working_state.get("historical_refs", [])
+            view["execution_key"] = launch.start.input.get("execution_key")
+            view["purpose"] = launch.start.input.get("purpose", "research")
+            view["runtime_error"] = (
+                runtime.snapshot.error.model_dump(mode="json") if runtime.snapshot.error else None
+            )
         if (
             record.canonical_ref != launch.admission.intent.canonical_ref
             or record.canonical_version != launch.admission.intent.canonical_version
@@ -278,28 +377,25 @@ class ResearchApplicationService:
                 "reason": "This research belongs to an earlier intent version.",
             }
             return view
-        if not await self._allowed(principal, "pii.research.execute", identity):
-            view["status"] = "REVOKED"
-            view["publication"] = {
-                "eligible": False,
-                "disposition": "WITHHELD",
-                "reason": "Research authorization is no longer available.",
-            }
-            return view
+        execution_allowed = await self._allowed(principal, "pii.research.execute", identity)
         try:
-            await self.sessions.live_record(principal, run_ref)
+            await self.sessions.retained_record(principal, run_ref)
             if not self.rights.ready() or not await self.sessions.program_ready(launch.program):
                 raise ProductError("UNAVAILABLE")
             await self.rights.revalidate_evidence(principal, run_ref)
+            if self.world_knowledge:
+                await self.world_knowledge.revalidate_run(principal, run_ref)
             financial = await self.sessions.financial_status(principal, run_ref)
             usage.update(
                 programme_actual_cost_usd=financial.actual_cost_usd,
                 programme_unresolved_cost_usd=financial.unresolved_cost_usd,
                 programme_unsettled_operation_count=financial.unsettled_operation_count,
             )
-            view["rerun_eligible"] = await self.sessions.program_ready(
-                self.program
-            ) and self._rerun_eligible(launch, runtime, financial)
+            view["rerun_eligible"] = (
+                execution_allowed
+                and await self.sessions.program_ready(self.program)
+                and self._rerun_eligible(launch, runtime, financial)
+            )
             completion = await self.sessions.completion(principal, run_ref)
             sources = await self.sessions.observations(principal, run_ref)
             permits = {
@@ -340,15 +436,71 @@ class ResearchApplicationService:
                 for source in sources
             ]
             if completion:
-                allowed = completion.disposition != "WITHHELD"
+                knowledge = completion.proposal.world_knowledge
+                world_status = (
+                    await self.sessions.world_commit_status(principal, run_ref)
+                    if knowledge
+                    else None
+                )
+                knowledge_blocked = knowledge is not None and world_status != "COMMITTED"
+                conflict = world_status == "CONFLICT"
+                view["knowledge_commit"] = world_status
+                allowed = completion.disposition != "WITHHELD" and not knowledge_blocked
                 view["publication"] = {
                     "eligible": allowed,
                     "disposition": "PUBLISHED" if allowed else "WITHHELD",
-                    "reason": completion.review.summary,
+                    "reason": (
+                        "The evaluated research is retained as an investigation record. "
+                        "Its proposed understanding was not committed; another revision may "
+                        "have won. A reconciled result is required before this interpretation "
+                        "can be communicated as current. No final brief was published."
+                        if conflict
+                        else "World commitment is unconfirmed. The interpretation remains "
+                        "uncommitted and final publication is withheld."
+                        if knowledge_blocked and completion.disposition != "WITHHELD"
+                        else completion.review.summary
+                    ),
                 }
                 if allowed or diagnostics:
                     view["outcome"] = completion.proposal.outcome.model_dump(mode="json")
                     view["briefing"] = completion.proposal.briefing.model_dump(mode="json")
+                    knowledge = completion.proposal.world_knowledge
+                    if knowledge:
+                        view["knowledge_commit"] = await self.sessions.world_commit_status(
+                            principal, run_ref
+                        )
+                        view["developments"] = [
+                            {
+                                "title": u.title,
+                                "explanation": u.reason,
+                                "current": u.understanding if not knowledge_blocked else None,
+                                "recorded": u.understanding,
+                                "projection_status": "UNCOMMITTED"
+                                if knowledge_blocked
+                                else "HISTORICAL_COMMITTED",
+                                "previous": u.previous_understanding,
+                                "understanding_status": u.status,
+                                "uncertainty": u.uncertainty,
+                                "applicability": u.applicability,
+                                "changes": list(u.change_kinds),
+                                "time": u.temporal.model_dump(mode="json"),
+                                "observed_at": completion.proposal.outcome.evaluated_at.isoformat(),
+                                "evidence_refs": list(u.evidence_refs),
+                                **(
+                                    {
+                                        "identity_ref": u.identity_ref,
+                                        "kind": u.kind,
+                                        "links": [x.model_dump(mode="json") for x in u.links],
+                                    }
+                                    if diagnostics
+                                    else {}
+                                ),
+                            }
+                            for u in knowledge.updates
+                            if u.change_kinds or u.kind in {"CHANGE", "EVENT", "SIGNAL"}
+                        ]
+                        if diagnostics:
+                            view["knowledge_proposal"] = knowledge.model_dump(mode="json")
                 if diagnostics:
                     review = completion.review
                     view["evaluation"] = {
@@ -381,15 +533,31 @@ class ResearchApplicationService:
                             for item in review.checkpoints
                         ],
                     }
+                if self.final_briefs is not None:
+                    receipt = await self.final_briefs.composition(principal, run_ref)
+                    view["final_brief_status"] = (
+                        "WITHHELD"
+                        if knowledge_blocked
+                        else receipt["disposition"]
+                        if receipt
+                        else "NOT_COMPOSED"
+                    )
             if diagnostics:
                 view["events"] = list(await self.sessions.events(principal, run_ref))
+                if self.final_briefs is not None:
+                    view["composition"] = await self.final_briefs.composition(principal, run_ref)
+                if self.briefs is not None:
+                    history = await self.briefs.list(principal, identity)
+                    view["final_publications"] = history["briefs"]
             if runtime and runtime.snapshot.status == "FAILED":
                 view["error"] = (
                     "A technical failure stopped this run. "
                     "An uncertain charged operation will not be automatically repeated."
                 )
-            await self.sessions.live_record(principal, run_ref)
+            await self.sessions.retained_record(principal, run_ref)
             await self.rights.revalidate_evidence(principal, run_ref)
+            if self.world_knowledge:
+                await self.world_knowledge.revalidate_run(principal, run_ref)
         except (PortError, ProductError) as error:
             if (
                 isinstance(error, PortError)
@@ -403,6 +571,9 @@ class ResearchApplicationService:
                 outcome=None,
                 briefing=None,
                 evaluation=None,
+                developments=[],
+                knowledge_proposal=None,
+                knowledge_commit=None,
             )
             view["publication"] = {
                 "eligible": False,
@@ -420,7 +591,11 @@ class ResearchApplicationService:
     async def cancel(self, principal: Principal, identity: str, run_ref: str) -> dict[str, Any]:
         await self._owned(principal, identity)
         launch = await self.sessions.launch(principal, run_ref)
-        if launch is None or launch.admission.tracking_ref != identity:
+        if (
+            launch is None
+            or launch.admission.tracking_ref != identity
+            or launch.focused_scope is not None
+        ):
             raise ProductError("NOT_FOUND")
         if not await self._allowed(principal, "pii.research.execute", identity):
             raise ProductError("NOT_FOUND")

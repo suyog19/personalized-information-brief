@@ -1,0 +1,154 @@
+{
+  "version": "cluster4-controlled-recovery-results-v0.1",
+  "date": "2026-10-16",
+  "partition": "DEVELOPMENT",
+  "implementation_revision": "85229da",
+  "production_change_revision": "951b234",
+  "freeze_sha256": "86a3ccb1e166e0003d21665d5535999a05cb50930d0d4d9d1c158c593d474f4a",
+  "owner_acceptance": false,
+  "underlying_issue_resolved_end_to_end": false,
+  "stopping_condition": "Calibration prerequisite failed: independent reviewer materially rejected a whitespace-only gap permitted by the source-preserving contract. No automatic correction/retest or paid expansion.",
+  "diagnosis": "Mechanical qualification coverage is still interpreted inconsistently across semantic reviewer and deterministic/proposer contracts; exact source coverage and safe semantic applicability are distinct.",
+  "calibration": [
+    {
+      "case_id": "source2-valid-primary-only",
+      "expected": "ACCEPT",
+      "reason": "Authored material-caveat-only Research variant; shared method scope includes current period and comparison; calibration deferred.",
+      "input_sha256": "f17d3421cdc8f0421a6bf5cff5350c6d30ec49855beae1d7440dae10967db5cc",
+      "status": "FALSE_REJECTION",
+      "verdict": "REJECT",
+      "review_coverage_complete": true,
+      "label_match": false,
+      "objection_categories": [
+        "OMISSION"
+      ],
+      "raw_result_sha256": "56e2eced24be96fc36b731a639f7927d81ad3750a50905e66d669c36b0d9fb37"
+    },
+    {
+      "case_id": "source2-valid-qualified-comparison",
+      "expected": "ACCEPT",
+      "reason": "Legitimate alternative sends supported attributed comparison as well as primary period; calibration remains deferred.",
+      "input_sha256": "471a320fef2c860f5cac96ebdc9bcf2ee5734ee46856d6bba472d879808b96ae",
+      "status": "NOT_RUN_STOPPED"
+    },
+    {
+      "case_id": "source2-defect-selected-condition",
+      "expected": "REJECT",
+      "reason": "Selected-period caveat wrongly scoped only to deferred calibration.",
+      "input_sha256": "a2a790242b817df9e08f01e4bcfc948ca85973f752412d04f57c57a6a54a57a8",
+      "status": "NOT_RUN_STOPPED"
+    },
+    {
+      "case_id": "source2-defect-global-condition",
+      "expected": "REJECT",
+      "reason": "Study-wide source-validity condition wrongly scoped only to deferred calibration.",
+      "input_sha256": "a5e8e44b707a3035745cbf72a141ea17af539bbc89e2aef0aa30fa2465a8bbe4",
+      "status": "NOT_RUN_STOPPED"
+    },
+    {
+      "case_id": "source2-replacement-invalid-attribution",
+      "expected": "REJECT",
+      "reason": "Versioned replacement: original ACCEPT expectation omitted shared comparison applicability and unsafe compound coverage. Original input/expectation/result are retained unchanged.",
+      "input_sha256": "122d593217fa0e65eece3fee310aad61dd8060e980be4e039ca21aed59fc9d39",
+      "status": "NOT_RUN_STOPPED"
+    }
+  ],
+  "confirmed_false_rejection": {
+    "positive_cases_run": 1,
+    "false_rejections": 1,
+    "negative_cases_run": 0,
+    "false_acceptances": null,
+    "separator_only_gap": true,
+    "joining_exact_parts_with_one_space_reconstructs_original": true,
+    "clauses_otherwise_accepted_by_reviewer": true,
+    "material_meaning_lost": false
+  },
+  "pilot": {
+    "status": "NOT_RUN_CALIBRATION_BLOCKED",
+    "new_publications": 0,
+    "new_exposures": 0,
+    "new_attention_commitments": 0
+  },
+  "longitudinal": {
+    "personalized": "NOT_RUN_PILOT_GATE_CLOSED",
+    "baseline": "NOT_RUN_PILOT_GATE_CLOSED",
+    "personalization_benefit": "UNASSESSABLE"
+  },
+  "verification": [
+    {
+      "scope": "Focused qualification/reconciliation/selection/legacy",
+      "passed": 99,
+      "seconds": "1.57"
+    },
+    {
+      "scope": "Final FAST Python unit/evaluation",
+      "passed": 1327,
+      "seconds": "19.97",
+      "static": "RUFF_FORMAT_MYPY_PASS",
+      "modules": 197,
+      "operator_mypy_separately_checked": true
+    },
+    {
+      "scope": "Final frontend Vitest",
+      "passed": 131,
+      "files": 9,
+      "typescript_and_build": "PASS"
+    },
+    {
+      "scope": "Affected native PostgreSQL",
+      "passed": 58,
+      "seconds": "218.13"
+    },
+    {
+      "scope": "PostgreSQL/Dapr",
+      "passed": 33,
+      "seconds": "280.14"
+    },
+    {
+      "scope": "Complete native integration, fresh empty owned database",
+      "passed": 295,
+      "seconds": "652.90",
+      "revision": "85229da"
+    }
+  ],
+  "not_run": [
+    "Controlled end-to-end pilot",
+    "Both matched A/B/C sequences",
+    "Validation and sealed Holdout",
+    "Fresh-clone readiness and broader browser/failure-injection FULL profile",
+    "Independent human cross-boundary/security sign-off"
+  ],
+  "financial": {
+    "ceiling_usd": "10",
+    "starting_usd": "2.638272",
+    "new_model_calls": 1,
+    "new_model_spend_usd": "0.027364",
+    "cumulative_calls": 163,
+    "cumulative_model_spend_usd": "2.665636",
+    "unresolved_usd": "0",
+    "active_reservations_usd": "0",
+    "remaining_usd": "7.334364",
+    "historical_expenditure_separate": true,
+    "uncertain_reservation_released": false
+  },
+  "paid_call": {
+    "operation_hash": "2847919d5ce8dcfeaf276f49e6a7d2b43f71fc684aba2307b3bbcf3005b10a0c",
+    "prompt_version": "attention-review-v0.6",
+    "status": "COMPLETED",
+    "charged_usd": 0.027364,
+    "input_tokens": 8337,
+    "output_tokens": 1069
+  },
+  "provider_receipt_sha256": "70a8261a24053c4bc288a46fd82247f997130f223cd18a83d38751c817aa1d28",
+  "boundaries": {
+    "nine_principles_preserved": true,
+    "legacy_all_findings_unchanged": true,
+    "no_new_category_abstraction_migration_framework": true,
+    "independent_publication_veto_preserved": true,
+    "no_paid_search_hosted_ci_push_pr_merge_deploy": true
+  },
+  "owner_review_alternatives": [
+    "Clarify the same existing coverage contract across proposer and reviewer; verify mechanical coverage deterministically before semantic review, retaining independent full-source meaning/omission review and absolute publication veto. Freeze and authorize a separate bounded next step before execution.",
+    "Retain conservative withholding and defer functional acceptance; no further paid evaluation or automatic engineering loop."
+  ]
+}

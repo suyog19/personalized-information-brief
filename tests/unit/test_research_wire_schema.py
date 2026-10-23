@@ -10,7 +10,13 @@ from pydantic import ValidationError
 from pib.agents.intent_formation.models import FidelityReview
 from pib.agents.intent_formation.semantic_models import FormationResponse
 from pib.agents.research.models import ResearchDecision
-from pib.core.research_review import ResearchReviewResponse
+from pib.core.final_brief import FidelityResponse, FinalBriefContent
+from pib.core.research_review import (
+    ResearchReviewResponse,
+    SufficiencyResearchReviewResponse,
+    SufficiencyWorldReviewResponse,
+    SufficiencyWorldReviewResponseV06,
+)
 from pib.model.schema import structured_schema
 from pib.persistence.research import ResearchPublication
 
@@ -28,7 +34,17 @@ SUPPORTED_FORMATS = {
 
 
 @pytest.mark.parametrize(
-    "output_type", [ResearchDecision, ResearchPublication, ResearchReviewResponse]
+    "output_type",
+    [
+        ResearchDecision,
+        ResearchPublication,
+        ResearchReviewResponse,
+        SufficiencyResearchReviewResponse,
+        SufficiencyWorldReviewResponse,
+        SufficiencyWorldReviewResponseV06,
+        FinalBriefContent,
+        FidelityResponse,
+    ],
 )
 def test_research_output_schema_uses_supported_formats_and_explicit_objects(output_type):
     # Official supported subset: https://developers.openai.com/api/docs/guides/structured-outputs

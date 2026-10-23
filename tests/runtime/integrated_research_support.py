@@ -14,24 +14,41 @@ from pathlib import Path
 
 from psycopg.types.json import Jsonb
 
+from pib.agents.research.models import DirectoryResearchDecision, WorldResearchSynthesis
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).parent))
 from support import TestAuthorization, TestModel  # noqa: E402
 
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository  # noqa: E402
 from pib.adapters.postgres.database import Database  # noqa: E402
+from pib.adapters.postgres.final_briefs import PostgresFinalBriefs  # noqa: E402
 from pib.adapters.postgres.research_execution import PostgresResearchSessions  # noqa: E402
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository  # noqa: E402
 from pib.adapters.postgres.telemetry import PostgresTelemetry  # noqa: E402
 from pib.adapters.postgres.tracking import PostgresTrackingRepository  # noqa: E402
 from pib.adapters.postgres.workbench import PostgresConversationHistory  # noqa: E402
+from pib.adapters.postgres.world import PostgresWorldRepository
 from pib.agents.research.models import ResearchDecision, ResearchSourceScope  # noqa: E402
 from pib.application.orchestration.service import ApplicationOrchestrator  # noqa: E402
+from pib.application.research_history import ResearchHistory
+from pib.application.services.briefs import BriefApplicationService  # noqa: E402
 from pib.application.services.research import ResearchApplicationService  # noqa: E402
+from pib.application.world import WorldKnowledge
 from pib.bootstrap.durable_runtime import compose_durable, deployed_versions  # noqa: E402
 from pib.bootstrap.research_execution import ResearchExecution, research_versions  # noqa: E402
+from pib.core.final_brief import (  # noqa: E402
+    FidelityResponse,
+    FinalBriefContent,
+    RenderingResponse,
+)
+from pib.core.fulfilment import FulfilmentProposal
 from pib.core.research import SourceObservation  # noqa: E402
-from pib.core.research_review import ResearchReviewResponse  # noqa: E402
+from pib.core.research_review import (  # noqa: E402
+    ResearchReviewResponse,
+    WorldResearchReviewResponse,
+    WorldResearchReviewResponseV06,
+)
 from pib.identity.models import AuthorizationDecision  # noqa: E402
 from pib.model.models import ModelResponse, ModelUsage  # noqa: E402
 from pib.persistence.research import ResearchPublication  # noqa: E402
@@ -39,6 +56,7 @@ from pib.persistence.research_execution import ResearchProgram  # noqa: E402
 from pib.runtime.execution import RuntimeService  # noqa: E402
 from pib.runtime.models import ResourceLimits  # noqa: E402
 from pib.runtime.policy import fingerprint  # noqa: E402
+from pib.tools.discovery import DiscoveryCapability
 from pib.tools.models import ToolPolicy, ToolResponse  # noqa: E402
 from pib.tools.research import InspectionResult, SearchResult  # noqa: E402
 
@@ -70,21 +88,214 @@ class ResearchModel(TestModel):
     def __init__(self, database, mode):
         super().__init__(database)
         self.mode = mode
+        self.brief_mode = mode.removeprefix("brief-") if mode.startswith("brief-") else None
+        if self.brief_mode:
+            self.mode = (
+                self.brief_mode if self.brief_mode in {"partial", "inconclusive"} else "supported"
+            )
+            if self.brief_mode == "research-veto":
+                self.mode = "veto"
 
     async def generate(self, request, output_type):
-        if output_type not in {ResearchDecision, ResearchPublication, ResearchReviewResponse}:
+        from pib.core.attention import AttentionProposal, AttentionReview
+
+        if issubclass(output_type, (AttentionProposal, AttentionReview)):
+            from tests.integration.test_attention import FixtureModel
+
+            value = json.loads(request.input_json)
+            context = value["full_context"] if issubclass(output_type, AttentionReview) else value
+            await count_call(
+                self.database,
+                "AttentionReview"
+                if issubclass(output_type, AttentionReview)
+                else "AttentionProposal",
+                request.operation_ref,
+                context["needs"][0]["brief"]["outcome"]["run_ref"],
+            )
+            return await FixtureModel().generate(request, output_type)
+        if output_type is FulfilmentProposal:
+            value = json.loads(request.input_json)
+            catalogue = value["fulfilment_capability_catalogue"]
+            assert {"pause", "resume", "complete", "reactivate"} <= set(
+                catalogue["monitoring_controls"]
+            )
+            assert "external_email_delivery" in catalogue["unsupported_capabilities"]
+            assert catalogue["available_capabilities"] == value["available_fulfilment_capabilities"]
+            assert catalogue["source_discovery_available"] == value["discovery_available"]
+            await count_call(
+                self.database, "FulfilmentProposal", request.operation_ref, value["run_ref"]
+            )
+            return ModelResponse(
+                output={
+                    "assessment": "FEASIBLE",
+                    "explanation": "Synthetic hourly UTC monitoring.",
+                    "strategy": "Investigate adaptively with current evidence "
+                    "and previous limitations.",
+                    "required_capabilities": ["research", "in_app_brief", "historical_context"],
+                    "limitations": ["Synthetic control-path evidence only"],
+                    "basis_refs": value["intent"]["provenance_refs"],
+                    "recurrence": {
+                        "kind": "INTERVAL",
+                        "timezone": "UTC",
+                        "starts_at": value["observed_at"],
+                        "expires_at": (
+                            datetime.fromisoformat(value["observed_at"]) + timedelta(hours=3)
+                        ).isoformat(),
+                        "interval_minutes": 60,
+                        "local_hour": None,
+                        "local_minute": None,
+                        "weekdays": [],
+                        "recovery": "LATEST_ONLY",
+                        "daylight_policy": "SKIP_GAP_FIRST_FOLD",
+                    },
+                },
+                provider="test",
+                model="test",
+                usage=ModelUsage(input_tokens=10, output_tokens=10, cost_usd=0.0001),
+            )
+        if output_type in {FinalBriefContent, FidelityResponse, RenderingResponse}:
+            value = json.loads(request.input_json)
+            package = value.get("rendering_package")
+            if package is not None:
+                value = package
+            if "authorized_rendering_context" in value and "approved_research" not in value:
+                context = value["authorized_rendering_context"]
+                findings = [
+                    {
+                        **f,
+                        "assessment_refs": [
+                            f["finding_ref"] + ":citation:" + str(i)
+                            for i, _ in enumerate(f["citation_observation_refs"])
+                        ],
+                    }
+                    for f in context["selected_findings"]
+                ]
+                value = {
+                    **context,
+                    "approved_research": {
+                        "intent": context["intent"],
+                        "outcome": {
+                            "run_ref": context["run_ref"],
+                            "outcome_ref": context["outcome_ref"],
+                            "findings": findings,
+                        },
+                        "assessments": [
+                            {
+                                "assessment_ref": f["finding_ref"] + ":citation:" + str(i),
+                                "observation_ref": ref,
+                                "support": "SUPPORTED",
+                            }
+                            for f in context["selected_findings"]
+                            for i, ref in enumerate(f["citation_observation_refs"])
+                        ],
+                    },
+                }
+            input = value["approved_research"]
+            await count_call(
+                self.database,
+                output_type.__name__,
+                request.operation_ref,
+                input["outcome"]["run_ref"],
+            )
+            if output_type in {FinalBriefContent, RenderingResponse}:
+                findings = input["outcome"]["findings"]
+                assessments = {item["assessment_ref"]: item for item in input["assessments"]}
+                output = (
+                    {}
+                    if self.brief_mode == "failed"
+                    else {
+                        "title": "Synthetic final brief",
+                        "summary": {
+                            "text": "Measured result 42."
+                            if findings
+                            else "No supported conclusion.",
+                            "finding_refs": [item["finding_ref"] for item in findings],
+                        },
+                        "findings": [
+                            {
+                                "finding_ref": item["finding_ref"],
+                                "text": item["claim"],
+                                "citation_observation_refs": [
+                                    assessments[ref]["observation_ref"]
+                                    for ref in item["assessment_refs"]
+                                    if assessments[ref]["support"] == "SUPPORTED"
+                                ],
+                            }
+                            for item in findings
+                        ],
+                        "explanation": [],
+                        "uncertainties": value["required_uncertainties"],
+                        "limitations": value["required_limitations"],
+                        "unresolved_requirements": value["unresolved_requirements"],
+                    }
+                )
+            else:
+                rejected = self.brief_mode == "reject" or (
+                    self.brief_mode == "revision" and request.operation_ref.endswith(":0")
+                )
+                output = {
+                    "verdict": "REJECT" if rejected else "ACCEPT",
+                    "summary": "Synthetic fidelity judgment",
+                    "objections": [
+                        {
+                            "severity": "MATERIAL",
+                            "category": "PRESENTATION",
+                            "message": "Synthetic misleading summary",
+                            "context_refs": [input["outcome"]["outcome_ref"]],
+                        }
+                    ]
+                    if rejected
+                    else [],
+                }
+            if output_type is RenderingResponse and self.brief_mode == "attention-unrenderable":
+                output = {
+                    "result": {
+                        "outcome": "UNRENDERABLE",
+                        "package_fingerprint": package["package_fingerprint"],
+                        "affected_refs": [input["intent"]["canonical_ref"]],
+                        "conflict": "Synthetic cited rendering conflict for reassessment plumbing.",
+                    }
+                }
+            elif output_type is RenderingResponse:
+                output = {
+                    "result": {
+                        "outcome": "RENDERED",
+                        "package_fingerprint": package["package_fingerprint"],
+                        "content": output,
+                    }
+                }
+            return ModelResponse(
+                output=output,
+                provider="test",
+                model="test",
+                usage=ModelUsage(input_tokens=80, output_tokens=50, cost_usd=0.00066),
+            )
+        if output_type not in {
+            ResearchDecision,
+            DirectoryResearchDecision,
+            ResearchPublication,
+            WorldResearchSynthesis,
+            ResearchReviewResponse,
+            WorldResearchReviewResponse,
+            WorldResearchReviewResponseV06,
+        } and not issubclass(output_type, ResearchReviewResponse):
             return await super().generate(request, output_type)
         value = json.loads(request.input_json)
         run_ref = value.get("run_ref") or value["proposal"]["outcome"]["run_ref"]
         await count_call(self.database, output_type.__name__, request.operation_ref, run_ref)
-        if output_type in {ResearchDecision, ResearchPublication}:
+        if output_type in {
+            ResearchDecision,
+            DirectoryResearchDecision,
+            ResearchPublication,
+            WorldResearchSynthesis,
+        }:
             # Production context must carry retained evidence, not only the
             # accepted canonical artifact. All HTTP fixtures begin with a user turn.
             assert value["dialogue_status"] == "PARTIAL"
             assert value["original_dialogue"][0]["role"] == "user"
             assert value["original_dialogue"][0]["text"]
             assert value["original_dialogue"][0]["evidence_ref"]
-        if output_type is ResearchDecision:
+        if issubclass(output_type, ResearchDecision):
             if self.mode == "source-only":
                 assert value["discovery_available"] is False
                 assert value["source_scopes"][0]["rights_ref"] == "synthetic-source"
@@ -94,6 +305,24 @@ class ResearchModel(TestModel):
                     "skill": "inspection",
                     "summary": "Read independently admitted original source",
                     "url": "https://source.example/measurement",
+                }
+            elif self.brief_mode == "world-recurring" and not value["history"]:
+                output = {
+                    "action": "retrieve_knowledge",
+                    "skill": "knowledge",
+                    "summary": "Consult prior measurement understanding",
+                    "knowledge_query": {"kinds": ["SIGNAL"], "text": "Measured result"},
+                }
+            elif (
+                self.brief_mode == "world-recurring"
+                and value.get("world_context")
+                and sum(item["action"] == "retrieve_knowledge" for item in value["history"]) == 1
+            ):
+                output = {
+                    "action": "retrieve_knowledge",
+                    "skill": "knowledge",
+                    "summary": "Check another topic without dropping prior consulted understanding",
+                    "knowledge_query": {"text": "unmatchedbathymetry"},
                 }
             elif not value["history"]:
                 output = {
@@ -111,9 +340,18 @@ class ResearchModel(TestModel):
                 }
             else:
                 output = {"action": "finish", "skill": "synthesis", "summary": "Stop honestly"}
-        elif output_type is ResearchPublication:
+            if output_type is DirectoryResearchDecision:
+                output["curated_source_ids"] = ["synthetic-measurement"]
+                if output["action"] == "search":
+                    output["gaps"] = ["Measured result"]
+                    output["directory_gap_target"] = "Measured result"
+        elif output_type in {ResearchPublication, WorldResearchSynthesis}:
             output = self.proposal(value, request.operation_ref)
+            if output_type is WorldResearchSynthesis and output.get("world_knowledge"):
+                output["world_knowledge"] = {"updates": output["world_knowledge"]["updates"]}
         else:
+            assert issubclass(output_type, ResearchReviewResponse)
+            assert "historical_context" in value
             issues = []
             if self.mode == "veto":
                 issues = [
@@ -137,6 +375,66 @@ class ResearchModel(TestModel):
                 ],
                 "caveats": ["Synthetic provider is not semantic-quality evidence"],
             }
+            if issubclass(
+                output_type, (WorldResearchReviewResponse, WorldResearchReviewResponseV06)
+            ):
+                batch = value["proposal"].get("world_knowledge") or {}
+                output["continuity_checks"] = [
+                    {
+                        "candidate_ref": c["update"]["identity_ref"],
+                        "candidate_version": c["revision"],
+                        "judgment": "CONTINUES",
+                        "proposed_signal_refs": [c["update"]["identity_ref"]],
+                        "rationale": "Synthetic exact-identity corroboration fixture.",
+                    }
+                    for c in batch.get("context", [])
+                    if c["update"]["kind"] == "SIGNAL"
+                ]
+            if issubclass(output_type, WorldResearchReviewResponseV06):
+                output["historical_duplicates"] = []
+            if "sufficiency" in output_type.model_fields and (
+                output_type.model_fields["sufficiency"].is_required()
+            ):
+                # Authored one-measurement plumbing oracle only, not a semantic model.
+                observed = [o["observation_ref"] for o in value["observations"] if o.get("excerpt")]
+                output["sufficiency"] = {
+                    "target": "The admitted synthetic measurement question.",
+                    "requirements": [
+                        {
+                            "requirement": "The synthetic measurement with its disclosed limits.",
+                            "status": "UNANSWERED"
+                            if self.mode in {"partial", "inconclusive"}
+                            else "ESTABLISHED",
+                            "material": True,
+                            "reported_faithfully": True,
+                            "observation_refs": observed,
+                            "explanation": "Authored fixture outcome; no semantic quality claim.",
+                        }
+                    ],
+                    "claims": [
+                        {
+                            "finding_ref": f["finding_ref"],
+                            "supported": True,
+                            "observation_refs": observed,
+                            "explanation": "Fixture source explicitly reports measured result 42.",
+                        }
+                        for f in value["proposal"]["outcome"]["findings"]
+                    ],
+                    "source_origins": [
+                        {
+                            "observation_refs": observed,
+                            "common_origin": "One controlled synthetic measurement source.",
+                        }
+                    ]
+                    if observed
+                    else [],
+                    "summary_supported": True,
+                    "qualifications_preserved": True,
+                    "stopping": "LIMITED"
+                    if self.mode in {"partial", "inconclusive"}
+                    else "JUSTIFIED",
+                    "stopping_reason": "Authored synthetic stop; not semantic-quality evidence.",
+                }
         return ModelResponse(
             output=output_type.model_validate(output).model_dump(mode="json"),
             provider="test",
@@ -146,7 +444,9 @@ class ResearchModel(TestModel):
         )
 
     def proposal(self, value, operation_ref):
-        suffix = hashlib.sha256(operation_ref.encode()).hexdigest()[:20]
+        # The research privacy guard recognizes full typed hash identities.
+        # Truncation can expose a Luhn-valid digit run as apparent card data.
+        suffix = hashlib.sha256(operation_ref.encode()).hexdigest()
         link = {
             "canonical_ref": value["intent"]["canonical_ref"],
             "canonical_version": value["intent"]["version"],
@@ -182,7 +482,31 @@ class ResearchModel(TestModel):
                 }
             ]
         assessment = "INCONCLUSIVE" if not findings else "PARTIAL" if incomplete else "SUFFICIENT"
+        knowledge = None
+        if self.brief_mode in {"world", "world-recurring", "attention-world"}:
+            from tests.unit.test_world import update
+
+            context = value["world_context"]
+            prior = context[0] if context else None
+            revision = update(
+                identity_ref=prior["update"]["identity_ref"]
+                if prior
+                else value["new_world_identity_refs"][0],
+                kind="SIGNAL",
+                evidence_refs=[observations[0]["observation_ref"]],
+                understanding="Measured result 42.",
+                uncertainty="Fixture measurement only.",
+                applicability="Synthetic measurement fixture only.",
+                expected_version=prior["revision"] if prior else 0,
+                evolution="CORROBORATE" if prior else "ESTABLISH",
+                previous_understanding=prior["update"]["understanding"] if prior else None,
+                change_kinds=["REPEATED_INFORMATION", "NO_CHANGE"]
+                if prior
+                else ["KNOWLEDGE_CHANGE"],
+            )
+            knowledge = {"updates": [revision.model_dump(mode="json")], "context": context}
         return {
+            **({"world_knowledge": knowledge} if knowledge else {}),
             "outcome": {
                 "outcome_ref": "outcome:" + suffix,
                 "run_ref": value["run_ref"],
@@ -209,12 +533,31 @@ class ResearchModel(TestModel):
         }
 
 
+def fixture_discovery_catalog():
+    return (
+        DiscoveryCapability(
+            capability_ref="exa.metadata.v0.1",
+            provider_ref="fixture-exa",
+            tool_name="research.search",
+            argument_contract="metadata-query-v0.1",
+            description="Controlled metadata discovery fixture, not live Exa",
+            max_results=10,
+            max_cost_usd=0.007,
+            rights_ref="synthetic-discovery",
+            execution_kind="CONTROLLED_SIMULATION",
+        ),
+    )
+
+
 class RightsTools:
     def __init__(self, database, sessions, mode):
         self.database, self.sessions, self.mode = database, sessions, mode
 
     def ready(self):
         return True
+
+    def discovery_catalog(self):
+        return fixture_discovery_catalog() if self.catalog()[0] else ()
 
     def catalog(self):
         return self.mode != "source-only", (
@@ -237,9 +580,13 @@ class RightsTools:
         return None
 
     async def revalidate_evidence(self, principal, run_ref):
-        await self.sessions.live_record(principal, run_ref)
+        await self.sessions.retained_record(principal, run_ref)
         for permit in await self.sessions.permits(principal, run_ref):
             assert permit.display_excerpt and permit.expires_at > datetime.now(UTC)
+
+    async def revalidate_brief(self, brief):
+        assert brief.expires_at > datetime.now(UTC)
+        assert all(p.display_excerpt and p.expires_at > datetime.now(UTC) for p in brief.permits)
 
     async def execute(self, request):
         # The call ledger is keyed by logical Runtime operation; no in-memory fixture state.
@@ -263,8 +610,7 @@ class RightsTools:
             return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0.007)
         excerpt = "Measured result 42."
         observation = SourceObservation(
-            observation_ref="source:"
-            + hashlib.sha256(request.operation_ref.encode()).hexdigest()[:20],
+            observation_ref="source:" + hashlib.sha256(request.operation_ref.encode()).hexdigest(),
             source_url="https://source.example/measurement",
             retrieved_at=datetime.now(UTC),
             retrieval_status="RETRIEVED",
@@ -293,12 +639,48 @@ class RightsTools:
         return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0)
 
 
-def application(dsn, mode="supported"):
+def fixture_source_directory(mode):
+    """Only unpaid directory modes opt in; existing browser fixtures remain unchanged."""
+    from pydantic import HttpUrl
+
+    from pib.source_directory import DirectorySnapshot, SourceDirectory
+
+    if mode == "directory-unavailable":
+        return SourceDirectory(Path("/unpaid-fixture/nonexistent-directory.json"))
+    if mode == "directory-disabled":
+        return SourceDirectory(Path("/unpaid-fixture/nonexistent-directory.json"), enabled=False)
+    if mode != "directory-guided":
+        return None
+
+    class SyntheticDirectory(SourceDirectory):
+        def snapshot(self):
+            # Reuse the metadata schema, explicitly identify this as synthetic data.
+            root = Path(__file__).resolve().parents[2]
+            snapshot = DirectorySnapshot.model_validate_json(
+                (root / "config/source-directory/curated-sources-v0.1.json").read_bytes()
+            )
+            source = snapshot.sources[0].model_copy(
+                update={
+                    "source_id": "synthetic-measurement",
+                    "name": "Synthetic measurement source",
+                    "url": HttpUrl("https://source.example/measurement"),
+                    "use_for": "Unpaid measurement control-path fixture",
+                    "caution": "Synthetic metadata; no live relevance claim",
+                    "provenance_ref": "UNPAID_FIXTURE_ONLY",
+                }
+            )
+            return DirectorySnapshot(sources=(source,), provenance_ref="UNPAID_FIXTURE_ONLY")
+
+    return SyntheticDirectory()
+
+
+def application(dsn, mode="supported", *, dapr_host=None):
     database = Database(dsn)
     authorization = Authorization()
     model = ResearchModel(database, mode)
     app = compose_durable(
         database=database,
+        dapr_host=dapr_host or os.environ.get("PIB_TEST_DAPR_HOST", "127.0.0.1"),
         model=model,
         authorization=authorization,
         versions=deployed_versions("test", "test"),
@@ -317,6 +699,16 @@ def application(dsn, mode="supported"):
         tariff_ref="synthetic-tariff",
         provider_rights_ref="synthetic-discovery",
         source_policy_ref="synthetic-source",
+        brief_composition_approval_ref="UNPAID_FIXTURE_ONLY" if mode.startswith("brief-") else None,
+        attention_approval_ref="UNPAID_ATTENTION_FIXTURE"
+        if mode in {"brief-attention", "brief-attention-world", "brief-attention-unrenderable"}
+        else None,
+        recurring_approval_ref="UNPAID_RECURRING_FIXTURE"
+        if mode in {"brief-recurring", "brief-world-recurring"}
+        else None,
+        world_knowledge_approval_ref="UNPAID_WORLD_FIXTURE"
+        if mode in {"brief-world", "brief-world-recurring", "brief-attention-world"}
+        else None,
         limits=ResourceLimits(
             max_steps=16,
             max_model_calls=16,
@@ -333,17 +725,20 @@ def application(dsn, mode="supported"):
     tools = RightsTools(database, sessions, mode)
     service = RuntimeService(
         repository=operations,
-        execution=ResearchExecution(
-            model=model,
-            operations=operations,
-            sessions=sessions,
-            artifacts=sessions.artifacts,
-            canonical=PostgresCanonicalIntentRepository(database),
-            authorization=authorization,
-            tools=tools,
-            telemetry=app.telemetry,
-            tracking=PostgresTrackingRepository(database),
-            history=PostgresConversationHistory(database),
+        execution=(
+            execution := ResearchExecution(
+                source_directory=fixture_source_directory(mode),
+                model=model,
+                operations=operations,
+                sessions=sessions,
+                artifacts=sessions.artifacts,
+                canonical=PostgresCanonicalIntentRepository(database),
+                authorization=authorization,
+                tools=tools,
+                telemetry=app.telemetry,
+                tracking=PostgresTrackingRepository(database),
+                history=PostgresConversationHistory(database),
+            )
         ),
         authorization=authorization,
         telemetry=app.telemetry,
@@ -358,7 +753,32 @@ def application(dsn, mode="supported"):
         rights=tools,
         program=program,
         versions=versions,
+        briefs=BriefApplicationService(
+            PostgresTrackingRepository(database),
+            PostgresFinalBriefs(database),
+            authorization,
+            tools,
+        )
+        if mode.startswith("brief-")
+        else None,
+        final_briefs=PostgresFinalBriefs(database) if mode.startswith("brief-") else None,
     )
+    execution.research_history = ResearchHistory(research, sessions)
+    if mode in {"brief-attention", "brief-attention-world", "brief-attention-unrenderable"}:
+        from pib.adapters.postgres.attention import PostgresAttentionRepository
+        from pib.application.attention import AttentionIntelligence
+
+        execution.attention = research.attention = AttentionIntelligence(
+            PostgresAttentionRepository(database), authorization, tools
+        )
+        research.briefs.attention = research.attention
+    if mode in {"brief-world", "brief-world-recurring", "brief-attention-world"}:
+        execution.world_knowledge = research.world_knowledge = WorldKnowledge(
+            PostgresWorldRepository(database), authorization, tools
+        )
+        research.briefs.world_knowledge = research.world_knowledge
+        if research.attention:
+            research.attention.world = research.world_knowledge
     return app, research, program
 
 

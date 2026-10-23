@@ -1,6 +1,615 @@
+**23 October 2026: local developer experience v0.1 OWNER FUNCTIONALLY ACCEPTED.**
+The owner accepted implementation `14fdaf9e41e1a29522e96e4a3b3c5106ee4c9115`
+and authorized publication plus one latest-head Foundation/Onboarding cycle up to
+USD 0.45. [Accepted scope, witnessed verification and preserved limitations](local-developer-experience-owner-acceptance-2026-10-23.md).
+Implementation behavior is unchanged; hosted verification and separate merge review
+remain pending. Earlier pending-owner entries below are historical.
+
+**23 October 2026: local developer review corrections, owner acceptance pending.**
+The reset/up race is locked across prompts and Docker work; UID/GID 10001 accounting
+preflight, compatibility rejection and actual frontend proxy smoke are implemented.
+[Independent review, executed platform coverage and acceptance procedure](../implementation/local-developer-experience-review-corrections-v0.1.md). No push, merge or owner DEV change.
+
+**23 October 2026: local developer experience v0.1 candidate; owner acceptance pending.**
+`python dev.py up` reuses the existing stack in a separately owned local Compose
+project and serves synthetic Admin/User login plus provider administration without
+AWS or keys. Vite runs in Docker with source hot reload. Model-backed workflows are
+explicitly unavailable in simulation. Existing encrypted SecretStore provisioning,
+migrations, durable accounting and real IAM/provider controls remain authoritative.
+[Quickstart](../development/developer-quickstart.md).
+
+**21 October 2026: Provider Administration privilege correction.** Additive migration
+0043 and final bootstrap restrictions protect configuration identity, immutable
+audit and read-only prototype receipts. [Correction and actual-role evidence](../implementation/provider-administration-privilege-correction-v0.1.md).
+
+**21 October 2026: minimal Provider Administration engineering candidate.**
+PostgreSQL governs provider enablement and OpenAI model selection without redeploy.
+The configured budget is persisted but **not yet enforced**, per owner decision.
+Existing financial mechanisms, publication and source-rights controls remain intact.
+[Implementation and verification](../implementation/provider-administration-v0.1.md).
+No new capability ID/status promotion, paid provider run, DEV deployment or merge.
+
+**21 October 2026: Cluster 7 development scope OWNER ACCEPTED; integration review pending.**
+Source Directory AC1–AC6 are explicitly owner accepted within controlled TEST scope,
+including inconclusive effectiveness. All eleven RES acceptances remain unchanged.
+Default directory enablement stays OFF. Recorded input overhead of 75.9% with no
+measured benefit remains a future optimization/effectiveness follow-up. Simulated
+models/providers/sources/identity limit the evidence. Historical USD0.255768 financial
+uncertainty and the unproven IAM incident cause remain separate and unresolved.
+Workbook reconciliation requires no change: 78 existing capabilities, 46 Complete,
+22 Partial, 10 Not Started; all eleven RES already Complete, no directory capability ID.
+[Owner closure and integration stop](../implementation/cluster7-development-owner-accepted-closure-2026-10-21.md).
+No paid execution, hosted CI, deployment, push or merge. Earlier entries are historical.
+
+**21 October 2026: Source Directory controlled acceptance evidence; owner review pending.**
+AC5 controlled observations and AC6 interactive browser witness passed in a USD0
+matched TEST comparison. Both arms had equal coverage, citations and operations;
+enabled guidance increased recorded input context. Effectiveness is inconclusive,
+default remains OFF, and owner review/final closure are pending. The authoritative
+workbook and existing RES acceptances are unchanged.
+[Report](../quality/reports/source-directory-controlled-acceptance-2026-10-21.md).
+Earlier dated entries below are historical.
+
+**21 October 2026: RES-02/07/08/10/11 formally OWNER ACCEPTED: Complete.**
+Acceptance is limited to the approved controlled development scope, using the actual
+TEST browser witness and supporting integration evidence. Models/providers/sources/
+identity were simulated; live semantic effectiveness remains unmeasured. Workbook:
+46 Complete, 22 Partial, 10 Not Started (78); Research & Evidence: 11 Complete.
+[Owner decision, accepted limitations and exact workbook reconciliation](../implementation/cluster7-res-owner-accepted-closure-2026-10-21.md).
+Source Directory AC5 effectiveness and AC6 manual directory browser demonstration
+remain independently outstanding; default enablement remains off. Historical
+USD0.255768 reservation/IAM incident and unrelated capability statuses are unchanged.
+This acceptance authorizes a local commit, not paid execution, push, merge or deployment.
+Earlier dated entries retain their original engineering/acceptance state.
+
+**21 October 2026: Cluster 7 RES controlled browser witness passed; owner review pending.**
+An isolated TEST browser journey and eligible same-item repeat retained both original
+scorecard accounts, corrected 10-run result, citations, independent evaluation, fresh
+inspection lineage and exact historical specialization attribution. Models/providers,
+identity and monetary receipts were simulated; external spend USD0. All five RES
+capabilities are recommended Complete for owner review within that bounded scope;
+the workbook remains Partial and formal closure is not declared. Source Directory
+AC5/AC6 remain separately outstanding.
+[Actual results, limitations and evidence](../quality/reports/cluster7-res-controlled-browser-v0.1.md).
+
+**21 October 2026: Cluster 7 bounded engineering implementation OWNER ACCEPTED.**
+RES-02/07/08 remain Partial; RES-10/11 move from Not Started to Partial. Source
+Directory is engineering-verified, with AC5 effectiveness and AC6 mandatory manual
+browser verification still outstanding. No capability is promoted to Complete.
+[Acceptance scope, revision, evidence and remaining gates](../implementation/cluster7-engineering-acceptance-2026-10-21.md).
+Workbook totals: 41 Complete, 27 Partial, 10 Not Started (78). Historical IAM incident
+and USD0.255768 unresolved reservation remain separate, unchanged risks. Engineering
+acceptance does not authorize functional acceptance, execution or integration.
+
+**21 October 2026: IAM/model receipt integrity correction prepared locally.**
+Known provider usage survives post-response authorization/privacy failure without
+retaining rejected output. Ambiguous outcomes remain held and non-retryable; safe
+IAM diagnostics identify action, phase and correlation.
+[Engineering report](../implementation/iam-model-receipt-integrity-v0.1.json).
+No paid execution or deployment. Incident actual USD0.167968 and unresolved
+reservation USD0.255768 remain unchanged; original IAM cause remains unproven.
+
+**21 October 2026: Source Directory Blocker 1 recovery stopped at binding prerequisite.**
+
+The executed unexpired RES-05 conversation binding fails supported read-only
+preflight with ACTIVITY_BUSY and belongs to a stopped campaign; historical Cluster 6
+bindings are expired. Approved workload-profile validation reports expired/unavailable
+SSO. No overrides, grants, accounting or credentials were changed, and no replacement
+image was built. Existing application remains stopped; new metered expenditure USD0.
+[Recovery inspection and precise prerequisites](../implementation/curated-source-directory-v0.2-startup-diagnosis.md#authorized-recovery-inspection-existing-bindings-and-provisioning).
+
+**21 October 2026: Source Directory preflight Blocker 1 diagnosed, unresolved.**
+The exited application selects an expired historical Cluster 6 program and
+conversation binding. The existing composition guard rejects the missing Research
+service. Its installed image predates and lacks Source Directory code. PostgreSQL
+and Dapr health pass. No safe correction within the financial/IAM exclusions was
+applied; the application remains stopped, with zero paid operations.
+[Diagnosis and verification](../implementation/curated-source-directory-v0.2-startup-diagnosis.md).
+Other preflight blockers, AC5/AC6 and owner acceptance remain pending.
+
+**21 October 2026: Source Directory A/B/browser preflight stopped.**
+Owner authorized at most USD12 and six research runs, conditional on non-paid
+preflight. The local application is exited, the existing tariff/token-plan guard
+fails, and experiment-specific aggregate accounting is not established. No paid
+operations or research runs started (USD0.00). AC5/AC6 remain NOT RUN; default
+enablement stays off. [Preflight evidence and remaining work](../implementation/curated-source-directory-v0.2-preflight.md).
+No functional acceptance, cluster closure or merge is claimed.
+
+**21 October 2026: Source Directory v0.2 local engineering increment.**
+Bounded selection now shares the existing Research decision; optional lookup failures
+are observable, with immutable advisory pins and strict independent acquisition gates.
+Existing sufficiency/revision supports at most one marked directory gap search within
+ordinary budgets. The feature defaults off. [Report and local verification](../implementation/curated-source-directory-v0.2-report.md).
+Semantic relevance/effectiveness and manual browser AC6 remain NOT RUN; no functional
+acceptance, workbook promotion, hosted CI or merge is claimed. RES-05's owner-deferred
+browser status and Issue #107 are unchanged.
+
+**20 October 2026: Curated Source Directory v0.1 local engineering candidate.**
+All 28 candidate pointers (six feeds) have independent metadata attribution and
+optional generic/specialized Research integration. Rights remain REVIEW_REQUIRED;
+ingestion is disabled. [Report](../implementation/curated-source-directory-v0.1-report.md).
+RES-02, RES-07, RES-08, RES-10 and RES-11 await consolidated functional acceptance,
+workbook reconciliation and owner-approved integration. No status is promoted to
+Complete. RES-05's owner-deferred browser status and Issue #107 are unchanged.
+
+**20 October 2026: Specialization v0.3 engineering candidate.** Shared optional domain
+expertise now has scoped application wiring across existing semantic consumers,
+pre-action guidance and separate evaluator criteria. Empty and partial catalogs
+retain generic operation. [Architecture](../architecture/specialization-v0.3.md),
+[consumer matrix](../implementation/specialization-v0.3-semantic-consumer-matrix.md)
+and [engineering evidence](../implementation/cluster7-specialization-v0.3-report.md).
+Owner acceptance and live semantic validation remain pending. RES-05 accepted evidence,
+browser deferral and all workbook statuses are unchanged. Earlier entries are historical.
+
+**20 October 2026: integrated RES module engineering increment.** Research v0.14
+combines the six-provider offline portfolio with dynamic trusted AI/ML and Cricket
+skills from the shared PII specialization registry v0.2, exact run-version
+attribution, lifecycle/revocation controls and contradiction
+investigation under unchanged independent sufficiency/publication gates.
+[Engineering coverage and verification](../implementation/cluster7-res-module-engineering-v0.1.md); [RES Architecture v0.1](../architecture/research-module-v0.1.md).
+Owner functional acceptance remains pending; workbook statuses are unchanged,
+including RES-05 Complete and its owner-deferred browser verification. No live
+provider enablement or paid execution is granted. Earlier dated entries are historical.
+
+**20 October 2026 — RES-05 OWNER ACCEPTED: Complete for development scope.** [Closure, accepted evidence and limits](../quality/reports/res05-owner-accepted-closure.md). Browser verification is **DEFERRED BY OWNER**, never PASS. Independent sufficiency evaluation and publication authority are unchanged. Earlier Partial/BLOCKED/PENDING entries below are historical campaign results; Cluster 6 / Issue #107 admission remains separate. RES-02/RES-08 acceptance is not granted by this closure.
+
+**20 October: coordinated RES-02/08 portfolio engineering candidate.** Both v0.1
+behavior baselines are owner-approved for development; final acceptance remains
+pending. Six provider families, bounded parallel Runtime controls and measured
+current-evidence reuse are implemented offline. [Consolidated evidence](../implementation/cluster7-portfolio-engineering-v0.2.md).
+RES-05 owner-accepted Complete workbook/B04/documentation closure is now merged
+from `sj-integrated`, browser OWNER-DEFERRED. RES-02/08 workbook statuses remain
+Partial pending owner acceptance.
+
+**20 October: RES-02 / RES-08 bounded engineering candidate, owner review pending.**
+A versioned discovery catalog, Exa reuse, TEST-only structured registry and dated
+authorized history leads use the existing Research Agent/Runtime. Separate behavior
+traceability and fixture operation counts are recorded in the [increment report](../implementation/cluster7-increment2-report-v0.1.md).
+This earlier increment did not promote the workbook or close RES-05 and used no
+paid provider/model calls or hosted CI; RES-05 closure is now merged above.
+
+**19 October 2026 — Cluster 6 development-stage engineering closure: OWNER ACCEPTED.** [PR #108](https://github.com/suyog19/personalized-information-brief/pull/108) merged into `sj-integrated` at `698eb014669afbbbabad7f37be21a4d672d8dd34` following successful latest-head Foundation/Onboarding. [Authoritative closure record](../implementation/cluster6-development-stage-engineering-closure-2026-10-19.md). This is engineering-only acceptance: real-model conversational answers and child investigations remain undemonstrated; Task Privacy `THIRD_PARTY_PRIVATE` is unresolved, [Issue #107](https://github.com/suyog19/personalized-information-brief/issues/107) stays open; UX-04/UX-05 and RES-05/07/08 stay Partial. Earlier BLOCKED/NOT RUN entries below are historical campaign results, not the current integration status.
+
+[20 October product acceptance attempt](../quality/reports/res05-product-acceptance.md): **BLOCKED**. Real parent review
+returned `provider_incomplete` with a retained uncertain charge; no brief was published.
+Child composition rejected the unresolved allowance, and its complete reserve exceeds
+USD2. No retry or production change; RES-05 remains Partial.
+
+[20 October final Validation](../quality/reports/res05-final-validation.md): researcher v0.10 and reviewer supplement v0.5
+improve complete supporting citations. Fresh component controls meet their oracles;
+the real DEV journey reached synthesis but stopped at its 30-call ceiling before
+review/publication. RES-05 remains **Partial**.
+
 # PIB development status
 
-**As of 13 October 2026.** Engineering baseline: merged [PR #73](https://github.com/suyog19/personalized-information-brief/pull/73), merge commit `fb6997d05934fbc5e693792931da6e60ecf40a44`.
+RES-05 functional implementation candidate: research v0.10 and sufficiency review
+v0.1 add coverage/support/stopping guards and controlled-source tests.
+[Current evidence and limits](../quality/reports/res05-functional-implementation.md).
+RES-05 remains Partial; the accepted Checkpoint 1 evidence remains historical.
+[Real-model Development evaluation](../quality/reports/res05-semantic-evaluation.md)
+records actual failures, prompt v0.4 corrections and bounded reevaluation; it does
+not establish general reliability or product acceptance.
+
+**Cluster6 terminal accounting reconciled; acceptance BLOCKED.** [Controlled attempt and actual financial report](../implementation/cluster6-terminal-accounting-and-acceptance-v0.1.md): original ledger/charges preserved; reviewed v0.3 disposition and linked programme renew Task Privacy v0.2. Two new privacy calls stopped on THIRD_PARTY_PRIVATE; cumulative estimate USD0.068334, retained exposure USD3.72736 within USD5. No automatic retry or successful semantic acceptance. Earlier financial-blocker reports below remain historical.
+
+**Issue #107:** [Offline completion and review](../implementation/issue107-task-privacy-v0.2.md). Task Privacy v0.2 distinguishes admitted public research, owned non-sensitive task records and source-admitted shared context, retaining independent vetoes and conservative User Knowledge. [Versioned contract](../contracts/task-privacy-v0.2.md). Offline verification is separate from pending real-model calibration; stopped financial records remain unchanged.
+
+**Cluster6 completion campaign: acceptance BLOCKED.** [Consolidated actual results](../implementation/cluster6-completion-report-v0.3.md): reviewed same-ledger continuation and structured evidence correction;140 targeted units and7 scoped PostgreSQL cases PASS. Real DEV IAM/browser briefing/history/closure verified. Real context privacy DENY stopped before conversational/research semantics;4 cumulative privacy calls, USD0.042278 metered estimate, USD4.89216 retained exposure within USD5. No paid retry, push, CI, merge or formal acceptance.
+
+**Cluster6 typed privacy correction, paid readiness BLOCKED.** [Implementation, offline verification and independent reviews](../implementation/cluster6-typed-privacy-readiness-v0.1.md). Conversation/child input and output projections use exact authoritative records; nested narrative, URLs and vetoes remain protected. Original ledger continuation is independently BLOCKED and unchanged. No semantic DENY explanation, paid call or formal acceptance. Earlier assessments remain preserved.
+
+**Cluster6 latest: BLOCKED, paid pause.** [Final offline assessment](../implementation/cluster6-final-offline-readiness-v0.1.md): original research passages now read through existing authorization/rights; minimized conversational context and migration40 protect retained copies. A confirmed opaque-reference/card false positive at the unstructured privacy boundary blocks reliable execution. Final integration10 PASS/2 FAIL; units160 PASS; lifecycle2 PASS. No new paid calls, browser run or formal acceptance. Earlier dated entries remain historical.
+
+Cluster 6 [offline privacy diagnosis](../implementation/cluster6-offline-privacy-diagnosis-v0.1.md):
+paid execution explicitly paused; the specific cause of the prior context DENY
+cannot be confirmed from retained evidence. Independent downstream findings and
+150 passing focused offline tests are recorded. Initial IAM ordering is corrected;
+retained source-passage hydration and other readiness gaps remain unresolved.
+One further attempt is conditionally
+permitted but unused; readiness gates and safe continuation are not complete.
+Original $0.01764 metered estimate/ledger and $5 aggregate ceiling are unchanged.
+
+Latest Cluster 6 execution: [owner-authorized $5 study](../implementation/cluster6-five-dollar-study-v0.1.md)
+stopped at context privacy denial after two real privacy calls ($0.01764 metered
+estimate; $0 unknown provider reservation). Downstream conversational/research
+semantics and real browser acceptance remain NOT RUN. No paid retry or policy
+relaxation; preserved ledger and active admission barrier. Earlier proposals below
+are historical and do not authorize spending above $5.
+
+Cluster 6 bounded financial continuation: the [new $45/max170-call proposal](../implementation/cluster6-bounded-acceptance-proposal-v0.3.md)
+supersedes the rejected $4,000 plan. Targeted offline enforcement/testing and
+independent review only; paid evaluation, real-IAM demonstration and owner acceptance NOT RUN.
+
+**19 October: Cluster 6 integrated engineering candidate, acceptance pending.** The [continuation report](../implementation/cluster6-engineering-report-v0.2.md) supersedes the dormant foundation checkpoint. API/UI, existing Runtime, actual-text review, independent child research, C5 reuse and aggregate accounting are implemented; unpaid local integration/browser evidence is separate from unrun real-model and owner acceptance. Workbook capability statuses remain unchanged.
+
+Earlier dated entries below are historical.
+
+**19 October: Cluster 6 documentation and architecture only.** The owner accepts
+modular Shared Conversational Intelligence; formal contracts and critical scenarios
+are in the [Gate A record](../implementation/cluster6-gate-a-v0.1.md), with separately
+authored cross-boundary reviews and the exact verdict. No implementation is authorized.
+Cluster 5 PR #90 merged as `50c993b770118c5124ed220497e159438381cc56` and the owner
+has closed its bounded scope, retaining incomplete demonstration, semantic limitations
+and unresolved-charge history. Older pending-merge wording below is historical.
+Cluster 4 semantic quarantine remains unchanged.
+
+Earlier checkpoints below retain their original scope and dates.
+
+**19 October: Cluster 5 minimum demo-scope closure in progress.** The owner
+resumed unpaid implementation, reconciliation, focused verification and independent
+review. Historical failures and stopped evaluation campaigns remain preserved.
+The two technical-reference corrections and target reconciliation pass local
+FAST, complete 468-case integration/runtime, browser, clean-clone and required
+eight-user cohort checks. PR #90 awaits authorized push/latest-head hosted checks,
+controlled real-model demonstration and final owner acceptance. Gate C is NOT PASS;
+Gate D/L01-L04 remain unrun/blocked;
+C5-BM is NOT ESTABLISHED and C5-BE NOT DEMONSTRATED. C4 stays quarantined.
+[Current closure record](../implementation/cluster5-engineering-integration-continuation-v0.1.md).
+
+Earlier checkpoints below retain their original scope and dates.
+
+**PR90 corrections paused by owner; implementation remains stopped.** The owner
+subsequently requested a local branch checkpoint preserving the existing changes.
+That preservation commit does not resume development or verification, clear the
+failed integration gate, or authorize push/hosted CI/merge. The owner
+declined the proposed privacy corrections while reassessing the platform-wide
+local environment, performance, test infrastructure and testing strategy. Preserve
+all implementation/local changes and evidence; run no additional tests, make no
+code changes, and do not push, trigger hosted CI or merge. PR #90 remains
+OPEN at remote head `2f731f39`; its existing integration and Foundation gate checks
+remain failed. The checkpoint preserves the local work based on `9bb51a6`.
+
+The two
+latest exact-dependency failures have independently reproduced technical privacy
+causes: a generated brief reference under `brief_refs`, and a canonical reference
+embedded in generated research-command prose. The latter raises
+`EVIDENCE_TECHNICAL_PRIVACY_DENIED`, rolls back runtime creation and maps to 503
+before Dapr dispatch or veto evaluation. No production privacy change, fixture-ID
+workaround or new suite run is made. Confirmed causes, potential consequences,
+unconfirmed environment hypotheses, unimplemented recommendations and exact
+blockers are recorded in the [findings](../implementation/cluster5-integration-stabilization-findings-v0.1.md).
+**Engineering integration pending; functional acceptance pending.** Prior failed
+evidence and semantic limitations remain; no commit, push, hosted CI or merge.
+
+**Latest PR90 engineering recovery:** the disposable PostgreSQL role precondition is
+corrected without widening application privileges. The original partial-research
+launch 503 remains unresolved; passing local reruns do not establish its cause.
+The [independently reviewed A6 harness correction](../implementation/cluster5-a6-harness-recovery-v0.1.md)
+passes focused, adjacent and ordered checks. Complete exact-dependency verification
+is nevertheless NOT PASS: 462 PASS / 2 FAIL, zero skips (Attention privacy rejection
+and research-veto launch 503). Both new failures and prior failed evidence are
+retained. No new commit, push or hosted cycle is prepared; further fixes require a
+separate scope decision. See the [historical recovery record](../implementation/cluster5-ci-recovery-report-v0.1.md).
+Engineering merge remains blocked; all existing semantic limitations remain.
+
+**Cluster 5 integration continuation authorized:** exact eight-path byte-preserving
+attributes correction and separate USD0.50 one-cycle hosted CI. The local full-diff
+formatting blocker is corrected without changing frozen bytes; independent review,
+repository preflight and latest-head hosted checks remain required before merge.
+No semantic/acceptance status changes. See the
+[continuation record](../implementation/cluster5-engineering-integration-continuation-v0.1.md).
+
+**Cluster 5 engineering-only integration requested; merge pending.** Owner permits
+development integration despite functional gaps. Target matches the feature base;
+semantic/source fixes and paid evaluation are excluded. Full base-to-head onboarding
+diff check currently fails on eight frozen CRLF JSON artifacts, and hosted CI lacks
+a separate spending ceiling. No check is bypassed; no acceptance/workbook promotion.
+[Integration record](../implementation/cluster5-engineering-integration-v0.1.md).
+
+**Latest Cluster 5 checkpoint: authorized v0.2 recovery STOPPED; NOT READY.**
+Exact frozen study at `9f0ba83` completed four calls under owner USD1 approval.
+Adequate comparison matched SUFFICIENT/ACCEPT. Required missing-measurement answer
+faithfully declared PARTIAL, but reviewer raw ACCEPT mismatched frozen QUALIFY;
+publication disposition remained QUALIFIED. Stop preserved; no prompt/case changes
+or retest. Gate C NOT PASS; six planned calls plus five old cases unrun. Gate D
+blocked; integrated BM unestablished; BE undemonstrated. New spend USD0.054224;
+cumulative USD0.144314, unresolved/reserved USD0, remaining USD9.855686.
+[Actual-result report](../implementation/cluster5-missing-information-paid-result-v0.2.md).
+The unpaid checks and previous financial/preparation checkpoints below remain history.
+
+**Latest Cluster 5 checkpoint: unpaid missing-information correction; NOT READY.**
+Implementation `9cd4ad8` versions generic research author guidance to distinguish
+missing/unreported/unavailable evidence from scoped measured zero, retaining useful
+partial and bounded sufficient answers. Historical failed candidate was authored;
+no executed ResearchAgent synthesis or declared-qualification handoff defect was
+established. Independent research/final fidelity and publication gates are unchanged.
+Committed `92d89f9` Python3.11.9 FAST1,640/Ruff/format/mypy210 PASS; clean Linux3.11.17
+checkout also FAST1,640 PASS; new PostgreSQL comparison
+witness2 PASS and partial HTTP/Dapr/PostgreSQL browser1 PASS use fixture semantics/
+IAM. Real-model improvement remains unverified. Fresh broad PostgreSQL/Dapr:
+460 PASS/two explicit crash-opt-in SKIPPED
+(1751.93s); the two new PG witnesses ran separately. Earlier-schema ACL upgrade
+regression passes; no SQL/grant change. A hash-bound ten-call study is
+reviewed for requesting renewed USD1 authorization only, not paid dispatch. Current
+study v0.2 separates actual execution timestamps from frozen observation time;
+the v0.1 preparation and every historical failed evaluation remain preserved.
+Gate C NOT PASS, Gate D/L01–L04 blocked, integrated BM not established, BE not
+demonstrated. Ledger23 COMPLETED: USD0.090090 settled, USD0 unresolved, USD9.909910
+remaining; new spend USD0. C4 quarantine and prior failures remain intact.
+[Current report](../implementation/cluster5-missing-information-report-v0.1.md).
+Earlier checkpoints below are historical.
+
+**Latest Cluster 5 Research Review recovery: STOPPED; NOT READY.** Owner approved
+USD1 additional within USD10 total. Independently reviewed new Development controls
+at `e77d756` changed no production prompts/contracts or historical expectations.
+The first targeted positive was rejected for an undisclosed missing C failure
+comparand; independent adjudication finds the gap grounded, not a definitive
+critic error. Both author and predispatch review missed it. Zero matches / one
+mismatch / nine total NOT RUN in this continuation. Gate C remains NOT PASS;
+Gate D/L01–L04 blocked, integrated BM not established, BE not demonstrated.
+Python3.11.9 FAST1,544/Ruff/format/mypy210 PASS; existing satisfactory PG/Dapr,
+ACL/frontend/browser evidence retained with original limits. Ledger23 COMPLETED:
+USD0.090090 settled, USD0 unresolved, USD9.909910 remaining; this attempt USD0.014734.
+No speculative repeat followed. [Report](../implementation/cluster5-research-recovery-report-v0.1.md),
+[independent audit](../implementation/cluster5-research-targeted-result-review-v0.1.md).
+Earlier checkpoints below remain historical.
+
+**Cluster 5 recovery stopped at a distinct research-review mismatch; NOT READY.**
+The independently reviewed feedback calibration-input clarification passed its six
+new real-model controls. Recovery then stopped on research sufficiency/causal
+qualification: 20 controls matched, one mismatch, five NOT RUN. The original failed
+case/result remains unchanged. Gate D and real L01-L04 remain blocked; synthetic
+benefit controls distinguish gain/tie/harm, but integrated BM is not established
+and BE is not demonstrated. Cumulative USD0.075356 settled; unresolved USD0;
+USD9.924644 remains subject to the new semantic stop.
+[Independent recovery audit](../implementation/cluster5-recovery-result-independent-audit-v0.1.md).
+
+**Cluster 5: implementation on a dedicated feature branch; acceptance pending.**
+Feedback interpretation, existing-learner handoff with independent proposal review,
+source-dependent privacy lifecycle, opt-in research advisory use and paired-benefit
+measurement contracts are implemented. Python FAST passes 1,525 tests; local positive
+feedback-to-future-research on/off paths pass with scripted semantic outputs. These
+are control evidence. Development calibration has independent review approval but
+stopped on a distinct research-review mismatch after controlled recovery; real semantic usefulness, longitudinal benefit and owner acceptance
+remain unproven. Original broad PostgreSQL/Dapr regression: 456 passed, one purge-ACL failure
+on its earlier schema, two opt-in recovery tests skipped. Fresh corrected ACL and
+focused regression pass; the original failure remains recorded. Latest fresh broad
+PostgreSQL/Dapr sweep: 459 passed, two explicit failure-injection opt-ins skipped
+(1493.58s); unchanged executable tree a7c2d337/9ad3bdb. Append-only 0035 protects
+already-recorded older schema; final source 996afc3 Python FAST 1,525 passes and
+fresh affected upgrade/lifecycle/feedback collection 15 passes (75.14s). The broad
+sweep predates 0035; its evidence is not a full post-0035 rerun. Normal personalized
+paid discovery is unavailable pending aggregate search/model accounting. Shared
+model/privacy accounting is enforced; arbitrary post-restart policy replay remains
+unestablished. The owner
+authorized at most USD10 for C5 evaluations, excluding hosted CI.
+[Living matrix](../implementation/cluster5-traceability-v0.1.md).
+
+Earlier checkpoints follow.
+**18 October: Issue #91 local TEST tooling candidate, not merged.** Dedicated
+manifest-owned resources, synthetic fixtures and timing observers are implemented
+on `feat/issue91-isolated-test-diagnostics`. Focused local evidence is recorded in
+[findings](../performance/issue91-findings-v0.1.md). Persistent DEV, paused PR #90,
+semantic acceptance and hosted check state are unchanged. Broader regressions and
+WSL environment comparison remain unrun.
+
+**Cluster 4: engineering integration approved; local candidate prepared.**
+Designation upon merge: **integrated for development, functional acceptance pending**.
+Target `sj-integrated` at `93e1dcc` is already an ancestor. Source `7a0aa36` quarantines
+semantic v0.1 through existing programme/start/resume admission without changing wire
+schemas or source-rights validation. Legacy accepted Clusters 1?3 remain supported.
+Actual selective publication/exposure evidence is retained. Historical reference
+admission, prompt attribution and longitudinal acceptance remain incomplete;
+personalization benefit is unverified. Cluster 5 learning remains deferred.
+The workbook keeps incomplete capabilities Partial. No new models or hosted CI ran.
+[Integration evidence and review boundary](../implementation/cluster4-engineering-integration-v0.1.md).
+
+Earlier checkpoints follow.
+
+**17 October current: actual publication recovered; longitudinal acceptance blocked.**
+The protected SUPPRESS conflict did not recur. Pilot and matched baseline A each
+published one faithful briefing with exact exposure and selective fulfilment. Baseline
+B failed a separate reference-authority boundary: scoped feedback appeared in
+narrative-only personalization_refs, independent Attention ACCEPTed, and the guard
+vetoed. No B publication, exposure or commitment transition. Other matched stages
+were not dispatched. Benefit is unmeasured; not ready for completion PR review.
+Settled USD4.231168, unresolved USD0.292604, remaining USD5.476228.
+[Evidence](../implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
+**17 October latest: semantic-first pilot actually published.**
+Affected Attention calibration and independent Composer/Fidelity boundary checks
+passed. The opted-in integrated application published one qualified period briefing
+with exact exposure and publication-backed fulfilment, retaining the deferred
+calibration commitment. Matched longitudinal evidence and personalization benefit
+remain pending; final acceptance and completion PR readiness are not claimed.
+[Evidence](../implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
+**17 October latest: ownership correction verified; genuine reviewer miss stops calibration.**
+Attention production input is evidence/proposal only; Fidelity independently receives
+the actual content and full rendering package. Corrected versioned fixtures preserve
+the original proposal and defective sample. Independent expectations passed 10/10;
+two valid blocked cases passed real Attention review. The next invalid case was falsely
+accepted despite SUPPRESS on the protected candidate. The application validator vetoed
+it before admission/publication. No prompt/contract repair cycle followed. Focused
+37 tests and Ruff/format/runner mypy pass; no unnecessary complete regression rerun.
+Real Fidelity calibration, integration, pilot, matched sequences and personalization
+benefit remain unverified. Settled USD3.442732, unresolved USD0.292604 retained,
+remaining USD6.264664. Not functionally accepted or ready for completion PR review.
+[Evidence](../implementation/cluster4-readiness-v0.1.md).
+
+**17 October continuation: contract challenge REVISE; paid execution stopped.**
+The provider accepted the corrected strict schema; the independent reviewer accepted
+the research/communication distinction but treated a sample final briefing as part of
+the blocked Attention proposal's acceptance criteria. Eight of nine labels matched;
+this is a failed challenge, not a passing Attention or Fidelity calibration. The
+minimum proposed correction is to scope expectation review to each evaluator's actual
+input and retain the missing-gap briefing as a separate Fidelity negative. It has not
+been applied or retested. No wider integration, actual publication/commitment transition,
+matched sequence or personalization benefit was demonstrated. Not ready for completion
+PR review. Owner-approved bounded financial continuation preserves all original entries:
+settled USD3.281802, unresolved USD0.292604, inclusive remaining USD6.425594.
+[Detailed evidence](../implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
+**17 October: blocked-obligation distinction locally verified, independent review pending.**
+The [clarification](../contracts/blocked-obligation-semantics-v0.1.md) retains research
+gap fields for unanswered research and explicit referenced BLOCKED obligations for
+unsent communication. Source `863af3d`, review-schema fix `8bb9bbd`; 1,410 Python/131
+Vitest FAST PASS. Provider rejected the initial review-only schema; corrected request
+was locally blocked by the original unsettled reservation. No new semantic results.
+Settled USD3.194416, unresolved USD0.292604, inclusive remaining USD6.512980. Independent
+annotation/final freeze, integration, pilot and both matched sequences remain pending.
+No functional acceptance; [evidence](../implementation/cluster4-readiness-v0.1.md).
+
+**Cluster 4 semantic-meaning boundary: calibration BLOCKED (17 October).**
+Source `5333182`, freeze `4e608a1`; complete FAST passed (1,397 Python, 131 Vitest).
+Real Attention review accepted two valid formulations and rejected three deliberate
+defects, then disagreed with B's frozen ACCEPT label over empty outstanding requirements.
+This is not a confirmed model false rejection. No post-result patch/retest or wider
+enablement. Composer/Fidelity/pilot/matched sequences unrun; benefit unassessed.
+USD3.194416 cumulative, unresolved USD0, remaining USD6.805584. See
+[evidence](../implementation/cluster4-readiness-v0.1.md).
+
+**Cluster 4 final disclosure-safety attempt: BLOCKED (16 October).**
+Selected-only Composer context safely refused the inseparable calibration conflict,
+but also falsely refused the frozen valid 42-day period/provenance case. Mandatory
+stop observed: no further fixes, prompt changes, paid retests, pilot or matched runs.
+Code `63f11fc`, freeze `653a1a2`; USD3.086332 cumulative, zero unresolved exposure.
+No new actual publication/exposure/commitment fulfilment was demonstrated. See the
+[evidence record](../implementation/cluster4-readiness-v0.1.md).
+
+**Cluster 4 funded Development study, 16 October 2026:** the nine approved
+[architecture decisions](../architecture/cluster4-attention-intelligence-v0.1.md)
+remain unchanged. Real-model calibration and integrated pilots found defects;
+bounded citation, prompt and settled-recovery corrections retain original failures.
+The owner-authorized versioned qualification correction addresses the representation
+gap: selected/shared/global qualifications remain binding, deferred-only material
+stays traceable, and legacy all-findings behavior remains intact. **Gate A passes
+for the narrow correction; actual publication/exposure is demonstrated. Corrected
+a later compound-qualification gap requires lossless-part coverage, currently under
+local verification. Matched longitudinal evaluation and final functional acceptance
+remain pending. Controlled recovery requires one stable regression and one pilot;
+recurring qualification failure stops further automatic correction.**
+The [single capability/scenario/evidence record](../implementation/cluster4-readiness-v0.1.md#funded-development-semantic-evaluation-16-october-2026)
+separates measured calibration, failed pilots, pending matched longitudinal
+conditions, local regressions and financial accounting. USD 10 is authorized for
+this study only; no hosted CI, paid search, push, merge or deployment. No formal
+acceptance or personalization benefit is claimed. Cluster 3 remains owner-closed at
+accepted integration baseline `93e1dcc`; older candidate notes below are historical.
+
+
+Final Cluster 3 CI closure: owner authorized one additional push-triggered
+Foundation/Onboarding cycle for the verified `5a011b5` corrections, within USD 0.25
+incremental exposure inside the existing reserves. No model evaluation is repeated.
+The [formal owner record](../implementation/cluster3-capability-traceability-v0.1.md#final-ci-closure-candidate)
+uses the required latest-head PR checks for the final integration condition. Earlier
+CI outcomes below remain historical evidence. Owner acceptance and merge remain pending.
+
+
+Latest Cluster 3 integration outcome (16 October 2026): **NOT READY for owner acceptance**.
+B's qualified reuse/no-update and faithful publication remain successful; A was not rerun.
+The additional authorized Foundation run at `44a65a5` failed three integration cases
+(401 passed), while onboarding, fast web and 1,167 fast Python cases passed. Local
+freshness-fixture and pre-launch diagnostics corrections pass five focused PostgreSQL
+and three diagnostic cases, but are unpushed/unverified by hosted CI; both authorized
+CI attempts are consumed. No third attempt, model rerun, acceptance or merge was started.
+See the [prepared acceptance evidence](../implementation/cluster3-capability-traceability-v0.1.md#owner-acceptance-record-prepared-16-october-2026).
+
+**Cluster 3 final B semantic result, 16 October:** A's accepted evaluation was
+preserved. Fresh B retrieved and reused its durable relationship, independently QUALIFY
+with no issues, fidelity ACCEPT, and published/read back a faithful no-update briefing.
+No World revision or duplicate Event was introduced. The [prepared WLD-01?08 owner record](../implementation/cluster3-capability-traceability-v0.1.md#owner-acceptance-record-prepared-16-october-2026)
+records exact identities, scope and accounting. Latest-head CI and owner acceptance
+remain separate; no acceptance or merge is recorded here.
+
+**Relationship-aware continuity admission (16 October):** new admissions retrieve
+relevant retained relationships and Event history under normal IAM/rights even when optional
+agent retrieval is skipped. A remains successful retained evidence; B-only readiness and
+explicit token planning are described in the [contract](../contracts/world-no-update-semantics-v0.1.md#relationship-aware-admission-and-b-only-readiness-16-october-2026).
+Independent review and no-update semantics remain unchanged; no owner acceptance is implied.
+
+**Latest Cluster 3 result and unpaid correction, 16 October:** v0.7 correctly
+rejected a missing reusable relationship. The study supervisor cancelled an
+already checkpointed correction opportunity. Synthesis v0.3 now addresses the
+researcher/reviewer guidance gap; the existing single-correction path admits only
+known repairable semantic issues, with fresh review and unchanged vetoes.
+[Root cause, focused evidence and unexecuted validation plan](../contracts/world-no-update-semantics-v0.1.md#bounded-researcher-correction-16-october-2026).
+No paid calls/hosted CI ran for this correction; owner acceptance remains pending.
+
+**No-update assessment, 16 October:** the latest T1 facts were already represented.
+The duplicate judgment was stored in review history, but not as a reusable World
+relationship. Absence of an original-Signal revision alone does not prove a material
+semantic omission. [Assessment and focused verification](../implementation/cluster3-no-update-assessment-2026-10-16.md)
+preserve the frozen case failure and all ledgers; no acceptance is promoted.
+
+**Latest Cluster 3 correction, 16 October 2026:** review v0.6 separates original
+continuation from acknowledgment of a retained duplicate. New duplicate/unresolved
+identity and independent material objections retain the publication veto. See the
+[unpaid correction report](../implementation/cluster3-signal-continuity-correction-2026-10-16.md).
+One minimal continuation is prepared only; provider and semantic acceptance remain
+pending. Earlier continuation summaries below are historical; no acceptance is promoted.
+
+Final authorized continuation, 15 October: four model attempts; A:2 retrieved prior knowledge, then provider truncation stopped execution before review or publication. The unpaid synthesis wire correction has pending provider acceptance. No paid retry, normal DEV demonstration or latest-head hosted CI has run; see the delivery report for costs and blockers.
+
+Cluster 3 candidate, 15 October 2026: World Knowledge and meaningful-change
+implementation is on `feat/cluster3-world-knowledge`, based on integration revision
+`845d6a6`. [Traceability](../implementation/cluster3-capability-traceability-v0.1.md)
+covers WLD-01â€“08 and bounded adjacent scope. No capability workbook status is promoted.
+Four provider schemas and the candidate's optimized hosted CI passed bounded testing.
+One real-model accumulation occurrence completed; a subsequent material historical
+reconciliation objection stopped paid testing. Retrieval v0.2 corrects the generic
+long-query recall defect with unpaid PostgreSQL evidence; semantic reconciliation
+and Signal continuity remain acceptance blockers. See [PR #88](https://github.com/suyog19/personalized-information-brief/pull/88)
+and the [delivery report](../implementation/cluster3-delivery-report-v0.1.md).
+Independent cross-boundary review and owner functional acceptance remain pending.
+Cross-user/global WLD-09 sharing remains deferred. No deployment is authorized.
+
+**Cluster 2 owner acceptance (15 October 2026):** all eight Cluster 2 capabilities
+are accepted for development-stage functional scope. The owner approved PR #86
+HEAD `eb3d2e2` and the documented check/human-review exception. PR #86 is merged
+into `sj-integrated` at `651842d3b8d127b61786911a32f04d3c74d69c74`.
+The baseline's eight Cluster 2 entries reflect the accepted development scope.
+No new DEV deployment or real-IAM retest is claimed. One real automatic occurrence and qualified
+brief are verified; cross-occurrence history relies on Development/integration
+evidence. The PR #85 timeout and USD 0.105736 unresolved reservation remain open.
+See the [owner acceptance record](cluster2-owner-acceptance-2026-10-15.md).
+The earlier pending-acceptance entries below are historical and superseded by
+this owner decision; they do not describe current integration status.
+
+**Retained-history closure correction (local, 15 October 2026):** the real-IAM
+14:25 IST automatic investigation completed and published a qualified final brief.
+The owner stopped the demonstration after one occurrence. Pause exposed a separate
+Workbench read/execution coupling; a focused local correction now preserves
+authorized published history reads while keeping execution fenced. It is not
+pushed or deployed. No further paid run or hosted CI occurred. Owner acceptance
+and the capability workbook remain unchanged. See the [correction report](../implementation/cluster2-retained-history-read-correction-v0.1.md).
+
+**Cluster 2 lifecycle correction (local, 15 October 2026):** accepted execution
+controls now survive planning Runtime retention independently of source/model
+history. Resume, dispatch and publication require current valid plan authority;
+edits/removal/expiry retain cancellation fences. Migration 0021 and focused unpaid
+PostgreSQL/Dapr tests are prepared, but normal DEV remains on its prior code/schema.
+No new paid execution, push or hosted CI is authorized. Real-IAM continuation and
+owner acceptance remain pending. See the [correction report](../implementation/cluster2-plan-lifecycle-correction-v0.1.md).
+
+**CI optimization integrated:** Python 3.11 is the sole supported baseline. Local
+FAST/INTEGRATION/FULL profiles and conservative PR routing replace routine dual
+version regression; FULL is dispatch-only. PR #81 merged at `9d136ab` after all
+latest-head checks passed, using 11 rounded hosted runner-minutes including onboarding.
+See the [assessment](../development/ci-cost-and-speed-assessment-2026-10-14.md).
+
+**As of 14 October 2026.** Integrated baseline through PR #81:
+`9d136ab36028c94f85cb0c6f326300a88a09823a`.
+
+**Cluster 1 closure follow-up:** fidelity v0.3 separates representation from
+approved research insufficiency; a reproduced same-brief selection defect is fixed;
+PR #80's typed-reference correction and full synthetic source digests are verified
+locally. 1,009 Python tests, 319 integration/runtime tests, 116 frontend tests and
+isolated real-HTTP populated history/consent browser journeys pass. These use
+synthetic IAM/model adapters and are not real-IAM acceptance. The DEV dataset has
+zero final briefs and no composition-enabled programme. Four separately approved
+real-model reviews accept the faithful recorded partial/additional control and
+materially reject both adverse controls: $0.015274, zero unresolved exposure.
+One normal CI attempt/integration is authorized under the renewed Cluster 1
+owner-review exception and applicable GitHub protections; receipts belong in the
+consolidated PR. Populated real-IAM Aâ€“F and insufficient historical failure
+dispositions remain open. **Historical 14 October status: NOT YET ACCEPTED. Superseded by the 15 October owner acceptance below.**
+See the [closure report](../implementation/cluster1-closure-report-v0.1.md).
 
 | Capability | Implemented? | Confidence / qualification |
 | --- | --- | --- |
@@ -11,7 +620,7 @@
 | On-demand adaptive Research Agent, inspected sources and provenance | Yes | Research quality experimental |
 | Independent research evaluator and publication gate | Yes | Deterministic safety checks; independent semantic judgment requires further Validation |
 | Five-view Research Workbench | Yes | Existing owner-authorized historical run demonstrated |
-| Recurrence and ongoing fulfilment | No full PIB integration | Planned |
+| Recurrence and ongoing fulfilment | Feature-branch candidate | Cluster 2 functional/semantic acceptance pending |
 | World-change intelligence and proactive delivery | No full PIB integration | Planned |
 | Personalized relevance and downstream learning | Partial foundations | Not complete end-to-end PII fulfilment |
 
@@ -23,8 +632,111 @@ Historical Agent #1 promotion gate: [Responsibility #1 status](responsibility-on
 
 ## Immediate priorities
 
+Cluster 1 engineering integration, 14 October 2026: dedicated final composition/fidelity,
+immutable final snapshots/history APIs, a product inbox and Workbench extension.
+The [implementation register](../implementation/cluster1-final-briefing-v0.1.md)
+records deterministic evidence and remaining gates. PR #77 merged as `76f07c6`;
+PR #78 is merged under the documented owner review exception with green integration
+CI. Independent security review is unperformed. The governed Development evaluation
+completed 25 gpt-6-sol calls at USD 0.093374 usage-priced cost, zero unresolved
+exposure: eight faithful accepted outputs and one false withholding. Normal DEV
+login/inbox/Workbench work, but the database has no final briefs and the existing
+programme has no composition approval. Full browser functional acceptance remains
+blocked. See the [evaluation report](../implementation/cluster1-semantic-evaluation-v0.1.md). BRF-02,
+BRF-03, BRF-04 and ADM-02 remain Partial in the capability workbook; broader
+personalized/change-aware and complete recurring-journey scope remains outside
+Cluster 1. No workbook promotion is justified by fixture success alone.
+
 1. Team onboarding: stable docs and credentials, independent local setup, contributor workflow and CI checks.
 2. After separate authorization: improve generic Research Agent failure classes with DEV/Validation discipline.
-3. Develop the remaining PII responsibilities incrementally, reusing shared contracts/runtime/identity/persistence.
+3. Plan later PII responsibilities around shared contracts/runtime/identity/persistence; defer Cluster 2 implementation until the mandatory Cluster 1 acceptance gates and owner decision are satisfied.
 
 **Do not mistake a merged engineering baseline for a production deployment or semantic-quality promotion.**
+
+## Cluster 2 candidate ? 15 October 2026
+
+Cluster 1 was [accepted by the owner](cluster1-owner-acceptance-2026-10-15.md) for
+development-stage functional scope on 15 October. The earlier closure status
+above is historical and does not override that acceptance.
+
+Cluster 2 is implemented on `feat/cluster2-recurring-fulfilment`, based on
+`sj-integrated` at `d28b3ef9a0e48f419a72c153ade2a42f7b1f2aec`. It remains an
+unmerged development candidate. The eight capability statuses are not promoted to
+Complete; the workbook remains unchanged pending functional acceptance.
+
+See [implementation/decisions](../implementation/cluster2-recurring-fulfilment-v0.1.md),
+[the execution contract](../contracts/recurring-fulfilment-v0.1.md) and
+[the separate proposed evaluation](../implementation/cluster2-semantic-evaluation-proposal-v0.1.md).
+The original implementation stop preceded push/CI/semantic authorization. Subsequent
+owner approval produced PR #84 at `bbb68d1`, with one green optimized CI attempt.
+The first Development semantic study stopped on a false unsupported pause/resume
+decision (12 calls, USD 0.123086, no unresolved exposure); see the retained
+[evaluation and review](../implementation/cluster2-semantic-evaluation-and-review-2026-10-15.md).
+The owner has authorized a focused catalogue correction and bounded continuation
+within the existing USD 5 ceiling. The correction preserves planner prompts and
+canonical semantics. No further push, hosted CI or merge is authorized.
+
+The [catalogue correction and continuation](../implementation/cluster2-catalogue-correction-and-continuation-2026-10-15.md)
+at `953ac65` passes the planning retest and local checks. One longitudinal occurrence
+published; the second was withheld because independent review lacked historical
+context supplied to research. Evaluation stopped with four occurrences unrun:
+cumulative USD 0.233738, zero unresolved exposure. Keep PR #84 unmerged pending
+correction and verification of that review-input boundary.
+
+The subsequent [historical review correction and evaluation](../implementation/cluster2-historical-review-correction-and-evaluation-2026-10-15.md)
+at `38c6515` supplies the same authorized historical context to independent review,
+with v0.2 digest/commit binding and unchanged material vetoes. All five outstanding
+Development longitudinal cases passed through final-brief persistence: 30 new
+calls / USD 0.249058; cumulative 53 calls / USD 0.482796, zero unresolved exposure.
+Prior failures remain intact. Local FAST and focused integration regressions pass;
+independent human review, owner acceptance and latest-head hosted verification
+remain outstanding. PR #84 stays unmerged; no push or hosted CI is authorized.
+
+
+## Cluster 2 real-IAM demonstration ? stopped before investigations
+
+PR #84 is merged at `3e3e16b6a55a38b03bd7cf4905f4dee796f0bd45`; the earlier
+unmerged/verification statements above record prior milestones.
+
+The 15 October 2026 owner-approved demonstration captured an exact bounded hourly
+intent and FEASIBLE plan, then exposed a completed-plan lifecycle defect during
+normal pause/resume: pause revokes the completed planning run and the retention
+worker purges its detailed evidence, while resume keeps the schedule active.
+Paid execution stopped before either planned investigation. No recurring brief
+was produced. Original configuration and personal monitoring states were restored.
+See the [demonstration report](../implementation/cluster2-real-iam-demonstration-2026-10-15.md)
+for the six-call accounting, retained uncertainty and required correction.
+Cluster 2 remains **not functionally accepted**; the workbook is unchanged.
+
+
+PostgreSQL application pooling is opt-in and disabled by default. The ASGI lifespan
+owns one bounded Psycopg async pool per `Database` and persistent event loop; Dapr
+activity loops continue opening one connection per transaction. No Dapr state-store,
+telemetry, schema, authorization or reconciliation policy changes are involved.
+Configuration, resource limits, shutdown and rollback are documented in
+[the implementation report](../../docs/performance/postgres-pooling-implementation-2026-10-18.md).
+
+## Issue #99 local eight-user cohort ? 18 October 2026
+
+The [cohort report](../quality/eight-user-cohort-v1.md) records the bounded local
+execution and gaps on `feat/issue99-eight-user-cohort`, carrying forward Issue #98
+without rewriting its evidence. This is unpushed TEST tooling and evidence, not
+functional/semantic acceptance or authorization for hosted CI.
+
+Platform output-capacity correction: operation-specific headroom, same-ledger conservative activity bounds and retained provider failure diagnostics are implemented for unpaid verification. [Policy and limits](../architecture/model-output-capacity-v0.1.md). No new real-model or product-acceptance evidence; RES-05 remains Partial.
+
+## Provider Credential Management v0.1 ? pending owner implementation review (23 October 2026)
+
+Prepared on `feat/provider-credential-management` from PR #112 merge `ef3245f`. Includes provider-neutral encrypted local DEV/TEST stores, ADMIN metadata-only credential APIs, per-attempt runtime resolution, atomic settings batches and the combined staged administration page. See [engineering evidence and remaining gates](../implementation/provider-credential-management-v0.1-report.md). No existing DEV deployment, hosted CI, paid provider calls, push, PR or merge is included. Actual Platform DEV browser acceptance remains pending.
+
+**23 October 2026: credential bootstrap owner-review blockers resolved locally.**
+READY FOR LOCAL DEV ACCEPTANCE after focused encrypted-only CLI/preflight/readiness
+and PostgreSQL/Dapr verification plus independent review. No DEV deployment or
+real-session functional acceptance yet. [Evidence and pending owner steps](../implementation/provider-credential-management-blocker-resolution.md).
+**23 October 2026: owner-approved local credential deployment completed.**
+Revision 96e2f2f applied additive migration 0044 after verified cold and logical
+restore backups. Real ADMIN/USER checks passed, including rotation/removal across
+restarts, atomic stale-batch denial and truthful mixed-save failure. Baseline
+settings are restored, all providers disabled and all credentials unconfigured.
+Owner confirmed functional acceptance of the real browser checks and documented limitation; no paid call, push, PR, CI or merge.
+[Acceptance record](../implementation/provider-credential-management-local-dev-acceptance.md).

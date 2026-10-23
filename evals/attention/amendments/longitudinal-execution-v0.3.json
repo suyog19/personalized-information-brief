@@ -1,0 +1,34 @@
+{
+  "version": "longitudinal-execution-v0.3",
+  "parent_revision": "49c75c97168666e4aff942c7a22dc8efcec4523a",
+  "model": "gpt-6-sol",
+  "conditions": [
+    "personalized",
+    "baseline"
+  ],
+  "stages": [
+    "A",
+    "B",
+    "C"
+  ],
+  "transport": "existing RuntimeService.advance durable activity; Dapr transport not exercised in paid study",
+  "preconditions": "Authored synthetic accepted CanonicalIntent and explicit advisory, admitted with real DEV IAM. No Agent1 formation/learner study. Owned fixture tool; no HTTP source acquisition or paid search. PostgreSQL application role and existing restore fence.",
+  "criteria": "Frozen admission and cluster4-rubric-v0.1; independently inspect supported facts, proposal/review, committed World revisions, coverage, publication, exposure, commitments. Alternative justified outcomes allowed.",
+  "budget": "Shared original USD10 inclusive ceiling,100calls,600000input,60000output; no uncertain reservation release.",
+  "component_sha256": {
+    "src/pib/bootstrap/research_execution.py": "320852f718bfd2c6c1795d4aa8d42f293bf1c3c09a7bf9f24a077a5e30d6b33d",
+    "src/pib/agents/research/attention.py": "ca889033ede0909afb1b8fa45865dd5547fe456da1edbfa1152bfe8a3ea07074",
+    "src/pib/core/attention.py": "eab9ab849135fad0b874e1ef8ceeac1303e77f16e8b947aa540376c4ce5f3b6b",
+    "src/pib/agents/brief_composer.py": "a89399f36c1907caebb33a898ad1e6939fceb10aa7eba63e255bd29a86ec7601",
+    "src/pib/agents/research/agent.py": "02a67fc24082b3f3849cdbc7f09b1dfc7225143e05cd046cd2704352267a021b",
+    "src/pib/agents/research/fulfilment.py": "b2670e75c5c6677083776109d8c73b2fffbe35bf3ec4dcdd4e237bb3021c2e89",
+    "src/pib/agents/research/models.py": "e3c69f4a40ea36afa4f684e7fa8a0a9fd419acf5534d3d93660721fc7bbccf16",
+    "src/pib/agents/research/skills.py": "bc85b41da1b3d2ca47dd340cb67bbbb28a0f79d7276d93deab5f25160d053ff4",
+    "src/pib/agents/research/__init__.py": "3665d2130badff31ef7b212d536e367780e4ff2dbf019d3a4ca90185f3e506c4",
+    "evals/attention/development/longitudinal-admission-v0.1.json": "7b8670e18d4314ae884902a17970106207274a2c296a61987a7041deeae453c4",
+    "scripts/cluster4_attention_study.py": "505b674fe2ba5a78ba10258252708d0fda8a1c684d5bc8cee5a8044ede1d9f7c",
+    "scripts/cluster4_attention_longitudinal.py": "54e956aa9574c453201e017cc4bf62d758b585acf433f3ad21e2bbb6c0bbe733"
+  },
+  "parent_freeze_sha256": "8f5c488f59af59fa35bf8fdfa76f3d32b20890d5b258cdaa550fc88cdd6832fa",
+  "reason": "Preserve original personalized A withheld for user communication policy contaminating factual World understanding. Add opt-in versioned World/Attention prompt boundary for newly admitted Attention runs; existing old envelopes/prompts retained. Explicit UTF-8 harness decoding. Corrective attempt identities append original receipts; no frozen criteria/input/financial cap changes."
+}

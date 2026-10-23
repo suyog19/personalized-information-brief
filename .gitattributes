@@ -13,3 +13,53 @@
 /docs/research/search-provider-atlas/providers/parallel/07-final-capability-matrix-v0.1.md -text
 /docs/research/search-provider-atlas/providers/parallel/08-closure-and-remaining-gaps-v0.1.md -text
 /docs/research/search-provider-atlas/providers/parallel/09-operational-contracts-and-interface-gaps-v0.1.md -text
+
+# Keep frozen Cluster 4 evidence and append-only SQL byte-exact on all hosts.
+# Recognize Windows CRLF while retaining trailing-space and space-before-tab checks.
+/evals/attention/** -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/docs/contracts/reviewed-communication-meaning-v0.1.md -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/migrations/0028_attention_qualifications.sql -text whitespace=trailing-space,space-before-tab,cr-at-eol
+
+# Preserve the owner-approved Cluster 5 scenario artifact byte-for-byte.
+/docs/implementation/cluster5-acceptance-scenarios-v0.2.md -text
+
+# Preserve new Cluster 5 append-only SQL; recognize its existing CRLF.
+/migrations/0032_feedback_learning_origins.sql -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/migrations/0033_feedback_private_lifecycle.sql -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/migrations/0034_personalized_research.sql -text whitespace=trailing-space,space-before-tab,cr-at-eol
+# Accepted Markdown includes intentional hard-break spaces; preserve imported bytes.
+/docs/implementation/cluster5-acceptance-scenarios-v0.2.md -text whitespace=-blank-at-eol
+
+# Preserve the independently reviewed missing-information study's exact CRLF bytes.
+/evals/feedback-adaptation/development/missing-information-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/missing-information-manifest-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/missing-information-review-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/missing-information-manifest-v0.2.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/missing-information-review-v0.2.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+
+# Recognize existing CRLF in exactly eight frozen Cluster 5 recovery artifacts.
+/evals/feedback-adaptation/calibration-manifest-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/calibration-manifest-v0.2.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/calibration-review-approval-v0.2.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/development/calibration-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/development/calibration-v0.2.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/development/research-recovery-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/research-recovery-approval-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/research-recovery-manifest-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+# Preserve the independent Issue 91 review exactly as received.
+/docs/performance/Issue91_Independent_Review_2026-10-18.md -text whitespace=-blank-at-eol,cr-at-eol
+
+# Preserve the Issue 98 persona bytes while recognizing their recorded CRLF.
+/tests/local_stack/personas-v1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+
+# Preserve the exact RES-05 Development plans and study source bytes recorded at dispatch.
+/evals/research/development/res05-semantic-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/research/development/res05-semantic-followup-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/scripts/res05_semantic_study.py -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/tests/unit/test_res05_semantic_study.py -text whitespace=trailing-space,space-before-tab,cr-at-eol
+
+# Preserve the exact controlled Source Directory comparison evidence bytes.
+/docs/quality/reports/source-directory-controlled-ab-2026-10-21.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+
+# Preserve the reviewed World witness bytes while recognizing its CRLF endings.
+/tests/integration/test_specialization_world_reconciliation.py -text whitespace=trailing-space,space-before-tab,cr-at-eol

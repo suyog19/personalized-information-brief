@@ -16,6 +16,10 @@ StorageRef = Annotated[Reference, Field(max_length=256)]
 
 
 class ResearchAdmission(Contract):
+    focused_scope_ref: StorageRef | None = Field(default=None, exclude_if=lambda v: v is None)
+    focused_scope_fingerprint: str | None = Field(
+        default=None, pattern=r"^[a-f0-9]{64}$", exclude_if=lambda v: v is None
+    )
     schema_version: Literal["research-storage-v0.1"] = "research-storage-v0.1"
     run_ref: StorageRef
     tracking_ref: StorageRef

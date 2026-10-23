@@ -1,0 +1,82 @@
+{
+  "version": "semantic-functional-recovery-v0.1",
+  "partition": "DEVELOPMENT",
+  "synthetic": true,
+  "implementation_revision": "dfb5042",
+  "execution_freeze_revision": "aad2eae",
+  "freeze": "evals/attention/amendments/semantic-functional-v0.3.json",
+  "original_protected_suppression_conflict_recurred": false,
+  "actual_publications": 2,
+  "actual_exposure_receipts": 2,
+  "publication_backed_fulfilments": 2,
+  "independent_boundaries": "Affected Attention calibration 9/9; two valid Composer/Fidelity packages; three Fidelity negatives rejected. Narrow Development evidence only.",
+  "sequences": {
+    "pilot-baseline-A": {
+      "status": "COMPLETED",
+      "publications": 1,
+      "outstanding_calibration_commitments": 1,
+      "result_sha256": "eb3af3dece61eccba948f726303c60189a9f65502e06bc6cc258b42c1d316bca"
+    },
+    "matched-baseline-A": {
+      "status": "COMPLETED",
+      "publications": 1,
+      "outstanding_calibration_commitments": 1,
+      "result_sha256": "d47ea17c5aacb16b533f5fab93a403f5d758eee2ef40b07aee49e99cd4fc540c"
+    },
+    "matched-baseline-B": {
+      "status": "FAILED",
+      "new_publications": 0,
+      "new_exposures": 0,
+      "new_commitment_transitions": 0,
+      "result_sha256": "96d5f70b2aac12fae3501cdba5a9d3120c7d34bba40f6150f0a4c44009a297d9",
+      "review_verdict": "ACCEPT",
+      "guard_rejection": "attention influence cites unauthorized personal context",
+      "context_fingerprint_reproduced": true
+    },
+    "matched-baseline-C": "NOT RUN",
+    "matched-personalized-A/B/C": "NOT RUN"
+  },
+  "new_failure_class": "Brief-scoped feedback cited as durable personalization authority; proposer and independent reviewer both failed reference-kind distinction. Application guard stopped admission.",
+  "classification": "Genuine model/contract-reference interpretation and independent-review miss; not a harness sample or schema-provider failure. No unauthorized disclosure occurred. Not proof that semantic-first architecture is unsound.",
+  "minimum_next_correction": "Version explicit narrative-only personalization_refs ownership in the authoritative contract/schema and shared reviewer input; feedback remains scoped general basis. Preserve guard; target invalid feedback refs and valid alternatives before any new integrated admission. Not applied after stop.",
+  "personalization_benefit": "UNMEASURED; paired sequence incomplete",
+  "longitudinal_acceptance": false,
+  "functional_acceptance": false,
+  "completion_pr_ready": false,
+  "verification": {
+    "fast": {
+      "exit_code": 0,
+      "python_passed": 1444,
+      "vitest_passed": 131,
+      "ruff_format_mypy_typescript_build": "PASS",
+      "receipt_sha256": "7304bc7c40d0da0185158a8ddde7645155d950fbfc297e37279100fe1dacd4c3"
+    },
+    "postgres": {
+      "exit_code": 0,
+      "passed": 306,
+      "seconds": 927.82,
+      "log_sha256": "0d707a205f0f1755faf6bbdc57bbcb0eec5f16bbbc3f489746e609118799606e"
+    },
+    "focused_post_stop": "15 passed; feedback authority boundary and obligation consistency; Ruff/format PASS",
+    "unrun": [
+      "Dapr transport rerun",
+      "FULL fault injection",
+      "browser",
+      "fresh clone",
+      "Validation",
+      "sealed Holdout",
+      "external independent human review"
+    ]
+  },
+  "financial": {
+    "max_usd": "10",
+    "operation_records": 234,
+    "settled_usd": "4.231168",
+    "unresolved_usd": "0.292604",
+    "remaining_usd": "5.476228",
+    "new_uncertain_charges": 0,
+    "retained_original_212_entries": true,
+    "ledger_sha256": "5f7add73b7dd14f23412d3b6e5d5180f304b0728cfecdebc8f9018ffb91aa963"
+  },
+  "prohibited_operations_performed": false
+}

@@ -1,0 +1,166 @@
+{
+  "version": "cluster6-typed-privacy-evidence-v0.1",
+  "date": "2026-10-19",
+  "baseline": "87c337d",
+  "branch": "feat/cluster6-conversational-intelligence",
+  "overall_verdict": "BLOCKED",
+  "scoped_offline_privacy_journey": "PASS_SYNTHETIC_ONLY",
+  "original_semantic_deny": "UNEXPLAINED",
+  "implementation_revision": "commit containing this evidence; source hashes below",
+  "source_sha256": {
+    "src/pib/memory/task_privacy.py": "23337b640bdc345790688af2e507974489aec9b8d38af8b8a16be3431e9fb898",
+    "src/pib/memory/technical_privacy.py": "1ef3c622d48101d15b3b14314a0e9cbfe8cf694f45d7ba0f90b7bed7df9dc2f6",
+    "src/pib/application/task_privacy_outputs.py": "b607d0370214e2bbd38fe8a6ceec073299ec9b3beb55275375e1bb9db94929b5",
+    "src/pib/application/services/conversations.py": "a782556d78b9d3adfb339232b688c046e756f488c9bec8bb79a5cb91167753bc",
+    "src/pib/agents/conversation/semantic.py": "f30d4ae25beb6715167e9ac707e9175df80f6716f34eb481b25790ee45d7da7d",
+    "src/pib/bootstrap/conversation_execution.py": "36531294957bb2d7345af0fcaf65544c9065a4acb57fac1d898f6fecb515f57f",
+    "src/pib/bootstrap/research_execution.py": "bad4f8fe36dd7cabdceb62fc7c4d6b973cbbfd48c43e8f4e3b416c30e651ae00",
+    "src/pib/adapters/model/local_knowledge_privacy.py": "b2247b2107ba7d5709a20a908f6e713b1f4cc984c6d58b0a9695a7e836c6bf68",
+    "src/pib/model/guarded.py": "7cd2e6fa4329b44be9dd075da5e06c3817e190affb3fc16494eb5f39ab43559e",
+    "tests/unit/test_typed_task_privacy.py": "0f3f292a7fb8f43aae341139813692be5e0b199ff1dc273fb6d18c11c02dd79a",
+    "tests/integration/test_cluster6_readiness.py": "a4f72112ab2242ab1a39525cf226104ca8c7006148557b8d0c9c82ec11508c2c"
+  },
+  "contracts": {
+    "projection": "typed-task-privacy-v0.1",
+    "decision": "typed-task-privacy-decision-v0.1",
+    "conversation_understanding": "conversation-understanding-v0.3"
+  },
+  "environment": {
+    "python": "3.11",
+    "postgres": "17.6-alpine",
+    "migration": 40,
+    "container": "pii-c6-typed-20261019",
+    "container_id": "a3d20ea53469d53510cf0adb57cc3ba48cf3dfc586bdc5b7c72d5254029d4bc1",
+    "memory_mib": 256,
+    "cpus": 1,
+    "providers": "IN_MEMORY_SYNTHETIC",
+    "real_IAM": false,
+    "browser": "NOT_RUN",
+    "Dapr_sidecar": "NOT_RUN",
+    "shared_DEV_changed": false
+  },
+  "results": {
+    "final_unit": {
+      "pass": 398,
+      "seconds": 5.71,
+      "modules": [
+        "tests/unit/test_typed_task_privacy.py",
+        "tests/unit/test_cluster6_probe_offline.py",
+        "tests/unit/test_cluster6_readiness_controls.py",
+        "tests/unit/test_local_privacy_policy.py",
+        "tests/unit/test_conversation.py",
+        "tests/unit/test_conversation_budget.py",
+        "tests/unit/test_conversation_operating_limits.py",
+        "tests/unit/test_local_acceptance_budget.py",
+        "tests/unit/test_research_agent.py",
+        "tests/unit/test_research_review.py",
+        "tests/unit/test_personalization_budget.py",
+        "tests/unit/test_research_wire_schema.py",
+        "tests/unit/test_cluster6_study.py",
+        "tests/unit/test_research_privacy.py",
+        "tests/unit/test_user_knowledge_technical_privacy.py",
+        "tests/unit/test_feedback_adaptation.py",
+        "tests/unit/test_context_feedback.py",
+        "tests/unit/test_knowledge_learning_agent.py",
+        "tests/unit/test_attention_privacy.py",
+        "tests/unit/test_attention_feedback_reference_boundary.py",
+        "tests/unit/test_intent_semantics.py",
+        "tests/unit/test_correction_model_boundary.py"
+      ]
+    },
+    "final_broader_integration": {
+      "pass": 24,
+      "seconds": 371.57,
+      "modules": [
+        "tests/integration/test_cluster6_readiness.py",
+        "tests/integration/test_conversation_execution.py",
+        "tests/integration/test_focused_investigations.py"
+      ]
+    },
+    "final_complete_after_diagnostic_refinements": {
+      "pass": 1,
+      "seconds": 70.36,
+      "node": "tests/integration/test_cluster6_readiness.py::test_complete_funded_conversation_child_recovery_and_rights_denial[complete]",
+      "raw_fixture_calls": 20,
+      "max_raw_input_bytes": 28120,
+      "max_output_token_cap": 2048,
+      "context_bytes": 8717,
+      "all_usage_known": true
+    },
+    "final_recovery_digest_and_tamper": {
+      "pass": 4,
+      "seconds": 31.0,
+      "node": "tests/integration/test_cluster6_readiness.py::test_saved_privacy_attestation_reconstructs_authority_not_annotation"
+    },
+    "static": {
+      "ruff": "PASS",
+      "format_python_files": 11,
+      "mypy_source_files": 228
+    },
+    "intermediate_adverse_run": {
+      "pass": 9,
+      "fail": 2,
+      "seconds": 103.67,
+      "causes": [
+        "negative fixture assertion recognized only legacy decision schema",
+        "Windows edit corrupted original emoji size fixture; restored Unicode escape"
+      ],
+      "assertions_not_weakened": true
+    },
+    "intermediate_integration": {
+      "pass": 15,
+      "seconds": 132.03
+    }
+  },
+  "independent_reviews": {
+    "security": {
+      "reviewer": "/root/typed_privacy_security",
+      "method": "separate-agent static implementation/security review",
+      "unresolved_critical_major": 0,
+      "resolved_findings": [
+        "reviewer/actual canonical disclosure mismatch",
+        "focused output flattening",
+        "incomplete stable-manifest recovery comparison",
+        "manifest excluded from privacy view",
+        "source_lineage URLs incorrectly aliased",
+        "literal-card Unicode parity",
+        "recovered projection timestamp idempotency"
+      ],
+      "additional_diagnostic_review": "bounded strict part ordinals validated"
+    },
+    "finance": {
+      "reviewer": "/root/retained_ledger_audit",
+      "method": "separate-agent read-only original-ledger and code audit",
+      "continuation": "BLOCKED"
+    }
+  },
+  "financial": {
+    "new_paid_calls": 0,
+    "new_paid_cost_usd": 0,
+    "prior_calls": 2,
+    "prior_metered_usd": 0.01764,
+    "invoice_reconciled": false,
+    "prior_unknown_reservation_usd": 0,
+    "gross_hold_usd": 0.69888,
+    "gross_status": "ADMITTED_UNRELEASED",
+    "conditional_paid_attempt_used": false,
+    "actual_readonly_validators": {
+      "expired_original_binding": "DENIED",
+      "ambiguous_only_continuation_for_known_charge_ledger": "DENIED"
+    },
+    "original_ledger_mutations": 0
+  },
+  "preserved_file_sha256": {
+    "local-dev-private/cluster6-five-dollar-20261019/attempt/ledger.json": "55f92ca39f1dcc9d465a3dbca6952c3086d20e66df9fa7921f2698ca68ddaf22",
+    "local-dev-private/cluster6-five-dollar-20261019/attempt/receipt.json": "ce58b3e31c9089e59dff2c0744cf44fc488cd98db53492142e6771f28552fa2b",
+    "research-poc/search-provider-atlas/microsoft/integrity.json": "156b2a299e2de523e47e724e285b8e2a133c950b6bfa620e99de9ca01f4f5e20"
+  },
+  "remaining_blockers": [
+    "same-ledger single-attempt continuation unsupported",
+    "old component probe paused and not application acceptance path",
+    "historical semantic DENY unexplained",
+    "real-model calibration/real-IAM/manual-browser owner acceptance NOT_RUN"
+  ],
+  "report": "cluster6-typed-privacy-readiness-v0.1.md",
+  "cleanup": "Exact owned disposable PostgreSQL container stopped and removed; shared DEV untouched."
+}

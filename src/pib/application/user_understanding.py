@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 from pib.core.errors import PortError
 from pib.identity.models import Principal
@@ -18,6 +18,11 @@ from pib.memory.user_knowledge import KnowledgeControls, KnowledgeDenied, Narrat
 
 class PrivacyReview(Protocol):
     async def permit_narrative(self, principal: Principal, prose: str) -> bool: ...
+
+
+@runtime_checkable
+class TaskPrivacyReview(Protocol):
+    async def permit_task_output(self, principal: Principal, text: str) -> bool: ...
 
 
 class KnowledgeRepository(Protocol):
@@ -232,6 +237,11 @@ class UserUnderstandingService:
 
     async def context_still_current(self, principal: Principal, generation: int) -> bool:
         controls = await self.repository.controls(principal)
+        try:
+            # Also validate source-dependent knowledge whose expiry need not change generation.
+            await self.repository.list_active(principal, for_personalization=True)
+        except KnowledgeDenied:
+            return False
         current = await self.repository.generation(principal)
         return controls.personalization_enabled and generation == current
 

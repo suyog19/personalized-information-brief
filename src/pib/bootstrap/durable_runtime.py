@@ -9,6 +9,7 @@ from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepos
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.evidence import PostgresConversationRepository, PostgresEvidenceMetadata
 from pib.adapters.postgres.memory import PostgresMemory
+from pib.adapters.postgres.pool import PoolSettings
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.adapters.postgres.telemetry import PostgresTelemetry
 from pib.agents.intent_formation.canonicalization import (
@@ -17,6 +18,7 @@ from pib.agents.intent_formation.canonicalization import (
 )
 from pib.agents.intent_formation.prompt_assets import AGENT_VERSION, PROMPT_VERSION, SCHEMA_VERSION
 from pib.bootstrap.intent_execution import IntentExecution
+from pib.bootstrap.specialization import SpecializationPolicy
 from pib.core.types import VersionEnvelope
 from pib.identity.models import Principal
 from pib.identity.ports import AuthorizationPort
@@ -37,6 +39,7 @@ class DurableApplication:
     telemetry: TelemetryPort
     input_token_price_usd: float
     output_token_price_usd: float
+    specialization: SpecializationPolicy | None = None
 
 
 def deployed_versions(provider: str, model: str, *, configuration: str = "v0.1") -> VersionEnvelope:
@@ -72,7 +75,10 @@ def compose_durable(
     dapr_port: str = "50001",
     personalization: PersonalizationPort | None = None,
     personalization_task: Callable[[Principal, str], Awaitable[str | None]] | None = None,
+    specialization: SpecializationPolicy | None = None,
 ) -> DurableApplication:
+    if specialization is not None:
+        versions = specialization.versions(versions)
     repository = PostgresRuntimeRepository(database, versions)
     canonical_repository = PostgresCanonicalIntentRepository(database)
     telemetry = telemetry or PostgresTelemetry(database.dsn)
@@ -99,6 +105,11 @@ def compose_durable(
         output_token_price_usd=output_token_price_usd,
         personalization=personalization,
         personalization_task=personalization_task,
+        specialization_session=(
+            specialization.resolver(repository, authorization)
+            if specialization is not None
+            else None
+        ),
     )
     service = RuntimeService(
         repository=repository, execution=execution, authorization=authorization, telemetry=telemetry
@@ -115,6 +126,7 @@ def compose_durable(
         telemetry=telemetry,
         input_token_price_usd=input_token_price_usd,
         output_token_price_usd=output_token_price_usd,
+        specialization=specialization,
     )
 
 
@@ -130,6 +142,9 @@ def production_application(
     dapr_host: str = "127.0.0.1",
     dapr_port: str = "50001",
 ) -> DurableApplication:
+    from pib.bootstrap.developer_runtime import validate_local_mode
+
+    validate_local_mode(dedicated=False)
     if input_token_price_usd <= 0 or output_token_price_usd <= 0:
         raise ValueError("production model pricing must be explicitly configured")
     versions = deployed_versions(
@@ -143,7 +158,7 @@ def production_application(
         ),
     )
     return compose_durable(
-        database=Database(dsn),
+        database=Database(dsn, pool_settings=PoolSettings.from_environment()),
         model=model,
         authorization=PlatformIAM(iam_base_url, aws_region),
         versions=versions,

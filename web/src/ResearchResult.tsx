@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { ApiError, request } from './api'
 import { activeResearch, readResearch, researchPath, safeSourceUrl } from './research-api'
 import type { ResearchAvailability, ResearchView } from './research-api'
+import { BriefInbox } from './BriefInbox'
 
 export function SourceReferences({ run, refs, diagnostic = false, citationOnly = false }: { run: ResearchView; refs: string[]; diagnostic?: boolean; citationOnly?: boolean }) {
   return <ul className="research-sources">{refs.map(ref => {
@@ -54,9 +55,42 @@ function BriefingSources({ run }: { run: ResearchView }) {
   </section>
 }
 
+const changeLabels: Record<string, string> = {
+  WORLD_CHANGE: 'A real-world development', KNOWLEDGE_CHANGE: 'Our understanding changed',
+  SOURCE_CORRECTION: 'A source corrected its report', REPEATED_INFORMATION: 'Repeated reporting',
+  HISTORICAL_DISCOVERY: 'An earlier event discovered later', NO_CHANGE: 'No change substantiated',
+  INDETERMINATE: 'Insufficient evidence to determine change',
+}
+
+export function Developments({ run }: { run: ResearchView }) {
+  if (run.status === 'COMPLETED' && run.knowledge_commit === 'CONFLICT') return <section aria-label="What changed"><h3>Reconciliation required</h3>
+    <p>Research is retained. Updating reusable understanding needs reconciliation with another investigation. The rejected interpretation is not current understanding; no final brief was published.</p>
+  </section>
+  if (run.status !== 'COMPLETED' || run.knowledge_commit !== 'COMMITTED' || !run.publication.eligible || !run.developments?.length) return null
+  return <section aria-label="What changed"><h3>What changed</h3>
+    {run.developments.map((item, index) => <article key={index}>
+      <h4>{item.title}</h4>
+      {!!item.changes.length && <p>{item.changes.map(change => changeLabels[change] || 'Qualified assessment').join('. ')}</p>}
+      {item.previous && <><strong>Previously understood</strong><SafeResearchSummaryText text={item.previous} run={run} /></>}
+      {item.understanding_status === 'INVALID' && <p>Prior conclusion invalidated</p>}
+      {item.understanding_status === 'SUPERSEDED' && <p>Superseded understanding</p>}
+      {item.understanding_status === 'DISPUTED' && <p>Conflicting evidence remains</p>}
+      <strong>Understanding recorded by this investigation</strong><SafeResearchSummaryText text={item.recorded || item.current || 'Interpretation unavailable'} run={run} />
+      <SafeResearchSummaryText text={item.explanation} run={run} />
+      <p className="note">{item.uncertainty}</p><p className="note">Applies to: {item.applicability}</p>
+      <p>{item.time.qualification}</p>
+      {item.time.effective_from && <p>Effective from {new Date(item.time.effective_from).toLocaleString()}</p>}
+      {item.time.planned_for && <p>{item.time.state === 'CANCELLED' ? 'Cancelled plan for' : 'Planned for'} {new Date(item.time.planned_for).toLocaleString()}</p>}
+      <p className="note">Investigated through {new Date(item.observed_at).toLocaleString()}.</p>
+      <SourceReferences run={run} refs={item.evidence_refs} />
+    </article>)}
+  </section>
+}
+
 export function ResearchSummary({ run }: { run: ResearchView }) {
   const completed = run.status === 'COMPLETED'
   const published = completed && run.publication.eligible && run.publication.disposition === 'PUBLISHED'
+    && run.knowledge_commit !== 'CONFLICT' && run.knowledge_commit !== 'WITHHELD'
   const deliverable = published && !!run.outcome && !!run.briefing
   const limitations = completed ? [...new Set([...(run.outcome?.limitations || []), ...(run.briefing?.limitations || [])])] : []
   return <div className="research-summary">
@@ -65,10 +99,12 @@ export function ResearchSummary({ run }: { run: ResearchView }) {
       run.status === 'QUEUED' ? 'Research queued' : run.status === 'RUNNING' ? 'Research in progress' : run.status.toLowerCase().replaceAll('_', ' ')}</p>
     {activeResearch(run) && <p>You can leave and return. This run will be retained for the accepted intent.</p>}
     {run.error && <p>{run.error}</p>}
+    {run.final_brief_status === 'WITHHELD' && <p role="status">A final brief could not be prepared faithfully. The evaluated research below is retained.</p>}
     {run.status === 'SUPERSEDED' && <p>This research belongs to an earlier intent and is no longer current.</p>}
     {run.status === 'REVOKED' && <p>Access to this research has been revoked.</p>}
     {run.status === 'COMPLETED' && !published && <p>Result withheld. {run.publication.reason}</p>}
     {published && !deliverable && <p>The retained briefing is unavailable. Refresh research to check the saved result.</p>}
+    <Developments run={run} />
     {deliverable && run.briefing && <>
       <h3>{run.briefing.title}</h3><SafeResearchSummaryText text={run.briefing.summary} run={run} />
       <ol className="research-findings">{run.briefing.findings.map(finding => <li key={finding.finding_ref}>
@@ -125,21 +161,25 @@ export function ResearchResult({ token, id, etag, onExpired }: { token: string; 
       const body = action === 'rerun' ? { rerun_of: value!.run!.run_id } : {}
       const run = await request<ResearchView>(path, token, body, controller.signal, action === 'cancel' ? undefined : { etag })
       if (controller.signal.aborted) return
-      setValue(previous => ({ available: previous?.available || false, run })); setRefresh(current => current + 1)
+      setValue(previous => ({ available: previous?.available || false, briefs_available: previous?.briefs_available, run })); setRefresh(current => current + 1)
     } catch (cause) { if (!controller.signal.aborted) { setValue(null); failure(cause) } }
     finally { inFlight.current = false; if (!controller.signal.aborted) setBusy(false) }
   }
-  return <section className="research-result" aria-labelledby="research-heading" aria-busy={busy}>
+  return <>{value?.briefs_available && <BriefInbox token={token} id={id} refreshKey={`${etag}-${value?.run?.status}-${refresh}`} onExpired={onExpired} />}
+    <section className="research-result" aria-labelledby="research-heading" aria-busy={busy}>
     <h2 id="research-heading">Research</h2>
     {error ? <><p role="alert">{error}</p><button className="quiet" disabled={busy} onClick={() => setRefresh(current => current + 1)}>Refresh research</button></> :
-      !value ? <p role="status">Loading research…</p> : value.run ? <><ResearchSummary run={value.run} />
+      !value ? <p role="status">Loading research…</p> : value.run ? <>
+        {value.run.final_brief_status === 'PUBLISHED' ? <details><summary>Research result</summary><ResearchSummary run={value.run} /></details> : <ResearchSummary run={value.run} />}
+        {value.available && value.run.scheduled && ['COMPLETED', 'FAILED', 'CANCELLED', 'REVOKED'].includes(value.run.status) &&
+          <button disabled={busy || !etag} onClick={() => void command()}>Research now</button>}
         {activeResearch(value.run) && <button className="quiet" disabled={busy} onClick={() => void command('cancel')}>Cancel research</button>}
-        {value.available && value.run.rerun_eligible === true && (value.run.status === 'COMPLETED' || value.run.status === 'FAILED') && <div className="research-rerun">
+        {value.available && !value.run.scheduled && value.run.rerun_eligible === true && (value.run.status === 'COMPLETED' || value.run.status === 'FAILED') && <div className="research-rerun">
           {value.run.status === 'FAILED' && <p className="note">The server has confirmed that this failed run is settled and eligible for a new attempt.</p>}
           <p className="note" id="research-rerun-notice">This starts a new research run within your approved budget.</p>
           <button className="quiet" disabled={busy || !etag} aria-describedby="research-rerun-notice" onClick={() => void command('rerun')}>Research again</button>
         </div>}</> :
       <><p>Not researched yet.</p>{value.available ? <button disabled={busy || !etag} onClick={() => void command()}>Research now</button> :
         <p className="note">Research is currently unavailable under the current execution, source access or budget controls.</p>}</>}
-  </section>
+  </section></>
 }

@@ -16,3 +16,7 @@
 - [ ] Store findings in the PR using redacted, reproducible evidence.
 
 **Do not claim complete onboarding until all required checks are evidenced.** Not every developer requires live research rights just to run unit tests.
+
+RES-05 final Validation evidence is recorded [separately](../quality/reports/res05-final-validation.md).
+Its exhausted private campaign must not be replayed; ordinary unpaid checks do not
+require model credentials. A new real-model run requires its own owner allowance.

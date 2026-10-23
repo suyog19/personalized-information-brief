@@ -11,9 +11,15 @@ on:
       - 'scripts/onboarding-scan-review.json'
       - '.github/workflows/onboarding-checks.yml'
   workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: onboarding-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   repository-integrity:
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     permissions:
       contents: read
     steps:

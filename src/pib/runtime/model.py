@@ -1,14 +1,17 @@
 """Durable model boundary beneath the existing Agent. No workflow/provider SDK."""
 
 import asyncio
+import hashlib
 import json
 import time
 
 from pydantic import BaseModel, ValidationError
 
-from pib.core.errors import ErrorCategory, PortError
+from pib.core.errors import ErrorCategory, ModelFailureDiagnostics, PortError
 from pib.core.types import VersionEnvelope
 from pib.identity.models import Principal
+from pib.model.capacity import OutputCapacityPolicy, check_capacity
+from pib.model.execution import execution_failure
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 from pib.model.schema import structured_schema
@@ -34,6 +37,7 @@ class DurableModelGateway:
         backoff_seconds: float = 0.25,
         input_token_price_usd: float = 0,
         output_token_price_usd: float = 0,
+        output_capacity_policy: OutputCapacityPolicy | None = None,
     ) -> None:
         self.provider = provider
         self.repository = repository
@@ -46,6 +50,7 @@ class DurableModelGateway:
         self.backoff_seconds = backoff_seconds
         self.input_token_price_usd = input_token_price_usd
         self.output_token_price_usd = output_token_price_usd
+        self.output_capacity_policy = output_capacity_policy
 
     def _event(self, name: str, operation_ref: str, attempt: int) -> None:
         self.telemetry.emit(
@@ -62,6 +67,9 @@ class DurableModelGateway:
         )
 
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
+        if self.output_capacity_policy:
+            request = self.output_capacity_policy.prepare(request, output_type)
+        check_capacity(request, output_type)
         request = ModelRequest.model_validate_json(request.model_dump_json())
         try:
             input_value = json.loads(request.input_json)
@@ -82,11 +90,25 @@ class DurableModelGateway:
                 }
             ),
             attribution={
+                **({"specialization": request.specialization} if request.specialization else {}),
+                **(
+                    {"actor_specialization_context": list(request.actor_specialization_context)}
+                    if request.actor_specialization_context
+                    else {}
+                ),
                 "provider": self.versions.model_provider,
                 "model": self.versions.model,
                 "prompt_version": request.prompt_version,
                 "schema_version": request.output_schema_version,
                 "max_output_tokens": request.max_output_tokens,
+                **(
+                    {
+                        "capacity_policy_ref": request.capacity_policy_ref,
+                        "capacity_role": request.capacity_role,
+                    }
+                    if request.capacity_policy_ref
+                    else {}
+                ),
                 "token_reservation": (
                     len(request.instructions.encode("utf-8"))
                     + len(request.input_json.encode("utf-8"))
@@ -114,16 +136,22 @@ class DurableModelGateway:
                 raise error
             if claimed.status == OperationStatus.SUCCEEDED:
                 try:
-                    response = ModelResponse.model_validate(claimed.result)
-                    output_type.model_validate(response.output)
+                    recorded_response = ModelResponse.model_validate(claimed.result)
+                    output_type.model_validate(recorded_response.output)
                 except ValidationError:
                     raise fail(
                         ErrorCategory.INVALID_STRUCTURED_OUTPUT, "RECORDED_MODEL_SCHEMA"
                     ) from None
                 self._event("replayed", request.operation_ref, claimed.attempt_count)
-                return response
+                return recorded_response
+            if claimed.status == OperationStatus.FAILED:
+                # Return only the retained error after accounting reconciliation,
+                # never the rejected output and never another provider attempt.
+                assert claimed.error is not None
+                raise PortError(claimed.error)
             self._event("requested", request.operation_ref, claimed.attempt_count)
             started = time.monotonic()
+            response = None
             try:
                 async with asyncio.timeout(self.timeout_seconds):
                     response = await self.provider.generate(request, output_type)
@@ -139,6 +167,12 @@ class DurableModelGateway:
                     "MODEL_TIMEOUT" if isinstance(error, TimeoutError) else "MODEL_OUTPUT_SCHEMA",
                     request.operation_ref,
                 )
+                if response is not None:
+                    control = execution_failure(control, request, "AFTER_RESPONSE", response)
+                elif isinstance(error, TimeoutError):
+                    # The deadline may interrupt the provider or an inner fence.
+                    # Without a receipt, never infer that no dispatch occurred.
+                    control = execution_failure(control, request, "DISPATCH")
                 await self._failure(claimed, control, round((time.monotonic() - started) * 1000))
                 raise control from None
             except PortError as error:
@@ -196,13 +230,83 @@ class DurableModelGateway:
     async def _failure(
         self, operation: RuntimeOperationRecord, error: PortError, latency_ms: int
     ) -> None:
+        if error.error.diagnostics is None and error.error.model_execution is None:
+            diagnostic = ModelFailureDiagnostics(
+                operation_fingerprint=hashlib.sha256(operation.operation_ref.encode()).hexdigest(),
+                model_fingerprint=hashlib.sha256(self.versions.model.encode()).hexdigest(),
+                completion_status="unknown",
+                financial_exposure="UNCONFIRMED",
+                max_output_tokens=int(str(operation.attribution["max_output_tokens"])),
+                latency_ms=latency_ms,
+            )
+            error = PortError(error.error.model_copy(update={"diagnostics": diagnostic}))
+        usage: dict[str, int | float] = {"latency_ms": latency_ms}
+        attribution = dict(operation.attribution)
+        evidence = error.error.model_execution
+        if evidence is not None:
+            if evidence.operation_ref != operation.operation_ref:
+                raise fail(ErrorCategory.INVALID_OPERATION, "MODEL_RECEIPT_IDENTITY")
+            attribution["model_execution_phase"] = evidence.phase
+            if evidence.phase == "BEFORE_DISPATCH":
+                usage["cost_usd"] = 0.0  # Proven by the guard, not inferred from a missing result.
+                attribution["financial_outcome"] = "NOT_DISPATCHED"
+            else:
+                cost = evidence.cost_usd
+                if (
+                    cost is None
+                    and evidence.input_tokens is not None
+                    and evidence.output_tokens is not None
+                    and self.input_token_price_usd > 0
+                    and self.output_token_price_usd > 0
+                ):
+                    cost = (
+                        evidence.input_tokens * self.input_token_price_usd
+                        + evidence.output_tokens * self.output_token_price_usd
+                    )
+                if cost is not None:
+                    usage["cost_usd"] = cost
+                    attribution["financial_outcome"] = "RECORDED"
+                else:
+                    attribution["financial_outcome"] = "UNRESOLVED"
+                for key in ("input_tokens", "output_tokens"):
+                    value = getattr(evidence, key)
+                    if value is not None:
+                        usage[key] = value
+                if evidence.provider_response_ref is not None:
+                    attribution["provider_response_ref"] = evidence.provider_response_ref
         failed = RuntimeOperationRecord.model_validate(
             {
                 **operation.model_dump(),
                 "status": OperationStatus.FAILED,
                 "error": error.error,
                 "error_code": error.error.code,
+                "attribution": attribution,
             }
         )
-        await self.repository.finish_operation(self.principal, failed, {"latency_ms": latency_ms})
+        await self.repository.finish_operation(self.principal, failed, usage)
+        if (
+            error.error.diagnostics is not None
+            or error.error.model_execution is not None
+            or error.error.authorization is not None
+        ):
+            self.telemetry.emit(
+                TelemetryEvent(
+                    name="model.failure_diagnostics",
+                    agent_run_id=self.agent_run_id,
+                    trace_ref=self.agent_run_id,
+                    attributes={
+                        "failure_code": error.error.code,
+                        "operation_ref": operation.operation_ref,
+                        "diagnostics": error.error.diagnostics.model_dump(mode="json")
+                        if error.error.diagnostics
+                        else None,
+                        "model_execution": error.error.model_execution.model_dump(mode="json")
+                        if error.error.model_execution
+                        else None,
+                        "authorization": error.error.authorization.model_dump(mode="json")
+                        if error.error.authorization
+                        else None,
+                    },
+                )
+            )
         self._event("failed", operation.operation_ref, operation.attempt_count)

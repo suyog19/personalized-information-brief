@@ -1,0 +1,35 @@
+{
+  "version": "longitudinal-execution-v0.6",
+  "parent_revision": "49c75c97168666e4aff942c7a22dc8efcec4523a",
+  "model": "gpt-6-sol",
+  "conditions": [
+    "personalized",
+    "baseline"
+  ],
+  "stages": [
+    "A",
+    "B",
+    "C"
+  ],
+  "transport": "existing RuntimeService.advance durable activity; Dapr transport not exercised in paid study",
+  "preconditions": "Authored synthetic accepted CanonicalIntent and explicit advisory, admitted with real DEV IAM. No Agent1 formation/learner study. Owned fixture tool; no HTTP source acquisition or paid search. PostgreSQL application role and existing restore fence.",
+  "criteria": "Frozen admission and cluster4-rubric-v0.1; independently inspect supported facts, proposal/review, committed World revisions, coverage, publication, exposure, commitments. Alternative justified outcomes allowed.",
+  "budget": "Shared original USD10 inclusive ceiling,100calls,600000input,60000output; no uncertain reservation release.",
+  "component_sha256": {
+    "src/pib/bootstrap/research_execution.py": "0f71e2fd32e356e1871f326eccba25151b46b1c99781d836958a734a174fac18",
+    "src/pib/agents/research/attention.py": "f5d289242d4c7fe5f30668d4cac57d805bb9ef24260c203321d7fb769e3eb343",
+    "src/pib/core/attention.py": "eab9ab849135fad0b874e1ef8ceeac1303e77f16e8b947aa540376c4ce5f3b6b",
+    "src/pib/agents/brief_composer.py": "a89399f36c1907caebb33a898ad1e6939fceb10aa7eba63e255bd29a86ec7601",
+    "src/pib/agents/research/agent.py": "221b52376ad384e8fd4006ae5091dab726e6003f7900d29bdee6817802ccf8ef",
+    "src/pib/agents/research/fulfilment.py": "b2670e75c5c6677083776109d8c73b2fffbe35bf3ec4dcdd4e237bb3021c2e89",
+    "src/pib/agents/research/models.py": "e3c69f4a40ea36afa4f684e7fa8a0a9fd419acf5534d3d93660721fc7bbccf16",
+    "src/pib/agents/research/skills.py": "8c5203f36c23521ba1c9248e0eca233d6215db400b2edb7eb8fedcd28e538d3a",
+    "src/pib/agents/research/__init__.py": "3665d2130badff31ef7b212d536e367780e4ff2dbf019d3a4ca90185f3e506c4",
+    "evals/attention/development/longitudinal-admission-v0.1.json": "7b8670e18d4314ae884902a17970106207274a2c296a61987a7041deeae453c4",
+    "scripts/cluster4_attention_study.py": "094e671c87df185d3ed545097e4de45f6509cc678e61bf883d50516e386227c6",
+    "scripts/cluster4_attention_longitudinal.py": "bbba048076985ae29cba2ecb1fe77a967b813cc9aab8873385596b6a88e495c8",
+    "src/pib/application/services/research.py": "69224262c1a6ecf9fb4e2cb697257ea97c236dbc3bce9425e1eb07174e8b65e0"
+  },
+  "parent_freeze_sha256": "6d2708e211ec1c0024e8d61d67f462b5412a499d8467a6a3d2bda4819fd89b94",
+  "reason": "A4 admission safely denied with no paid operation: recovery compared only top-level Research versions. Explicit Attention prompt capability attribution and settled/version-corrected failed-run rerun eligibility now reuse existing recovery. All financial/authorization/intent checks remain. No prior launch/receipt replaced."
+}

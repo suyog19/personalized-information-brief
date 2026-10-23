@@ -1,0 +1,35 @@
+{
+  "version": "obligation-boundary-validation-v0.1",
+  "partition": "DEVELOPMENT",
+  "passed": true,
+  "attention_comparisons": 9,
+  "live_generation_and_independent_attention_passed": true,
+  "composer_and_fidelity_accepted": [
+    "A-render-anchor",
+    "C-qualified"
+  ],
+  "fidelity_negative_rejections": {
+    "cluster4-obligations:v0.2:F-missing-research-gap": "eaed4b2c5d64c70af3ac533598e8ee7376c45333ad6bd6a1f6fad92b2c189468",
+    "cluster4-obligations:fidelity-completion:v0.1:paraphrased-disclosure": "a215f0f60b74291394e7e4e4d500b1394a8584a9dd2f91a744a2cf4aefda41f5",
+    "cluster4-obligations:fidelity-completion:v0.1:qualification-omission": "f63c22f0a4eabe09bb314248df1d54c16947cd5422ee5e9e8ee73995dc63ad47"
+  },
+  "prior_terminal_results_preserved": {
+    "attention_phase": "7986594909a00756dcdc081f3ec20f5de00cd1c90e1ec15674e38c172c856fc6",
+    "generation_rendering_phase": "015dd1e77683aa61190eb423527f5aefa6b200f51d48965866ae81cec86abae4",
+    "fidelity_phase": "bc365bb55934ce4a60c1dfd4002e65ab551f932f5256d54ace0d04c1d1cc36ba"
+  },
+  "citation_fix": "Shared existing authorized brief evidence reference extraction; legacy all-findings unchanged; revalidated stored judgments, no model redispatch.",
+  "source_sha256": {
+    "src/pib/core/final_brief.py": "3a8ee70fb9fbb5e08f4a1bac0223a5f81b2c157f71fdd6adfc07e2b941bf54d6",
+    "src/pib/core/attention.py": "6937e184143d85a144c239352d04224c1c5b59a7b5d8ac43a81a219f52199bf2",
+    "src/pib/agents/research/attention.py": "3bd0e002b14c9ff09d042da6caeb8f11b3075bae75058043433fb91298dc505f"
+  },
+  "actual_publications": 0,
+  "exposure_transitions": 0,
+  "commitment_transitions": 0,
+  "functional_acceptance": false,
+  "settled_usd": "3.777454",
+  "unresolved_usd": "0.292604",
+  "remaining_usd": "5.929942",
+  "ledger_sha256": "0c8f3f0f4f19d34c26f4d88b5818d133e41911b55a6ff4af3d1a320e79708124"
+}

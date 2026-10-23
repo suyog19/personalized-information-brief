@@ -1,136 +1,147 @@
 name: Foundation checks
 
 on:
-  push:
-    branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, sj-integrated]
     types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
   workflow_dispatch:
+    inputs:
+      profile:
+        description: Verification profile (FULL is explicit milestone regression)
+        type: choice
+        options: [FAST, INTEGRATION, FULL]
+        default: FAST
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: foundation-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  group: foundation-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  fast-python:
-    name: Fast Python checks
+  scope:
+    name: Verification scope
     runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      python: ${{ steps.scope.outputs.python }}
+      web: ${{ steps.scope.outputs.web }}
+      integration: ${{ steps.scope.outputs.integration }}
+      full: ${{ steps.scope.outputs.full }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: scope
+        env:
+          PROFILE: ${{ inputs.profile || 'AUTO' }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 scripts/ci_scope.py --profile "$PROFILE" --base "$BASE_SHA" --head "$HEAD_SHA"
+
+  fast-python:
+    name: Fast Python checks
+    needs: scope
+    if: needs.scope.outputs.python == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.11'
           cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements-runtime.lock
       - run: python -m pip install -e '.[dev,openai,runtime,iam]'
-      - run: python -m ruff check .
-      - run: python -m ruff format --check .
-      - run: python -m mypy
-      - run: python -m pytest tests/unit
-      - run: python -m pib.evaluation inspect-corpus --partition development
-      - run: python -m build
+      - name: Prepare native Linux TEST permission checks
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends acl
+      - run: python scripts/verify.py fast --part python
+      - name: Packaging compatibility (FULL only; built once)
+        if: needs.scope.outputs.full == 'true'
+        run: python -m build
 
   fast-web:
     name: Fast web checks
+    needs: scope
+    if: needs.scope.outputs.web == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: "24"
+          node-version: '24'
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
-      - run: npm test
-      - run: npm run build
-
-  browser:
-    name: Full browser tests
-    needs: [fast-python, fast-web]
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    runs-on: ubuntu-latest
-    defaults:
-      run:
         working-directory: web
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser
-
-  full-python:
-    name: Full Python tests (${{ matrix.python-version }})
-    needs: [fast-python, fast-web]
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.11", "3.14"]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
-          cache: pip
-      - run: python -m pip install -e '.[dev,openai,runtime,iam]'
-      - run: python -m pytest
-      - run: python -m build
+      - run: python3 scripts/verify.py fast --part web
 
   durable-runtime:
-    name: Full durable runtime (${{ matrix.python-version }})
-    needs: [fast-python, fast-web]
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    name: Integration Python 3.11 and browser
+    needs: [scope, fast-python, fast-web]
+    if: >-
+      always() && !cancelled() && needs.scope.result == 'success' &&
+      needs.scope.outputs.integration == 'true' &&
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      (needs.fast-python.result == 'success' || needs.fast-python.result == 'skipped') &&
+      needs.fast-web.result == 'success'
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.11", "3.14"]
+    timeout-minutes: 30
     env:
       PIB_TEST_POSTGRES_DSN: postgresql://postgres:pib-local@localhost:55432/pib_runtime_tests
       PIB_DAPR_POSTGRES_DSN: host=localhost port=55432 user=postgres password=pib-local dbname=pib sslmode=disable
-      PIB_TEST_DAPR: "1"
+      PIB_TEST_DAPR: '1'
       PIB_TEST_POSTGRES_CONTAINER: pib-runtime-postgres
       PIB_TEST_DAPRD: /tmp/pib-dapr/daprd
       PIB_TEST_DAPRD_PID_FILE: /tmp/pib-dapr/current-sidecar.pid
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: '3.11'
           cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements-runtime.lock
       - run: python -m pip install -e '.[dev,openai,runtime,iam]'
       - name: Start disposable PostgreSQL and real Dapr 1.18.4
         run: bash scripts/start_runtime_tests.sh
       - name: Real PostgreSQL transactions and A1–A14 failure injection
         run: |
           export PIB_TEST_DAPRD_PID="$(cat "$PIB_TEST_DAPRD_PID_FILE")"
-          python -m pytest tests/integration tests/runtime --junitxml=/tmp/runtime-results.xml
+          python -m pytest tests/integration tests/runtime --junitxml=/tmp/runtime-results.xml --basetemp=/tmp/pib-runtime-pytest
       - uses: actions/setup-node@v4
         with:
-          node-version: "24"
+          node-version: '24'
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - name: Prepare unpaid synthetic browser boundary
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('web/package-lock.json') }}
+      - name: Prepare browser regression and synthetic consent boundary
         working-directory: web
         run: |
           npm ci
           npm run build
           npx playwright install --with-deps chromium
-      - name: Synthetic owner HTTP consent with local composition and injected test policies
+      - name: Browser regression and synthetic owner HTTP consent (once)
         env:
-          PIB_CONSENT_TEST_ID: ci-${{ github.run_id }}-${{ matrix.python-version }}
+          PIB_CONSENT_TEST_ID: ci-${{ github.run_id }}-${{ github.run_attempt }}
           PIB_CONSENT_LOCAL_URL: http://127.0.0.1:18145
         run: |
           python -m tests.standard_local_server > /tmp/pib-dapr/consent-http.log 2>&1 &
@@ -138,17 +149,125 @@ jobs:
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           ready=0
           for attempt in $(seq 1 60); do
+            kill -0 "$server_pid" || break
             if curl --fail --silent http://127.0.0.1:18145/ >/dev/null; then ready=1; break; fi
             sleep 1
           done
           test "$ready" = 1
           cd web
-          npm run test:browser -- consent-local.spec.ts
+          npm run test:browser
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: runtime-evidence-${{ matrix.python-version }}
+          name: runtime-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             /tmp/runtime-results.xml
             /tmp/pib-dapr/*.log
+            /tmp/pib-runtime-pytest/**/*.log
             web/test-results/
+      - name: Stop owned disposable PostgreSQL and Dapr
+        if: always()
+        run: |
+          if test -f "$PIB_TEST_DAPRD_PID_FILE"; then
+            kill "$(cat "$PIB_TEST_DAPRD_PID_FILE")" 2>/dev/null || true
+          fi
+          docker rm -f pib-runtime-postgres || true
+
+  cohort:
+    name: Eight-user TEST cohort and browser
+    needs: [scope, fast-python, fast-web]
+    if: >-
+      always() && !cancelled() && needs.scope.result == 'success' &&
+      needs.scope.outputs.integration == 'true' &&
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      (needs.fast-python.result == 'success' || needs.fast-python.result == 'skipped') &&
+      needs.fast-web.result == 'success'
+    # Named supported LTS: use its preinstalled Chromium libraries, verified below.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Prepare Linux ACL and TEST image prerequisites
+        timeout-minutes: 2
+        run: |
+          # Included in the named hosted image. Missing prerequisites fail closed.
+          command -v getfacl
+          command -v setfacl
+          docker pull postgres:17.6-alpine
+          for target in sidecar placement scheduler; do
+            docker build --target "$target" -t "pii-dapr-$target:local-dev" -f infra/dapr/Dockerfile infra/dapr
+          done
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ubuntu24.04-${{ runner.arch }}-${{ hashFiles('web/package-lock.json') }}
+      - name: Prepare isolated cohort browser and matching UI assets
+        timeout-minutes: 3
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          # Browser revisions come from npm ci's lock, even on a cache miss.
+          # Do not reinstall optional fonts/X11 tools from apt on every fresh VM.
+          npx --no-install playwright install chromium
+          node ../scripts/ci_chromium_smoke.cjs
+      - name: Require 8 journeys, 64 sessions, 1 restart and 2 browser tests
+        id: cohort
+        timeout-minutes: 7
+        run: python -m scripts.ci_cohort
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.cohort.outputs.directory != ''
+        timeout-minutes: 1
+        with:
+          name: cohort-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            ${{ steps.cohort.outputs.directory }}/manifest.json
+            ${{ steps.cohort.outputs.directory }}/evidence/
+
+  gate:
+    name: Foundation gate
+    needs: [scope, fast-python, fast-web, durable-runtime, cohort]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Enforce selected checks on the latest head
+        env:
+          SCOPE_RESULT: ${{ needs.scope.result }}
+          PYTHON_REQUIRED: ${{ needs.scope.outputs.python }}
+          WEB_REQUIRED: ${{ needs.scope.outputs.web }}
+          INTEGRATION_REQUIRED: ${{ needs.scope.outputs.integration }}
+          PYTHON_RESULT: ${{ needs.fast-python.result }}
+          WEB_RESULT: ${{ needs.fast-web.result }}
+          INTEGRATION_RESULT: ${{ needs.durable-runtime.result }}
+          COHORT_RESULT: ${{ needs.cohort.result }}
+          DRAFT: ${{ github.event.pull_request.draft || false }}
+        run: |
+          test "$DRAFT" != true
+          test "$SCOPE_RESULT" = success
+          for boundary in PYTHON WEB INTEGRATION; do
+            required="${boundary}_REQUIRED"
+            result="${boundary}_RESULT"
+            if test "${!required}" = true; then
+              test "${!result}" = success
+            else
+              test "${!result}" = skipped
+            fi
+          done
+          if test "$INTEGRATION_REQUIRED" = true; then
+            test "$COHORT_RESULT" = success
+          else
+            test "$COHORT_RESULT" = skipped
+          fi

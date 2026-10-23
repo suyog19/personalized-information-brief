@@ -1,4 +1,26 @@
+**23 October 2026: new developers should use the [short cross-platform guide](developer-quickstart.md).**
+`python dev.py up` needs no AWS SSO or provider keys and uses its own disposable
+installation. This document describes the existing Windows owner/operator DEV
+stack; its AWS requirements apply to real Platform IAM/provider execution.
+
+**21 October 2026: provider setup correction.** The
+[Provider Administration guide](provider-administration-local-dev.md) supersedes
+earlier normal-app provider/model enablement instructions below. Initial Admin
+startup needs no provider keys. PostgreSQL governs enablement/model selection;
+configured provider budgets are stored **but not yet enforced**. Existing campaign
+and programme financial safeguards remain binding. Earlier deployment/evidence
+instructions remain historical and do not grant new spending authority.
+
 # Local Docker DEV: Responsibility #1
+
+Cluster 6 continuation: [integrated engineering/setup report](../implementation/cluster6-engineering-report-v0.2.md).
+The Provider Administration candidate extends migrations through 0042. Semantic execution requires a **new** approved
+inclusive allowance; no calls are authorized by engineering implementation alone.
+Explicit optional `PIB_LOCAL_CONVERSATION_CONFIG` and `PIB_LOCAL_FEEDBACK_CONFIG`
+point to approved JSON files inside the existing `/acceptance` mount. Missing or
+incompatible identity, privacy, restore, source or financial configuration fails
+closed. Leave them unset for ordinary unfunded startup. No new DEV IAM permission
+or cloud resource is introduced. Earlier setup details below retain their dates.
 
 This workbench runs the existing production composition: PostgreSQL, Dapr
 Workflow, PlatformIAM, OpenAI and canonicalization. It is local Windows DEV;
@@ -10,13 +32,18 @@ platform IAM requests go only to `https://api-dev.suyogjoshi.com`.
   and enough memory for Python, PostgreSQL and Dapr.
 - Windows PowerShell 5.1 or newer, AWS CLI v2, and the two profiles in
   [AWS DEV access](aws-dev-access.md).
-- `OPENAI_API_KEY` in the calling process environment, obtained from your
-  existing secret source. Never paste it into a command saved in shell history.
-- Host Python 3.11+ with `.[dev,openai,runtime,iam]` for repository checks and
-  the explicit smoke client. The image uses Python 3.14 and hash-locked Linux
+- A provider API key from your existing approved source only when separately
+  authorized paid execution needs it. Initial Admin startup needs no provider key.
+  Never paste credentials into a command saved in shell history.
+- Host Python 3.11 with `.[dev,openai,runtime,iam]` for repository checks and
+  the explicit smoke client. The image uses Python 3.11 and hash-locked Linux
   dependencies; Docker/Dapr/PostgreSQL bases are pinned by digest.
 
-The model is `gpt-6-sol`. Defaults preserve the existing Runtime smoke rates:
+Python 3.11 is the sole supported baseline. Future upgrades need separate
+evaluation and approval. See the [CI/local profiles](ci-execution-policy.md).
+
+The supported OpenAI selection is `gpt-6-sol`; PostgreSQL initially leaves it
+unselected and the provider disabled. Defaults preserve the existing Runtime smoke rates:
 standard input $2/M and output $10/M, per-token values `0.000002` and `0.000010`
 from `scripts/runtime_smoke_worker.py` and the recorded Runtime evidence.
 They are conservative estimates without cached-input discounts.
@@ -112,6 +139,11 @@ Invoke-RestMethod http://127.0.0.1:8123/healthz
 .\scripts\local-dev.ps1 readiness
 .\scripts\verify-local-dev.ps1
 ```
+
+For an encrypted credential installation, add `-ProviderCredentials` to the
+launcher and verifier commands above. The verifier refuses to restart an encrypted
+runtime without that switch. It performs writes/restarts and requires separate
+owner-approved maintenance; see [credential operations](provider-credentials-local-dev.md).
 
 `healthz` returns only dependency booleans, including a currently connected
 workflow worker; it reveals no run/user data and makes no model request.
@@ -236,3 +268,14 @@ bearer sessions, OTPs or credential exports. `.dockerignore` is a build-context
 allowlist excluding caches, local secrets, tests and evaluation artifacts.
 Use `git diff --check`, secret-pattern checks and the regular test/lint/type/build
 checks before committing. Keep the implementation PR unmerged for review.
+
+
+### Single-attempt funded local allowances
+
+A newly approved local acceptance ledger can opt into
+`single_attempt_per_operation: true`. Before provider dispatch, the local funding
+wrapper then rejects repeated operation identities and stops all further calls
+if an earlier entry is incomplete or lacks token usage. Reservations remain
+retained. Existing ledgers without this option keep their previous behavior.
+This complements the SDK's disabled retries; it does not authorize new spend,
+release reserves, change Runtime contracts or replenish an old allowance.

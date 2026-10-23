@@ -5,14 +5,18 @@ from typing import Any, Literal, Protocol
 
 from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 
-from pib.core.research_review import IndependentResearchReview, PublicationDisposition
+from pib.core.conversation import FocusedInvestigationScope
+from pib.core.research_review import ResearchCompletion as ResearchCompletion
 from pib.core.types import Contract
 from pib.identity.models import Principal
-from pib.persistence.research import ResearchAdmission, ResearchPublication, ResearchStorageRecord
+from pib.persistence.research import ResearchAdmission, ResearchStorageRecord
 from pib.runtime.models import ResourceLimits, StartRequest
 
 
 class ResearchProgram(Contract):
+    specialization_skill_ids: tuple[str, ...] = Field(
+        default=(), max_length=8, exclude_if=lambda v: not v
+    )
     program_ref: str = Field(min_length=1, max_length=128)
     approval_ref: str = Field(min_length=1, max_length=512)
     approved_budget_usd: float = Field(gt=0, allow_inf_nan=False)
@@ -27,9 +31,45 @@ class ResearchProgram(Contract):
     source_policy_ref: str
     limits: ResourceLimits
     stage: Literal["DEVELOPMENT", "UAT"] = "DEVELOPMENT"
+    brief_composition_approval_ref: str | None = Field(
+        default=None, min_length=1, max_length=512, exclude_if=lambda value: value is None
+    )
+    recurring_approval_ref: str | None = Field(
+        default=None, min_length=1, max_length=512, exclude_if=lambda value: value is None
+    )
+    world_knowledge_approval_ref: str | None = Field(
+        default=None, min_length=1, max_length=512, exclude_if=lambda value: value is None
+    )
+    attention_approval_ref: str | None = Field(
+        default=None, min_length=1, max_length=512, exclude_if=lambda value: value is None
+    )
+    communication_meaning_version: Literal["v0.1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    personalization_approval_ref: str | None = Field(
+        default=None, min_length=1, max_length=512, exclude_if=lambda value: value is None
+    )
+
+    @property
+    def execution_supported(self) -> bool:
+        """Retain experimental artifacts without admitting the unfinished v0.1 path.
+
+        Development integration is not functional acceptance. Historical-reference
+        admission and prompt attribution must be corrected before re-enabling it.
+        This property is not a new serialized flag or a change to historic schemas.
+        """
+        return self.communication_meaning_version is None
 
     @model_validator(mode="after")
     def coherent(self) -> "ResearchProgram":
+        if len(set(self.specialization_skill_ids)) != len(self.specialization_skill_ids) or any(
+            not item.strip() or len(item) > 80 for item in self.specialization_skill_ids
+        ):
+            raise ValueError("specialization grants need distinct bounded identifiers")
+        if self.communication_meaning_version and not self.attention_approval_ref:
+            raise ValueError("reviewed communication meaning requires approved Attention")
+        if self.attention_approval_ref and self.brief_composition_approval_ref is None:
+            raise ValueError("attention requires approved final communication scope")
         if self.uat_reserve_usd >= self.approved_budget_usd:
             raise ValueError("UAT reserve must leave a development allowance")
         if self.limits.max_attempts != 1 or self.limits.max_tool_calls < 1:
@@ -38,6 +78,9 @@ class ResearchProgram(Contract):
 
 
 class ResearchLaunch(Contract):
+    focused_scope: FocusedInvestigationScope | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     admission: ResearchAdmission
     start: StartRequest
     program: ResearchProgram
@@ -86,20 +129,19 @@ class SourcePermit(Contract):
     lineage_rights_refs: tuple[str, ...] = Field(default=(), max_length=6)
 
 
-class ResearchCompletion(Contract):
-    proposal: ResearchPublication
-    review: IndependentResearchReview
-    disposition: PublicationDisposition
-
-
 class ResearchSessionPort(Protocol):
     async def admit(self, principal: Principal, launch: ResearchLaunch) -> ResearchLaunch: ...
     async def launch(self, principal: Principal, run_ref: str) -> ResearchLaunch | None: ...
-    async def latest(self, principal: Principal, tracking_id: str) -> ResearchLaunch | None: ...
+    async def latest(
+        self, principal: Principal, tracking_id: str, *, on_demand_only: bool = False
+    ) -> ResearchLaunch | None: ...
     async def event(
         self, principal: Principal, run_ref: str, event: ResearchEvent
     ) -> ResearchEvent: ...
     async def live_record(self, principal: Principal, run_ref: str) -> ResearchStorageRecord: ...
+    async def retained_record(
+        self, principal: Principal, run_ref: str
+    ) -> ResearchStorageRecord: ...
     async def reserve(
         self,
         principal: Principal,

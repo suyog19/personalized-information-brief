@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "qe-nfr-v0.1"
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]+(?:@v[0-9]+)?$"
+          },
+          "capability_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "service_class": {
+            "type": "string",
+            "minLength": 1
+          },
+          "workload": {
+            "type": "string",
+            "minLength": 1
+          },
+          "metric": {
+            "type": "string",
+            "minLength": 1
+          },
+          "method": {
+            "type": "string",
+            "minLength": 1
+          },
+          "targets": {
+            "type": "object",
+            "properties": {
+              "development": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pilot": {
+                "type": "string",
+                "minLength": 1
+              },
+              "production": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "development",
+              "pilot",
+              "production"
+            ],
+            "additionalProperties": false
+          },
+          "target_state": {
+            "const": "PROPOSED"
+          },
+          "breach_consequence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_state": {
+            "const": "NOT_RUN"
+          }
+        },
+        "required": [
+          "id",
+          "capability_ids",
+          "owner",
+          "service_class",
+          "workload",
+          "metric",
+          "method",
+          "targets",
+          "target_state",
+          "breach_consequence",
+          "evidence_state"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "requirements"
+  ],
+  "additionalProperties": false
+}

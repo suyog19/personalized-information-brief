@@ -7,6 +7,7 @@ from typing import Any, Protocol, TypeVar
 
 from pydantic import ValidationError
 
+from pib.application.fulfilment import FulfilmentService
 from pib.application.knowledge_product import (
     ControlMutation,
     CorrectionMutation,
@@ -21,13 +22,32 @@ from pib.application.models import (
     TrackingList,
     TrackingView,
 )
+from pib.application.provider_administration import (
+    ProviderAdministration,
+    ProviderConfigurationBatch,
+    ProviderControlUpdate,
+    is_admin,
+)
+from pib.application.provider_credentials import (
+    CredentialMutation,
+    CredentialUpdate,
+    ProviderCredentials,
+)
+from pib.application.services.conversations import (
+    ConversationApplicationService,
+    OpenConversation,
+    SubmitConversation,
+)
 from pib.application.services.research import ResearchApplicationService
 from pib.application.services.tracking import TrackingService
 from pib.application.workbench import ResearchWorkbench
+from pib.core.attention import AttentionFeedback
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import Contract
 from pib.identity.models import Principal
 from pib.memory.user_knowledge import KnowledgeConflict, KnowledgeDenied
+from pib.persistence.research_execution import utc_now
+from pib.runtime.policy import fingerprint
 
 Message = dict[str, Any]
 Receive = Callable[[], Awaitable[Message]]
@@ -47,6 +67,10 @@ class Authentication(Protocol):
 
 
 ERRORS = {
+    "CREDENTIAL_CHANGE_UNCONFIRMED": (
+        503,
+        "Credential change unconfirmed. Refresh status before retrying.",
+    ),
     "NOT_AUTHENTICATED": (401, "Please sign in to continue."),
     "NOT_FOUND": (404, "We couldn't find that item."),
     "CONFLICT": (409, "This has changed since you opened it. Please refresh and try again."),
@@ -63,7 +87,15 @@ class ProductAPI:
         knowledge: KnowledgeProduct | None = None,
         workbench: ResearchWorkbench | None = None,
         research: ResearchApplicationService | None = None,
+        monitoring: FulfilmentService | None = None,
+        conversations: ConversationApplicationService | None = None,
+        administration: ProviderAdministration | None = None,
+        credentials: ProviderCredentials | None = None,
     ) -> None:
+        self.administration = administration
+        self.credentials = credentials
+        self.conversations = conversations
+        self.monitoring = monitoring
         self.research = research
         self.workbench = workbench
         self.knowledge = knowledge
@@ -109,11 +141,222 @@ class ProductAPI:
                     raise ProductError("UNAVAILABLE") from None
                 raise ProductError("NOT_AUTHENTICATED") from None
             method, path = scope["method"], scope["path"]
+            if path.startswith("/api/v1/admin/"):
+                if self.administration is None or not is_admin(principal):
+                    raise ProductError("NOT_FOUND")
+                if scope.get("query_string", b""):
+                    raise ProductError("INVALID_REQUEST")
+                credential_route = re.fullmatch(
+                    r"/api/v1/admin/providers/([a-z][a-z0-9_]{0,63})/credential", path
+                )
+                if credential_route:
+                    if self.credentials is None:
+                        raise ProductError("UNAVAILABLE")
+                    provider = credential_route[1]
+                    self.credentials.authorize(principal, provider)
+                    if method == "GET":
+                        credential_result = await self.credentials.status(principal, provider)
+                        await self.reply(
+                            send,
+                            503 if credential_result["status"] == "unavailable" else 200,
+                            credential_result,
+                        )
+                    elif method in {"PUT", "DELETE"}:
+                        if (
+                            headers.get(b"content-type", b"").split(b";", 1)[0]
+                            != b"application/json"
+                        ):
+                            raise ProductError("INVALID_REQUEST")
+                        command = CredentialUpdate if method == "PUT" else CredentialMutation
+                        credential_result = await self.credentials.mutate(
+                            principal, provider, parse(command, await self.body(receive))
+                        )
+                        await self.reply(send, 200, credential_result)
+                    else:
+                        raise ProductError("NOT_FOUND")
+                    return
+                if method == "GET" and path == "/api/v1/admin/providers":
+                    result = await self.administration.list(principal)
+                elif method == "PUT" and path == "/api/v1/admin/providers":
+                    if headers.get(b"content-type", b"").split(b";", 1)[0] != b"application/json":
+                        raise ProductError("INVALID_REQUEST")
+                    result = await self.administration.batch(
+                        principal, parse(ProviderConfigurationBatch, await self.body(receive))
+                    )
+                elif method == "PUT":
+                    if headers.get(b"content-type", b"").split(b";", 1)[0] != b"application/json":
+                        raise ProductError("INVALID_REQUEST")
+                    root = re.fullmatch(r"/api/v1/admin/providers/([a-z][a-z0-9_]{0,63})", path)
+                    if root:
+                        result = await self.administration.update(
+                            principal,
+                            root[1],
+                            parse(ProviderControlUpdate, await self.body(receive)),
+                        )
+                        await self.reply(send, 200, result)
+                        return
+                    raise ProductError("NOT_FOUND")
+                else:
+                    raise ProductError("NOT_FOUND")
+                await self.reply(send, 200, result)
+                return
+            conversation_route = re.fullmatch(
+                r"/api/v1/tracking/(trk_[a-f0-9]{32})/briefs/(brf_[a-f0-9]{32})/conversations"
+                r"(?:/(cvt_[a-f0-9]{32})(?:/(turns|close|cancel|remove))?)?",
+                path,
+            )
+            if conversation_route:
+                if self.conversations is None:
+                    raise ProductError("UNAVAILABLE")
+                if scope.get("query_string", b""):
+                    raise ProductError("INVALID_REQUEST")
+                identity, brief_ref, thread_ref, action = conversation_route.groups()
+                if method == "GET" and action is None:
+                    result = (
+                        await self.conversations.read(principal, identity, brief_ref, thread_ref)
+                        if thread_ref
+                        else await self.conversations.list(principal, identity, brief_ref)
+                    )
+                elif method == "POST":
+                    if headers.get(b"content-type", b"").split(b";", 1)[0] != b"application/json":
+                        raise ProductError("INVALID_REQUEST")
+                    body = await self.body(receive)
+                    if thread_ref is None:
+                        result = await self.conversations.create(
+                            principal, identity, brief_ref, parse(OpenConversation, body)
+                        )
+                    elif action == "turns":
+                        result = await self.conversations.submit(
+                            principal,
+                            identity,
+                            brief_ref,
+                            thread_ref,
+                            parse(SubmitConversation, body),
+                        )
+                    elif action in {"close", "remove"}:
+                        if (
+                            set(body) != {"expected_revision"}
+                            or type(body["expected_revision"]) is not int
+                            or body["expected_revision"] < 0
+                        ):
+                            raise ProductError("INVALID_REQUEST")
+                        await self.conversations.parent(principal, identity, brief_ref)
+                        transition = (
+                            self.conversations.repository.close
+                            if action == "close"
+                            else self.conversations.repository.remove
+                        )
+                        await transition(
+                            principal, identity, brief_ref, thread_ref, body["expected_revision"]
+                        )
+                        result = (
+                            {"removed": True}
+                            if action == "remove"
+                            else await self.conversations.read(
+                                principal, identity, brief_ref, thread_ref
+                            )
+                        )
+                    elif action == "cancel":
+                        if (
+                            set(body) != {"turn_id"}
+                            or not isinstance(body["turn_id"], str)
+                            or not re.fullmatch(r"ctn_[a-f0-9]{32}", body["turn_id"])
+                            or self.conversations.dispatcher is None
+                        ):
+                            raise ProductError("INVALID_REQUEST")
+                        current = await self.conversations.read(
+                            principal, identity, brief_ref, thread_ref
+                        )
+                        if body["turn_id"] not in {t["id"] for t in current["turns"]}:
+                            raise ProductError("NOT_FOUND")
+                        await self.conversations.dispatcher.cancel(principal, body["turn_id"])
+                        result = await self.conversations.read(
+                            principal, identity, brief_ref, thread_ref
+                        )
+                    else:
+                        raise ProductError("INVALID_REQUEST")
+                else:
+                    raise ProductError("INVALID_REQUEST")
+                await self.reply(send, 200, result)
+                return
             if method == "GET" and path == "/api/v1/capabilities":
                 allowed = self.workbench is not None and await self.workbench.permitted(principal)
-                await self.reply(send, 200, {"research_workbench": allowed})
+                await self.reply(
+                    send,
+                    200,
+                    {
+                        "research_workbench": allowed,
+                        **(
+                            {"provider_administration": True}
+                            if self.administration is not None and is_admin(principal)
+                            else {}
+                        ),
+                    },
+                )
                 return
             diagnostics = re.fullmatch(r"/api/v1/tracking/(trk_[a-f0-9]{32})/workbench", path)
+            feedback_route = re.fullmatch(
+                r"/api/v1/tracking/(trk_[a-f0-9]{32})/briefs/(brf_[a-f0-9]{32})/feedback", path
+            )
+            if feedback_route:
+                if method != "POST" or self.research is None or self.research.briefs is None:
+                    raise ProductError("NOT_FOUND")
+                if headers.get(b"content-type", b"").split(b";", 1)[0] != b"application/json":
+                    raise ProductError("INVALID_REQUEST")
+                body = await self.body(receive)
+                if set(body) != {"idempotency_key", "kind", "expression", "scope"}:
+                    raise ProductError("INVALID_REQUEST")
+                key = body.pop("idempotency_key")
+                if not isinstance(key, str) or not re.fullmatch(r"[a-zA-Z0-9-]{1,128}", key):
+                    raise ProductError("INVALID_REQUEST")
+                feedback = parse(
+                    AttentionFeedback,
+                    {
+                        **body,
+                        "feedback_ref": "atf_" + fingerprint(key)[:32],
+                        "brief_ref": feedback_route[2],
+                        "recorded_at": utc_now(),
+                    },
+                )
+                await self.research.briefs.feedback(
+                    principal, feedback_route[1], feedback_route[2], feedback
+                )
+                await self.reply(send, 200, {"recorded": True})
+                return
+            brief_route = re.fullmatch(
+                r"/api/v1/tracking/(trk_[a-f0-9]{32})/briefs"
+                r"(?:/(brf_[a-f0-9]{32})(/sources)?)?",
+                path,
+            )
+            if brief_route:
+                identity, brief_ref, sources = brief_route.groups()
+                if method != "GET":
+                    raise ProductError("INVALID_REQUEST")
+                if self.research is None or self.research.briefs is None:
+                    raise ProductError("UNAVAILABLE")
+                from urllib.parse import parse_qs
+
+                try:
+                    raw_query = scope.get("query_string", b"")
+                    if len(raw_query) > 1024:
+                        raise ProductError("INVALID_REQUEST")
+                    query = parse_qs(raw_query.decode("ascii"), keep_blank_values=True)
+                except UnicodeError:
+                    raise ProductError("INVALID_REQUEST") from None
+                if set(query) - {"before"} or any(len(v) != 1 for v in query.values()):
+                    raise ProductError("INVALID_REQUEST")
+                before = query.get("before", [None])[0]
+                if before is not None and not re.fullmatch(r"brf_[a-f0-9]{32}", before):
+                    raise ProductError("INVALID_REQUEST")
+                result = (
+                    await self.research.briefs.read(
+                        principal, identity, brief_ref, sources_only=bool(sources)
+                    )
+                    if brief_ref
+                    else await self.research.briefs.list(principal, identity, before=before)
+                )
+                await self.reply(send, 200, result)
+                return
             if method == "GET" and diagnostics:
                 if self.workbench is None:
                     raise ProductError("NOT_FOUND")
@@ -131,6 +374,50 @@ class ProductAPI:
                     principal, diagnostics[1], token[1:-1], run_ref=selected
                 )
                 await self.reply(send, 200, details.model_dump(mode="json"))
+                return
+            monitoring_route = re.fullmatch(
+                r"/api/v1/tracking/(trk_[a-f0-9]{32})/monitoring(?:/(pause|res"
+                "ume|complete|reactivate))?",
+                path,
+            )
+            if monitoring_route:
+                identity, action = monitoring_route.groups()
+                if self.monitoring is None:
+                    await self.service.owned(principal, identity)
+                    if method == "GET" and action is None:
+                        await self.reply(
+                            send,
+                            200,
+                            {
+                                "status": "NOT_MONITORED",
+                                "reason": "Monitoring is unavailable.",
+                                "next_investigation": None,
+                                "history": [],
+                            },
+                        )
+                        return
+                    raise ProductError("UNAVAILABLE")
+                if method == "GET" and action is None:
+                    query = scope.get("query_string", b"")
+                    cursor = re.fullmatch(rb"before=(occ_[a-f0-9]{32})", query) if query else None
+                    if query and cursor is None:
+                        raise ProductError("INVALID_REQUEST")
+                    result = await self.monitoring.read(
+                        principal, identity, before=cursor[1].decode("ascii") if cursor else None
+                    )
+                elif method == "POST" and action:
+                    if (
+                        headers.get(b"content-type", b"").split(b";", 1)[0] != b"application/json"
+                        or await self.body(receive) != {}
+                    ):
+                        raise ProductError("INVALID_REQUEST")
+                    token = headers.get(b"if-match", b"").decode("ascii", errors="ignore")
+                    if not re.fullmatch(r'"[a-f0-9]{32}"', token):
+                        raise ProductError("INVALID_REQUEST")
+                    result = await self.monitoring.control(principal, identity, token[1:-1], action)
+                else:
+                    raise ProductError("NOT_FOUND")
+                await self.reply(send, 200, result)
                 return
             research_route = re.fullmatch(
                 r"/api/v1/tracking/(trk_[a-f0-9]{32})/research(?:/(res_[a-f0-9]{32})(/cancel)?)?",

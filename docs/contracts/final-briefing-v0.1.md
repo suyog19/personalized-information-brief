@@ -1,0 +1,261 @@
+# Final briefing contract v0.1
+
+## Cluster 4 opt-in selection extension, 16 October 2026
+
+The owner-approved [Attention Intelligence record](../architecture/cluster4-attention-intelligence-v0.1.md)
+adds `brief-selection-v0.1`, `selected-brief-content-v0.1`, composition prompt v0.3 and
+independent fidelity v0.5 for the separately admitted attention path. Original
+`FinalBriefContent`/`validate_content` all-findings semantics, default serialization,
+legacy fingerprints and historical records are preserved.
+
+Selection exhaustively covers the full evaluated outcome. Every finding is sent,
+explicitly deferred, suppressed, blocked or awaiting bounded research; protected
+findings and required occurrences cannot be silently filtered. Group associations
+are opaque communication references, never factual identity merges. Missing or
+unresolved policy retains conservative full coverage. Canonical communication meaning
+is interpreted in the holistic proposal and separately reviewed against the complete
+accepted need; application controls cannot relax an already accepted binding policy.
+
+Selected composition receives the full evaluated research plus content-free selection,
+never personal narratives, attention rationale or private review prose. It preserves
+all material qualifications and unresolved requirements, including those associated
+with omitted findings. Independent attention omission review and independent final
+fidelity remain distinct vetoes. Application persistence verifies the exact committed
+selection fingerprint and current dependencies in the publication transaction.
+Only successful authoritative publication creates exposure/fulfilment; silence,
+decisions, composition failure and transaction rollback do not.
+
+Private personally derived explanations/reviews follow D1 generation/source/task
+invalidation and the existing privileged purge. Factual final snapshots keep their
+accepted immutable history/read/source-rights lifecycle. No original briefing contract,
+independent publication authority or retention exception is weakened by this extension.
+Provider compatibility and real-model semantic acceptance remain separate pending gates.
+
+14 October local follow-up: the separately versioned
+[fidelity v0.3 clarification](final-briefing-fidelity-v0.3.md) specifies the
+research-sufficiency/composition-fidelity boundary. Original v0.1/v0.2 semantics
+and historical attribution below remain the prior contract record; the clarification
+does not change deterministic authority or rewrite published history.
+
+Cluster 1 development implementation; independent review and live semantic gates
+remain open. CanonicalIntent and existing Research Agent contracts are unchanged.
+
+## Authority and communication
+
+`BriefComposer` is a downstream ModelPort capability, not an acquiring Research
+Agent. `BriefInput` contains accepted semantic requirements and lineage, an
+eligible evaluated outcome, bounded inspected observations/assessments, review
+caveats and evidence cutoff. It excludes original private conversation, owner
+identities, user memory and external tool access. Technical privacy and byte
+bounds apply before any model request. Only licensed, authorized research is
+eligible. Search candidates cannot establish evidence.
+
+`FinalBriefContent` supports title, cited summary, findings, optional cited
+explanation, uncertainties, limitations and unresolved requirements. No optional
+section is required to contain meaningless text. Summary/explanation references
+approved findings; displayed findings reference their supported observations.
+All exact material qualifications and unresolved requirements are preserved.
+
+Structural validation, passage/citation closure and independent semantic fidelity
+are separate. The reviewer checks all narrative including title for invention,
+omission, incorrect attribution, strengthened certainty and misleading emphasis.
+Every objection in fidelity v0.2 cites known canonical-intent/outcome/finding/source
+references. Uncited or foreign-reference judgments cannot authorize publication.
+Fidelity fingerprints bind complete input and content. ACCEPT with a material or
+critical objection is still a veto. Correct IDs alone never prove entailment.
+At most one revision/fidelity recheck is permitted. No unreviewed fallback can
+publish. Durable provider failures and uncertain charges are not automatically
+repeated. Evaluated research is retained separately on composition failure,
+subject to its existing lifecycle; it is never labeled a successful final brief.
+
+Versions: `brief-composer-v0.1`, `brief-composition-v0.1`,
+`final-brief-content-v0.1`, `brief-fidelity-v0.2`. Model/provider attribution is
+recorded separately for each attempt and fidelity call. Historic fidelity v0.1
+snapshots remain readable; new publications require the active cited v0.2 review.
+The original authored Development corpus remains unchanged, with execution plan
+`evals/briefing/development/plan-v0.3.json` selecting the current fidelity version.
+
+Runtime operation receipts
+retain prompt/schema, price, tokens, costs and unknown-charge reservations.
+The immutable research programme must explicitly carry a
+`brief_composition_approval_ref` to enable these extra calls; omitted/null values
+serialize exactly like legacy programmes. An existing programme cannot be
+modified or replenished in place. No live execution is approved by this document.
+
+## Publication and lifecycle
+
+Application persistence revalidates evaluated research, composition and fidelity
+against transaction-loaded sources. It checks owner, tracking state, original
+canonical reference/version/edit token, programme/source deadlines and permits.
+One immutable final brief exists per owner/research run, with a stable `brf_` ID.
+Exact retries reuse it; changed compositions conflict. Completion, final receipt
+and research publication commit atomically. A committed completion is recoverable
+without a new model call. Failure and withholding never create a final brief.
+
+Final snapshots retain original intent/outcome/review/run links, accepted content,
+composition/fidelity attribution, publication timestamp, evidence cutoff and the
+earliest applicable deadline. They retain only finding-linked assessments,
+supporting passages, citation/competing-source/fidelity-objection locators/digests and their permits;
+full acquired excerpts are omitted. Final content and lineage cannot be updated.
+Future correction/retraction records must refer to the stable ID rather than
+overwriting it; those workflows are outside Cluster 1.
+
+Owner-approved lifecycle amendment, 14 October 2026: edits revoke unfinished and
+original research as before, while already-published final snapshots can be read
+as historical. This does not authorize further research or restore revoked data.
+Tracking removal denies all historical access immediately. Deadlines and current
+source rights are rechecked on release. Definitive source-rights withdrawal
+installs a non-content final replay barrier and invokes original run revocation,
+so controlled purge removes final, source and composition copies. A temporary
+configuration outage withholds access without permanent revocation. The existing
+privileged purge role/function owns body removal; application APIs have no delete
+shortcut. Retained identity/audit/financial barriers contain no source text.
+Backup erasure is not established by these local tests.
+
+The existing research tables and historic publications are neither rewritten nor
+backfilled. Migration 0018 adds separate snapshots/receipts/revocation barriers
+and wraps the existing purge append-only. Independent security review is required
+before merge of this lifecycle amendment.
+
+## Product API
+
+Authenticated, owner-authorized GET operations:
+
+- `/api/v1/tracking/{id}/briefs`: latest-first published briefs, 20 per page;
+  `before={brief_id}` continues the original publication ordering.
+- `/api/v1/tracking/{id}/briefs/{brief_id}`: readable content, version association,
+  publication/cutoff/deadline and licensed source attribution.
+- `/api/v1/tracking/{id}/briefs/{brief_id}/sources`: source metadata only.
+
+No browser/model-supplied owner ID is accepted. Unknown, removed, expired,
+foreign-owner and rights-revoked records are unavailable. Responses exclude
+evidence excerpts, internal model responses, review objections, prompts and cost
+ledgers. `current_need` distinguishes an original-version snapshot from the
+current saved need. Failed investigations are represented by existing research
+status, not a published final brief. The current research availability response
+adds `briefs_available` only when the inbox service is composed; existing disabled
+research configurations retain their original response shape.
+
+Workbench diagnostics remain behind the existing DEV-owner allowlist and IAM
+check. The five views inspect persisted composition attempts, fidelity objections,
+withholding/failure events, publication identities and original lineage. The final
+result view also shows up to 20 recent persisted final snapshots across edits;
+it does not fabricate unavailable historical execution activity.
+
+## Opt-in selection qualification coverage
+
+For newly admitted Attention runs only, `brief-selection-v0.2` adds complete
+qualification-reference/scope/finding coverage and an exact qualification catalog
+fingerprint. Finding/assessment applicability is a deterministic minimum; equal
+qualifications union applicability. Outcome limitations and independent Research
+caveats are global. Unknown applicability remains protected. A qualification may
+be deferred only if independently reviewed as applying exclusively to deferred
+findings. Selected/shared/global qualifications and all unmet requirements remain
+mandatory. Deferred originals stay in evaluated evidence and attention lineage.
+
+Independent Attention assurance examines omissions against the full evaluated
+input; independent briefing fidelity examines correctness/completeness of the
+selected communication against that same full input and committed coverage.
+Neither grants publication authority. Legacy all-findings and selection v0.1 retain
+their original qualification checks. See the authoritative Cluster 4 ADR and
+readiness matrix for the owner-authorized narrow correction and evidence.
+
+
+### Lossless qualification parts (opt-in v0.3)
+
+Newly admitted Attention coverage v0.3 may partition a source qualification into
+exact ordered substrings. Every non-whitespace source character remains covered;
+every part inherits the original binding applicability floor. Private judgments
+carry copied text and reasons; immutable selection carries only parent refs,
+fingerprint, character spans and scope. Source history is unchanged. All retained
+parts reconstruct the original whole qualification; selective retention uses exact
+source substrings. Shared conditions and negation must remain with every affected
+claim. Losslessness alone is insufficient: independent Attention review and final
+fidelity inspect full source context and veto unsafe splits. Unknown scope retains
+the whole qualification or withholds publication. Composer v0.5/fidelity v0.7 apply
+only to the explicit v0.3 path; historical and all-findings paths remain unchanged.
+
+
+`qualification-catalog-v0.3` explicitly versions source-scope interpretation for
+new Attention admissions. Unstructured outcome/review strings are attributed by
+meaning, not presumed globally applicable from their field. Every true global or
+selected/shared caveat remains mandatory, independently reviewed against full
+source; unresolved scope retains/withholds. Finding/assessment scope floors and
+all unmet requirements remain protected. The trusted catalog version is recorded
+in context, decision and selection; source fingerprint and exact publication
+matching enforce it. Earlier catalogs/selection snapshots retain their original
+floors and fingerprints. Composer v0.6/fidelity v0.8 apply only to this catalog;
+this changes neither canonical requirements nor publication authority.
+
+
+### Approved rendering ownership boundary (opt-in v0.1, 16 October 2026)
+
+New Attention-enabled admissions carry `brief-rendering: v0.1`. Existing admissions,
+legacy all-findings, historical schemas, fingerprints and evidence remain unchanged.
+Attention owns independently reviewed selection and qualification applicability;
+Composer owns faithful expression, not selection reconsideration; independent Fidelity
+retains every material factual/scope/qualification/disclosure veto; application controls
+alone authorize publication. A reviewed selection never makes false facts publishable.
+
+`brief-rendering-package-v0.1` is a trusted deterministic projection of existing
+`BriefInput`, committed `BriefSelection`, qualification catalog/validated coverage and
+computed required uncertainty/limitations/unmet requirements. Its exact version and
+complete factual payload are fingerprinted. Composer and Fidelity receive the same
+package; private Attention/personalization reasons are excluded. No new persistence,
+qualification category, learning authority or retention exception is introduced.
+Publication still revalidates the committed selection and all owner/version/rights gates.
+
+Composition v0.8 returns `brief-rendering-response-v0.1`: either
+`RENDERED(package_fingerprint, content)` or
+`UNRENDERABLE(package_fingerprint, affected_refs, conflict)`. Rendered content must
+cover exactly SEND findings, preserve every applicable qualification and pass cited
+independent Fidelity v0.10. Required inconclusive communications with no evaluated
+findings remain representable; they cannot invent conclusions or conceal unmet needs.
+Empty/malformed content for an actual SEND finding is a failed rendering, never a
+legitimate refusal. Original evidence strings/spans stay exact; readable explanatory
+prose may express their meaning without changing required qualification arrays.
+
+A refusal must bind the current package and cite authorized factual/qualification/
+canonical references with a specific conflict. Reference validation proves attribution,
+not semantic impossibility. Styling preference or awkward source fragments alone do
+not justify refusal. The application withholds, preserves the approved selection and
+unfulfilled commitments, and records the typed conflict in the existing private
+composition history plus a reference-only event. UNRENDERABLE ends that attempt with
+no automatic retry or reassessment. Existing authorized, budgeted orchestration may
+admit a bounded rerun/reassessment; it must use a new decision/version rather than
+silently edit the selection. No exposure/fulfilment is created without publication.
+No refusal or previous ACCEPT bypasses independent review or publication controls.
+
+
+## Selection-wide disclosure correction (16 October 2026)
+
+`brief-rendering-package-v0.2` preserves the full reviewed factual package for
+independent Fidelity, and binds a selected-only Composer projection to the same
+fingerprint. Composer receives selected claims and citation references, retained
+qualifications and unresolved requirements. It receives no full source paragraphs,
+assessments, deferred findings, personal context, change history or canonical goal
+prose. Those remain available separately to independently authorized Fidelity.
+The v0.1 package and legacy all-findings path remain unchanged for historical recovery.
+New admissions record `brief-rendering:v0.2`, composition v0.9 and Fidelity v0.11.
+
+Qualification applicability is an obligation to preserve meaning, not communication
+permission. SEND permits selected information and necessary permitted qualifications
+across the entire communication. Shared/global qualifications grant no exception for
+DEFER/SUPPRESS information, including paraphrases in titles, summaries, findings,
+explanations, uncertainties, limitations or unmet requirements. If a necessary retained
+qualification cannot satisfy both truth and permission, Composer returns a cited
+UNRENDERABLE; any rendered violation must receive independent material REJECT.
+The reviewed selection remains unchanged. Application publication gates retain final
+authority; no publication means no exposure or commitment fulfilment.
+
+Independent Fidelity receives full evidence and selection and checks both fidelity
+and permission semantically. Exact source spans/arrays cannot establish disclosure
+permission. Its private objections are never fed back into the selected-only Composer
+context: the new path ends on semantic rejection and requires an explicitly admitted
+bounded reassessment. Structural validation, independent veto and atomic publication
+controls remain in force. No new agent, qualification category, migration, scheduler
+or service is introduced; all nine approved principles remain intact.
+
+Residual limitation: selected claims and required qualifications are upstream semantic
+judgments, not automatically safe snippets. Context minimization reduces accidental
+leakage but cannot prove semantic nondisclosure. Independent assurance remains essential.

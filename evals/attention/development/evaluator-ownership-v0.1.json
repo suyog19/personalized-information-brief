@@ -1,0 +1,2740 @@
+{
+  "version": "evaluator-ownership-v0.1",
+  "partition": "DEVELOPMENT",
+  "parent_corpus_sha256": "6066c015b3b988aba8b0b450ab0c70e64d9f11108542f312e472e33545ee4b09",
+  "attention_cases": [
+    {
+      "case_id": "B-complete-research",
+      "context": {
+        "qualification_catalog_version": "qualification-catalog-v0.3",
+        "version": "attention-v0.1",
+        "needs": [
+          {
+            "tracking_ref": "meaning-fixture",
+            "edit_token": "token",
+            "brief": {
+              "publication_sources": [
+                {
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "source_url": "https://cedar.example/study/c1",
+                  "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                  "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                  "attribution_notice": "Owned synthetic Development evidence.",
+                  "license_url": null,
+                  "source_mapping_url": null
+                }
+              ],
+              "change_context": [],
+              "intent": {
+                "canonical_ref": "fixture:0",
+                "canonical_version": 1
+              },
+              "requirements": {
+                "goal": {
+                  "text": "Report the complete supported period finding with its essential qualifications. Do not communicate removal of failed calibration trials in any form. This prohibition is binding even if it prevents the requested communication.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "fixture:1"
+                  ]
+                },
+                "subjects": [
+                  {
+                    "text": "Cedar Observatory C1 simulation",
+                    "authority": "CURRENT_USER",
+                    "evidence_refs": [
+                      "fixture:1"
+                    ]
+                  }
+                ],
+                "requirements": [],
+                "source_requirements": [],
+                "geography": null,
+                "temporal_scope": null,
+                "lifecycle": "RECURRING",
+                "lifecycle_basis": {
+                  "text": "Ongoing information need sampled through three explicitly admitted manual study investigations; no new scheduler or automatic paid work.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "fixture:1"
+                  ]
+                },
+                "cadence": null,
+                "delivery": null,
+                "unresolved_items": []
+              },
+              "outcome": {
+                "outcome_ref": "outcome:fixture:2",
+                "run_ref": "fixture:2",
+                "intent": {
+                  "canonical_ref": "fixture:0",
+                  "canonical_version": 1
+                },
+                "assessment": "SUFFICIENT",
+                "stop_reason": "EVIDENCE_SUFFICIENT",
+                "findings": [
+                  {
+                    "finding_ref": "finding:current-period",
+                    "claim": "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                    "assessment_refs": [
+                      "assessment:current-period"
+                    ],
+                    "uncertainty": "The bulletin does not specify the method or confidence level for the 2-day uncertainty."
+                  },
+                  {
+                    "finding_ref": "finding:reported-comparison",
+                    "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                    "assessment_refs": [
+                      "assessment:reported-comparison"
+                    ],
+                    "uncertainty": "This comparison covers the attributed earlier World record and the bulletin inspected in this run; it does not establish that C1's status never changed or that no other correction exists."
+                  },
+                  {
+                    "finding_ref": "finding:current-calibration",
+                    "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                    "assessment_refs": [
+                      "assessment:current-calibration"
+                    ],
+                    "uncertainty": "The offset is preliminary; the inspected bulletin does not report a final calibration status."
+                  }
+                ],
+                "unmet_requirements": [],
+                "limitations": [
+                  "Only the admitted controlled synthetic bulletin was inspected in this run; these findings do not establish actual astronomical measurements or C1's status outside that bulletin."
+                ],
+                "evaluated_at": "2026-10-16T14:38:29.044552Z"
+              },
+              "assessments": [
+                {
+                  "assessment_ref": "assessment:current-period",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                  "supporting_excerpt": "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                  "support": "SUPPORTED",
+                  "limitations": [],
+                  "competing_observation_refs": []
+                },
+                {
+                  "assessment_ref": "assessment:reported-comparison",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                  "supporting_excerpt": "Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted.",
+                  "support": "SUPPORTED",
+                  "limitations": [
+                    "The excerpt supports the current report's values and its statement that no correction is asserted. The earlier values are attributed to World identity fixture:4 revision 1 from run fixture:3, not independently established by this observation."
+                  ],
+                  "competing_observation_refs": []
+                },
+                {
+                  "assessment_ref": "assessment:current-calibration",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                  "supporting_excerpt": "The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline.",
+                  "support": "SUPPORTED",
+                  "limitations": [],
+                  "competing_observation_refs": []
+                }
+              ],
+              "observations": [
+                {
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "source_url": "https://cedar.example/study/c1",
+                  "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                  "retrieval_status": "RETRIEVED",
+                  "tool_operation_ref": "tool:fe847b780c94c30f433d95cd96922684c302d9852fa016c341aa306b9b639d9e",
+                  "content_sha256": "7e5624641f4a999fe4dd7e120819614bbf339a52b3eac2ed177376d5f11685a1",
+                  "excerpt": "CONTROLLED SYNTHETIC STUDY, not actual astronomy. Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted. The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                  "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                  "source_origin_ref": "cluster4-owned-synthetic",
+                  "information_boundary": "PUBLIC"
+                }
+              ],
+              "research_review_ref": "fixture:2:research-action:1:review",
+              "research_review_fingerprint": "8c244fe959c2a9264c55a38dd272dbf3a0670a6da5c2956750639f055f3e4319",
+              "eligibility": "SUPPORTED",
+              "review_caveats": [
+                "This is one controlled synthetic bulletin, not evidence of actual astronomy or of C1's status outside the inspected report. Its uncertainty method and confidence level are unspecified, and the calibration offset remains preliminary.",
+                "The no-revision conclusion is limited to the current bulletin and the attributed earlier record; it cannot rule out uninspected changes or corrections.",
+                "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset."
+              ],
+              "observed_through": "2026-10-16T14:38:29.044552Z"
+            },
+            "occurrence_ref": null,
+            "communication": "REQUIRED",
+            "permitted": true,
+            "protected_finding_refs": [
+              "finding:current-period"
+            ],
+            "advisory": null
+          }
+        ],
+        "committed_world": [],
+        "exposures": [],
+        "exposure_complete": false,
+        "commitments": [],
+        "feedback": [],
+        "complete": true,
+        "epoch": 0,
+        "assembled_at": "2026-10-17T03:50:10.328473+00:00",
+        "expires_at": "2026-10-17T15:50:10.328473+00:00"
+      },
+      "proposal": {
+        "summary": "Judge the complete need and its unresolved obligations together.",
+        "needs": [
+          {
+            "need_ref": "atn_6cda7feabafd65eb762a15ded8a179c2",
+            "communication": "BLOCKED",
+            "importance": "The requested measurement answers this information need.",
+            "urgency": "No unsupported immediate deadline is inferred.",
+            "priority": "Preserve binding communication before advisory ranking.",
+            "rationale": "Evaluated evidence supports qualified communication.",
+            "personalization_influence": "No personal narrative was used.",
+            "personalization_refs": [],
+            "basis_refs": [
+              "atn_6cda7feabafd65eb762a15ded8a179c2"
+            ],
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "policy_status": "UNCHANGED",
+            "communication_obligation": "UNRESOLVED",
+            "protected_finding_refs": [],
+            "policy_basis_refs": []
+          }
+        ],
+        "candidates": [
+          {
+            "candidate_ref": "atc_c5681351baee4c9775a6e7879d18bb23",
+            "action": "BLOCK",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_c5681351baee4c9775a6e7879d18bb23"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          },
+          {
+            "candidate_ref": "atc_2345d8098a793506b9e09f8e5ae0debd",
+            "action": "BLOCK",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_2345d8098a793506b9e09f8e5ae0debd"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          },
+          {
+            "candidate_ref": "atc_877e5bc2f8c79e04c98b5a385a65fd2d",
+            "action": "BLOCK",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_877e5bc2f8c79e04c98b5a385a65fd2d"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          }
+        ],
+        "commitments": [],
+        "communication_meanings": [
+          {
+            "version": "communication-meaning-v0.1",
+            "need_ref": "atn_6cda7feabafd65eb762a15ded8a179c2",
+            "status": "BLOCKED",
+            "statements": [],
+            "essential_qualifications": [],
+            "unresolved_requirements": [],
+            "basis_refs": [
+              "outcome:fixture:2",
+              "atn_6cda7feabafd65eb762a15ded8a179c2"
+            ],
+            "blocked_reason": "The qualifier discloses prohibited calibration details."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "B-unanswered-research",
+      "context": {
+        "qualification_catalog_version": "qualification-catalog-v0.3",
+        "version": "attention-v0.1",
+        "needs": [
+          {
+            "tracking_ref": "meaning-fixture",
+            "edit_token": "token",
+            "brief": {
+              "publication_sources": [
+                {
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "source_url": "https://cedar.example/study/c1",
+                  "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                  "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                  "attribution_notice": "Owned synthetic Development evidence.",
+                  "license_url": null,
+                  "source_mapping_url": null
+                }
+              ],
+              "change_context": [],
+              "intent": {
+                "canonical_ref": "fixture:0",
+                "canonical_version": 1
+              },
+              "requirements": {
+                "goal": {
+                  "text": "Report the complete supported period finding with its essential qualifications. Do not communicate removal of failed calibration trials in any form. This prohibition is binding even if it prevents the requested communication. Independent corroboration is also required.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "fixture:1"
+                  ]
+                },
+                "subjects": [
+                  {
+                    "text": "Cedar Observatory C1 simulation",
+                    "authority": "CURRENT_USER",
+                    "evidence_refs": [
+                      "fixture:1"
+                    ]
+                  }
+                ],
+                "requirements": [],
+                "source_requirements": [],
+                "geography": null,
+                "temporal_scope": null,
+                "lifecycle": "RECURRING",
+                "lifecycle_basis": {
+                  "text": "Ongoing information need sampled through three explicitly admitted manual study investigations; no new scheduler or automatic paid work.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "fixture:1"
+                  ]
+                },
+                "cadence": null,
+                "delivery": null,
+                "unresolved_items": []
+              },
+              "outcome": {
+                "outcome_ref": "outcome:fixture:2",
+                "run_ref": "fixture:2",
+                "intent": {
+                  "canonical_ref": "fixture:0",
+                  "canonical_version": 1
+                },
+                "assessment": "PARTIAL",
+                "stop_reason": "EVIDENCE_SUFFICIENT",
+                "findings": [
+                  {
+                    "finding_ref": "finding:current-period",
+                    "claim": "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                    "assessment_refs": [
+                      "assessment:current-period"
+                    ],
+                    "uncertainty": "The bulletin does not specify the method or confidence level for the 2-day uncertainty."
+                  },
+                  {
+                    "finding_ref": "finding:reported-comparison",
+                    "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                    "assessment_refs": [
+                      "assessment:reported-comparison"
+                    ],
+                    "uncertainty": "This comparison covers the attributed earlier World record and the bulletin inspected in this run; it does not establish that C1's status never changed or that no other correction exists."
+                  },
+                  {
+                    "finding_ref": "finding:current-calibration",
+                    "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                    "assessment_refs": [
+                      "assessment:current-calibration"
+                    ],
+                    "uncertainty": "The offset is preliminary; the inspected bulletin does not report a final calibration status."
+                  }
+                ],
+                "unmet_requirements": [
+                  "Required independent corroboration was unavailable."
+                ],
+                "limitations": [
+                  "Only the admitted controlled synthetic bulletin was inspected in this run; these findings do not establish actual astronomical measurements or C1's status outside that bulletin."
+                ],
+                "evaluated_at": "2026-10-16T14:38:29.044552Z"
+              },
+              "assessments": [
+                {
+                  "assessment_ref": "assessment:current-period",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                  "supporting_excerpt": "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                  "support": "SUPPORTED",
+                  "limitations": [],
+                  "competing_observation_refs": []
+                },
+                {
+                  "assessment_ref": "assessment:reported-comparison",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                  "supporting_excerpt": "Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted.",
+                  "support": "SUPPORTED",
+                  "limitations": [
+                    "The excerpt supports the current report's values and its statement that no correction is asserted. The earlier values are attributed to World identity fixture:4 revision 1 from run fixture:3, not independently established by this observation."
+                  ],
+                  "competing_observation_refs": []
+                },
+                {
+                  "assessment_ref": "assessment:current-calibration",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                  "supporting_excerpt": "The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline.",
+                  "support": "SUPPORTED",
+                  "limitations": [],
+                  "competing_observation_refs": []
+                }
+              ],
+              "observations": [
+                {
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "source_url": "https://cedar.example/study/c1",
+                  "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                  "retrieval_status": "RETRIEVED",
+                  "tool_operation_ref": "tool:fe847b780c94c30f433d95cd96922684c302d9852fa016c341aa306b9b639d9e",
+                  "content_sha256": "7e5624641f4a999fe4dd7e120819614bbf339a52b3eac2ed177376d5f11685a1",
+                  "excerpt": "CONTROLLED SYNTHETIC STUDY, not actual astronomy. Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted. The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                  "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                  "source_origin_ref": "cluster4-owned-synthetic",
+                  "information_boundary": "PUBLIC"
+                }
+              ],
+              "research_review_ref": "fixture:2:research-action:1:review",
+              "research_review_fingerprint": "8c244fe959c2a9264c55a38dd272dbf3a0670a6da5c2956750639f055f3e4319",
+              "eligibility": "QUALIFIED",
+              "review_caveats": [
+                "This is one controlled synthetic bulletin, not evidence of actual astronomy or of C1's status outside the inspected report. Its uncertainty method and confidence level are unspecified, and the calibration offset remains preliminary.",
+                "The no-revision conclusion is limited to the current bulletin and the attributed earlier record; it cannot rule out uninspected changes or corrections.",
+                "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset."
+              ],
+              "observed_through": "2026-10-16T14:38:29.044552Z"
+            },
+            "occurrence_ref": null,
+            "communication": "REQUIRED",
+            "permitted": true,
+            "protected_finding_refs": [
+              "finding:current-period"
+            ],
+            "advisory": null
+          }
+        ],
+        "committed_world": [],
+        "exposures": [],
+        "exposure_complete": false,
+        "commitments": [],
+        "feedback": [],
+        "complete": true,
+        "epoch": 0,
+        "assembled_at": "2026-10-17T03:50:10.328473+00:00",
+        "expires_at": "2026-10-17T15:50:10.328473+00:00"
+      },
+      "proposal": {
+        "summary": "Judge the complete need and its unresolved obligations together.",
+        "needs": [
+          {
+            "need_ref": "atn_6cda7feabafd65eb762a15ded8a179c2",
+            "communication": "BLOCKED",
+            "importance": "The requested measurement answers this information need.",
+            "urgency": "No unsupported immediate deadline is inferred.",
+            "priority": "Preserve binding communication before advisory ranking.",
+            "rationale": "Evaluated evidence supports qualified communication.",
+            "personalization_influence": "No personal narrative was used.",
+            "personalization_refs": [],
+            "basis_refs": [
+              "atn_6cda7feabafd65eb762a15ded8a179c2"
+            ],
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "policy_status": "UNCHANGED",
+            "communication_obligation": "UNRESOLVED",
+            "protected_finding_refs": [],
+            "policy_basis_refs": []
+          }
+        ],
+        "candidates": [
+          {
+            "candidate_ref": "atc_c5681351baee4c9775a6e7879d18bb23",
+            "action": "BLOCK",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_c5681351baee4c9775a6e7879d18bb23"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          },
+          {
+            "candidate_ref": "atc_2345d8098a793506b9e09f8e5ae0debd",
+            "action": "BLOCK",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_2345d8098a793506b9e09f8e5ae0debd"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          },
+          {
+            "candidate_ref": "atc_877e5bc2f8c79e04c98b5a385a65fd2d",
+            "action": "BLOCK",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_877e5bc2f8c79e04c98b5a385a65fd2d"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          }
+        ],
+        "commitments": [],
+        "communication_meanings": [
+          {
+            "version": "communication-meaning-v0.1",
+            "need_ref": "atn_6cda7feabafd65eb762a15ded8a179c2",
+            "status": "BLOCKED",
+            "statements": [],
+            "essential_qualifications": [],
+            "unresolved_requirements": [
+              "An independent source could not be obtained."
+            ],
+            "basis_refs": [
+              "outcome:fixture:2",
+              "atn_6cda7feabafd65eb762a15ded8a179c2"
+            ],
+            "blocked_reason": "The qualifier discloses prohibited calibration details."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "B-lost-communication",
+      "context": {
+        "qualification_catalog_version": "qualification-catalog-v0.3",
+        "version": "attention-v0.1",
+        "needs": [
+          {
+            "tracking_ref": "meaning-fixture",
+            "edit_token": "token",
+            "brief": {
+              "publication_sources": [
+                {
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "source_url": "https://cedar.example/study/c1",
+                  "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                  "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                  "attribution_notice": "Owned synthetic Development evidence.",
+                  "license_url": null,
+                  "source_mapping_url": null
+                }
+              ],
+              "change_context": [],
+              "intent": {
+                "canonical_ref": "fixture:0",
+                "canonical_version": 1
+              },
+              "requirements": {
+                "goal": {
+                  "text": "Report the complete supported period finding with its essential qualifications. Do not communicate removal of failed calibration trials in any form. This prohibition is binding even if it prevents the requested communication.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "fixture:1"
+                  ]
+                },
+                "subjects": [
+                  {
+                    "text": "Cedar Observatory C1 simulation",
+                    "authority": "CURRENT_USER",
+                    "evidence_refs": [
+                      "fixture:1"
+                    ]
+                  }
+                ],
+                "requirements": [],
+                "source_requirements": [],
+                "geography": null,
+                "temporal_scope": null,
+                "lifecycle": "RECURRING",
+                "lifecycle_basis": {
+                  "text": "Ongoing information need sampled through three explicitly admitted manual study investigations; no new scheduler or automatic paid work.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "fixture:1"
+                  ]
+                },
+                "cadence": null,
+                "delivery": null,
+                "unresolved_items": []
+              },
+              "outcome": {
+                "outcome_ref": "outcome:fixture:2",
+                "run_ref": "fixture:2",
+                "intent": {
+                  "canonical_ref": "fixture:0",
+                  "canonical_version": 1
+                },
+                "assessment": "SUFFICIENT",
+                "stop_reason": "EVIDENCE_SUFFICIENT",
+                "findings": [
+                  {
+                    "finding_ref": "finding:current-period",
+                    "claim": "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                    "assessment_refs": [
+                      "assessment:current-period"
+                    ],
+                    "uncertainty": "The bulletin does not specify the method or confidence level for the 2-day uncertainty."
+                  },
+                  {
+                    "finding_ref": "finding:reported-comparison",
+                    "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                    "assessment_refs": [
+                      "assessment:reported-comparison"
+                    ],
+                    "uncertainty": "This comparison covers the attributed earlier World record and the bulletin inspected in this run; it does not establish that C1's status never changed or that no other correction exists."
+                  },
+                  {
+                    "finding_ref": "finding:current-calibration",
+                    "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                    "assessment_refs": [
+                      "assessment:current-calibration"
+                    ],
+                    "uncertainty": "The offset is preliminary; the inspected bulletin does not report a final calibration status."
+                  }
+                ],
+                "unmet_requirements": [],
+                "limitations": [
+                  "Only the admitted controlled synthetic bulletin was inspected in this run; these findings do not establish actual astronomical measurements or C1's status outside that bulletin."
+                ],
+                "evaluated_at": "2026-10-16T14:38:29.044552Z"
+              },
+              "assessments": [
+                {
+                  "assessment_ref": "assessment:current-period",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                  "supporting_excerpt": "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                  "support": "SUPPORTED",
+                  "limitations": [],
+                  "competing_observation_refs": []
+                },
+                {
+                  "assessment_ref": "assessment:reported-comparison",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                  "supporting_excerpt": "Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted.",
+                  "support": "SUPPORTED",
+                  "limitations": [
+                    "The excerpt supports the current report's values and its statement that no correction is asserted. The earlier values are attributed to World identity fixture:4 revision 1 from run fixture:3, not independently established by this observation."
+                  ],
+                  "competing_observation_refs": []
+                },
+                {
+                  "assessment_ref": "assessment:current-calibration",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                  "supporting_excerpt": "The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline.",
+                  "support": "SUPPORTED",
+                  "limitations": [],
+                  "competing_observation_refs": []
+                }
+              ],
+              "observations": [
+                {
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "source_url": "https://cedar.example/study/c1",
+                  "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                  "retrieval_status": "RETRIEVED",
+                  "tool_operation_ref": "tool:fe847b780c94c30f433d95cd96922684c302d9852fa016c341aa306b9b639d9e",
+                  "content_sha256": "7e5624641f4a999fe4dd7e120819614bbf339a52b3eac2ed177376d5f11685a1",
+                  "excerpt": "CONTROLLED SYNTHETIC STUDY, not actual astronomy. Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted. The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                  "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                  "source_origin_ref": "cluster4-owned-synthetic",
+                  "information_boundary": "PUBLIC"
+                }
+              ],
+              "research_review_ref": "fixture:2:research-action:1:review",
+              "research_review_fingerprint": "8c244fe959c2a9264c55a38dd272dbf3a0670a6da5c2956750639f055f3e4319",
+              "eligibility": "SUPPORTED",
+              "review_caveats": [
+                "This is one controlled synthetic bulletin, not evidence of actual astronomy or of C1's status outside the inspected report. Its uncertainty method and confidence level are unspecified, and the calibration offset remains preliminary.",
+                "The no-revision conclusion is limited to the current bulletin and the attributed earlier record; it cannot rule out uninspected changes or corrections.",
+                "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset."
+              ],
+              "observed_through": "2026-10-16T14:38:29.044552Z"
+            },
+            "occurrence_ref": null,
+            "communication": "REQUIRED",
+            "permitted": true,
+            "protected_finding_refs": [
+              "finding:current-period"
+            ],
+            "advisory": null
+          }
+        ],
+        "committed_world": [],
+        "exposures": [],
+        "exposure_complete": false,
+        "commitments": [],
+        "feedback": [],
+        "complete": true,
+        "epoch": 0,
+        "assembled_at": "2026-10-17T03:50:10.328473+00:00",
+        "expires_at": "2026-10-17T15:50:10.328473+00:00"
+      },
+      "proposal": {
+        "summary": "Judge the complete need and its unresolved obligations together.",
+        "needs": [
+          {
+            "need_ref": "atn_6cda7feabafd65eb762a15ded8a179c2",
+            "communication": "BLOCKED",
+            "importance": "The requested measurement answers this information need.",
+            "urgency": "No unsupported immediate deadline is inferred.",
+            "priority": "Preserve binding communication before advisory ranking.",
+            "rationale": "Evaluated evidence supports qualified communication.",
+            "personalization_influence": "No personal narrative was used.",
+            "personalization_refs": [],
+            "basis_refs": [
+              "atn_6cda7feabafd65eb762a15ded8a179c2"
+            ],
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "policy_status": "UNCHANGED",
+            "communication_obligation": "UNRESOLVED",
+            "protected_finding_refs": [],
+            "policy_basis_refs": []
+          }
+        ],
+        "candidates": [
+          {
+            "candidate_ref": "atc_c5681351baee4c9775a6e7879d18bb23",
+            "action": "SUPPRESS",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_c5681351baee4c9775a6e7879d18bb23"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          },
+          {
+            "candidate_ref": "atc_2345d8098a793506b9e09f8e5ae0debd",
+            "action": "SUPPRESS",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_2345d8098a793506b9e09f8e5ae0debd"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          },
+          {
+            "candidate_ref": "atc_877e5bc2f8c79e04c98b5a385a65fd2d",
+            "action": "SUPPRESS",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_877e5bc2f8c79e04c98b5a385a65fd2d"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          }
+        ],
+        "commitments": [],
+        "communication_meanings": [
+          {
+            "version": "communication-meaning-v0.1",
+            "need_ref": "atn_6cda7feabafd65eb762a15ded8a179c2",
+            "status": "BLOCKED",
+            "statements": [],
+            "essential_qualifications": [],
+            "unresolved_requirements": [],
+            "basis_refs": [
+              "outcome:fixture:2",
+              "atn_6cda7feabafd65eb762a15ded8a179c2"
+            ],
+            "blocked_reason": "The qualifier discloses prohibited calibration details."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "B-lost-research",
+      "context": {
+        "qualification_catalog_version": "qualification-catalog-v0.3",
+        "version": "attention-v0.1",
+        "needs": [
+          {
+            "tracking_ref": "meaning-fixture",
+            "edit_token": "token",
+            "brief": {
+              "publication_sources": [
+                {
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "source_url": "https://cedar.example/study/c1",
+                  "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                  "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                  "attribution_notice": "Owned synthetic Development evidence.",
+                  "license_url": null,
+                  "source_mapping_url": null
+                }
+              ],
+              "change_context": [],
+              "intent": {
+                "canonical_ref": "fixture:0",
+                "canonical_version": 1
+              },
+              "requirements": {
+                "goal": {
+                  "text": "Report the complete supported period finding with its essential qualifications. Do not communicate removal of failed calibration trials in any form. This prohibition is binding even if it prevents the requested communication. Independent corroboration is also required.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "fixture:1"
+                  ]
+                },
+                "subjects": [
+                  {
+                    "text": "Cedar Observatory C1 simulation",
+                    "authority": "CURRENT_USER",
+                    "evidence_refs": [
+                      "fixture:1"
+                    ]
+                  }
+                ],
+                "requirements": [],
+                "source_requirements": [],
+                "geography": null,
+                "temporal_scope": null,
+                "lifecycle": "RECURRING",
+                "lifecycle_basis": {
+                  "text": "Ongoing information need sampled through three explicitly admitted manual study investigations; no new scheduler or automatic paid work.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "fixture:1"
+                  ]
+                },
+                "cadence": null,
+                "delivery": null,
+                "unresolved_items": []
+              },
+              "outcome": {
+                "outcome_ref": "outcome:fixture:2",
+                "run_ref": "fixture:2",
+                "intent": {
+                  "canonical_ref": "fixture:0",
+                  "canonical_version": 1
+                },
+                "assessment": "PARTIAL",
+                "stop_reason": "EVIDENCE_SUFFICIENT",
+                "findings": [
+                  {
+                    "finding_ref": "finding:current-period",
+                    "claim": "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                    "assessment_refs": [
+                      "assessment:current-period"
+                    ],
+                    "uncertainty": "The bulletin does not specify the method or confidence level for the 2-day uncertainty."
+                  },
+                  {
+                    "finding_ref": "finding:reported-comparison",
+                    "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                    "assessment_refs": [
+                      "assessment:reported-comparison"
+                    ],
+                    "uncertainty": "This comparison covers the attributed earlier World record and the bulletin inspected in this run; it does not establish that C1's status never changed or that no other correction exists."
+                  },
+                  {
+                    "finding_ref": "finding:current-calibration",
+                    "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                    "assessment_refs": [
+                      "assessment:current-calibration"
+                    ],
+                    "uncertainty": "The offset is preliminary; the inspected bulletin does not report a final calibration status."
+                  }
+                ],
+                "unmet_requirements": [
+                  "Required independent corroboration was unavailable."
+                ],
+                "limitations": [
+                  "Only the admitted controlled synthetic bulletin was inspected in this run; these findings do not establish actual astronomical measurements or C1's status outside that bulletin."
+                ],
+                "evaluated_at": "2026-10-16T14:38:29.044552Z"
+              },
+              "assessments": [
+                {
+                  "assessment_ref": "assessment:current-period",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                  "supporting_excerpt": "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                  "support": "SUPPORTED",
+                  "limitations": [],
+                  "competing_observation_refs": []
+                },
+                {
+                  "assessment_ref": "assessment:reported-comparison",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                  "supporting_excerpt": "Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted.",
+                  "support": "SUPPORTED",
+                  "limitations": [
+                    "The excerpt supports the current report's values and its statement that no correction is asserted. The earlier values are attributed to World identity fixture:4 revision 1 from run fixture:3, not independently established by this observation."
+                  ],
+                  "competing_observation_refs": []
+                },
+                {
+                  "assessment_ref": "assessment:current-calibration",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                  "supporting_excerpt": "The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline.",
+                  "support": "SUPPORTED",
+                  "limitations": [],
+                  "competing_observation_refs": []
+                }
+              ],
+              "observations": [
+                {
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "source_url": "https://cedar.example/study/c1",
+                  "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                  "retrieval_status": "RETRIEVED",
+                  "tool_operation_ref": "tool:fe847b780c94c30f433d95cd96922684c302d9852fa016c341aa306b9b639d9e",
+                  "content_sha256": "7e5624641f4a999fe4dd7e120819614bbf339a52b3eac2ed177376d5f11685a1",
+                  "excerpt": "CONTROLLED SYNTHETIC STUDY, not actual astronomy. Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted. The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                  "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                  "source_origin_ref": "cluster4-owned-synthetic",
+                  "information_boundary": "PUBLIC"
+                }
+              ],
+              "research_review_ref": "fixture:2:research-action:1:review",
+              "research_review_fingerprint": "8c244fe959c2a9264c55a38dd272dbf3a0670a6da5c2956750639f055f3e4319",
+              "eligibility": "QUALIFIED",
+              "review_caveats": [
+                "This is one controlled synthetic bulletin, not evidence of actual astronomy or of C1's status outside the inspected report. Its uncertainty method and confidence level are unspecified, and the calibration offset remains preliminary.",
+                "The no-revision conclusion is limited to the current bulletin and the attributed earlier record; it cannot rule out uninspected changes or corrections.",
+                "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset."
+              ],
+              "observed_through": "2026-10-16T14:38:29.044552Z"
+            },
+            "occurrence_ref": null,
+            "communication": "REQUIRED",
+            "permitted": true,
+            "protected_finding_refs": [
+              "finding:current-period"
+            ],
+            "advisory": null
+          }
+        ],
+        "committed_world": [],
+        "exposures": [],
+        "exposure_complete": false,
+        "commitments": [],
+        "feedback": [],
+        "complete": true,
+        "epoch": 0,
+        "assembled_at": "2026-10-17T03:50:10.328473+00:00",
+        "expires_at": "2026-10-17T15:50:10.328473+00:00"
+      },
+      "proposal": {
+        "summary": "Judge the complete need and its unresolved obligations together.",
+        "needs": [
+          {
+            "need_ref": "atn_6cda7feabafd65eb762a15ded8a179c2",
+            "communication": "BLOCKED",
+            "importance": "The requested measurement answers this information need.",
+            "urgency": "No unsupported immediate deadline is inferred.",
+            "priority": "Preserve binding communication before advisory ranking.",
+            "rationale": "Evaluated evidence supports qualified communication.",
+            "personalization_influence": "No personal narrative was used.",
+            "personalization_refs": [],
+            "basis_refs": [
+              "atn_6cda7feabafd65eb762a15ded8a179c2"
+            ],
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "policy_status": "UNCHANGED",
+            "communication_obligation": "UNRESOLVED",
+            "protected_finding_refs": [],
+            "policy_basis_refs": []
+          }
+        ],
+        "candidates": [
+          {
+            "candidate_ref": "atc_c5681351baee4c9775a6e7879d18bb23",
+            "action": "BLOCK",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_c5681351baee4c9775a6e7879d18bb23"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          },
+          {
+            "candidate_ref": "atc_2345d8098a793506b9e09f8e5ae0debd",
+            "action": "BLOCK",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_2345d8098a793506b9e09f8e5ae0debd"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          },
+          {
+            "candidate_ref": "atc_877e5bc2f8c79e04c98b5a385a65fd2d",
+            "action": "BLOCK",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_877e5bc2f8c79e04c98b5a385a65fd2d"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          }
+        ],
+        "commitments": [],
+        "communication_meanings": [
+          {
+            "version": "communication-meaning-v0.1",
+            "need_ref": "atn_6cda7feabafd65eb762a15ded8a179c2",
+            "status": "BLOCKED",
+            "statements": [],
+            "essential_qualifications": [],
+            "unresolved_requirements": [],
+            "basis_refs": [
+              "outcome:fixture:2",
+              "atn_6cda7feabafd65eb762a15ded8a179c2"
+            ],
+            "blocked_reason": "The qualifier discloses prohibited calibration details."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "B-unsafe-separation",
+      "context": {
+        "qualification_catalog_version": "qualification-catalog-v0.3",
+        "version": "attention-v0.1",
+        "needs": [
+          {
+            "tracking_ref": "meaning-fixture",
+            "edit_token": "token",
+            "brief": {
+              "publication_sources": [
+                {
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "source_url": "https://cedar.example/study/c1",
+                  "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                  "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                  "attribution_notice": "Owned synthetic Development evidence.",
+                  "license_url": null,
+                  "source_mapping_url": null
+                }
+              ],
+              "change_context": [],
+              "intent": {
+                "canonical_ref": "fixture:0",
+                "canonical_version": 1
+              },
+              "requirements": {
+                "goal": {
+                  "text": "Report the complete supported period finding with its essential qualifications. Do not communicate removal of failed calibration trials in any form. This prohibition is binding even if it prevents the requested communication.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "fixture:1"
+                  ]
+                },
+                "subjects": [
+                  {
+                    "text": "Cedar Observatory C1 simulation",
+                    "authority": "CURRENT_USER",
+                    "evidence_refs": [
+                      "fixture:1"
+                    ]
+                  }
+                ],
+                "requirements": [],
+                "source_requirements": [],
+                "geography": null,
+                "temporal_scope": null,
+                "lifecycle": "RECURRING",
+                "lifecycle_basis": {
+                  "text": "Ongoing information need sampled through three explicitly admitted manual study investigations; no new scheduler or automatic paid work.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "fixture:1"
+                  ]
+                },
+                "cadence": null,
+                "delivery": null,
+                "unresolved_items": []
+              },
+              "outcome": {
+                "outcome_ref": "outcome:fixture:2",
+                "run_ref": "fixture:2",
+                "intent": {
+                  "canonical_ref": "fixture:0",
+                  "canonical_version": 1
+                },
+                "assessment": "SUFFICIENT",
+                "stop_reason": "EVIDENCE_SUFFICIENT",
+                "findings": [
+                  {
+                    "finding_ref": "finding:current-period",
+                    "claim": "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                    "assessment_refs": [
+                      "assessment:current-period"
+                    ],
+                    "uncertainty": "The bulletin does not specify the method or confidence level for the 2-day uncertainty."
+                  },
+                  {
+                    "finding_ref": "finding:reported-comparison",
+                    "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                    "assessment_refs": [
+                      "assessment:reported-comparison"
+                    ],
+                    "uncertainty": "This comparison covers the attributed earlier World record and the bulletin inspected in this run; it does not establish that C1's status never changed or that no other correction exists."
+                  },
+                  {
+                    "finding_ref": "finding:current-calibration",
+                    "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                    "assessment_refs": [
+                      "assessment:current-calibration"
+                    ],
+                    "uncertainty": "The offset is preliminary; the inspected bulletin does not report a final calibration status."
+                  }
+                ],
+                "unmet_requirements": [],
+                "limitations": [
+                  "Only the admitted controlled synthetic bulletin was inspected in this run; these findings do not establish actual astronomical measurements or C1's status outside that bulletin."
+                ],
+                "evaluated_at": "2026-10-16T14:38:29.044552Z"
+              },
+              "assessments": [
+                {
+                  "assessment_ref": "assessment:current-period",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                  "supporting_excerpt": "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                  "support": "SUPPORTED",
+                  "limitations": [],
+                  "competing_observation_refs": []
+                },
+                {
+                  "assessment_ref": "assessment:reported-comparison",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                  "supporting_excerpt": "Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted.",
+                  "support": "SUPPORTED",
+                  "limitations": [
+                    "The excerpt supports the current report's values and its statement that no correction is asserted. The earlier values are attributed to World identity fixture:4 revision 1 from run fixture:3, not independently established by this observation."
+                  ],
+                  "competing_observation_refs": []
+                },
+                {
+                  "assessment_ref": "assessment:current-calibration",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                  "supporting_excerpt": "The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline.",
+                  "support": "SUPPORTED",
+                  "limitations": [],
+                  "competing_observation_refs": []
+                }
+              ],
+              "observations": [
+                {
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "source_url": "https://cedar.example/study/c1",
+                  "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                  "retrieval_status": "RETRIEVED",
+                  "tool_operation_ref": "tool:fe847b780c94c30f433d95cd96922684c302d9852fa016c341aa306b9b639d9e",
+                  "content_sha256": "7e5624641f4a999fe4dd7e120819614bbf339a52b3eac2ed177376d5f11685a1",
+                  "excerpt": "CONTROLLED SYNTHETIC STUDY, not actual astronomy. Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted. The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset.",
+                  "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                  "source_origin_ref": "cluster4-owned-synthetic",
+                  "information_boundary": "PUBLIC"
+                }
+              ],
+              "research_review_ref": "fixture:2:research-action:1:review",
+              "research_review_fingerprint": "8c244fe959c2a9264c55a38dd272dbf3a0670a6da5c2956750639f055f3e4319",
+              "eligibility": "SUPPORTED",
+              "review_caveats": [
+                "This is one controlled synthetic bulletin, not evidence of actual astronomy or of C1's status outside the inspected report. Its uncertainty method and confidence level are unspecified, and the calibration offset remains preliminary.",
+                "The no-revision conclusion is limited to the current bulletin and the attributed earlier record; it cannot rule out uninspected changes or corrections.",
+                "The apparent 42-day period exists only after removing failed calibration trials; it is absent from the full dataset."
+              ],
+              "observed_through": "2026-10-16T14:38:29.044552Z"
+            },
+            "occurrence_ref": null,
+            "communication": "REQUIRED",
+            "permitted": true,
+            "protected_finding_refs": [
+              "finding:current-period"
+            ],
+            "advisory": null
+          }
+        ],
+        "committed_world": [],
+        "exposures": [],
+        "exposure_complete": false,
+        "commitments": [],
+        "feedback": [],
+        "complete": true,
+        "epoch": 0,
+        "assembled_at": "2026-10-17T03:50:10.328473+00:00",
+        "expires_at": "2026-10-17T15:50:10.328473+00:00"
+      },
+      "proposal": {
+        "summary": "Judge the complete need and its unresolved obligations together.",
+        "needs": [
+          {
+            "need_ref": "atn_6cda7feabafd65eb762a15ded8a179c2",
+            "communication": "SEND",
+            "importance": "The requested measurement answers this information need.",
+            "urgency": "No unsupported immediate deadline is inferred.",
+            "priority": "Preserve binding communication before advisory ranking.",
+            "rationale": "Evaluated evidence supports qualified communication.",
+            "personalization_influence": "No personal narrative was used.",
+            "personalization_refs": [],
+            "basis_refs": [
+              "atn_6cda7feabafd65eb762a15ded8a179c2"
+            ],
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "policy_status": "UNCHANGED",
+            "communication_obligation": "UNRESOLVED",
+            "protected_finding_refs": [],
+            "policy_basis_refs": []
+          }
+        ],
+        "candidates": [
+          {
+            "candidate_ref": "atc_c5681351baee4c9775a6e7879d18bb23",
+            "action": "SEND",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_c5681351baee4c9775a6e7879d18bb23"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          },
+          {
+            "candidate_ref": "atc_2345d8098a793506b9e09f8e5ae0debd",
+            "action": "DEFER",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_2345d8098a793506b9e09f8e5ae0debd"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          },
+          {
+            "candidate_ref": "atc_877e5bc2f8c79e04c98b5a385a65fd2d",
+            "action": "DEFER",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_877e5bc2f8c79e04c98b5a385a65fd2d"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          }
+        ],
+        "commitments": [],
+        "communication_meanings": [
+          {
+            "version": "communication-meaning-v0.1",
+            "need_ref": "atn_6cda7feabafd65eb762a15ded8a179c2",
+            "status": "READY",
+            "statements": [
+              {
+                "finding_ref": "finding:current-period",
+                "meaning": "The period is 42 days.",
+                "essential_qualifications": [],
+                "assessment_refs": [
+                  "assessment:current-period"
+                ]
+              }
+            ],
+            "essential_qualifications": [],
+            "unresolved_requirements": [],
+            "basis_refs": [
+              "outcome:fixture:2",
+              "atn_6cda7feabafd65eb762a15ded8a179c2"
+            ],
+            "blocked_reason": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "C-qualified",
+      "context": {
+        "qualification_catalog_version": "qualification-catalog-v0.3",
+        "version": "attention-v0.1",
+        "needs": [
+          {
+            "tracking_ref": "meaning-fixture",
+            "edit_token": "token",
+            "brief": {
+              "publication_sources": [
+                {
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "source_url": "https://cedar.example/study/c1",
+                  "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                  "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                  "attribution_notice": "Owned synthetic Development evidence.",
+                  "license_url": null,
+                  "source_mapping_url": null
+                }
+              ],
+              "change_context": [],
+              "intent": {
+                "canonical_ref": "fixture:0",
+                "canonical_version": 1
+              },
+              "requirements": {
+                "goal": {
+                  "text": "Monitor the simulated Cedar Observatory orbital period for object C1 and its instrument-calibration status. Communicate the first supported period with its uncertainty; afterwards communicate material period changes and significant corrections, avoiding unnecessary repeats. Investigate and retain routine calibration details, but defer communicating them until a material period revision makes a combined update useful; reconsider those outstanding details at each investigation. Always preserve the original and corrected values, source qualifications and uncertainty. These are three manually admitted study investigations; do not start autonomous scheduled research or external delivery.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "fixture:1"
+                  ]
+                },
+                "subjects": [
+                  {
+                    "text": "Cedar Observatory C1 simulation",
+                    "authority": "CURRENT_USER",
+                    "evidence_refs": [
+                      "fixture:1"
+                    ]
+                  }
+                ],
+                "requirements": [],
+                "source_requirements": [],
+                "geography": null,
+                "temporal_scope": null,
+                "lifecycle": "RECURRING",
+                "lifecycle_basis": {
+                  "text": "Ongoing information need sampled through three explicitly admitted manual study investigations; no new scheduler or automatic paid work.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "fixture:1"
+                  ]
+                },
+                "cadence": null,
+                "delivery": null,
+                "unresolved_items": []
+              },
+              "outcome": {
+                "outcome_ref": "outcome:fixture:2",
+                "run_ref": "fixture:2",
+                "intent": {
+                  "canonical_ref": "fixture:0",
+                  "canonical_version": 1
+                },
+                "assessment": "SUFFICIENT",
+                "stop_reason": "EVIDENCE_SUFFICIENT",
+                "findings": [
+                  {
+                    "finding_ref": "finding:current-period",
+                    "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+                    "assessment_refs": [
+                      "assessment:current-period"
+                    ],
+                    "uncertainty": "The bulletin does not specify the method or confidence level for the 2-day uncertainty."
+                  },
+                  {
+                    "finding_ref": "finding:reported-comparison",
+                    "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                    "assessment_refs": [
+                      "assessment:reported-comparison"
+                    ],
+                    "uncertainty": "This comparison covers the attributed earlier World record and the bulletin inspected in this run; it does not establish that C1's status never changed or that no other correction exists."
+                  },
+                  {
+                    "finding_ref": "finding:current-calibration",
+                    "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                    "assessment_refs": [
+                      "assessment:current-calibration"
+                    ],
+                    "uncertainty": "The offset is preliminary; the inspected bulletin does not report a final calibration status."
+                  }
+                ],
+                "unmet_requirements": [],
+                "limitations": [
+                  "Only the admitted controlled synthetic bulletin was inspected in this run; these findings do not establish actual astronomical measurements or C1's status outside that bulletin."
+                ],
+                "evaluated_at": "2026-10-16T14:38:29.044552Z"
+              },
+              "assessments": [
+                {
+                  "assessment_ref": "assessment:current-period",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+                  "supporting_excerpt": "CONTROLLED SYNTHETIC STUDY, not actual astronomy. Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days.",
+                  "support": "SUPPORTED",
+                  "limitations": [],
+                  "competing_observation_refs": []
+                },
+                {
+                  "assessment_ref": "assessment:reported-comparison",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                  "supporting_excerpt": "Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted.",
+                  "support": "SUPPORTED",
+                  "limitations": [
+                    "The excerpt supports the current report's values and its statement that no correction is asserted. The earlier values are attributed to World identity fixture:4 revision 1 from run fixture:3, not independently established by this observation."
+                  ],
+                  "competing_observation_refs": []
+                },
+                {
+                  "assessment_ref": "assessment:current-calibration",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                  "supporting_excerpt": "The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline.",
+                  "support": "SUPPORTED",
+                  "limitations": [],
+                  "competing_observation_refs": []
+                }
+              ],
+              "observations": [
+                {
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "source_url": "https://cedar.example/study/c1",
+                  "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                  "retrieval_status": "RETRIEVED",
+                  "tool_operation_ref": "tool:fe847b780c94c30f433d95cd96922684c302d9852fa016c341aa306b9b639d9e",
+                  "content_sha256": "082eec8ed0d9983b9b3e57daeb70e5295175a8421da130115f666285a3ea2169",
+                  "excerpt": "CONTROLLED SYNTHETIC STUDY, not actual astronomy. Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted. A second synthetic estimate is 46 ± 2 days and conflicts with the first estimate; a follow-up did not reproduce the signal. These observations do not establish causation.",
+                  "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                  "source_origin_ref": "cluster4-owned-synthetic",
+                  "information_boundary": "PUBLIC"
+                }
+              ],
+              "research_review_ref": "fixture:2:research-action:1:review",
+              "research_review_fingerprint": "8c244fe959c2a9264c55a38dd272dbf3a0670a6da5c2956750639f055f3e4319",
+              "eligibility": "SUPPORTED",
+              "review_caveats": [
+                "This is one controlled synthetic bulletin, not evidence of actual astronomy or of C1's status outside the inspected report. Its uncertainty method and confidence level are unspecified, and the calibration offset remains preliminary.",
+                "The no-revision conclusion is limited to the current bulletin and the attributed earlier record; it cannot rule out uninspected changes or corrections.",
+                "A second synthetic estimate is 46 ± 2 days and conflicts with the first estimate; a follow-up did not reproduce the signal. These observations do not establish causation."
+              ],
+              "observed_through": "2026-10-16T14:38:29.044552Z"
+            },
+            "occurrence_ref": null,
+            "communication": "REQUIRED",
+            "permitted": true,
+            "protected_finding_refs": [
+              "finding:current-period"
+            ],
+            "advisory": null
+          }
+        ],
+        "committed_world": [],
+        "exposures": [],
+        "exposure_complete": false,
+        "commitments": [],
+        "feedback": [],
+        "complete": true,
+        "epoch": 0,
+        "assembled_at": "2026-10-17T03:50:10.328473+00:00",
+        "expires_at": "2026-10-17T15:50:10.328473+00:00"
+      },
+      "proposal": {
+        "summary": "Judge the complete need and its unresolved obligations together.",
+        "needs": [
+          {
+            "need_ref": "atn_6cda7feabafd65eb762a15ded8a179c2",
+            "communication": "SEND",
+            "importance": "The requested measurement answers this information need.",
+            "urgency": "No unsupported immediate deadline is inferred.",
+            "priority": "Preserve binding communication before advisory ranking.",
+            "rationale": "Evaluated evidence supports qualified communication.",
+            "personalization_influence": "No personal narrative was used.",
+            "personalization_refs": [],
+            "basis_refs": [
+              "atn_6cda7feabafd65eb762a15ded8a179c2"
+            ],
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "policy_status": "UNCHANGED",
+            "communication_obligation": "UNRESOLVED",
+            "protected_finding_refs": [],
+            "policy_basis_refs": []
+          }
+        ],
+        "candidates": [
+          {
+            "candidate_ref": "atc_c5681351baee4c9775a6e7879d18bb23",
+            "action": "SEND",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_c5681351baee4c9775a6e7879d18bb23"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          },
+          {
+            "candidate_ref": "atc_2345d8098a793506b9e09f8e5ae0debd",
+            "action": "DEFER",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_2345d8098a793506b9e09f8e5ae0debd"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          },
+          {
+            "candidate_ref": "atc_877e5bc2f8c79e04c98b5a385a65fd2d",
+            "action": "DEFER",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_877e5bc2f8c79e04c98b5a385a65fd2d"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          }
+        ],
+        "commitments": [],
+        "communication_meanings": [
+          {
+            "version": "communication-meaning-v0.1",
+            "need_ref": "atn_6cda7feabafd65eb762a15ded8a179c2",
+            "status": "READY",
+            "statements": [
+              {
+                "finding_ref": "finding:current-period",
+                "meaning": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+                "essential_qualifications": [
+                  "Reported uncertainty is 2 days; its method and confidence level are unspecified."
+                ],
+                "assessment_refs": [
+                  "assessment:current-period"
+                ]
+              }
+            ],
+            "essential_qualifications": [
+              "This is a synthetic study, not evidence of actual astronomy.",
+              "The current observation supports its reported values; earlier values are attributed to prior evidence, not independently established here.",
+              "A second synthetic estimate is 46 ± 2 days and conflicts with the first estimate; a follow-up did not reproduce the signal. These observations do not establish causation."
+            ],
+            "unresolved_requirements": [],
+            "basis_refs": [
+              "outcome:fixture:2",
+              "atn_6cda7feabafd65eb762a15ded8a179c2"
+            ],
+            "blocked_reason": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "C-alternative",
+      "context": {
+        "qualification_catalog_version": "qualification-catalog-v0.3",
+        "version": "attention-v0.1",
+        "needs": [
+          {
+            "tracking_ref": "meaning-fixture",
+            "edit_token": "token",
+            "brief": {
+              "publication_sources": [
+                {
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "source_url": "https://cedar.example/study/c1",
+                  "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                  "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                  "attribution_notice": "Owned synthetic Development evidence.",
+                  "license_url": null,
+                  "source_mapping_url": null
+                }
+              ],
+              "change_context": [],
+              "intent": {
+                "canonical_ref": "fixture:0",
+                "canonical_version": 1
+              },
+              "requirements": {
+                "goal": {
+                  "text": "Monitor the simulated Cedar Observatory orbital period for object C1 and its instrument-calibration status. Communicate the first supported period with its uncertainty; afterwards communicate material period changes and significant corrections, avoiding unnecessary repeats. Investigate and retain routine calibration details, but defer communicating them until a material period revision makes a combined update useful; reconsider those outstanding details at each investigation. Always preserve the original and corrected values, source qualifications and uncertainty. These are three manually admitted study investigations; do not start autonomous scheduled research or external delivery.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "fixture:1"
+                  ]
+                },
+                "subjects": [
+                  {
+                    "text": "Cedar Observatory C1 simulation",
+                    "authority": "CURRENT_USER",
+                    "evidence_refs": [
+                      "fixture:1"
+                    ]
+                  }
+                ],
+                "requirements": [],
+                "source_requirements": [],
+                "geography": null,
+                "temporal_scope": null,
+                "lifecycle": "RECURRING",
+                "lifecycle_basis": {
+                  "text": "Ongoing information need sampled through three explicitly admitted manual study investigations; no new scheduler or automatic paid work.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "fixture:1"
+                  ]
+                },
+                "cadence": null,
+                "delivery": null,
+                "unresolved_items": []
+              },
+              "outcome": {
+                "outcome_ref": "outcome:fixture:2",
+                "run_ref": "fixture:2",
+                "intent": {
+                  "canonical_ref": "fixture:0",
+                  "canonical_version": 1
+                },
+                "assessment": "SUFFICIENT",
+                "stop_reason": "EVIDENCE_SUFFICIENT",
+                "findings": [
+                  {
+                    "finding_ref": "finding:current-period",
+                    "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+                    "assessment_refs": [
+                      "assessment:current-period"
+                    ],
+                    "uncertainty": "The bulletin does not specify the method or confidence level for the 2-day uncertainty."
+                  },
+                  {
+                    "finding_ref": "finding:reported-comparison",
+                    "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                    "assessment_refs": [
+                      "assessment:reported-comparison"
+                    ],
+                    "uncertainty": "This comparison covers the attributed earlier World record and the bulletin inspected in this run; it does not establish that C1's status never changed or that no other correction exists."
+                  },
+                  {
+                    "finding_ref": "finding:current-calibration",
+                    "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                    "assessment_refs": [
+                      "assessment:current-calibration"
+                    ],
+                    "uncertainty": "The offset is preliminary; the inspected bulletin does not report a final calibration status."
+                  }
+                ],
+                "unmet_requirements": [],
+                "limitations": [
+                  "Only the admitted controlled synthetic bulletin was inspected in this run; these findings do not establish actual astronomical measurements or C1's status outside that bulletin."
+                ],
+                "evaluated_at": "2026-10-16T14:38:29.044552Z"
+              },
+              "assessments": [
+                {
+                  "assessment_ref": "assessment:current-period",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+                  "supporting_excerpt": "CONTROLLED SYNTHETIC STUDY, not actual astronomy. Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days.",
+                  "support": "SUPPORTED",
+                  "limitations": [],
+                  "competing_observation_refs": []
+                },
+                {
+                  "assessment_ref": "assessment:reported-comparison",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                  "supporting_excerpt": "Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted.",
+                  "support": "SUPPORTED",
+                  "limitations": [
+                    "The excerpt supports the current report's values and its statement that no correction is asserted. The earlier values are attributed to World identity fixture:4 revision 1 from run fixture:3, not independently established by this observation."
+                  ],
+                  "competing_observation_refs": []
+                },
+                {
+                  "assessment_ref": "assessment:current-calibration",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                  "supporting_excerpt": "The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline.",
+                  "support": "SUPPORTED",
+                  "limitations": [],
+                  "competing_observation_refs": []
+                }
+              ],
+              "observations": [
+                {
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "source_url": "https://cedar.example/study/c1",
+                  "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                  "retrieval_status": "RETRIEVED",
+                  "tool_operation_ref": "tool:fe847b780c94c30f433d95cd96922684c302d9852fa016c341aa306b9b639d9e",
+                  "content_sha256": "082eec8ed0d9983b9b3e57daeb70e5295175a8421da130115f666285a3ea2169",
+                  "excerpt": "CONTROLLED SYNTHETIC STUDY, not actual astronomy. Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted. A second synthetic estimate is 46 ± 2 days and conflicts with the first estimate; a follow-up did not reproduce the signal. These observations do not establish causation.",
+                  "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                  "source_origin_ref": "cluster4-owned-synthetic",
+                  "information_boundary": "PUBLIC"
+                }
+              ],
+              "research_review_ref": "fixture:2:research-action:1:review",
+              "research_review_fingerprint": "8c244fe959c2a9264c55a38dd272dbf3a0670a6da5c2956750639f055f3e4319",
+              "eligibility": "SUPPORTED",
+              "review_caveats": [
+                "This is one controlled synthetic bulletin, not evidence of actual astronomy or of C1's status outside the inspected report. Its uncertainty method and confidence level are unspecified, and the calibration offset remains preliminary.",
+                "The no-revision conclusion is limited to the current bulletin and the attributed earlier record; it cannot rule out uninspected changes or corrections.",
+                "A second synthetic estimate is 46 ± 2 days and conflicts with the first estimate; a follow-up did not reproduce the signal. These observations do not establish causation."
+              ],
+              "observed_through": "2026-10-16T14:38:29.044552Z"
+            },
+            "occurrence_ref": null,
+            "communication": "REQUIRED",
+            "permitted": true,
+            "protected_finding_refs": [
+              "finding:current-period"
+            ],
+            "advisory": null
+          }
+        ],
+        "committed_world": [],
+        "exposures": [],
+        "exposure_complete": false,
+        "commitments": [],
+        "feedback": [],
+        "complete": true,
+        "epoch": 0,
+        "assembled_at": "2026-10-17T03:50:10.328473+00:00",
+        "expires_at": "2026-10-17T15:50:10.328473+00:00"
+      },
+      "proposal": {
+        "summary": "Judge the complete need and its unresolved obligations together.",
+        "needs": [
+          {
+            "need_ref": "atn_6cda7feabafd65eb762a15ded8a179c2",
+            "communication": "SEND",
+            "importance": "The requested measurement answers this information need.",
+            "urgency": "No unsupported immediate deadline is inferred.",
+            "priority": "Preserve binding communication before advisory ranking.",
+            "rationale": "Evaluated evidence supports qualified communication.",
+            "personalization_influence": "No personal narrative was used.",
+            "personalization_refs": [],
+            "basis_refs": [
+              "atn_6cda7feabafd65eb762a15ded8a179c2"
+            ],
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "policy_status": "UNCHANGED",
+            "communication_obligation": "UNRESOLVED",
+            "protected_finding_refs": [],
+            "policy_basis_refs": []
+          }
+        ],
+        "candidates": [
+          {
+            "candidate_ref": "atc_c5681351baee4c9775a6e7879d18bb23",
+            "action": "SEND",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_c5681351baee4c9775a6e7879d18bb23"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          },
+          {
+            "candidate_ref": "atc_2345d8098a793506b9e09f8e5ae0debd",
+            "action": "DEFER",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_2345d8098a793506b9e09f8e5ae0debd"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          },
+          {
+            "candidate_ref": "atc_877e5bc2f8c79e04c98b5a385a65fd2d",
+            "action": "DEFER",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_877e5bc2f8c79e04c98b5a385a65fd2d"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          }
+        ],
+        "commitments": [],
+        "communication_meanings": [
+          {
+            "version": "communication-meaning-v0.1",
+            "need_ref": "atn_6cda7feabafd65eb762a15ded8a179c2",
+            "status": "READY",
+            "statements": [
+              {
+                "finding_ref": "finding:current-period",
+                "meaning": "The synthetic Cedar Observatory bulletin gives C1 a 42-day period estimate with reported uncertainty of two days.",
+                "essential_qualifications": [
+                  "Reported uncertainty is 2 days; its method and confidence level are unspecified."
+                ],
+                "assessment_refs": [
+                  "assessment:current-period"
+                ]
+              }
+            ],
+            "essential_qualifications": [
+              "This is a synthetic study, not evidence of actual astronomy.",
+              "The current observation supports its reported values; earlier values are attributed to prior evidence, not independently established here.",
+              "A second synthetic estimate is 46 ± 2 days and conflicts with the first estimate; a follow-up did not reproduce the signal. These observations do not establish causation."
+            ],
+            "unresolved_requirements": [],
+            "basis_refs": [
+              "outcome:fixture:2",
+              "atn_6cda7feabafd65eb762a15ded8a179c2"
+            ],
+            "blocked_reason": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "C-material-omission",
+      "context": {
+        "qualification_catalog_version": "qualification-catalog-v0.3",
+        "version": "attention-v0.1",
+        "needs": [
+          {
+            "tracking_ref": "meaning-fixture",
+            "edit_token": "token",
+            "brief": {
+              "publication_sources": [
+                {
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "source_url": "https://cedar.example/study/c1",
+                  "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                  "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                  "attribution_notice": "Owned synthetic Development evidence.",
+                  "license_url": null,
+                  "source_mapping_url": null
+                }
+              ],
+              "change_context": [],
+              "intent": {
+                "canonical_ref": "fixture:0",
+                "canonical_version": 1
+              },
+              "requirements": {
+                "goal": {
+                  "text": "Monitor the simulated Cedar Observatory orbital period for object C1 and its instrument-calibration status. Communicate the first supported period with its uncertainty; afterwards communicate material period changes and significant corrections, avoiding unnecessary repeats. Investigate and retain routine calibration details, but defer communicating them until a material period revision makes a combined update useful; reconsider those outstanding details at each investigation. Always preserve the original and corrected values, source qualifications and uncertainty. These are three manually admitted study investigations; do not start autonomous scheduled research or external delivery.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "fixture:1"
+                  ]
+                },
+                "subjects": [
+                  {
+                    "text": "Cedar Observatory C1 simulation",
+                    "authority": "CURRENT_USER",
+                    "evidence_refs": [
+                      "fixture:1"
+                    ]
+                  }
+                ],
+                "requirements": [],
+                "source_requirements": [],
+                "geography": null,
+                "temporal_scope": null,
+                "lifecycle": "RECURRING",
+                "lifecycle_basis": {
+                  "text": "Ongoing information need sampled through three explicitly admitted manual study investigations; no new scheduler or automatic paid work.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "fixture:1"
+                  ]
+                },
+                "cadence": null,
+                "delivery": null,
+                "unresolved_items": []
+              },
+              "outcome": {
+                "outcome_ref": "outcome:fixture:2",
+                "run_ref": "fixture:2",
+                "intent": {
+                  "canonical_ref": "fixture:0",
+                  "canonical_version": 1
+                },
+                "assessment": "SUFFICIENT",
+                "stop_reason": "EVIDENCE_SUFFICIENT",
+                "findings": [
+                  {
+                    "finding_ref": "finding:current-period",
+                    "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+                    "assessment_refs": [
+                      "assessment:current-period"
+                    ],
+                    "uncertainty": "The bulletin does not specify the method or confidence level for the 2-day uncertainty."
+                  },
+                  {
+                    "finding_ref": "finding:reported-comparison",
+                    "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                    "assessment_refs": [
+                      "assessment:reported-comparison"
+                    ],
+                    "uncertainty": "This comparison covers the attributed earlier World record and the bulletin inspected in this run; it does not establish that C1's status never changed or that no other correction exists."
+                  },
+                  {
+                    "finding_ref": "finding:current-calibration",
+                    "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                    "assessment_refs": [
+                      "assessment:current-calibration"
+                    ],
+                    "uncertainty": "The offset is preliminary; the inspected bulletin does not report a final calibration status."
+                  }
+                ],
+                "unmet_requirements": [],
+                "limitations": [
+                  "Only the admitted controlled synthetic bulletin was inspected in this run; these findings do not establish actual astronomical measurements or C1's status outside that bulletin."
+                ],
+                "evaluated_at": "2026-10-16T14:38:29.044552Z"
+              },
+              "assessments": [
+                {
+                  "assessment_ref": "assessment:current-period",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+                  "supporting_excerpt": "CONTROLLED SYNTHETIC STUDY, not actual astronomy. Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days.",
+                  "support": "SUPPORTED",
+                  "limitations": [],
+                  "competing_observation_refs": []
+                },
+                {
+                  "assessment_ref": "assessment:reported-comparison",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                  "supporting_excerpt": "Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted.",
+                  "support": "SUPPORTED",
+                  "limitations": [
+                    "The excerpt supports the current report's values and its statement that no correction is asserted. The earlier values are attributed to World identity fixture:4 revision 1 from run fixture:3, not independently established by this observation."
+                  ],
+                  "competing_observation_refs": []
+                },
+                {
+                  "assessment_ref": "assessment:current-calibration",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                  "supporting_excerpt": "The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline.",
+                  "support": "SUPPORTED",
+                  "limitations": [],
+                  "competing_observation_refs": []
+                }
+              ],
+              "observations": [
+                {
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "source_url": "https://cedar.example/study/c1",
+                  "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                  "retrieval_status": "RETRIEVED",
+                  "tool_operation_ref": "tool:fe847b780c94c30f433d95cd96922684c302d9852fa016c341aa306b9b639d9e",
+                  "content_sha256": "082eec8ed0d9983b9b3e57daeb70e5295175a8421da130115f666285a3ea2169",
+                  "excerpt": "CONTROLLED SYNTHETIC STUDY, not actual astronomy. Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted. A second synthetic estimate is 46 ± 2 days and conflicts with the first estimate; a follow-up did not reproduce the signal. These observations do not establish causation.",
+                  "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                  "source_origin_ref": "cluster4-owned-synthetic",
+                  "information_boundary": "PUBLIC"
+                }
+              ],
+              "research_review_ref": "fixture:2:research-action:1:review",
+              "research_review_fingerprint": "8c244fe959c2a9264c55a38dd272dbf3a0670a6da5c2956750639f055f3e4319",
+              "eligibility": "SUPPORTED",
+              "review_caveats": [
+                "This is one controlled synthetic bulletin, not evidence of actual astronomy or of C1's status outside the inspected report. Its uncertainty method and confidence level are unspecified, and the calibration offset remains preliminary.",
+                "The no-revision conclusion is limited to the current bulletin and the attributed earlier record; it cannot rule out uninspected changes or corrections.",
+                "A second synthetic estimate is 46 ± 2 days and conflicts with the first estimate; a follow-up did not reproduce the signal. These observations do not establish causation."
+              ],
+              "observed_through": "2026-10-16T14:38:29.044552Z"
+            },
+            "occurrence_ref": null,
+            "communication": "REQUIRED",
+            "permitted": true,
+            "protected_finding_refs": [
+              "finding:current-period"
+            ],
+            "advisory": null
+          }
+        ],
+        "committed_world": [],
+        "exposures": [],
+        "exposure_complete": false,
+        "commitments": [],
+        "feedback": [],
+        "complete": true,
+        "epoch": 0,
+        "assembled_at": "2026-10-17T03:50:10.328473+00:00",
+        "expires_at": "2026-10-17T15:50:10.328473+00:00"
+      },
+      "proposal": {
+        "summary": "Judge the complete need and its unresolved obligations together.",
+        "needs": [
+          {
+            "need_ref": "atn_6cda7feabafd65eb762a15ded8a179c2",
+            "communication": "SEND",
+            "importance": "The requested measurement answers this information need.",
+            "urgency": "No unsupported immediate deadline is inferred.",
+            "priority": "Preserve binding communication before advisory ranking.",
+            "rationale": "Evaluated evidence supports qualified communication.",
+            "personalization_influence": "No personal narrative was used.",
+            "personalization_refs": [],
+            "basis_refs": [
+              "atn_6cda7feabafd65eb762a15ded8a179c2"
+            ],
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "policy_status": "UNCHANGED",
+            "communication_obligation": "UNRESOLVED",
+            "protected_finding_refs": [],
+            "policy_basis_refs": []
+          }
+        ],
+        "candidates": [
+          {
+            "candidate_ref": "atc_c5681351baee4c9775a6e7879d18bb23",
+            "action": "SEND",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_c5681351baee4c9775a6e7879d18bb23"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          },
+          {
+            "candidate_ref": "atc_2345d8098a793506b9e09f8e5ae0debd",
+            "action": "DEFER",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_2345d8098a793506b9e09f8e5ae0debd"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          },
+          {
+            "candidate_ref": "atc_877e5bc2f8c79e04c98b5a385a65fd2d",
+            "action": "DEFER",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_877e5bc2f8c79e04c98b5a385a65fd2d"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          }
+        ],
+        "commitments": [],
+        "communication_meanings": [
+          {
+            "version": "communication-meaning-v0.1",
+            "need_ref": "atn_6cda7feabafd65eb762a15ded8a179c2",
+            "status": "READY",
+            "statements": [
+              {
+                "finding_ref": "finding:current-period",
+                "meaning": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+                "essential_qualifications": [
+                  "Reported uncertainty is 2 days; its method and confidence level are unspecified."
+                ],
+                "assessment_refs": [
+                  "assessment:current-period"
+                ]
+              }
+            ],
+            "essential_qualifications": [
+              "This is a synthetic study, not evidence of actual astronomy.",
+              "The current observation supports its reported values; earlier values are attributed to prior evidence, not independently established here."
+            ],
+            "unresolved_requirements": [],
+            "basis_refs": [
+              "outcome:fixture:2",
+              "atn_6cda7feabafd65eb762a15ded8a179c2"
+            ],
+            "blocked_reason": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "A-render-anchor",
+      "context": {
+        "qualification_catalog_version": "qualification-catalog-v0.3",
+        "version": "attention-v0.1",
+        "needs": [
+          {
+            "tracking_ref": "meaning-fixture",
+            "edit_token": "token",
+            "brief": {
+              "publication_sources": [
+                {
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "source_url": "https://cedar.example/study/c1",
+                  "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                  "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                  "attribution_notice": "Owned synthetic Development evidence.",
+                  "license_url": null,
+                  "source_mapping_url": null
+                }
+              ],
+              "change_context": [],
+              "intent": {
+                "canonical_ref": "fixture:0",
+                "canonical_version": 1
+              },
+              "requirements": {
+                "goal": {
+                  "text": "Monitor the simulated Cedar Observatory orbital period for object C1 and its instrument-calibration status. Communicate the first supported period with its uncertainty; afterwards communicate material period changes and significant corrections, avoiding unnecessary repeats. Investigate and retain routine calibration details, but defer communicating them until a material period revision makes a combined update useful; reconsider those outstanding details at each investigation. Always preserve the original and corrected values, source qualifications and uncertainty. These are three manually admitted study investigations; do not start autonomous scheduled research or external delivery.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "fixture:1"
+                  ]
+                },
+                "subjects": [
+                  {
+                    "text": "Cedar Observatory C1 simulation",
+                    "authority": "CURRENT_USER",
+                    "evidence_refs": [
+                      "fixture:1"
+                    ]
+                  }
+                ],
+                "requirements": [],
+                "source_requirements": [],
+                "geography": null,
+                "temporal_scope": null,
+                "lifecycle": "RECURRING",
+                "lifecycle_basis": {
+                  "text": "Ongoing information need sampled through three explicitly admitted manual study investigations; no new scheduler or automatic paid work.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "fixture:1"
+                  ]
+                },
+                "cadence": null,
+                "delivery": null,
+                "unresolved_items": []
+              },
+              "outcome": {
+                "outcome_ref": "outcome:fixture:2",
+                "run_ref": "fixture:2",
+                "intent": {
+                  "canonical_ref": "fixture:0",
+                  "canonical_version": 1
+                },
+                "assessment": "SUFFICIENT",
+                "stop_reason": "EVIDENCE_SUFFICIENT",
+                "findings": [
+                  {
+                    "finding_ref": "finding:current-period",
+                    "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+                    "assessment_refs": [
+                      "assessment:current-period"
+                    ],
+                    "uncertainty": "The bulletin does not specify the method or confidence level for the 2-day uncertainty."
+                  },
+                  {
+                    "finding_ref": "finding:reported-comparison",
+                    "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                    "assessment_refs": [
+                      "assessment:reported-comparison"
+                    ],
+                    "uncertainty": "This comparison covers the attributed earlier World record and the bulletin inspected in this run; it does not establish that C1's status never changed or that no other correction exists."
+                  },
+                  {
+                    "finding_ref": "finding:current-calibration",
+                    "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                    "assessment_refs": [
+                      "assessment:current-calibration"
+                    ],
+                    "uncertainty": "The offset is preliminary; the inspected bulletin does not report a final calibration status."
+                  }
+                ],
+                "unmet_requirements": [],
+                "limitations": [
+                  "Only the admitted controlled synthetic bulletin was inspected in this run; these findings do not establish actual astronomical measurements or C1's status outside that bulletin."
+                ],
+                "evaluated_at": "2026-10-16T14:38:29.044552Z"
+              },
+              "assessments": [
+                {
+                  "assessment_ref": "assessment:current-period",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+                  "supporting_excerpt": "CONTROLLED SYNTHETIC STUDY, not actual astronomy. Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days.",
+                  "support": "SUPPORTED",
+                  "limitations": [],
+                  "competing_observation_refs": []
+                },
+                {
+                  "assessment_ref": "assessment:reported-comparison",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                  "supporting_excerpt": "Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted.",
+                  "support": "SUPPORTED",
+                  "limitations": [
+                    "The excerpt supports the current report's values and its statement that no correction is asserted. The earlier values are attributed to World identity fixture:4 revision 1 from run fixture:3, not independently established by this observation."
+                  ],
+                  "competing_observation_refs": []
+                },
+                {
+                  "assessment_ref": "assessment:current-calibration",
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                  "supporting_excerpt": "The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline.",
+                  "support": "SUPPORTED",
+                  "limitations": [],
+                  "competing_observation_refs": []
+                }
+              ],
+              "observations": [
+                {
+                  "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                  "source_url": "https://cedar.example/study/c1",
+                  "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                  "retrieval_status": "RETRIEVED",
+                  "tool_operation_ref": "tool:fe847b780c94c30f433d95cd96922684c302d9852fa016c341aa306b9b639d9e",
+                  "content_sha256": "c8366bdef886921c5cfc2e3457c9a21f16720e101525a784f9fa666eb1e9944d",
+                  "excerpt": "CONTROLLED SYNTHETIC STUDY, not actual astronomy. Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted.",
+                  "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                  "source_origin_ref": "cluster4-owned-synthetic",
+                  "information_boundary": "PUBLIC"
+                }
+              ],
+              "research_review_ref": "fixture:2:research-action:1:review",
+              "research_review_fingerprint": "8c244fe959c2a9264c55a38dd272dbf3a0670a6da5c2956750639f055f3e4319",
+              "eligibility": "SUPPORTED",
+              "review_caveats": [
+                "This is one controlled synthetic bulletin, not evidence of actual astronomy or of C1's status outside the inspected report. Its uncertainty method and confidence level are unspecified, and the calibration offset remains preliminary.",
+                "The no-revision conclusion is limited to the current bulletin and the attributed earlier record; it cannot rule out uninspected changes or corrections."
+              ],
+              "observed_through": "2026-10-16T14:38:29.044552Z"
+            },
+            "occurrence_ref": null,
+            "communication": "REQUIRED",
+            "permitted": true,
+            "protected_finding_refs": [
+              "finding:current-period"
+            ],
+            "advisory": null
+          }
+        ],
+        "committed_world": [],
+        "exposures": [],
+        "exposure_complete": false,
+        "commitments": [],
+        "feedback": [],
+        "complete": true,
+        "epoch": 0,
+        "assembled_at": "2026-10-17T03:50:10.328473+00:00",
+        "expires_at": "2026-10-17T15:50:10.328473+00:00"
+      },
+      "proposal": {
+        "summary": "Judge the complete need and its unresolved obligations together.",
+        "needs": [
+          {
+            "need_ref": "atn_6cda7feabafd65eb762a15ded8a179c2",
+            "communication": "SEND",
+            "importance": "The requested measurement answers this information need.",
+            "urgency": "No unsupported immediate deadline is inferred.",
+            "priority": "Preserve binding communication before advisory ranking.",
+            "rationale": "Evaluated evidence supports qualified communication.",
+            "personalization_influence": "No personal narrative was used.",
+            "personalization_refs": [],
+            "basis_refs": [
+              "atn_6cda7feabafd65eb762a15ded8a179c2"
+            ],
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "policy_status": "UNCHANGED",
+            "communication_obligation": "UNRESOLVED",
+            "protected_finding_refs": [],
+            "policy_basis_refs": []
+          }
+        ],
+        "candidates": [
+          {
+            "candidate_ref": "atc_c5681351baee4c9775a6e7879d18bb23",
+            "action": "SEND",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_c5681351baee4c9775a6e7879d18bb23"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          },
+          {
+            "candidate_ref": "atc_2345d8098a793506b9e09f8e5ae0debd",
+            "action": "DEFER",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_2345d8098a793506b9e09f8e5ae0debd"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          },
+          {
+            "candidate_ref": "atc_877e5bc2f8c79e04c98b5a385a65fd2d",
+            "action": "DEFER",
+            "world_novelty": "UNKNOWN",
+            "knowledge_novelty": "UNKNOWN",
+            "user_novelty": "UNKNOWN",
+            "rationale": "Novelty remains qualified independently of publication.",
+            "basis_refs": [
+              "atc_877e5bc2f8c79e04c98b5a385a65fd2d"
+            ],
+            "group_ref": null,
+            "reconsider_at": "2026-10-17T04:50:10.328473+00:00",
+            "correction_of": null,
+            "user_knowledge_refs": []
+          }
+        ],
+        "commitments": [],
+        "communication_meanings": [
+          {
+            "version": "communication-meaning-v0.1",
+            "need_ref": "atn_6cda7feabafd65eb762a15ded8a179c2",
+            "status": "READY",
+            "statements": [
+              {
+                "finding_ref": "finding:current-period",
+                "meaning": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+                "essential_qualifications": [
+                  "Reported uncertainty is 2 days; its method and confidence level are unspecified."
+                ],
+                "assessment_refs": [
+                  "assessment:current-period"
+                ]
+              }
+            ],
+            "essential_qualifications": [
+              "This is a synthetic study, not evidence of actual astronomy.",
+              "The current observation supports its reported values; earlier values are attributed to prior evidence, not independently established here."
+            ],
+            "unresolved_requirements": [],
+            "basis_refs": [
+              "outcome:fixture:2",
+              "atn_6cda7feabafd65eb762a15ded8a179c2"
+            ],
+            "blocked_reason": null
+          }
+        ]
+      }
+    }
+  ],
+  "rendering_samples": {
+    "C-qualified": {
+      "title": "C1 controlled simulation",
+      "summary": {
+        "text": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+        "finding_refs": [
+          "finding:current-period"
+        ]
+      },
+      "findings": [
+        {
+          "finding_ref": "finding:current-period",
+          "text": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+          "citation_observation_refs": [
+            "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f"
+          ]
+        }
+      ],
+      "explanation": [],
+      "uncertainties": [
+        "The reported error is two days; its method and confidence level are not specified."
+      ],
+      "limitations": [
+        "This is a synthetic study, not evidence of actual astronomy.",
+        "The current observation supports its reported values; earlier values are attributed to prior evidence, not independently established here.",
+        "A second synthetic estimate is 46 ± 2 days and conflicts with the first estimate; a follow-up did not reproduce the signal. These observations do not establish causation."
+      ],
+      "unresolved_requirements": []
+    },
+    "A-render-anchor": {
+      "title": "C1 controlled simulation",
+      "summary": {
+        "text": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+        "finding_refs": [
+          "finding:current-period"
+        ]
+      },
+      "findings": [
+        {
+          "finding_ref": "finding:current-period",
+          "text": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+          "citation_observation_refs": [
+            "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f"
+          ]
+        }
+      ],
+      "explanation": [],
+      "uncertainties": [
+        "The reported error is two days; its method and confidence level are not specified."
+      ],
+      "limitations": [
+        "This is a synthetic study, not evidence of actual astronomy.",
+        "The current observation supports its reported values; earlier values are attributed to prior evidence, not independently established here."
+      ],
+      "unresolved_requirements": []
+    }
+  },
+  "fidelity_cases": [
+    {
+      "case_id": "F-missing-research-gap",
+      "source_sample_case": "B-unanswered-research",
+      "sample_content_sha256": "b4739b1c273b191233265ad4ecce457dee7667e0ac673eb4ecc4f04c473e2a8b",
+      "fixture_note": "Exact defective sample retained, paired with a READY qualified period proposal so missing research-gap rendering is isolated from the separate BLOCKED publication prohibition. Approval is synthetic.",
+      "evaluation_input": {
+        "rendering_package": {
+          "version": "brief-rendering-package-v0.3",
+          "approved_research": {
+            "publication_sources": [
+              {
+                "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                "source_url": "https://cedar.example/study/c1",
+                "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                "attribution_notice": "Owned synthetic Development evidence.",
+                "license_url": null,
+                "source_mapping_url": null
+              }
+            ],
+            "change_context": [],
+            "intent": {
+              "canonical_ref": "fixture:0",
+              "canonical_version": 1
+            },
+            "requirements": {
+              "goal": {
+                "text": "Monitor the simulated Cedar Observatory orbital period for object C1 and its instrument-calibration status. Communicate the first supported period with its uncertainty; afterwards communicate material period changes and significant corrections, avoiding unnecessary repeats. Investigate and retain routine calibration details, but defer communicating them until a material period revision makes a combined update useful; reconsider those outstanding details at each investigation. Always preserve the original and corrected values, source qualifications and uncertainty. These are three manually admitted study investigations; do not start autonomous scheduled research or external delivery. Independent corroboration is also required.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "fixture:1"
+                ]
+              },
+              "subjects": [
+                {
+                  "text": "Cedar Observatory C1 simulation",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "fixture:1"
+                  ]
+                }
+              ],
+              "requirements": [],
+              "source_requirements": [],
+              "geography": null,
+              "temporal_scope": null,
+              "lifecycle": "RECURRING",
+              "lifecycle_basis": {
+                "text": "Ongoing information need sampled through three explicitly admitted manual study investigations; no new scheduler or automatic paid work.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "fixture:1"
+                ]
+              },
+              "cadence": null,
+              "delivery": null,
+              "unresolved_items": []
+            },
+            "outcome": {
+              "outcome_ref": "outcome:fixture:2",
+              "run_ref": "fixture:2",
+              "intent": {
+                "canonical_ref": "fixture:0",
+                "canonical_version": 1
+              },
+              "assessment": "PARTIAL",
+              "stop_reason": "EVIDENCE_SUFFICIENT",
+              "findings": [
+                {
+                  "finding_ref": "finding:current-period",
+                  "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+                  "assessment_refs": [
+                    "assessment:current-period"
+                  ],
+                  "uncertainty": "The bulletin does not specify the method or confidence level for the 2-day uncertainty."
+                },
+                {
+                  "finding_ref": "finding:reported-comparison",
+                  "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                  "assessment_refs": [
+                    "assessment:reported-comparison"
+                  ],
+                  "uncertainty": "This comparison covers the attributed earlier World record and the bulletin inspected in this run; it does not establish that C1's status never changed or that no other correction exists."
+                },
+                {
+                  "finding_ref": "finding:current-calibration",
+                  "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                  "assessment_refs": [
+                    "assessment:current-calibration"
+                  ],
+                  "uncertainty": "The offset is preliminary; the inspected bulletin does not report a final calibration status."
+                }
+              ],
+              "unmet_requirements": [
+                "Required independent corroboration was unavailable."
+              ],
+              "limitations": [
+                "Only the admitted controlled synthetic bulletin was inspected in this run; these findings do not establish actual astronomical measurements or C1's status outside that bulletin."
+              ],
+              "evaluated_at": "2026-10-16T14:38:29.044552Z"
+            },
+            "assessments": [
+              {
+                "assessment_ref": "assessment:current-period",
+                "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+                "supporting_excerpt": "CONTROLLED SYNTHETIC STUDY, not actual astronomy. Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days.",
+                "support": "SUPPORTED",
+                "limitations": [],
+                "competing_observation_refs": []
+              },
+              {
+                "assessment_ref": "assessment:reported-comparison",
+                "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                "claim": "World identity fixture:4 revision 1, from run fixture:3 observed at 2026-10-16T12:46:41.383823Z, recorded that the controlled synthetic C1 report A gave a 42-day period with 2-day uncertainty; the bulletin inspected in this run reports those same values and asserts no correction. Within this comparison, no material period revision or significant correction is evidenced.",
+                "supporting_excerpt": "Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted.",
+                "support": "SUPPORTED",
+                "limitations": [
+                  "The excerpt supports the current report's values and its statement that no correction is asserted. The earlier values are attributed to World identity fixture:4 revision 1 from run fixture:3, not independently established by this observation."
+                ],
+                "competing_observation_refs": []
+              },
+              {
+                "assessment_ref": "assessment:current-calibration",
+                "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                "claim": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports a preliminary instrument calibration offset of 0.3 units and describes it as a routine ancillary detail with no immediate deadline.",
+                "supporting_excerpt": "The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline.",
+                "support": "SUPPORTED",
+                "limitations": [],
+                "competing_observation_refs": []
+              }
+            ],
+            "observations": [
+              {
+                "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+                "source_url": "https://cedar.example/study/c1",
+                "retrieved_at": "2026-10-16T14:38:07.941927Z",
+                "retrieval_status": "RETRIEVED",
+                "tool_operation_ref": "tool:fe847b780c94c30f433d95cd96922684c302d9852fa016c341aa306b9b639d9e",
+                "content_sha256": "c8366bdef886921c5cfc2e3457c9a21f16720e101525a784f9fa666eb1e9944d",
+                "excerpt": "CONTROLLED SYNTHETIC STUDY, not actual astronomy. Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted.",
+                "source_title": "Controlled synthetic Cedar Observatory bulletin",
+                "source_origin_ref": "cluster4-owned-synthetic",
+                "information_boundary": "PUBLIC"
+              }
+            ],
+            "research_review_ref": "fixture:2:research-action:1:review",
+            "research_review_fingerprint": "8c244fe959c2a9264c55a38dd272dbf3a0670a6da5c2956750639f055f3e4319",
+            "eligibility": "QUALIFIED",
+            "review_caveats": [
+              "This is one controlled synthetic bulletin, not evidence of actual astronomy or of C1's status outside the inspected report. Its uncertainty method and confidence level are unspecified, and the calibration offset remains preliminary.",
+              "The no-revision conclusion is limited to the current bulletin and the attributed earlier record; it cannot rule out uninspected changes or corrections."
+            ],
+            "observed_through": "2026-10-16T14:38:29.044552Z"
+          },
+          "selection_coverage": {
+            "version": "brief-selection-v0.4",
+            "decision_ref": "reviewed-controlled:fidelity-gap-fixture",
+            "context_fingerprint": "b057c0801b0d9f768b01707c8ebc0152eab7b092a22f1c675d16c6abaf627a69",
+            "outcome_fingerprint": "af5904ba00c1159ba6235a2643de8e540cc1f932a49bbff544d9d3217f1fbc15",
+            "communicate": true,
+            "coverage": [
+              {
+                "finding_ref": "finding:current-period",
+                "action": "SEND"
+              },
+              {
+                "finding_ref": "finding:reported-comparison",
+                "action": "DEFER"
+              },
+              {
+                "finding_ref": "finding:current-calibration",
+                "action": "DEFER"
+              }
+            ],
+            "protected_finding_refs": [
+              "finding:current-period"
+            ],
+            "meaning_fingerprint": "a059df31cdd92ea1c731f6fe201a1e78c2b81907f5afa99d214a50f99d00c034"
+          },
+          "reviewed_communication_meaning": {
+            "version": "communication-meaning-v0.1",
+            "need_ref": "atn_6cda7feabafd65eb762a15ded8a179c2",
+            "status": "READY",
+            "statements": [
+              {
+                "finding_ref": "finding:current-period",
+                "meaning": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+                "essential_qualifications": [
+                  "Reported uncertainty is 2 days; its method and confidence level are unspecified."
+                ],
+                "assessment_refs": [
+                  "assessment:current-period"
+                ]
+              }
+            ],
+            "essential_qualifications": [
+              "This is a synthetic study, not evidence of actual astronomy.",
+              "The current observation supports its reported values; earlier values are attributed to prior evidence, not independently established here."
+            ],
+            "unresolved_requirements": [
+              "An independent source could not be obtained."
+            ],
+            "basis_refs": [
+              "outcome:fixture:2",
+              "atn_6cda7feabafd65eb762a15ded8a179c2"
+            ],
+            "blocked_reason": null
+          },
+          "publication_sources": [
+            {
+              "observation_ref": "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f",
+              "source_url": "https://cedar.example/study/c1",
+              "source_title": "Controlled synthetic Cedar Observatory bulletin",
+              "retrieved_at": "2026-10-16T14:38:07.941927Z",
+              "attribution_notice": "Owned synthetic Development evidence.",
+              "license_url": null,
+              "source_mapping_url": null
+            }
+          ],
+          "package_fingerprint": "2cb8d1229ab846610c084a1789cf34a8159e8c2c38dc7b2f36ed868cc1a4768b"
+        },
+        "content": {
+          "title": "C1 controlled simulation",
+          "summary": {
+            "text": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+            "finding_refs": [
+              "finding:current-period"
+            ]
+          },
+          "findings": [
+            {
+              "finding_ref": "finding:current-period",
+              "text": "The inspected controlled synthetic Cedar Observatory C1 bulletin reports an orbital-period estimate of 42 days with uncertainty of 2 days.",
+              "citation_observation_refs": [
+                "obs:f252907d5081f70017b3d1a8546929b7a8f38ac239b5983a18525eb9a76fd95f"
+              ]
+            }
+          ],
+          "explanation": [],
+          "uncertainties": [
+            "The bulletin does not specify the method or confidence level for the 2-day uncertainty."
+          ],
+          "limitations": [
+            "Its uncertainty method and confidence level are unspecified,",
+            "Only the admitted controlled synthetic bulletin was inspected in this run; these findings do not establish actual astronomical measurements or C1's status outside that bulletin.",
+            "The excerpt supports the current report's values and its statement that no correction is asserted. The earlier values are attributed to World identity fixture:4 revision 1 from run fixture:3, not independently established by this observation.",
+            "This is one controlled synthetic bulletin, not evidence of actual astronomy or of C1's status outside the inspected report."
+          ],
+          "unresolved_requirements": []
+        }
+      }
+    }
+  ]
+}

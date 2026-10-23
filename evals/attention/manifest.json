@@ -1,0 +1,26 @@
+{
+  "version": "attention-study-manifest-v0.1",
+  "approval_ref": "owner-cluster4-semantic-20261016-usd10",
+  "source_revision": "b4bd090c289373babec6f05bc0704280a70c27fa",
+  "model": "gpt-6-sol",
+  "service_tier": "default",
+  "cache_writes": false,
+  "pricing_source": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+  "input_usd_per_million": 2,
+  "cached_input_usd_per_million": 0.2,
+  "output_usd_per_million": 10,
+  "max_calls": 100,
+  "max_input_tokens": 600000,
+  "max_output_tokens": 60000,
+  "max_usd_including_uncertain": 10,
+  "proposal_prompt_sha256": "a84c237fc99f9976f1c15ee5f0e633789da9fa4298fb8e55557cc4f21f8a6d6a",
+  "review_prompt_sha256": "b7d37d75b43d8e38b2c3936def931363de0b43387bed94444e3ad5bdf075ad15",
+  "schemas": {
+    "AttentionProposal": "001c57aa54c92d907de444a55f46a6d667acde46edb20a406bffc970edae9b70",
+    "AttentionReview": "5a3a0350677399df2feb8b17ccd0cfd1c818d5d89f86b0e8964314f11b1b74bd"
+  },
+  "files": {
+    "evals/attention/development/cluster4-rubric-v0.1.json": "1785642cdf402f3c8f26f3ddd47c4c4c21392d70d001c019854001fbb001be82",
+    "evals/attention/development/cluster4-semantic-v0.1.json": "26fad3282f93957b98584a74978cc42e2896fe76f5c3cd7089b6635424ac3ea3"
+  }
+}

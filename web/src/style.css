@@ -84,3 +84,19 @@ header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
 .research-timeline p, .research-findings p { margin-bottom: 12px; }
 .workbench select { width: 100%; min-height: 48px; font: inherit; background: #fffefa; color: #203c33; border: 1px solid #879887; border-radius: 8px; padding: 8px; }
 .workbench blockquote { margin-inline: 0; border-left: 3px solid #879887; padding-left: 16px; }
+.brief-inbox { margin-block: 1.5rem; }
+.brief-history { padding-inline-start: 1.25rem; }
+.brief-history li { margin-block: .75rem; }
+.brief-history time, .brief-history small { display: block; }
+.final-brief { margin-block: 1rem; overflow-wrap: anywhere; }
+.final-brief h4 { margin-bottom: .5rem; }
+
+.monitoring-history { padding-left: 1.3rem; }
+.monitoring-history li { margin-block: 1rem; }
+.monitoring-diagnostics { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; }
+.provider-table { overflow-x: auto; margin-top: 1rem; }
+.provider-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.provider-table th, .provider-table td { padding: .6rem; border-bottom: 1px solid #c5cec5; }
+.provider-table input[type=number] { min-width: 8rem; }
+.provider-table input[type=checkbox] { width: 1.2rem; height: 1.2rem; }
+.provider-table small { display: block; min-width: 10rem; }

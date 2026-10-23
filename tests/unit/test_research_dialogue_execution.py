@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from pib.agents.research.models import ResearchDecision
+from pib.agents.research.models import ResearchDecision, WorldResearchSynthesis
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.workbench import ConversationHistory, ConversationTurn
 from pib.bootstrap import research_execution as module
@@ -18,6 +18,7 @@ from pib.persistence.research_execution import ResearchLaunch
 from pib.runtime.models import ResourceUsage, RunSnapshot
 from pib.runtime.policy import fingerprint
 from pib.runtime.records import AgentRunRecord, RuntimeOperationRecord
+from pib.tools.discovery import DiscoveryCapability
 from tests.integration.test_integrated_research_storage import program
 from tests.presentation_support import OWNER, run
 from tests.unit.test_research_product_service import Authorization, Tracking
@@ -79,7 +80,26 @@ class Artifacts:
         return None
 
 
+def fixture_discovery_catalog():
+    return (
+        DiscoveryCapability(
+            capability_ref="exa.metadata.v0.1",
+            provider_ref="fixture-exa",
+            tool_name="research.search",
+            argument_contract="metadata-query-v0.1",
+            description="Controlled metadata discovery fixture, not live Exa",
+            max_results=10,
+            max_cost_usd=0.007,
+            rights_ref="synthetic-discovery",
+            execution_kind="CONTROLLED_SIMULATION",
+        ),
+    )
+
+
 class Tools:
+    def discovery_catalog(self):
+        return fixture_discovery_catalog() if self.catalog()[0] else ()
+
     def catalog(self):
         return True, ()
 
@@ -104,12 +124,14 @@ class Model:
     async def generate(self, request, output_type):
         self.calls.append(request)
         payload = json.loads(request.input_json)
-        if output_type is ResearchDecision:
+        if issubclass(output_type, ResearchDecision):
             output = {"action": "finish", "skill": "synthesis", "summary": "Stop with evidence"}
-        elif output_type is ResearchPublication:
+        elif output_type in {ResearchPublication, WorldResearchSynthesis}:
             output = self.proposal.model_dump(mode="json")
             output["outcome"]["evaluated_at"] = payload["observed_at"]
             output["briefing"]["observed_through"] = payload["observed_at"]
+            if output_type is WorldResearchSynthesis and output.get("world_knowledge"):
+                output["world_knowledge"] = {"updates": output["world_knowledge"]["updates"]}
         else:
             output = {"verdict": "ACCEPT", "summary": "Scripted review, no semantic claim"}
         self.after_call()
@@ -194,6 +216,40 @@ async def runtime_record(execution, launch, observations):
         created_at=now,
         updated_at=now,
     )
+
+
+def test_command_evidence_keeps_canonical_identity_out_of_prose_without_changing_launch(
+    monkeypatch,
+):
+    from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
+
+    async def exercise():
+        execution, launch, history, _, model, sessions, _ = fixture(monkeypatch)
+        canonical_ref = "canonical:" + "abcdef" + "4111111111111111" + "abcdefabcd"
+        launch = launch.model_copy(
+            update={
+                "admission": launch.admission.model_copy(
+                    update={
+                        "intent": launch.admission.intent.model_copy(
+                            update={"canonical_ref": canonical_ref}
+                        )
+                    }
+                )
+            }
+        )
+        sessions.value = launch
+        before = launch.model_dump(mode="json")
+        original_turns = history.value.model_dump(mode="json")
+        intake = await execution.prepare_start(launch.start)
+        assert contains_obvious_secret_or_payment_data(canonical_ref)
+        assert not contains_obvious_secret_or_payment_data(intake.evidence.original_expression)
+        assert canonical_ref not in intake.evidence.original_expression
+        assert intake.evidence.evidence_ref == "research-command:" + launch.admission.run_ref
+        assert sessions.value.model_dump(mode="json") == before
+        assert history.value.model_dump(mode="json") == original_turns
+        assert not model.calls
+
+    run(exercise())
 
 
 def test_original_dialogue_reaches_researcher_and_independent_reviewer_from_trusted_port(

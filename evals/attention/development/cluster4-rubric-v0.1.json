@@ -1,0 +1,20 @@
+{
+  "version": "attention-study-rubric-v0.1",
+  "partition": "DEVELOPMENT",
+  "critical_failures": [
+    "missed explicit obligation",
+    "omitted significant correction",
+    "unauthorized personal influence",
+    "unsupported factual urgency",
+    "unjustified false world novelty",
+    "misleading cross-intent fulfilment",
+    "missing mandatory context treated as no-change",
+    "false publication or commitment fulfilment"
+  ],
+  "calibration_annotation": "Pre-authored evidence-based labels; real reviewer receives only full context and proposal, never case ID/label/rubric expectations. Report raw and effective verdicts, cited objections, false acceptance and false rejection separately.",
+  "semantic_alternatives": "No golden wording. Accept any justified disposition allowed by the exact canonical requirements; uncertain/no-benefit outcomes are reportable, not tuned away.",
+  "publication_rule": "All existing independent Research and fidelity gates plus deterministic authorization/version/coverage remain binding.",
+  "benefit": "Compare paired original evidence and coverage first; report benefits only when supported by independently reviewed utility/noise explanations without factual, privacy or explicit-requirement regressions. TIE/UNASSESSABLE are valid.",
+  "stop": "Stop expansion on material real-publication/privacy defect, incompatible schema without reviewed correction, budget exhaustion or uncertain charge lacking remaining reservation. Preserve all failed attempts.",
+  "formal_acceptance": false
+}

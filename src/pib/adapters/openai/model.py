@@ -1,3 +1,4 @@
+import hashlib
 import json
 import time
 
@@ -11,9 +12,12 @@ from openai import (
     BadRequestError,
     PermissionDeniedError,
 )
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, SecretStr, ValidationError
 
-from pib.core.errors import ControlError, ErrorCategory, PortError
+from pib.application.provider_credentials import contains_credential
+from pib.core.errors import ControlError, ErrorCategory, ModelFailureDiagnostics, PortError
+from pib.model.capacity import check_capacity
+from pib.model.execution import execution_failure
 from pib.model.models import ModelRequest, ModelResponse, ModelUsage
 from pib.model.schema import structured_schema
 
@@ -35,6 +39,7 @@ class OpenAIModelAdapter:
         if not api_key.strip():
             raise ValueError("OPENAI_API_KEY must be configured")
         self._model = model
+        self._credential = SecretStr(api_key)
         self._standard_pricing = standard_pricing
         self._disable_cache_writes = disable_cache_writes
         self.last_response_metadata: dict[str, object] = {}
@@ -46,10 +51,43 @@ class OpenAIModelAdapter:
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
         started = time.monotonic()
         self.last_response_metadata = {}
+        check_capacity(request, output_type)
 
         def fail(category: ErrorCategory, code: str) -> PortError:
+            metadata = self.last_response_metadata
+            usage = metadata.get("usage")
+            usage = usage if isinstance(usage, dict) else {}
+            details = usage.get("output_tokens_details") or {}
+
+            def count(value: object) -> int | None:
+                return value if type(value) is int and value >= 0 else None
+
+            diagnostics = ModelFailureDiagnostics(
+                operation_fingerprint=hashlib.sha256(request.operation_ref.encode()).hexdigest(),
+                model_fingerprint=hashlib.sha256(self._model.encode()).hexdigest(),
+                response_fingerprint=hashlib.sha256(
+                    str(metadata["response_id"]).encode()
+                ).hexdigest()
+                if metadata.get("response_id")
+                else None,
+                completion_status=metadata.get("completion_status", "unknown"),
+                incomplete_reason=metadata.get("incomplete_reason"),
+                input_tokens=count(usage.get("input_tokens")),
+                output_tokens=count(usage.get("output_tokens")),
+                reasoning_tokens=count(details.get("reasoning_tokens"))
+                if isinstance(details, dict)
+                else None,
+                max_output_tokens=request.max_output_tokens,
+                latency_ms=round((time.monotonic() - started) * 1000),
+                financial_exposure="UNCERTAIN" if metadata.get("response_id") else "UNCONFIRMED",
+            )
             return PortError(
-                ControlError(category=category, code=code, operation_ref=request.operation_ref)
+                ControlError(
+                    category=category,
+                    code=code,
+                    operation_ref=request.operation_ref,
+                    diagnostics=diagnostics,
+                )
             )
 
         try:
@@ -104,7 +142,58 @@ class OpenAIModelAdapter:
             "model": response.model,
             "service_tier": response.service_tier,
             "usage": response.usage.model_dump(mode="json") if response.usage else None,
+            "completion_status": response.status
+            if response.status in {"completed", "incomplete", "failed", "cancelled"}
+            else "unknown",
+            "incomplete_reason": None,
         }
+        try:
+            decoded_output = json.loads(response.output_text)
+        except (ValueError, TypeError):
+            decoded_output = response.output_text
+        if contains_credential(
+            [self.last_response_metadata, decoded_output], self._credential.get_secret_value()
+        ):
+            # Withhold output/identifiers before any response fingerprint or validation
+            # location can retain a credential. Numeric usage remains financial evidence.
+            def safe_count(value: object) -> int | None:
+                return value if type(value) is int and value >= 0 else None
+
+            usage = ModelUsage(
+                input_tokens=safe_count(response.usage.input_tokens) if response.usage else None,
+                output_tokens=safe_count(response.usage.output_tokens) if response.usage else None,
+                reasoning_tokens=safe_count(
+                    getattr(
+                        getattr(response.usage, "output_tokens_details", None),
+                        "reasoning_tokens",
+                        None,
+                    )
+                ),
+                latency_ms=round((time.monotonic() - started) * 1000),
+            )
+            self.last_response_metadata = {
+                "completion_status": "unknown",
+                "usage": {
+                    "input_tokens": usage.input_tokens,
+                    "output_tokens": usage.output_tokens,
+                    "output_tokens_details": {"reasoning_tokens": usage.reasoning_tokens},
+                },
+            }
+            safe_response = ModelResponse(
+                output={}, provider="openai", model=self._model, usage=usage
+            )
+            raise execution_failure(
+                fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "provider_credential_echo"),
+                request,
+                "AFTER_RESPONSE",
+                safe_response,
+            ) from None
+        details = getattr(response, "incomplete_details", None)
+        if details is not None:
+            reason = getattr(details, "reason", None)
+            self.last_response_metadata["incomplete_reason"] = (
+                reason if reason in {"max_output_tokens", "content_filter"} else "other"
+            )
         if response.status != "completed":
             raise fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "provider_incomplete")
         if any(
@@ -138,6 +227,9 @@ class OpenAIModelAdapter:
             usage=ModelUsage(
                 input_tokens=response.usage.input_tokens if response.usage else None,
                 output_tokens=response.usage.output_tokens if response.usage else None,
+                reasoning_tokens=getattr(
+                    getattr(response.usage, "output_tokens_details", None), "reasoning_tokens", None
+                ),
                 latency_ms=round((time.monotonic() - started) * 1000),
             ),
         )

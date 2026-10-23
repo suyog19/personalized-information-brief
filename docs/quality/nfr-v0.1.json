@@ -1,0 +1,225 @@
+{
+  "version": "qe-nfr-v0.1",
+  "requirements": [
+    {
+      "id": "NFR-CON-01",
+      "capability_ids": [
+        "PLT-01",
+        "FUL-03"
+      ],
+      "owner": "Unassigned; Product & Platform lane coordination proposed",
+      "service_class": "Concurrent scheduling and writes",
+      "workload": "PROPOSED: one synthetic user/need baseline, then bounded mixed workload; exact duration/concurrency to be reviewed",
+      "metric": "Lost/duplicate commitments and backlog versus concurrent arrivals",
+      "method": "Bounded simultaneous synthetic users/intents; sweep and transaction conflict observations",
+      "targets": {
+        "development": "PROPOSED: characterize baseline; no numeric threshold approved",
+        "pilot": "PROPOSED: TBD after baseline and owner review",
+        "production": "PROPOSED: separate release/security/SLO decision required"
+      },
+      "target_state": "PROPOSED",
+      "breach_consequence": "Investigate/adjudicate against existing controls; no new automatic gate or production claim from this inventory.",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "NFR-PERF-01",
+      "capability_ids": [
+        "PLT-02",
+        "UX-01"
+      ],
+      "owner": "Unassigned; Product & Platform lane coordination proposed",
+      "service_class": "Interactive acknowledgement and separate end-to-end research",
+      "workload": "PROPOSED: one synthetic user/need baseline, then bounded mixed workload; exact duration/concurrency to be reviewed",
+      "metric": "p50/p95/p99 acknowledgement, queue and completion latency separately",
+      "method": "Monotonic per-stage timings under declared arrival rates; never substitute HTTP 202 for completion",
+      "targets": {
+        "development": "PROPOSED: characterize baseline; no numeric threshold approved",
+        "pilot": "PROPOSED: TBD after baseline and owner review",
+        "production": "PROPOSED: separate release/security/SLO decision required"
+      },
+      "target_state": "PROPOSED",
+      "breach_consequence": "Investigate/adjudicate against existing controls; no new automatic gate or production claim from this inventory.",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "NFR-AVAIL-01",
+      "capability_ids": [
+        "PLT-01",
+        "UX-03"
+      ],
+      "owner": "Unassigned; Product & Platform lane coordination proposed",
+      "service_class": "History/read, write and background services separately",
+      "workload": "PROPOSED: one synthetic user/need baseline, then bounded mixed workload; exact duration/concurrency to be reviewed",
+      "metric": "Availability/error numerator and denominator per observation window",
+      "method": "Dependency outage fixture and service-class outcomes",
+      "targets": {
+        "development": "PROPOSED: characterize baseline; no numeric threshold approved",
+        "pilot": "PROPOSED: TBD after baseline and owner review",
+        "production": "PROPOSED: separate release/security/SLO decision required"
+      },
+      "target_state": "PROPOSED",
+      "breach_consequence": "Investigate/adjudicate against existing controls; no new automatic gate or production claim from this inventory.",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "NFR-REL-01",
+      "capability_ids": [
+        "PLT-01",
+        "FUL-05"
+      ],
+      "owner": "Unassigned; Product & Platform lane coordination proposed",
+      "service_class": "Recovery and replay",
+      "workload": "PROPOSED: one synthetic user/need baseline, then bounded mixed workload; exact duration/concurrency to be reviewed",
+      "metric": "Lost/duplicate publications, restart time and data-loss window",
+      "method": "Owned crash/restart and idempotent replay with original operation IDs",
+      "targets": {
+        "development": "PROPOSED: characterize baseline; no numeric threshold approved",
+        "pilot": "PROPOSED: TBD after baseline and owner review",
+        "production": "PROPOSED: separate release/security/SLO decision required"
+      },
+      "target_state": "PROPOSED",
+      "breach_consequence": "Investigate/adjudicate against existing controls; no new automatic gate or production claim from this inventory.",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "NFR-OBS-01",
+      "capability_ids": [
+        "PLT-06",
+        "ADM-04"
+      ],
+      "owner": "Unassigned; Product & Platform lane coordination proposed",
+      "service_class": "Authorized end-to-end diagnostics",
+      "workload": "PROPOSED: one synthetic user/need baseline, then bounded mixed workload; exact duration/concurrency to be reviewed",
+      "metric": "Trace completeness and stalled-stage visibility",
+      "method": "Opaque correlation and bounded timings with no private payloads",
+      "targets": {
+        "development": "PROPOSED: characterize baseline; no numeric threshold approved",
+        "pilot": "PROPOSED: TBD after baseline and owner review",
+        "production": "PROPOSED: separate release/security/SLO decision required"
+      },
+      "target_state": "PROPOSED",
+      "breach_consequence": "Investigate/adjudicate against existing controls; no new automatic gate or production claim from this inventory.",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "NFR-SEC-01",
+      "capability_ids": [
+        "PLT-03",
+        "PLT-04"
+      ],
+      "owner": "Unassigned; Product & Platform lane coordination proposed",
+      "service_class": "Tenant/owner/rights isolation",
+      "workload": "PROPOSED: one synthetic user/need baseline, then bounded mixed workload; exact duration/concurrency to be reviewed",
+      "metric": "Unauthorized operations and leakage under races",
+      "method": "Negative tenant/rights/version interleavings; privacy/security review",
+      "targets": {
+        "development": "PROPOSED: characterize baseline; no numeric threshold approved",
+        "pilot": "PROPOSED: TBD after baseline and owner review",
+        "production": "PROPOSED: separate release/security/SLO decision required"
+      },
+      "target_state": "PROPOSED",
+      "breach_consequence": "Investigate/adjudicate against existing controls; no new automatic gate or production claim from this inventory.",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "NFR-DATA-01",
+      "capability_ids": [
+        "PLT-04",
+        "BRF-03"
+      ],
+      "owner": "Unassigned; Product & Platform lane coordination proposed",
+      "service_class": "Retention and immutable lineage",
+      "workload": "PROPOSED: one synthetic user/need baseline, then bounded mixed workload; exact duration/concurrency to be reviewed",
+      "metric": "Revocation/deletion propagation and stale-copy resurrection",
+      "method": "Controlled revoke/delete/replay plus lineage checks",
+      "targets": {
+        "development": "PROPOSED: characterize baseline; no numeric threshold approved",
+        "pilot": "PROPOSED: TBD after baseline and owner review",
+        "production": "PROPOSED: separate release/security/SLO decision required"
+      },
+      "target_state": "PROPOSED",
+      "breach_consequence": "Investigate/adjudicate against existing controls; no new automatic gate or production claim from this inventory.",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "NFR-COST-01",
+      "capability_ids": [
+        "PLT-05",
+        "ADM-05"
+      ],
+      "owner": "Unassigned; Product & Platform lane coordination proposed",
+      "service_class": "Governed operation accounting",
+      "workload": "PROPOSED: one synthetic user/need baseline, then bounded mixed workload; exact duration/concurrency to be reviewed",
+      "metric": "Settled/reserved/unresolved exposure and duplicate operations",
+      "method": "Synthetic receipts and ceiling rejection; preserve uncertain ledgers",
+      "targets": {
+        "development": "PROPOSED: characterize baseline; no numeric threshold approved",
+        "pilot": "PROPOSED: TBD after baseline and owner review",
+        "production": "PROPOSED: separate release/security/SLO decision required"
+      },
+      "target_state": "PROPOSED",
+      "breach_consequence": "Investigate/adjudicate against existing controls; no new automatic gate or production claim from this inventory.",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "NFR-RES-01",
+      "capability_ids": [
+        "RES-05",
+        "PLT-01"
+      ],
+      "owner": "Unassigned; Product & Platform lane coordination proposed",
+      "service_class": "External dependency degradation",
+      "workload": "PROPOSED: one synthetic user/need baseline, then bounded mixed workload; exact duration/concurrency to be reviewed",
+      "metric": "False success, bounded failure and qualified outcome rate",
+      "method": "Mock timeout/unsupported schema/outage cases; no provider reconnaissance",
+      "targets": {
+        "development": "PROPOSED: characterize baseline; no numeric threshold approved",
+        "pilot": "PROPOSED: TBD after baseline and owner review",
+        "production": "PROPOSED: separate release/security/SLO decision required"
+      },
+      "target_state": "PROPOSED",
+      "breach_consequence": "Investigate/adjudicate against existing controls; no new automatic gate or production claim from this inventory.",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "NFR-OPS-01",
+      "capability_ids": [
+        "PLT-02",
+        "ADM-01"
+      ],
+      "owner": "Unassigned; Product & Platform lane coordination proposed",
+      "service_class": "Fresh-clone setup and diagnostic operation",
+      "workload": "PROPOSED: one synthetic user/need baseline, then bounded mixed workload; exact duration/concurrency to be reviewed",
+      "metric": "Reproducible setup, verification and rollback duration",
+      "method": "Isolated owned environment and dependency/source manifest; coordinate Issue #91",
+      "targets": {
+        "development": "PROPOSED: characterize baseline; no numeric threshold approved",
+        "pilot": "PROPOSED: TBD after baseline and owner review",
+        "production": "PROPOSED: separate release/security/SLO decision required"
+      },
+      "target_state": "PROPOSED",
+      "breach_consequence": "Investigate/adjudicate against existing controls; no new automatic gate or production claim from this inventory.",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "NFR-UX-01",
+      "capability_ids": [
+        "UX-01",
+        "UX-03"
+      ],
+      "owner": "Unassigned; Product & Platform lane coordination proposed",
+      "service_class": "Accessible product interaction",
+      "workload": "PROPOSED: one synthetic user/need baseline, then bounded mixed workload; exact duration/concurrency to be reviewed",
+      "metric": "Keyboard/assistive controls and uncertainty/error comprehension",
+      "method": "Scoped browser/accessibility observations on synthetic data",
+      "targets": {
+        "development": "PROPOSED: characterize baseline; no numeric threshold approved",
+        "pilot": "PROPOSED: TBD after baseline and owner review",
+        "production": "PROPOSED: separate release/security/SLO decision required"
+      },
+      "target_state": "PROPOSED",
+      "breach_consequence": "Investigate/adjudicate against existing controls; no new automatic gate or production claim from this inventory.",
+      "evidence_state": "NOT_RUN"
+    }
+  ]
+}

@@ -70,14 +70,22 @@ def main() -> int:
     for file in files:
         if not file.is_file() or file.suffix.lower() in EXEMPT_SUFFIXES:
             continue
-        try:
-            content = file.read_text(encoding="utf-8")
-        except (UnicodeDecodeError, OSError):
-            continue
         rel = file.relative_to(ROOT)
         name = rel.as_posix()
         snapshot = policy["copied_document_links"].get(name)
-        if snapshot and digest(content) != snapshot["sha256"]:
+        try:
+            # Raw snapshots pin historical bytes, including line endings. Keep
+            # legacy normalized snapshots and all credential checks unchanged.
+            if snapshot and "raw_sha256" in snapshot:
+                if hashlib.sha256(file.read_bytes()).hexdigest() != snapshot["raw_sha256"]:
+                    failures.append(f"{rel}: copied document changed; review its links again")
+                    snapshot = None
+            content = file.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            if snapshot and "raw_sha256" in snapshot:
+                failures.append(f"{rel}: raw copied document unreadable")
+            continue
+        if snapshot and "raw_sha256" not in snapshot and digest(content) != snapshot["sha256"]:
             failures.append(f"{rel}: copied document changed; review its links again")
             snapshot = None
         for index, line in enumerate(content.splitlines(), 1):
