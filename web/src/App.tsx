@@ -77,8 +77,15 @@ export function App() {
   const generation = useRef(0)
   const verifiedSession = useRef<Session | null>(null)
   const heading = useRef<HTMLDivElement>(null)
+  const providerNavigation = useRef<'clean' | 'dirty' | 'saving'>('clean')
+
+  function canLeaveProviders() {
+    if (providerNavigation.current === 'saving') { window.alert('Provider changes are still saving. Please wait.'); return false }
+    return providerNavigation.current !== 'dirty' || window.confirm('Discard unsaved provider changes and leave?')
+  }
 
   function navigate(id?: string) {
+    if (!canLeaveProviders()) return
     setWorkbenchOpen(false)
     setKnowledgeOpen(false)
     setAdminOpen(false)
@@ -87,7 +94,10 @@ export function App() {
     setResource(id)
   }
   useEffect(() => {
-    const back = () => { generation.current++; setBusy(false); setTracking(null); setError(''); setEditing(false); setRemoving(false); setMissing(false); setResource(pathId()); setWorkbenchOpen(location.pathname.endsWith('/research')); setKnowledgeOpen(location.pathname === '/knowledge'); setAdminOpen(location.pathname === '/admin/providers') }
+    const back = () => {
+      if (!canLeaveProviders()) { history.pushState(null, '', '/admin/providers'); return }
+      generation.current++; setBusy(false); setTracking(null); setError(''); setEditing(false); setRemoving(false); setMissing(false); setResource(pathId()); setWorkbenchOpen(location.pathname.endsWith('/research')); setKnowledgeOpen(location.pathname === '/knowledge'); setAdminOpen(location.pathname === '/admin/providers')
+    }
     addEventListener('popstate', back)
     return () => removeEventListener('popstate', back)
   }, [])
@@ -185,9 +195,11 @@ export function App() {
     finally { if (current === generation.current) setBusy(false) }
   }
   async function signOut() {
+    if (!canLeaveProviders()) return
     setBusy(true); setError('')
     try {
       await request('/auth/logout', session!.accessToken, {})
+      providerNavigation.current = 'clean'
       generation.current++; setSession(null); setTracking(null); setRequested(false); navigate(); setBusy(false)
     } catch (cause) { handleError(cause); setBusy(false) }
   }
@@ -220,6 +232,7 @@ export function App() {
   return <div className="shell">
     <header><a href="/" onClick={event => { event.preventDefault(); another() }} className="brand">Things I follow<span aria-hidden="true"> ·</span></a>
       {session && <nav aria-label="Account"><button className="quiet" disabled={busy} onClick={() => {
+        if (!canLeaveProviders()) return
         generation.current++; setTracking(null); setResource(undefined); setError(''); setKnowledgeOpen(true); setAdminOpen(false)
         history.pushState(null, '', '/knowledge')
       }}>What I know about you</button>{adminAllowed && <button className="quiet" disabled={busy} onClick={() => {
@@ -251,7 +264,9 @@ export function App() {
         <button className="quiet" disabled={busy} onClick={() => { setLogin(false); setError('') }}>Back</button>
       </section>}
       {session && adminOpen && adminAllowed && <ProviderAdmin
+        key={`providers-${sessionViewKey}`}
         token={session.accessToken} onBack={another}
+        onNavigationState={state => { providerNavigation.current = state }}
         onExpired={() => handleError(new ApiError(401))} />}
       {session && adminOpen && !adminAllowed && <p role="status">Provider administration is unavailable.</p>}
       {session && !adminOpen && <Consent key={`consent-${sessionViewKey}`} token={session.accessToken} reload={consentReload}

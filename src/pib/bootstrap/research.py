@@ -23,6 +23,7 @@ from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
 from pib.adapters.postgres.workbench import PostgresConversationHistory
 from pib.adapters.postgres.world import PostgresWorldRepository
+from pib.adapters.research_tools.credentials import ResolvingDiscoveryAdapter
 from pib.adapters.research_tools.http import (
     ResearchToolProvider,
     SourceDenied,
@@ -36,9 +37,11 @@ from pib.adapters.research_tools.web_portfolio import (
     FirecrawlSearchDiscoveryAdapter,
     PerplexitySearchDiscoveryAdapter,
 )
+from pib.adapters.secrets.configuration import configured_secret_store
 from pib.agents.research.models import ResearchSourceScope
 from pib.application.attention import AttentionIntelligence
 from pib.application.orchestration.service import ApplicationOrchestrator
+from pib.application.provider_credentials import SecretStore, SecretUnavailable
 from pib.application.research_history import ResearchHistory
 from pib.application.services.briefs import BriefApplicationService
 from pib.application.services.research import ResearchApplicationService
@@ -167,8 +170,10 @@ class AuthorizedResearchTools:
         configuration_path: Path,
         configuration: ResearchConfiguration,
         controls: PostgresOperatorProviderControls | None = None,
+        secret_store: SecretStore | None = None,
     ) -> None:
         self.controls = controls
+        self.secret_store = secret_store
         self.provider, self.sessions = provider, sessions
         self.path, self.configuration = configuration_path, configuration
         self._eligible: ContextVar[frozenset[str]] = ContextVar(
@@ -178,7 +183,17 @@ class AuthorizedResearchTools:
 
     async def refresh(self) -> None:
         if self.controls is not None:
-            self._eligible.set(frozenset(row["provider"] for row in await self.controls.eligible()))
+            eligible = set()
+            for row in await self.controls.eligible():
+                try:
+                    if (
+                        self.secret_store is None
+                        or (await self.secret_store.status(row["provider"])).configured
+                    ):
+                        eligible.add(row["provider"])
+                except SecretUnavailable:
+                    pass
+            self._eligible.set(frozenset(eligible))
 
     def ready(self) -> bool:
         try:
@@ -393,6 +408,9 @@ def compose_research(
         "firecrawl": (FirecrawlSearchDiscoveryAdapter,),
     }
     additional: list[DiscoveryAdapter] = []
+    store = configured_secret_store()
+    dynamic_credentials = os.environ.get("PIB_SECRET_BACKEND", "environment") == "encrypted_file"
+    controls = PostgresOperatorProviderControls(application.database)
 
     def current_authority(name: str) -> ProviderDiscoveryAuthority | None:
         try:
@@ -415,7 +433,11 @@ def compose_research(
     configured_authority = getattr(configuration, "provider_discovery_authority", {})
     for name, classes in constructors.items() if configured_authority else ():
         authority = configuration.provider_authority(name)
-        key = os.environ.get(name.upper() + "_API_KEY")
+        key = (
+            "resolved-per-attempt"
+            if dynamic_credentials
+            else os.environ.get(name.upper() + "_API_KEY")
+        )
         if authority is None or not key:
             continue
         # Existing shared conversation funding explicitly excludes paid source
@@ -453,19 +475,30 @@ def compose_research(
                     live_authorization=live,
                 )
             if item.capability() is not None:
-                additional.append(item)
+                additional.append(
+                    ResolvingDiscoveryAdapter(item, name, store, controls)
+                    if dynamic_credentials
+                    else item
+                )
     provider = create_research_tool_provider(
-        api_key=os.environ.get("EXA_API_KEY") if configuration.discovery_admitted() else None,
+        api_key=("resolved-per-attempt" if dynamic_credentials else os.environ.get("EXA_API_KEY"))
+        if configuration.discovery_admitted()
+        else None,
         discovery_grant=discovery,
         source_grants=sources,
         additional_discovery=tuple(additional),
     )
+    if dynamic_credentials:
+        provider.discovery["research.search"] = ResolvingDiscoveryAdapter(
+            provider.search, "exa", store, controls
+        )
     tools = AuthorizedResearchTools(
         provider,
         sessions,
         path,
         configuration,
-        controls=PostgresOperatorProviderControls(application.database),
+        controls=controls,
+        secret_store=store if dynamic_credentials else None,
     )
     versions = research_versions(configuration.program)
     if configured_authority:

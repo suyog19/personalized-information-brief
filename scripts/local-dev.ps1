@@ -4,13 +4,17 @@ param(
     [string]$Command = 'status',
     [string]$Service = '',
     [string]$ApprovalReference = '',
-    [Security.SecureString]$BearerSession
+    [Security.SecureString]$BearerSession,
+    [switch]$ProviderCredentials
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
 $composeArgs = @('compose', '--project-name', 'pii-local-dev', '--project-directory', $repositoryRoot,
     '--env-file', (Join-Path $repositoryRoot '.env.example'), '-f', (Join-Path $repositoryRoot 'compose.yaml'))
+if ($ProviderCredentials) {
+    $composeArgs += @('-f', (Join-Path $repositoryRoot 'compose.credentials.yaml'))
+}
 
 function Invoke-Compose {
     param([string[]]$Arguments)

@@ -8,9 +8,12 @@ from pathlib import Path
 
 import uvicorn
 
+from pib.adapters.postgres.credential_audit import PostgresCredentialAudit
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
+from pib.adapters.secrets.memory import MemorySecretStore
 from pib.api.product_api import ProductAPI
+from pib.application.provider_credentials import ProviderCredentials
 from pib.core.errors import ErrorCategory
 from pib.identity.models import Principal
 from pib.runtime.policy import fail
@@ -78,13 +81,24 @@ async def main():
         raise ValueError("Explicit isolated TEST database required")
     db = Database(dsn)
     await db.migrate_all(Path("migrations"))
+    secret_store = MemorySecretStore()
+    if os.environ.get("PIB_TEST_SECRET_DIRECTORY"):
+        from pib.adapters.secrets.encrypted_file import EncryptedFileSecretStore
+
+        secret_store = EncryptedFileSecretStore(
+            Path(os.environ["PIB_TEST_SECRET_DIRECTORY"]),
+            Path(os.environ["PIB_TEST_SECRET_KEY_FILE"]),
+        )
     api = ProductAPI(
-        None, SyntheticAuthentication(), administration=PostgresOperatorProviderControls(db)
+        None,
+        SyntheticAuthentication(),
+        administration=PostgresOperatorProviderControls(db),
+        credentials=ProviderCredentials(secret_store, PostgresCredentialAudit(db)),
     )
     await uvicorn.Server(
         uvicorn.Config(
             Surface(api),
-            host="127.0.0.1",
+            host=os.environ.get("PIB_TEST_BROWSER_HOST", "127.0.0.1"),
             port=18148,
             access_log=False,
             loop="none",

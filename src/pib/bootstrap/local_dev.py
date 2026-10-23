@@ -15,7 +15,9 @@ from botocore.session import Session  # type: ignore[import-untyped]
 from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
+from pib.adapters.secrets.configuration import configured_secret_store
 from pib.application.provider_administration import SUPPORTED_MODELS
+from pib.application.provider_credentials import SecretUnavailable
 from pib.bootstrap.durable_runtime import deployed_versions
 from pib.bootstrap.local_knowledge_configuration import load_local_knowledge_configuration
 from pib.core.errors import PortError
@@ -97,9 +99,12 @@ async def diagnostics(token: str) -> bool:
     model_configuration = await PostgresOperatorProviderControls(
         Database(os.environ["PIB_POSTGRES_DSN"])
     ).current("openai")
-    checks["openai_configured"] = not model_configuration["enabled"] or bool(
-        os.environ.get("OPENAI_API_KEY")
-    )
+    try:
+        checks["openai_configured"] = not model_configuration["enabled"] or (
+            await configured_secret_store().get("openai") is not None
+        )
+    except SecretUnavailable:
+        checks["openai_configured"] = False
     checks["model_configuration"] = (
         (not model_configuration["enabled"] or model_configuration["model_id"] in SUPPORTED_MODELS)
         and float(os.environ["PIB_INPUT_TOKEN_PRICE_USD"]) > 0
@@ -160,6 +165,8 @@ async def migrate_database(
         )
         await connection.execute("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA pii TO pii_app")
         await connection.execute("REVOKE UPDATE,DELETE ON pii.fulfilment_plans FROM pii_app")
+        await connection.execute("REVOKE ALL ON pii.provider_credential_audit FROM pii_app, PUBLIC")
+        await connection.execute("GRANT SELECT,INSERT ON pii.provider_credential_audit TO pii_app")
         # Reapply the frozen privilege policy after broad grants, in this same
         # transaction. Migration-only revokes would be undone on every restart.
         await connection.execute(

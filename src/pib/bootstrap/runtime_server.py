@@ -21,6 +21,7 @@ from pib.adapters.model.provider_control import DatabaseControlledOpenAI
 from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
 from pib.adapters.postgres.conversations import PostgresConversations
+from pib.adapters.postgres.credential_audit import PostgresCredentialAudit
 from pib.adapters.postgres.evidence import PostgresConversationRepository
 from pib.adapters.postgres.evidence_lifecycle import PostgresEvidenceLifecycle
 from pib.adapters.postgres.fulfilment import PostgresMonitoring
@@ -29,12 +30,14 @@ from pib.adapters.postgres.operator_controls import PostgresOperatorProviderCont
 from pib.adapters.postgres.presentations import PostgresIntentPresentationRepository
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
 from pib.adapters.postgres.workbench import PostgresConversationHistory
+from pib.adapters.secrets.configuration import configured_secret_store
 from pib.api.product_api import ProductAPI
 from pib.application.fulfilment import FulfilmentService
 from pib.application.knowledge_product import KnowledgeProduct
 from pib.application.orchestration.projection import FormationProjection
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.presentation.service import IntentPresentationService
+from pib.application.provider_credentials import ProviderCredentials
 from pib.application.services.conversations import ConversationApplicationService
 from pib.application.services.tracking import TrackingService
 from pib.application.workbench import ResearchWorkbench
@@ -148,6 +151,9 @@ def product_api(
         if research and research.briefs and knowledge
         else None,
         administration=PostgresOperatorProviderControls(application.database),
+        credentials=ProviderCredentials(
+            configured_secret_store(), PostgresCredentialAudit(application.database)
+        ),
     )
 
 

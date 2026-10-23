@@ -512,3 +512,7 @@ reservations and block new external work. IAM failure diagnostics are bounded an
 exclude request bodies and credentials. This is a local engineering correction,
 not deployed DEV behavior or functional acceptance.
 [Scope and limitations](../implementation/iam-model-receipt-integrity-v0.1.json).
+
+## Credential management extension awaiting owner review
+
+[Provider Credential Management v0.1](provider-credential-management-v0.1.md) prepares a provider-neutral SecretStore, encrypted local DEV adapter, metadata-only ADMIN management and per-attempt key resolution. Configuration batches are atomic in PostgreSQL; credential operations retain separate durability/audit boundaries. The page stages LLM selection, provider settings and credentials under one Save Changes action. This branch implementation has not been deployed to the integrated DEV installation.

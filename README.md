@@ -458,3 +458,7 @@ The opt-in `cohort-v1` TEST profile and its evidence boundaries are described in
 resources and deterministic fixtures; it changes no DEV IAM or production semantics.
 
 [Model output capacity v0.1](docs/architecture/model-output-capacity-v0.1.md) documents opt-in operation ceilings, unpaid financial preflight and safe failure diagnostics. Legacy funded records remain unchanged.
+
+## Provider credentials and administration refinement ? implementation review
+
+The feature branch prepares encrypted local DEV credentials and a staged Provider Administration page with separate LLM/provider sections, whole-dollar budgets and one Save Changes action. See the [architecture](docs/architecture/provider-credential-management-v0.1.md), [contract](docs/contracts/provider-credential-management-v0.1.md), [operator setup and acceptance](docs/development/provider-credentials-local-dev.md) and [engineering evidence](docs/implementation/provider-credential-management-v0.1-report.md). Enabling this on the existing DEV installation requires separate owner deployment approval.

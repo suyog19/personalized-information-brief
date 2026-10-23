@@ -24,8 +24,14 @@ from pib.application.models import (
 )
 from pib.application.provider_administration import (
     ProviderAdministration,
+    ProviderConfigurationBatch,
     ProviderControlUpdate,
     is_admin,
+)
+from pib.application.provider_credentials import (
+    CredentialMutation,
+    CredentialUpdate,
+    ProviderCredentials,
 )
 from pib.application.services.conversations import (
     ConversationApplicationService,
@@ -61,6 +67,10 @@ class Authentication(Protocol):
 
 
 ERRORS = {
+    "CREDENTIAL_CHANGE_UNCONFIRMED": (
+        503,
+        "Credential change unconfirmed. Refresh status before retrying.",
+    ),
     "NOT_AUTHENTICATED": (401, "Please sign in to continue."),
     "NOT_FOUND": (404, "We couldn't find that item."),
     "CONFLICT": (409, "This has changed since you opened it. Please refresh and try again."),
@@ -80,8 +90,10 @@ class ProductAPI:
         monitoring: FulfilmentService | None = None,
         conversations: ConversationApplicationService | None = None,
         administration: ProviderAdministration | None = None,
+        credentials: ProviderCredentials | None = None,
     ) -> None:
         self.administration = administration
+        self.credentials = credentials
         self.conversations = conversations
         self.monitoring = monitoring
         self.research = research
@@ -134,8 +146,43 @@ class ProductAPI:
                     raise ProductError("NOT_FOUND")
                 if scope.get("query_string", b""):
                     raise ProductError("INVALID_REQUEST")
+                credential_route = re.fullmatch(
+                    r"/api/v1/admin/providers/([a-z][a-z0-9_]{0,63})/credential", path
+                )
+                if credential_route:
+                    if self.credentials is None:
+                        raise ProductError("UNAVAILABLE")
+                    provider = credential_route[1]
+                    self.credentials.authorize(principal, provider)
+                    if method == "GET":
+                        credential_result = await self.credentials.status(principal, provider)
+                        await self.reply(
+                            send,
+                            503 if credential_result["status"] == "unavailable" else 200,
+                            credential_result,
+                        )
+                    elif method in {"PUT", "DELETE"}:
+                        if (
+                            headers.get(b"content-type", b"").split(b";", 1)[0]
+                            != b"application/json"
+                        ):
+                            raise ProductError("INVALID_REQUEST")
+                        command = CredentialUpdate if method == "PUT" else CredentialMutation
+                        credential_result = await self.credentials.mutate(
+                            principal, provider, parse(command, await self.body(receive))
+                        )
+                        await self.reply(send, 200, credential_result)
+                    else:
+                        raise ProductError("NOT_FOUND")
+                    return
                 if method == "GET" and path == "/api/v1/admin/providers":
                     result = await self.administration.list(principal)
+                elif method == "PUT" and path == "/api/v1/admin/providers":
+                    if headers.get(b"content-type", b"").split(b";", 1)[0] != b"application/json":
+                        raise ProductError("INVALID_REQUEST")
+                    result = await self.administration.batch(
+                        principal, parse(ProviderConfigurationBatch, await self.body(receive))
+                    )
                 elif method == "PUT":
                     if headers.get(b"content-type", b"").split(b";", 1)[0] != b"application/json":
                         raise ProductError("INVALID_REQUEST")
