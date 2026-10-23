@@ -7,6 +7,9 @@ const identity = 'trk_' + '1'.repeat(32)
 const question = { id: 'q_' + '2'.repeat(64), text: 'Which city?', options: [{ id: 'pune', label: 'Pune' }, { id: 'mumbai', label: 'Mumbai' }], allow_text: true, allow_skip: false, multiple: false }
 let responseState: unknown
 let failKnowledge = false
+let failKnowledgeAuth = false
+let loginOrdinal = 0
+let currentEmail = 'test@example.com'
 let failLogin = false
 let failCreate = false
 let failMeOnce = false
@@ -21,6 +24,7 @@ beforeEach(() => {
   history.replaceState(null, '', '/')
   responseState = { id: identity, state: 'needs_input', question }
   failKnowledge = false
+  failKnowledgeAuth = false; loginOrdinal = 0; currentEmail = 'test@example.com'
   failLogin = false; failCreate = false; failMeOnce = false; failPollAuth = false; calls = []
   listed = false; removed = false; editClarifies = false
   failEdit = false
@@ -29,15 +33,17 @@ beforeEach(() => {
     calls.push({ path, body, headers: init.headers as Record<string, string> })
     let status = 200
     let value: unknown = {}
-    if (path === '/auth/otp/request') status = 202
+    if (path === '/auth/otp/request') { status = 202; currentEmail = body.emailId }
     if (path === '/auth/otp/verify') {
       status = failLogin ? 401 : 200
-      value = { accessToken: 'test-only-token', user: { emailId: 'test@example.com' } }
+      loginOrdinal++
+      value = { accessToken: loginOrdinal === 1 ? 'test-only-token' : `test-only-token-${loginOrdinal}`, user: { emailId: currentEmail } }
     }
     if (path === '/api/v1/knowledge' && failKnowledge) status = 503
+    if (path === '/api/v1/knowledge' && failKnowledgeAuth) status = 401
     if (path === '/api/v1/knowledge') value = { status: 'EMPTY', generation: 1, controls: { learning_enabled: false, personalization_enabled: false, revision: 1 } }
     if (path === '/me') {
-      value = { user: { emailId: 'test@example.com', status: 'ACTIVE', roles: ['USER'] } }
+      value = { user: { emailId: currentEmail, status: 'ACTIVE', roles: ['USER'] } }
       if (failMeOnce) { status = 503; failMeOnce = false }
     }
     if (path === '/api/v1/tracking') {
@@ -63,14 +69,15 @@ beforeEach(() => {
   }))
 })
 
-async function login() {
+async function login(email = 'test@example.com', alreadyOpen = false, heading = 'What would you like to follow?') {
   const user = userEvent.setup()
-  await user.click(screen.getByRole('button', { name: 'Sign in' }))
-  await user.type(screen.getByLabelText('Email'), 'test@example.com')
+  if (!alreadyOpen) await user.click(screen.getByRole('button', { name: 'Sign in' }))
+  await user.clear(screen.getByLabelText('Email'))
+  await user.type(screen.getByLabelText('Email'), email)
   await user.click(screen.getByRole('button', { name: 'Send code' }))
   await user.type(await screen.findByLabelText('Email code'), '123456')
   await user.click(screen.getByRole('button', { name: 'Verify code' }))
-  await screen.findByRole('heading', { name: 'What would you like to follow?' })
+  await screen.findByRole('heading', { name: heading })
   return user
 }
 
@@ -261,6 +268,27 @@ describe('local product journey', () => {
     await user.click(screen.getByRole('button', { name: 'Sign out' }))
     await screen.findByRole('heading', { name: 'Stay informed about what matters to you.' })
     expect(calls.find(c => c.path === '/auth/logout')?.headers.Authorization).toBe('Bearer test-only-token')
+  })
+  it.each(['sign-out', 'session-expiry'])('clears the previous owner draft after %s', async mode => {
+    render(<App />)
+    const user = await login('first@example.com')
+    await user.type(screen.getByLabelText('Tell me what you’re interested in'), 'Private first-owner draft')
+    if (mode === 'sign-out') {
+      await user.click(screen.getByRole('button', { name: 'Sign out' }))
+      await screen.findByRole('heading', { name: 'Stay informed about what matters to you.' })
+      await login('second@example.com')
+    } else {
+      failKnowledgeAuth = true
+      await user.click(screen.getByRole('button', { name: 'What I know about you' }))
+      await screen.findByRole('heading', { name: /^Sign in$/ })
+      failKnowledgeAuth = false
+      await login('second@example.com', true, 'What I know about you')
+      await user.click(screen.getByRole('link', { name: 'Things I follow' }))
+    }
+    expect(screen.getByLabelText('Tell me what you’re interested in')).toHaveValue('')
+    expect(calls.filter(c => c.path === '/auth/otp/request').map(c => c.body?.emailId))
+      .toEqual(['first@example.com', 'second@example.com'])
+    expect(calls.filter(c => c.path === '/me').at(-1)?.headers.Authorization).toBe('Bearer test-only-token-2')
   })
   it('retries a temporary account-check failure without reusing the consumed OTP', async () => {
     failMeOnce = true; render(<App />)
