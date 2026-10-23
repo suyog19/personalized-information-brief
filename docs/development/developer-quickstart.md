@@ -110,6 +110,9 @@ including evidence/accounting and the coupled encrypted store/key. It refuses
 unknown labels, foreign containers and partial resource sets. External governed
 files/ledgers remain untouched. Interrupted deletion fails closed; do not recreate
 individual volumes or keys.
+Once live-provider configuration has been selected, automatic reset is disabled
+for that installation, including after switching back to simulation. Preserve
+real evidence/accounting and obtain separate owner/security-reviewed recovery.
 
 ## Troubleshooting
 

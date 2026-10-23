@@ -110,6 +110,7 @@ def load(*, create: bool) -> dict:
         provision="new",
         iam="synthetic",
         providers="simulated",
+        live_selected=False,
     )
     # Refuse an orphaned/pre-existing installation before creating any resource.
     names = set(docker("volume", "ls", "--format", "{{.Name}}", capture=True).splitlines())
@@ -418,6 +419,9 @@ def up(state: dict, args: argparse.Namespace) -> None:
         state,
         iam="platform" if args.platform_iam else "synthetic",
         providers="live" if args.live_providers else "simulated",
+        live_selected=bool(state.get("live_selected"))
+        or state["providers"] == "live"
+        or args.live_providers,
     )
     if args.subnet:
         try:
@@ -510,6 +514,11 @@ def status(state: dict) -> None:
 
 
 def reset(state: dict) -> None:
+    if state.get("live_selected") or state["providers"] == "live":
+        raise Rejected(
+            "Live configuration has been selected for this installation. Preserve evidence and "
+            "accounting; destructive recovery requires separate owner/security review."
+        )
     check_resources(state)
     print(
         "DESTRUCTIVE: deletes this launcher's database, evidence, financial records, "

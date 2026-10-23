@@ -212,6 +212,24 @@ def test_reset_requires_exact_confirmation(monkeypatch, installation):
         dev.reset(installation)
 
 
+def test_live_history_blocks_reset_even_after_return_to_simulation(monkeypatch, installation):
+    installation["live_selected"] = True
+    monkeypatch.setattr(dev, "check_resources", lambda *a, **kw: None)
+    monkeypatch.setattr(
+        dev, "compose", lambda state, *a, **kw: '{"services": {}}' if a[0] == "config" else ""
+    )
+    monkeypatch.setattr(dev, "docker", lambda *a, **kw: "")
+    monkeypatch.setattr(dev, "status", lambda *a: None)
+    dev.up(installation, dev.parser().parse_args(["up"]))
+    saved = dev.load(create=False)
+    assert saved["providers"] == "simulated" and saved["live_selected"]
+    monkeypatch.setattr(
+        "builtins.input", lambda *a: pytest.fail("No destructive confirmation allowed")
+    )
+    with pytest.raises(dev.Rejected, match="owner/security review"):
+        dev.reset(saved)
+
+
 def test_reset_selects_complete_owned_boundary_and_marks_interruption(monkeypatch, installation):
     dev.save(installation)
     dev.overlay(installation)

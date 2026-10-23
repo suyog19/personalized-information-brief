@@ -57,6 +57,8 @@ Browser: http://127.0.0.1:5174; API health: http://127.0.0.1:8124/healthz.
   interrupted deletion so startup cannot recreate a partial recovery boundary.
   External governed ledgers are not reset. No broad prune, backward migration or
   ledger deletion repairs startup.
+  A persistent live-selection fence disables reset after any live configuration,
+  even after returning to simulation; such storage requires separate reviewed recovery.
 
 ## Executed validation
 
@@ -67,14 +69,15 @@ Python 3.14.4. Docker Linux engine 28.3.2, Compose 2.38.2-desktop.1.
 | --- | --- |
 | Ruff check/format on changed Python and test files | PASS |
 | Strict mypy on six affected bootstrap modules | PASS |
-| Windows focused launcher/auth/provider/rotation tests | 55 PASS |
-| Linux container encryption/bootstrap/launcher/auth tests | 69 PASS, no skips |
+| Windows focused launcher/auth/provider/rotation tests | 56 PASS |
+| Linux container encryption/bootstrap/launcher/auth tests | 70 PASS, no skips |
 | Focused Vitest App/local login/provider/credential tests | 35 PASS |
 | TypeScript and Vite build in web container | PASS |
 | Opt-in isolated PostgreSQL/Dapr/API owner-isolation smoke | PASS |
 | Real Chrome Admin/User login and UI accessibility | PASS |
 | Saved provider setting across cached rebuild and full down/up | PASS |
 | Frontend source hot reload without browser refresh | PASS; temporary marker restored |
+| Same-machine clean Git clone, stdlib-only Python 3.11 startup | PASS; explicit unused subnet |
 
 Focused Windows command:
 
@@ -119,6 +122,18 @@ disabled, model unselected and credentials absent; it survived rebuild and full
 stop/start. User had no provider-management navigation; API denial was verified.
 The marker is simulated test state, not spending authority or financial acceptance.
 
+A clean local Git clone of implementation commit
+`de874be3d815fde1b6fc0d38631f6d2234caafed` started with
+`py -3.11 dev.py up --subnet 10.254.241.0/27`. No virtualenv, host PIB dependencies,
+host Node/npm install, private configuration, credentials or volumes were copied.
+Missing checkout-specific images built automatically using Docker's existing cache;
+new labelled volumes and a new encrypted store/key were provisioned. Stdlib-only
+HTTP probes verified migration health, frontend access, both logins and User's
+Admin-API denial. Project `pib-dev-826a8063a4b3` was then reset through the exact
+launcher confirmation, exercising a complete populated disposable reset. This is
+same-machine fresh-clone evidence, not an independent machine/platform result.
+The original engineering test installation was stopped with its data/key retained.
+
 ## Coverage limits and remaining review
 
 No real Platform OTP/workload session, paid model/search, hosted CI, full repository
@@ -128,8 +143,8 @@ The no-cache branch was control-path tested; the real rebuild smoke used cache.
 macOS and native Linux host startup were reviewed at source/command level, not
 executed. Linux containers were executed on Docker Desktop. Containers explicitly
 use linux/amd64 to retain existing wheel/image locks; Apple Silicon emulation and
-native ARM execution have not been physically validated. A new-machine fresh clone
-has not been validated. Independent cross-boundary review and owner acceptance
+native ARM execution have not been physically validated. An independent new-machine
+clone has not been validated. Independent cross-boundary review and owner acceptance
 remain pending; no publication is authorized.
 
 Model-backed intent/research/knowledge flows are deliberately unavailable in
