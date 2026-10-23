@@ -122,8 +122,9 @@ disabled, model unselected and credentials absent; it survived rebuild and full
 stop/start. User had no provider-management navigation; API denial was verified.
 The marker is simulated test state, not spending authority or financial acceptance.
 
-A clean local Git clone of implementation commit
-`de874be3d815fde1b6fc0d38631f6d2234caafed` started with
+A clean local Git clone was checked at implementation commits
+`de874be3d815fde1b6fc0d38631f6d2234caafed` and final code revision
+`0fc5990b0815738929d6a074a5b3ed72d05ae26d`, starting with
 `py -3.11 dev.py up --subnet 10.254.241.0/27`. No virtualenv, host PIB dependencies,
 host Node/npm install, private configuration, credentials or volumes were copied.
 Missing checkout-specific images built automatically using Docker's existing cache;
@@ -133,6 +134,11 @@ Admin-API denial. Project `pib-dev-826a8063a4b3` was then reset through the exac
 launcher confirmation, exercising a complete populated disposable reset. This is
 same-machine fresh-clone evidence, not an independent machine/platform result.
 The original engineering test installation was stopped with its data/key retained.
+The temporary checkout directory remains at
+`C:\Users\ADMIN\repositories\pib-dx-fresh-smoke-20261023`: automatic approval review
+blocked its optional recursive filesystem cleanup with "blocked by policy" and no
+further reason. Docker containers/network and all four disposable volumes were
+already removed successfully through the launcher. No deletion workaround was used.
 
 ## Coverage limits and remaining review
 
