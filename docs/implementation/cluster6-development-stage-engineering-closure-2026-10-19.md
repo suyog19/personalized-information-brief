@@ -1,9 +1,9 @@
 # Cluster 6 — Development-stage engineering closure (owner acceptance)
 
-**Date:** 19 October 2026  
-**Decision:** **ACCEPTED / CLOSED for development-stage engineering integration only.**  
-**Owner authorization:** Explicit approval in the Cluster 6 PR #108 acceptance discussion.  
-**Integration:** [PR #108](https://github.com/suyog19/personalized-information-brief/pull/108), merged into `sj-integrated` at `698eb014669afbbbabad7f37be21a4d672d8dd34`.  
+**Date:** 19 October 2026\
+**Decision:** **ACCEPTED / CLOSED for development-stage engineering integration only.**\
+**Owner authorization:** Explicit approval in the Cluster 6 PR #108 acceptance discussion.\
+**Integration:** [PR #108](https://github.com/suyog19/personalized-information-brief/pull/108), merged into `sj-integrated` at `698eb014669afbbbabad7f37be21a4d672d8dd34`.\
 **Feature HEAD:** `cd97bc53efeab24965b81099095692dbff6e248d`.
 
 ## Accepted engineering scope

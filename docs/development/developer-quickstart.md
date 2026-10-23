@@ -7,24 +7,24 @@ Desktop's amd64 emulation. Native ARM containers have not been validated.
 The first build downloads dependencies/images; allow a few minutes. Host Node/npm,
 PIB Python packages, AWS and provider keys are unnecessary for default startup.
 
+After successful promotion, `main` is the authoritative development baseline for
+new team checkouts and feature PRs. Until promotion completes, use the existing
+`sj-integrated` baseline instead; the `main` commands below apply after promotion.
+
 ```sh
-git clone --no-local --branch feat/local-developer-experience-v0.1 /path/to/reviewed/local/repository pib-local
+git clone --branch main https://github.com/suyog19/personalized-information-brief.git pib-local
 cd pib-local
-git switch feat/local-developer-experience-v0.1
-git checkout 29c472091ce511c66f4633420bb3bdd57fa4c189
 python dev.py up
 ```
 
-Premerge owner acceptance uses the feature branch and the exact local correction
-revision above. The reviewed baseline was
-`5d5bb6f7a2b0a99ad5af8d2e3d514a5e41b77518`; it has the reset race and is not the
-acceptance target. Corrections are local only until separately authorized publication;
-a remote clone cannot fetch an unpushed commit. Substitute the reviewed local
-repository path in the premerge clone command above. After authorized publication,
-the GitHub URL can replace that path. After merge, clone that URL with
-`--branch sj-integrated`, omit the feature-branch switch and pinned checkout, and
-verify that integration
-contains the correction revision with `git merge-base --is-ancestor 29c472091ce511c66f4633420bb3bdd57fa4c189 HEAD`.
+The historical premerge owner acceptance used
+`feat/local-developer-experience-v0.1` and corrected revision
+`29c472091ce511c66f4633420bb3bdd57fa4c189` from a local clone while publication
+was pending. The earlier reviewed baseline
+`5d5bb6f7a2b0a99ad5af8d2e3d514a5e41b77518` had the reset race and was not the
+acceptance target. That [historical procedure and correction record](../implementation/local-developer-experience-review-corrections-v0.1.md)
+remains preserved. After promotion, verify that `main` contains the correction with
+`git merge-base --is-ancestor 29c472091ce511c66f4633420bb3bdd57fa4c189 HEAD`.
 
 Use `python3` if that is your Python 3.11 command on macOS/Linux.
 Open **http://127.0.0.1:5174**. API health is

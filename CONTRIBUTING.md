@@ -4,7 +4,7 @@ PIB is a shared development application. Read [README](README.md), [current work
 
 ## Branches and review
 
-- Branch from the updated target integration branch (`sj-integrated` for integrated PIB work, otherwise `main`); use `feat/<capability>-<purpose>`, `fix/<area>-<purpose>`, `chore/<purpose>`, or `docs/<purpose>`.
+- After successful promotion, use updated `main` as the authoritative development baseline: branch new work from it and target PRs to `main`. Until promotion completes, retain the existing `sj-integrated` baseline. Use `feat/<capability>-<purpose>`, `fix/<area>-<purpose>`, `chore/<purpose>`, or `docs/<purpose>`.
 - One coherent change per PR. Describe scope, affected contracts, migrations, risk, verification evidence, known limitations and rollback.
 - Do not merge your own unreviewed architectural/security changes. Keep `main` protected with required checks and at least one independent review; shared contract/security/migration changes need cross-capability review.
 - Semantic changes require documented general failure classes and appropriately separated Development / Validation / sealed Holdout evidence.

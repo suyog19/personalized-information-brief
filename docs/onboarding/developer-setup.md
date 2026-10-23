@@ -1,3 +1,9 @@
+**Main promotion guidance (pending):** After successful promotion, `main` is the
+authoritative development baseline for new checkouts and feature PRs. Until then,
+retain the existing `sj-integrated` baseline. Follow the
+[current quickstart](../development/developer-quickstart.md) for branch selection
+and default local setup; the dated entries below retain their historical context.
+
 **23 October 2026: premerge local developer corrections.** Follow the feature-branch
 revision pinned in the [quickstart](../development/developer-quickstart.md), including
 Linux UID/GID 10001 preparation for approved live accounting. Use the
@@ -303,8 +309,11 @@ Windows PowerShell 5.1+, Docker Desktop with Linux containers and Compose v2, AW
 
 ## Clone and install (no provider calls)
 
+After successful promotion, use the explicit `main` branch below. Until then,
+use `--branch sj-integrated` for the current integrated baseline.
+
 ```powershell
-git clone https://github.com/suyog19/personalized-information-brief.git
+git clone --branch main https://github.com/suyog19/personalized-information-brief.git
 cd personalized-information-brief
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
