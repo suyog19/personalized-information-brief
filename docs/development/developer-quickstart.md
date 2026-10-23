@@ -113,9 +113,26 @@ Keep this authority directory with the installation state and volumes. A permitt
 complete disposable `reset-data` removes its known authority markers after deleting
 the owned volumes; live-history reset restrictions still apply. These commands use
 the saved Compose configuration and the same installation lock as `up`/reset.
-For installations created with an older launcher, first run the updated `up` with
-the same mode/configuration arguments to create the installation-specific operator
-service. Do not use `scripts/local-dev.ps1 initialize-knowledge`: it targets the
+For installations created with an older launcher, first run `python dev.py up --build`
+with the same mode/configuration arguments. Plain `up` reuses existing image tags;
+it does not copy updated Python code into them. The rebuild installs the new
+knowledge diagnostic module and creates the installation-specific operator service.
+It retains the database, encrypted credential/key volumes and installation identity.
+For the default synthetic/simulated installation, the full upgrade sequence is:
+
+```sh
+python dev.py up --build
+python dev.py initialize-knowledge
+python dev.py restart-app
+python dev.py knowledge-preflight
+```
+
+Initialize only previously empty knowledge storage. If this installation is already
+initialized, retain its authority and skip initialization; use `up --build`,
+`restart-app` and `knowledge-preflight`. Neither `restart-app` nor image reuse
+rebuilds old code. For Platform/live modes, the `up --build` command must retain
+the intended IAM/provider flags and all explicit governed file arguments.
+Do not use `scripts/local-dev.ps1 initialize-knowledge`: it targets the
 separate legacy `pii-local-dev` installation.
 
 ## Optional Platform IAM and live execution

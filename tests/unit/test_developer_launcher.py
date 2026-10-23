@@ -40,7 +40,7 @@ def test_commands_and_independent_modes():
     [
         (["up"], "runtime:local\nweb:local", None),
         (["up"], "runtime:local", ("build", "web")),
-        (["up", "--build"], "", ("build", "pii-runtime", "web")),
+        (["up", "--build"], "runtime:local\nweb:local", ("build", "pii-runtime", "web")),
         (["up", "--clean-build"], "", ("build", "--no-cache", "pii-runtime", "web")),
     ],
 )
@@ -491,7 +491,7 @@ def test_knowledge_commands_preserve_saved_live_configuration(
 def test_knowledge_commands_reject_old_configuration_without_mutation(monkeypatch, installation):
     (dev.STATE / "compose.json").write_text('{"services": {}}')
     monkeypatch.setattr(dev, "compose", lambda *a: pytest.fail("No container changes"))
-    with pytest.raises(dev.Rejected, match="updated launcher up"):
+    with pytest.raises(dev.Rejected, match="launcher up --build first"):
         dev.knowledge_command(installation, "initialize-knowledge")
 
 

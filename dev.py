@@ -661,7 +661,7 @@ def knowledge_command(state: dict, command: str) -> None:
     if "knowledge-setup" not in config.get("services", {}):
         raise Rejected(
             "Knowledge setup is absent from the saved configuration. Run the updated "
-            "launcher up first, retaining the same IAM/provider flags and governed files."
+            "launcher up --build first, retaining the same IAM/provider flags and governed files."
         )
     if command == "knowledge-preflight":
         compose(
