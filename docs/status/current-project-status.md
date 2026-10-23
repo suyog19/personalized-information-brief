@@ -1,3 +1,10 @@
+**23 October 2026: local developer experience v0.1 OWNER FUNCTIONALLY ACCEPTED.**
+The owner accepted implementation `14fdaf9e41e1a29522e96e4a3b3c5106ee4c9115`
+and authorized publication plus one latest-head Foundation/Onboarding cycle up to
+USD 0.45. [Accepted scope, witnessed verification and preserved limitations](local-developer-experience-owner-acceptance-2026-10-23.md).
+Implementation behavior is unchanged; hosted verification and separate merge review
+remain pending. Earlier pending-owner entries below are historical.
+
 **23 October 2026: local developer review corrections, owner acceptance pending.**
 The reset/up race is locked across prompts and Docker work; UID/GID 10001 accounting
 preflight, compatibility rejection and actual frontend proxy smoke are implemented.
