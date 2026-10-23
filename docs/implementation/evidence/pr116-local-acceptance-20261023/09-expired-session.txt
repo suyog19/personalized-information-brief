@@ -1,0 +1,14 @@
+- banner:
+  - link "Things I follow":
+    - /url: /
+    - text: Things I follow ·
+- main:
+  - status: "Local development only: simulated Admin/User identity."
+  - status: "Simulated providers: no external requests. Intent formation, research and model-based knowledge are unavailable. Provider settings and credentials can be developed without spending."
+  - alert:
+    - paragraph: Please sign in to continue.
+  - heading "Local development sign in" [level=1]
+  - paragraph: Select a simulated persona. No email or OTP is used.
+  - button "Local Admin"
+  - button "Local User"
+- contentinfo: A little clarity about what you want to know.

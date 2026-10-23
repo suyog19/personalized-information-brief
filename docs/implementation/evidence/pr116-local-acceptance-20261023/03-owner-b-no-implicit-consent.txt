@@ -1,0 +1,29 @@
+- banner:
+  - link "Things I follow":
+    - /url: /
+    - text: Things I follow ·
+  - navigation "Account":
+    - button "What I know about you"
+    - button "Manage providers"
+    - button "Sign out"
+- main:
+  - status: "Local development only: simulated Admin/User identity."
+  - status: "Simulated providers: no external requests. Intent formation, research and model-based knowledge are unavailable. Provider settings and credentials can be developed without spending."
+  - region "Make future conversations more personal?":
+    - heading "Make future conversations more personal?" [level=2]
+    - paragraph: With your permission, eligible conversations can contribute useful context about you, and that knowledge can help with future tasks. Your current request always takes priority.
+    - paragraph: You can independently turn learning or use off, review, correct, or remove knowledge in What I know about you. Both permissions are off until you choose to enable them.
+    - button "Enable personalization"
+    - button "Not now"
+  - paragraph: Make room for what matters
+  - heading "What would you like to follow?" [active] [level=1]
+  - generic: Tell me what you’re interested in
+  - textbox "Tell me what you’re interested in":
+    - /placeholder: For example, important developments in deep learning…
+  - button "Continue" [disabled]
+  - paragraph: We’ll capture what you want to know. Research can be requested after saving when available.
+  - region "Things I follow":
+    - heading "Things I follow" [level=2]
+    - paragraph: Nothing here yet.
+    - paragraph: Tell me something you'd like to follow above.
+- contentinfo: A little clarity about what you want to know.

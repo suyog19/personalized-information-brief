@@ -1,3 +1,10 @@
+**23 October 2026: PR #116 focused closure.** Existing installations rebuild with
+`up --build` before using newly packaged knowledge diagnostics. Browser session
+termination (successful logout or HTTP 401) clears owner-authored task/edit drafts
+and cached list state, preserving existing async generation/abort guards. This
+does not change backend ownership, consent, IAM, restore or financial authority.
+[Local remediation and acceptance](../implementation/pr116-final-remediation-review-v0.1.md).
+
 **23 October 2026: launcher knowledge wiring.** Each checkout now has explicit
 empty-store knowledge initialization and pre-restore invalidation, reusing the
 existing operator module and restore gate. Its private authority directory is

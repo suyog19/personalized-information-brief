@@ -1,3 +1,10 @@
+**23 October 2026: PR #116 final local remediation; HOLD MERGE.** Existing-installation
+upgrades now require `up --build`. Independent platform and security agent reviews
+and actual synthetic browser acceptance identified and corrected a pre-existing
+cross-session unsent-draft disclosure, with owner approval. Final candidate hosted
+CI remains unauthorized/unrun; the earlier integration timeout remains unresolved.
+[Final engineering report and evidence](../implementation/pr116-final-remediation-review-v0.1.md).
+
 **23 October 2026: launcher personalization setup increment (local work).** Explicit
 installation-scoped knowledge initialization, invalidation and unpaid wiring checks
 extend the existing launcher. User consent remains separate from model execution;
