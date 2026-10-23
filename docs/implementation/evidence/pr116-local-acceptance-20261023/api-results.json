@@ -1,0 +1,18 @@
+{
+  "user_a_controls": {
+    "learning_enabled": false,
+    "personalization_enabled": true,
+    "revision": 2
+  },
+  "owner_b_admin_controls": {
+    "learning_enabled": true,
+    "personalization_enabled": false,
+    "revision": 2
+  },
+  "forged_owner_mutation_http": 400,
+  "owner_query_returns_only_authenticated_owner": true,
+  "user_a_unchanged": true,
+  "simulated_direct_api_tracking_state": "error",
+  "both_knowledge_stores_empty": true,
+  "unauthenticated_knowledge_http": 401
+}

@@ -1,0 +1,26 @@
+- banner:
+  - link "Things I follow":
+    - /url: /
+    - text: Things I follow ·
+  - navigation "Account":
+    - button "What I know about you"
+    - button "Manage providers"
+    - button "Sign out"
+- main:
+  - status: "Local development only: simulated Admin/User identity."
+  - status: "Simulated providers: no external requests. Intent formation, research and model-based knowledge are unavailable. Provider settings and credentials can be developed without spending."
+  - paragraph: Your understanding, under your control
+  - heading "What I know about you" [level=1]
+  - paragraph: This context can help with future conversations. Your current request always takes priority.
+  - paragraph: Interpretations may be incomplete or uncertain. You can correct or remove them.
+  - button "Refresh knowledge"
+  - group "Your choices":
+    - generic: Your choices
+    - checkbox "Learn from eligible conversations" [checked]
+    - text: Learn from eligible conversations
+    - paragraph: Off by default. Eligible conversations may contribute useful personal context; task instructions alone are not personal knowledge. Turning this off stops pending learning writes.
+    - checkbox "Use knowledge to personalize conversations"
+    - text: Use knowledge to personalize conversations
+    - paragraph: Turning this off keeps your knowledge but stops its use. These choices are independent.
+  - paragraph: There is no active knowledge about you yet.
+- contentinfo: A little clarity about what you want to know.

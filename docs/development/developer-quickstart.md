@@ -48,11 +48,13 @@ is fabricated. Existing specialized test fixtures remain test-only.
 | `python dev.py up --build` | Cached build, then deploy |
 | `python dev.py up --clean-build` | Build without cache, then deploy; keep all data/keys |
 | `python dev.py down` | Stop/remove containers and network; keep data |
+| `python dev.py restart-app` | Recreate the runtime using saved configuration; refresh Platform credentials when selected |
 | `python dev.py status` | Health, selected modes and URLs |
 | `python dev.py logs` | Follow logs; Ctrl+C stops viewing |
 | `python dev.py reset-data` | List owned volumes and require exact destructive confirmation |
 
-Mutating commands (`up`, both build variants, `down`, `reset-data`) take an
+Mutating commands (`up`, both build variants, `down`, `reset-data`, `restart-app`,
+`initialize-knowledge`, `invalidate-knowledge`) and `knowledge-preflight` take an
 exclusive installation lock before reading mutable state and retain it through
 prompts, Docker work and failure reporting. A competing command fails with
 "Installation is busy"; retry after the holder exits. Never delete
@@ -65,6 +67,73 @@ Backend/dependency changes require `up --build`; host dependencies are unnecessa
 Run frontend checks inside the web container with `docker exec <web-container>
 npm run build`; status shows the container name. For the ordinary OTP regression
 tests, clear the local-mode Vite flags in that test process.
+
+## Personalization setup (no paid calls)
+
+After the first successful `up`, initialize this installation's **empty** knowledge
+storage explicitly, then recreate the runtime and check the wiring:
+
+```sh
+python dev.py initialize-knowledge
+python dev.py restart-app
+python dev.py knowledge-preflight
+```
+
+`restart-app` retains the saved mode and live file mounts; Platform IAM needs
+fresh own-account workload credentials in the launcher's environment. The restart
+loads the new authority; ordinary `up` may reuse an unchanged running container.
+Startup never initializes knowledge itself. Later `up` commands still need all
+intended IAM/provider flags and explicit live funding/configuration arguments.
+
+Initialization uses the existing operator-only empty-store routine against this
+checkout's database and writes `local-dev-private/launcher/knowledge-authority/authority.json`.
+The runtime mounts only that authority directory read-only at `/local-knowledge`.
+It uses the existing model-backed privacy/minimization policy; no privacy rule,
+user permission, IAM grant, financial allowance or prior knowledge is fabricated.
+The operator refuses an existing authority, knowledge records or prior learning
+runs. Preserve an interrupted or refused initialization for inspection; do not
+delete its marker or database gate to retry.
+
+`knowledge-preflight` checks privacy/sanitizer wiring and the matching restore
+marker without constructing a live provider or calling a model. It does not prove
+user IAM, consent, credential validity or funded execution. Users choose their own
+learning and personalization settings in the application. Those settings need no
+model calls and are available after initialization in simulated mode too; actual
+learning and model-backed personalization remain unavailable in simulated mode.
+
+Before **any** database/storage restore, run:
+
+```sh
+python dev.py invalidate-knowledge
+```
+
+This invalidates the independent marker for already-running knowledge operations.
+Populated restores remain quarantined; initialization is not restore certification.
+Keep this authority directory with the installation state and volumes. A permitted
+complete disposable `reset-data` removes its known authority markers after deleting
+the owned volumes; live-history reset restrictions still apply. These commands use
+the saved Compose configuration and the same installation lock as `up`/reset.
+For installations created with an older launcher, first run `python dev.py up --build`
+with the same mode/configuration arguments. Plain `up` reuses existing image tags;
+it does not copy updated Python code into them. The rebuild installs the new
+knowledge diagnostic module and creates the installation-specific operator service.
+It retains the database, encrypted credential/key volumes and installation identity.
+For the default synthetic/simulated installation, the full upgrade sequence is:
+
+```sh
+python dev.py up --build
+python dev.py initialize-knowledge
+python dev.py restart-app
+python dev.py knowledge-preflight
+```
+
+Initialize only previously empty knowledge storage. If this installation is already
+initialized, retain its authority and skip initialization; use `up --build`,
+`restart-app` and `knowledge-preflight`. Neither `restart-app` nor image reuse
+rebuilds old code. For Platform/live modes, the `up --build` command must retain
+the intended IAM/provider flags and all explicit governed file arguments.
+Do not use `scripts/local-dev.ps1 initialize-knowledge`: it targets the
+separate legacy `pii-local-dev` installation.
 
 ## Optional Platform IAM and live execution
 

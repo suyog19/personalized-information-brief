@@ -104,7 +104,16 @@ def parser() -> argparse.ArgumentParser:
     up.add_argument(
         "--research-config", type=Path, help="Explicit existing approved research configuration"
     )
-    for name in ("down", "status", "logs", "reset-data"):
+    for name in (
+        "down",
+        "status",
+        "logs",
+        "reset-data",
+        "initialize-knowledge",
+        "invalidate-knowledge",
+        "knowledge-preflight",
+        "restart-app",
+    ):
         commands.add_parser(name)
     return result
 
@@ -269,12 +278,20 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
         "PIB_LOCAL_CONVERSATION_CONFIG": "",
         "PIB_LOCAL_FEEDBACK_CONFIG": "",
         "PIB_RESEARCH_CONFIGURATION": "",
-        "PIB_LOCAL_KNOWLEDGE_AUTHORITY": "",
+        "PIB_LOCAL_KNOWLEDGE_AUTHORITY": "/local-knowledge/authority.json",
         "PIB_KNOWLEDGE_RESTORE_EPOCH": "",
-        "PIB_LOCAL_KNOWLEDGE_POLICY_MODULE": "",
+        "PIB_LOCAL_KNOWLEDGE_POLICY_MODULE": "pib.adapters.model.local_knowledge_privacy",
     }
+    authority_directory = STATE / "knowledge-authority"
+    # Epoch metadata is not secret; UID 10001 must traverse the read-only bind.
+    authority_directory.mkdir(mode=0o755, exist_ok=True)
     mounts = [
-        {"type": "bind", "source": str(STATE), "target": "/local-knowledge", "read_only": True},
+        {
+            "type": "bind",
+            "source": str(authority_directory),
+            "target": "/local-knowledge",
+            "read_only": True,
+        },
         {"type": "bind", "source": str(STATE), "target": "/acceptance", "read_only": True},
         {
             "type": "bind",
@@ -324,10 +341,6 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
                     else "PIB_LOCAL_CONVERSATION_CONFIG"
                 )
                 runtime_env[key] = target
-        if state["iam"] == "platform":
-            runtime_env["PIB_LOCAL_KNOWLEDGE_POLICY_MODULE"] = (
-                "pib.adapters.model.local_knowledge_privacy"
-            )
     services = {
         name: {"labels": labels}
         for name in (
@@ -369,6 +382,22 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
         "profiles": ["operator"],
         "entrypoint": ["python", "-m", "pib.bootstrap.provision_secrets"],
         "volumes": ["provider-credentials:/provider-credentials", "provider-key:/provider-key"],
+    }
+    services["knowledge-setup"] = {
+        "image": project + "-runtime:local",
+        "pull_policy": "never",
+        "labels": labels,
+        "profiles": ["operator"],
+        "user": "0:0",
+        "entrypoint": ["python", "-m", "pib.bootstrap.local_knowledge_setup"],
+        "environment": {
+            "PIB_POSTGRES_DSN": (
+                "postgresql://pii_migrator:${PIB_LOCAL_POSTGRES_PASSWORD}@postgres:5432/pii_dev"
+            ),
+        },
+        "volumes": [
+            {"type": "bind", "source": str(authority_directory), "target": "/local-knowledge"},
+        ],
     }
     services["web"] = {
         "image": project + "-web:local",
@@ -500,7 +529,10 @@ def up(state: dict, args: argparse.Namespace) -> None:
         flush=True,
     )
     check_resources(state, create=True)
-    if (candidate["iam"], candidate["providers"]) != (state["iam"], state["providers"]):
+    if state["provision"] != "new" and (candidate["iam"], candidate["providers"]) != (
+        state["iam"],
+        state["providers"],
+    ):
         # Revoke the previous mode before builds/validation can leave it running.
         compose(state, "stop", "pii-runtime", "web")
     overlay(candidate, args)
@@ -622,6 +654,37 @@ def status(state: dict) -> None:
     compose(state, "ps", "--all")
 
 
+def knowledge_command(state: dict, command: str) -> None:
+    # Use the saved overlay, retaining live mounts and the exact installation.
+    # Never regenerate it without the operator's explicit live funding files.
+    config = json.loads((STATE / "compose.json").read_text(encoding="utf-8"))
+    if "knowledge-setup" not in config.get("services", {}):
+        raise Rejected(
+            "Knowledge setup is absent from the saved configuration. Run the updated "
+            "launcher up --build first, retaining the same IAM/provider flags and governed files."
+        )
+    if command == "knowledge-preflight":
+        compose(
+            state,
+            "exec",
+            "-T",
+            "pii-runtime",
+            "python",
+            "-m",
+            "pib.bootstrap.developer_knowledge",
+        )
+        return
+    operation = "initialize" if command == "initialize-knowledge" else "invalidate"
+    compose(state, "run", "--rm", "--no-deps", "-T", "knowledge-setup", operation)
+    if operation == "initialize":
+        print(
+            "Knowledge initialized; user consent remains unchanged. Run restart-app "
+            "with fresh Platform workload credentials if applicable, then knowledge-preflight."
+        )
+    else:
+        print("Knowledge invalidated. Populated restores remain blocked; do not reinitialize.")
+
+
 def reset(state: dict) -> None:
     if state.get("live_selected") or state["providers"] == "live":
         raise Rejected(
@@ -652,6 +715,10 @@ def reset(state: dict) -> None:
     save(state)  # Any interrupted/partial Docker deletion prevents automatic reprovisioning.
     # One command, the complete identified recovery boundary. No broad Compose -v/prune.
     docker("volume", "rm", *volume_names(state))
+    # The independent marker belongs to this disposable storage boundary too.
+    authority_directory = STATE / "knowledge-authority"
+    for name in ("authority.json", "authority.pending"):
+        (authority_directory / name).unlink(missing_ok=True)
     (STATE / "state.json").unlink()
     (STATE / "compose.json").unlink()
     print("Disposable local installation reset. Existing owner DEV resources were not selected.")
@@ -661,7 +728,15 @@ def main() -> int:
     args = parser().parse_args()
     with ExitStack() as stack:
         try:
-            if args.command in ("up", "down", "reset-data"):
+            if args.command in (
+                "up",
+                "down",
+                "reset-data",
+                "initialize-knowledge",
+                "invalidate-knowledge",
+                "knowledge-preflight",
+                "restart-app",
+            ):
                 stack.enter_context(installation_lock())
             if sys.version_info < (3, 11):  # noqa: UP036 - stdlib launcher runs before PIB installation
                 raise Rejected(
@@ -683,6 +758,26 @@ def main() -> int:
                     status(state)
                 elif args.command == "logs":
                     compose(state, "logs", "--follow", "--tail", "100")
+                elif args.command == "restart-app":
+                    environment(state, require_iam=True)
+                    compose(
+                        state,
+                        "up",
+                        "-d",
+                        "--no-build",
+                        "--no-deps",
+                        "--force-recreate",
+                        "--wait",
+                        "--wait-timeout",
+                        "120",
+                        "pii-runtime",
+                    )
+                elif args.command in (
+                    "initialize-knowledge",
+                    "invalidate-knowledge",
+                    "knowledge-preflight",
+                ):
+                    knowledge_command(state, args.command)
                 else:
                     compose(state, "down")
             return 0

@@ -117,9 +117,14 @@ export function App() {
     heading.current?.querySelector<HTMLElement>('h1')?.focus()
   }, [login, requested, session, resource, editing, removing, missing, tracking?.state, tracking?.question?.id])
 
+  function clearOwnerDrafts() {
+    setMessage(''); setChange(''); setItems(null)
+    setEditing(false); setRemoving(false)
+  }
   function handleError(cause: unknown) {
     if (cause instanceof ApiError && cause.status === 401) {
       generation.current++; setSession(null); setTracking(null); setLogin(true)
+      clearOwnerDrafts()
       setRequested(false); setOtp(''); setError('Please sign in to continue.')
     } else if (cause instanceof ApiError && cause.status === 409) {
       setError('This has changed since you opened it. Please refresh and try again.')
@@ -213,6 +218,7 @@ export function App() {
     try {
       await request('/auth/logout', session!.accessToken, {})
       providerNavigation.current = 'clean'
+      clearOwnerDrafts()
       generation.current++; setSession(null); setTracking(null); setRequested(false); navigate(); setBusy(false)
     } catch (cause) { handleError(cause); setBusy(false) }
   }

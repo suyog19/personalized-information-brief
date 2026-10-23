@@ -1,3 +1,17 @@
+**23 October 2026: PR #116 final local remediation; HOLD MERGE.** Existing-installation
+upgrades now require `up --build`. Independent platform and security agent reviews
+and actual synthetic browser acceptance identified and corrected a pre-existing
+cross-session unsent-draft disclosure, with owner approval. Final candidate hosted
+CI remains unauthorized/unrun; the earlier integration timeout remains unresolved.
+[Final engineering report and evidence](../implementation/pr116-final-remediation-review-v0.1.md).
+
+**23 October 2026: launcher personalization setup increment (local work).** Explicit
+installation-scoped knowledge initialization, invalidation and unpaid wiring checks
+extend the existing launcher. User consent remains separate from model execution;
+privacy, restore, IAM and financial contracts are unchanged. This increment is not
+a new semantic acceptance or authorization for paid calls. See the
+[setup procedure](../development/developer-quickstart.md#personalization-setup-no-paid-calls).
+
 **23 October 2026: local developer experience v0.1 OWNER FUNCTIONALLY ACCEPTED.**
 The owner accepted implementation `14fdaf9e41e1a29522e96e4a3b3c5106ee4c9115`
 and authorized publication plus one latest-head Foundation/Onboarding cycle up to
