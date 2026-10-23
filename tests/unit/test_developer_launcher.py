@@ -308,7 +308,8 @@ def test_docker_errors_do_not_expose_captured_secrets(monkeypatch):
         dev.docker("info")
 
 
-def test_missing_docker_is_actionable(monkeypatch, capsys):
+def test_missing_docker_is_actionable(monkeypatch, capsys, tmp_path):
+    monkeypatch.setattr(dev, "STATE", tmp_path)
     monkeypatch.setattr(dev.sys, "argv", ["dev.py", "up"])
     monkeypatch.setattr(dev.shutil, "which", lambda name: None)
     assert dev.main() == 1
@@ -319,3 +320,99 @@ def test_compose_failure_is_not_ignored(monkeypatch):
     monkeypatch.setattr(dev.subprocess, "run", lambda *a, **kw: subprocess.CompletedProcess(a, 3))
     with pytest.raises(dev.Rejected):
         dev.docker("compose", "up")
+
+
+@pytest.mark.parametrize(
+    "command", [["up"], ["up", "--build"], ["up", "--clean-build"], ["down"], ["reset-data"]]
+)
+def test_mutation_locks_before_any_state_or_docker_read(monkeypatch, installation, command):
+    from contextlib import contextmanager
+
+    held = False
+
+    @contextmanager
+    def lock():
+        nonlocal held
+        held = True
+        try:
+            yield
+        finally:
+            held = False
+
+    def docker(*args, **kwargs):
+        assert held
+        return "linux" if args[0] == "info" else ""
+
+    def load(**kwargs):
+        assert held
+        raise dev.Rejected("test failure while held")
+
+    monkeypatch.setattr(dev, "installation_lock", lock)
+    monkeypatch.setattr(dev, "docker", docker)
+    monkeypatch.setattr(dev, "load", load)
+    monkeypatch.setattr(dev.shutil, "which", lambda name: "docker")
+    monkeypatch.setattr(dev.sys, "argv", ["dev.py", *command])
+    assert dev.main() == 1
+    assert not held
+
+
+def test_synthetic_conversation_binding_rejected_before_resources(monkeypatch, installation):
+    monkeypatch.setattr(
+        dev, "check_resources", lambda *a, **kw: pytest.fail("No resource mutation")
+    )
+    args = dev.parser().parse_args(
+        [
+            "up",
+            "--live-providers",
+            "--financial-binding",
+            "binding.json",
+            "--ledger",
+            "ledger.json",
+        ]
+    )
+    with pytest.raises(
+        dev.Rejected, match="v0.1 conversation financial bindings require --platform-iam"
+    ):
+        dev.up(installation, args)
+
+
+def test_live_access_preflight_is_unprivileged_and_actionable(monkeypatch, installation):
+    def compose(state, *args, **kwargs):
+        assert args[:7] == (
+            "run",
+            "--rm",
+            "--no-deps",
+            "--user",
+            "10001:10001",
+            "--entrypoint",
+            "python",
+        )
+        assert kwargs["capture"]
+        raise dev.Rejected("Docker run failed")
+
+    monkeypatch.setattr(dev, "compose", compose)
+    with pytest.raises(dev.Rejected, match="UID/GID 10001"):
+        dev.check_live_access(installation)
+
+
+def test_live_permission_failure_precedes_provision_and_deployment(monkeypatch, installation):
+    installation["provision"] = "new"
+    calls = []
+    monkeypatch.setattr(dev, "environment", lambda *a, **kw: {})
+    monkeypatch.setattr(dev, "check_resources", lambda *a, **kw: None)
+    monkeypatch.setattr(dev, "docker", lambda *a, **kw: "")
+    monkeypatch.setattr(dev, "overlay", lambda *a: None)
+
+    def compose(state, *args, **kw):
+        calls.append(args)
+        return '{"services": {}}'
+
+    def denied(state):
+        raise dev.Rejected("UID/GID 10001 cannot write")
+
+    monkeypatch.setattr(dev, "compose", compose)
+    monkeypatch.setattr(dev, "check_live_access", denied)
+    with pytest.raises(dev.Rejected, match="10001"):
+        dev.up(installation, dev.parser().parse_args(["up", "--platform-iam", "--live-providers"]))
+    assert installation["provision"] == "new"
+    assert not any(a[0] in ("run", "up") for a in calls)

@@ -9,6 +9,7 @@ import secrets
 import shutil
 import subprocess
 import sys
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -19,6 +20,44 @@ RESOURCES = ("postgres-data", "scheduler-data", "provider-credentials", "provide
 
 class Rejected(RuntimeError):
     pass
+
+
+@contextmanager
+def installation_lock():
+    """Stable inode: reset must never remove this file or its private directory."""
+    STATE.mkdir(parents=True, exist_ok=True)
+    STATE.chmod(0o700)
+    descriptor = os.open(STATE / "operation.lock", os.O_CREAT | os.O_RDWR, 0o600)
+    with os.fdopen(descriptor, "r+b", buffering=0) as handle:
+        if os.name == "nt":
+            import msvcrt
+
+            # Lock a byte beyond EOF; do not mutate the file before acquiring it.
+            def acquire():
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+
+            def release():
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+
+            def acquire():
+                fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+            def release():
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+
+        try:
+            acquire()
+        except OSError as error:
+            raise Rejected(
+                "Installation is busy: another launcher operation holds operation.lock. "
+                "Wait for it to finish, then retry; do not delete the lock file."
+            ) from error
+        try:
+            yield
+        finally:
+            release()
 
 
 def docker(*args: str, capture: bool = False, env: dict[str, str] | None = None) -> str:
@@ -448,6 +487,12 @@ def up(state: dict, args: argparse.Namespace) -> None:
         candidate["subnet"] = str(subnet)
     if not args.live_providers and (args.ledger or args.financial_binding or args.research_config):
         raise Rejected("Financial/research files require explicit --live-providers selection.")
+    if args.live_providers and args.financial_binding and not args.platform_iam:
+        raise Rejected(
+            "v0.1 conversation financial bindings require --platform-iam: synthetic IAM "
+            "does not support the live conversation/knowledge composition. "
+            "Use your own authorized Platform DEV session; this grants no spending authority."
+        )
     environment(candidate, require_iam=True)
     print(
         f"Using launcher-owned {candidate['project']}: "
@@ -472,6 +517,8 @@ def up(state: dict, args: argparse.Namespace) -> None:
         ]
         if missing:
             compose(candidate, "build", *missing)
+    if args.live_providers:
+        check_live_access(candidate)
     if state["provision"] == "new":
         state["provision"] = "started"
         save(state)  # An interrupted provisioning attempt must never generate a second key.
@@ -502,6 +549,68 @@ def up(state: dict, args: argparse.Namespace) -> None:
         "web",
     )
     status(candidate)
+
+
+def check_live_access(state: dict) -> None:
+    """Exercise actual bind-mount permissions without modifying governed files."""
+    probe = """
+import os
+import stat
+import tempfile
+from pathlib import Path
+for name in ('PIB_LOCAL_CONVERSATION_CONFIG', 'PIB_RESEARCH_CONFIGURATION',
+             'PIB_LOCAL_ACCEPTANCE_LEDGER'):
+    value = os.environ.get(name)
+    if value:
+        with open(value, 'rb') as source:
+            source.read(1)
+ledger = Path(os.environ['PIB_LOCAL_ACCEPTANCE_LEDGER'])
+with ledger.open('r+b'):
+    pass
+for sibling in (ledger.with_suffix('.dispatch.lock'), ledger.with_suffix('.pending')):
+    if sibling.exists():
+        with sibling.open('r+b'):
+            pass
+# A sticky directory may permit new files but forbid replacement of the ledger.
+parent = ledger.parent.stat()
+if parent.st_mode & stat.S_ISVTX and os.geteuid() not in (parent.st_uid, ledger.stat().st_uid):
+    raise PermissionError('Sticky accounting directory forbids ledger replacement')
+# Exercise sibling creation, write, rename and removal; preserve original ledger bytes.
+paths = []
+try:
+    for _ in range(2):
+        descriptor, name = tempfile.mkstemp(prefix='.pib-access-', dir=ledger.parent)
+        paths.append(Path(name))
+        with os.fdopen(descriptor, 'wb') as target:
+            target.write(b'permission probe')
+    paths[0].replace(paths[1])
+finally:
+    for path in paths:
+        path.unlink(missing_ok=True)
+"""
+    try:
+        compose(
+            state,
+            "run",
+            "--rm",
+            "--no-deps",
+            "--user",
+            "10001:10001",
+            "--entrypoint",
+            "python",
+            "pii-runtime",
+            "-c",
+            probe,
+            capture=True,
+        )
+    except Rejected as error:
+        raise Rejected(
+            "Live accounting preflight failed for container UID/GID 10001. "
+            "Check Docker and grant that identity read access to financial configuration, "
+            "read/write access to the ledger and write/search access to its dedicated "
+            "directory (including existing sibling lock files). See the Linux preparation "
+            "in docs/development/developer-quickstart.md. No permissions were changed."
+        ) from error
 
 
 def status(state: dict) -> None:
@@ -550,35 +659,38 @@ def reset(state: dict) -> None:
 
 def main() -> int:
     args = parser().parse_args()
-    try:
-        if sys.version_info < (3, 11):  # noqa: UP036 - stdlib launcher runs before PIB installation
-            raise Rejected(
-                "Python 3.11 or newer is required for the launcher; containers use Python 3.11."
-            )
-        if not shutil.which("docker"):
-            raise Rejected("Install Docker with Compose and start its Linux container engine.")
-        if docker("info", "--format", "{{.OSType}}", capture=True).strip() != "linux":
-            raise Rejected("Docker must use Linux containers.")
-        docker("compose", "version", capture=True)
-        state = load(create=args.command == "up")
-        if args.command == "up":
-            up(state, args)
-        else:
-            check_resources(state)
-            if args.command == "reset-data":
-                reset(state)
-            elif args.command == "status":
-                status(state)
-            elif args.command == "logs":
-                compose(state, "logs", "--follow", "--tail", "100")
+    with ExitStack() as stack:
+        try:
+            if args.command in ("up", "down", "reset-data"):
+                stack.enter_context(installation_lock())
+            if sys.version_info < (3, 11):  # noqa: UP036 - stdlib launcher runs before PIB installation
+                raise Rejected(
+                    "Python 3.11 or newer is required for the launcher; containers use Python 3.11."
+                )
+            if not shutil.which("docker"):
+                raise Rejected("Install Docker with Compose and start its Linux container engine.")
+            if docker("info", "--format", "{{.OSType}}", capture=True).strip() != "linux":
+                raise Rejected("Docker must use Linux containers.")
+            docker("compose", "version", capture=True)
+            state = load(create=args.command == "up")
+            if args.command == "up":
+                up(state, args)
             else:
-                compose(state, "down")
-        return 0
-    except (Rejected, OSError, EOFError) as error:
-        print(f"PIB: {error}", file=sys.stderr)
-        return 1
-    except KeyboardInterrupt:
-        return 130
+                check_resources(state)
+                if args.command == "reset-data":
+                    reset(state)
+                elif args.command == "status":
+                    status(state)
+                elif args.command == "logs":
+                    compose(state, "logs", "--follow", "--tail", "100")
+                else:
+                    compose(state, "down")
+            return 0
+        except (Rejected, OSError, EOFError) as error:
+            print(f"PIB: {error}", file=sys.stderr)
+            return 1
+        except KeyboardInterrupt:
+            return 130
 
 
 if __name__ == "__main__":
