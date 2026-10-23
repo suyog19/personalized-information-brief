@@ -1,3 +1,11 @@
+**23 October 2026: local launcher concurrency correction.** Each checkout installation
+uses one persistent private OS lock for all mutating commands, acquired before state
+reads and retained through prompts and completion/failure. Reset preserves the lock
+file/directory. Live startup checks mounted financial access as UID/GID 10001 before
+provisioning/deployment; v0.1 conversation bindings require Platform IAM. Synthetic
+Vite authentication follows the local API even with a stale auth-target setting.
+[Review and verification](../implementation/local-developer-experience-review-corrections-v0.1.md).
+
 **23 October 2026: local developer experience v0.1 candidate.** Root `dev.py`
 orchestrates the existing Compose services with a generated JSON overlay, isolated
 checkout-owned image tags/labelled volumes, automatic existing migrations and a

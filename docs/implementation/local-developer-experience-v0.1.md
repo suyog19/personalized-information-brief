@@ -1,3 +1,9 @@
+**Focused review follow-up, 23 October 2026:** the baseline race, Linux accounting
+permissions, compatibility, revision guidance and actual frontend proxy smoke are
+addressed in the [correction record](local-developer-experience-review-corrections-v0.1.md).
+That record supersedes this historical record's pending engineering-review statement;
+owner acceptance remains pending.
+
 # Local developer experience v0.1 — engineering record
 
 23 October 2026. Base: `7c2476017ef3a3825a82e15541b3c6b0d8e8b11c`.

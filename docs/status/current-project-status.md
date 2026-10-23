@@ -1,3 +1,8 @@
+**23 October 2026: local developer review corrections, owner acceptance pending.**
+The reset/up race is locked across prompts and Docker work; UID/GID 10001 accounting
+preflight, compatibility rejection and actual frontend proxy smoke are implemented.
+[Independent review, executed platform coverage and acceptance procedure](../implementation/local-developer-experience-review-corrections-v0.1.md). No push, merge or owner DEV change.
+
 **23 October 2026: local developer experience v0.1 candidate; owner acceptance pending.**
 `python dev.py up` reuses the existing stack in a separately owned local Compose
 project and serves synthetic Admin/User login plus provider administration without

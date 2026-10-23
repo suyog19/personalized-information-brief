@@ -1,3 +1,9 @@
+**23 October 2026: premerge local developer corrections.** Follow the feature-branch
+revision pinned in the [quickstart](../development/developer-quickstart.md), including
+Linux UID/GID 10001 preparation for approved live accounting. Use the
+[isolated owner acceptance procedure](../implementation/local-developer-experience-review-corrections-v0.1.md)
+for this candidate; existing owner DEV is outside its scope.
+
 **23 October 2026: ordinary local development no longer requires AWS SSO.**
 Use the [cross-platform quickstart](../development/developer-quickstart.md):
 `python dev.py up` starts synthetic Admin/User login and simulated providers.

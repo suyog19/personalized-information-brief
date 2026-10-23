@@ -1,3 +1,8 @@
+**23 October 2026: focused local launcher review corrections.** Mutating commands
+now share an OS-backed installation lock; live financial mounts get a UID/GID 10001
+preflight and unsupported synthetic conversation bindings fail before deployment.
+[Correction evidence and safe owner acceptance](docs/implementation/local-developer-experience-review-corrections-v0.1.md).
+
 **23 October 2026: local developer experience v0.1 candidate.** With Git, Python 3.11
 and Docker/Compose, run `python dev.py up`, then open http://127.0.0.1:5174.
 Default Local Admin/User login needs no AWS or provider keys. Model-backed workflows

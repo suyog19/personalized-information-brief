@@ -8,11 +8,23 @@ The first build downloads dependencies/images; allow a few minutes. Host Node/np
 PIB Python packages, AWS and provider keys are unnecessary for default startup.
 
 ```sh
-git clone https://github.com/suyog19/personalized-information-brief.git
-cd personalized-information-brief
-git switch sj-integrated
+git clone --no-local --branch feat/local-developer-experience-v0.1 /path/to/reviewed/local/repository pib-local
+cd pib-local
+git switch feat/local-developer-experience-v0.1
+git checkout 29c472091ce511c66f4633420bb3bdd57fa4c189
 python dev.py up
 ```
+
+Premerge owner acceptance uses the feature branch and the exact local correction
+revision above. The reviewed baseline was
+`5d5bb6f7a2b0a99ad5af8d2e3d514a5e41b77518`; it has the reset race and is not the
+acceptance target. Corrections are local only until separately authorized publication;
+a remote clone cannot fetch an unpushed commit. Substitute the reviewed local
+repository path in the premerge clone command above. After authorized publication,
+the GitHub URL can replace that path. After merge, clone that URL with
+`--branch sj-integrated`, omit the feature-branch switch and pinned checkout, and
+verify that integration
+contains the correction revision with `git merge-base --is-ancestor 29c472091ce511c66f4633420bb3bdd57fa4c189 HEAD`.
 
 Use `python3` if that is your Python 3.11 command on macOS/Linux.
 Open **http://127.0.0.1:5174**. API health is
@@ -39,6 +51,14 @@ is fabricated. Existing specialized test fixtures remain test-only.
 | `python dev.py status` | Health, selected modes and URLs |
 | `python dev.py logs` | Follow logs; Ctrl+C stops viewing |
 | `python dev.py reset-data` | List owned volumes and require exact destructive confirmation |
+
+Mutating commands (`up`, both build variants, `down`, `reset-data`) take an
+exclusive installation lock before reading mutable state and retain it through
+prompts, Docker work and failure reporting. A competing command fails with
+"Installation is busy"; retry after the holder exits. Never delete
+`local-dev-private/launcher/operation.lock` or its directory, including after reset.
+The OS releases the lock on process exit; file existence does not mean it is held.
+Use a local filesystem with working OS locks; network-share installations are unvalidated.
 
 Frontend `web/src` and Vite configuration changes reload from the checkout.
 Backend/dependency changes require `up --build`; host dependencies are unnecessary.
@@ -80,9 +100,35 @@ directory is mounted writable for its existing locks/atomic accounting writes;
 use a dedicated private directory. No approved files are inferred from old settings
 or inherited environment variables. Default `up` always selects simulated providers.
 
-`--live-providers` alone selects live mode independently of IAM, but real dispatch
+v0.1 rejects synthetic IAM combined with `--live-providers --financial-binding FILE
+--ledger FILE` before deploying: the existing conversation/knowledge composition
+requires `--platform-iam`. Research-only live configuration can still be selected
+independently of IAM, but real dispatch
 remains denied under synthetic identity: repository policy requires actual Platform
 DEV IAM for real execution. No paid calls are part of launcher validation.
+
+### Linux financial-file preparation
+
+The application runs as **UID/GID 10001**. Before approved live startup, use a
+dedicated private accounting directory, owned by your developer account, with
+GID 10001 (or a narrowly scoped ACL for UID 10001). Grant 10001 search/read access
+to the mounted configuration files, read/write access to the existing ledger and
+any `.dispatch.lock` / `.pending` siblings, and read/write/search access to the
+accounting directory. For a dedicated directory you own, one group-based example
+is `chgrp 10001 /private/accounting` and `chmod 2770 /private/accounting`, with
+`chgrp 10001` plus `chmod 660` on its existing ledger/lock/pending files.
+Configuration files can use group 10001 with `chmod 640`. Apply these only to the
+explicit files/directory after reviewing their contents; do not recursively change
+private developer trees or grant world access. Account for Docker file sharing,
+user namespace mappings and SELinux policy on the actual machine.
+
+On each live `up`, after image availability and before provisioning, migrations or
+application deployment, the launcher runs a container preflight as 10001:10001.
+It reads the mounted configuration, opens the existing ledger/siblings for writing,
+and creates, writes, renames and removes temporary siblings in the mounted directory.
+It preserves governed file contents. Failure stops startup with an actionable
+permission diagnostic; the launcher never changes those files' permissions.
+Existing programme/financial authority checks still apply after this filesystem check.
 
 ## Data and recovery
 
