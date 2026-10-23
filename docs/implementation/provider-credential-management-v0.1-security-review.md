@@ -177,3 +177,16 @@ evidence supports implementation review within the documented limits. The
 reviewer did not independently rerun the reported suites. This is **not functional
 acceptance**; actual DEV browser acceptance using real Platform roles and
 owner/cross-boundary approval remain open gates.
+
+## Owner-review blocker correction (23 October 2026)
+
+Independent read-only review of the subsequent bootstrap correction found no
+remaining blocker. Encrypted diagnostics use metadata-only status and never fall
+back to environment keys. Model CLI dispatch retains dynamic resolution and pins;
+research IAM, source/programme and owner checks remain unchanged. Local DEV
+readiness already selected the backend and now uses metadata only. The restart
+verifier refuses encrypted mode without its overlay flag before mutations, and
+propagates the flag through down/up. The requested verifier documentation is added.
+See [correction tests and limitations](provider-credential-management-blocker-resolution.md).
+Verdict: READY FOR LOCAL DEV ACCEPTANCE, pending separate deployment approval and
+actual real-session ADMIN/USER browser testing. No paid calls or DEV changes.

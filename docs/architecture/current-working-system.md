@@ -516,3 +516,8 @@ not deployed DEV behavior or functional acceptance.
 ## Credential management extension awaiting owner review
 
 [Provider Credential Management v0.1](provider-credential-management-v0.1.md) prepares a provider-neutral SecretStore, encrypted local DEV adapter, metadata-only ADMIN management and per-attempt key resolution. Configuration batches are atomic in PostgreSQL; credential operations retain separate durability/audit boundaries. The page stages LLM selection, provider settings and credentials under one Save Changes action. This branch implementation has not been deployed to the integrated DEV installation.
+
+The credential extension also routes terminal model bootstrap, research preflight
+and local DEV readiness through selected-backend metadata. Actual attempts still
+resolve credentials dynamically. The infrastructure verifier guards against losing
+the encrypted overlay. [Correction evidence](../implementation/provider-credential-management-blocker-resolution.md).

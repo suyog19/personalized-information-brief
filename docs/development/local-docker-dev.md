@@ -135,6 +135,11 @@ Invoke-RestMethod http://127.0.0.1:8123/healthz
 .\scripts\verify-local-dev.ps1
 ```
 
+For an encrypted credential installation, add `-ProviderCredentials` to the
+launcher and verifier commands above. The verifier refuses to restart an encrypted
+runtime without that switch. It performs writes/restarts and requires separate
+owner-approved maintenance; see [credential operations](provider-credentials-local-dev.md).
+
 `healthz` returns only dependency booleans, including a currently connected
 workflow worker; it reveals no run/user data and makes no model request.
 The authenticated readiness command prompts for a bearer session with hidden

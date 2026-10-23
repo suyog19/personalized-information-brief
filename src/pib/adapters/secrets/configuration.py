@@ -46,3 +46,19 @@ def configured_secret_store() -> SecretStore:
         Path(os.environ.get("PIB_SECRET_DIRECTORY", "/provider-credentials")),
         Path(os.environ.get("PIB_SECRET_KEY_FILE", "/provider-key/master.key")),
     )
+
+
+async def credential_configured(provider: str) -> bool:
+    """Unpaid readiness projection, never external credential validation.
+
+    Encrypted diagnostics inspect metadata only. Legacy environment deployments
+    remain non-ADMIN-manageable, so their presence check stays inside that backend.
+    Neither unavailable storage nor invalid backend selection permits fallback.
+    """
+    try:
+        store = configured_secret_store()
+        if isinstance(store, EnvironmentCredentials):
+            return await store.get(provider) is not None
+        return (await store.status(provider)).configured
+    except (SecretUnavailable, ValueError):
+        return False

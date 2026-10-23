@@ -462,3 +462,7 @@ resources and deterministic fixtures; it changes no DEV IAM or production semant
 ## Provider credentials and administration refinement ? implementation review
 
 The feature branch prepares encrypted local DEV credentials and a staged Provider Administration page with separate LLM/provider sections, whole-dollar budgets and one Save Changes action. See the [architecture](docs/architecture/provider-credential-management-v0.1.md), [contract](docs/contracts/provider-credential-management-v0.1.md), [operator setup and acceptance](docs/development/provider-credentials-local-dev.md) and [engineering evidence](docs/implementation/provider-credential-management-v0.1-report.md). Enabling this on the existing DEV installation requires separate owner deployment approval.
+
+Credential bootstrap follow-up: model CLI, research preflight and DEV readiness
+use the selected backend; encrypted mode never falls back to environment keys.
+[Local acceptance readiness and remaining owner steps](docs/implementation/provider-credential-management-blocker-resolution.md).

@@ -110,3 +110,56 @@ time, actor (metadata only), expected results and screenshots without input valu
 Focused tests separately prove dispatch rotation and in-flight boundaries using
 synthetic transports, rights/tariff denials, selected-model checks and financial vetoes.
 Live model/search calls remain outside this acceptance and require their own budget.
+
+## Bootstrap diagnostics and terminal CLI access
+
+Runtime execution, terminal model initialization, authenticated research preflight
+and local DEV readiness select the same `PIB_SECRET_BACKEND`. Encrypted diagnostics
+use `status()` only; the unchanged boolean preflight contract reports false for
+missing or unavailable credentials. ADMIN status still distinguishes unconfigured
+from unavailable. Neither result is a provider validity check. No provider request
+is made to validate a key. Conditional Exa checks remain optional when Exa is
+not enabled or discovery is not admitted; unrelated rights/IAM/programme checks
+still decide overall admission.
+
+The encrypted backend is a Linux container filesystem contract. A Windows host
+Python process cannot access the named volumes or satisfy Linux ownership checks.
+Do not export provider credentials to host environment variables to run a CLI.
+Run a separate CLI process inside the existing approved runtime container, where
+UID 10001, backend configuration, PostgreSQL connection and both mounts already
+exist. For example, this terminal-only initialization proof makes no model call:
+
+```powershell
+@'
+import asyncio
+from pib.bootstrap.model import configured_model
+from pib.bootstrap.settings import Settings
+async def check():
+    async with configured_model(Settings(model="gpt-6-sol")):
+        print("Credential configured; external validity not checked. No dispatch.")
+asyncio.run(check())
+'@ | docker exec -i pii-local-dev-pii-runtime-1 python -
+```
+
+This is initialization only, not execution authorization, financial admission,
+model-selection validation at dispatch or permission to run a paid evaluation.
+The runtime image deliberately excludes evaluation modules. Existing separately
+approved evaluation/source runners must run in Linux as UID 10001 with the same
+selected backend/path configuration and the same writable data volume (for the
+process lock), read-only key volume and existing authorized DB/IAM/financial setup.
+Do not create/import a second credential store or copy plaintext keys into a runner.
+Historical one-off paid scripts remain outside this supported bootstrap change.
+
+For an owner-approved encrypted installation, preserve the switch for readiness,
+research-preflight and lifecycle commands. The authenticated research preflight
+can be invoked through the existing launcher with `-ProviderCredentials` and its
+existing hidden bearer-session input. The infrastructure verifier also supports
+`./scripts/verify-local-dev.ps1 -ProviderCredentials`; it refuses an encrypted
+installation without this switch before any SQL or restart. This verifier writes
+probe data and restarts services, so it requires separate deployment/maintenance
+approval and must not be used as a read-only check.
+
+The [blocker correction report](../implementation/provider-credential-management-blocker-resolution.md)
+records focused evidence. The [prepared deployment runbook](../implementation/provider-credential-management-e95-owner-review.md#owner-approved-deployment-sequence-prepared-not-executed)
+continues to apply, using the corrected reviewed revision/image. No migration,
+provisioning, DEV restart or real-session browser acceptance has occurred yet.

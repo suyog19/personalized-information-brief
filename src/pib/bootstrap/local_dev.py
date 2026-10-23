@@ -15,9 +15,8 @@ from botocore.session import Session  # type: ignore[import-untyped]
 from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
-from pib.adapters.secrets.configuration import configured_secret_store
+from pib.adapters.secrets.configuration import credential_configured
 from pib.application.provider_administration import SUPPORTED_MODELS
-from pib.application.provider_credentials import SecretUnavailable
 from pib.bootstrap.durable_runtime import deployed_versions
 from pib.bootstrap.local_knowledge_configuration import load_local_knowledge_configuration
 from pib.core.errors import PortError
@@ -99,12 +98,9 @@ async def diagnostics(token: str) -> bool:
     model_configuration = await PostgresOperatorProviderControls(
         Database(os.environ["PIB_POSTGRES_DSN"])
     ).current("openai")
-    try:
-        checks["openai_configured"] = not model_configuration["enabled"] or (
-            await configured_secret_store().get("openai") is not None
-        )
-    except SecretUnavailable:
-        checks["openai_configured"] = False
+    checks["openai_configured"] = not model_configuration["enabled"] or (
+        await credential_configured("openai")
+    )
     checks["model_configuration"] = (
         (not model_configuration["enabled"] or model_configuration["model_id"] in SUPPORTED_MODELS)
         and float(os.environ["PIB_INPUT_TOKEN_PRICE_USD"]) > 0

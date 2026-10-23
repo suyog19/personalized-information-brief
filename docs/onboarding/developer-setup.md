@@ -547,3 +547,8 @@ This adapter does not grant execution authority or replace owner acceptance.
 ## Optional encrypted provider credentials (pending deployment approval)
 
 Follow [provider credential setup, backup and recovery](../development/provider-credentials-local-dev.md) only after owner-approved deployment. The opt-in launcher flag is `-ProviderCredentials`; it mounts independent encrypted-data and read-only key volumes. The compatibility default remains environment credentials. Never import environment keys automatically, reset existing DEV volumes, or make provider calls to validate a credential.
+
+Encrypted credential CLI/readiness checks must run in the approved Linux container
+with the existing store/key mounts; never export saved keys to host Python.
+Use `-ProviderCredentials` for the infrastructure verifier as well as the launcher.
+See [terminal access and metadata-only diagnostics](../development/provider-credentials-local-dev.md#bootstrap-diagnostics-and-terminal-cli-access).

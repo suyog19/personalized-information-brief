@@ -708,3 +708,8 @@ Platform output-capacity correction: operation-specific headroom, same-ledger co
 ## Provider Credential Management v0.1 ? pending owner implementation review (23 October 2026)
 
 Prepared on `feat/provider-credential-management` from PR #112 merge `ef3245f`. Includes provider-neutral encrypted local DEV/TEST stores, ADMIN metadata-only credential APIs, per-attempt runtime resolution, atomic settings batches and the combined staged administration page. See [engineering evidence and remaining gates](../implementation/provider-credential-management-v0.1-report.md). No existing DEV deployment, hosted CI, paid provider calls, push, PR or merge is included. Actual Platform DEV browser acceptance remains pending.
+
+**23 October 2026: credential bootstrap owner-review blockers resolved locally.**
+READY FOR LOCAL DEV ACCEPTANCE after focused encrypted-only CLI/preflight/readiness
+and PostgreSQL/Dapr verification plus independent review. No DEV deployment or
+real-session functional acceptance yet. [Evidence and pending owner steps](../implementation/provider-credential-management-blocker-resolution.md).

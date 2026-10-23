@@ -1,5 +1,10 @@
 # Provider Credential Management v0.1 — engineering review
 
+Owner-review follow-up: the two e95db01 bootstrap blockers are corrected and
+independently reviewed. Current verdict: **READY FOR LOCAL DEV ACCEPTANCE**;
+see [focused correction evidence](provider-credential-management-blocker-resolution.md).
+Deployment and real Platform-session functional acceptance remain unperformed.
+
 **READY FOR OWNER IMPLEMENTATION REVIEW** — 23 October 2026.
 
 Combined scope includes encrypted provider credentials and the owner-approved
