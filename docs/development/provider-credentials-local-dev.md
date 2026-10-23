@@ -75,7 +75,7 @@ an operator-approved backup. A post-replace failure may already have changed the
 credential: refresh metadata before retrying. A missing completion audit is unresolved,
 not evidence that the old key is still current. Never discard financial ledgers.
 
-## Manual browser acceptance — pending actual DEV deployment
+## Manual browser acceptance
 
 Use the real Platform DEV session and current `/me` ADMIN role. Synthetic browser
 fixtures do not establish this acceptance. Record reviewed revision, environment,
@@ -161,5 +161,7 @@ approval and must not be used as a read-only check.
 
 The [blocker correction report](../implementation/provider-credential-management-blocker-resolution.md)
 records focused evidence. The [prepared deployment runbook](../implementation/provider-credential-management-e95-owner-review.md#owner-approved-deployment-sequence-prepared-not-executed)
-continues to apply, using the corrected reviewed revision/image. No migration,
-provisioning, DEV restart or real-session browser acceptance has occurred yet.
+continues to apply, using the corrected reviewed revision/image. The owner-approved
+local deployment of `96e2f2f` and owner-confirmed real-session browser acceptance
+are recorded in the [local DEV acceptance report](../implementation/provider-credential-management-local-dev-acceptance.md).
+Deployment or maintenance of another installation still requires its own approval.

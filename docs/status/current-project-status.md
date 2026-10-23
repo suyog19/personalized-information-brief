@@ -713,3 +713,10 @@ Prepared on `feat/provider-credential-management` from PR #112 merge `ef3245f`. 
 READY FOR LOCAL DEV ACCEPTANCE after focused encrypted-only CLI/preflight/readiness
 and PostgreSQL/Dapr verification plus independent review. No DEV deployment or
 real-session functional acceptance yet. [Evidence and pending owner steps](../implementation/provider-credential-management-blocker-resolution.md).
+**23 October 2026: owner-approved local credential deployment completed.**
+Revision 96e2f2f applied additive migration 0044 after verified cold and logical
+restore backups. Real ADMIN/USER checks passed, including rotation/removal across
+restarts, atomic stale-batch denial and truthful mixed-save failure. Baseline
+settings are restored, all providers disabled and all credentials unconfigured.
+Owner confirmed functional acceptance of the real browser checks and documented limitation; no paid call, push, PR, CI or merge.
+[Acceptance record](../implementation/provider-credential-management-local-dev-acceptance.md).

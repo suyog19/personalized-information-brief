@@ -513,9 +513,9 @@ exclude request bodies and credentials. This is a local engineering correction,
 not deployed DEV behavior or functional acceptance.
 [Scope and limitations](../implementation/iam-model-receipt-integrity-v0.1.json).
 
-## Credential management extension awaiting owner review
+## Credential management extension in local DEV acceptance
 
-[Provider Credential Management v0.1](provider-credential-management-v0.1.md) prepares a provider-neutral SecretStore, encrypted local DEV adapter, metadata-only ADMIN management and per-attempt key resolution. Configuration batches are atomic in PostgreSQL; credential operations retain separate durability/audit boundaries. The page stages LLM selection, provider settings and credentials under one Save Changes action. This branch implementation has not been deployed to the integrated DEV installation.
+[Provider Credential Management v0.1](provider-credential-management-v0.1.md) provides a provider-neutral SecretStore, encrypted local DEV adapter, metadata-only ADMIN management and per-attempt key resolution. Configuration batches are atomic in PostgreSQL; credential operations retain separate durability/audit boundaries. The page stages LLM selection, provider settings and credentials under one Save Changes action. Revision 96e2f2f was deployed locally with explicit owner approval on 23 October 2026; migration 0044 and real ADMIN/USER checks passed. All providers remain disabled and credentials unconfigured. [Owner-confirmed acceptance evidence](../implementation/provider-credential-management-local-dev-acceptance.md).
 
 The credential extension also routes terminal model bootstrap, research preflight
 and local DEV readiness through selected-backend metadata. Actual attempts still
