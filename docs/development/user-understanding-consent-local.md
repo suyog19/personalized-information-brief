@@ -1,5 +1,10 @@
 # User Understanding consent and normal local runtime
 
+For checkout-owned installations launched with `dev.py`, follow the
+[launcher personalization procedure](developer-quickstart.md#personalization-setup-no-paid-calls).
+The PowerShell operator commands below target the separate legacy `pii-local-dev`
+stack and must not be used to initialize a launcher's database.
+
 The normal `scripts/local-dev.ps1` runtime command now assembles knowledge management,
 authorized personalization, semantic learning and the accepted-conversation dispatcher.
 The shared composition lives in `pib.bootstrap.product_runtime`; `product_pilot` is a

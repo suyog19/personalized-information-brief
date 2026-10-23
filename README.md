@@ -1,3 +1,10 @@
+**23 October 2026: local launcher knowledge setup.** Explicit
+`python dev.py initialize-knowledge`, `invalidate-knowledge` and `knowledge-preflight`
+commands use this checkout's database and independent read-only runtime authority.
+After initialization and restart, users can manage their own consent without paid
+calls. Simulated mode still cannot learn with a model. See the
+[developer guide](docs/development/developer-quickstart.md#personalization-setup-no-paid-calls).
+
 **23 October 2026: focused local launcher review corrections.** Mutating commands
 now share an OS-backed installation lock; live financial mounts get a UID/GID 10001
 preflight and unsupported synthetic conversation bindings fail before deployment.

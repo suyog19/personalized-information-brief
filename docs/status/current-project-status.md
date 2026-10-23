@@ -1,3 +1,10 @@
+**23 October 2026: launcher personalization setup increment (local work).** Explicit
+installation-scoped knowledge initialization, invalidation and unpaid wiring checks
+extend the existing launcher. User consent remains separate from model execution;
+privacy, restore, IAM and financial contracts are unchanged. This increment is not
+a new semantic acceptance or authorization for paid calls. See the
+[setup procedure](../development/developer-quickstart.md#personalization-setup-no-paid-calls).
+
 **23 October 2026: local developer experience v0.1 OWNER FUNCTIONALLY ACCEPTED.**
 The owner accepted implementation `14fdaf9e41e1a29522e96e4a3b3c5106ee4c9115`
 and authorized publication plus one latest-head Foundation/Onboarding cycle up to

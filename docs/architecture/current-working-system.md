@@ -1,3 +1,12 @@
+**23 October 2026: launcher knowledge wiring.** Each checkout now has explicit
+empty-store knowledge initialization and pre-restore invalidation, reusing the
+existing operator module and restore gate. Its private authority directory is
+writable only in the operator composition and read-only in the application.
+The existing privacy factory is wired in both local provider modes; simulated
+models continue to reject execution. A separate unpaid configuration diagnostic
+checks the factory and restore marker without a live provider. Initialization
+never grants user consent, certifies a populated restore or authorizes spending.
+
 **23 October 2026: local launcher concurrency correction.** Each checkout installation
 uses one persistent private OS lock for all mutating commands, acquired before state
 reads and retained through prompts and completion/failure. Reset preserves the lock

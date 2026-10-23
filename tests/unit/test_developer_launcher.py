@@ -323,7 +323,18 @@ def test_compose_failure_is_not_ignored(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "command", [["up"], ["up", "--build"], ["up", "--clean-build"], ["down"], ["reset-data"]]
+    "command",
+    [
+        ["up"],
+        ["up", "--build"],
+        ["up", "--clean-build"],
+        ["down"],
+        ["reset-data"],
+        ["initialize-knowledge"],
+        ["invalidate-knowledge"],
+        ["knowledge-preflight"],
+        ["restart-app"],
+    ],
 )
 def test_mutation_locks_before_any_state_or_docker_read(monkeypatch, installation, command):
     from contextlib import contextmanager
@@ -416,3 +427,131 @@ def test_live_permission_failure_precedes_provision_and_deployment(monkeypatch, 
         dev.up(installation, dev.parser().parse_args(["up", "--platform-iam", "--live-providers"]))
     assert installation["provision"] == "new"
     assert not any(a[0] in ("run", "up") for a in calls)
+
+
+def test_knowledge_operator_uses_private_directory_and_runtime_cannot_write(installation):
+    value = json.loads(dev.overlay(installation).read_text())
+    runtime = value["services"]["pii-runtime"]
+    assert (
+        runtime["environment"]["PIB_LOCAL_KNOWLEDGE_AUTHORITY"] == "/local-knowledge/authority.json"
+    )
+    assert runtime["environment"]["PIB_LOCAL_KNOWLEDGE_POLICY_MODULE"].endswith(
+        ".local_knowledge_privacy"
+    )
+    mount = next(v for v in runtime["volumes"] if v["target"] == "/local-knowledge")
+    assert mount["read_only"]
+    assert mount["source"] == str(dev.STATE / "knowledge-authority")
+    operator = value["services"]["knowledge-setup"]
+    assert operator["image"] == installation["project"] + "-runtime:local"
+    assert operator["labels"][dev.LABEL] == installation["owner"]
+    assert operator["volumes"] == [
+        {"type": "bind", "source": mount["source"], "target": "/local-knowledge"}
+    ]
+    assert "pii_migrator" in operator["environment"]["PIB_POSTGRES_DSN"]
+    assert not (dev.STATE / "knowledge-authority" / "authority.json").exists()
+
+
+@pytest.mark.parametrize(
+    "command,operation",
+    [
+        ("initialize-knowledge", "initialize"),
+        ("invalidate-knowledge", "invalidate"),
+        ("knowledge-preflight", None),
+    ],
+)
+def test_knowledge_commands_preserve_saved_live_configuration(
+    monkeypatch,
+    installation,
+    command,
+    operation,
+):
+    dev.overlay(installation)
+    before = (dev.STATE / "compose.json").read_bytes()
+    calls = []
+    monkeypatch.setattr(dev, "compose", lambda state, *a: calls.append(a))
+    monkeypatch.setattr(dev, "overlay", lambda *a: pytest.fail("Do not replace saved live mounts"))
+    assert dev.parser().parse_args([command]).command == command
+    dev.knowledge_command(installation, command)
+    if operation:
+        assert calls == [("run", "--rm", "--no-deps", "-T", "knowledge-setup", operation)]
+    else:
+        assert calls == [
+            (
+                "exec",
+                "-T",
+                "pii-runtime",
+                "python",
+                "-m",
+                "pib.bootstrap.developer_knowledge",
+            )
+        ]
+    assert (dev.STATE / "compose.json").read_bytes() == before
+
+
+def test_knowledge_commands_reject_old_configuration_without_mutation(monkeypatch, installation):
+    (dev.STATE / "compose.json").write_text('{"services": {}}')
+    monkeypatch.setattr(dev, "compose", lambda *a: pytest.fail("No container changes"))
+    with pytest.raises(dev.Rejected, match="updated launcher up"):
+        dev.knowledge_command(installation, "initialize-knowledge")
+
+
+def test_first_platform_start_does_not_stop_missing_overlay(monkeypatch, installation):
+    installation["provision"] = "new"
+    calls = []
+    monkeypatch.setattr(dev, "environment", lambda *a, **kw: {})
+    monkeypatch.setattr(dev, "check_resources", lambda *a, **kw: None)
+    monkeypatch.setattr(dev, "docker", lambda *a, **kw: "")
+    monkeypatch.setattr(dev, "status", lambda *a: None)
+
+    def compose(state, *args, **kw):
+        assert (dev.STATE / "compose.json").exists()
+        calls.append(args)
+        return '{"services": {}}'
+
+    monkeypatch.setattr(dev, "compose", compose)
+    dev.up(installation, dev.parser().parse_args(["up", "--platform-iam"]))
+    assert not any(a[0] == "stop" for a in calls)
+    assert not any("knowledge-setup" in a for a in calls)
+
+
+def test_disposable_reset_removes_only_its_knowledge_marker(monkeypatch, installation):
+    dev.save(installation)
+    dev.overlay(installation)
+    authority = dev.STATE / "knowledge-authority" / "authority.json"
+    authority.write_text("disposable marker")
+    unrelated = dev.STATE / "keep.json"
+    unrelated.write_text("preserve")
+    monkeypatch.setattr(dev, "check_resources", lambda *a: None)
+    monkeypatch.setattr(dev, "compose", lambda *a: "")
+    monkeypatch.setattr(dev, "docker", lambda *a, **kw: "")
+    monkeypatch.setattr("builtins.input", lambda *a: "RESET " + installation["project"])
+    dev.reset(installation)
+    assert not authority.exists()
+    assert unrelated.read_text() == "preserve"
+
+
+def test_restart_recreates_only_runtime_without_replacing_configuration(monkeypatch, installation):
+    calls = []
+    monkeypatch.setattr(dev.sys, "argv", ["dev.py", "restart-app"])
+    monkeypatch.setattr(dev.shutil, "which", lambda name: "docker")
+    monkeypatch.setattr(dev, "load", lambda **kw: installation)
+    monkeypatch.setattr(dev, "check_resources", lambda *a: None)
+    monkeypatch.setattr(dev, "environment", lambda state, **kw: calls.append(kw))
+    monkeypatch.setattr(dev, "docker", lambda *a, **kw: "linux" if a[0] == "info" else "")
+    monkeypatch.setattr(dev, "compose", lambda state, *a: calls.append(a))
+    monkeypatch.setattr(dev, "overlay", lambda *a: pytest.fail("Preserve saved live mounts"))
+    assert dev.main() == 0
+    assert calls == [
+        {"require_iam": True},
+        (
+            "up",
+            "-d",
+            "--no-build",
+            "--no-deps",
+            "--force-recreate",
+            "--wait",
+            "--wait-timeout",
+            "120",
+            "pii-runtime",
+        ),
+    ]

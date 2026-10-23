@@ -1,3 +1,9 @@
+**23 October 2026: launcher personalization setup.** For the checkout-owned `dev.py`
+installation, use the [new knowledge setup commands](../development/developer-quickstart.md#personalization-setup-no-paid-calls).
+Legacy `scripts/local-dev.ps1` commands below target the separate owner stack.
+Consent setup makes no model calls; live learning still needs existing financial,
+IAM and privacy authority.
+
 **Main promotion guidance (pending):** After successful promotion, `main` is the
 authoritative development baseline for new checkouts and feature PRs. Until then,
 retain the existing `sj-integrated` baseline. Follow the
