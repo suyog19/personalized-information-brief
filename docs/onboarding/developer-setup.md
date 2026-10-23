@@ -1,3 +1,15 @@
+**23 October 2026: premerge local developer corrections.** Follow the feature-branch
+revision pinned in the [quickstart](../development/developer-quickstart.md), including
+Linux UID/GID 10001 preparation for approved live accounting. Use the
+[isolated owner acceptance procedure](../implementation/local-developer-experience-review-corrections-v0.1.md)
+for this candidate; existing owner DEV is outside its scope.
+
+**23 October 2026: ordinary local development no longer requires AWS SSO.**
+Use the [cross-platform quickstart](../development/developer-quickstart.md):
+`python dev.py up` starts synthetic Admin/User login and simulated providers.
+The AWS/OTP requirements below apply to optional real Platform DEV execution and
+the existing owner/operator stack. Existing deployment setup is preserved.
+
 **21 October 2026: Provider Administration privilege correction.** Additive migration
 0043 and final bootstrap restrictions protect configuration identity, immutable
 audit and read-only prototype receipts. [Correction and actual-role evidence](../implementation/provider-administration-privilege-correction-v0.1.md).
@@ -285,7 +297,7 @@ immutable research programme. The normal IAM/setup requirements below still appl
 
 **Engineering baseline:** merged PR #73. **Status:** source installation, builds and unpaid fixtures verified in a same-machine fresh clone; independent IAM/fresh-machine startup remains unverified. This guide is the new entrypoint; technical details remain in [existing local Docker guide](../development/local-docker-dev.md) and [AWS DEV access](../development/aws-dev-access.md).
 
-## Prerequisites and personal access
+## Source verification and real DEV prerequisites
 
 Windows PowerShell 5.1+, Docker Desktop with Linux containers and Compose v2, AWS CLI v2, Git, Python 3.11 and Node.js 24 LTS/npm (matching CI). Python 3.11 is the sole supported version; upgrades require separate approval. Each person needs independently approved IAM Identity Center access and a personal model/provider credential source. Platform DEV IAM grants, provider spend and research rights must be provisioned by an authorized administrator. Never copy the original developer's `.aws`, `local-dev-private`, browser sessions, user data, evidence exports or budget ledgers.
 
@@ -315,7 +327,7 @@ These commands do not intentionally request paid model/source work. Integration/
 
 ## Authorized DEV startup
 
-Configure your **own** `platform-dev-sso` and `pii-dev-workload` AWS CLI profiles per the [DEV guide](../development/aws-dev-access.md). Ask the access administrator for assignments rather than copying a pre-existing user's profile/cache. The launcher requires a verified temporary workload role before `up`; **`up` is not an offline-only command**. Initial Provider Administration startup needs no provider API key. For separately authorized paid execution, inject the required provider key from your approved source in the calling process without echoing it or saving it in shell history. Enablement/model selection come from PostgreSQL; the stored Admin budget is not yet enforced.
+Configure your **own** `platform-dev-sso` and `pii-dev-workload` AWS CLI profiles per the [DEV guide](../development/aws-dev-access.md). Ask the access administrator for assignments rather than copying a pre-existing user's profile/cache. The existing PowerShell launcher requires a verified workload role. Root `python dev.py up` defaults to synthetic identity without AWS. Initial Provider Administration startup needs no provider API key. For separately authorized paid execution, inject the required provider key from your approved source in the calling process without echoing it or saving it in shell history. Enablement/model selection come from PostgreSQL; the stored Admin budget is not yet enforced.
 
 ```powershell
 aws sso login --profile platform-dev-sso

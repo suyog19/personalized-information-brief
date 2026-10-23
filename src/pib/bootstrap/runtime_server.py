@@ -414,7 +414,7 @@ class RuntimeAPI:
         await send({"type": "http.response.body", "body": json.dumps(result).encode("utf-8")})
 
 
-def main() -> None:
+def main(*, local_developer: bool = False) -> None:
     import argparse
 
     import uvicorn
@@ -426,6 +426,11 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
+    from pib.bootstrap.developer_runtime import validate_local_mode
+
+    validate_local_mode(dedicated=local_developer)
+    if local_developer and not args.local:
+        raise ValueError("Dedicated developer composition must be local")
     # Adapter-compatible Runtime identity; selected model comes from PostgreSQL.
     model = "gpt-6-sol"
     base_url, region = os.environ["PIB_IAM_BASE_URL"], os.environ["AWS_REGION"]
@@ -440,7 +445,13 @@ def main() -> None:
         with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
             runner.run(database.migrate_all(args.migrations))
         return
-    authentication = PlatformIAM(base_url, region)
+    authentication: Any
+    if local_developer and os.environ["PIB_DEV_AUTH"] == "synthetic":
+        from pib.bootstrap.developer_auth import LocalIdentity
+
+        authentication = LocalIdentity(os.environ["PIB_DEV_INSTANCE"])
+    else:
+        authentication = PlatformIAM(base_url, region)
     input_price = float(os.environ["PIB_INPUT_TOKEN_PRICE_USD"])
     output_price = float(os.environ["PIB_OUTPUT_TOKEN_PRICE_USD"])
     provider: ModelPort = DatabaseControlledOpenAI(PostgresOperatorProviderControls(database))
@@ -506,6 +517,21 @@ def main() -> None:
                 output_capacity_policy=output_capacity_policy,
                 lock_timeout_seconds=float(os.environ.get("PIB_MODEL_LOCK_TIMEOUT_SECONDS", "300")),
             )
+        if local_developer:
+            if os.environ["PIB_DEV_PROVIDERS"] == "simulated":
+                from pib.bootstrap.developer_runtime import UnavailableLocalModel
+
+                if any((conversation_path, feedback_path, research_path, budget_path)):
+                    raise ValueError("Simulated mode cannot load live execution configuration")
+                provider = UnavailableLocalModel()
+            elif not budget_path or not (conversation_binding or research_path):
+                raise ValueError(
+                    "Live developer mode requires explicit governed configuration and ledger"
+                )
+            elif os.environ["PIB_DEV_AUTH"] != "platform":
+                from pib.bootstrap.developer_runtime import PlatformRequiredLocalModel
+
+                provider = PlatformRequiredLocalModel()
         # Pass the exact funded provider to both independent policy and consumers.
         knowledge_configuration = load_local_knowledge_configuration(database, provider)
         api = compose_local_runtime(
@@ -514,8 +540,12 @@ def main() -> None:
             authentication=authentication,
             authorization=authentication,
             telemetry=PostgresTelemetry(database.dsn),
-            provider_name="openai",
-            model_name=model,
+            provider_name="local-unavailable-v0.1"
+            if local_developer and os.environ["PIB_DEV_PROVIDERS"] == "simulated"
+            else "openai",
+            model_name="unavailable"
+            if local_developer and os.environ["PIB_DEV_PROVIDERS"] == "simulated"
+            else model,
             input_token_price_usd=input_price,
             output_token_price_usd=output_price,
             feedback_configuration=feedback_configuration,
@@ -550,7 +580,12 @@ def main() -> None:
         )
     # psycopg's async Windows transport needs SelectorEventLoop. Uvicorn accepts
     # a factory; run its server in the same explicitly selected loop.
-    config = uvicorn.Config(api, host=args.host, port=args.port, access_log=False, loop="none")
+    surface: Any = api
+    if local_developer and os.environ["PIB_DEV_AUTH"] == "synthetic":
+        from pib.bootstrap.developer_auth import LocalLogin
+
+        surface = LocalLogin(api, authentication)
+    config = uvicorn.Config(surface, host=args.host, port=args.port, access_log=False, loop="none")
     with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
         runner.run(uvicorn.Server(config).serve())
 

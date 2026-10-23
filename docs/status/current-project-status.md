@@ -1,3 +1,23 @@
+**23 October 2026: local developer experience v0.1 OWNER FUNCTIONALLY ACCEPTED.**
+The owner accepted implementation `14fdaf9e41e1a29522e96e4a3b3c5106ee4c9115`
+and authorized publication plus one latest-head Foundation/Onboarding cycle up to
+USD 0.45. [Accepted scope, witnessed verification and preserved limitations](local-developer-experience-owner-acceptance-2026-10-23.md).
+Implementation behavior is unchanged; hosted verification and separate merge review
+remain pending. Earlier pending-owner entries below are historical.
+
+**23 October 2026: local developer review corrections, owner acceptance pending.**
+The reset/up race is locked across prompts and Docker work; UID/GID 10001 accounting
+preflight, compatibility rejection and actual frontend proxy smoke are implemented.
+[Independent review, executed platform coverage and acceptance procedure](../implementation/local-developer-experience-review-corrections-v0.1.md). No push, merge or owner DEV change.
+
+**23 October 2026: local developer experience v0.1 candidate; owner acceptance pending.**
+`python dev.py up` reuses the existing stack in a separately owned local Compose
+project and serves synthetic Admin/User login plus provider administration without
+AWS or keys. Vite runs in Docker with source hot reload. Model-backed workflows are
+explicitly unavailable in simulation. Existing encrypted SecretStore provisioning,
+migrations, durable accounting and real IAM/provider controls remain authoritative.
+[Quickstart](../development/developer-quickstart.md).
+
 **21 October 2026: Provider Administration privilege correction.** Additive migration
 0043 and final bootstrap restrictions protect configuration identity, immutable
 audit and read-only prototype receipts. [Correction and actual-role evidence](../implementation/provider-administration-privilege-correction-v0.1.md).

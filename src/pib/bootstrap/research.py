@@ -329,6 +329,11 @@ def compose_research(
     privacy: PrivacyReview | None = None,
     funded_model: ModelPort | None = None,
 ) -> ResearchApplicationService | None:
+    if os.environ.get("PIB_DEV_LAUNCHER") == "1" and (
+        os.environ.get("PIB_DEV_PROVIDERS") != "live"
+        or os.environ.get("PIB_DEV_AUTH") != "platform"
+    ):
+        return None
     specialization = getattr(application, "specialization", None)
     path_value = os.environ.get("PIB_RESEARCH_CONFIGURATION")
     if not path_value or os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") != "DEV":

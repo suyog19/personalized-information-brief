@@ -142,6 +142,9 @@ def production_application(
     dapr_host: str = "127.0.0.1",
     dapr_port: str = "50001",
 ) -> DurableApplication:
+    from pib.bootstrap.developer_runtime import validate_local_mode
+
+    validate_local_mode(dedicated=False)
     if input_token_price_usd <= 0 or output_token_price_usd <= 0:
         raise ValueError("production model pricing must be explicitly configured")
     versions = deployed_versions(
