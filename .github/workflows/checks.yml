@@ -182,8 +182,9 @@ jobs:
       (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
       (needs.fast-python.result == 'success' || needs.fast-python.result == 'skipped') &&
       needs.fast-web.result == 'success'
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
+    # Named supported LTS: use its preinstalled Chromium libraries, verified below.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -197,9 +198,11 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Prepare Linux ACL and TEST image prerequisites
+        timeout-minutes: 2
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends acl
+          # Included in the named hosted image. Missing prerequisites fail closed.
+          command -v getfacl
+          command -v setfacl
           docker pull postgres:17.6-alpine
           for target in sidecar placement scheduler; do
             docker build --target "$target" -t "pii-dapr-$target:local-dev" -f infra/dapr/Dockerfile infra/dapr
@@ -207,18 +210,24 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('web/package-lock.json') }}
+          key: playwright-ubuntu24.04-${{ runner.arch }}-${{ hashFiles('web/package-lock.json') }}
       - name: Prepare isolated cohort browser and matching UI assets
+        timeout-minutes: 3
         working-directory: web
         run: |
           npm ci
           npm run build
-          npx playwright install --with-deps chromium
+          # Browser revisions come from npm ci's lock, even on a cache miss.
+          # Do not reinstall optional fonts/X11 tools from apt on every fresh VM.
+          npx --no-install playwright install chromium
+          node ../scripts/ci_chromium_smoke.cjs
       - name: Require 8 journeys, 64 sessions, 1 restart and 2 browser tests
         id: cohort
+        timeout-minutes: 7
         run: python -m scripts.ci_cohort
       - uses: actions/upload-artifact@v4
         if: always() && steps.cohort.outputs.directory != ''
+        timeout-minutes: 1
         with:
           name: cohort-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           retention-days: 7

@@ -98,8 +98,13 @@ def test_routing_and_foundation_require_cohort():
     assert "python -m scripts.ci_cohort" in workflow
     assert "needs: [scope, fast-python, fast-web, durable-runtime, cohort]" in workflow
     assert 'test "$COHORT_RESULT" = success' in workflow
-    assert "sudo apt-get install -y --no-install-recommends acl" in workflow
-    assert "npx playwright install --with-deps chromium" in workflow
+    cohort = workflow.split("  cohort:\n", 1)[1].split("  gate:\n", 1)[0]
+    assert "runs-on: ubuntu-24.04" in cohort
+    assert "npx --no-install playwright install chromium" in cohort
+    assert "node ../scripts/ci_chromium_smoke.cjs" in cohort
+    assert "command -v setfacl" in cohort
+    assert "apt-get" not in cohort and "--with-deps" not in cohort
+    assert "continue-on-error" not in cohort
 
 
 @pytest.mark.skipif(__import__("os").name == "nt", reason="native Linux ACL lifecycle")
