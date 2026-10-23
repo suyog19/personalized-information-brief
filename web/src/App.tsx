@@ -10,6 +10,8 @@ import { ApiError, request } from './api'
 import type { Answer, Question, Session, Tracking, User } from './api'
 
 const friendlyError = 'Something went wrong. Please try again.'
+const localLogin = import.meta.env.VITE_PIB_LOCAL_AUTH === '1'
+const simulatedProviders = import.meta.env.VITE_PIB_SIMULATED === '1'
 const pathId = () => /^\/following\/(trk_[a-f0-9]{32})(?:\/research)?$/.exec(location.pathname)?.[1]
 
 function Clarification({ question, busy, onAnswer }: {
@@ -175,6 +177,17 @@ export function App() {
     } finally { setBusy(false) }
   }
 
+  async function selectLocalPersona(persona: 'admin' | 'user') {
+    setBusy(true); setError('')
+    try {
+      const verified = await request<{ accessToken: string }>('/auth/local/login', undefined, { persona })
+      const me = await request<{ user: User }>('/me', verified.accessToken)
+      if (me.user.status !== 'ACTIVE' || !me.user.roles.includes('USER')) throw new Error('Unavailable')
+      setSession({ accessToken: verified.accessToken, user: me.user }); setLogin(false)
+    } catch { setError('Local login unavailable. Check the selected development mode and service logs.') }
+    finally { setBusy(false) }
+  }
+
   async function create(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError('')
     const current = ++generation.current
@@ -240,6 +253,9 @@ export function App() {
         history.pushState(null, '', '/admin/providers')
       }}>Manage providers</button>}<button className="quiet" disabled={busy} onClick={() => void signOut()}>Sign out</button></nav>}</header>
     <main ref={heading} aria-busy={busy}>
+      {localLogin && <p role="status">Local development only: simulated Admin/User identity.</p>}
+      {localLogin && !simulatedProviders && <p role="status">Live providers selected. Real execution requires Platform DEV IAM and separate financial authorization.</p>}
+      {simulatedProviders && <p role="status">Simulated providers: no external requests. Intent formation, research and model-based knowledge are unavailable. Provider settings and credentials can be developed without spending.</p>}
       {error && <div className="error" role="alert"><p>{error}</p>
         {session && !adminOpen && <button className="quiet" onClick={refresh} disabled={busy}>Refresh</button>}</div>}
       {!session && !login && <section className="landing">
@@ -250,7 +266,13 @@ export function App() {
         <div className="examples"><p className="eyebrow">A few ideas</p>
           <ul><li>Important developments in deep learning</li><li>Marathi plays coming to Pune</li><li>Changes in home loan interest rates</li></ul></div>
       </section>}
-      {!session && login && <section>
+      {!session && login && localLogin && <section>
+        <h1>Local development sign in</h1>
+        <p>Select a simulated persona. No email or OTP is used.</p>
+        <button disabled={busy} onClick={() => void selectLocalPersona('admin')}>Local Admin</button>
+        <button disabled={busy} onClick={() => void selectLocalPersona('user')}>Local User</button>
+      </section>}
+      {!session && login && !localLogin && <section>
         <h1 tabIndex={-1}>{requested ? 'Check your email' : 'Sign in'}</h1>
         <p>{requested ? 'If your account can sign in, a code will be sent. Enter it below.' : 'Use your email to receive a sign-in code.'}</p>
         <form onSubmit={event => void signIn(event)}>
@@ -282,7 +304,7 @@ export function App() {
           <textarea id="message" rows={6} maxLength={8000} value={message} disabled={busy}
             placeholder="For example, important developments in deep learning…"
             onChange={event => setMessage(event.target.value)} required />
-          <button disabled={busy || !message.trim()}>{busy ? 'Working on it…' : 'Continue'}</button>
+          <button disabled={busy || !message.trim() || simulatedProviders}>{busy ? 'Working on it…' : 'Continue'}</button>
         </form>
         <p className="note">We’ll capture what you want to know. Research can be requested after saving when available.</p>
         <section className="following" aria-labelledby="following-heading">

@@ -1,3 +1,8 @@
+**23 October 2026: new developers should use the [short cross-platform guide](developer-quickstart.md).**
+`python dev.py up` needs no AWS SSO or provider keys and uses its own disposable
+installation. This document describes the existing Windows owner/operator DEV
+stack; its AWS requirements apply to real Platform IAM/provider execution.
+
 **21 October 2026: provider setup correction.** The
 [Provider Administration guide](provider-administration-local-dev.md) supersedes
 earlier normal-app provider/model enablement instructions below. Initial Admin

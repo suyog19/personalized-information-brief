@@ -1,3 +1,11 @@
+**23 October 2026: local developer experience v0.1 candidate; owner acceptance pending.**
+`python dev.py up` reuses the existing stack in a separately owned local Compose
+project and serves synthetic Admin/User login plus provider administration without
+AWS or keys. Vite runs in Docker with source hot reload. Model-backed workflows are
+explicitly unavailable in simulation. Existing encrypted SecretStore provisioning,
+migrations, durable accounting and real IAM/provider controls remain authoritative.
+[Quickstart](../development/developer-quickstart.md).
+
 **21 October 2026: Provider Administration privilege correction.** Additive migration
 0043 and final bootstrap restrictions protect configuration identity, immutable
 audit and read-only prototype receipts. [Correction and actual-role evidence](../implementation/provider-administration-privilege-correction-v0.1.md).

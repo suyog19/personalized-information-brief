@@ -1,5 +1,8 @@
 # Provider Administration: Windows 11 / Docker DEV
 
+For synthetic local Admin/User without AWS, use the [cross-platform quickstart](developer-quickstart.md).
+The Platform IAM requirements here describe the existing owner/operator stack.
+
 Scope: PostgreSQL provider enablement, OpenAI model selection and a stored budget.
 **Budget — not yet enforced.** Existing approved financial mechanisms still govern
 every paid operation. This guide grants no paid execution, IAM change or deployment

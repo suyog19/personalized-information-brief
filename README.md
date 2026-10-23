@@ -1,3 +1,9 @@
+**23 October 2026: local developer experience v0.1 candidate.** With Git, Python 3.11
+and Docker/Compose, run `python dev.py up`, then open http://127.0.0.1:5174.
+Default Local Admin/User login needs no AWS or provider keys. Model-backed workflows
+are explicitly unavailable in simulated mode. [Short developer guide](docs/development/developer-quickstart.md).
+The separate launcher-owned installation preserves existing owner DEV resources.
+
 **21 October 2026: Provider Administration privilege correction.** Additive migration
 0043 and final bootstrap restrictions protect configuration identity, immutable
 audit and read-only prototype receipts. [Correction and actual-role evidence](docs/implementation/provider-administration-privilege-correction-v0.1.md).

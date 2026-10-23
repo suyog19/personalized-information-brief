@@ -1,0 +1,303 @@
+"""Unpaid control-path tests; no Docker, providers, credentials or owner data."""
+
+import json
+import subprocess
+from types import SimpleNamespace
+
+import pytest
+
+import dev
+
+
+@pytest.fixture
+def installation(monkeypatch, tmp_path):
+    monkeypatch.setattr(dev, "STATE", tmp_path)
+    return dict(
+        version=1,
+        root=str(dev.ROOT),
+        project=dev.project_name(),
+        owner="a" * 32,
+        password="b" * 64,
+        provision="ready",
+        iam="synthetic",
+        providers="simulated",
+    )
+
+
+def test_commands_and_independent_modes():
+    for name in ("down", "status", "logs", "reset-data"):
+        assert dev.parser().parse_args([name]).command == name
+    args = dev.parser().parse_args(["up", "--live-providers"])
+    assert args.live_providers and not args.platform_iam
+    args = dev.parser().parse_args(["up", "--platform-iam"])
+    assert args.platform_iam and not args.live_providers
+    with pytest.raises(SystemExit):
+        dev.parser().parse_args(["up", "--build", "--clean-build"])
+
+
+@pytest.mark.parametrize(
+    "arguments,images,expected",
+    [
+        (["up"], "runtime:local\nweb:local", None),
+        (["up"], "runtime:local", ("build", "web")),
+        (["up", "--build"], "", ("build", "pii-runtime", "web")),
+        (["up", "--clean-build"], "", ("build", "--no-cache", "pii-runtime", "web")),
+    ],
+)
+def test_build_and_start_order(monkeypatch, installation, arguments, images, expected):
+    calls = []
+    config = {
+        "services": {
+            "pii-runtime": {"image": "runtime:local", "build": "."},
+            "web": {"image": "web:local", "build": "web"},
+        }
+    }
+
+    def compose(state, *args, **kwargs):
+        calls.append(args)
+        return json.dumps(config) if args[0] == "config" else ""
+
+    monkeypatch.setattr(dev, "compose", compose)
+    monkeypatch.setattr(dev, "docker", lambda *a, **kw: images)
+    monkeypatch.setattr(dev, "check_resources", lambda *a, **kw: None)
+    monkeypatch.setattr(dev, "status", lambda *a: None)
+    dev.up(installation, dev.parser().parse_args(arguments))
+    builds = [a for a in calls if a[0] == "build"]
+    assert builds == ([] if expected is None else [expected])
+    assert calls[-2] == ("run", "--rm", "--no-deps", "secret-check")
+    assert calls[-1][0] == "up" and "--no-build" in calls[-1] and "--wait" in calls[-1]
+    assert not any("secret-provision" in a or "volume" in a for a in calls)
+
+
+def test_first_provision_is_single_attempt(monkeypatch, installation):
+    installation["provision"] = "new"
+    calls = []
+
+    def compose(state, *args, **kw):
+        calls.append(args)
+        if args[0] == "config":
+            return '{"services": {}}'
+        if "secret-provision" in args:
+            raise dev.Rejected("Interrupted")
+        return ""
+
+    monkeypatch.setattr(dev, "compose", compose)
+    monkeypatch.setattr(dev, "docker", lambda *a, **kw: "")
+    monkeypatch.setattr(dev, "check_resources", lambda *a, **kw: None)
+    with pytest.raises(dev.Rejected, match="Interrupted"):
+        dev.up(installation, dev.parser().parse_args(["up"]))
+    saved = dev.load(create=False)
+    assert saved["provision"] == "started"
+    with pytest.raises(dev.Rejected, match="interrupted"):
+        dev.up(saved, dev.parser().parse_args(["up"]))
+    assert sum("secret-provision" in c for c in calls) == 1
+
+
+def test_switching_mode_stops_old_worker_before_build_or_validation(monkeypatch, installation):
+    calls = []
+    monkeypatch.setattr(dev, "environment", lambda *a, **kw: {})
+    monkeypatch.setattr(dev, "check_resources", lambda *a, **kw: None)
+    monkeypatch.setattr(dev, "compose", lambda state, *a, **kw: calls.append(a))
+
+    def invalid_overlay(*args, **kwargs):
+        assert calls == [("stop", "pii-runtime", "web")]
+        raise dev.Rejected("candidate configuration invalid")
+
+    monkeypatch.setattr(dev, "overlay", invalid_overlay)
+    with pytest.raises(dev.Rejected, match="candidate configuration"):
+        dev.up(installation, dev.parser().parse_args(["up", "--platform-iam"]))
+
+
+def test_mode_environment_does_not_inherit_authority(monkeypatch, installation):
+    for name in (
+        "OPENAI_API_KEY",
+        "AWS_ACCESS_KEY_ID",
+        "PIB_LOCAL_ACCEPTANCE_LEDGER",
+        "COMPOSE_FILE",
+    ):
+        monkeypatch.setenv(name, "do-not-inherit")
+    env = dev.environment(installation)
+    assert all(name not in env for name in ("OPENAI_API_KEY", "AWS_ACCESS_KEY_ID", "COMPOSE_FILE"))
+    assert "PIB_LOCAL_ACCEPTANCE_LEDGER" not in env
+    installation["iam"] = "platform"
+    with pytest.raises(dev.Rejected, match="workload session"):
+        dev.environment(installation, require_iam=True)
+    # Stopping an expired Platform installation never needs AWS.
+    dev.environment(installation)
+
+
+def test_overlay_isolates_network_storage_and_proxies(installation):
+    path = dev.overlay(installation, dev.parser().parse_args(["up"]))
+    value = json.loads(path.read_text())
+    assert value["networks"]["default"]["name"] == installation["project"]
+    assert all(service["platform"] == "linux/amd64" for service in value["services"].values())
+    assert "egress" not in value["networks"]
+    for name in dev.RESOURCES:
+        assert value["volumes"][name] == {
+            "name": installation["project"] + "-" + name,
+            "external": True,
+        }
+    runtime = value["services"]["pii-runtime"]
+    assert runtime["environment"]["PIB_RESEARCH_CONFIGURATION"] == ""
+    assert runtime["environment"]["PIB_LOCAL_ACCEPTANCE_LEDGER"] == ""
+    assert all("local-dev-private/acceptance" not in v["source"] for v in runtime["volumes"])
+    web = value["services"]["web"]
+    assert web["ports"] == ["127.0.0.1:5174:5173"]
+    assert web["environment"]["PIB_AUTH_TARGET"] == "http://pii-runtime:8000"
+    installation["iam"] = "platform"
+    value = json.loads(dev.overlay(installation).read_text())
+    assert (
+        value["services"]["web"]["environment"]["PIB_AUTH_TARGET"]
+        == "https://api-dev.suyogjoshi.com"
+    )
+    assert value["services"]["pii-runtime"]["environment"]["PIB_DEV_PROVIDERS"] == "simulated"
+
+
+def test_live_requires_explicit_files_every_time(installation):
+    installation["providers"] = "live"
+    with pytest.raises(dev.Rejected, match="grants no spending"):
+        dev.overlay(installation, dev.parser().parse_args(["up", "--live-providers"]))
+
+
+def test_live_file_mounts_are_explicit_and_preserve_accounting(installation, tmp_path):
+    installation.update(iam="platform", providers="live")
+    programme, ledger = tmp_path / "programme.json", tmp_path / "ledger.json"
+    programme.write_text("{}")
+    ledger.write_text("{}")
+    args = dev.parser().parse_args(
+        ["up", "--live-providers", "--research-config", str(programme), "--ledger", str(ledger)]
+    )
+    value = json.loads(dev.overlay(installation, args).read_text())
+    runtime = value["services"]["pii-runtime"]
+    assert runtime["environment"]["PIB_RESEARCH_CONFIGURATION"] == "/live/research.json"
+    assert runtime["environment"]["PIB_LOCAL_ACCEPTANCE_LEDGER"] == "/live-accounting/ledger.json"
+    assert "local_knowledge_privacy" in runtime["environment"]["PIB_LOCAL_KNOWLEDGE_POLICY_MODULE"]
+    assert programme.read_text() == ledger.read_text() == "{}"
+
+
+@pytest.mark.parametrize("names", [[], ["postgres-data"]])
+def test_missing_or_partial_storage_is_never_recreated(monkeypatch, installation, names):
+    calls = []
+
+    def docker(*args, **kwargs):
+        calls.append(args)
+        return "\n".join(installation["project"] + "-" + n for n in names)
+
+    monkeypatch.setattr(dev, "docker", docker)
+    with pytest.raises(dev.Rejected):
+        dev.check_resources(installation, create=True)
+    assert not any("create" in c or "rm" in c for c in calls)
+
+
+def test_unknown_volume_is_never_adopted_or_reset(monkeypatch, installation):
+    def docker(*args, **kwargs):
+        if args[:2] == ("network", "ls"):
+            return ""
+        if args[:2] == ("volume", "ls"):
+            return "\n".join(dev.volume_names(installation))
+        if args[:2] == ("volume", "inspect"):
+            return '[{"Labels": {}}]'
+        pytest.fail("Unexpected mutation")
+
+    monkeypatch.setattr(dev, "docker", docker)
+    with pytest.raises(dev.Rejected, match="not owned"):
+        dev.reset(installation)
+
+
+def test_reset_requires_exact_confirmation(monkeypatch, installation):
+    monkeypatch.setattr(dev, "check_resources", lambda *a, **kw: None)
+    monkeypatch.setattr("builtins.input", lambda *a: "yes")
+    monkeypatch.setattr(dev, "docker", lambda *a, **kw: pytest.fail("No destructive command"))
+    with pytest.raises(dev.Rejected, match="cancelled"):
+        dev.reset(installation)
+
+
+def test_reset_selects_complete_owned_boundary_and_marks_interruption(monkeypatch, installation):
+    dev.save(installation)
+    dev.overlay(installation)
+    calls = []
+    monkeypatch.setattr(dev, "check_resources", lambda *a, **kw: None)
+    monkeypatch.setattr("builtins.input", lambda *a: "RESET " + installation["project"])
+    monkeypatch.setattr(dev, "compose", lambda state, *args: calls.append(args))
+
+    def docker(*args, **kw):
+        calls.append(args)
+        if args[:2] == ("volume", "rm"):
+            assert list(args[2:]) == dev.volume_names(installation)
+            assert dev.load(create=False)["provision"] == "resetting"
+            raise dev.Rejected("interrupted deletion")
+        return ""
+
+    monkeypatch.setattr(dev, "docker", docker)
+    with pytest.raises(dev.Rejected, match="interrupted"):
+        dev.reset(installation)
+    assert ("down",) in calls
+    assert dev.load(create=False)["provision"] == "resetting"
+
+
+def test_foreign_container_prevents_reset(monkeypatch, installation):
+    monkeypatch.setattr(dev, "check_resources", lambda *a, **kw: None)
+    monkeypatch.setattr("builtins.input", lambda *a: "RESET " + installation["project"])
+
+    def docker(*args, **kw):
+        if args[0] == "ps":
+            return "foreign-container"
+        if args[0] == "inspect":
+            return '[{"Config": {"Labels": {}}}]'
+        pytest.fail("No destructive operation allowed")
+
+    monkeypatch.setattr(dev, "docker", docker)
+    with pytest.raises(dev.Rejected, match="foreign container"):
+        dev.reset(installation)
+
+
+def test_unknown_network_is_not_adopted(monkeypatch, installation):
+    def docker(*args, **kw):
+        if args[:2] == ("network", "ls"):
+            return installation["project"]
+        if args[:2] == ("network", "inspect"):
+            return '[{"Labels": {}}]'
+        pytest.fail("Unknown network must stop all mutations")
+
+    monkeypatch.setattr(dev, "docker", docker)
+    with pytest.raises(dev.Rejected, match="Unknown network"):
+        dev.check_resources(installation, create=True)
+
+
+def test_corrupt_state_is_never_replaced(installation):
+    path = dev.STATE / "state.json"
+    path.write_text("incomplete JSON")
+    with pytest.raises(dev.Rejected, match="Invalid launcher state"):
+        dev.load(create=True)
+    assert path.read_text() == "incomplete JSON"
+
+
+def test_docker_errors_do_not_expose_captured_secrets(monkeypatch):
+    monkeypatch.setattr(
+        dev.subprocess,
+        "run",
+        lambda *a, **kw: SimpleNamespace(returncode=1, stdout="secret", stderr="secret"),
+    )
+    with pytest.raises(dev.Rejected) as error:
+        dev.docker("info", capture=True)
+    assert "secret" not in str(error.value)
+
+    def missing(*args, **kwargs):
+        raise FileNotFoundError()
+
+    monkeypatch.setattr(dev.subprocess, "run", missing)
+    with pytest.raises(dev.Rejected, match="Install Docker"):
+        dev.docker("info")
+
+
+def test_missing_docker_is_actionable(monkeypatch, capsys):
+    monkeypatch.setattr(dev.sys, "argv", ["dev.py", "up"])
+    monkeypatch.setattr(dev.shutil, "which", lambda name: None)
+    assert dev.main() == 1
+    assert "Install Docker" in capsys.readouterr().err
+
+
+def test_compose_failure_is_not_ignored(monkeypatch):
+    monkeypatch.setattr(dev.subprocess, "run", lambda *a, **kw: subprocess.CompletedProcess(a, 3))
+    with pytest.raises(dev.Rejected):
+        dev.docker("compose", "up")

@@ -1,0 +1,576 @@
+"""Small, standard-library launcher for a private, disposable local PIB installation."""
+
+import argparse
+import hashlib
+import ipaddress
+import json
+import os
+import secrets
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+STATE = ROOT / "local-dev-private" / "launcher"
+LABEL = "com.pib.local-launcher"
+RESOURCES = ("postgres-data", "scheduler-data", "provider-credentials", "provider-key")
+
+
+class Rejected(RuntimeError):
+    pass
+
+
+def docker(*args: str, capture: bool = False, env: dict[str, str] | None = None) -> str:
+    try:
+        result = subprocess.run(
+            ["docker", *args],
+            cwd=ROOT,
+            env=env,
+            text=True,
+            stdout=subprocess.PIPE if capture else None,
+            stderr=subprocess.PIPE if capture else None,
+            check=False,
+        )
+    except OSError as error:
+        raise Rejected(
+            "Cannot run Docker. Install Docker with Compose and start its Linux engine."
+        ) from error
+    if result.returncode:
+        # Captured config/inspect output can contain passwords; never echo it.
+        raise Rejected(
+            f"Docker {args[0]} failed. Check Docker; use 'python dev.py logs' for startup errors."
+        )
+    return result.stdout or ""
+
+
+def parser() -> argparse.ArgumentParser:
+    result = argparse.ArgumentParser(description=__doc__)
+    commands = result.add_subparsers(dest="command", required=True)
+    up = commands.add_parser("up", help="Start PIB; build images only when missing")
+    builds = up.add_mutually_exclusive_group()
+    builds.add_argument("--build", action="store_true")
+    builds.add_argument("--clean-build", action="store_true")
+    up.add_argument("--platform-iam", action="store_true")
+    up.add_argument("--live-providers", action="store_true")
+    up.add_argument("--subnet", help="Optional unused private Docker subnet, e.g. 10.254.240.0/27")
+    up.add_argument(
+        "--financial-binding", type=Path, help="Explicit existing governed conversation binding"
+    )
+    up.add_argument(
+        "--ledger",
+        type=Path,
+        help="Matching persistent model accounting ledger (never created here)",
+    )
+    up.add_argument(
+        "--research-config", type=Path, help="Explicit existing approved research configuration"
+    )
+    for name in ("down", "status", "logs", "reset-data"):
+        commands.add_parser(name)
+    return result
+
+
+def save(state: dict) -> None:
+    temporary = STATE / "state.tmp"
+    temporary.write_text(json.dumps(state, indent=2), encoding="utf-8")
+    temporary.chmod(0o600)
+    temporary.replace(STATE / "state.json")
+
+
+def load(*, create: bool) -> dict:
+    path = STATE / "state.json"
+    if path.exists():
+        try:
+            state = json.loads(path.read_text(encoding="utf-8"))
+            if (
+                state["version"] != 1
+                or state["root"] != str(ROOT)
+                or state["project"] != project_name()
+                or len(state["owner"]) != 32
+                or len(state["password"]) != 64
+            ):
+                raise ValueError()
+            return state
+        except (ValueError, KeyError, TypeError) as error:
+            raise Rejected(
+                "Invalid launcher state. Preserve state and volumes; do not regenerate credentials."
+            ) from error
+    if not create:
+        raise Rejected(
+            "No launcher installation. Run 'python dev.py up'. Existing DEV is not adopted."
+        )
+    STATE.mkdir(parents=True, exist_ok=True)
+    STATE.chmod(0o700)
+    state = dict(
+        version=1,
+        root=str(ROOT),
+        project=project_name(),
+        owner=secrets.token_hex(16),
+        password=secrets.token_hex(32),
+        provision="new",
+        iam="synthetic",
+        providers="simulated",
+    )
+    # Refuse an orphaned/pre-existing installation before creating any resource.
+    names = set(docker("volume", "ls", "--format", "{{.Name}}", capture=True).splitlines())
+    if names.intersection(volume_names(state)):
+        raise Rejected(
+            "Volumes lack matching launcher state. Preserve them; automatic adoption is forbidden."
+        )
+    if docker(
+        "ps",
+        "-aq",
+        "--filter",
+        f"label=com.docker.compose.project={state['project']}",
+        capture=True,
+    ).strip():
+        raise Rejected(
+            "Existing project containers have no launcher state. Refusing to adopt them."
+        )
+    save(state)
+    return state
+
+
+def project_name() -> str:
+    return "pib-dev-" + hashlib.sha256(str(ROOT).encode()).hexdigest()[:12]
+
+
+def volume_names(state: dict) -> list[str]:
+    return [f"{state['project']}-{name}" for name in RESOURCES]
+
+
+def check_resources(state: dict, *, create: bool = False) -> None:
+    networks = docker("network", "ls", "--format", "{{.Name}}", capture=True).splitlines()
+    if state["project"] in networks:
+        network = json.loads(docker("network", "inspect", state["project"], capture=True))[0]
+        if (network.get("Labels") or {}).get(LABEL) != state["owner"]:
+            raise Rejected("Unknown network uses the local project name. No changes made.")
+    names = set(docker("volume", "ls", "--format", "{{.Name}}", capture=True).splitlines())
+    expected = volume_names(state)
+    found = names.intersection(expected)
+    if found and found != set(expected):
+        raise Rejected(
+            "Partial local storage. Preserve volumes and launcher state; no repair was attempted."
+        )
+    if not found:
+        if not create or state["provision"] != "new":
+            raise Rejected(
+                "Storage missing. Refusing to recreate the database or credential storage."
+            )
+        for name in expected:
+            docker("volume", "create", "--label", f"{LABEL}={state['owner']}", name, capture=True)
+    for name in expected:
+        info = json.loads(docker("volume", "inspect", name, capture=True))[0]
+        if (info.get("Labels") or {}).get(LABEL) != state["owner"]:
+            raise Rejected(f"Volume {name} is not owned by this launcher. No changes made.")
+    # Never stop or replace a container outside this installation.
+    ids = docker(
+        "ps",
+        "-aq",
+        "--filter",
+        f"label=com.docker.compose.project={state['project']}",
+        capture=True,
+    ).split()
+    for identity in ids:
+        info = json.loads(docker("inspect", identity, capture=True))[0]
+        if info["Config"]["Labels"].get(LABEL) != state["owner"]:
+            raise Rejected("Unknown containers use this project. Refusing to modify them.")
+
+
+def environment(state: dict, *, require_iam: bool = False) -> dict[str, str]:
+    # Do not inherit provider keys, AWS sessions, research paths or Compose overrides.
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith(
+            (
+                "PIB_",
+                "AWS_",
+                "COMPOSE_",
+                "OPENAI_",
+                "EXA_",
+                "TAVILY_",
+                "PARALLEL_",
+                "BRAVE_",
+                "PERPLEXITY_",
+                "FIRECRAWL_",
+                "VITE_",
+            )
+        )
+    }
+    env["PIB_LOCAL_POSTGRES_PASSWORD"] = state["password"]
+    env["PIB_HTTP_PORT"] = str(state.get("api_port", 8124))
+    if state["iam"] == "platform":
+        for name in (
+            "AWS_ACCESS_KEY_ID",
+            "AWS_SECRET_ACCESS_KEY",
+            "AWS_SESSION_TOKEN",
+            "PIB_AWS_CREDENTIAL_EXPIRATION",
+        ):
+            if require_iam and not os.environ.get(name):
+                raise Rejected(
+                    f"Platform mode requires {name} from your own authorized DEV workload session. "
+                    "See the local development guide."
+                )
+            if os.environ.get(name):
+                env[name] = os.environ[name]
+    return env
+
+
+def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
+    project = state["project"]
+    labels = {LABEL: state["owner"]}
+    runtime_env = {
+        "PIB_DEV_LAUNCHER": "1",
+        "PIB_DEV_INSTANCE": state["owner"],
+        "PIB_DEV_AUTH": state["iam"],
+        "PIB_DEV_PROVIDERS": state["providers"],
+        "PIB_LOCAL_ACCEPTANCE_LEDGER": "",
+        "PIB_LOCAL_CONVERSATION_CONFIG": "",
+        "PIB_LOCAL_FEEDBACK_CONFIG": "",
+        "PIB_RESEARCH_CONFIGURATION": "",
+        "PIB_LOCAL_KNOWLEDGE_AUTHORITY": "",
+        "PIB_KNOWLEDGE_RESTORE_EPOCH": "",
+        "PIB_LOCAL_KNOWLEDGE_POLICY_MODULE": "",
+    }
+    mounts = [
+        {"type": "bind", "source": str(STATE), "target": "/local-knowledge", "read_only": True},
+        {"type": "bind", "source": str(STATE), "target": "/acceptance", "read_only": True},
+        {
+            "type": "bind",
+            "source": str(STATE),
+            "target": "/research-configuration",
+            "read_only": True,
+        },
+    ]
+    if state["providers"] == "live" and args is not None:
+        if not args.ledger or not (args.financial_binding or args.research_config):
+            raise Rejected(
+                "--live-providers requires --ledger FILE and --financial-binding FILE "
+                "or --research-config FILE on every up. "
+                "Selecting a mode grants no spending authority."
+            )
+        for path, target, setting in (
+            (args.financial_binding, "/live/binding.json", True),
+            (args.ledger, "/live/ledger.json", False),
+            (args.research_config, "/live/research.json", "research"),
+        ):
+            if path is None:
+                continue
+            if not path.resolve().is_file():
+                raise Rejected(f"Required governed file does not exist: {path}")
+            # Accounting uses sibling lock/atomic replacement files: mount directory.
+            if not setting:
+                mounts.append(
+                    {
+                        "type": "bind",
+                        "source": str(path.resolve().parent),
+                        "target": "/live-accounting",
+                    }
+                )
+                runtime_env["PIB_LOCAL_ACCEPTANCE_LEDGER"] = "/live-accounting/" + path.name
+            else:
+                mounts.append(
+                    {
+                        "type": "bind",
+                        "source": str(path.resolve()),
+                        "target": target,
+                        "read_only": True,
+                    }
+                )
+                key = (
+                    "PIB_RESEARCH_CONFIGURATION"
+                    if setting == "research"
+                    else "PIB_LOCAL_CONVERSATION_CONFIG"
+                )
+                runtime_env[key] = target
+        if state["iam"] == "platform":
+            runtime_env["PIB_LOCAL_KNOWLEDGE_POLICY_MODULE"] = (
+                "pib.adapters.model.local_knowledge_privacy"
+            )
+    services = {
+        name: {"labels": labels}
+        for name in (
+            "postgres",
+            "migrate",
+            "dapr-placement",
+            "dapr-scheduler",
+            "pii-runtime-dapr",
+            "pii-runtime",
+        )
+    }
+    # Unique image tags avoid replacing the owner's images on rebuild.
+    for name in ("migrate", "pii-runtime"):
+        services[name]["image"] = project + "-runtime:local"
+    for name, suffix in (
+        ("dapr-placement", "placement"),
+        ("dapr-scheduler", "scheduler"),
+        ("pii-runtime-dapr", "sidecar"),
+    ):
+        services[name]["image"] = project + "-" + suffix + ":local"
+    services["pii-runtime"].update(
+        entrypoint=["python", "-m", "pib.bootstrap.developer_runtime"],
+        command=[],
+        environment=runtime_env,
+        volumes=mounts,
+    )
+    services["secret-check"] = {
+        "image": project + "-runtime:local",
+        "pull_policy": "never",
+        "labels": labels,
+        "entrypoint": ["python", "-m", "pib.bootstrap.developer_secrets"],
+        "volumes": ["provider-credentials:/provider-credentials", "provider-key:/provider-key:ro"],
+    }
+    services["secret-provision"] = {
+        "image": project + "-runtime:local",
+        "pull_policy": "never",
+        "labels": labels,
+        "user": "0:0",
+        "profiles": ["operator"],
+        "entrypoint": ["python", "-m", "pib.bootstrap.provision_secrets"],
+        "volumes": ["provider-credentials:/provider-credentials", "provider-key:/provider-key"],
+    }
+    services["web"] = {
+        "image": project + "-web:local",
+        "build": {"context": str(ROOT / "web")},
+        "labels": labels,
+        "ports": [f"127.0.0.1:{state.get('web_port', 5174)}:5173"],
+        "environment": {
+            "PIB_DOCKER_WEB": "1",
+            "PIB_API_TARGET": "http://pii-runtime:8000",
+            "PIB_AUTH_TARGET": "https://api-dev.suyogjoshi.com"
+            if state["iam"] == "platform"
+            else "http://pii-runtime:8000",
+            "VITE_PIB_LOCAL_AUTH": "1" if state["iam"] == "synthetic" else "0",
+            "VITE_PIB_SIMULATED": "1" if state["providers"] == "simulated" else "0",
+        },
+        "volumes": [
+            {
+                "type": "bind",
+                "source": str(ROOT / "web" / "src"),
+                "target": "/app/src",
+                "read_only": True,
+            },
+            {
+                "type": "bind",
+                "source": str(ROOT / "web" / "vite.config.ts"),
+                "target": "/app/vite.config.ts",
+                "read_only": True,
+            },
+        ],
+        "depends_on": {"pii-runtime": {"condition": "service_healthy"}},
+        "healthcheck": {
+            "test": [
+                "CMD",
+                "node",
+                "-e",
+                "fetch('http://127.0.0.1:5173').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+            ],
+            "interval": "3s",
+            "timeout": "3s",
+            "retries": 30,
+        },
+    }
+    # Published loopback ports require a normal bridge on Docker Desktop.
+    # Simulated no-egress is enforced by composition: no IAM transport, live
+    # model, research configuration, inherited keys or financial configuration.
+    networks = {"default": {"name": project, "labels": labels}}
+    if state.get("subnet"):
+        networks["default"]["ipam"] = {"config": [{"subnet": state["subnet"]}]}
+    data = {
+        "services": services,
+        "networks": networks,
+        "volumes": {name: {"name": f"{project}-{name}", "external": True} for name in RESOURCES},
+    }
+    data["volumes"]["local-config"] = {"name": project + "-unused-config"}
+    # Preserve the existing amd64/Python 3.11 wheel lock and pinned Dapr images.
+    # Docker Desktop supplies amd64 emulation on Apple Silicon.
+    for service in services.values():
+        service["platform"] = "linux/amd64"
+    path = STATE / "compose.json"
+    path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    return path
+
+
+def compose(state: dict, *args: str, capture: bool = False) -> str:
+    return docker(
+        "compose",
+        "--project-name",
+        state["project"],
+        "--project-directory",
+        str(ROOT),
+        "--env-file",
+        str(ROOT / ".env.example"),
+        "-f",
+        str(ROOT / "compose.yaml"),
+        "-f",
+        str(ROOT / "compose.credentials.yaml"),
+        "-f",
+        str(STATE / "compose.json"),
+        *args,
+        capture=capture,
+        env=environment(state),
+    )
+
+
+def up(state: dict, args: argparse.Namespace) -> None:
+    candidate = dict(
+        state,
+        iam="platform" if args.platform_iam else "synthetic",
+        providers="live" if args.live_providers else "simulated",
+    )
+    if args.subnet:
+        try:
+            subnet = ipaddress.ip_network(args.subnet)
+            if (
+                subnet.version != 4
+                or subnet.prefixlen > 27
+                or not any(
+                    subnet.subnet_of(ipaddress.ip_network(block))
+                    for block in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+                )
+            ):
+                raise ValueError()
+        except ValueError as error:
+            raise Rejected(
+                "Use an unused private IPv4 subnet with at least 32 addresses."
+            ) from error
+        if (
+            state.get("subnet") not in (None, str(subnet))
+            or state["provision"] != "new"
+            and state.get("subnet") != str(subnet)
+        ):
+            raise Rejected("Cannot change an existing installation's subnet. Preserve its network.")
+        candidate["subnet"] = str(subnet)
+    if not args.live_providers and (args.ledger or args.financial_binding or args.research_config):
+        raise Rejected("Financial/research files require explicit --live-providers selection.")
+    environment(candidate, require_iam=True)
+    print(
+        f"Using launcher-owned {candidate['project']}: "
+        f"{candidate['iam']} IAM, {candidate['providers']} providers.",
+        flush=True,
+    )
+    check_resources(state, create=True)
+    if (candidate["iam"], candidate["providers"]) != (state["iam"], state["providers"]):
+        # Revoke the previous mode before builds/validation can leave it running.
+        compose(state, "stop", "pii-runtime", "web")
+    overlay(candidate, args)
+    config = json.loads(compose(candidate, "config", "--format", "json", capture=True))
+    build_services = [name for name, service in config["services"].items() if "build" in service]
+    if args.build or args.clean_build:
+        compose(candidate, "build", *(["--no-cache"] if args.clean_build else []), *build_services)
+    else:
+        present = set(
+            docker("image", "ls", "--format", "{{.Repository}}:{{.Tag}}", capture=True).splitlines()
+        )
+        missing = [
+            name for name in build_services if config["services"][name]["image"] not in present
+        ]
+        if missing:
+            compose(candidate, "build", *missing)
+    if state["provision"] == "new":
+        state["provision"] = "started"
+        save(state)  # An interrupted provisioning attempt must never generate a second key.
+        compose(candidate, "run", "--rm", "--no-deps", "secret-provision")
+        state["provision"] = "ready"
+        save(state)
+    elif state["provision"] != "ready":
+        raise Rejected(
+            "Secret provisioning interrupted. Preserve both volumes; automatic retry is forbidden."
+        )
+    compose(candidate, "run", "--rm", "--no-deps", "secret-check")
+    candidate["provision"] = "ready"
+    save(candidate)
+    compose(
+        candidate,
+        "up",
+        "-d",
+        "--no-build",
+        "--wait",
+        "--wait-timeout",
+        "180",
+        "postgres",
+        "migrate",
+        "dapr-placement",
+        "dapr-scheduler",
+        "pii-runtime-dapr",
+        "pii-runtime",
+        "web",
+    )
+    status(candidate)
+
+
+def status(state: dict) -> None:
+    print(f"Local PIB: {state['project']} | IAM: {state['iam']} | providers: {state['providers']}")
+    print(
+        f"Browser: http://127.0.0.1:{state.get('web_port', 5174)} | "
+        f"API health: http://127.0.0.1:{state.get('api_port', 8124)}/healthz"
+    )
+    compose(state, "ps", "--all")
+
+
+def reset(state: dict) -> None:
+    check_resources(state)
+    print(
+        "DESTRUCTIVE: deletes this launcher's database, evidence, financial records, "
+        "workflows AND encrypted store/key."
+    )
+    print("\n".join(volume_names(state)))
+    if (
+        input(f"Type RESET {state['project']} to permanently delete these disposable resources: ")
+        != f"RESET {state['project']}"
+    ):
+        raise Rejected("Reset cancelled. Data preserved.")
+    check_resources(state)
+    # Reject any foreign user of a volume, including stopped containers.
+    for name in volume_names(state):
+        ids = docker("ps", "-aq", "--filter", f"volume={name}", capture=True).split()
+        for identity in ids:
+            info = json.loads(docker("inspect", identity, capture=True))[0]
+            if info["Config"]["Labels"].get(LABEL) != state["owner"]:
+                raise Rejected("A foreign container uses local storage. Reset rejected.")
+    compose(state, "down")
+    state["provision"] = "resetting"
+    save(state)  # Any interrupted/partial Docker deletion prevents automatic reprovisioning.
+    # One command, the complete identified recovery boundary. No broad Compose -v/prune.
+    docker("volume", "rm", *volume_names(state))
+    (STATE / "state.json").unlink()
+    (STATE / "compose.json").unlink()
+    print("Disposable local installation reset. Existing owner DEV resources were not selected.")
+
+
+def main() -> int:
+    args = parser().parse_args()
+    try:
+        if sys.version_info < (3, 11):  # noqa: UP036 - stdlib launcher runs before PIB installation
+            raise Rejected(
+                "Python 3.11 or newer is required for the launcher; containers use Python 3.11."
+            )
+        if not shutil.which("docker"):
+            raise Rejected("Install Docker with Compose and start its Linux container engine.")
+        if docker("info", "--format", "{{.OSType}}", capture=True).strip() != "linux":
+            raise Rejected("Docker must use Linux containers.")
+        docker("compose", "version", capture=True)
+        state = load(create=args.command == "up")
+        if args.command == "up":
+            up(state, args)
+        else:
+            check_resources(state)
+            if args.command == "reset-data":
+                reset(state)
+            elif args.command == "status":
+                status(state)
+            elif args.command == "logs":
+                compose(state, "logs", "--follow", "--tail", "100")
+            else:
+                compose(state, "down")
+        return 0
+    except (Rejected, OSError, EOFError) as error:
+        print(f"PIB: {error}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

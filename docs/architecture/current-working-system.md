@@ -1,3 +1,15 @@
+**23 October 2026: local developer experience v0.1 candidate.** Root `dev.py`
+orchestrates the existing Compose services with a generated JSON overlay, isolated
+checkout-owned image tags/labelled volumes, automatic existing migrations and a
+containerized Vite frontend. A dedicated DEV entrypoint supplies ephemeral synthetic
+Admin/User sessions and an unavailable model adapter by default; shared/production
+startup rejects developer-mode settings. Live mode requires explicitly supplied
+existing governed funding files and actual Platform DEV IAM for dispatch. Provider,
+rights, capacity and accounting boundaries are unchanged. SecretStore is provisioned
+only once on empty owned storage and verified before readiness. No domain semantics,
+Agent behavior, migration history or existing DEV installation is rewritten.
+[Developer guide](../development/developer-quickstart.md).
+
 **21 October 2026: Provider Administration privilege correction.** Additive migration
 0043 and final bootstrap restrictions protect configuration identity, immutable
 audit and read-only prototype receipts. [Correction and actual-role evidence](../implementation/provider-administration-privilege-correction-v0.1.md).
