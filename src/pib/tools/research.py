@@ -10,10 +10,26 @@ from typing import Annotated, Literal
 from pydantic import AwareDatetime, Field, HttpUrl
 
 from pib.core.research import SourceObservation
-from pib.core.types import Contract, Reference
+from pib.core.types import Contract, NonNegativeInt, Reference
 
 RESEARCH_TOOL_VERSION = "v0.1"
 AcquisitionOrigin = Literal["INDEPENDENT_ORIGINAL", "CONTROLLED_FIXTURE"]
+SourceOperation = Literal["fetch", "inspect", "store"]
+
+
+class SourceOperationPermission(Contract):
+    """Operation admission attribution, never a website licence or display grant.
+
+    A current permission is not a DNS/robots/accessibility check and grants no
+    permission to release source content into durable receipts or publication.
+    """
+
+    version: Literal["source-operation-permission-v0.1"] = "source-operation-permission-v0.1"
+    source_url: HttpUrl
+    operation: SourceOperation
+    basis: Literal["SOURCE_RIGHTS", "ADMIN_PUBLIC"]
+    authorization_ref: Reference
+    admin_settings_version: NonNegativeInt | None = None
 
 
 class ToolDispatchAmbiguous(Exception):

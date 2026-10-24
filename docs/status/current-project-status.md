@@ -1,8 +1,9 @@
 **24 October 2026: Epic #117 local candidate, incomplete.** Shared PostgreSQL/API/UI
-settings and #119/#120 execution gates are implemented locally. #118 operation
-separation remains pending an owner decision on internal evidence retention versus
-source-passage display/publication. Engineering fixtures and browser checks do not
-constitute real-model acceptance. No PR, hosted CI, push, merge or deployment.
+settings and #119/#120 execution gates are implemented locally. #118 has partial
+current per-operation admission and all-eight-combination API/DB tests. Full source
+acquisition/storage/publication remains pending an owner decision on internal
+evidence retention versus source-passage display/publication. Engineering fixtures
+and browser checks do not constitute real-model acceptance. No PR, hosted CI, push, merge or deployment.
 [Scope, tests and remaining work](../implementation/epic117-admin-capability-controls.md).
 
 **23 October 2026: PR #116 final local remediation; HOLD MERGE.** Existing-installation

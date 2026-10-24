@@ -13,7 +13,7 @@ were not altered. This checkpoint does not redefine the full three-story objecti
 | One settings facility, all five default OFF | `CapabilitySettings`, migration 0045; strict Boolean/independence tests |
 | PostgreSQL persistence, restart, version conflict, atomic immutable audit | PostgreSQL tests, actual API tests, restricted application-login test, browser restart |
 | Existing Admin UI/API, current ADMIN only | Authenticated GET/PATCH `/api/v1/admin/capabilities`; five visible controls and descriptions; session/conflict tests |
-| #118 fetch/inspect/store operation enforcement | **Not implemented.** Only configuration persistence/UI exists. Existing Source Rights still govern acquisition. All eight operation combinations, source safety/race and topic-independent acceptance remain required. |
+| #118 fetch/inspect/store operation enforcement | **Partial operation admission only.** Current settings admit each operation independently without a positive source grant; all eight combinations have unit/API/DB coverage. Full inspection still requires the existing retention/display grant. Unlisted evidence acquisition, durable storage and publication acceptance remain incomplete. |
 | #119 new-execution composition availability | Current settings replace approval-reference feature gating; new starts pin settings; scripted ResearchExecution/Composer/Fidelity tests and PostgreSQL final-persistence tests |
 | #120 recurring availability | Application and DB activation/dispatch fences, current reader, owner-state preservation, latest-only recovery tests |
 | Financial, owner, consent, publication authority | Existing gates retained; no spending granted by a toggle; selected regression suites passed |
@@ -39,8 +39,11 @@ switch insufficient for general-purpose factual briefing and must be an explicit
 owner choice. No fabricated licence, wildcard source URL or silent publication
 policy change has been introduced. The full #118 implementation remains open.
 
-Do not deploy this checkpoint: the three public-source switches currently persist
-but do not yet have their advertised operational effect.
+Do not deploy this checkpoint: operation admission is wired, but the three
+public-source switches do not yet provide their full advertised research behavior.
+`ResearchConfiguration` still requires positive source rights; unlisted full
+inspection remains denied before acquiring a source body. No acquired passage is
+released under Admin permission alone.
 
 ## Operation boundaries
 
@@ -87,7 +90,7 @@ plans retain the same version envelope; settings attribution is in new start inp
   after bootstrap's broad grants.
 - `0047_capability_operation_gates.sql`: replaces only redundant feature-reference
   clauses in accepted-plan validity and adds current activation/dispatch fences.
-  No historical migration was edited. The new uncommitted migration was refined
+  No historical migration was edited. The new migration was refined
   during development and validated against a fresh disposable database.
 - `application/capabilities.py`, `adapters/postgres/capabilities.py`: closed contract,
   current reader, Admin partial updates, optimistic concurrency, atomic audit.
@@ -171,17 +174,75 @@ Regression tests cover each correction, including completion/no-backfill,
 historical version equality and pause/complete while another transaction holds the
 Admin row lock. A further reconciliation race was corrected so an operator disable
 does not mark an active schedule BLOCKED. This is agent source review, not human
-approval. Public-source enforcement has not been reviewed because it is not yet
-implemented.
+approval. The partial public-source admission increment received a further
+read-only agent review, described below; full #118 acceptance remains outstanding.
 
 ## Restrictions and continuation
 
 No PR/draft, push, merge, PR-preflight/readiness, hosted Actions, paid call or
 deployment was performed. No historical corpus, owner data or ledgers were reset.
 All three stories remain the objective. After the owner resolves #118, implement
-the public-source operation split, retention/receipt races, factual-versus-passage
-publication controls, all eight combinations and required API/DB/browser evidence;
+the remaining public-source retention/receipt split and races, factual-versus-passage
+publication controls, full-operation combinations and required API/DB/browser evidence;
 then obtain fresh cross-boundary source/evidence review and update this report.
 The final agent recheck also verified that admission recovery ignores only the
 settings snapshot, returns the original record and preserves every authority check.
 The future consolidated epic PR is not ready at this checkpoint.
+
+## Partial source-operation admission increment
+
+Parent checkpoint: `5133af16458bf1bd23d5a2a892c2b596d34e0902`. This increment adds
+`SourceOperationPermission` v0.1, a concrete-URL operation attribution record,
+without changing historic `SourceRightsGrant` serialization. Its Admin basis is
+an operator permission, never a website licence or passage-display grant.
+The research composition root injects the shared current PostgreSQL reader.
+
+Fetch, inspect and store admission read current settings independently. OFF falls
+back to documented source-specific authority. Any matching explicit prohibition
+wins over a broader positive grant. Expired authority cannot be upgraded by a
+switch or an undocumented replacement; a genuine current documented replacement
+still works. HTTPS/URL checks precede admission; existing DNS pinning, robots,
+redirect, bounded-response and access restrictions remain. Fetch rechecks after
+DNS and before releasing acquired bytes. Configuration failure grants nothing.
+Historical replay, retained observations and lineage share explicit-denial
+precedence and retain their original rights/expiry checks.
+
+This is not full #118 acceptance: the original combined fetch/retain/display
+check still precedes full inspection. Store admission metadata does not authorize
+a durable Runtime receipt or evidence write. There is no global-only source
+content, fabricated licence, new retention deadline or publication bypass.
+Configuration eligibility, unlisted acquisition, receipt/storage fences and
+factual-versus-passage publication remain unfinished pending the owner decision.
+The browser evidence above covers Admin configuration, not those missing paths.
+
+Focused verification of this increment passed:
+
+```text
+python -m pytest tests/unit/test_public_source_operation_permissions.py tests/unit/test_research_source_tools.py tests/unit/test_research_configuration.py tests/unit/test_research_tools.py tests/unit/test_research_runtime_dispatch.py tests/unit/test_research_tool_charge.py -q
+# 109 passed; one existing Dapr packaging FutureWarning
+PIB_TEST_POSTGRES_DSN=<isolated disposable DB> python -m pytest tests/integration/test_public_source_permissions_postgres.py -q
+# 1 passed; actual Admin API / PostgreSQL / long-lived reader, all eight combinations
+python -m ruff check src/pib/adapters/research_tools/http.py src/pib/bootstrap/research.py src/pib/tools/research.py tests/unit/test_public_source_operation_permissions.py tests/integration/test_public_source_permissions_postgres.py
+# PASS
+python -m ruff format --check <same five files>
+# PASS, five already formatted
+python -m mypy --platform linux src
+# PASS, 270 source files
+```
+
+Both investigations in the unit matrix use the same mechanism (agentic AI and
+marine ecology). Mock HTTP transports make no real source/provider calls. The
+integration test uses only `pib_epic117_permissions_tests` in our task-labelled
+PostgreSQL container; it does not claim acquisition or publication acceptance.
+UI and migrations are unchanged in this increment, so browser and frontend checks
+were not repeated. Prior evidence is preserved in `verification.json`; incremental
+source hashes/results are in
+[evidence manifest](evidence/epic117-admin-controls-20261024/source-admission-verification.json).
+
+The independent agent found two gaps during review: cached replay could ignore a
+narrower explicit restriction, and mixed expired/undocumented source entries could
+fall through to Admin permission. Both were corrected with regressions, and the
+agent rechecked the source with no outstanding finding for this increment. It did
+not independently execute tests. This is agent review, not human approval or full
+#118 cross-boundary acceptance. No PR, push, merge, hosted CI, paid call or owner
+DEV change occurred. No additional migration or dependency was added.

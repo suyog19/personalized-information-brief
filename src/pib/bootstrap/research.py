@@ -492,6 +492,7 @@ def compose_research(
         else None,
         discovery_grant=discovery,
         source_grants=sources,
+        capabilities=PostgresCapabilities(application.database),
         additional_discovery=tuple(additional),
     )
     if dynamic_credentials:

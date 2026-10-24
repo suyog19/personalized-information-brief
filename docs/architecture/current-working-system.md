@@ -7,8 +7,10 @@ New research pins settings attribution at admission; current OFF also fences
 subsequent composer operations and final persistence. No historical composition
 backfill is allowed. Recurring OFF preserves schedule/plan/user states and prevents
 new activation/dispatch. Existing latest-only missed-occurrence policy remains.
-Public-source flags are persisted but enforcement is not yet implemented pending
-the source-text publication boundary decision. This local candidate is incomplete.
+Public-source operations now read current independent admission flags, with
+explicit source restrictions and expiry preserved. Full inspection still requires
+the existing retention/display grant; global-only evidence acquisition, durable
+storage and publication remain incomplete pending the source-text boundary decision.
 [Evidence and limitations](../implementation/epic117-admin-capability-controls.md).
 
 **23 October 2026: PR #116 focused closure.** Existing installations rebuild with
