@@ -1,14 +1,15 @@
-**24 October 2026: Epic #117 local implementation and unpaid acceptance.** One audited,
-versioned Admin settings facility persists five default-OFF switches. Composition
-and recurring admission now use current Admin availability while preserving funding,
-owner decisions and historical attribution. Public-source operation admission is
-wired through bounded acquisition and PostgreSQL content-write fences. Global
-permission needs no positive website grant and creates no website licence. Internal
-evidence supports factual cited briefs while copied passages require display rights.
-Focused unpaid browser acceptance covers source ON/OFF, factual composition and
-recurring owner-state preservation. This is a local candidate for owner review;
-real IAM/provider semantics and Dapr acceptance remain unrun. No paid calls or owner DEV changes.
-[Implementation and verification](docs/implementation/epic117-admin-capability-controls.md).
+**24 October 2026: Epic #117 local engineering continuation (#121-#124).**
+The existing Admin page now manages nine audited, PostgreSQL-backed Boolean
+controls, all default OFF. World Knowledge, supported Attention, personalized
+research and feedback adaptation reuse existing execution and funding boundaries.
+User consent, source rights, independent review, retention and financial authority
+remain mandatory. Feedback collection and historical access survive adaptation OFF;
+enabling does not process old feedback. Experimental Attention meaning v0.1 remains
+quarantined, and adaptation effectiveness remains unproven. Focused unpaid browser,
+PostgreSQL and real Dapr recurrence checks are recorded in the
+[continuation report](docs/implementation/epic117-remaining-admin-controls.md).
+This is a local owner-review checkpoint; no PR, push, hosted CI, paid calls or owner
+DEV changes are authorized or performed.
 
 **23 October 2026: local launcher knowledge setup.** Explicit
 `python dev.py initialize-knowledge`, `invalidate-knowledge` and `knowledge-preflight`

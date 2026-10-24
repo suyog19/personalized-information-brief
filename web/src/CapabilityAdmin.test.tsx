@@ -10,7 +10,8 @@ const expired = vi.fn()
 const navigation = vi.fn()
 beforeEach(() => {
   values = { version: 0, allow_fetch_all_public: false, allow_inspect_all_public: false,
-    allow_store_all_public: false, enable_brief_composition: false, enable_recurring_monitoring: false }
+    allow_store_all_public: false, enable_brief_composition: false, enable_recurring_monitoring: false, enable_world_knowledge: false,
+    enable_attention_intelligence: false, enable_personalized_research: false, enable_feedback_adaptation: false }
   status = 200; writes = []; expired.mockReset(); navigation.mockReset()
   vi.stubGlobal('fetch', vi.fn(async (_path: string, init: RequestInit) => {
     if (status !== 200) return new Response('{}', { status })
@@ -27,10 +28,10 @@ function open(token = 'synthetic-admin') {
   return render(<CapabilityAdmin token={token} onExpired={expired} onNavigationState={navigation} />)
 }
 
-it('shows five default OFF settings and saves only edited fields with the persisted version', async () => {
+it('shows nine default OFF settings and saves only edited fields with the persisted version', async () => {
   const user = userEvent.setup(); open()
   const toggle = await screen.findByRole('checkbox', { name: /Fetch all public sources/ })
-  expect(screen.getAllByRole('checkbox')).toHaveLength(5)
+  expect(screen.getAllByRole('checkbox')).toHaveLength(9)
   expect(screen.getAllByRole('checkbox').every(item => !(item as HTMLInputElement).checked)).toBe(true)
   await user.click(toggle)
   expect(navigation).toHaveBeenLastCalledWith('dirty')
@@ -69,4 +70,18 @@ it('discards the draft on a session change', async () => {
   view.rerender(<CapabilityAdmin token="synthetic-next-admin" onExpired={expired} onNavigationState={navigation} />)
   await waitFor(() => expect(screen.getByRole('checkbox', { name: /Store all public sources/ })).not.toBeChecked())
   expect(writes).toHaveLength(0)
+})
+
+it.each([
+  ['Enable World Knowledge', 'enable_world_knowledge'],
+  ['Enable Attention Intelligence', 'enable_attention_intelligence'],
+  ['Enable personalized research', 'enable_personalized_research'],
+  ['Enable feedback adaptation', 'enable_feedback_adaptation'],
+])('saves %s independently', async (label, flag) => {
+  const user = userEvent.setup(); open()
+  await user.click(await screen.findByRole('checkbox', { name: new RegExp(label) }))
+  await user.click(screen.getByRole('button', { name: 'Save capabilities' }))
+  await screen.findByText('Capabilities saved.')
+  expect(writes).toEqual([{ expected_version: 0, [flag]: true }])
+  expect(screen.getAllByRole('checkbox').filter(item => (item as HTMLInputElement).checked)).toHaveLength(1)
 })

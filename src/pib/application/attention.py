@@ -8,6 +8,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Protocol
 
 from pib.agents.research.attention import assess_attention
+from pib.application.capabilities import CapabilityReader, DisabledCapabilities
 from pib.application.models import TrackingRecord
 from pib.core.attention import (
     AttentionCommitment,
@@ -18,6 +19,7 @@ from pib.core.attention import (
     Exposure,
     fingerprint,
 )
+from pib.core.errors import ErrorCategory
 from pib.core.fulfilment import HistoricalResearchContext
 from pib.core.world import WorldRevision
 from pib.identity.models import AuthorizationRequest, Principal
@@ -25,6 +27,7 @@ from pib.identity.ports import AuthorizationPort
 from pib.memory.personalization import AdvisoryContext, PersonalizationPort
 from pib.model.ports import ModelPort
 from pib.persistence.research_execution import utc_now
+from pib.runtime.policy import fail
 
 if TYPE_CHECKING:
     from pib.application.research_history import ResearchHistoryPort
@@ -85,7 +88,9 @@ class AttentionIntelligence:
         world: AuthorizedWorldContext | None = None,
         history: ResearchHistoryPort | None = None,
         now: Callable[[], datetime] = utc_now,
+        capabilities: CapabilityReader | None = None,
     ) -> None:
+        self.capabilities = capabilities or DisabledCapabilities()
         self.repository, self.authorization, self.rights = repository, authorization, rights
         self.personalization, self.world, self.now = personalization, world, now
         self.history = history
@@ -186,6 +191,11 @@ class AttentionIntelligence:
         specialization: SpecializationSession | None = None,
     ) -> AttentionDecision:
         """Trusted orchestration only. Model must be the existing budgeted durable gateway."""
+        settings = await self.capabilities.current()
+        if not settings.enable_attention_intelligence:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "ATTENTION_INTELLIGENCE_DISABLED")
+        if committed_world and not settings.enable_world_knowledge:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "WORLD_KNOWLEDGE_DISABLED")
         if any(n.advisory is not None for n in needs):
             raise ValueError("personal context must originate in the authorized port")
         if qualification_shared_scope and not qualifications:
@@ -245,6 +255,8 @@ class AttentionIntelligence:
                     raise ValueError("attention committed world capability unavailable")
                 await self.world.revalidate(principal, committed_world)
             if replay.personalized:
+                if not settings.enable_personalized_research:
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PERSONALIZED_RESEARCH_DISABLED")
                 if self.personalization is None:
                     raise ValueError("personalization capability unavailable for private replay")
                 for need in needs:
@@ -265,9 +277,13 @@ class AttentionIntelligence:
         for need in needs:
             advisory_context = (
                 await self.personalization.retrieve(principal, need.tracking_ref, "relevance")
-                if self.personalization
+                if self.personalization and settings.enable_personalized_research
                 else None
             )
+            if advisory_context and (
+                advisory_context.outcome != "AVAILABLE" or not advisory_context.narratives
+            ):
+                advisory_context = None
             if advisory_context:
                 personal.append(advisory_context)
             admitted.append(
@@ -284,6 +300,8 @@ class AttentionIntelligence:
         exposures, commitments, feedback = await self.repository.history(
             principal, tuple(n.tracking_ref for n in needs)
         )
+        if not settings.enable_feedback_adaptation:
+            feedback = ()
         historical: list[HistoricalResearchContext] = []
         history_requests = []
         if semantic_meaning and self.history:
@@ -324,6 +342,15 @@ class AttentionIntelligence:
         )
 
         async def revalidate() -> None:
+            current = await self.capabilities.current()
+            if not current.enable_attention_intelligence:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "ATTENTION_INTELLIGENCE_DISABLED")
+            if personal and not current.enable_personalized_research:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PERSONALIZED_RESEARCH_DISABLED")
+            if feedback and not current.enable_feedback_adaptation:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FEEDBACK_ADAPTATION_DISABLED")
+            if committed_world and not current.enable_world_knowledge:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "WORLD_KNOWLEDGE_DISABLED")
             await self._authorize(principal, context.needs)
             for tracking, refs, original in history_requests:
                 assert self.history is not None

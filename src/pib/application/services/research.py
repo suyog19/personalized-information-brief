@@ -2,6 +2,8 @@
 
 from typing import Any, Protocol
 
+from pydantic import JsonValue
+
 from pib.application.attention import AttentionIntelligence
 from pib.application.capabilities import CapabilityReader, DisabledCapabilities
 from pib.application.models import ProductError, TrackingRecord
@@ -105,7 +107,9 @@ class ResearchApplicationService:
         briefs: BriefApplicationService | None = None,
         final_briefs: BriefDiagnostics | None = None,
         capabilities: CapabilityReader | None = None,
+        research_capabilities: dict[str, JsonValue] | None = None,
     ) -> None:
+        self.research_capabilities = research_capabilities
         self.capabilities = capabilities or DisabledCapabilities()
         self.tracking, self.canonical, self.sessions = tracking, canonical, sessions
         self.orchestrator, self.authorization, self.rights = orchestrator, authorization, rights
@@ -303,6 +307,11 @@ class ResearchApplicationService:
             input={
                 "run_ref": run_ref,
                 "admin_capabilities": capability_settings.model_dump(mode="json"),
+                **(
+                    {"research_capabilities": self.research_capabilities}
+                    if self.research_capabilities is not None
+                    else {}
+                ),
                 "tracking_ref": identity,
                 "conversation_id": conversation,
                 "canonical_ref": record.canonical_ref,

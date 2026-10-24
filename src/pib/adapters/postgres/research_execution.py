@@ -20,6 +20,7 @@ from pib.adapters.postgres.research import (
 )
 from pib.adapters.postgres.research_content import SourceCheck, require_source_storage
 from pib.adapters.postgres.world import commit_world
+from pib.application.research_capabilities import component_versions
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import BriefComposition
@@ -611,6 +612,8 @@ class PostgresResearchSessions:
                 if runtime
                 else {}
             )
+            if launch is not None:
+                capabilities = component_versions(launch.start)
             platform_specialization = bool(capabilities.get("specialization-policy"))
             if platform_specialization and launch is None:
                 raise fail(

@@ -2,8 +2,8 @@
 
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.evidence_lifecycle import PostgresEvidenceLifecycle
+from pib.adapters.postgres.feedback_runtime import PostgresFeedbackRuntimeRepository
 from pib.adapters.postgres.research_lifecycle import PostgresResearchLifecycle
-from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
 from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
 from pib.api.product_api import Authentication
@@ -122,7 +122,7 @@ def compose_product_runtime(
                 },
             }
         )
-    learning_repository = PostgresRuntimeRepository(database, versions)
+    learning_repository = PostgresFeedbackRuntimeRepository(database, versions)
     execution = KnowledgeLearningExecution(
         database,
         semantics,
@@ -195,7 +195,7 @@ def compose_product_runtime(
         )
         if specialization is not None:
             feedback_versions = specialization.versions(feedback_versions)
-        feedback_repository = PostgresRuntimeRepository(database, feedback_versions)
+        feedback_repository = PostgresFeedbackRuntimeRepository(database, feedback_versions)
         feedback_runtime = RuntimeService(
             repository=feedback_repository,
             execution=FeedbackExecution(

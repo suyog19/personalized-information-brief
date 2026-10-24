@@ -7,6 +7,7 @@ import os
 import pytest
 from psycopg.types.json import Jsonb
 
+from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.agents.research.agent import ResearchAgent, ResearchReviewer
 from pib.agents.research.models import ResearchInput
 from pib.application.world import WorldKnowledge
@@ -32,7 +33,9 @@ async def initial():
 
 async def assembled(owner, prior_runs=(), goal="pilot"):
     values, sessions, intent, completion, repo = await prepared(owner, updates=())
-    knowledge = WorldKnowledge(repo, Policy(True), Rights())
+    knowledge = WorldKnowledge(
+        repo, Policy(True), Rights(), capabilities=PostgresCapabilities(repo.database)
+    )
     context, epoch = await knowledge.assemble_continuity(owner, values[5].run_ref, prior_runs, goal)
     return values, sessions, intent, completion, repo, context, epoch
 
@@ -265,7 +268,9 @@ def test_discovery_is_authorized_bounded_and_does_not_require_historical_match()
         first, candidate = await initial()
         values, _, _, _, repo, context, _ = await assembled(first[1])
         assert context == (candidate,)
-        denied = WorldKnowledge(repo, Policy(False), Rights())
+        denied = WorldKnowledge(
+            repo, Policy(False), Rights(), capabilities=PostgresCapabilities(repo.database)
+        )
         with pytest.raises(PortError, match="WORLD_CONTEXT_DENIED"):
             await denied.assemble_continuity(
                 first[1], values[5].run_ref, (first[5].run_ref,), "pilot"

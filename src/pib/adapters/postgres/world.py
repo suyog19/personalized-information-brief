@@ -5,6 +5,7 @@ from typing import Literal
 
 from psycopg.types.json import Jsonb
 
+from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.research import Connection, locked_run, retained_run
 from pib.core.errors import ErrorCategory
@@ -65,6 +66,7 @@ async def commit_world(
     ):
         raise ValueError("new world identity was not allocated by the application")
     digest = fingerprint(proposal.model_dump(mode="json"))
+    settings = await PostgresCapabilities.in_transaction(cx, fence=True)
     await cx.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (scope + ":world",))
     prior = await (
         await cx.execute(
@@ -77,7 +79,9 @@ async def commit_world(
             raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "WORLD_REPLAY_CONFLICT")
         return prior["status"]  # type: ignore[no-any-return]
     status: Literal["COMMITTED", "CONFLICT", "WITHHELD"] = (
-        "WITHHELD" if completion.disposition == "WITHHELD" else "COMMITTED"
+        "WITHHELD"
+        if completion.disposition == "WITHHELD" or not settings.enable_world_knowledge
+        else "COMMITTED"
     )
     if status == "COMMITTED":
         if completion.review.assessment_version not in {
@@ -137,8 +141,8 @@ async def commit_world(
                     (scope, run_ref),
                 )
             ).fetchone()
-            if not launch or not launch["program"].get("world_knowledge_approval_ref"):
-                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "WORLD_PROGRAM_NOT_APPROVED")
+            if not launch:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "WORLD_PROGRAM_UNAVAILABLE")
             permitted = await (
                 await cx.execute(
                     "SELECT min((body->>'expires_at')::timestamptz) AS deadline "
@@ -374,6 +378,10 @@ class PostgresWorldRepository:
     ) -> None:
         scope = owner_scope(principal)
         async with self.database.transaction() as cx:
+            if not (
+                await PostgresCapabilities.in_transaction(cx, fence=True)
+            ).enable_world_knowledge:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "WORLD_KNOWLEDGE_DISABLED")
             await cx.execute(
                 "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (scope + ":world",)
             )
@@ -388,13 +396,12 @@ class PostgresWorldRepository:
                 raise fail(ErrorCategory.INVALID_OPERATION, "WORLD_CONSUMER_FINALIZED")
             launch = await (
                 await cx.execute(
-                    "SELECT 1 FROM pii.research_launches WHERE owner_scope=%s AND run_ref=%s "
-                    "AND body->'program'->>'world_knowledge_approval_ref' IS NOT NULL",
+                    "SELECT 1 FROM pii.research_launches WHERE owner_scope=%s AND run_ref=%s",
                     (scope, run_ref),
                 )
             ).fetchone()
             if not launch:
-                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "WORLD_PROGRAM_NOT_APPROVED")
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "WORLD_PROGRAM_UNAVAILABLE")
             await context_rows(cx, scope, context)
             existing = await (
                 await cx.execute(

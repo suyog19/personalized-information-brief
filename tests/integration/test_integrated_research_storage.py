@@ -86,7 +86,14 @@ async def integrated_fixture(
     canonical = CanonicalIntent.model_validate(row["body"])
     from pib.adapters.postgres.capabilities import PostgresCapabilities
     from pib.application.capabilities import CapabilityPatch
+    from tests.capability_support import set_capabilities
 
+    await set_capabilities(
+        db,
+        enable_world_knowledge=bool(approved.world_knowledge_approval_ref),
+        enable_attention_intelligence=bool(approved.attention_approval_ref),
+        enable_personalized_research=bool(approved.personalization_approval_ref),
+    )
     settings = await PostgresCapabilities(db).current()
     if enable_composition:
         settings = await PostgresCapabilities(db).update(

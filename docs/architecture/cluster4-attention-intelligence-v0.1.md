@@ -1,5 +1,19 @@
 # Cluster 4 Attention Intelligence: architectural decision record v0.1
 
+## Epic #117 availability continuation (24 October 2026)
+
+`enable_attention_intelligence` defaults OFF. Supported legacy selection/review
+may execute ON under existing owner/source/privacy/funding authority. OFF skips
+Attention and permits standard composition when its independent composition flag
+is ON. Composition OFF creates no final brief even when Attention is ON.
+`attention_approval_ref` is no longer a redundant feature gate for new supported
+execution; historical provenance remains. Experimental meaning v0.1 remains
+quarantined by `ResearchProgram.execution_supported`, including its unresolved
+historical finding-reference and prompt attribution requirements. Admin ON is no
+semantic acceptance. Adaptive feedback context obeys the same capture-era eligibility
+as learning; relevance personalization requires both installation/user permission
+and an existing funded personalization composition.
+
 Owner-approved engineering integration candidate: **integrated for development,
 functional acceptance pending upon merge**. The nine principles below are unchanged.
 Experimental reviewed-meaning v0.1 execution is quarantined using existing programme

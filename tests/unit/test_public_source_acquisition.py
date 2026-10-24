@@ -183,7 +183,10 @@ def test_global_internal_privacy_boundary_is_not_a_licence_or_display_grant():
     asyncio.run(scenario())
 
 
-def test_storage_veto_propagates_after_known_cost_settlement(monkeypatch):
+@pytest.mark.parametrize(
+    "code", ["RESEARCH_CONTENT_STORAGE_DENIED", "RESEARCH_CAPABILITY_DISABLED"]
+)
+def test_storage_veto_propagates_after_known_cost_settlement(monkeypatch, code):
     from pib.bootstrap.research_execution import ResearchBudgetOperations
     from pib.core.errors import ErrorCategory, PortError
     from pib.runtime.policy import fail
@@ -192,7 +195,7 @@ def test_storage_veto_propagates_after_known_cost_settlement(monkeypatch):
 
     async def scenario():
         _, launch, *_ = fixture(monkeypatch)
-        denied = fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CONTENT_STORAGE_DENIED")
+        denied = fail(ErrorCategory.AUTHORIZATION_DENIED, code)
         repository = SimpleNamespace(finish_operation=AsyncMock(side_effect=[denied, None]))
         sessions = SimpleNamespace(settle=AsyncMock(), event=AsyncMock())
         wrapper = ResearchBudgetOperations(repository, sessions, launch, SimpleNamespace())
@@ -206,7 +209,7 @@ def test_storage_veto_propagates_after_known_cost_settlement(monkeypatch):
             result={"content": "controlled source text"},
             attribution={"provider": "controlled", "financial_outcome": "KNOWN"},
         )
-        with pytest.raises(PortError, match="RESEARCH_CONTENT_STORAGE_DENIED"):
+        with pytest.raises(PortError, match=code):
             await wrapper.finish_operation(launch.start.principal, operation, {"cost_usd": 0.006})
         persisted = repository.finish_operation.call_args.args[1]
         assert persisted.status == "FAILED" and persisted.result is None

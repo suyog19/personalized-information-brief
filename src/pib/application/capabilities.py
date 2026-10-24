@@ -13,6 +13,10 @@ FLAGS = (
     "allow_store_all_public",
     "enable_brief_composition",
     "enable_recurring_monitoring",
+    "enable_world_knowledge",
+    "enable_attention_intelligence",
+    "enable_personalized_research",
+    "enable_feedback_adaptation",
 )
 
 
@@ -23,6 +27,10 @@ class CapabilitySettings(Contract):
     allow_store_all_public: StrictBool = False
     enable_brief_composition: StrictBool = False
     enable_recurring_monitoring: StrictBool = False
+    enable_world_knowledge: StrictBool = False
+    enable_attention_intelligence: StrictBool = False
+    enable_personalized_research: StrictBool = False
+    enable_feedback_adaptation: StrictBool = False
 
 
 class CapabilityPatch(Contract):
@@ -32,6 +40,10 @@ class CapabilityPatch(Contract):
     allow_store_all_public: StrictBool | None = None
     enable_brief_composition: StrictBool | None = None
     enable_recurring_monitoring: StrictBool | None = None
+    enable_world_knowledge: StrictBool | None = None
+    enable_attention_intelligence: StrictBool | None = None
+    enable_personalized_research: StrictBool | None = None
+    enable_feedback_adaptation: StrictBool | None = None
 
     @model_validator(mode="after")
     def nonempty_boolean_patch(self) -> "CapabilityPatch":

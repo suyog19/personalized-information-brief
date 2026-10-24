@@ -10,6 +10,7 @@ from uuid import uuid4
 import pytest
 
 from pib.adapters.postgres.attention import PostgresAttentionRepository
+from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.database import owner_scope
 from pib.adapters.postgres.final_briefs import PostgresFinalBriefs
 from pib.adapters.postgres.research import PostgresResearchRetention
@@ -140,10 +141,10 @@ class Telemetry:
         pass
 
 
-async def prepared(personal=False, principal=None):
+async def prepared(personal=False, principal=None, feature_reference=True):
     approved = program().model_copy(
         update={
-            "attention_approval_ref": "unpaid-fixture-only",
+            "attention_approval_ref": "unpaid-fixture-only" if feature_reference else None,
             "brief_composition_approval_ref": "unpaid-fixture-only",
         }
     )
@@ -185,6 +186,9 @@ async def prepared(personal=False, principal=None):
     knowledge = PostgresUserKnowledgeRepository(db)
     personalization = None
     if personal:
+        from tests.capability_support import set_capabilities
+
+        await set_capabilities(db, enable_personalized_research=True)
         await knowledge.set_controls(owner, learning=True, personalization=True)
         await knowledge.commit(
             owner,
@@ -228,7 +232,11 @@ async def prepared(personal=False, principal=None):
 
         personalization = Personal()
     service = AttentionIntelligence(
-        repository, RetentionPolicy(), Rights(), personalization=personalization
+        repository,
+        RetentionPolicy(),
+        Rights(),
+        personalization=personalization,
+        capabilities=PostgresCapabilities(repository.database),
     )
     need = AttentionNeed(
         tracking_ref=record.id,
@@ -496,7 +504,7 @@ async def next_investigation(parts):
         update={
             "agent_run_id": admission.runtime_run_ref,
             "idempotency_key": suffix,
-            "input": {"run_ref": admission.run_ref},
+            "input": {**launch.start.input, "run_ref": admission.run_ref},
         }
     )
     launch = launch.model_copy(update={"admission": admission, "start": start})

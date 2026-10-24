@@ -1,3 +1,14 @@
+**24 October 2026: Epic #117 remaining Admin controls, local engineering checkpoint.**
+Stories #121-#124 extend the existing facility to nine default-OFF controls.
+Supported World/Attention paths, consent-bound personalization and feedback
+adaptation have current backend admission/use/write fences. Historical records,
+feedback capture, actual financial receipts and optional-feature-independent
+research are preserved. Targeted real Dapr recurrence/restart and fresh/pre-epic
+PostgreSQL checks are included. Experimental Attention v0.1 is still quarantined;
+Cluster 5 benefit/functional limitations remain. No real-model acceptance, owner
+acceptance, deployment or merge readiness is inferred.
+[Current engineering evidence](../implementation/epic117-remaining-admin-controls.md).
+
 **24 October 2026: Epic #117 local implementation and unpaid acceptance.** Shared PostgreSQL/API/UI
 settings and #119/#120 execution gates are implemented locally. #118 now includes
 global-only bounded acquisition, all-eight-combination API/DB tests and current

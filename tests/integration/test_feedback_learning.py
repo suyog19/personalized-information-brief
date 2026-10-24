@@ -11,8 +11,8 @@ from psycopg import sql
 
 from pib.adapters.postgres.attention import PostgresAttentionRepository
 from pib.adapters.postgres.database import Database, owner_scope
+from pib.adapters.postgres.feedback_runtime import PostgresFeedbackRuntimeRepository
 from pib.adapters.postgres.learning_evidence import PostgresLearningEvidence
-from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.adapters.postgres.telemetry import PostgresTelemetry
 from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
 from pib.application.services.briefs import BriefApplicationService
@@ -94,7 +94,7 @@ class LearningWire:
         )
 
 
-async def captured(learning=True):
+async def captured(learning=True, adaptation=True):
     values, sessions, intent, completion, composition, repository = await prepared()
     db, owner, tracking, _, record, admission, _, _, _ = values
     await sessions.finish(owner, admission.run_ref, intent, completion, composition)
@@ -110,6 +110,9 @@ async def captured(learning=True):
         recorded_at=datetime.now(UTC),
     )
     attention = PostgresAttentionRepository(db)
+    from tests.capability_support import set_capabilities
+
+    await set_capabilities(db, enable_feedback_adaptation=adaptation)
     await attention.feedback(owner, feedback)
     sources = FeedbackSources(
         db,
@@ -133,7 +136,7 @@ async def runtime_for(db, sources, model):
         }
     )
     runtime = RuntimeService(
-        repository=PostgresRuntimeRepository(db, versions),
+        repository=PostgresFeedbackRuntimeRepository(db, versions),
         execution=KnowledgeLearningExecution(
             db,
             None,

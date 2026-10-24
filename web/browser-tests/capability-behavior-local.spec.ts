@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 // Actual UI/Product API/ResearchExecution/source inspector/PG. Synthetic IAM and
 // models, controlled HTTP/DNS, direct RuntimeService test dispatch (no Dapr).
 test('Admin settings govern new source evidence and factual cited composition', async ({ page, request }, info) => {
-  test.setTimeout(180000)
+  test.setTimeout(240000)
   test.skip(!process.env.PIB_CAPABILITY_BEHAVIOR_URL, 'requires isolated unpaid capability server')
   const base = process.env.PIB_CAPABILITY_BEHAVIOR_URL!
   const headers = { Authorization: 'Bearer synthetic-admin' }
@@ -19,7 +19,7 @@ test('Admin settings govern new source evidence and factual cited composition', 
   await page.getByLabel('Email code').fill('123456')
   await page.getByRole('button', { name: 'Verify code' }).click()
   await expect(page.getByRole('heading', { name: 'Saved.', exact: true })).toBeVisible({ timeout: 30000 })
-  async function settings(source: boolean, compose: boolean, recurring = false) {
+  async function settings(source: boolean, compose: boolean, recurring = false, world = false, personalized = false) {
     await page.getByRole('button', { name: 'Manage providers' }).click()
     const section = page.getByRole('region', { name: 'Capability settings' })
     for (const name of ['Fetch all public sources', 'Inspect all public sources', 'Store all public sources']) {
@@ -27,6 +27,10 @@ test('Admin settings govern new source evidence and factual cited composition', 
     }
     await section.getByRole('checkbox', { name: /Enable final brief composition/ }).setChecked(compose)
     await section.getByRole('checkbox', { name: /Enable recurring monitoring/ }).setChecked(recurring)
+    await section.getByRole('checkbox', { name: /Enable World Knowledge/ }).setChecked(world)
+    await section.getByRole('checkbox', { name: /Enable Attention Intelligence/ }).setChecked(false)
+    await section.getByRole('checkbox', { name: /Enable personalized research/ }).setChecked(personalized)
+    await section.getByRole('checkbox', { name: /Enable feedback adaptation/ }).setChecked(false)
     await section.getByRole('button', { name: 'Save capabilities' }).click()
     await expect(section.getByText('Capabilities saved.')).toBeVisible()
     await page.getByRole('button', { name: '‹ Back', exact: true }).click()
@@ -58,6 +62,28 @@ test('Admin settings govern new source evidence and factual cited composition', 
   await expect(brief.getByText('The reported measurement was 42 units.', { exact: true })).toBeVisible()
   await expect(brief.getByRole('link').filter({ hasText: /source/i }).first()).toHaveAttribute('href', 'https://source.example/measurement')
   expect(await brief.textContent()).not.toContain('The controlled instrument registered')
+  await page.getByLabel('Your feedback').fill('Prefer primary studies for this synthetic subject.')
+  await page.getByRole('button', { name: 'Send feedback' }).click()
+  await expect(page.getByText('Feedback recorded.', { exact: true })).toBeVisible()
+  // World ON enables actual reviewed updates without a source-specific feature reference.
+  await settings(true, false, false, true)
+  const worldStarted = page.waitForResponse(r => r.url().endsWith('/research') && r.request().method() === 'POST')
+  await page.getByRole('button', { name: 'Research again', exact: true }).click()
+  const worldResponse = await worldStarted
+  expect(worldResponse.status()).toBe(202)
+  const withWorld = await worldResponse.json()
+  expect(withWorld.status).toBe('COMPLETED')
+  expect(withWorld.knowledge_commit).toBe('COMMITTED')
+  // Personalization availability grants no missing user or financial authority.
+  await settings(true, false, false, false, true)
+  const plainStarted = page.waitForResponse(r => r.url().endsWith('/research') && r.request().method() === 'POST')
+  await page.getByRole('button', { name: 'Research again', exact: true }).click()
+  const plainResponse = await plainStarted
+  expect(plainResponse.status()).toBe(202)
+  const withoutWorld = await plainResponse.json()
+  expect(withoutWorld.status).toBe('COMPLETED')
+  expect(withoutWorld.knowledge_commit).toBeNull()
+  expect(withoutWorld.observations).toHaveLength(1)
   await page.screenshot({ path: info.outputPath('global-evidence-factual-brief.png'), fullPage: true })
   await settings(false, false)
   // Disable preserves the previously published factual brief.

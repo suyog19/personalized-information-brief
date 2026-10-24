@@ -29,14 +29,14 @@ async function stop() {
 test.beforeAll(start)
 test.afterAll(stop)
 
-test('real UI/API/PostgreSQL: five switches, restart, conflict, non-admin denial and expiry', async ({ page, request }) => {
+test('real UI/API/PostgreSQL: nine switches, restart, conflict, non-admin denial and expiry', async ({ page, request }) => {
   test.setTimeout(90000)
   const headers = { Authorization: 'Bearer synthetic-admin' }
   const endpoint = base + '/api/v1/admin/capabilities'
   expect((await request.get(endpoint)).status()).toBe(401)
   expect((await request.get(endpoint, { headers: { Authorization: 'Bearer synthetic-user', 'X-Roles': 'ADMIN' } })).status()).toBe(404)
   const before = await (await request.get(endpoint, { headers })).json()
-  const flags = ['allow_fetch_all_public', 'allow_inspect_all_public', 'allow_store_all_public', 'enable_brief_composition', 'enable_recurring_monitoring']
+  const flags = ['allow_fetch_all_public', 'allow_inspect_all_public', 'allow_store_all_public', 'enable_brief_composition', 'enable_recurring_monitoring', 'enable_world_knowledge', 'enable_attention_intelligence', 'enable_personalized_research', 'enable_feedback_adaptation']
   await request.patch(endpoint, { headers, data: { expected_version: before.version, ...Object.fromEntries(flags.map(flag => [flag, false])) } })
   await page.goto(base)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
@@ -46,7 +46,7 @@ test('real UI/API/PostgreSQL: five switches, restart, conflict, non-admin denial
   await page.getByRole('button', { name: 'Verify code' }).click()
   await page.getByRole('button', { name: 'Manage providers' }).click()
   const section = page.getByRole('region', { name: 'Capability settings' })
-  await expect(section.getByRole('checkbox')).toHaveCount(5)
+  await expect(section.getByRole('checkbox')).toHaveCount(9)
   for (const toggle of await section.getByRole('checkbox').all()) { await expect(toggle).not.toBeChecked(); await toggle.check() }
   await section.getByRole('button', { name: 'Save capabilities' }).click()
   await expect(section.getByText('Capabilities saved.')).toBeVisible()

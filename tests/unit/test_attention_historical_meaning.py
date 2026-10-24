@@ -11,6 +11,7 @@ from pib.application.attention import AttentionIntelligence
 from pib.core.attention import AttentionContext, Exposure, candidate_ref
 from pib.core.fulfilment import HistoricalResearchContext
 from pib.identity.models import Principal
+from tests.capability_support import StaticCapabilities
 from tests.unit.test_communication_meaning import boundary_case
 from tests.unit.test_final_brief import ScriptedModel
 
@@ -106,7 +107,18 @@ def test_application_retrieves_and_revalidates_exact_authorized_history(missing,
         await kwargs["revalidate"]()  # A mid-call revocation must stop admission.
 
     monkeypatch.setattr("pib.application.attention.assess_attention", inspect)
-    service = AttentionIntelligence(repository, authorization, AsyncMock(), history=history)
+    service = AttentionIntelligence(
+        repository,
+        authorization,
+        AsyncMock(),
+        history=history,
+        capabilities=StaticCapabilities(
+            enable_world_knowledge=True,
+            enable_attention_intelligence=True,
+            enable_personalized_research=True,
+            enable_feedback_adaptation=True,
+        ),
+    )
     with pytest.raises(ValueError, match="historical meaning"):
         asyncio.run(
             service.evaluate(
@@ -182,7 +194,18 @@ def test_history_backed_replay_rechecks_old_source_and_task_authority(allowed):
         SimpleNamespace(allowed=allowed),
     ]
     rights = AsyncMock()
-    service = AttentionIntelligence(repository, authorization, rights, history=AsyncMock())
+    service = AttentionIntelligence(
+        repository,
+        authorization,
+        rights,
+        history=AsyncMock(),
+        capabilities=StaticCapabilities(
+            enable_world_knowledge=True,
+            enable_attention_intelligence=True,
+            enable_personalized_research=True,
+            enable_feedback_adaptation=True,
+        ),
+    )
     operation = service.evaluate(
         Principal(user_id="owner"),
         context.needs,

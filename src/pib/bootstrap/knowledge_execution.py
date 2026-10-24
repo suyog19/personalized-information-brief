@@ -15,8 +15,8 @@ from pydantic import BaseModel
 
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.evidence import PostgresConversationRepository
+from pib.adapters.postgres.feedback_runtime import PostgresFeedbackRuntimeRepository
 from pib.adapters.postgres.learning_evidence import PostgresLearningEvidence
-from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
 from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
 from pib.agents.knowledge_learning.agent import KnowledgeLearningAgent, prepare_request
@@ -35,7 +35,7 @@ from pib.application.user_knowledge_learning import (
 )
 from pib.application.user_understanding import PrivacyReview, UserUnderstandingService
 from pib.bootstrap.learning_semantics import DurableLearningSemantics
-from pib.core.errors import ErrorCategory
+from pib.core.errors import ErrorCategory, PortError
 from pib.core.feedback import FeedbackLearningContext
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
@@ -413,8 +413,12 @@ class KnowledgeLearningExecution:
                     raise KnowledgeDenied("Learning output privacy denied")
 
             model = DurableModelGateway(
-                provider=RevalidatingModel(self.model, check, typed_screen=screen),
-                repository=PostgresRuntimeRepository(self.database, record.snapshot.versions),
+                provider=RevalidatingModel(
+                    self.model, check, typed_screen=screen, preserve_receipt=True
+                ),
+                repository=PostgresFeedbackRuntimeRepository(
+                    self.database, record.snapshot.versions
+                ),
                 principal=record.principal,
                 agent_run_id=record.snapshot.agent_run_id,
                 conversation_id=record.conversation_id,
@@ -507,7 +511,7 @@ class KnowledgeLearningExecution:
         assert learner is not None
         return DurableLearningSemantics(
             learner,
-            PostgresRuntimeRepository(self.database, record.snapshot.versions),
+            PostgresFeedbackRuntimeRepository(self.database, record.snapshot.versions),
             record.snapshot.agent_run_id,
             record.limits.operation_timeout_seconds,
             self.telemetry,
@@ -595,8 +599,10 @@ class KnowledgeLearningExecution:
                 raise KnowledgeDenied("Learning output privacy denied")
 
         model = DurableModelGateway(
-            provider=RevalidatingModel(self.model, check, typed_screen=screen),
-            repository=PostgresRuntimeRepository(self.database, record.snapshot.versions),
+            provider=RevalidatingModel(
+                self.model, check, typed_screen=screen, preserve_receipt=True
+            ),
+            repository=PostgresFeedbackRuntimeRepository(self.database, record.snapshot.versions),
             principal=record.principal,
             agent_run_id=record.snapshot.agent_run_id,
             conversation_id=record.conversation_id,
@@ -715,6 +721,11 @@ class KnowledgeLearningExecution:
                     # Bind every consumed origin, including inherited narratives, before
                     # a provider can return private context-derived text to the ledger.
                     async with self.database.transaction() as cx:
+                        from pib.adapters.postgres.capabilities import require_feedback_learning
+
+                        await require_feedback_learning(
+                            cx, owner_scope(record.principal), context_refs
+                        )
                         current_generation = await repo._lock_generation(
                             cx, repo._scope(record.principal)
                         )
@@ -755,6 +766,17 @@ class KnowledgeLearningExecution:
                     ),
                 ).execute(record.principal, signal)
             except KnowledgeDenied:
+                outcome = "DENIED"
+            except PortError as error:
+                receipt_evidence = error.error.model_execution
+                if (
+                    error.error.code != "MODEL_EXECUTION_INTERRUPTED"
+                    or receipt_evidence is None
+                    or (receipt_evidence.phase not in {"BEFORE_DISPATCH", "AFTER_RESPONSE"})
+                ):
+                    raise
+                # The durable model receipt already retains real usage. A consent,
+                # privacy or availability veto remains a controlled denied learning.
                 outcome = "DENIED"
         cursor = state.get("cursor_ref") if signal.mode == "REFLECTIVE" else None
         expected_checkpoint = state.get("reflection_checkpoint_ref")

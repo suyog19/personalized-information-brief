@@ -106,7 +106,9 @@ def build(*, post_fail=False, pre_fail=False, provider_error=None, usage=None, p
     budget = ResearchBudgetOperations(
         operations,
         sessions,
-        SimpleNamespace(admission=SimpleNamespace(run_ref="synthetic-run")),
+        SimpleNamespace(
+            admission=SimpleNamespace(run_ref="synthetic-run"), start=SimpleNamespace(input={})
+        ),
         SimpleNamespace(check=AsyncMock()),
     )
     model = DurableModelGateway(

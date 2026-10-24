@@ -13,7 +13,7 @@ from psycopg.types.json import Jsonb
 
 from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.database import Database, owner_scope
-from pib.application.capabilities import CapabilityPatch
+from pib.application.capabilities import FLAGS, CapabilityPatch
 from pib.bootstrap.local_dev import migrate_database
 from pib.identity.models import Principal
 from pib.persistence.research_execution import SourcePermit
@@ -134,11 +134,16 @@ def test_fresh_and_pre_epic_upgrade_preserve_funding_and_source_policy(
         await migrate_database(db, migrations_directory=Path("migrations"))
         controls = PostgresCapabilities(Database(make_conninfo(isolated_dsn, user="pii_app")))
         initial = await controls.current()
+        assert all(not getattr(initial, flag) for flag in FLAGS)
         saved = await controls.update(
             ADMIN,
             CapabilityPatch(
                 expected_version=initial.version,
                 enable_recurring_monitoring=True,
+                enable_world_knowledge=True,
+                enable_attention_intelligence=True,
+                enable_personalized_research=True,
+                enable_feedback_adaptation=True,
             ),
         )
         assert await PostgresCapabilities(Database(isolated_dsn)).current() == saved

@@ -9,7 +9,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
 from pib.adapters.postgres.database import owner_scope
-from pib.adapters.postgres.runtime import PostgresRuntimeRepository
+from pib.adapters.postgres.feedback_runtime import PostgresFeedbackRuntimeRepository
 from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
 from pib.agents.knowledge_learning.feedback import understand_feedback
 from pib.application.user_understanding import PrivacyReview, TaskPrivacyReview
@@ -116,22 +116,27 @@ class FeedbackExecution:
         return "feedback:" + str(record.working_state["feedback_ref"])
 
     async def step(self, record: AgentRunRecord) -> StepResult:
-        if self.sources.conversation_sponsor is not None:
-            from pib.model.guarded import model_dispatch_scope
+        from pib.model.guarded import model_dispatch_scope
 
-            async def guard() -> None:
-                await self.sources.load(record.principal, str(record.working_state["feedback_ref"]))
+        async def guard() -> None:
+            await self.sources.load(record.principal, str(record.working_state["feedback_ref"]))
 
-            async with model_dispatch_scope(guard):
-                return await self._step(record)
-        return await self._step(record)
+            await self.sources.require_adaptation(
+                record.principal, str(record.working_state["feedback_ref"])
+            )
+
+        async with model_dispatch_scope(guard):
+            return await self._step(record)
 
     async def _step(self, record: AgentRunRecord) -> StepResult:
         ref, principal = str(record.working_state["feedback_ref"]), record.principal
+        await self.sources.load(principal, ref)
+        await self.sources.require_adaptation(principal, ref)
         original = await self.sources.observation(principal, ref)
         context = await self.sources.context(principal, ref)
 
         async def check() -> None:
+            await self.sources.require_adaptation(principal, ref)
             await self.sources.load(principal, ref)
             async with self.sources.database.transaction() as cx:
                 live = await (
@@ -164,8 +169,12 @@ class FeedbackExecution:
                 raise KnowledgeDenied("Feedback output privacy denied")
 
         model = DurableModelGateway(
-            provider=RevalidatingModel(self.model, check, typed_screen=screen),
-            repository=PostgresRuntimeRepository(self.sources.database, record.snapshot.versions),
+            provider=RevalidatingModel(
+                self.model, check, typed_screen=screen, preserve_receipt=True
+            ),
+            repository=PostgresFeedbackRuntimeRepository(
+                self.sources.database, record.snapshot.versions
+            ),
             principal=principal,
             agent_run_id=record.snapshot.agent_run_id,
             conversation_id=record.conversation_id,
@@ -244,6 +253,7 @@ class FeedbackDispatcher:
                     "SELECT o.feedback_ref FROM pii.feedback_learning_origins o "
                     "JOIN pii.attention_feedback f USING(owner_scope,feedback_ref) "
                     "WHERE o.owner_scope=%s AND f.expires_at>clock_timestamp() "
+                    "AND pii.feedback_adaptation_admitted(o.owner_scope,o.feedback_ref) "
                     "AND (NOT EXISTS(SELECT 1 FROM pii.conversation_feedback_bindings c "
                     "WHERE c.owner_scope=o.owner_scope AND c.feedback_ref=o.feedback_ref) "
                     "OR EXISTS(SELECT 1 FROM pii.feedback_dispatches d "
@@ -268,6 +278,7 @@ class FeedbackDispatcher:
         await self.sources.load(principal, feedback_ref)
         db, scope = self.sources.database, owner_scope(principal)
         async with db.transaction() as cx:
+            await self.sources.require_adaptation(principal, feedback_ref, cx)
             await cx.execute(
                 "SELECT pg_advisory_xact_lock(%s)",
                 (int(fingerprint(["feedback-budget", self.configuration.approval_ref])[:15], 16),),

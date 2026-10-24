@@ -10,6 +10,7 @@ from pib.core.errors import ErrorCategory, PortError
 from pib.core.world import WorldQuery
 from pib.identity.models import AuthorizationDecision, Principal
 from pib.runtime.policy import fail
+from tests.capability_support import StaticCapabilities
 from tests.unit.test_world import revision, update
 
 
@@ -77,7 +78,10 @@ def test_eligible_limit_follows_authorization_and_rights(denied, rights, expecte
         rows = tuple(record(i) for i in range(5))
         repo = Candidates(rows)
         service = WorldKnowledge(
-            repo, Access([f"run:{i}" for i in denied]), Rights([f"run:{i}" for i in rights])
+            repo,
+            Access([f"run:{i}" for i in denied]),
+            Rights([f"run:{i}" for i in rights]),
+            capabilities=StaticCapabilities(enable_world_knowledge=True),
         )
         found = await service.retrieve(
             Principal(user_id="fixture"), "consumer", WorldQuery(limit=2)
@@ -95,7 +99,12 @@ def test_eligible_limit_follows_authorization_and_rights(denied, rights, expecte
 def test_candidate_exhaustion_is_explicit_and_never_binds_misleading_empty_result():
     async def exercise():
         repo = Candidates(tuple(record(i) for i in range(65)))
-        service = WorldKnowledge(repo, Access([f"run:{i}" for i in range(64)]), Rights())
+        service = WorldKnowledge(
+            repo,
+            Access([f"run:{i}" for i in range(64)]),
+            Rights(),
+            capabilities=StaticCapabilities(enable_world_knowledge=True),
+        )
         with pytest.raises(PortError, match="WORLD_SELECTION_BOUND"):
             await service.retrieve(Principal(user_id="fixture"), "consumer", WorldQuery(limit=1))
         assert repo.bound == [] and repo.limits == [65]
@@ -107,9 +116,12 @@ def test_unavailable_authorization_is_not_treated_as_a_denied_candidate():
     async def exercise():
         repo = Candidates((record(1),))
         with pytest.raises(PortError, match="PLATFORM_AUTHORIZATION_UNAVAILABLE"):
-            await WorldKnowledge(repo, Access(unavailable=True), Rights()).retrieve(
-                Principal(user_id="fixture"), "consumer", WorldQuery()
-            )
+            await WorldKnowledge(
+                repo,
+                Access(unavailable=True),
+                Rights(),
+                capabilities=StaticCapabilities(enable_world_knowledge=True),
+            ).retrieve(Principal(user_id="fixture"), "consumer", WorldQuery())
         assert repo.bound == []
 
     asyncio.run(exercise())
@@ -187,6 +199,22 @@ def test_runtime_retrievals_preserve_complete_reviewer_context(monkeypatch, look
                 )
             }
         )
+        launch = launch.model_copy(
+            update={
+                "start": launch.start.model_copy(
+                    update={
+                        "versions": launch.start.versions.model_copy(
+                            update={
+                                "capability_versions": {
+                                    **launch.start.versions.capability_versions,
+                                    "world-knowledge": "v0.1",
+                                }
+                            }
+                        )
+                    }
+                )
+            }
+        )
         sessions.value = launch
 
         class Knowledge:
@@ -198,6 +226,8 @@ def test_runtime_retrievals_preserve_complete_reviewer_context(monkeypatch, look
             async def revalidate(self, principal, context):
                 if self.withdrawn and context:
                     raise fail(ErrorCategory.AUTHORIZATION_DENIED, withdrawal)
+
+            revalidate_for_use = revalidate
 
         knowledge = execution.world_knowledge = Knowledge()
         values = [() if i is None else (record(i),) for i in lookups]
@@ -236,6 +266,7 @@ def test_runtime_retrievals_preserve_complete_reviewer_context(monkeypatch, look
 
         monkeypatch.setattr(module, "RuntimeTool", Tool)
         state = await runtime_record(execution, launch, observations)
+        execution.capabilities = StaticCapabilities(enable_world_knowledge=True)
         expected = tuple(record(i) for i in dict.fromkeys(i for i in lookups if i is not None))
         for _ in values:
             result = await execution.step(state)
@@ -269,9 +300,12 @@ def test_selection_authorization_work_is_bounded_even_for_large_source_lineage()
         )
         repo = Candidates(rows)
         with pytest.raises(PortError, match="WORLD_SELECTION_BOUND"):
-            await WorldKnowledge(repo, Access(), Rights()).retrieve(
-                Principal(user_id="fixture"), "consumer", WorldQuery()
-            )
+            await WorldKnowledge(
+                repo,
+                Access(),
+                Rights(),
+                capabilities=StaticCapabilities(enable_world_knowledge=True),
+            ).retrieve(Principal(user_id="fixture"), "consumer", WorldQuery())
         assert repo.bound == []
 
     asyncio.run(exercise())

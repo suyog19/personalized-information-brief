@@ -14,6 +14,7 @@ from pib.runtime.records import AgentRunRecord, RuntimeOperationRecord
 from pib.tools.research import InspectionResult
 
 STORAGE_DENIED = "RESEARCH_CONTENT_STORAGE_DENIED"
+CAPABILITY_DENIED = "RESEARCH_CAPABILITY_DISABLED"
 SourceCheck = Callable[[SourcePermit], None]
 
 
@@ -25,12 +26,50 @@ async def require_source_storage(
     runtime_run_ref: str | None = None,
     incoming: tuple[SourcePermit, ...] = (),
     source_check: SourceCheck | None = None,
+    historical: bool = False,
 ) -> None:
     """Short fence before run locks; only internal configuration/SQL checks."""
     try:
         settings = await PostgresCapabilities.in_transaction(cx, fence=True)
     except ProductError:
         raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED) from None
+    dependencies = await (
+        await cx.execute(
+            "SELECT EXISTS(SELECT 1 FROM pii.personal_research_bindings b "
+            "WHERE b.owner_scope=r.owner_scope AND b.run_ref=r.run_ref) AS personal, "
+            "EXISTS(SELECT 1 FROM pii.world_dependencies d WHERE d.owner_scope=r.owner_scope "
+            "AND d.consumer_run_ref=r.run_ref) AS world, "
+            "a.capability_dependencies AS attention "
+            "FROM pii.research_runs r LEFT JOIN pii.attention_admissions a "
+            "ON a.owner_scope=r.owner_scope AND a.runtime_run_ref=r.runtime_run_ref "
+            "WHERE r.owner_scope=%s AND (r.run_ref=%s OR r.runtime_run_ref=%s)",
+            (owner_scope(principal), run_ref, runtime_run_ref),
+        )
+    ).fetchall()
+    for dependency in dependencies:
+        attention = dependency["attention"]
+        if not historical and (
+            (dependency["personal"] and not settings.enable_personalized_research)
+            or (dependency["world"] and not settings.enable_world_knowledge)
+            or (attention is not None and not settings.enable_attention_intelligence)
+            or (
+                attention
+                and attention.get("personal")
+                and not settings.enable_personalized_research
+            )
+            or (attention and attention.get("world") and not settings.enable_world_knowledge)
+            or (attention and attention.get("feedback") and not settings.enable_feedback_adaptation)
+        ):
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, CAPABILITY_DENIED)
+        for ref in () if historical else (attention or {}).get("feedback_refs", []):
+            admitted = await (
+                await cx.execute(
+                    "SELECT pii.feedback_adaptation_admitted(%s,%s) AS live",
+                    (owner_scope(principal), ref),
+                )
+            ).fetchone()
+            if not admitted or not admitted["live"]:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, CAPABILITY_DENIED)
     incoming = tuple(SourcePermit.model_validate_json(p.model_dump_json()) for p in incoming)
     rows = await (
         await cx.execute(
@@ -104,7 +143,11 @@ async def require_source_storage(
                     != f"admin-public:v0.1:{permission.admin_settings_version}:store"
                 ):
                     raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED)
-        if any(p.basis == "ADMIN_PUBLIC" for p in stores) and not settings.allow_store_all_public:
+        if (
+            not historical
+            and any(p.basis == "ADMIN_PUBLIC" for p in stores)
+            and not settings.allow_store_all_public
+        ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED)
 
 
@@ -173,6 +216,7 @@ class PostgresResearchRuntimeRepository(PostgresRuntimeRepository):
         )
 
     async def _checkpoint_boundary(self, connection: Connection, record: AgentRunRecord) -> None:
+        recovery = False
         if record.snapshot.status == "FAILED":
             previous = await (
                 await connection.execute(
@@ -182,9 +226,28 @@ class PostgresResearchRuntimeRepository(PostgresRuntimeRepository):
             ).fetchone()
             if previous and previous["record"]["working_state"] == record.working_state:
                 return  # Ordinary controlled failure preserves prior admitted content.
+        previous = await (
+            await connection.execute(
+                "SELECT x.record,EXISTS(SELECT 1 FROM pii.research_completions c "
+                "JOIN pii.research_runs r USING(owner_scope,run_ref) "
+                "WHERE r.runtime_run_ref=x.run_id AND r.owner_scope=%s) AS completed "
+                "FROM pii.runs x WHERE x.run_id=%s",
+                (owner_scope(record.principal), record.snapshot.agent_run_id),
+            )
+        ).fetchone()
+        if previous and previous["completed"]:
+            original_state = previous["record"]["working_state"]
+            next_state = dict(record.working_state)
+            step_ref = next_state.pop("runtime_step_ref", None)
+            original_body = {k: v for k, v in original_state.items() if k != "runtime_step_ref"}
+            recovery = original_body == next_state and (
+                step_ref is None
+                or step_ref == "research-action:" + str(next_state.get("iteration"))
+            )
         await require_source_storage(
             connection,
             record.principal,
             runtime_run_ref=record.snapshot.agent_run_id,
             source_check=self.source_check,
+            historical=recovery,
         )

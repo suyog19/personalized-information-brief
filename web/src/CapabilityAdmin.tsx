@@ -11,6 +11,12 @@ const groups = [
     ['enable_brief_composition', 'Enable final brief composition', 'Allow new eligible research executions to compose a final brief within existing funding and independent review controls.'],
     ['enable_recurring_monitoring', 'Enable recurring monitoring', 'Allow new schedules and future occurrences of valid active schedules. User pauses and history are preserved.'],
   ]],
+  ['Knowledge & Adaptation', [
+    ['enable_world_knowledge', 'Enable World Knowledge', 'Allow eligible research to maintain and use World Knowledge. Disabling preserves stored knowledge and history.'],
+    ['enable_attention_intelligence', 'Enable Attention Intelligence', 'Use supported relevance and selection pathways under independent review. Disabling preserves standard research and brief composition.'],
+    ['enable_personalized_research', 'Enable personalized research', 'Allow eligible personal context only with the user’s consent and existing privacy and funding controls. User choices remain unchanged.'],
+    ['enable_feedback_adaptation', 'Enable feedback adaptation', 'Allow new eligible feedback to drive reviewed learning. Feedback submission stays available when disabled; enabling does not process an old backlog.'],
+  ]],
 ] as const
 type Flag = typeof groups[number][1][number][0]
 type Settings = Record<Flag, boolean> & { version: number }

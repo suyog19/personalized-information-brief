@@ -175,6 +175,9 @@ async def migrate_database(
                 encoding="utf-8"
             )
         )
+        advanced_privileges = migrations_directory / "0049_advanced_capability_privileges.sql"
+        if advanced_privileges.exists():
+            await connection.execute(advanced_privileges.read_text(encoding="utf-8"))
 
 
 def main() -> None:

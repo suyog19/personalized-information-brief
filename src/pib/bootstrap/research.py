@@ -50,7 +50,11 @@ from pib.application.user_understanding import PrivacyReview
 from pib.application.world import WorldKnowledge
 from pib.bootstrap.durable_runtime import DurableApplication
 from pib.bootstrap.personalization_budget import require_personalization_budget
-from pib.bootstrap.research_execution import ResearchExecution, research_versions
+from pib.bootstrap.research_execution import (
+    ResearchExecution,
+    research_capability_snapshot,
+    research_versions,
+)
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import Contract
 from pib.identity.models import Principal
@@ -598,6 +602,7 @@ def compose_research(
         program=configuration.program,
         capabilities=PostgresCapabilities(application.database),
         versions=versions,
+        research_capabilities=research_capability_snapshot(),
         briefs=BriefApplicationService(
             PostgresTrackingRepository(application.database),
             PostgresFinalBriefs(application.database),
@@ -608,23 +613,29 @@ def compose_research(
     )
 
     execution.research_history = ResearchHistory(service, sessions)
-    if configuration.program.world_knowledge_approval_ref is not None:
-        execution.world_knowledge = service.world_knowledge = WorldKnowledge(
-            PostgresWorldRepository(application.database), application.service.authorization, tools
-        )
+    execution.world_knowledge = service.world_knowledge = WorldKnowledge(
+        PostgresWorldRepository(application.database),
+        application.service.authorization,
+        tools,
+        capabilities=PostgresCapabilities(application.database),
+    )
     if service.briefs:
         service.briefs.world_knowledge = service.world_knowledge
-    if configuration.program.attention_approval_ref is not None:
-        execution.attention = service.attention = AttentionIntelligence(
-            PostgresAttentionRepository(application.database),
-            application.service.authorization,
-            tools,
-            personalization=personalization,
-            world=service.world_knowledge,
-            history=execution.research_history,
-        )
-        if service.briefs:
-            service.briefs.attention = service.attention
+    execution.attention = service.attention = AttentionIntelligence(
+        PostgresAttentionRepository(application.database),
+        application.service.authorization,
+        tools,
+        personalization=(
+            personalization
+            if funded_model is not None or configuration.program.personalization_approval_ref
+            else None
+        ),
+        world=service.world_knowledge,
+        history=execution.research_history,
+        capabilities=PostgresCapabilities(application.database),
+    )
+    if service.briefs:
+        service.briefs.attention = service.attention
     return service
 
 

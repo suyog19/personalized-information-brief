@@ -7,6 +7,7 @@ from uuid import uuid4
 
 import pytest
 
+from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.database import owner_scope
 from pib.adapters.postgres.research import PostgresResearchRetention
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
@@ -37,8 +38,17 @@ def update(**changes):
     return fixed_time_update(**changes)
 
 
-async def prepared(principal=None, context=(), updates=None, lifetime=None, store_current=True):
-    approved = program().model_copy(update={"world_knowledge_approval_ref": "fixture-unpaid-only"})
+async def prepared(
+    principal=None,
+    context=(),
+    updates=None,
+    lifetime=None,
+    store_current=True,
+    approved_program=None,
+):
+    approved = approved_program or program().model_copy(
+        update={"world_knowledge_approval_ref": "fixture-unpaid-only"}
+    )
     values, sessions, launch, intent, permit = await integrated_fixture(approved, principal)
     db, owner, _, _, _, admission, _, source, proposal = values
     permit = permit.model_copy(
@@ -676,7 +686,9 @@ def test_database_ranked_selection_continues_past_denied_tracking_resources(filt
 
         # Consumer is approved and unfinished; retrieval binds only released results.
         consumer, sc, ic, cc, _ = await prepared(owner, updates=())
-        service = WorldKnowledge(repo, Access(), Rights())
+        service = WorldKnowledge(
+            repo, Access(), Rights(), capabilities=PostgresCapabilities(repo.database)
+        )
         query = WorldQuery(text="pilot", limit=1, **filters)
         for _ in range(2):
             assert await service.retrieve(owner, consumer[5].run_ref, query) == (first,)

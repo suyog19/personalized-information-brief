@@ -8,6 +8,7 @@ from uuid import uuid4
 
 import pytest
 
+from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.adapters.postgres.world import PostgresWorldRepository
 from pib.agents.research.agent import ResearchAgent, ResearchReviewer
@@ -255,9 +256,9 @@ def test_domain_scoped_research_reconciles_authorized_retained_world_atomically(
                 await seed_sessions.retained_record(principal, ref)
 
         access = Access()
-        retained = await WorldKnowledge(repo, access, Rights()).retrieve(
-            owner, run_ref, decision.knowledge_query
-        )
+        retained = await WorldKnowledge(
+            repo, access, Rights(), capabilities=PostgresCapabilities(repo.database)
+        ).retrieve(owner, run_ref, decision.knowledge_query)
         assert retained == before and access.calls
         corrected = established.model_copy(
             update={

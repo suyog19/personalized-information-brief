@@ -5,8 +5,10 @@ from typing import cast
 
 from psycopg.types.json import Jsonb
 
+from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.research import Connection, locked_run
+from pib.application.capabilities import CapabilitySettings
 from pib.application.models import TrackingRecord
 from pib.core.attention import (
     AttentionCommitment,
@@ -21,8 +23,34 @@ from pib.core.attention import (
     validate_attention_decision,
 )
 from pib.core.brief_selection import BriefSelection
+from pib.core.errors import ErrorCategory
 from pib.identity.models import Principal
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
+from pib.persistence.research_execution import ResearchProgram
+from pib.runtime.policy import fail
+
+
+def require_context_capabilities(settings: CapabilitySettings, context: AttentionContext) -> None:
+    if not settings.enable_attention_intelligence:
+        raise fail(ErrorCategory.AUTHORIZATION_DENIED, "ATTENTION_INTELLIGENCE_DISABLED")
+    if (
+        any(n.advisory is not None for n in context.needs)
+        and not settings.enable_personalized_research
+    ):
+        raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PERSONALIZED_RESEARCH_DISABLED")
+    if context.committed_world and not settings.enable_world_knowledge:
+        raise fail(ErrorCategory.AUTHORIZATION_DENIED, "WORLD_KNOWLEDGE_DISABLED")
+    if context.feedback and not settings.enable_feedback_adaptation:
+        raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FEEDBACK_ADAPTATION_DISABLED")
+
+
+async def require_feedback_context(cx: Connection, scope: str, refs: tuple[str, ...]) -> None:
+    for ref in refs:
+        row = await (
+            await cx.execute("SELECT pii.feedback_adaptation_admitted(%s,%s) AS live", (scope, ref))
+        ).fetchone()
+        if not row or not row["live"]:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FEEDBACK_ADAPTATION_DISABLED")
 
 
 async def _epoch(cx: Connection, scope: str) -> int:
@@ -225,7 +253,7 @@ class PostgresAttentionRepository:
         async with self.database.transaction() as cx:
             row = await (
                 await cx.execute(
-                    "SELECT a.request_fingerprint,d.fingerprint,p.body "
+                    "SELECT a.request_fingerprint,a.capability_dependencies,d.fingerprint,p.body "
                     "FROM pii.attention_admissions a "
                     "LEFT JOIN pii.attention_decisions d USING(owner_scope,decision_ref) "
                     "LEFT JOIN pii.attention_private p USING(owner_scope,decision_ref) "
@@ -242,6 +270,9 @@ class PostgresAttentionRepository:
                 return None
             if row["body"] is None:
                 raise ValueError("private attention result unavailable; replay barrier retained")
+            await require_feedback_context(
+                cx, scope, tuple(row["capability_dependencies"].get("feedback_refs", []))
+            )
             return AttentionDecision.model_validate(row["body"])
 
     async def history(
@@ -278,6 +309,7 @@ class PostgresAttentionRepository:
                     "SELECT f.body FROM pii.attention_feedback f JOIN pii.research_runs r "
                     "USING(owner_scope,run_ref) WHERE f.owner_scope=%s AND r.tracking_ref=ANY(%s) "
                     "AND r.revoked_at IS NULL AND f.expires_at>clock_timestamp() "
+                    "AND pii.feedback_adaptation_admitted(f.owner_scope,f.feedback_ref) "
                     "ORDER BY f.body->>'recorded_at' DESC LIMIT 20",
                     (scope, list(tracking_refs)),
                 )
@@ -312,6 +344,12 @@ class PostgresAttentionRepository:
         context = AttentionContext.model_validate_json(context.model_dump_json())
         scope = owner_scope(principal)
         async with self.database.transaction() as cx:
+            require_context_capabilities(
+                await PostgresCapabilities.in_transaction(cx, fence=True), context
+            )
+            await require_feedback_context(
+                cx, scope, tuple(f.feedback_ref for f in context.feedback)
+            )
             need_runs = {n.brief.outcome.run_ref for n in context.needs}
             source_refs = (
                 need_runs
@@ -359,8 +397,13 @@ class PostgresAttentionRepository:
                         (scope, need.brief.outcome.run_ref),
                     )
                 ).fetchone()
-                if not launch or not launch["body"]["program"].get("attention_approval_ref"):
-                    raise ValueError("attention programme scope not approved")
+                if (
+                    not launch
+                    or not ResearchProgram.model_validate(
+                        launch["body"]["program"]
+                    ).execution_supported
+                ):
+                    raise ValueError("attention programme is unavailable or quarantined")
                 deadlines = await (
                     await cx.execute(
                         "SELECT min((body->>'expires_at')::timestamptz) AS deadline FROM "
@@ -401,7 +444,7 @@ class PostgresAttentionRepository:
                 await _lock_dependencies(cx, scope, decision_ref)
                 return
             await cx.execute(
-                "INSERT INTO pii.attention_admissions VALUES(%s,%s,%s,%s,%s,%s,%s)",
+                "INSERT INTO pii.attention_admissions VALUES(%s,%s,%s,%s,%s,%s,%s,%s)",
                 (
                     scope,
                     decision_ref,
@@ -410,6 +453,14 @@ class PostgresAttentionRepository:
                     context.epoch,
                     runtime_run_ref,
                     context.expires_at,
+                    Jsonb(
+                        {
+                            "personal": any(n.advisory is not None for n in context.needs),
+                            "world": bool(context.committed_world),
+                            "feedback": bool(context.feedback),
+                            "feedback_refs": [f.feedback_ref for f in context.feedback],
+                        }
+                    ),
                 ),
             )
             for need in context.needs:
@@ -444,6 +495,7 @@ class PostgresAttentionRepository:
             raise ValueError("private attention output violates technical privacy")
         scope, digest = owner_scope(principal), fingerprint(decision.model_dump(mode="json"))
         async with self.database.transaction() as cx:
+            settings = await PostgresCapabilities.in_transaction(cx, fence=True)
             await _lock_dependencies(cx, scope, decision.decision_ref)
             epoch = await _epoch(cx, scope)
             admission = await (
@@ -466,6 +518,10 @@ class PostgresAttentionRepository:
                 if prior["fingerprint"] != digest:
                     raise ValueError("attention decision conflict")
                 return
+            require_context_capabilities(settings, context)
+            await require_feedback_context(
+                cx, scope, tuple(f.feedback_ref for f in context.feedback)
+            )
             if epoch != context.epoch:
                 raise ValueError("concurrent attention context changed")
             controls = []
@@ -599,6 +655,9 @@ class PostgresAttentionRepository:
         cx: Connection, principal: Principal, feedback: AttentionFeedback
     ) -> None:
         """Existing capture, also usable inside an atomic explicit product admission."""
+        # Capture is allowed in either state. Lock before owner/tracking locks;
+        # the origin trigger records the capture-era version in this transaction.
+        await PostgresCapabilities.in_transaction(cx, fence=True)
         feedback = AttentionFeedback.model_validate_json(feedback.model_dump_json())
         if contains_research_secret_or_payment_data(feedback.model_dump(mode="json")):
             raise ValueError("feedback technical privacy denied")

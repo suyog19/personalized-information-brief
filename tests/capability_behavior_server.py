@@ -14,6 +14,7 @@ from pathlib import Path
 import httpx
 import uvicorn
 
+from pib.adapters.postgres.attention import PostgresAttentionRepository
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
 from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.final_briefs import PostgresFinalBriefs
@@ -21,6 +22,7 @@ from pib.adapters.postgres.fulfilment import PostgresMonitoring
 from pib.adapters.postgres.research_content import PostgresResearchRuntimeRepository
 from pib.adapters.postgres.research_execution import PostgresResearchSessions
 from pib.adapters.postgres.workbench import PostgresConversationHistory
+from pib.adapters.postgres.world import PostgresWorldRepository
 from pib.adapters.research_tools.http import (
     ExaSearchAdapter,
     PublicSourceInspector,
@@ -28,11 +30,14 @@ from pib.adapters.research_tools.http import (
 )
 from pib.adapters.secrets.memory import MemorySecretStore
 from pib.agents.research.models import ResearchDecision
+from pib.application.attention import AttentionIntelligence
 from pib.application.fulfilment import FulfilmentService
 from pib.application.orchestration.service import ApplicationOrchestrator
+from pib.application.research_capabilities import research_capability_snapshot
 from pib.application.research_history import ResearchHistory
 from pib.application.services.briefs import BriefApplicationService
 from pib.application.services.research import ResearchApplicationService
+from pib.application.world import WorldKnowledge
 from pib.bootstrap.research import AuthorizedResearchTools, ResearchConfiguration
 from pib.bootstrap.research_execution import ResearchExecution, research_versions
 from pib.bootstrap.runtime_server import product_api
@@ -86,7 +91,15 @@ class Model(ResearchModel):
     def proposal(self, value, operation_ref):
         if not value["observations"]:
             return ResearchModel(self.database, "inconclusive").proposal(value, operation_ref)
-        result = super().proposal(value, operation_ref)
+        original_mode = self.brief_mode
+        if value.get("world_knowledge_available"):
+            self.brief_mode = "world"
+        try:
+            result = super().proposal(value, operation_ref)
+        finally:
+            self.brief_mode = original_mode
+        for update in (result.get("world_knowledge") or {}).get("updates", []):
+            update["revalidate_after"] = (datetime.now(UTC) + timedelta(days=1)).isoformat()
         for finding in result["outcome"]["findings"]:
             finding["claim"] = CLAIM
         for finding in result["briefing"]["findings"]:
@@ -229,11 +242,20 @@ async def main():
             program=program,
             versions=versions,
             capabilities=settings,
+            research_capabilities=research_capability_snapshot(),
             final_briefs=briefs,
             briefs=BriefApplicationService(tracking, briefs, app.service.authorization, tools),
         )
         api = product_api(app, auth)
         execution.research_history = ResearchHistory(research, sessions)
+        execution.world_knowledge = research.world_knowledge = WorldKnowledge(
+            PostgresWorldRepository(db), app.service.authorization, tools, capabilities=settings
+        )
+        execution.attention = research.attention = AttentionIntelligence(
+            PostgresAttentionRepository(db), app.service.authorization, tools, capabilities=settings
+        )
+        research.briefs.world_knowledge = research.world_knowledge
+        research.briefs.attention = research.attention
         api.research = api.workbench.research = research
         api.monitoring = FulfilmentService(
             PostgresMonitoring(db),

@@ -4,6 +4,7 @@ from typing import Any
 
 from psycopg.types.json import Jsonb
 
+from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.core.errors import ErrorCategory
 from pib.identity.models import Principal
@@ -47,12 +48,23 @@ class PostgresPersonalResearch:
             not launch.program.personalization_approval_ref
             or context.task_ref != (launch.admission.tracking_ref)
             or context.purpose != "research"
+            or (
+                context.narratives
+                and (
+                    context.generation is None
+                    or context.snapshot_ref is None
+                    or context.outcome != "AVAILABLE"
+                )
+            )
         ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PERSONAL_RESEARCH_NOT_ADMITTED")
         scope, run = owner_scope(principal), launch.admission.run_ref
         payload = context.model_payload()
         digest = fingerprint(payload)
         async with self.database.transaction() as cx:
+            settings = await PostgresCapabilities.in_transaction(cx, fence=True)
+            if not settings.enable_personalized_research:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PERSONALIZED_RESEARCH_DISABLED")
             if context.generation is not None:
                 current = await (
                     await cx.execute(
@@ -148,6 +160,9 @@ class PostgresPersonalResearch:
         public = {key: value for key, value in working.items() if key not in PRIVATE_STATE_FIELDS}
         ref = "personal-state:" + fingerprint([working["run_ref"], private])
         async with self.database.transaction() as cx:
+            settings = await PostgresCapabilities.in_transaction(cx, fence=True)
+            if not settings.enable_personalized_research:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PERSONALIZED_RESEARCH_DISABLED")
             row = await (
                 await cx.execute(
                     "SELECT pii.personal_research_live(%s,%s) AS live",

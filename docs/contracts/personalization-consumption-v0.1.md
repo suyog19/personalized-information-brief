@@ -1,5 +1,16 @@
 # Personalization consumption v0.1
 
+### Research installation availability (Epic #117, 24 October 2026)
+
+`enable_personalized_research` defaults OFF and controls new research/relevance
+consumption, independently of user controls. OFF uses ordinary research and keeps
+knowledge and user choices. ON cannot override user OFF, stale generations, privacy,
+source/restore rules or financial authority. Existing personalization programme
+references still bind funded privacy/model/ledger configuration; the switch grants
+no allowance. Disabled/empty context creates no personal research dependency.
+Historical access retains its original owner/consent and source checks. This is
+local development availability, not production or semantic acceptance.
+
 Status: opt-in Phase 6 pilot; production enablement is not authorized.
 
 `pib.memory.personalization.PersonalizationPort` is a neutral, read-only boundary

@@ -43,6 +43,10 @@ from pib.application.attention import AttentionIntelligence
 from pib.application.capabilities import CapabilityReader, DisabledCapabilities
 from pib.application.ports import TrackingRepository
 from pib.application.research import ResearchOperationGate
+from pib.application.research_capabilities import component_versions
+from pib.application.research_capabilities import (
+    research_capability_snapshot as research_capability_snapshot,
+)
 from pib.application.research_history import ResearchHistoryPort
 from pib.application.research_personalization import PersonalResearchState
 from pib.application.user_understanding import PrivacyReview, TaskPrivacyReview
@@ -312,6 +316,13 @@ class ResearchBudgetOperations:
         self, principal: Principal, operation: RuntimeOperationRecord
     ) -> RuntimeOperationRecord:
         await self.gate.check()
+        pinned = self.launch.start.input.get("research_capabilities")
+        if pinned is not None:
+            operation = operation.model_copy(
+                update={
+                    "attribution": {**operation.attribution, "research_capabilities": pinned},
+                }
+            )
         value = operation.attribution.get("cost_reservation", 0)
         if not isinstance(value, (int, float)) or isinstance(value, bool):
             raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_RESERVATION_INVALID")
@@ -325,7 +336,10 @@ class ResearchBudgetOperations:
         try:
             claimed = await self.repository.begin_operation(principal, operation)
         except PortError as error:
-            if error.error.code != "RESEARCH_CONTENT_STORAGE_DENIED":
+            if error.error.code not in {
+                "RESEARCH_CONTENT_STORAGE_DENIED",
+                "RESEARCH_CAPABILITY_DISABLED",
+            }:
                 raise
             # A provider cannot dispatch before a durable Runtime claim. Claim
             # only content-free denial metadata now; existing STARTED identities
@@ -401,7 +415,10 @@ class ResearchBudgetOperations:
         try:
             await self.repository.finish_operation(principal, operation, usage_delta)
         except PortError as error:
-            if error.error.code != "RESEARCH_CONTENT_STORAGE_DENIED":
+            if error.error.code not in {
+                "RESEARCH_CONTENT_STORAGE_DENIED",
+                "RESEARCH_CAPABILITY_DISABLED",
+            }:
                 raise
             storage_error = error
             operation = operation.model_copy(
@@ -519,17 +536,29 @@ class ResearchExecution:
         )
 
     async def _personal_context(self, launch: ResearchLaunch) -> AdvisoryContext:
+        if not (await self.capabilities.current()).enable_personalized_research:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PERSONALIZED_RESEARCH_DISABLED")
         if (
             self.personalization is None
             or self.personal_state is None
             or not isinstance(self.privacy, TaskPrivacyReview)
         ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PERSONALIZATION_UNAVAILABLE")
-        return await self.personalization.retrieve(
-            launch.start.principal,
-            launch.admission.tracking_ref,
-            "research",
-        )
+        from pib.model.guarded import model_dispatch_scope
+
+        async def check() -> None:
+            if not (await self.capabilities.current()).enable_personalized_research:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PERSONALIZED_RESEARCH_DISABLED")
+
+        async with model_dispatch_scope(check):
+            context = await self.personalization.retrieve(
+                launch.start.principal,
+                launch.admission.tracking_ref,
+                "research",
+            )
+        if not (await self.capabilities.current()).enable_personalized_research:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PERSONALIZED_RESEARCH_DISABLED")
+        return context
 
     async def _dialogue(
         self, launch: ResearchLaunch
@@ -574,6 +603,8 @@ class ResearchExecution:
         return turns, history.status, tuple(limits[:5])
 
     async def prepare_start(self, request: StartRequest) -> Intake:
+        optional_versions = component_versions(request)
+        settings = await self.capabilities.current()
         run_ref = request.input.get("run_ref")
         if not isinstance(run_ref, str):
             raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_START_INVALID")
@@ -596,12 +627,14 @@ class ResearchExecution:
         if (
             launch.focused_scope is None
             and launch.program.personalization_approval_ref
+            and settings.enable_personalized_research
             and request.input.get("purpose") != "fulfilment"
         ):
             context = await self._personal_context(launch)
             assert self.personal_state is not None
-            await self.personal_state.bind(request.principal, launch, context)
-            personal = {"personal_context_fingerprint": fingerprint(context.model_payload())}
+            if context.outcome == "AVAILABLE" and context.narratives:
+                await self.personal_state.bind(request.principal, launch, context)
+                personal = {"personal_context_fingerprint": fingerprint(context.model_payload())}
         dialogue, dialogue_status, dialogue_limits = await self._dialogue(launch)
         history_refs = (
             await self.research_history.select(
@@ -656,7 +689,12 @@ class ResearchExecution:
                 "specialization_catalog_fingerprint": fingerprint(snapshot.model_dump(mode="json")),
                 "selected_specializations": [],
             }
-        if request.versions.capability_versions.get("world-continuity") == "v0.1":
+        if (
+            settings.enable_world_knowledge
+            and launch.focused_scope is None
+            and request.input.get("purpose") != "fulfilment"
+            and optional_versions.get("world-continuity") == "v0.1"
+        ):
             if self.world_knowledge is None:
                 raise ValueError("admitted continuity capability unavailable")
             intent = await self.canonical.get_version(
@@ -671,9 +709,7 @@ class ResearchExecution:
                 run_ref,
                 tuple(x.run_ref for x in historical),
                 intent.semantic_payload.goal.text if intent.semantic_payload.goal else "",
-                include_relationships=(
-                    request.versions.capability_versions.get("world-relationships") == "v0.1"
-                ),
+                include_relationships=(optional_versions.get("world-relationships") == "v0.1"),
             )
             continuity = {
                 "world_context": [x.model_dump(mode="json") for x in candidates],
@@ -743,7 +779,34 @@ class ResearchExecution:
 
     async def _dispatch_step(self, record: AgentRunRecord) -> StepResult:
         try:
+            run_ref = str(record.working_state["run_ref"])
+            completed = await self.sessions.completion(record.principal, run_ref)
+            if completed is not None:
+                launch = await self.sessions.launch(record.principal, run_ref)
+                if launch is None or not await self.sessions.program_ready(launch.program):
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_UNAVAILABLE")
+                authority = await self.authorization.authorize(
+                    AuthorizationRequest(
+                        principal=record.principal,
+                        action="pii.research.execute",
+                        resource_ref=run_ref,
+                    )
+                )
+                if (
+                    not authority.allowed
+                    or launch.start.agent_run_id != record.snapshot.agent_run_id
+                ):
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_EXECUTION_DENIED")
+                await self.tools.revalidate_evidence(record.principal, run_ref)
+                if self.world_knowledge:
+                    await self.world_knowledge.revalidate_run(record.principal, run_ref)
+                return StepResult(
+                    working_state=dict(record.working_state),
+                    result_ref="research-result:" + run_ref,
+                )
             if "personal_context_fingerprint" in record.working_state:
+                if not (await self.capabilities.current()).enable_personalized_research:
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PERSONALIZED_RESEARCH_DISABLED")
                 launch = await self.sessions.launch(
                     record.principal, str(record.working_state["run_ref"])
                 )
@@ -996,6 +1059,14 @@ class ResearchExecution:
             or not await self.sessions.program_ready(launch.program)
         ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_UNAVAILABLE")
+        optional_versions = component_versions(launch.start)
+        settings = await self.capabilities.current()
+        world_available = (
+            launch.focused_scope is None
+            and self.world_knowledge is not None
+            and settings.enable_world_knowledge
+            and optional_versions.get("world-knowledge") is not None
+        )
         dialogue, _, _ = await self._dialogue(launch)
         advisory_context: AdvisoryContext | None = None
         if "personal_context_fingerprint" in working:
@@ -1043,11 +1114,15 @@ class ResearchExecution:
                     raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FOCUSED_SPONSOR_UNAVAILABLE")
                 await self.focused_check(principal, launch)
             if advisory_context is not None:
+                if not settings.enable_personalized_research:
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PERSONALIZED_RESEARCH_DISABLED")
                 assert self.personalization is not None and self.personal_state is not None
                 if not await self.personalization.revalidate(principal, advisory_context):
                     raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_PERSONALIZATION_STALE")
                 await self.personal_state.check(principal, run_ref, advisory_context)
-            if record.snapshot.versions.capability_versions.get("world-continuity") == "v0.1":
+            if "continuity_epoch" in working:
+                if not settings.enable_world_knowledge:
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "WORLD_KNOWLEDGE_DISABLED")
                 if self.world_knowledge is None or type(working.get("continuity_epoch")) is not int:
                     raise ValueError("continuity assembly receipt missing")
                 expected_epoch = working["continuity_epoch"]
@@ -1067,7 +1142,7 @@ class ResearchExecution:
             if world_context:
                 if self.world_knowledge is None:
                     raise ValueError("world capability unavailable")
-                await self.world_knowledge.revalidate(principal, world_context)
+                await self.world_knowledge.revalidate_for_use(principal, world_context)
             current_dialogue, _, _ = await self._dialogue(launch)
             if fingerprint(
                 [turn.model_dump(mode="json") for turn in current_dialogue]
@@ -1168,7 +1243,7 @@ class ResearchExecution:
                 record.limits.max_tool_calls - record.snapshot.usage.tool_calls,
                 record.limits.max_model_calls
                 - record.snapshot.usage.model_calls
-                - (5 if launch.program.attention_approval_ref else 3),
+                - (5 if (await self.capabilities.current()).enable_attention_intelligence else 3),
             ),
         )
         refresh = getattr(self.tools, "refresh", None)
@@ -1270,14 +1345,8 @@ class ResearchExecution:
             advisory=json.loads(json.dumps(advisory_context.model_payload()))
             if advisory_context
             else None,
-            new_world_identity_refs=allocated_world_refs(run_ref)
-            if launch.focused_scope is None and launch.program.world_knowledge_approval_ref
-            else (),
-            world_knowledge_available=(
-                launch.focused_scope is None
-                and self.world_knowledge is not None
-                and launch.program.world_knowledge_approval_ref is not None
-            ),
+            new_world_identity_refs=allocated_world_refs(run_ref) if world_available else (),
+            world_knowledge_available=world_available,
             world_context=tuple(
                 WorldRevision.model_validate(x) for x in working.get("world_context", [])
             ),
@@ -1509,26 +1578,17 @@ class ResearchExecution:
         agent = ResearchAgent(
             specialization=specialization,
             qualification_provenance_version="v0.3"
-            if record.snapshot.versions.capability_versions.get("attention-qualifications")
-            == "v0.9"
+            if optional_versions.get("attention-qualifications") == "v0.9"
             else "v0.2"
-            if record.snapshot.versions.capability_versions.get("attention-qualifications")
-            == "v0.8"
+            if optional_versions.get("attention-qualifications") == "v0.8"
             else "v0.1",
-            qualification_provenance=record.snapshot.versions.capability_versions.get(
-                "attention-qualifications"
-            )
+            qualification_provenance=optional_versions.get("attention-qualifications")
             in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8", "v0.9"},
-            world_attention_boundary=(
-                record.snapshot.versions.capability_versions.get("world-attention-boundary")
-                == "v0.1"
-            ),
+            world_attention_boundary=(optional_versions.get("world-attention-boundary") == "v0.1"),
             model=model,
             max_output_tokens=record.limits.max_output_tokens,
             world_synthesis_version=(
-                "v0.3"
-                if record.snapshot.versions.capability_versions.get("world-synthesis") == "v0.3"
-                else "v0.2"
+                "v0.3" if optional_versions.get("world-synthesis") == "v0.3" else "v0.2"
             ),
         )
         decision = await agent.decide(context, operation_ref=action_ref + ":decide")
@@ -2050,10 +2110,7 @@ class ResearchExecution:
             model=model,
             specialization=specialization,
             max_output_tokens=min(5000, record.limits.max_output_tokens),
-            sufficiency_review=record.snapshot.versions.capability_versions.get(
-                "evidence-sufficiency"
-            )
-            == SUFFICIENCY_VERSION,
+            sufficiency_review=optional_versions.get("evidence-sufficiency") == SUFFICIENCY_VERSION,
         ).review(
             intent,
             proposal,
@@ -2067,30 +2124,24 @@ class ResearchExecution:
             historical_context=context.historical_context,
             original_dialogue=context.original_dialogue,
             qualification_provenance_version="v0.3"
-            if record.snapshot.versions.capability_versions.get("attention-qualifications")
-            == "v0.9"
+            if optional_versions.get("attention-qualifications") == "v0.9"
             else "v0.2"
-            if record.snapshot.versions.capability_versions.get("attention-qualifications")
-            == "v0.8"
+            if optional_versions.get("attention-qualifications") == "v0.8"
             else "v0.1",
-            qualification_provenance=record.snapshot.versions.capability_versions.get(
-                "attention-qualifications"
-            )
+            qualification_provenance=optional_versions.get("attention-qualifications")
             in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8", "v0.9"},
             attention_selection_available=(
-                record.snapshot.versions.capability_versions.get("attention-research-boundary")
-                == "v0.1"
+                optional_versions.get("attention-research-boundary") == "v0.1"
             ),
             dialogue_status=context.dialogue_status,
             dialogue_limitations=context.dialogue_limitations,
             world_knowledge_available=context.world_knowledge_available,
-            continuity_review=record.snapshot.versions.capability_versions.get("world-review")
-            in {"v0.5", "v0.6", "v0.7"},
+            continuity_review=optional_versions.get("world-review") in {"v0.5", "v0.6", "v0.7"},
             continuity_review_version=(
                 "v0.7"
-                if record.snapshot.versions.capability_versions.get("world-review") == "v0.7"
+                if optional_versions.get("world-review") == "v0.7"
                 else "v0.6"
-                if record.snapshot.versions.capability_versions.get("world-review") == "v0.6"
+                if optional_versions.get("world-review") == "v0.6"
                 else "v0.5"
             ),
         )
@@ -2173,9 +2224,7 @@ class ResearchExecution:
             return StepResult(working_state=state, result_ref="research-result:" + run_ref)
         composition = None
         selection = None
-        semantic_meaning = (
-            record.snapshot.versions.capability_versions.get("attention-meaning") == "v0.1"
-        )
+        semantic_meaning = optional_versions.get("attention-meaning") == "v0.1"
         reviewed_meaning = None
         brief_input = None
         admitted_capabilities = launch.start.input.get("admin_capabilities", {})
@@ -2195,7 +2244,8 @@ class ResearchExecution:
             )
         if (
             composition_enabled
-            and launch.program.attention_approval_ref
+            and (await self.capabilities.current()).enable_attention_intelligence
+            and optional_versions.get("attention") is not None
             and completion.disposition != "WITHHELD"
         ):
             if self.attention is None:
@@ -2225,12 +2275,10 @@ class ResearchExecution:
                     max_output_tokens=record.limits.max_output_tokens,
                     semantic_meaning=semantic_meaning,
                     qualifications=not semantic_meaning
-                    and record.snapshot.versions.capability_versions.get("attention-qualifications")
+                    and optional_versions.get("attention-qualifications")
                     in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8", "v0.9"},
                     qualification_shared_scope=not semantic_meaning
-                    and record.snapshot.versions.capability_versions.get(
-                        "attention-qualification-prompt"
-                    )
+                    and optional_versions.get("attention-qualification-prompt")
                     in {
                         "attention-proposal-v0.5",
                         "attention-proposal-v0.6",
@@ -2238,13 +2286,12 @@ class ResearchExecution:
                         "attention-proposal-v0.8",
                     },
                     qualification_partitions=not semantic_meaning
-                    and record.snapshot.versions.capability_versions.get("attention-qualifications")
+                    and optional_versions.get("attention-qualifications")
                     in {"v0.6", "v0.7", "v0.8", "v0.9"},
                     qualification_mechanical_coverage=not semantic_meaning
-                    and record.snapshot.versions.capability_versions.get("attention-qualifications")
-                    == "v0.9",
+                    and optional_versions.get("attention-qualifications") == "v0.9",
                     qualification_source_scopes=not semantic_meaning
-                    and record.snapshot.versions.capability_versions.get("attention-qualifications")
+                    and optional_versions.get("attention-qualifications")
                     in {"v0.7", "v0.8", "v0.9"},
                 )
                 selection = attention_selection(need, attention_decision)
@@ -2295,19 +2342,11 @@ class ResearchExecution:
                         "prompt_version": "brief-composition-v0.10"
                         if semantic_meaning
                         else "brief-composition-v0.9"
-                        if selection
-                        and record.snapshot.versions.capability_versions.get("brief-rendering")
-                        == "v0.2"
+                        if selection and optional_versions.get("brief-rendering") == "v0.2"
                         else "brief-composition-v0.8"
-                        if selection
-                        and record.snapshot.versions.capability_versions.get("brief-rendering")
-                        == "v0.1"
+                        if selection and optional_versions.get("brief-rendering") == "v0.1"
                         else "brief-composition-v0.7"
-                        if selection
-                        and record.snapshot.versions.capability_versions.get(
-                            "attention-qualifications"
-                        )
-                        == "v0.9"
+                        if selection and optional_versions.get("attention-qualifications") == "v0.9"
                         else "brief-composition-v0.6"
                         if selection and selection.qualification_catalog_version
                         else "brief-composition-v0.5"
@@ -2322,19 +2361,11 @@ class ResearchExecution:
                         "fidelity_version": "brief-fidelity-v0.12"
                         if semantic_meaning
                         else "brief-fidelity-v0.11"
-                        if selection
-                        and record.snapshot.versions.capability_versions.get("brief-rendering")
-                        == "v0.2"
+                        if selection and optional_versions.get("brief-rendering") == "v0.2"
                         else "brief-fidelity-v0.10"
-                        if selection
-                        and record.snapshot.versions.capability_versions.get("brief-rendering")
-                        == "v0.1"
+                        if selection and optional_versions.get("brief-rendering") == "v0.1"
                         else "brief-fidelity-v0.9"
-                        if selection
-                        and record.snapshot.versions.capability_versions.get(
-                            "attention-qualifications"
-                        )
-                        == "v0.9"
+                        if selection and optional_versions.get("attention-qualifications") == "v0.9"
                         else "brief-fidelity-v0.8"
                         if selection and selection.qualification_catalog_version
                         else "brief-fidelity-v0.7"
@@ -2357,19 +2388,15 @@ class ResearchExecution:
                     specialization=specialization,
                     max_output_tokens=min(5000, record.limits.max_output_tokens),
                     max_attempts=self.composition_attempts,
-                    rendering_contract_enabled=record.snapshot.versions.capability_versions.get(
-                        "brief-rendering"
-                    )
+                    rendering_contract_enabled=optional_versions.get("brief-rendering")
                     in {"v0.1", "v0.2"},
                     rendering_package_version=(
                         "brief-rendering-package-v0.2"
-                        if record.snapshot.versions.capability_versions.get("brief-rendering")
-                        == "v0.2"
+                        if optional_versions.get("brief-rendering") == "v0.2"
                         else "brief-rendering-package-v0.1"
                     ),
                     mechanical_coverage_enabled=not semantic_meaning
-                    and record.snapshot.versions.capability_versions.get("attention-qualifications")
-                    == "v0.9",
+                    and optional_versions.get("attention-qualifications") == "v0.9",
                 ).compose(
                     brief_input,
                     operation_ref=action_ref + ":brief",

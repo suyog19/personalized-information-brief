@@ -29,6 +29,7 @@ from pib.core.world import (
 from pib.identity.models import AuthorizationDecision, Principal
 from pib.model.models import ModelResponse, ModelUsage
 from pib.tools.models import ToolRequest
+from tests.capability_support import StaticCapabilities
 from tests.unit.test_research_review import proposal_fixture, review_fixture
 
 NOW = datetime(2026, 10, 15, tzinfo=UTC)
@@ -309,7 +310,9 @@ class Rights:
 def test_context_authorization_and_rights_precede_release_and_bind():
     async def exercise():
         repo, policy, rights = Repository(), Policy(False), Rights()
-        service = WorldKnowledge(repo, policy, rights)
+        service = WorldKnowledge(
+            repo, policy, rights, capabilities=StaticCapabilities(enable_world_knowledge=True)
+        )
         principal = Principal(user_id="fixture")
         assert await service.retrieve(principal, "new:run", WorldQuery()) == ()
         assert rights.checked == [] and repo.bound == [()]

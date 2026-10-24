@@ -3,6 +3,7 @@
 import asyncio
 from typing import Protocol
 
+from pib.application.capabilities import CapabilityReader, DisabledCapabilities
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.world import WorldQuery, WorldRevision, merge_world_context
 from pib.identity.models import AuthorizationRequest, Principal
@@ -21,9 +22,26 @@ class WorldKnowledge:
     MAX_SOURCE_CHECKS = 256
 
     def __init__(
-        self, repository: WorldRepository, authorization: AuthorizationPort, rights: WorldRights
+        self,
+        repository: WorldRepository,
+        authorization: AuthorizationPort,
+        rights: WorldRights,
+        *,
+        capabilities: CapabilityReader | None = None,
     ) -> None:
         self.repository, self.authorization, self.rights = repository, authorization, rights
+        self.capabilities = capabilities or DisabledCapabilities()
+
+    async def require_enabled(self) -> None:
+        if not (await self.capabilities.current()).enable_world_knowledge:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "WORLD_KNOWLEDGE_DISABLED")
+
+    async def revalidate_for_use(
+        self, principal: Principal, context: tuple[WorldRevision, ...]
+    ) -> None:
+        await self.require_enabled()
+        await self.revalidate(principal, context)
+        await self.require_enabled()
 
     async def revalidate(self, principal: Principal, context: tuple[WorldRevision, ...]) -> None:
         await self.repository.validate_context(principal, context)
@@ -55,6 +73,7 @@ class WorldKnowledge:
         require_complete: bool = False,
         related_to_refs: tuple[str, ...] = (),
     ) -> tuple[WorldRevision, ...]:
+        await self.require_enabled()
         query = WorldQuery.model_validate_json(query.model_dump_json())
         # One ranked snapshot, bounded overfetch plus one internal exhaustion sentinel.
         # Neither denied candidates nor candidate-window metadata leave this capability.
@@ -96,7 +115,9 @@ class WorldKnowledge:
             if checks > self.MAX_SOURCE_CHECKS:
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "WORLD_SELECTION_BOUND")
             await self.revalidate(principal, result)
+            await self.require_enabled()
             await self.repository.bind(principal, run_ref, result)
+            await self.require_enabled()
             return result
 
     async def assemble_continuity(
@@ -109,6 +130,7 @@ class WorldKnowledge:
         include_relationships: bool = False,
     ) -> tuple[tuple[WorldRevision, ...], int]:
         """Select candidates, never infer semantic identity or create knowledge."""
+        await self.require_enabled()
         if len(prior_runs) > 3:
             raise ValueError("continuity history exceeds bound")
         async with asyncio.timeout(60):
@@ -190,6 +212,7 @@ class WorldKnowledge:
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "WORLD_CONTINUITY_BOUND") from None
             if epoch != await self.repository.continuity_epoch(principal):
                 raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "WORLD_CONTINUITY_CHANGED")
+            await self.require_enabled()
             return context, epoch
 
 
@@ -223,4 +246,4 @@ class WorldResearchTool:
         if not isinstance(values, list):
             raise ValueError("invalid world retrieval receipt")
         context = tuple(WorldRevision.model_validate(x) for x in values)
-        await self.knowledge.revalidate(self.principal, context)
+        await self.knowledge.revalidate_for_use(self.principal, context)

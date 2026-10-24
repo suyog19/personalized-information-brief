@@ -10,6 +10,30 @@ from pib.application.capabilities import FLAGS, CapabilityPatch, CapabilitySetti
 from pib.application.models import ProductError
 from pib.application.provider_administration import is_admin
 from pib.identity.models import Principal
+from pib.memory.user_knowledge import KnowledgeDenied
+
+
+async def require_feedback_learning(
+    cx: AsyncConnection[dict[str, Any]], scope: str, refs: tuple[str, ...]
+) -> None:
+    """Fence new learning from governed feedback; historical reads stay available."""
+    settings = await PostgresCapabilities.in_transaction(cx, fence=True)
+    rows = await (
+        await cx.execute(
+            "SELECT DISTINCT feedback_ref FROM pii.feedback_learning_evidence "
+            "WHERE owner_scope=%s AND evidence_ref=ANY(%s)",
+            (scope, list(refs)),
+        )
+    ).fetchall()
+    for row in rows:
+        admitted = await (
+            await cx.execute(
+                "SELECT pii.feedback_adaptation_admitted(%s,%s) AS admitted",
+                (scope, row["feedback_ref"]),
+            )
+        ).fetchone()
+        if not settings.enable_feedback_adaptation or not admitted or not admitted["admitted"]:
+            raise KnowledgeDenied("Feedback adaptation unavailable for learning")
 
 
 class PostgresCapabilities:

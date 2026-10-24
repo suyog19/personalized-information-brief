@@ -1,6 +1,16 @@
+**24 October 2026: Epic #117 continuation.** Migrations 0048-0049 extend the same
+Admin controls to nine default-OFF switches. Use the existing Save capabilities /
+Refresh saved capabilities actions; changes need no application restart and grant
+no spending authority. Admin personalization ON still requires user consent and
+existing funded privacy/model configuration. Feedback adaptation OFF preserves
+submission and history; ON does not drain old feedback. Experimental Attention
+meaning v0.1 remains unavailable. This work was tested only on disposable resources;
+the owner DEV installation was not upgraded or modified.
+[Exact verification and restrictions](../implementation/epic117-remaining-admin-controls.md).
+
 **24 October 2026: Epic #117 feature-branch note.** New migrations 0045?0047 add
 installation capability settings, audit/privileges and recurring admission fences.
-All five switches default OFF. Existing Provider Administration contains separate
+The initial five switches default OFF; the continuation above adds four. Existing Provider Administration contains separate
 Save capabilities / Refresh saved capabilities actions; changing availability
 never funds an operation or calls a provider. This local candidate has focused
 unpaid browser acceptance, without real IAM/provider or Dapr acceptance. Public-source
