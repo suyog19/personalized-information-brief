@@ -10,6 +10,7 @@ from uuid import uuid4
 import httpx
 import pytest
 
+from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.research_lifecycle import PostgresResearchLifecycle
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
@@ -20,6 +21,7 @@ from pib.identity.models import Principal
 from pib.persistence.models import ConversationEvidence
 from pib.persistence.research_execution import utc_now
 from pib.runtime.models import RunStatus
+from tests.capability_support import set_capabilities
 from tests.integration.test_research_storage import RetentionPolicy, setup
 from tests.runtime.integrated_research_support import application, install
 from tests.runtime.test_integrated_research_workflow import Authentication, run
@@ -64,6 +66,12 @@ def test_background_recurring_research_publishes_briefs_and_supplies_history(
                 "cadence": meaning,
             },
         )
+        await set_capabilities(
+            db,
+            enable_brief_composition=True,
+            enable_recurring_monitoring=True,
+            enable_world_knowledge=mode == "brief-world-recurring",
+        )
         app, research, program = application(os.environ["PIB_TEST_POSTGRES_DSN"], mode)
         await install(app, program)
         # Retain the exact synthetic original expression behind this accepted fixture.
@@ -103,6 +111,9 @@ def test_background_recurring_research_publishes_briefs_and_supplies_history(
             async def wait_for_briefs(count):
                 async with asyncio.timeout(180):
                     while True:
+                        current = await PostgresCapabilities(db).current()
+                        assert current.enable_recurring_monitoring, "Recurring Admin capability OFF"
+                        assert current.enable_brief_composition, "Composition Admin capability OFF"
                         briefs = await research.briefs.list(owner, record.id)
                         if len(briefs["briefs"]) >= count:
                             return briefs
@@ -112,6 +123,15 @@ def test_background_recurring_research_publishes_briefs_and_supplies_history(
                         )
                         if monitoring_state["status"] in {"BLOCKED", "UNSUPPORTED", "EXPIRED"}:
                             pytest.fail("Recurring planning stopped: " + str(monitoring_state))
+                        if (
+                            latest["run"]
+                            and latest["run"]["status"] == "COMPLETED"
+                            and latest["run"].get("purpose") != "fulfilment"
+                        ):
+                            assert latest["run"].get("final_brief_status") == "PUBLISHED", (
+                                "Completed scheduled research without required publication: "
+                                + str(latest["run"].get("final_brief_status"))
+                            )
                         if latest["run"] and latest["run"]["status"] in {
                             "FAILED",
                             "CANCELLED",

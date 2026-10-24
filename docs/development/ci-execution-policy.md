@@ -67,8 +67,10 @@ python scripts/verify.py full
 
 FAST also accepts `--part python` or `--part web`. INTEGRATION expects an explicitly
 enabled disposable PostgreSQL/Dapr environment (`PIB_TEST_POSTGRES_DSN`,
-`PIB_TEST_DAPR=1`, and the Dapr sidecar endpoints). FULL additionally requires
-`PIB_TEST_POSTGRES_CONTAINER`, `PIB_TEST_DAPRD`, and `PIB_TEST_DAPRD_PID` for
+`PIB_TEST_DAPR=1`, `PIB_TEST_POSTGRES_CONTAINER`, and the Dapr sidecar endpoints).
+The selected disposable container is required by the fresh/upgrade migration
+witness even for INTEGRATION; the standard startup script labels it as TEST-owned.
+FULL additionally requires `PIB_TEST_DAPRD` and `PIB_TEST_DAPRD_PID` for
 database/sidecar failure injection. Never point these at a shared DEV database.
 Both integration profiles build the UI and manage the existing
 `tests.standard_local_server` synthetic consent fixture; port 18145 must be free.

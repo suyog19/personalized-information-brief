@@ -1,3 +1,12 @@
+**24 October 2026: PR #125 integration remediation is locally clean; HOLD hosted timing.**
+All 27 reported failures and 11 previously unfinished cases pass. The full local
+PostgreSQL/Dapr suite completed 626 PASS / 1 opt-in SKIP in 38m17.50s, with no unknown
+outcomes. No production code, migration or workflow changed. The measured local
+runtime does not establish margin for the existing 30-minute hosted job; any
+workflow partition or further hosted cycle needs separate owner authorization.
+Experimental Attention remains quarantined and Feedback effectiveness unproven.
+[Local correction and timing evidence](../implementation/epic117-pr125-integration-remediation.md).
+
 **24 October 2026: Epic #117 remaining Admin controls, local engineering checkpoint.**
 Stories #121-#124 extend the existing facility to nine default-OFF controls.
 Supported World/Attention paths, consent-bound personalization and feedback

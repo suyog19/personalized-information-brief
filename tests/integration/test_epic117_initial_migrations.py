@@ -1,7 +1,10 @@
 """Fresh and pre-epic upgrades on newly created, explicitly isolated databases."""
 
 import asyncio
+import json
 import os
+import re
+import subprocess
 from pathlib import Path
 from uuid import uuid4
 
@@ -32,19 +35,61 @@ ORIGINAL_FLAGS = (
 )
 
 
+def isolated_test_target(dsn):
+    """Accept the explicit disposable TEST cluster, never a Compose/DEV target."""
+    values = conninfo_to_dict(dsn)
+    assert not values.get("hostaddr") and not values.get("service"), "No alternate libpq route"
+    assert not os.environ.get("PGHOSTADDR") and not os.environ.get("PGSERVICE")
+    container = os.environ.get("PIB_TEST_POSTGRES_CONTAINER")
+    assert container and re.fullmatch(
+        r"pib_(?:[a-z0-9]+_)*tests(?:_[a-z0-9]+)*", values.get("dbname", "")
+    ), "Explicit TEST database required"
+    assert values.get("user") and values.get("port"), "Explicit TEST login and port required"
+    assert values.get("host") in {"127.0.0.1", "localhost", "::1", container}, (
+        "Local TEST host only"
+    )
+    info = json.loads(subprocess.check_output(["docker", "inspect", container]))[0]
+    labels = info["Config"].get("Labels") or {}
+    assert not labels.get("com.docker.compose.project") and not labels.get(
+        "com.pib.local-launcher"
+    ), "Owner DEV/Compose clusters are forbidden"
+    assert labels.get("pib.task") or os.environ.get("GITHUB_ACTIONS") == "true", (
+        "Labelled task-owned or hosted disposable TEST container required"
+    )
+    assert info["Config"]["Image"].startswith(("postgres:", "postgres@"))
+    if values["host"] == container:
+        assert values["port"] == "5432"
+    else:
+        ports = info["HostConfig"]["PortBindings"].get("5432/tcp") or []
+        allowed_binds = {"", "0.0.0.0", "::", "::1" if values["host"] == "::1" else "127.0.0.1"}
+        assert any(
+            p["HostPort"] == values["port"] and p.get("HostIp", "") in allowed_binds for p in ports
+        ), "TEST port/bind mismatch"
+    return values
+
+
 @pytest.mark.parametrize("upgrade", [False, True], ids=["fresh", "pre-epic-upgrade"])
 def test_fresh_and_pre_epic_upgrade_preserve_funding_and_source_policy(
     tmp_path, monkeypatch, upgrade
 ):
     async def scenario():
-        values = conninfo_to_dict(DSN)
-        assert values.get("host") == "127.0.0.1" and values.get("port") == "55417"
-        assert values.get("user") == "pib_test", "Task-owned cluster only"
+        values = isolated_test_target(DSN)
         name = "pib_epic117_migration_tests_" + uuid4().hex
         # Preserve each fixture database rather than erase historical test attempts.
         with psycopg.connect(DSN, autocommit=True) as cx:
+            identity = cx.execute(
+                "SELECT current_database(),current_user,pg_get_userbyid(datdba) "
+                "FROM pg_database WHERE datname=current_database()"
+            ).fetchone()
+            assert identity == (values["dbname"], values["user"], values["user"])
             cx.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
         isolated_dsn = make_conninfo(DSN, dbname=name)
+        with psycopg.connect(isolated_dsn) as cx:
+            identity = cx.execute(
+                "SELECT current_database(),current_user,pg_get_userbyid(datdba) "
+                "FROM pg_database WHERE datname=current_database()"
+            ).fetchone()
+            assert identity == (name, values["user"], values["user"])
         db = Database(isolated_dsn)
         original = program().model_dump(mode="json")
         first = tmp_path / "pre-epic"

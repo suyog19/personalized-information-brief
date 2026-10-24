@@ -726,11 +726,8 @@ def application(dsn, mode="supported", *, dapr_host=None):
     )
     versions = research_versions(program)
     sessions = PostgresResearchSessions(database)
-    capabilities = (
-        PostgresCapabilities(database)
-        if os.environ.get("PIB_TEST_ADMIN_CAPABILITIES") == "1"
-        else None
-    )
+    # Test and worker processes share current persisted Admin state, default OFF.
+    capabilities = PostgresCapabilities(database)
     operations = PostgresRuntimeRepository(database, versions)
     tools = RightsTools(database, sessions, mode)
     service = RuntimeService(
@@ -781,12 +778,12 @@ def application(dsn, mode="supported", *, dapr_host=None):
         from pib.application.attention import AttentionIntelligence
 
         execution.attention = research.attention = AttentionIntelligence(
-            PostgresAttentionRepository(database), authorization, tools
+            PostgresAttentionRepository(database), authorization, tools, capabilities=capabilities
         )
         research.briefs.attention = research.attention
     if mode in {"brief-world", "brief-world-recurring", "brief-attention-world"}:
         execution.world_knowledge = research.world_knowledge = WorldKnowledge(
-            PostgresWorldRepository(database), authorization, tools
+            PostgresWorldRepository(database), authorization, tools, capabilities=capabilities
         )
         research.briefs.world_knowledge = research.world_knowledge
         if research.attention:

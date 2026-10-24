@@ -10,6 +10,7 @@ import pytest
 from pib.application.services.research import ResearchApplicationService
 from pib.bootstrap.runtime_server import RuntimeAPI, product_api
 from pib.identity.models import Principal
+from tests.capability_support import set_capabilities
 from tests.runtime.integrated_research_support import application, install
 from tests.runtime.launch_diagnostics import observe_launch
 from tests.runtime.test_integrated_research_workflow import Authentication, run
@@ -45,6 +46,12 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
 
     async def exercise():
         app, research, program = application(DSN, "brief-" + mode)
+        await set_capabilities(
+            app.database,
+            enable_brief_composition=True,
+            enable_world_knowledge=mode in {"world", "attention-world"},
+            enable_attention_intelligence=mode.startswith("attention"),
+        )
         await install(app, program)
         product = product_api(app, Authentication())
         product.research = research

@@ -12,6 +12,7 @@ import httpx
 import pytest
 
 from pib.core.errors import PortError
+from tests.capability_support import set_capabilities
 
 sys.path.insert(0, str(Path(__file__).parent))
 import res_module_support as module  # noqa: E402
@@ -70,6 +71,13 @@ async def attribution(case):
 
 async def domain_journey(case):
     app, research, program = module.application(DSN)
+    if os.environ.get("PIB_TEST_RES_FINAL_FLOW") == "1":
+        await set_capabilities(
+            app.database,
+            enable_brief_composition=True,
+            enable_recurring_monitoring=True,
+            enable_attention_intelligence=True,
+        )
     await module.portfolio.base.install(app, program)
     authentication = journey.Authentication()
     product = journey.product_api(app, authentication)

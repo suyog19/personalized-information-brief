@@ -112,6 +112,11 @@ executions must not silently resume under new versions. Run the focused sufficie
 tests in [the implementation evidence](../quality/reports/res05-functional-implementation.md).
 Real model/provider execution still needs separate budget approval. Standalone
 PostgreSQL/Dapr pytest must have sole worker ownership of its isolated TEST runtime.
+Fresh/upgrade migration witnesses also require `PIB_TEST_POSTGRES_CONTAINER`
+to identify the disposable TEST cluster. The standard runtime-test startup script
+labels that container; owner DEV/Compose clusters are rejected. See the
+[CI execution policy](../development/ci-execution-policy.md) for the explicit
+INTEGRATION environment. Child migration databases and diagnostic attempts remain retained.
 [The RES-05 component study](../quality/reports/res05-semantic-evaluation.md) uses
 the existing budget/model ports and controlled Development sources. Its private
 allowance and retained failures must not be reset or reused as new authorization.
