@@ -8,6 +8,8 @@ from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
+from pib.adapters.postgres.capabilities import PostgresCapabilities
+
 if TYPE_CHECKING:
     from pib.bootstrap.feedback_execution import FeedbackDispatcher
 
@@ -89,6 +91,7 @@ def product_api(
         canonical,
         application.service.authorization,
         research,
+        capabilities=PostgresCapabilities(application.database),
     )
     configuration = application.repository.deployed_versions
     # Presentation invalidation follows presentation-relevant model identity only.
@@ -151,6 +154,7 @@ def product_api(
         if research and research.briefs and knowledge
         else None,
         administration=PostgresOperatorProviderControls(application.database),
+        capabilities=PostgresCapabilities(application.database),
         credentials=ProviderCredentials(
             configured_secret_store(), PostgresCredentialAudit(application.database)
         ),

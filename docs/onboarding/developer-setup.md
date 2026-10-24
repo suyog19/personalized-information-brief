@@ -1,3 +1,11 @@
+**24 October 2026: Epic #117 feature-branch note.** New migrations 0045?0047 add
+installation capability settings, audit/privileges and recurring admission fences.
+All five switches default OFF. Existing Provider Administration contains separate
+Save capabilities / Refresh saved capabilities actions; changing availability
+never funds an operation or calls a provider. Do not deploy this incomplete branch:
+public-source permission enforcement is still pending. Use only disposable test
+resources for its local verification. [Details](../implementation/epic117-admin-capability-controls.md).
+
 **23 October 2026: launcher personalization setup.** For the checkout-owned `dev.py`
 installation, use the [new knowledge setup commands](../development/developer-quickstart.md#personalization-setup-no-paid-calls).
 Legacy `scripts/local-dev.ps1` commands below target the separate owner stack.

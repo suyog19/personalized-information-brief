@@ -5,6 +5,7 @@ from typing import Any
 
 from psycopg.types.json import Jsonb
 
+from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.application.fulfilment import MonitoringSchedule
 from pib.application.models import ProductError, TrackingRecord
@@ -58,6 +59,13 @@ class PostgresMonitoring:
         plan = AcceptedFulfilmentPlan.model_validate_json(plan.model_dump_json())
         scope = owner_scope(principal)
         async with self.database.transaction() as cx:
+            if (
+                schedule.status in {"ACTIVE", "ASSESSING"}
+                and not (
+                    await PostgresCapabilities.in_transaction(cx, fence=True)
+                ).enable_recurring_monitoring
+            ):
+                raise ProductError("RECURRING_MONITORING_DISABLED")
             await self._lock(cx, scope, schedule.tracking_ref, schedule.edit_token)
             row = await (
                 await cx.execute(
@@ -131,6 +139,10 @@ class PostgresMonitoring:
         expected_runtime_ref: str | None = None,
     ) -> bool:
         async with self.database.transaction() as cx:
+            if not (
+                await PostgresCapabilities.in_transaction(cx, fence=True)
+            ).enable_recurring_monitoring:
+                return False
             row = await (
                 await cx.execute(
                     "UPDATE pii.fulfilment_occurrences SET "
@@ -203,6 +215,13 @@ class PostgresMonitoring:
     async def save(self, principal: Principal, schedule: MonitoringSchedule) -> MonitoringSchedule:
         scope = owner_scope(principal)
         async with self.database.transaction() as cx:
+            if (
+                schedule.status in {"ACTIVE", "ASSESSING"}
+                and not (
+                    await PostgresCapabilities.in_transaction(cx, fence=True)
+                ).enable_recurring_monitoring
+            ):
+                raise ProductError("RECURRING_MONITORING_DISABLED")
             await self._lock(cx, scope, schedule.tracking_ref, schedule.edit_token)
             row = await (
                 await cx.execute(
@@ -238,6 +257,13 @@ class PostgresMonitoring:
             raise ProductError("CONFLICT")
         scope = owner_scope(principal)
         async with self.database.transaction() as cx:
+            if (
+                status in {"ACTIVE", "ASSESSING"}
+                and not (
+                    await PostgresCapabilities.in_transaction(cx, fence=True)
+                ).enable_recurring_monitoring
+            ):
+                raise ProductError("RECURRING_MONITORING_DISABLED")
             await self._lock(cx, scope, schedule.tracking_ref, schedule.edit_token)
             row = await (
                 await cx.execute(
@@ -268,6 +294,10 @@ class PostgresMonitoring:
     ) -> dict[str, Any] | None:
         scope = owner_scope(principal)
         async with self.database.transaction() as cx:
+            if not (
+                await PostgresCapabilities.in_transaction(cx, fence=True)
+            ).enable_recurring_monitoring:
+                return None
             await self._lock(cx, scope, schedule.tracking_ref, schedule.edit_token)
             row = await (
                 await cx.execute(

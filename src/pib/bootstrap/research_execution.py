@@ -40,6 +40,7 @@ from pib.agents.research.skills import (
 )
 from pib.agents.research.specializations import default_specialization_catalog
 from pib.application.attention import AttentionIntelligence
+from pib.application.capabilities import CapabilityReader, DisabledCapabilities
 from pib.application.ports import TrackingRepository
 from pib.application.research import ResearchOperationGate
 from pib.application.research_history import ResearchHistoryPort
@@ -207,24 +208,12 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
                 if program.world_knowledge_approval_ref
                 else {}
             ),
-            **(
-                {
-                    "fulfilment": FULFILMENT_VERSION,
-                    "fulfilment-capabilities": FULFILMENT_CAPABILITY_VERSION,
-                    "research-history": "v0.1",
-                }
-                if program.recurring_approval_ref
-                else {}
-            ),
-            **(
-                {
-                    "brief-composer": COMPOSER_VERSION,
-                    "brief-fidelity": FIDELITY_VERSION,
-                    "final-brief-storage": "v0.1",
-                }
-                if program.brief_composition_approval_ref is not None
-                else {}
-            ),
+            "fulfilment": FULFILMENT_VERSION,
+            "fulfilment-capabilities": FULFILMENT_CAPABILITY_VERSION,
+            "research-history": "v0.1",
+            "brief-composer": COMPOSER_VERSION,
+            "brief-fidelity": FIDELITY_VERSION,
+            "final-brief-storage": "v0.1",
             **(
                 {
                     "attention": "v0.4",
@@ -440,6 +429,7 @@ class ResearchExecution:
         tracking: TrackingRepository | None = None,
         history: ConversationHistoryPort | None = None,
         composition_attempts: int = 2,
+        capabilities: CapabilityReader | None = None,
         personalization: PersonalizationPort | None = None,
         personal_state: PersonalResearchState | None = None,
         privacy: PrivacyReview | None = None,
@@ -449,6 +439,7 @@ class ResearchExecution:
         specialization_session: Callable[[Principal, str], Awaitable[SpecializationSession | None]]
         | None = None,
     ) -> None:
+        self.capabilities = capabilities or DisabledCapabilities()
         self.specialization_catalog = specialization_catalog or default_specialization_catalog()
         self.source_directory = source_directory or SourceDirectory()
         self.specialization_session = specialization_session
@@ -970,7 +961,14 @@ class ResearchExecution:
 
         specialization: SpecializationSession | None = None
 
+        composing = False
+
         async def context_check() -> None:
+            settings = await self.capabilities.current()
+            if composing and not settings.enable_brief_composition:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_COMPOSITION_DISABLED")
+            if launch.start.input.get("execution_key") and not settings.enable_recurring_monitoring:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RECURRING_MONITORING_DISABLED")
             if specialization is not None:
                 await specialization.revalidate()
             if not await self.sessions.program_ready(launch.program):
@@ -1409,10 +1407,10 @@ class ResearchExecution:
             output_token_price_usd=launch.program.output_token_price_usd,
         )
         if launch.start.input.get("purpose") == "fulfilment":
-            if launch.program.recurring_approval_ref is None:
-                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RECURRING_NOT_APPROVED")
+            if not (await self.capabilities.current()).enable_recurring_monitoring:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RECURRING_MONITORING_DISABLED")
             capabilities = fulfilment_capabilities(
-                brief_composition=launch.program.brief_composition_approval_ref is not None,
+                brief_composition=(await self.capabilities.current()).enable_brief_composition,
                 source_inspection=bool(source_scopes),
                 historical_context=self.research_history is not None,
                 source_discovery=discovery_available,
@@ -2119,9 +2117,13 @@ class ResearchExecution:
         )
         reviewed_meaning = None
         brief_input = None
-        if completion.disposition != "WITHHELD" and (
-            launch.program.attention_approval_ref or launch.program.brief_composition_approval_ref
-        ):
+        admitted_capabilities = launch.start.input.get("admin_capabilities", {})
+        composition_enabled = (
+            isinstance(admitted_capabilities, dict)
+            and admitted_capabilities.get("enable_brief_composition") is True
+            and (await self.capabilities.current()).enable_brief_composition
+        )
+        if completion.disposition != "WITHHELD" and composition_enabled:
             metadata = (
                 publication_source_catalog(sources, await self.sessions.permits(principal, run_ref))
                 if semantic_meaning
@@ -2130,7 +2132,11 @@ class ResearchExecution:
             brief_input = composition_input(
                 intent, completion, sources, publication_sources=metadata
             )
-        if launch.program.attention_approval_ref and completion.disposition != "WITHHELD":
+        if (
+            composition_enabled
+            and launch.program.attention_approval_ref
+            and completion.disposition != "WITHHELD"
+        ):
             if self.attention is None:
                 raise ValueError("approved attention capability unavailable")
             deadline = await self.attention.repository.deadline(principal, run_ref)
@@ -2206,7 +2212,7 @@ class ResearchExecution:
                 raise
 
         if (
-            launch.program.brief_composition_approval_ref is not None
+            composition_enabled
             and completion.disposition != "WITHHELD"
             and (selection is None or selection.communicate)
         ):
@@ -2220,7 +2226,10 @@ class ResearchExecution:
                     summary="Final brief composition admitted.",
                     occurred_at=utc_now(),
                     data={
-                        "approval_ref": launch.program.brief_composition_approval_ref,
+                        "admin_capabilities": (await self.capabilities.current()).model_dump(
+                            mode="json"
+                        ),
+                        "historical_approval_ref": launch.program.brief_composition_approval_ref,
                         "composer_version": "brief-composer-v0.1",
                         "prompt_version": "brief-composition-v0.10"
                         if semantic_meaning
@@ -2281,6 +2290,7 @@ class ResearchExecution:
             )
             try:
                 assert brief_input is not None
+                composing = True
                 composition = await BriefComposer(
                     model,
                     specialization=specialization,
@@ -2306,6 +2316,7 @@ class ResearchExecution:
                     selection=selection,
                     communication_meaning=reviewed_meaning,
                 )
+                composing = False
             except Exception:
                 # Persist a truthful failure without swallowing uncertain charges.
                 await self.sessions.event(
@@ -2319,6 +2330,7 @@ class ResearchExecution:
                         occurred_at=utc_now(),
                     ),
                 )
+                composing = False
                 # Retain evaluated research independently of final communication.
                 # Its publication fence still applies; the failed Runtime state
                 # and missing final record prevent any successful-final claim.

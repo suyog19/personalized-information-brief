@@ -3,6 +3,7 @@
 from typing import Any, Protocol
 
 from pib.application.attention import AttentionIntelligence
+from pib.application.capabilities import CapabilityReader, DisabledCapabilities
 from pib.application.models import ProductError, TrackingRecord
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.ports import TrackingRepository
@@ -97,7 +98,9 @@ class ResearchApplicationService:
         versions: VersionEnvelope,
         briefs: BriefApplicationService | None = None,
         final_briefs: BriefDiagnostics | None = None,
+        capabilities: CapabilityReader | None = None,
     ) -> None:
+        self.capabilities = capabilities or DisabledCapabilities()
         self.tracking, self.canonical, self.sessions = tracking, canonical, sessions
         self.orchestrator, self.authorization, self.rights = orchestrator, authorization, rights
         self.program, self.versions = program, versions
@@ -211,8 +214,11 @@ class ResearchApplicationService:
     ) -> dict[str, Any]:
         if self.external_activity_only:
             raise ProductError("UNAVAILABLE")
-        if execution_key is not None and self.program.recurring_approval_ref is None:
-            raise ProductError("UNAVAILABLE")
+        if (
+            execution_key is not None
+            and not (await self.capabilities.current()).enable_recurring_monitoring
+        ):
+            raise ProductError("RECURRING_MONITORING_DISABLED")
         record = await self._owned(principal, identity)
         if record.edit_token != token or record.state != "saved":
             raise ProductError("CONFLICT")
@@ -277,6 +283,12 @@ class ResearchApplicationService:
             runtime_run_ref=runtime_ref,
             idempotency_key="research:" + stable,
         )
+        recovered = await self.sessions.launch(principal, run_ref)
+        if recovered is not None:
+            if await self.sessions.runtime_record(principal, run_ref) is None:
+                await self.orchestrator.start_research(recovered.start)
+            return await self.read(principal, identity, run_ref)
+        capability_settings = await self.capabilities.current()
         start = StartRequest(
             agent_run_id=runtime_ref,
             principal=principal,
@@ -284,6 +296,7 @@ class ResearchApplicationService:
             idempotency_key=admission.idempotency_key,
             input={
                 "run_ref": run_ref,
+                "admin_capabilities": capability_settings.model_dump(mode="json"),
                 "tracking_ref": identity,
                 "conversation_id": conversation,
                 "canonical_ref": record.canonical_ref,

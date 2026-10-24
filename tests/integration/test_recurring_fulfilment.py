@@ -22,14 +22,17 @@ pytestmark = pytest.mark.skipif(not DSN, reason="disposable PostgreSQL required"
 
 async def save_fixture_plan(repo, owner, schedule, *, valid_for=None, invalid_fingerprint=False):
     """Synthetic accepted authority for storage tests only; not a semantic acceptance."""
+    from pib.adapters.postgres.capabilities import PostgresCapabilities
+    from pib.application.capabilities import CapabilityPatch
     from pib.bootstrap.research_execution import research_versions
 
-    approved = program().model_copy(
-        update={
-            "recurring_approval_ref": "UNPAID_FIXTURE",
-            "brief_composition_approval_ref": "UNPAID_FIXTURE",
-        }
+    controls = PostgresCapabilities(repo.database)
+    current = await controls.current()
+    await controls.update(
+        Principal(user_id="synthetic-admin", roles=("ADMIN",)),
+        CapabilityPatch(expected_version=current.version, enable_recurring_monitoring=True),
     )
+    approved = program()
     now = datetime.now(UTC)
     deadline = min(
         approved.expires_at,
@@ -240,8 +243,22 @@ def test_monitoring_http_authorization_controls_and_pause_survives_reassessment(
         )
         db, owner, tracking, _, record, *_ = values
         repo = PostgresMonitoring(db)
+        from pib.adapters.postgres.capabilities import PostgresCapabilities
+        from pib.application.capabilities import CapabilityPatch
+
+        controls = PostgresCapabilities(db)
+        settings = await controls.current()
+        await controls.update(
+            Principal(user_id="synthetic-admin", roles=("ADMIN",)),
+            CapabilityPatch(expected_version=settings.version, enable_recurring_monitoring=True),
+        )
         service = FulfilmentService(
-            repo, tracking, PostgresCanonicalIntentRepository(db), RetentionPolicy(), None
+            repo,
+            tracking,
+            PostgresCanonicalIntentRepository(db),
+            RetentionPolicy(),
+            None,
+            capabilities=controls,
         )
         one_shot = await setup()
         candidates = await repo.records("")

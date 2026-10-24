@@ -7,6 +7,7 @@ from typing import Any, Protocol, TypeVar
 
 from pydantic import ValidationError
 
+from pib.application.capabilities import CapabilityAdministration, CapabilityPatch
 from pib.application.fulfilment import FulfilmentService
 from pib.application.knowledge_product import (
     ControlMutation,
@@ -91,7 +92,9 @@ class ProductAPI:
         conversations: ConversationApplicationService | None = None,
         administration: ProviderAdministration | None = None,
         credentials: ProviderCredentials | None = None,
+        capabilities: CapabilityAdministration | None = None,
     ) -> None:
+        self.capabilities = capabilities
         self.administration = administration
         self.credentials = credentials
         self.conversations = conversations
@@ -146,6 +149,24 @@ class ProductAPI:
                     raise ProductError("NOT_FOUND")
                 if scope.get("query_string", b""):
                     raise ProductError("INVALID_REQUEST")
+                if path == "/api/v1/admin/capabilities":
+                    if self.capabilities is None:
+                        raise ProductError("UNAVAILABLE")
+                    if method == "GET":
+                        settings = await self.capabilities.read(principal)
+                    elif method == "PATCH":
+                        if (
+                            headers.get(b"content-type", b"").split(b";", 1)[0]
+                            != b"application/json"
+                        ):
+                            raise ProductError("INVALID_REQUEST")
+                        settings = await self.capabilities.update(
+                            principal, parse(CapabilityPatch, await self.body(receive))
+                        )
+                    else:
+                        raise ProductError("NOT_FOUND")
+                    await self.reply(send, 200, settings.model_dump(mode="json"))
+                    return
                 credential_route = re.fullmatch(
                     r"/api/v1/admin/providers/([a-z][a-z0-9_]{0,63})/credential", path
                 )

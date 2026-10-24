@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { CapabilityAdmin } from './CapabilityAdmin'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, request } from './api'
 import { ProviderCredential } from './ProviderCredential'
 import type { CredentialDraft, CredentialStatus } from './ProviderCredential'
@@ -26,6 +27,8 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
   token: string; onBack: () => void; onExpired: () => void
   onNavigationState?: (state: ProviderNavigationState) => void
 }) {
+  const [capabilityState, setCapabilityState] = useState<ProviderNavigationState>('clean')
+  const capabilityNavigation = useCallback((state: ProviderNavigationState) => setCapabilityState(state), [])
   const [saved, setSaved] = useState<Provider[]>([])
   const [draft, setDraft] = useState<Provider[]>([])
   const [models, setModels] = useState<string[]>([])
@@ -94,9 +97,9 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
   useEffect(() => {
-    onNavigationState?.(busy ? 'saving' : dirty ? 'dirty' : 'clean')
+    onNavigationState?.(busy || capabilityState === 'saving' ? 'saving' : dirty || capabilityState === 'dirty' ? 'dirty' : 'clean')
     return () => onNavigationState?.('clean')
-  }, [busy, dirty, onNavigationState])
+  }, [busy, dirty, capabilityState, onNavigationState])
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => { if (dirty || busy) { event.preventDefault(); event.returnValue = '' } }
     addEventListener('beforeunload', warn)
@@ -197,10 +200,11 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
 
   function discard() { setDraft(saved); setSecrets({}); setMessage('Pending changes discarded.'); setError('') }
   return <section>
-    <button className="quiet" disabled={busy} onClick={() => {
-      if (onNavigationState || !dirty || window.confirm('Discard unsaved provider changes and leave?')) onBack()
+    <button className="quiet" disabled={busy || capabilityState === 'saving'} onClick={() => {
+      if (onNavigationState || (!dirty && capabilityState === 'clean') || window.confirm('Discard unsaved administration changes and leave?')) onBack()
     }}>‹ Back</button>
     <h1>Provider Administration</h1>
+    {!denied && <CapabilityAdmin key={token} token={token} onExpired={onExpired} onNavigationState={capabilityNavigation} />}
     <p>Budget — not yet enforced. Provider budgets are informational. Existing financial safeguards continue to apply.
       Brave Web and News share one provider setting. Zero means unset.</p>
     <button className="quiet" disabled={busy || loading || denied} onClick={() => void refresh()}>Refresh saved values</button>

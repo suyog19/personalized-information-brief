@@ -170,6 +170,11 @@ async def migrate_database(
                 encoding="utf-8"
             )
         )
+        await connection.execute(
+            (migrations_directory / "0046_admin_capability_privileges.sql").read_text(
+                encoding="utf-8"
+            )
+        )
 
 
 def main() -> None:

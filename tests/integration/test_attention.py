@@ -148,7 +148,7 @@ async def prepared(personal=False, principal=None):
         }
     )
     values, sessions, launch, intent, permit = await integrated_fixture(
-        approved, principal=principal
+        approved, principal=principal, enable_composition=True
     )
     db, owner, _, _, record, admission, _, source, proposal = values
     now = datetime.now(UTC)

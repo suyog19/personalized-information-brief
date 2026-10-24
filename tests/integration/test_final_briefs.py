@@ -29,7 +29,7 @@ pytestmark = pytest.mark.skipif(
 
 
 async def prepared(lifetime=None, *, public_research=False):
-    values, sessions, launch, intent, permit = await integrated_fixture()
+    values, sessions, launch, intent, permit = await integrated_fixture(enable_composition=True)
     db, owner, tracking, orchestrator, record, admission, _, source, proposal = values
     if lifetime is not None:
         permit = permit.model_copy(
@@ -288,7 +288,7 @@ def test_multiple_briefs_for_same_need_are_chronological_and_cursor_scoped():
                     update={
                         "agent_run_id": new_admission.runtime_run_ref,
                         "idempotency_key": new_admission.idempotency_key,
-                        "input": {"run_ref": new_ref},
+                        "input": {**original.start.input, "run_ref": new_ref},
                     }
                 ),
             }

@@ -1,5 +1,22 @@
 # Final briefing contract v0.1
 
+## Admin availability amendment ? 24 October 2026 (local candidate)
+
+For new execution, `enable_brief_composition` is the operational capability switch.
+The original `brief_composition_approval_ref` is retained as historical attribution,
+not a second enablement requirement. New research records the admitted settings in
+its immutable start input. Only a new run admitted with composition ON is eligible;
+current OFF prevents subsequent Composer/Fidelity model operations. A final short
+PostgreSQL admission fence suppresses new composition publication after OFF while
+retaining independently evaluated research and all prior Runtime financial receipts.
+A completed research result cannot later acquire a first composition receipt.
+Existing published briefs retain their normal read/rights/retention lifecycle.
+Funding, provider controls, independent evaluation/fidelity and publication authority
+remain mandatory. No Admin update triggers a model call. The public-source storage
+versus passage-display question remains unresolved in this candidate; this amendment
+does not broaden any source licence. Historical versions below remain intact.
+
+
 ## Cluster 4 opt-in selection extension, 16 October 2026
 
 The owner-approved [Attention Intelligence record](../architecture/cluster4-attention-intelligence-v0.1.md)

@@ -62,7 +62,21 @@ def test_additive_upgrade_blocks_legacy_active_without_adopting_purged_plans(mon
                 next_due=cadence.starts_at,
                 created_at=cadence.starts_at,
             )
-            await repo.save(owner, schedule)
+            # Seed the historical schema using its original storage shape. The
+            # current adapter correctly requires capability tables absent in v20.
+            from psycopg.types.json import Jsonb
+
+            async with db.transaction() as cx:
+                await cx.execute(
+                    "INSERT INTO pii.fulfilment_schedules"
+                    "(owner_scope,tracking_ref,schedule_ref,body) VALUES(%s,%s,%s,%s)",
+                    (
+                        owner_scope(owner),
+                        record.id,
+                        schedule.schedule_ref,
+                        Jsonb(schedule.model_dump(mode="json")),
+                    ),
+                )
             saved.append((owner, record, status))
         await db.migrate(Path("migrations/0021_accepted_fulfilment_plans.sql"))
         for owner, record, prior in saved:
@@ -102,8 +116,15 @@ async def service_fixture(*, valid_for=None, invalid_fingerprint=False):
     research = SimpleNamespace(
         program=program, versions=research_versions(program), available=available, briefs=None
     )
+    from pib.adapters.postgres.capabilities import PostgresCapabilities
+
     service = FulfilmentService(
-        repo, tracking, PostgresCanonicalIntentRepository(db), RetentionPolicy(), research
+        repo,
+        tracking,
+        PostgresCanonicalIntentRepository(db),
+        RetentionPolicy(),
+        research,
+        capabilities=PostgresCapabilities(db),
     )
     return values, repo, schedule, plan, service
 

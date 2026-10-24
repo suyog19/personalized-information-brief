@@ -1,5 +1,11 @@
 # Local PIB development
 
+> Epic #117 local candidate: capability switches default OFF and use the existing
+> Admin page. This incomplete feature branch is for isolated engineering verification;
+> global public-source enforcement is pending. It has not been deployed to an existing
+> owner installation. See [the report](../implementation/epic117-admin-capability-controls.md).
+
+
 Install **Git, Python 3.11 and Docker with Compose v2** (Linux containers).
 On macOS/Windows, start Docker Desktop and enable file sharing for the checkout.
 Containers use the existing Linux amd64 lock/images; Apple Silicon uses Docker

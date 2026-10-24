@@ -1,3 +1,16 @@
+**24 October 2026: Admin capability availability candidate (Epic #117).** A single
+PostgreSQL singleton and immutable audit feed authenticated Admin partial updates
+and current operation-time reads. Five switches default OFF. Composition and
+recurring monitoring availability replace the old feature-enable use of programme
+references; financial/task authority and original programme fingerprints remain.
+New research pins settings attribution at admission; current OFF also fences
+subsequent composer operations and final persistence. No historical composition
+backfill is allowed. Recurring OFF preserves schedule/plan/user states and prevents
+new activation/dispatch. Existing latest-only missed-occurrence policy remains.
+Public-source flags are persisted but enforcement is not yet implemented pending
+the source-text publication boundary decision. This local candidate is incomplete.
+[Evidence and limitations](../implementation/epic117-admin-capability-controls.md).
+
 **23 October 2026: PR #116 focused closure.** Existing installations rebuild with
 `up --build` before using newly packaged knowledge diagnostics. Browser session
 termination (successful logout or HTTP 401) clears owner-authored task/edit drafts

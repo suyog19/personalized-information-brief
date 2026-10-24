@@ -45,3 +45,14 @@ it('loads earlier scheduled investigations with an owner-scoped cursor', async (
   expect(await screen.findByText('Missed while offline')).toBeInTheDocument()
   expect(screen.getAllByRole('listitem')).toHaveLength(2)
 })
+
+
+it('distinguishes operator disable from an owner pause and preserves history', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ...active, status: 'PAUSED', operator_enabled: false }))))
+  render(<Monitoring token="fixture" id="trk_test" etag={'"version"'} onExpired={vi.fn()} />)
+  expect(await screen.findByText('Paused')).toBeInTheDocument()
+  expect(screen.getByText(/disabled by an administrator/)).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Resume monitoring' })).toBeDisabled()
+  expect(screen.queryByText(/Next investigation:/)).toBeNull()
+  expect(screen.getByRole('link', { name: 'View resulting brief' })).toBeInTheDocument()
+})

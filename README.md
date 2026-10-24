@@ -1,3 +1,11 @@
+**24 October 2026: Epic #117 local implementation in progress.** One audited,
+versioned Admin settings facility persists five default-OFF switches. Composition
+and recurring admission now use current Admin availability while preserving funding,
+owner decisions and historical attribution. Global public-source enforcement is
+pending the retention-versus-passage-display contract decision; this branch is not
+ready for a consolidated PR or rollout. No paid calls or owner DEV changes.
+[Implementation and verification](docs/implementation/epic117-admin-capability-controls.md).
+
 **23 October 2026: local launcher knowledge setup.** Explicit
 `python dev.py initialize-knowledge`, `invalidate-knowledge` and `knowledge-preflight`
 commands use this checkout's database and independent read-only runtime authority.

@@ -9,6 +9,7 @@ from typing import Any
 from psycopg.types.json import Jsonb
 
 from pib.adapters.postgres.attention import validate_persisted_selection
+from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.final_briefs import store_final_brief
 from pib.adapters.postgres.research import (
@@ -303,6 +304,11 @@ class PostgresResearchSessions:
         body = launch.model_dump(mode="json")
         digest, scope = fingerprint(body), owner_scope(principal)
         async with self.database.transaction() as cx:
+            if launch.start.input.get("execution_key"):
+                if not (
+                    await PostgresCapabilities.in_transaction(cx, fence=True)
+                ).enable_recurring_monitoring:
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RECURRING_MONITORING_DISABLED")
             await locked_run(cx, scope, launch.admission.run_ref)
             prior = await (
                 await cx.execute(
@@ -313,16 +319,25 @@ class PostgresResearchSessions:
             ).fetchone()
             if prior:
                 if prior["fingerprint"] != digest:
-                    raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_LAUNCH_CONFLICT")
+                    # The first admission pins availability. Concurrent/retried
+                    # identical commands may observe a newer settings version,
+                    # but must recover that original pin rather than rebind it.
+                    commands = []
+                    for value in (prior["body"], body):
+                        start = value["start"]
+                        command_input = {
+                            key: item
+                            for key, item in start["input"].items()
+                            if key != "admin_capabilities"
+                        }
+                        commands.append({**value, "start": {**start, "input": command_input}})
+                    if commands[0] != commands[1]:
+                        raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_LAUNCH_CONFLICT")
                 return ResearchLaunch.model_validate(prior["body"])
             await cx.execute(
                 "INSERT INTO pii.research_launches VALUES(%s,%s,%s,%s,%s)",
                 (scope, launch.admission.run_ref, launch.program.program_ref, digest, Jsonb(body)),
             )
-            if launch.start.input.get("execution_key"):
-                if launch.program.recurring_approval_ref is None:
-                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RECURRING_NOT_APPROVED")
-                await locked_run(cx, scope, launch.admission.run_ref)
         return launch
 
     async def launch(self, principal: Principal, run_ref: str) -> ResearchLaunch | None:
@@ -540,6 +555,14 @@ class PostgresResearchSessions:
         body, scope = completion.model_dump(mode="json"), owner_scope(principal)
         digest = fingerprint(body)
         async with self.database.transaction() as cx:
+            if composition is not None:
+                settings = await PostgresCapabilities.in_transaction(cx, fence=True)
+                admitted = launch.start.input.get("admin_capabilities", {}) if launch else {}
+                if not settings.enable_brief_composition or not (
+                    isinstance(admitted, dict) and admitted.get("enable_brief_composition") is True
+                ):
+                    # Costs/Runtime receipts survive; the evaluated research can still finish.
+                    composition = None
             if composition is not None and composition.selection is not None:
                 await validate_persisted_selection(cx, scope, run_ref, composition.selection)
             if completion.proposal.world_knowledge:
@@ -897,6 +920,18 @@ class PostgresResearchSessions:
                 if prior["fingerprint"] != digest:
                     raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_COMPLETION_CONFLICT")
                 if composition is not None:
+                    receipt = await (
+                        await cx.execute(
+                            "SELECT 1 FROM pii.brief_compositions "
+                            "WHERE owner_scope=%s AND run_ref=%s",
+                            (scope, run_ref),
+                        )
+                    ).fetchone()
+                    if receipt is None:
+                        raise fail(
+                            ErrorCategory.AUTHORIZATION_DENIED,
+                            "COMPLETED_RESEARCH_NOT_COMPOSABLE",
+                        )
                     await store_final_brief(
                         cx, scope, run_ref, intent, completion, commit_sources, composition
                     )

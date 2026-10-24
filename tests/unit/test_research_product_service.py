@@ -624,8 +624,11 @@ def test_linked_rerun_lost_ack_reuses_exact_successor_without_restarting_complet
 def test_scheduled_admission_does_not_consume_the_on_demand_identity():
     async def exercise():
         service, record, _, _, _, orchestrator, _, _ = service_fixture()
-        service.program = service.program.model_copy(
-            update={"recurring_approval_ref": "UNPAID_FIXTURE_ONLY"}
+        from unittest.mock import AsyncMock
+        from pib.application.capabilities import CapabilitySettings
+
+        service.capabilities = SimpleNamespace(
+            current=AsyncMock(return_value=CapabilitySettings(enable_recurring_monitoring=True))
         )
         scheduled = await service.start(
             OWNER, record.id, record.edit_token, execution_key="occ_fixture"

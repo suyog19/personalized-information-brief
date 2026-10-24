@@ -14,6 +14,7 @@ from pydantic import Field, JsonValue, ValidationError, field_validator
 from pib.adapters.model.provider_control import DatabaseControlledOpenAI
 from pib.adapters.postgres.attention import PostgresAttentionRepository
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
+from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.final_briefs import PostgresFinalBriefs
 from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
@@ -525,6 +526,7 @@ def compose_research(
         execution=(
             execution := ResearchExecution(
                 model=research_model,
+                capabilities=PostgresCapabilities(application.database),
                 operations=operations,
                 sessions=sessions,
                 artifacts=sessions.artifacts,
@@ -560,6 +562,7 @@ def compose_research(
         authorization=application.service.authorization,
         rights=tools,
         program=configuration.program,
+        capabilities=PostgresCapabilities(application.database),
         versions=versions,
         briefs=BriefApplicationService(
             PostgresTrackingRepository(application.database),

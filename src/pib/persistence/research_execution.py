@@ -68,8 +68,6 @@ class ResearchProgram(Contract):
             raise ValueError("specialization grants need distinct bounded identifiers")
         if self.communication_meaning_version and not self.attention_approval_ref:
             raise ValueError("reviewed communication meaning requires approved Attention")
-        if self.attention_approval_ref and self.brief_composition_approval_ref is None:
-            raise ValueError("attention requires approved final communication scope")
         if self.uat_reserve_usd >= self.approved_budget_usd:
             raise ValueError("UAT reserve must leave a development allowance")
         if self.limits.max_attempts != 1 or self.limits.max_tool_calls < 1:

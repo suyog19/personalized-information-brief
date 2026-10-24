@@ -55,7 +55,9 @@ def program():
     )
 
 
-async def integrated_fixture(approved_program=None, principal=None, semantic_payload=None):
+async def integrated_fixture(
+    approved_program=None, principal=None, semantic_payload=None, *, enable_composition=False
+):
     values = await setup(principal=principal, semantic_payload=semantic_payload)
     db, owner, _, _, record, admission, _, observation, publication = values
     observation = observation.model_copy(
@@ -82,12 +84,24 @@ async def integrated_fixture(approved_program=None, principal=None, semantic_pay
             )
         ).fetchone()
     canonical = CanonicalIntent.model_validate(row["body"])
+    from pib.adapters.postgres.capabilities import PostgresCapabilities
+    from pib.application.capabilities import CapabilityPatch
+
+    settings = await PostgresCapabilities(db).current()
+    if enable_composition:
+        settings = await PostgresCapabilities(db).update(
+            Principal(user_id="synthetic-admin", roles=("ADMIN",)),
+            CapabilityPatch(expected_version=settings.version, enable_brief_composition=True),
+        )
     start = StartRequest(
         agent_run_id=admission.runtime_run_ref,
         principal=owner,
         agent_definition=record.start.agent_definition,
         idempotency_key=admission.idempotency_key,
-        input={"run_ref": admission.run_ref},
+        input={
+            "run_ref": admission.run_ref,
+            "admin_capabilities": settings.model_dump(mode="json"),
+        },
         versions=record.start.versions,
         limits=approved.limits,
     )
