@@ -1,0 +1,147 @@
+{
+  "database": "pib_epic117_behavior8_tests",
+  "assertions": "PASS",
+  "runs": [
+    {
+      "run_ref": "res_419b6ef585837149ca8196e38d4c173d",
+      "input": {
+        "run_ref": "res_419b6ef585837149ca8196e38d4c173d",
+        "rerun_of": "res_6599844b6f692d1c8cbfa812e6a4492a",
+        "tracking_ref": "trk_e5676af043744fb49767d4198bfd068e",
+        "canonical_ref": "intent:e9edef2ae04d4dd3a2ca8b08f3a386de",
+        "conversation_id": "conversation:e5676af043744fb49767d4198bfd068e",
+        "canonical_version": 1,
+        "admin_capabilities": {
+          "version": 2,
+          "allow_fetch_all_public": true,
+          "allow_store_all_public": true,
+          "allow_inspect_all_public": true,
+          "enable_brief_composition": true,
+          "enable_recurring_monitoring": false
+        }
+      },
+      "status": "COMPLETED",
+      "permits": 1,
+      "briefs": 1,
+      "assessment": "SUFFICIENT"
+    },
+    {
+      "run_ref": "res_6599844b6f692d1c8cbfa812e6a4492a",
+      "input": {
+        "run_ref": "res_6599844b6f692d1c8cbfa812e6a4492a",
+        "tracking_ref": "trk_e5676af043744fb49767d4198bfd068e",
+        "canonical_ref": "intent:e9edef2ae04d4dd3a2ca8b08f3a386de",
+        "conversation_id": "conversation:e5676af043744fb49767d4198bfd068e",
+        "canonical_version": 1,
+        "admin_capabilities": {
+          "version": 1,
+          "allow_fetch_all_public": true,
+          "allow_store_all_public": true,
+          "allow_inspect_all_public": true,
+          "enable_brief_composition": false,
+          "enable_recurring_monitoring": false
+        }
+      },
+      "status": "COMPLETED",
+      "permits": 1,
+      "briefs": 0,
+      "assessment": "SUFFICIENT"
+    },
+    {
+      "run_ref": "res_7cb0b3c3e1020e1f4b1f46febd21ad72",
+      "input": {
+        "purpose": "fulfilment",
+        "run_ref": "res_7cb0b3c3e1020e1f4b1f46febd21ad72",
+        "tracking_ref": "trk_e5676af043744fb49767d4198bfd068e",
+        "canonical_ref": "intent:e9edef2ae04d4dd3a2ca8b08f3a386de",
+        "execution_key": "sch_d7272bb298f233f1234767adf528bbed:plan:0",
+        "conversation_id": "conversation:e5676af043744fb49767d4198bfd068e",
+        "canonical_version": 1,
+        "admin_capabilities": {
+          "version": 4,
+          "allow_fetch_all_public": true,
+          "allow_store_all_public": true,
+          "allow_inspect_all_public": true,
+          "enable_brief_composition": true,
+          "enable_recurring_monitoring": true
+        }
+      },
+      "status": "COMPLETED",
+      "permits": 0,
+      "briefs": 0,
+      "assessment": null
+    },
+    {
+      "run_ref": "res_85f45efcd52e06fc76fe2164b3d64e79",
+      "input": {
+        "purpose": "research",
+        "run_ref": "res_85f45efcd52e06fc76fe2164b3d64e79",
+        "tracking_ref": "trk_e5676af043744fb49767d4198bfd068e",
+        "canonical_ref": "intent:e9edef2ae04d4dd3a2ca8b08f3a386de",
+        "execution_key": "occ_5698985d2f48111cda9f8cca523558bf",
+        "conversation_id": "conversation:e5676af043744fb49767d4198bfd068e",
+        "canonical_version": 1,
+        "admin_capabilities": {
+          "version": 4,
+          "allow_fetch_all_public": true,
+          "allow_store_all_public": true,
+          "allow_inspect_all_public": true,
+          "enable_brief_composition": true,
+          "enable_recurring_monitoring": true
+        }
+      },
+      "status": "COMPLETED",
+      "permits": 1,
+      "briefs": 1,
+      "assessment": "SUFFICIENT"
+    },
+    {
+      "run_ref": "res_c039d4a56947dafb657e2e18c2374df8",
+      "input": {
+        "run_ref": "res_c039d4a56947dafb657e2e18c2374df8",
+        "rerun_of": "res_419b6ef585837149ca8196e38d4c173d",
+        "tracking_ref": "trk_e5676af043744fb49767d4198bfd068e",
+        "canonical_ref": "intent:e9edef2ae04d4dd3a2ca8b08f3a386de",
+        "conversation_id": "conversation:e5676af043744fb49767d4198bfd068e",
+        "canonical_version": 1,
+        "admin_capabilities": {
+          "version": 3,
+          "allow_fetch_all_public": false,
+          "allow_store_all_public": false,
+          "allow_inspect_all_public": false,
+          "enable_brief_composition": false,
+          "enable_recurring_monitoring": false
+        }
+      },
+      "status": "COMPLETED",
+      "permits": 0,
+      "briefs": 0,
+      "assessment": "INCONCLUSIVE"
+    }
+  ],
+  "source_permits": {
+    "count": 3,
+    "all_display_false": true,
+    "no_website_licence": true,
+    "three_operation_permissions_each": true
+  },
+  "occurrences": [
+    {
+      "occurrence_ref": "occ_5698985d2f48111cda9f8cca523558bf",
+      "status": "COMPLETED",
+      "attempts": 1,
+      "decision": "COMPLETED"
+    }
+  ],
+  "schedules": [
+    {
+      "status": "COMPLETED"
+    }
+  ],
+  "unsettled_budget_operations": 0,
+  "settings_version": 10,
+  "immutable_audit_rows": 10,
+  "positive_source_list": [],
+  "brief_and_recurring_approval_refs": null,
+  "real_spend_usd": 0
+}

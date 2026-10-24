@@ -18,7 +18,9 @@ An application-owned research Runtime repository fences content-bearing receipts
 checkpoints and source writes against current storage permission. Generic Runtime
 hooks remain domain-neutral. Content-free refusal receipts preserve incurred costs
 and uncertain claims; no database lock crosses external calls. Historical retained
-evidence is not deleted by disable. Full research browser acceptance remains pending.
+evidence is not deleted by disable. Focused unpaid Chrome acceptance exercises actual
+product/research/inspector/PostgreSQL paths, with synthetic IAM/models/HTTP/DNS and
+direct Runtime dispatch. Real providers, Agent #1 and Dapr are outside that evidence.
 [Evidence and limitations](../implementation/epic117-admin-capability-controls.md).
 
 **23 October 2026: PR #116 focused closure.** Existing installations rebuild with

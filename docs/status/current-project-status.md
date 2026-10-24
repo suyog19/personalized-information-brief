@@ -1,9 +1,11 @@
-**24 October 2026: Epic #117 local candidate, incomplete.** Shared PostgreSQL/API/UI
+**24 October 2026: Epic #117 local implementation and unpaid acceptance.** Shared PostgreSQL/API/UI
 settings and #119/#120 execution gates are implemented locally. #118 now includes
 global-only bounded acquisition, all-eight-combination API/DB tests and current
-PostgreSQL content-write fences. Full research browser acceptance remains outstanding.
+PostgreSQL content-write fences. Focused Chrome acceptance covers source ON/OFF,
+factual composition, scheduled completion and preservation of owner lifecycle states.
 The owner approved separate internal retention and passage display; retained
-evidence supports factual cited briefs with copied-passage withholding. Engineering fixtures
+evidence supports factual cited briefs with copied-passage withholding. This is a
+local candidate for owner review. Synthetic engineering fixtures
 and browser checks do not constitute real-model acceptance. No PR, hosted CI, push, merge or deployment.
 [Scope, tests and remaining work](../implementation/epic117-admin-capability-controls.md).
 

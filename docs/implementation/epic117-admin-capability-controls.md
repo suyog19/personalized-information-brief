@@ -1,6 +1,6 @@
 # Epic #117 local implementation checkpoint — 24 October 2026
 
-Status: **incomplete; not ready for a consolidated PR or deployment**.
+Status: **local implementation and focused unpaid acceptance complete; owner review pending**.
 Branch: `feat/epic117-admin-capability-controls`, based on authoritative main
 `158224d`. Isolated worktree: `C:/Users/ADMIN/repositories/pib-epic117`.
 The original checkout, its unrelated integrity-file change and owner DEV resources
@@ -13,15 +13,15 @@ were not altered. This checkpoint does not redefine the full three-story objecti
 | One settings facility, all five default OFF | `CapabilitySettings`, migration 0045; strict Boolean/independence tests |
 | PostgreSQL persistence, restart, version conflict, atomic immutable audit | PostgreSQL tests, actual API tests, restricted application-login test, browser restart |
 | Existing Admin UI/API, current ADMIN only | Authenticated GET/PATCH `/api/v1/admin/capabilities`; five visible controls and descriptions; session/conflict tests |
-| #118 fetch/inspect/store operation enforcement | Current independent operation settings reach bounded acquisition without a positive website grant. Concrete URL/versioned permissions preserve attribution without a licence. PostgreSQL receipt/checkpoint/evidence fences, disable races and charge recovery have focused coverage. Full research browser acceptance remains pending. |
-| #119 new-execution composition availability | Current settings replace approval-reference feature gating; new starts pin settings; scripted ResearchExecution/Composer/Fidelity tests and PostgreSQL final-persistence tests |
-| #120 recurring availability | Application and DB activation/dispatch fences, current reader, owner-state preservation, latest-only recovery tests |
+| #118 fetch/inspect/store operation enforcement | Current independent operation settings reach bounded acquisition without a positive website grant. Concrete URL/versioned permissions preserve attribution without a licence. PostgreSQL receipt/checkpoint/evidence fences, disable races and charge recovery have focused coverage. Chrome proves new unlisted evidence ON and a new inconclusive execution with zero observations OFF. |
+| #119 new-execution composition availability | Current settings replace approval-reference feature gating; new starts pin settings. Chrome proves research completion with no brief OFF, no backfill merely on enable, factual cited publication in a new ON execution and retained brief access after disable. Scripted/PG tests cover independent veto and publication races. |
+| #120 recurring availability | Application and DB activation/dispatch fences, current reader, latest-only recovery tests. Chrome proves accepted scheduling and a completed occurrence, ACTIVE/PAUSED/COMPLETED preservation across Admin OFF/ON, disabled resume and explicit owner resume/finish. Future-due suppression while OFF is PG evidence, not time-advanced browser evidence. |
 | Financial, owner, consent, publication authority | Existing gates retained; no spending granted by a toggle; selected regression suites passed |
 | Historical data/attribution | No programme/evidence/brief rewrite; valid historical plan version fingerprint test; immutable/no-backfill tests |
-| Real UI/browser evidence | Passed Chrome UI → actual ProductAPI → PostgreSQL test; synthetic test authentication only |
+| Real UI/browser evidence | Configuration/restart/conflict/authentication journey plus actual product/research/inspector/PG behavior journey; synthetic inputs and direct Runtime dispatch, no Dapr |
 | Independent review | Independent agent source review, findings corrected; not human approval |
 | Real provider/model semantics and real DEV IAM | Unrun; no paid/live execution authorized or performed |
-| Future consolidated PR readiness | **No**: full new-research/source/composition/recurring browser behavior acceptance remains outstanding |
+| Future consolidated PR readiness | Local candidate available for owner review and a future consolidated PR. Normal human review lanes and broader verification remain; no PR-readiness/preflight workflow was run. This is not deployment or real-provider approval. |
 
 ### Resolved #118 publication contract question
 
@@ -33,7 +33,7 @@ approved correction within #118, without another flag or approval mechanism.
 The earlier blocking question is resolved. The correction increment is described
 below; the subsequent global acquisition/storage increment is described next.
 
-Do not deploy this checkpoint: full research browser acceptance is outstanding.
+This checkpoint is for local owner review, without deployment approval.
 `ResearchConfiguration` permits an empty positive source list while preserving its
 source-policy fingerprint and programme expiry. No acquired passage is released
 under Admin permission alone.
@@ -67,9 +67,74 @@ PostgreSQL tests (one new missing-checker regression, seven overlapping cases):
 Dapr deprecation and three unit-suite warnings remain. The exact commands and source
 hashes are in `evidence/epic117-admin-controls-20261024/global-source-verification.json`.
 Independent read-only agent review found no remaining high-confidence findings;
-it did not rerun tests and is not human approval. Full product research browser
-behavior, real IAM, model/provider semantics and fresh-clone readiness remain unrun.
+it did not rerun tests and is not human approval. At this backend checkpoint,
+product browser behavior was still unrun; the later browser increment below closes
+that local gap. Real IAM, model/provider semantics and fresh-clone readiness remain unrun.
 No paid calls, PR, push, merge, hosted CI or PR-preflight were performed.
+
+### Focused browser behavior acceptance (parent `df766ea`)
+
+`tests/capability_behavior_server.py` serves the built application through actual
+ProductAPI, research application/orchestration, ResearchExecution, Composer,
+independent review ports, AuthorizedResearchTools, PublicSourceInspector and fenced
+PostgreSQL research Runtime/storage. It wires the real ResearchHistory. Synthetic
+canonical state is seeded to isolate this epic from Agent #1; synthetic IAM/model
+responses, controlled HTTP/DNS and direct RuntimeService dispatch replace external
+dependencies. There is no Dapr worker or live provider in this fixture. Provider
+credentials use memory and owner research configuration is excluded.
+
+The Chrome journey in `web/browser-tests/capability-behavior-local.spec.ts` passed:
+
+- All public flags ON: new unlisted inspection retains one bounded observation,
+  without a website licence or passage display. Composition OFF still completes research.
+- Composition ON alone creates no backfill. A new execution produces a factual brief
+  with the original citation and no retained source passage. Disabling preserves it.
+- All public flags OFF: another new execution finishes INCONCLUSIVE with zero
+  observations and no additional brief.
+- Recurring ON: the existing scheduler assesses/accepts a plan and completes one
+  scheduled research occurrence. Admin OFF/ON preserves ACTIVE status and history;
+  subsequent user PAUSED and COMPLETED states also survive toggles. Resume is disabled
+  while OFF and an explicit owner resume/finish works when ON. Browser checks do not
+  advance the clock to a future due time while OFF; PostgreSQL tests cover that fence.
+
+The post-browser database audit passed: five research/assessment executions COMPLETED,
+three no-display permits with three operation permissions each, two final briefs,
+one completed occurrence with one dispatch attempt, final schedule COMPLETED,
+zero unsettled budget operations, ten settings versions and ten immutable audit rows.
+Programme composition/recurring approval references are absent and the source list
+is empty. This is fixture accounting; actual external spend is USD0.
+
+Run the server against a newly created disposable test database, then run:
+
+```text
+python -m tests.capability_behavior_server
+PIB_CAPABILITY_BEHAVIOR_URL=http://127.0.0.1:18158 npx playwright test browser-tests/capability-behavior-local.spec.ts --workers=1
+```
+
+The first command requires `PIB_TEST_POSTGRES_DSN`; the second runs from `web` with
+its dependencies and built `dist` already present. Syntax above uses environment
+assignment notation; in PowerShell set `$env:PIB_CAPABILITY_BEHAVIOR_URL` first.
+Ruff check/format passed for the fixture; `npx tsc -b` passed. The existing earlier
+configuration browser journey and 44 frontend tests remain recorded in the baseline
+manifest; production UI code was unchanged in this increment.
+
+Fixture development initially failed on missing presentation reconciliation,
+omitted scripted usage and an incorrect response field name. Those were corrected.
+A strengthened occurrence wait expired at 30 seconds just before actual completion;
+the bounded wait is now 60 seconds, with a 180-second overall journey limit. One
+intermediate run was stopped while correcting history wiring. Earlier synthetic
+accounting records were preserved in their own disposable databases. None of those
+iterations incurred external charges. The final assertions were not relaxed.
+
+Independent agent review identified the missing history wiring and narrow OFF
+evidence; both were corrected. Its final read-only review found no remaining
+high-confidence fixture issues. It ran no tests and supplies no human approval.
+Evidence includes source hashes, actual results, database audit and visually inspected
+screenshots in `evidence/epic117-admin-controls-20261024/`. Personalization and brief
+conversation are unavailable in this deliberately bounded fixture; the screenshots
+show those limitations. Real IAM, real models/search/websites, semantic quality,
+Agent #1, Dapr delivery/recovery, full suites and fresh-clone readiness were not
+exercised. Those limits remain for separately authorized broader verification.
 
 ## Operation boundaries
 
@@ -129,7 +194,7 @@ plans retain the same version envelope; settings attribution is in new start inp
   saved state, conflict/expiry handling and separate operator availability.
 - Focused unit/PostgreSQL/browser tests and test-only server/fixture wiring.
 - README, architecture/status/onboarding/quickstart and final-brief/recurring
-  contract amendments describe this incomplete local candidate.
+  contract amendments describe this local candidate and its verification limits.
 
 ## Verification commands and results
 
@@ -201,21 +266,22 @@ historical version equality and pause/complete while another transaction holds t
 Admin row lock. A further reconciliation race was corrected so an operator disable
 does not mark an active schedule BLOCKED. This is agent source review, not human
 approval. The partial public-source admission increment received a further
-read-only agent review, described below; full #118 acceptance remains outstanding.
+read-only agent review, described below. Later increments complete local #118
+engineering and unpaid browser acceptance; no real-model acceptance is claimed.
 
 ## Restrictions and continuation
 
 No PR/draft, push, merge, PR-preflight/readiness, hosted Actions, paid call or
 deployment was performed. No historical corpus, owner data or ledgers were reset.
-All three stories remain the objective. The owner resolved the #118 decision; implement
-the remaining public-source retention/receipt split and races, factual-versus-passage
-publication controls, full-operation combinations and required API/DB/browser evidence;
-then obtain fresh cross-boundary source/evidence review and update this report.
+The owner resolved the #118 decision. The later increments implement the source
+retention/receipt split and races, factual-versus-passage controls, full-operation
+combinations and focused API/DB/browser evidence, with fresh agent review.
 The final agent recheck also verified that admission recovery ignores only the
 settings snapshot, returns the original record and preserves every authority check.
-The future consolidated epic PR is not ready at this checkpoint.
+The local candidate is ready for owner review. Broader verification and normal
+human review lanes remain for the future consolidated epic PR.
 
-## Partial source-operation admission increment
+## Historical partial source-operation admission increment
 
 Parent checkpoint: `5133af16458bf1bd23d5a2a892c2b596d34e0902`. This increment adds
 `SourceOperationPermission` v0.1, a concrete-URL operation attribution record,
@@ -274,7 +340,7 @@ not independently execute tests. This is agent review, not human approval or ful
 #118 cross-boundary acceptance. No PR, push, merge, hosted CI, paid call or owner
 DEV change occurred. No additional migration or dependency was added.
 
-## Approved retention/display correction increment
+## Historical approved retention/display correction increment
 
 Parent: `c533628885e90dc2cf5ceb58b1331142aede314e`. The source-specific path now
 accepts fetch/retention authority independently of passage display, propagates the
@@ -315,11 +381,12 @@ Verification:
 - Known Dapr packaging and two existing fixture serializer warnings remain.
 - UI is unchanged; browser/frontend tests were not repeated for this increment.
 
-Full #118 is **not complete**. Global-only source eligibility/acquisition,
+At that historical checkpoint, full #118 was **not complete**. Global-only source eligibility/acquisition,
 content-bearing Runtime receipt/prompt/checkpoint storage fencing, all-eight full
 operation combinations and corresponding API/DB/browser acceptance remain required.
-The original configuration still requires source-specific positive authority. The
-goal is active and the owner decision is resolved; no new policy approval is pending.
+The configuration then still required source-specific positive authority. Those
+remaining items are superseded by the later global acquisition/storage and browser
+increments above; no new policy approval is pending.
 
 Ruff check and format check passed for all 21 changed Python files; Linux-target
 mypy passed for 271 source files. Scoped `git diff --check` passed. Independent

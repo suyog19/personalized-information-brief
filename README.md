@@ -1,12 +1,13 @@
-**24 October 2026: Epic #117 local implementation in progress.** One audited,
+**24 October 2026: Epic #117 local implementation and unpaid acceptance.** One audited,
 versioned Admin settings facility persists five default-OFF switches. Composition
 and recurring admission now use current Admin availability while preserving funding,
 owner decisions and historical attribution. Public-source operation admission is
 wired through bounded acquisition and PostgreSQL content-write fences. Global
 permission needs no positive website grant and creates no website licence. Internal
 evidence supports factual cited briefs while copied passages require display rights.
-Full research browser acceptance remains outstanding; this branch is not ready for
-a consolidated PR or rollout. No paid calls or owner DEV changes.
+Focused unpaid browser acceptance covers source ON/OFF, factual composition and
+recurring owner-state preservation. This is a local candidate for owner review;
+real IAM/provider semantics and Dapr acceptance remain unrun. No paid calls or owner DEV changes.
 [Implementation and verification](docs/implementation/epic117-admin-capability-controls.md).
 
 **23 October 2026: local launcher knowledge setup.** Explicit
