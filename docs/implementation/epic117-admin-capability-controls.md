@@ -1,5 +1,9 @@
 # Epic #117 local implementation checkpoint — 24 October 2026
 
+The owner authorized the remaining four stories after this checkpoint. See the
+[continuation report](epic117-remaining-admin-controls.md) for current #121–#124
+work; the prior results and evidence below remain unchanged historical records.
+
 Status: **local implementation and focused unpaid acceptance complete; owner review pending**.
 Branch: `feat/epic117-admin-capability-controls`, based on authoritative main
 `158224d`. Isolated worktree: `C:/Users/ADMIN/repositories/pib-epic117`.
