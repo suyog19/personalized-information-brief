@@ -11,6 +11,7 @@ from pib.core.types import Contract
 from pib.identity.models import Principal
 from pib.persistence.research import ResearchAdmission, ResearchStorageRecord
 from pib.runtime.models import ResourceLimits, StartRequest
+from pib.tools.research import SourceOperationPermission
 
 
 class ResearchProgram(Contract):
@@ -112,6 +113,9 @@ class ResearchEvent(Contract):
 
 
 class SourcePermit(Contract):
+    operation_permissions: tuple[SourceOperationPermission, ...] = Field(
+        default=(), max_length=18, exclude_if=lambda value: not value
+    )
     observation_ref: str
     rights_ref: str
     expires_at: AwareDatetime

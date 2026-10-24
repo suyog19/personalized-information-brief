@@ -91,7 +91,19 @@ def public_research_boundary(
     if (
         observation.information_boundary == "PUBLIC"
         and permit.acquisition_origin == "INDEPENDENT_ORIGINAL"
-        and permit.license_url
+        and (
+            permit.license_url
+            or (
+                internal
+                and any(
+                    p.basis == "ADMIN_PUBLIC"
+                    and p.operation == "store"
+                    and str(p.source_url) == str(observation.source_url)
+                    and p.authorization_ref == permit.rights_ref
+                    for p in permit.operation_permissions
+                )
+            )
+        )
         and permit.attribution_notice
     ):
         return TaskPrivacyBoundary("PUBLIC_RESEARCH", "ADMITTED_INTERNET_SOURCE")

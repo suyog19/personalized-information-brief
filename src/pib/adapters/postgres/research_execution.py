@@ -18,6 +18,7 @@ from pib.adapters.postgres.research import (
     retained_run,
     storage_record,
 )
+from pib.adapters.postgres.research_content import SourceCheck, require_source_storage
 from pib.adapters.postgres.world import commit_world
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
@@ -115,6 +116,8 @@ def validate_generic_research_skill_context(
 
 
 class PostgresResearchSessions:
+    source_storage_check: SourceCheck | None = None
+
     async def world_commit_status(self, principal: Principal, run_ref: str) -> str | None:
         async with self.database.transaction() as cx:
             await retained_run(cx, owner_scope(principal), run_ref)
@@ -414,6 +417,10 @@ class PostgresResearchSessions:
         digest = fingerprint({k: v for k, v in body.items() if k != "occurred_at"})
         scope = owner_scope(principal)
         async with self.database.transaction() as cx:
+            if event.kind != "operation.completed":
+                await require_source_storage(
+                    cx, principal, run_ref=run_ref, source_check=self.source_storage_check
+                )
             await locked_run(cx, scope, run_ref)
             prior = await (
                 await cx.execute(
@@ -479,6 +486,13 @@ class PostgresResearchSessions:
         if observation.excerpt and contains_obvious_secret_or_payment_data(observation.excerpt):
             raise fail(ErrorCategory.INVALID_OPERATION, "SOURCE_TECHNICAL_PRIVACY_DENIED")
         async with self.database.transaction() as cx:
+            await require_source_storage(
+                cx,
+                principal,
+                run_ref=run_ref,
+                incoming=(permit,),
+                source_check=self.source_storage_check,
+            )
             scope = owner_scope(principal)
             storage = await locked_run(cx, scope, run_ref)
             if permit.expires_at <= utc_now():
@@ -559,6 +573,9 @@ class PostgresResearchSessions:
         body, scope = completion.model_dump(mode="json"), owner_scope(principal)
         digest = fingerprint(body)
         async with self.database.transaction() as cx:
+            await require_source_storage(
+                cx, principal, run_ref=run_ref, source_check=self.source_storage_check
+            )
             if composition is not None:
                 settings = await PostgresCapabilities.in_transaction(cx, fence=True)
                 admitted = launch.start.input.get("admin_capabilities", {}) if launch else {}

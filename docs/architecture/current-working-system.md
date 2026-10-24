@@ -8,12 +8,17 @@ subsequent composer operations and final persistence. No historical composition
 backfill is allowed. Recurring OFF preserves schedule/plan/user states and prevents
 new activation/dispatch. Existing latest-only missed-occurrence policy remains.
 Public-source operations now read current independent admission flags, with
-explicit source restrictions and expiry preserved. Full inspection still requires
-the existing source-specific retention grant. The owner-approved correction
-separates internal evidence from passage display; factual cited final briefs may
-publish, while copied passages are withheld. Original evidence/evaluation and
-financial records remain internal. Global-only acquisition, receipt/storage fences
-and corresponding browser acceptance remain incomplete.
+explicit source restrictions and expiry preserved. Each global permission replaces
+only the corresponding positive source grant; bounded acquisition requires fetch,
+inspect and storage authority before retaining a response. Concrete URL/versioned
+operation permissions record Admin authority without fabricating a website licence.
+The owner-approved correction separates internal evidence from passage display;
+factual cited final briefs may publish, while copied passages require display rights.
+An application-owned research Runtime repository fences content-bearing receipts,
+checkpoints and source writes against current storage permission. Generic Runtime
+hooks remain domain-neutral. Content-free refusal receipts preserve incurred costs
+and uncertain claims; no database lock crosses external calls. Historical retained
+evidence is not deleted by disable. Full research browser acceptance remains pending.
 [Evidence and limitations](../implementation/epic117-admin-capability-controls.md).
 
 **23 October 2026: PR #116 focused closure.** Existing installations rebuild with

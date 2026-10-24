@@ -322,7 +322,38 @@ class ResearchBudgetOperations:
             float(value),
             operation.request_fingerprint,
         )
-        claimed = await self.repository.begin_operation(principal, operation)
+        try:
+            claimed = await self.repository.begin_operation(principal, operation)
+        except PortError as error:
+            if error.error.code != "RESEARCH_CONTENT_STORAGE_DENIED":
+                raise
+            # A provider cannot dispatch before a durable Runtime claim. Claim
+            # only content-free denial metadata now; existing STARTED identities
+            # still raise AMBIGUOUS_OPERATION and must never be zero-settled.
+            denial = operation.model_copy(
+                update={
+                    "request_snapshot": None,
+                    "result": None,
+                    "error": error.error,
+                    "error_code": error.error.code,
+                    "attribution": {
+                        **operation.attribution,
+                        "financial_outcome": "NOT_DISPATCHED",
+                    },
+                }
+            )
+            recorder = getattr(self.repository, "record_not_dispatched", None)
+            if recorder is None:
+                raise error  # No durable proof means no reservation release.
+            retained: RuntimeOperationRecord = await recorder(principal, denial)
+            if retained.attribution.get("financial_outcome") != "UNRESOLVED":
+                cost = retained.usage.get("cost_usd")
+                if cost is not None:
+                    await self.sessions.settle(
+                        principal, self.launch, operation.operation_ref, float(cost)
+                    )
+                await self._record_usage(principal, retained, retained.usage)
+            raise error
         if claimed.status in {OperationStatus.SUCCEEDED, OperationStatus.FAILED}:
             cost = claimed.usage.get("cost_usd")
             if cost is not None:
@@ -366,7 +397,22 @@ class ResearchBudgetOperations:
         operation: RuntimeOperationRecord,
         usage_delta: dict[str, int | float] | None = None,
     ) -> None:
-        await self.repository.finish_operation(principal, operation, usage_delta)
+        storage_error = None
+        try:
+            await self.repository.finish_operation(principal, operation, usage_delta)
+        except PortError as error:
+            if error.error.code != "RESEARCH_CONTENT_STORAGE_DENIED":
+                raise
+            storage_error = error
+            operation = operation.model_copy(
+                update={
+                    "status": OperationStatus.FAILED,
+                    "result": None,
+                    "error": error.error,
+                    "error_code": error.error.code,
+                }
+            )
+            await self.repository.finish_operation(principal, operation, usage_delta)
         if usage_delta is not None and "cost_usd" in usage_delta:
             await self.sessions.settle(
                 principal,
@@ -375,6 +421,8 @@ class ResearchBudgetOperations:
                 float(usage_delta.get("cost_usd", 0)),
             )
         await self._record_usage(principal, operation, usage_delta or {})
+        if storage_error is not None:
+            raise storage_error
 
 
 class _AuthorizedResearchModel:
@@ -1407,11 +1455,20 @@ class ResearchExecution:
             output_token_price_usd=launch.program.output_token_price_usd,
         )
         if launch.start.input.get("purpose") == "fulfilment":
-            if not (await self.capabilities.current()).enable_recurring_monitoring:
+            current_capabilities = await self.capabilities.current()
+            if not current_capabilities.enable_recurring_monitoring:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RECURRING_MONITORING_DISABLED")
             capabilities = fulfilment_capabilities(
                 brief_composition=(await self.capabilities.current()).enable_brief_composition,
-                source_inspection=bool(source_scopes),
+                source_inspection=bool(source_scopes)
+                or all(
+                    getattr(current_capabilities, name)
+                    for name in (
+                        "allow_fetch_all_public",
+                        "allow_inspect_all_public",
+                        "allow_store_all_public",
+                    )
+                ),
                 historical_context=self.research_history is not None,
                 source_discovery=discovery_available,
             )
@@ -1802,8 +1859,12 @@ class ResearchExecution:
                         (await self.sessions.live_record(principal, run_ref)).expires_at,
                     )
                     if launch.focused_scope
+                    or any(
+                        p.basis == "ADMIN_PUBLIC" for p in result_inspection.operation_permissions
+                    )
                     else result_inspection.retention_until,
                     display_excerpt=result_inspection.display_excerpt,
+                    operation_permissions=result_inspection.operation_permissions,
                     offset=result_inspection.text_offset or 0,
                     source_type=result_inspection.source_type or "text",
                     truncated=result_inspection.truncated,

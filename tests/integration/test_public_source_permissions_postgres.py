@@ -1,8 +1,9 @@
-"""Actual Admin API/DB/current-reader checks; no acquisition or publication acceptance."""
+"""Actual Admin API/DB/current-reader and controlled source acquisition; no paid calls."""
 
 import asyncio
 import itertools
 import os
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -15,6 +16,7 @@ from pib.adapters.research_tools.http import SourceDenied, create_research_tool_
 from pib.api.product_api import ProductAPI
 from pib.tools.research import InspectRequest
 from tests.provider_admin_server import SyntheticAuthentication
+from tests.unit.test_public_source_acquisition import page, public_dns
 
 DSN = os.environ.get("PIB_TEST_POSTGRES_DSN")
 pytestmark = pytest.mark.skipif(not DSN, reason="explicit disposable PostgreSQL required")
@@ -32,7 +34,12 @@ def test_api_changes_immediately_drive_all_eight_operation_admission_combination
             capabilities=controls,
         )
         # One long-lived provider must observe every committed update without restart.
-        provider = create_research_tool_provider(capabilities=controls)
+        deadline = datetime.now(UTC) + timedelta(hours=1)
+        provider = create_research_tool_provider(
+            capabilities=controls, retention_until=lambda: deadline
+        )
+        provider.inspection.transport = httpx.MockTransport(page)
+        provider.inspection.resolver = public_dns
         flags = ("allow_fetch_all_public", "allow_inspect_all_public", "allow_store_all_public")
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=api), base_url="http://test"
@@ -57,13 +64,21 @@ def test_api_changes_immediately_drive_all_eight_operation_admission_combination
                     else:
                         with pytest.raises(SourceDenied):
                             await provider.inspection.operation_permission(url, operation)
-            # Passing operation admission must not fabricate rights to return a
-            # durable source passage while the separate display decision is pending.
-            result = await provider.inspection.inspect(
-                InspectRequest(url="https://unlisted.example/source"), "inspection:pending-display"
-            )
-            assert result.status == "DENIED" and result.observation is None
-            assert result.license_url is None and result.retention_until is None
+                for topic in ("agentic-ai", "marine-ecology"):
+                    result = await provider.inspection.inspect(
+                        InspectRequest(url=f"https://unlisted.example/{topic}"),
+                        f"source:{topic}:{changed.json()['version']}",
+                    )
+                    if all(values):
+                        assert result.status == "OK" and result.observation.excerpt
+                        assert result.license_url is None and result.display_excerpt is False
+                        assert result.retention_until == deadline
+                        assert all(
+                            p.admin_settings_version == changed.json()["version"]
+                            for p in result.operation_permissions
+                        )
+                    else:
+                        assert result.status == "DENIED" and result.observation is None
 
     with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
         runner.run(scenario())

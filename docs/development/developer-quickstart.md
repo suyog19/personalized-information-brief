@@ -2,7 +2,8 @@
 
 > Epic #117 local candidate: capability switches default OFF and use the existing
 > Admin page. This incomplete feature branch is for isolated engineering verification;
-> global public-source enforcement is pending. It has not been deployed to an existing
+> full research browser acceptance is pending. Public-source enforcement includes
+> acquisition and durable-content fences. It has not been deployed to an existing
 > owner installation. See [the report](../implementation/epic117-admin-capability-controls.md).
 
 

@@ -2,10 +2,11 @@
 versioned Admin settings facility persists five default-OFF switches. Composition
 and recurring admission now use current Admin availability while preserving funding,
 owner decisions and historical attribution. Public-source operation admission is
-wired. The approved retention/display separation now permits source-specific
-internal evidence and factual cited briefs while withholding copied passages.
-Global-only acquisition and receipt/storage fencing remain unfinished; this branch is not
-ready for a consolidated PR or rollout. No paid calls or owner DEV changes.
+wired through bounded acquisition and PostgreSQL content-write fences. Global
+permission needs no positive website grant and creates no website licence. Internal
+evidence supports factual cited briefs while copied passages require display rights.
+Full research browser acceptance remains outstanding; this branch is not ready for
+a consolidated PR or rollout. No paid calls or owner DEV changes.
 [Implementation and verification](docs/implementation/epic117-admin-capability-controls.md).
 
 **23 October 2026: local launcher knowledge setup.** Explicit

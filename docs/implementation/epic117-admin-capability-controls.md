@@ -13,7 +13,7 @@ were not altered. This checkpoint does not redefine the full three-story objecti
 | One settings facility, all five default OFF | `CapabilitySettings`, migration 0045; strict Boolean/independence tests |
 | PostgreSQL persistence, restart, version conflict, atomic immutable audit | PostgreSQL tests, actual API tests, restricted application-login test, browser restart |
 | Existing Admin UI/API, current ADMIN only | Authenticated GET/PATCH `/api/v1/admin/capabilities`; five visible controls and descriptions; session/conflict tests |
-| #118 fetch/inspect/store operation enforcement | **Partial operation admission only.** Current settings admit each operation independently without a positive source grant; all eight combinations have unit/API/DB coverage. Full inspection still requires source-specific retention authority; the approved display separation now supports internal evidence and factual briefs. Unlisted evidence acquisition, durable storage and publication acceptance remain incomplete. |
+| #118 fetch/inspect/store operation enforcement | Current independent operation settings reach bounded acquisition without a positive website grant. Concrete URL/versioned permissions preserve attribution without a licence. PostgreSQL receipt/checkpoint/evidence fences, disable races and charge recovery have focused coverage. Full research browser acceptance remains pending. |
 | #119 new-execution composition availability | Current settings replace approval-reference feature gating; new starts pin settings; scripted ResearchExecution/Composer/Fidelity tests and PostgreSQL final-persistence tests |
 | #120 recurring availability | Application and DB activation/dispatch fences, current reader, owner-state preservation, latest-only recovery tests |
 | Financial, owner, consent, publication authority | Existing gates retained; no spending granted by a toggle; selected regression suites passed |
@@ -21,7 +21,7 @@ were not altered. This checkpoint does not redefine the full three-story objecti
 | Real UI/browser evidence | Passed Chrome UI → actual ProductAPI → PostgreSQL test; synthetic test authentication only |
 | Independent review | Independent agent source review, findings corrected; not human approval |
 | Real provider/model semantics and real DEV IAM | Unrun; no paid/live execution authorized or performed |
-| Future consolidated PR readiness | **No**: remaining #118 global-only implementation and acquisition/storage/publication/browser acceptance remain outstanding |
+| Future consolidated PR readiness | **No**: full new-research/source/composition/recurring browser behavior acceptance remains outstanding |
 
 ### Resolved #118 publication contract question
 
@@ -31,13 +31,45 @@ citations; withhold copied passages unless explicitly permitted. Preserve eviden
 for independent evaluation, source safety, provenance and retention. This is an
 approved correction within #118, without another flag or approval mechanism.
 The earlier blocking question is resolved. The correction increment is described
-below; full global-only acquisition/receipt/storage enforcement is still unfinished.
+below; the subsequent global acquisition/storage increment is described next.
 
-Do not deploy this checkpoint: operation admission is wired, but the three
-public-source switches do not yet provide their full advertised research behavior.
-`ResearchConfiguration` still requires positive source rights; unlisted full
-inspection remains denied before acquiring a source body. No acquired passage is
-released under Admin permission alone.
+Do not deploy this checkpoint: full research browser acceptance is outstanding.
+`ResearchConfiguration` permits an empty positive source list while preserving its
+source-policy fingerprint and programme expiry. No acquired passage is released
+under Admin permission alone.
+
+### Global acquisition and storage increment (parent `32a8f78`)
+
+The inspector independently checks fetch, inspect and store authority before bounded
+body acquisition and after each redirect/revalidation. Admin authority is a concrete
+URL/operation/version snapshot, never a fabricated Source Rights grant or licence.
+Programme and actual research retention deadlines bound new evidence. Explicit
+restrictions, robots, HTTPS/DNS/SSRF, access/paywall, provenance and privacy checks
+remain in force. Historical evidence reads retain original attribution after OFF;
+new acquisition and content writes use current settings.
+
+The application-owned PostgreSQL research Runtime repository checks incoming
+inspection receipts and retained dependencies, including the crash gap before a
+SourcePermit is saved. It fences new request snapshots, receipts, checkpoints,
+events, source persistence and final completion with the shared short settings
+lock. Root and focused-child executions use the same repository/checker wiring.
+Exact persisted operation recovery does not rewrite old bodies after disable.
+Content-free refusal bookkeeping preserves actual charged usage and original
+operation identity. A fresh claim refused before dispatch records an atomic zero-cost,
+zero-attempt NOT_DISPATCHED receipt; an earlier STARTED/uncertain claim keeps its
+reservation. No external call runs under a database lock.
+
+Actual verification: 431 affected unit tests passed; 93 affected PostgreSQL tests
+passed. Subsequent focused checks passed 93 overlapping source unit tests and eight
+PostgreSQL tests (one new missing-checker regression, seven overlapping cases):
+94 unique PostgreSQL cases across this increment. Ruff check/format passed for all
+13 changed Python files; mypy with `--platform linux src` passed 272 files. Existing
+Dapr deprecation and three unit-suite warnings remain. The exact commands and source
+hashes are in `evidence/epic117-admin-controls-20261024/global-source-verification.json`.
+Independent read-only agent review found no remaining high-confidence findings;
+it did not rerun tests and is not human approval. Full product research browser
+behavior, real IAM, model/provider semantics and fresh-clone readiness remain unrun.
+No paid calls, PR, push, merge, hosted CI or PR-preflight were performed.
 
 ## Operation boundaries
 

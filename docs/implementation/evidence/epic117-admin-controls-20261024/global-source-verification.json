@@ -1,0 +1,64 @@
+{
+    "date":  "2026-10-24",
+    "branch":  "feat/epic117-admin-capability-controls",
+    "parent_revision":  "32a8f78804efa244474011824aa83e023f6a7a0f",
+    "scope":  "Global public-source acquisition and durable content fences",
+    "source_sha256":  {
+                          "src/pib/adapters/postgres/research_execution.py":  "99ce725f6defb52de2d2ba47ca905ba957b338090c34e2de159c473f2583d413",
+                          "src/pib/adapters/postgres/runtime.py":  "0b0f26c68ea22d5d23b098a977ba8c40a2eda685689d5413a505a60675b9ec9a",
+                          "src/pib/adapters/research_tools/http.py":  "efddb55bebb9b7ebf2eb556acb57b519c49862a1835c6b210ba230b762cb8657",
+                          "src/pib/bootstrap/conversations.py":  "39b4bf86928413eae83f27d45eae2b1c22b04616752f57a0f40d970f1667bbba",
+                          "src/pib/bootstrap/research.py":  "e0f99ca56b22b70a92f1c24a7b3ec11e110e07032984ae154529be5fda0ea30b",
+                          "src/pib/bootstrap/research_execution.py":  "b1b4c1fa36cb62cc75a6ea1cf33629a5f57a10634d21c9130d0eae33367f715b",
+                          "src/pib/memory/task_privacy.py":  "8c6f5353e5fb4c8f161a9defad44f9b1fc124ddc2afd977e50495619caa29fb3",
+                          "src/pib/persistence/research_execution.py":  "d71ca041f6eaacf8ae971d19ec5eae58abd46cc090cb5f873d290024ab4b7e44",
+                          "src/pib/tools/research.py":  "7426f50323802a825aeb44323d32597e5f16bf050f9fc291ca29f0424f30cdc2",
+                          "tests/integration/test_public_source_permissions_postgres.py":  "7f4ff5538a02ea955af4fbfa6c7d506bb909c7eb8e7690773c4ff93e7ed871a9",
+                          "src/pib/adapters/postgres/research_content.py":  "948317d2c3a5727a4547d05bf40ca4a53c1713fcb5e4c8c07b106e383d0eff0b",
+                          "tests/integration/test_global_source_storage_postgres.py":  "599588682095b09d818f3b1f7a2cbd6a13ad3399600525e5e811bb7af15d259a",
+                          "tests/unit/test_public_source_acquisition.py":  "6e3044c39da663a158dc1d6485f9f2271fde4879b182acac0528242651909e38"
+                      },
+    "unit":  {
+                 "command":  "python -m pytest tests/unit/test_public_source_acquisition.py tests/unit/test_source_passage_release.py tests/unit/test_research_source_tools.py tests/unit/test_public_source_operation_permissions.py tests/unit/test_research_configuration.py tests/unit/test_research_product_service.py tests/unit/test_brief_product.py tests/unit/test_typed_task_privacy.py tests/unit/test_task_privacy_v02.py tests/unit/test_final_brief.py tests/unit/test_research_dialogue_execution.py tests/unit/test_capability_composition_execution.py tests/unit/test_research_tools.py tests/unit/test_research_runtime_dispatch.py tests/unit/test_fulfilment.py tests/unit/test_research_tool_charge.py tests/unit/test_conversation.py tests/unit/test_conversation_budget.py tests/unit/test_conversation_continuation.py tests/unit/test_conversation_terminal.py tests/unit/test_conversation_operating_limits.py -q",
+                 "warnings":  3,
+                 "passed":  431
+             },
+    "postgres":  {
+                     "command":  "python -m pytest tests/integration/test_public_source_permissions_postgres.py tests/integration/test_global_source_storage_postgres.py tests/integration/test_postgres_runtime.py tests/integration/test_research_runtime.py tests/integration/test_source_passage_release_postgres.py tests/integration/test_final_briefs.py tests/integration/test_integrated_research_storage.py -q",
+                     "warnings":  1,
+                     "passed":  93
+                 },
+    "final_focused":  {
+                          "source_unit_passed":  93,
+                          "postgres_passed":  8,
+                          "note":  "Focused cases overlap earlier runs except one added missing-checker regression; do not sum pass counts.",
+                          "source_unit_command":  "python -m pytest tests/unit/test_public_source_acquisition.py tests/unit/test_public_source_operation_permissions.py tests/unit/test_research_source_tools.py -q",
+                          "postgres_command":  "python -m pytest tests/integration/test_global_source_storage_postgres.py tests/integration/test_public_source_permissions_postgres.py -q",
+                          "postgres_unique_across_increment":  94
+                      },
+    "static":  {
+                   "ruff_check":  "PASS: 13 changed Python files",
+                   "mypy":  "PASS: python -m mypy --platform linux src (272 files)",
+                   "ruff_format":  "PASS: 13 changed Python files"
+               },
+    "review":  {
+                   "human_approval":  false,
+                   "result":  "No remaining high-confidence findings",
+                   "tests_rerun":  false,
+                   "kind":  "read-only independent agent review"
+               },
+    "boundaries":  {
+                       "http":  "httpx.MockTransport and controlled DNS resolver; no live website requests",
+                       "hosted_ci":  false,
+                       "pr_preflight":  false,
+                       "merge":  false,
+                       "postgres":  "Disposable task-owned PostgreSQL 16 on loopback port 55417",
+                       "browser":  "Earlier configuration-only acceptance remains valid; full product research/composition/recurring behavior pending",
+                       "holdout_inspected":  false,
+                       "pr_created":  false,
+                       "paid_calls":  false,
+                       "owner_dev_changes":  false,
+                       "push":  false,
+                       "authentication":  "Synthetic TEST-only IAM"
+                   }
+}

@@ -19,8 +19,8 @@ from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.final_briefs import PostgresFinalBriefs
 from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
 from pib.adapters.postgres.personal_research import PostgresPersonalResearch
+from pib.adapters.postgres.research_content import STORAGE_DENIED, PostgresResearchRuntimeRepository
 from pib.adapters.postgres.research_execution import PostgresResearchSessions
-from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
 from pib.adapters.postgres.workbench import PostgresConversationHistory
 from pib.adapters.postgres.world import PostgresWorldRepository
@@ -58,7 +58,7 @@ from pib.memory.personalization import PersonalizationPort
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.model.ports import ModelPort
 from pib.persistence.final_briefs import PublishedBrief
-from pib.persistence.research_execution import ResearchProgram, utc_now
+from pib.persistence.research_execution import ResearchProgram, SourcePermit, utc_now
 from pib.runtime.execution import RuntimeService
 from pib.runtime.policy import fail, fingerprint
 from pib.source_directory import configured_source_directory
@@ -72,7 +72,7 @@ class ResearchConfiguration(Contract):
     program: ResearchProgram
     discovery_mode: Literal["EXA_METADATA", "DISABLED"] = "EXA_METADATA"
     discovery_rights: DiscoveryRightsGrant | None = None
-    source_rights: tuple[SourceRightsGrant, ...] = Field(min_length=1, max_length=100)
+    source_rights: tuple[SourceRightsGrant, ...] = Field(default=(), max_length=100)
     provider_discovery_authority: dict[str, JsonValue] = Field(
         default_factory=dict,
         max_length=5,
@@ -140,19 +140,8 @@ class ResearchConfiguration(Contract):
 
     def valid(self) -> bool:
         now = utc_now()
-        return (
-            self.program.expires_at > now
-            and self.program.source_policy_ref
-            == fingerprint([source.model_dump(mode="json") for source in self.source_rights])
-            and any(
-                source.expires_at > now
-                and source.retention_until > now
-                and source.allow_fetch
-                and source.allow_retain
-                and source.attribution_notice
-                and (source.license_url or source.acquisition_origin == "CONTROLLED_FIXTURE")
-                for source in self.source_rights
-            )
+        return self.program.expires_at > now and self.program.source_policy_ref == fingerprint(
+            [source.model_dump(mode="json") for source in self.source_rights]
         )
 
 
@@ -227,6 +216,19 @@ class AuthorizedResearchTools:
             timeout_seconds=min(60, self.configuration.program.limits.operation_timeout_seconds),
         )
 
+    def check_stored_source(self, permit: SourcePermit) -> None:
+        if not self.ready():
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED)
+        try:
+            self.provider.check_source_lineage(
+                permit.source_lineage,
+                permit.lineage_rights_refs,
+                display=permit.display_excerpt,
+                permissions=permit.operation_permissions,
+            )
+        except SourceDenied:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED) from None
+
     def catalog(self) -> tuple[bool, tuple[ResearchSourceScope, ...]]:
         if not self.ready():
             return False, ()
@@ -294,12 +296,18 @@ class AuthorizedResearchTools:
                     permit.source_lineage,
                     permit.lineage_rights_refs,
                     display=permit.display_excerpt,
+                    permissions=permit.operation_permissions,
                 )
             for source in sources:
                 await self.provider.revalidate_observation(
                     source,
                     display=next(
                         p.display_excerpt
+                        for p in permits
+                        if p.observation_ref == source.observation_ref
+                    ),
+                    permissions=next(
+                        p.operation_permissions
                         for p in permits
                         if p.observation_ref == source.observation_ref
                     ),
@@ -325,12 +333,18 @@ class AuthorizedResearchTools:
                     permit.source_lineage,
                     permit.lineage_rights_refs,
                     display=permit.display_excerpt,
+                    permissions=permit.operation_permissions,
                 )
             for source in brief.observations:
                 await self.provider.revalidate_observation(
                     source,
                     display=next(
                         p.display_excerpt
+                        for p in brief.permits
+                        if p.observation_ref == source.observation_ref
+                    ),
+                    permissions=next(
+                        p.operation_permissions
                         for p in brief.permits
                         if p.observation_ref == source.observation_ref
                     ),
@@ -509,6 +523,7 @@ def compose_research(
         discovery_grant=discovery,
         source_grants=sources,
         capabilities=PostgresCapabilities(application.database),
+        retention_until=lambda: configuration.program.expires_at,
         additional_discovery=tuple(additional),
     )
     if dynamic_credentials:
@@ -537,7 +552,9 @@ def compose_research(
         )
     if specialization is not None:
         versions = specialization.versions(versions)
-    operations = PostgresRuntimeRepository(application.database, versions)
+    sessions.source_storage_check = tools.check_stored_source
+    operations = PostgresResearchRuntimeRepository(application.database, versions)
+    operations.source_check = tools.check_stored_source
     runtime = RuntimeService(
         repository=operations,
         execution=(

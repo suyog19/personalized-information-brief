@@ -7,6 +7,8 @@ from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
 from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy
 from pib.adapters.openai.scoped_model import ScopedOpenAIModel
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
+from pib.adapters.postgres.capabilities import PostgresCapabilities
+from pib.adapters.postgres.research_content import PostgresResearchRuntimeRepository
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.application.brief_evidence import BriefEvidenceAccess
 from pib.bootstrap.conversation_budget import ConversationAllowance, ConversationFinancialBinding
@@ -197,9 +199,12 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
         learning.conversation_dispatch_guard = feedback.learning_guard
         if binding.operating_limits:
             learning.feedback_context_check = api.feedback.sources.check_contexts
-    child_operations = PostgresRuntimeRepository(app.database, child_versions)
+    children.sessions.source_storage_check = tools.check_stored_source
+    child_operations = PostgresResearchRuntimeRepository(app.database, child_versions)
+    child_operations.source_check = tools.check_stored_source
     child_execution = ResearchExecution(
         model=model,
+        capabilities=PostgresCapabilities(app.database),
         operations=child_operations,
         sessions=children.sessions,
         artifacts=children.sessions.artifacts,

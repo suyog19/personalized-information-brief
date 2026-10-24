@@ -3,7 +3,8 @@ installation capability settings, audit/privileges and recurring admission fence
 All five switches default OFF. Existing Provider Administration contains separate
 Save capabilities / Refresh saved capabilities actions; changing availability
 never funds an operation or calls a provider. Do not deploy this incomplete branch:
-public-source permission enforcement is still pending. Use only disposable test
+full research browser acceptance is still pending. Public-source permissions now
+reach bounded acquisition and durable-content fences. Use only disposable test
 resources for its local verification. [Details](../implementation/epic117-admin-capability-controls.md).
 
 **23 October 2026: launcher personalization setup.** For the checkout-owned `dev.py`

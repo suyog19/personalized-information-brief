@@ -301,3 +301,14 @@ or service is introduced; all nine approved principles remain intact.
 Residual limitation: selected claims and required qualifications are upstream semantic
 judgments, not automatically safe snippets. Context minimization reduces accidental
 leakage but cannot prove semantic nondisclosure. Independent assurance remains essential.
+
+## Admin public-source attribution correction (24 October 2026)
+
+For new globally admitted evidence, SourcePermit retains concrete URL/operation/
+Admin-version permission snapshots. Its existing rights reference may identify the
+store operation authority; this is not a website licence or permission to display
+source passages. Source-specific grants retain their existing references and display
+semantics. Legacy records and serialization remain unchanged when new metadata is
+absent. Internal evidence remains bounded by programme/research retention and the
+existing independent evaluation, privacy and publication controls. Disabling global
+storage blocks new content writes relying on it without deleting historical evidence.

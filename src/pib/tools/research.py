@@ -7,7 +7,7 @@ not byte positions in an HTML document. Rights are server-owned, never tool argu
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, Field, HttpUrl
+from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 
 from pib.core.research import SourceObservation
 from pib.core.types import Contract, NonNegativeInt, Reference
@@ -30,6 +30,21 @@ class SourceOperationPermission(Contract):
     basis: Literal["SOURCE_RIGHTS", "ADMIN_PUBLIC"]
     authorization_ref: Reference
     admin_settings_version: NonNegativeInt | None = None
+
+    @model_validator(mode="after")
+    def attributable(self) -> "SourceOperationPermission":
+        if self.source_url.scheme != "https" or "*" in (self.source_url.host or ""):
+            raise ValueError("Source operation attribution requires a concrete HTTPS URL")
+        if self.basis == "ADMIN_PUBLIC":
+            if (
+                self.admin_settings_version is None
+                or self.authorization_ref
+                != f"admin-public:v0.1:{self.admin_settings_version}:{self.operation}"
+            ):
+                raise ValueError("Admin operation attribution differs from its settings version")
+        elif self.admin_settings_version is not None:
+            raise ValueError("Source-specific authority cannot be attributed to Admin settings")
+        return self
 
 
 class ToolDispatchAmbiguous(Exception):
@@ -90,6 +105,9 @@ class OriginalNavigationLocator(Contract):
 
 
 class InspectionResult(Contract):
+    operation_permissions: tuple[SourceOperationPermission, ...] = Field(
+        default=(), max_length=18, exclude_if=lambda value: not value
+    )
     # Omitted for legacy display-authorized records to preserve their digests.
     display_excerpt: bool = Field(default=True, exclude_if=lambda value: value is True)
     status: SourceToolStatus
