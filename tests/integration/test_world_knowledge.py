@@ -7,6 +7,7 @@ from uuid import uuid4
 
 import pytest
 
+from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.database import owner_scope
 from pib.adapters.postgres.research import PostgresResearchRetention
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
@@ -37,9 +38,21 @@ def update(**changes):
     return fixed_time_update(**changes)
 
 
-async def prepared(principal=None, context=(), updates=None, lifetime=None, store_current=True):
-    approved = program().model_copy(update={"world_knowledge_approval_ref": "fixture-unpaid-only"})
-    values, sessions, launch, intent, permit = await integrated_fixture(approved, principal)
+async def prepared(
+    principal=None,
+    context=(),
+    updates=None,
+    lifetime=None,
+    store_current=True,
+    approved_program=None,
+    capability_versions=None,
+):
+    approved = approved_program or program().model_copy(
+        update={"world_knowledge_approval_ref": "fixture-unpaid-only"}
+    )
+    values, sessions, launch, intent, permit = await integrated_fixture(
+        approved, principal, capability_versions=capability_versions
+    )
     db, owner, _, _, _, admission, _, source, proposal = values
     permit = permit.model_copy(
         update={
@@ -149,19 +162,11 @@ async def prepared(principal=None, context=(), updates=None, lifetime=None, stor
 @pytest.mark.parametrize("create_signal", [False, True])
 def test_runtime_pinned_omission_review_rejects_downgrade_and_replays(create_signal):
     async def exercise():
-        from psycopg.types.json import Jsonb
-
         values, sessions, intent, completion, repo = await prepared(
-            updates=(update(kind="SIGNAL"),) if create_signal else ()
+            updates=(update(kind="SIGNAL"),) if create_signal else (),
+            capability_versions={"world-review": "v0.4"},
         )
-        db, owner, run_ref = values[0], values[1], values[5].run_ref
-        # Fixture-only snapshot setup: the production launcher pins this capability.
-        async with db.transaction() as cx:
-            await cx.execute(
-                "UPDATE pii.runs SET record=jsonb_set(record,"
-                "'{snapshot,versions,capability_versions}',%s) WHERE run_id=%s",
-                (Jsonb({"world-review": "v0.4"}), values[5].runtime_run_ref),
-            )
+        owner, run_ref = values[1], values[5].run_ref
         if not create_signal:
             completion = completion.model_copy(
                 update={
@@ -676,7 +681,9 @@ def test_database_ranked_selection_continues_past_denied_tracking_resources(filt
 
         # Consumer is approved and unfinished; retrieval binds only released results.
         consumer, sc, ic, cc, _ = await prepared(owner, updates=())
-        service = WorldKnowledge(repo, Access(), Rights())
+        service = WorldKnowledge(
+            repo, Access(), Rights(), capabilities=PostgresCapabilities(repo.database)
+        )
         query = WorldQuery(text="pilot", limit=1, **filters)
         for _ in range(2):
             assert await service.retrieve(owner, consumer[5].run_ref, query) == (first,)

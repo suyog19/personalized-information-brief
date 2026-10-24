@@ -8,12 +8,13 @@ from pib.application.services.research import ResearchApplicationService
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.fulfilment import HistoricalEvidenceReference, HistoricalResearchContext
 from pib.identity.models import Principal
+from pib.memory.source_passages import brief_narrative, passage_safe_projection, restricted_passages
 from pib.persistence.final_briefs import PublishedBrief
 
 
 def brief_context(brief: PublishedBrief) -> HistoricalResearchContext:
     permits = {p.observation_ref: p for p in brief.permits}
-    return HistoricalResearchContext(
+    item = HistoricalResearchContext(
         run_ref=brief.run_ref,
         canonical_ref=brief.intent.canonical_ref,
         canonical_version=brief.intent.canonical_version,
@@ -37,6 +38,17 @@ def brief_context(brief: PublishedBrief) -> HistoricalResearchContext:
         published_briefs=(brief.content.model_dump_json(),),
         status=str(brief.outcome.assessment) + ":PUBLISHED",
     )
+    return HistoricalResearchContext.model_validate(
+        passage_safe_projection(
+            item.model_dump(mode="json"),
+            restricted_passages(brief.observations, brief.permits, brief.assessments),
+            narrative=tuple(f.claim for f in item.findings)
+            + tuple(f.uncertainty for f in item.findings if f.uncertainty)
+            + item.limitations
+            + item.unresolved_questions
+            + brief_narrative(brief.content),
+        )
+    ).model_copy(update={"source_attribution": item.source_attribution})
 
 
 class ResearchHistoryPort(Protocol):
@@ -158,6 +170,17 @@ class ResearchHistory:
                     + ":"
                     + ("UNCOMMITTED_WORLD_CONFLICT" if world_conflict else completion.disposition),
                 )
+                attribution = item.source_attribution
+                item = HistoricalResearchContext.model_validate(
+                    passage_safe_projection(
+                        item.model_dump(mode="json"),
+                        restricted_passages(sources, permits.values()),
+                        narrative=tuple(f.claim for f in item.findings)
+                        + tuple(f.uncertainty for f in item.findings if f.uncertainty)
+                        + item.limitations
+                        + item.unresolved_questions,
+                    )
+                ).model_copy(update={"source_attribution": attribution})
                 if len(item.model_dump_json().encode()) <= 24000:
                     result.append(item)
             except (ProductError, PortError) as error:

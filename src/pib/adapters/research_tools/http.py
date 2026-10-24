@@ -20,7 +20,9 @@ from urllib.robotparser import RobotFileParser
 import httpx
 from pydantic import JsonValue, ValidationError
 
+from pib.application.capabilities import CapabilityReader, DisabledCapabilities
 from pib.core.research import RetrievalStatus, SourceObservation
+from pib.core.types import Contract
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 from pib.tools.discovery import EXA_CAPABILITY, DiscoveryAdapter, DiscoveryCapability
@@ -34,6 +36,8 @@ from pib.tools.research import (
     OriginalNavigationLocator,
     SearchRequest,
     SearchResult,
+    SourceOperation,
+    SourceOperationPermission,
     SourceRightsGrant,
     SourceToolStatus,
     ToolDispatchAmbiguous,
@@ -69,6 +73,8 @@ def admitted_url(url: str) -> tuple[str, str]:
     ):
         raise SourceDenied("Only credential-free HTTPS on port 443 is admitted")
     host = parts.hostname.lower().rstrip(".")
+    if "*" in host:
+        raise SourceDenied("A concrete public hostname is required")
     if host != parts.hostname.lower() or host in {"localhost", "localhost.localdomain"}:
         raise SourceDenied("Local or noncanonical hostname denied")
     # Decode repeatedly to prevent a grant prefix being bypassed by encoded traversal.
@@ -184,6 +190,16 @@ class _VisibleText(HTMLParser):
             self.anchor_text.append(text + " ")
 
 
+class _SourceAccess(Contract):
+    permissions: tuple[SourceOperationPermission, ...]
+    grant: SourceRightsGrant | None
+    retention_until: datetime
+
+    @property
+    def rights_ref(self) -> str:
+        return next(p.authorization_ref for p in self.permissions if p.operation == "store")
+
+
 class PublicSourceInspector:
     def __init__(
         self,
@@ -193,52 +209,186 @@ class PublicSourceInspector:
         resolver: Resolver = resolve_public_host,
         clock: Clock = lambda: datetime.now(UTC),
         timeout_seconds: float = 20,
+        capabilities: CapabilityReader | None = None,
+        retention_until: Callable[[], datetime | None] = lambda: None,
     ) -> None:
+        self.capabilities = capabilities or DisabledCapabilities()
+        self.retention_until = retention_until
         self.grants = grants
         self.transport = transport
         self.resolver = resolver
         self.clock = clock
         self.timeout_seconds = min(max(timeout_seconds, 1), 60)
 
-    def grant_for(self, url: str) -> SourceRightsGrant:
+    def matching_grants(self, url: str) -> tuple[SourceRightsGrant, ...]:
         host, path = admitted_url(url)
-        now = self.clock()
+        matching = []
         for grant in self.grants():
             prefix = grant.path_prefix.rstrip("/")
-            path_matches = (
+            matches = (
                 path == grant.path_prefix
                 if grant.path_exact
                 else not prefix or path == prefix or path.startswith(prefix + "/")
             )
-            if host != grant.host.lower() or not path_matches:
-                continue
-            documented = bool(grant.attribution_notice and grant.attribution_notice.strip())
-            if grant.acquisition_origin == "INDEPENDENT_ORIGINAL":
-                documented = documented and grant.license_url is not None
-                if grant.license_url is not None:
-                    admitted_url(str(grant.license_url))
-            if (
-                host == grant.host.lower()
-                and path_matches
-                and grant.expires_at > now
-                and grant.retention_until > now
-                and grant.allow_fetch
-                and grant.allow_retain
-                and grant.allow_display
-                and documented
-            ):
+            if host == grant.host.lower() and matches:
+                matching.append(grant)
+        return tuple(matching)
+
+    def _check_restrictions(
+        self, grants: tuple[SourceRightsGrant, ...], fields: tuple[str, ...]
+    ) -> None:
+        for grant in grants:
+            if any(not getattr(grant, field) for field in fields):
+                raise SourceDenied("Explicit source restriction denies this operation")
+
+    def _current_grants(
+        self, grants: tuple[SourceRightsGrant, ...]
+    ) -> tuple[SourceRightsGrant, ...]:
+        now = self.clock()
+        return tuple(g for g in grants if g.expires_at > now and g.retention_until > now)
+
+    @staticmethod
+    def _documented(grant: SourceRightsGrant) -> bool:
+        documented = bool(grant.attribution_notice and grant.attribution_notice.strip())
+        if grant.acquisition_origin == "INDEPENDENT_ORIGINAL":
+            documented = documented and grant.license_url is not None
+            if grant.license_url is not None:
+                admitted_url(str(grant.license_url))
+        return documented
+
+    async def operation_permission(
+        self, url: str, operation: SourceOperation
+    ) -> SourceOperationPermission:
+        """Read current availability for this operation; never manufacture a licence.
+
+        Legacy Source Rights has no separate inspect bit: its fetch permission
+        covers original inspection. Retention and display remain separate checks.
+        Explicit matching restrictions win; expiry still bounds source authority.
+        """
+        matching = self.matching_grants(url)  # URL safety precedes any settings read.
+        settings = await self.capabilities.current()  # Errors grant no permission.
+        source_field = "allow_retain" if operation == "store" else "allow_fetch"
+        global_field = {
+            "fetch": "allow_fetch_all_public",
+            "inspect": "allow_inspect_all_public",
+            "store": "allow_store_all_public",
+        }[operation]
+        self._check_restrictions(matching, (source_field,))
+        current = self._current_grants(matching)
+        for grant in current:
+            if self._documented(grant):
+                return SourceOperationPermission(
+                    source_url=url,
+                    operation=operation,
+                    basis="SOURCE_RIGHTS",
+                    authorization_ref=grant.rights_ref,
+                )
+        if len(current) != len(matching):
+            # An expired positive grant is not a permanent prohibition against a
+            # genuine documented replacement returned above. An undocumented
+            # entry plus Admin flags cannot upgrade that expired authority.
+            raise SourceDenied("Source rights expired for this source path")
+        if getattr(settings, global_field):
+            return SourceOperationPermission(
+                source_url=url,
+                operation=operation,
+                basis="ADMIN_PUBLIC",
+                authorization_ref=f"admin-public:v0.1:{settings.version}:{operation}",
+                admin_settings_version=settings.version,
+            )
+        raise SourceDenied("No current " + operation + " permission for this source path")
+
+    def grant_for(self, url: str, *, display: bool = True) -> SourceRightsGrant:
+        matching = self.matching_grants(url)
+        # The same explicit-denial precedence applies to fresh operations,
+        # Runtime replay and retained evidence. Admin availability never upgrades
+        # historical source-rights evidence or removes its display obligations.
+        self._check_restrictions(
+            matching,
+            ("allow_fetch", "allow_retain", "allow_display")
+            if display
+            else ("allow_fetch", "allow_retain"),
+        )
+        for grant in self._current_grants(matching):
+            if self._documented(grant):
                 return grant
         raise SourceDenied("No current fetch, retention and display grant for this source path")
+
+    async def access_for(self, url: str) -> _SourceAccess:
+        """Admission for bounded durable inspection, separate from website licensing."""
+        operations: tuple[SourceOperation, ...] = ("fetch", "inspect", "store")
+        permissions = tuple([await self.operation_permission(url, op) for op in operations])
+        try:
+            grant = self.grant_for(url, display=False)
+        except SourceDenied:
+            grant = None
+        store = next(p for p in permissions if p.operation == "store")
+        if store.basis == "SOURCE_RIGHTS":
+            original = next(
+                g for g in self.matching_grants(url) if g.rights_ref == store.authorization_ref
+            )
+            deadline = min(original.expires_at, original.retention_until)
+        else:
+            bound = self.retention_until()
+            if bound is None or bound <= self.clock():
+                raise SourceDenied("Bounded internal retention deadline required")
+            deadline = bound
+        if grant is not None:
+            deadline = min(deadline, grant.expires_at, grant.retention_until)
+        return _SourceAccess(permissions=permissions, grant=grant, retention_until=deadline)
+
+    def retained_permission(
+        self,
+        url: str,
+        rights_ref: str,
+        *,
+        display: bool,
+        permissions: tuple[SourceOperationPermission, ...] = (),
+    ) -> None:
+        stores = [
+            p
+            for p in permissions
+            if p.operation == "store"
+            and str(p.source_url) == str(httpx.URL(url))
+            and p.authorization_ref == rights_ref
+            and p.basis == "ADMIN_PUBLIC"
+        ]
+        if stores:
+            if len(stores) != 1 or display:
+                raise SourceDenied("Global retention grants no passage-display permission")
+            permit = stores[0]
+            if (
+                permit.admin_settings_version is None
+                or permit.authorization_ref
+                != f"admin-public:v0.1:{permit.admin_settings_version}:store"
+            ):
+                raise SourceDenied("Invalid original Admin retention attribution")
+            matching = self.matching_grants(url)
+            self._check_restrictions(matching, ("allow_fetch", "allow_retain"))
+            if len(self._current_grants(matching)) != len(matching):
+                raise SourceDenied("Original source authority expired")
+            return  # Current OFF does not revoke already admitted retained evidence.
+        if self.grant_for(url, display=display).rights_ref != rights_ref:
+            raise SourceDenied("Original source authority replaced or revoked")
+
+    def display_allowed(self, url: str) -> bool:
+        try:
+            self.grant_for(url)
+            return True
+        except SourceDenied:
+            return False
 
     async def _get(
         self, client: httpx.AsyncClient, url: str, *, robots: bool = False
     ) -> tuple[int, httpx.Headers, bytes]:
         host, _ = admitted_url(url)
         if not robots:
-            self.grant_for(url)
+            await self.operation_permission(url, "fetch")
         addresses = await self.resolver(host)
         if not addresses or any(not ipaddress.ip_address(ip).is_global for ip in addresses):
             raise SourceDenied("DNS includes a non-public address")
+        if not robots:
+            await self.operation_permission(url, "fetch")
         pinned = httpx.URL(url).copy_with(host=addresses[0], fragment=None)
         client.cookies.clear()
         async with client.stream(
@@ -258,6 +408,8 @@ class PublicSourceInspector:
                 chunks.extend(chunk)
                 if len(chunks) > MAX_BYTES:
                     raise SourceUnavailable("Source exceeds acquisition size limit")
+            if not robots:
+                await self.operation_permission(url, "fetch")
             return response.status_code, response.headers, bytes(chunks)
 
     async def _robots(self, client: httpx.AsyncClient, url: str) -> None:
@@ -291,7 +443,7 @@ class PublicSourceInspector:
     async def _inspect(self, request: InspectRequest, operation_ref: str) -> InspectionResult:
         original = str(request.url)
         url = original
-        lineage_grants: list[SourceRightsGrant] = []
+        lineage_grants: list[_SourceAccess] = []
         lineage_urls: list[str] = []
         async with httpx.AsyncClient(
             transport=self.transport,
@@ -302,7 +454,7 @@ class PublicSourceInspector:
             headers={"Accept-Encoding": "identity"},
         ) as client:
             for _ in range(6):
-                lineage_grants.append(self.grant_for(url))
+                lineage_grants.append(await self.access_for(url))
                 lineage_urls.append(url)
                 await self._robots(client, url)
                 status, headers, body = await self._get(client, url)
@@ -318,10 +470,15 @@ class PublicSourceInspector:
             else:
                 raise SourceDenied("Redirect limit exceeded")
         # Recheck live rights after network access, before releasing any passage.
-        self.grant_for(original)
-        grant = self.grant_for(url)
+        access = await self.access_for(url)
+        grant = access.grant
         for prior_url, prior in zip(lineage_urls, lineage_grants, strict=True):
-            if self.grant_for(prior_url) != prior:
+            current_access = await self.access_for(prior_url)
+            if (
+                current_access.rights_ref != prior.rights_ref
+                or current_access.grant != prior.grant
+                or current_access.retention_until < prior.retention_until
+            ):
                 raise SourceDenied("Source lineage grant revoked during acquisition")
         source_type = headers.get("content-type", "").split(";")[0].strip().lower()
         sections: list[tuple[str, int]] = []
@@ -366,7 +523,7 @@ class PublicSourceInspector:
             content_sha256=digest,
             excerpt=excerpt,
             source_title=title,
-            source_origin_ref=grant.rights_ref,
+            source_origin_ref=access.rights_ref,
         )
         navigation: list[OriginalNavigationLocator] = []
         seen = {str(httpx.URL(url).copy_with(fragment=None))}
@@ -379,7 +536,7 @@ class PublicSourceInspector:
                 target = str(httpx.URL(resolved).copy_with(fragment=None))
                 if target in seen or contains_obvious_secret_or_payment_data(label or ""):
                     continue
-                target_grant = self.grant_for(target)
+                target_grant = await self.access_for(target)
                 seen.add(target)
                 navigation.append(
                     OriginalNavigationLocator(
@@ -389,7 +546,9 @@ class PublicSourceInspector:
                         inspection_observation_ref=observation.observation_ref,
                         retrieved_at=observation.retrieved_at,
                         target_rights_ref=target_grant.rights_ref,
-                        acquisition_origin=grant.acquisition_origin,
+                        acquisition_origin=grant.acquisition_origin
+                        if grant
+                        else "INDEPENDENT_ORIGINAL",
                     )
                 )
             except (SourceDenied, ValueError):
@@ -397,6 +556,7 @@ class PublicSourceInspector:
         result = InspectionResult(
             status=SourceToolStatus.OK,
             reason="Authorized original-source passage inspected",
+            display_excerpt=all(self.display_allowed(item) for item in lineage_urls),
             observation=observation,
             original_url=original,
             final_url=url,
@@ -407,14 +567,15 @@ class PublicSourceInspector:
             sections=tuple(name for name, _ in sections),
             source_type=source_type,
             truncated=offset > 0 or offset + len(excerpt) < len(text),
-            rights_ref=grant.rights_ref,
-            retention_until=min(
-                min(item.retention_until, item.expires_at) for item in lineage_grants
-            ),
-            attribution_notice=grant.attribution_notice,
-            license_url=grant.license_url,
-            source_mapping_url=grant.source_mapping_url,
-            acquisition_origin=grant.acquisition_origin,
+            rights_ref=access.rights_ref,
+            retention_until=min(item.retention_until for item in lineage_grants),
+            attribution_notice=grant.attribution_notice if grant else f"Original source: {url}",
+            license_url=grant.license_url if grant else None,
+            source_mapping_url=grant.source_mapping_url if grant else None,
+            operation_permissions=tuple(p for item in lineage_grants for p in item.permissions)
+            if any(p.basis == "ADMIN_PUBLIC" for item in lineage_grants for p in item.permissions)
+            else (),
+            acquisition_origin=grant.acquisition_origin if grant else "INDEPENDENT_ORIGINAL",
             nav_candidates=tuple(navigation),
         )
         # Navigation is optional locator metadata; it cannot crowd out the
@@ -659,16 +820,16 @@ class ResearchToolProvider:
             admitted = []
             for candidate in result_search.candidates:
                 try:
-                    grant = self.inspection.grant_for(str(candidate.url))
+                    grant = await self.inspection.access_for(str(candidate.url))
                     admitted.append(
                         candidate.model_copy(
                             update={
                                 "source_rights_eligible": True,
                                 "admission_reason": (
-                                    "Rights granted; DNS and robots remain unchecked"
+                                    "Operation admitted; DNS and robots remain unchecked"
                                 ),
                                 "source_rights_ref": grant.rights_ref,
-                                "source_rights_expires_at": grant.expires_at,
+                                "source_rights_expires_at": grant.retention_until,
                             }
                         )
                     )
@@ -699,7 +860,7 @@ class ResearchToolProvider:
             if result.status == SourceToolStatus.OK:
                 for candidate in result.candidates:
                     if candidate.source_rights_eligible:
-                        current = self.inspection.grant_for(str(candidate.url))
+                        current = await self.inspection.access_for(str(candidate.url))
                         if current.rights_ref != candidate.source_rights_ref:
                             raise SourceDenied("Cached candidate source rights revoked")
         elif request.tool_name == "research.inspect":
@@ -726,20 +887,25 @@ class ResearchToolProvider:
                             result_inspect.lineage_rights_refs,
                             strict=True,
                         ):
-                            grant_source = self.inspection.grant_for(str(url))
-                            if grant_source.rights_ref != rights_ref:
-                                raise SourceDenied("Cached source grant replaced or revoked")
+                            self.inspection.retained_permission(
+                                str(url),
+                                rights_ref,
+                                display=result_inspect.display_excerpt,
+                                permissions=result_inspect.operation_permissions,
+                            )
+                            await self.inspection.access_for(str(url))
                             await self.inspection._robots(client, str(url))
-                            if self.inspection.grant_for(str(url)) != grant_source:
-                                raise SourceDenied("Cached source rights revoked during recheck")
-                # The last awaited host check may outlive an earlier lineage grant.
+                            await self.inspection.access_for(str(url))
                 for url, rights_ref in zip(
-                    result_inspect.source_lineage,
-                    result_inspect.lineage_rights_refs,
-                    strict=True,
+                    result_inspect.source_lineage, result_inspect.lineage_rights_refs, strict=True
                 ):
-                    if self.inspection.grant_for(str(url)).rights_ref != rights_ref:
-                        raise SourceDenied("Cached lineage rights no longer current")
+                    self.inspection.retained_permission(
+                        str(url),
+                        rights_ref,
+                        display=result_inspect.display_excerpt,
+                        permissions=result_inspect.operation_permissions,
+                    )
+                    await self.inspection.access_for(str(url))
                 for locator in result_inspect.nav_candidates:
                     if (
                         result_inspect.observation is None
@@ -747,34 +913,49 @@ class ResearchToolProvider:
                         != result_inspect.observation.observation_ref
                         or locator.discovered_from != result_inspect.final_url
                         or locator.retrieved_at != result_inspect.observation.retrieved_at
-                        or self.inspection.grant_for(str(locator.url)).rights_ref
+                        or (await self.inspection.access_for(str(locator.url))).rights_ref
                         != locator.target_rights_ref
                     ):
-                        raise SourceDenied(
-                            "Cached original navigation provenance or rights invalid"
-                        )
+                        raise SourceDenied("Cached navigation provenance or authority invalid")
 
         else:
             raise SourceDenied("Cached discovery capability is no longer registered")
 
-    async def revalidate_observation(self, observation: SourceObservation) -> None:
+    async def revalidate_observation(
+        self,
+        observation: SourceObservation,
+        *,
+        display: bool = True,
+        permissions: tuple[SourceOperationPermission, ...] = (),
+    ) -> None:
         """Rights recheck for retained evidence before model or owner-view release.
 
         Full redirect lineage/retention is held by InspectionResult and must also
         remain fenced by the caller's persisted source permit. This method checks
         the observed final URL and its exact source-origin rights reference.
         """
-        grant = self.inspection.grant_for(str(observation.source_url))
-        if grant.rights_ref != observation.source_origin_ref:
-            raise SourceDenied("Retained observation rights replaced or revoked")
+        self.inspection.retained_permission(
+            str(observation.source_url),
+            observation.source_origin_ref or "",
+            display=display,
+            permissions=permissions,
+        )
 
-    def check_source_lineage(self, urls: tuple[str, ...], refs: tuple[str, ...]) -> None:
+    def check_source_lineage(
+        self,
+        urls: tuple[str, ...],
+        refs: tuple[str, ...],
+        *,
+        display: bool = True,
+        permissions: tuple[SourceOperationPermission, ...] = (),
+    ) -> None:
         """Pure grant check for retained content release; no source refetch on UI polls."""
         if not urls or len(urls) != len(refs) or len(urls) > 6:
             raise SourceDenied("Retained source lineage invalid")
         for url, rights_ref in zip(urls, refs, strict=True):
-            if self.inspection.grant_for(url).rights_ref != rights_ref:
-                raise SourceDenied("Retained redirect lineage rights replaced or revoked")
+            self.inspection.retained_permission(
+                url, rights_ref, display=display, permissions=permissions
+            )
 
 
 def create_research_tool_provider(
@@ -783,10 +964,14 @@ def create_research_tool_provider(
     discovery_grant: Callable[[], DiscoveryRightsGrant | None] = lambda: None,
     source_grants: Callable[[], tuple[SourceRightsGrant, ...]] = lambda: (),
     additional_discovery: tuple[DiscoveryAdapter, ...] = (),
+    capabilities: CapabilityReader | None = None,
+    retention_until: Callable[[], datetime | None] = lambda: None,
 ) -> ResearchToolProvider:
     """Composition-root factory. Grants must remain live/revocable server configuration."""
     return ResearchToolProvider(
         ExaSearchAdapter(api_key, discovery_grant),
-        PublicSourceInspector(source_grants),
+        PublicSourceInspector(
+            source_grants, capabilities=capabilities, retention_until=retention_until
+        ),
         additional_discovery=additional_discovery,
     )

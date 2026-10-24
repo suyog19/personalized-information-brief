@@ -1,3 +1,48 @@
+**24 October 2026: Epic #117 continuation (#121-#124).** The same installation
+record, immutable audit, Admin API/UI and uncached reader now support nine
+independent controls. Additive migrations 0048-0049 add four default-OFF fields and
+application column privileges. No second configuration service or policy engine.
+World use/update, supported Attention, research personalization and feedback
+adaptation are fenced at application and PostgreSQL consequential boundaries.
+New research pins optional component versions in its immutable Start input;
+Runtime/programme envelopes and accepted schedule identities remain stable.
+OFF before optional context admission uses ordinary research. OFF after consumption
+vetoes new derived work; exact committed-result recovery retains source/owner and
+retention validation without fresh model work. Content-free denial/charge receipts
+remain writable. Feedback capture records the current settings version on its
+existing origin; old/OFF-era or prior-disabled-epoch feedback cannot start new
+adaptation after ON. Historical validation and capture are separate from availability.
+Financial personalization references and FeedbackConfiguration ceilings remain
+binding. No new agent, pipeline, Admin flag, approval or acceptance mechanism.
+[Controls, evidence and readiness limits](../implementation/epic117-remaining-admin-controls.md).
+
+**24 October 2026: Admin capability availability candidate (Epic #117).** A single
+PostgreSQL singleton and immutable audit feed authenticated Admin partial updates
+and current operation-time reads. The first five switches default OFF; the
+continuation above adds four through the same mechanism. Composition and
+recurring monitoring availability replace the old feature-enable use of programme
+references; financial/task authority and original programme fingerprints remain.
+New research pins settings attribution at admission; current OFF also fences
+subsequent composer operations and final persistence. No historical composition
+backfill is allowed. Recurring OFF preserves schedule/plan/user states and prevents
+new activation/dispatch. Existing latest-only missed-occurrence policy remains.
+Public-source operations now read current independent admission flags, with
+explicit source restrictions and expiry preserved. Each global permission replaces
+only the corresponding positive source grant; bounded acquisition requires fetch,
+inspect and storage authority before retaining a response. Concrete URL/versioned
+operation permissions record Admin authority without fabricating a website licence.
+The owner-approved correction separates internal evidence from passage display;
+factual cited final briefs may publish, while copied passages require display rights.
+An application-owned research Runtime repository fences content-bearing receipts,
+checkpoints and source writes against current storage permission. Generic Runtime
+hooks remain domain-neutral. Content-free refusal receipts preserve incurred costs
+and uncertain claims; no database lock crosses external calls. Historical retained
+evidence is not deleted by disable. Focused unpaid Chrome acceptance exercises actual
+product/research/inspector/PostgreSQL paths, with synthetic IAM/models/HTTP/DNS and
+direct Runtime dispatch. Real providers and Agent #1 are outside that evidence;
+separate focused Dapr checks are recorded in the continuation above.
+[Evidence and limitations](../implementation/epic117-admin-capability-controls.md).
+
 **23 October 2026: PR #116 focused closure.** Existing installations rebuild with
 `up --build` before using newly packaged knowledge diagnostics. Browser session
 termination (successful logout or HTTP 401) clears owner-authored task/edit drafts

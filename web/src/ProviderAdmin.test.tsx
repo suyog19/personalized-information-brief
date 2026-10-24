@@ -20,6 +20,7 @@ beforeEach(() => {
   values = names.map(provider => ({ provider, enabled: false, budget_usd: '0', model_id: null, version: 0 }))
   credentials = Object.fromEntries(names.map(provider => [provider, { status: 'not_configured', revision: '0' }]))
   vi.stubGlobal('fetch', vi.fn(async (path: string, init: RequestInit) => {
+    if (path === '/api/v1/admin/capabilities') return new Response(JSON.stringify({ version: 0, allow_fetch_all_public: false, allow_inspect_all_public: false, allow_store_all_public: false, enable_brief_composition: false, enable_recurring_monitoring: false }), { status: readStatus })
     if (path.endsWith('/credential')) {
       const provider = path.split('/').at(-2)!
       if (init.method !== 'GET') {
@@ -58,7 +59,7 @@ it('separates LLM controls, has no Model column or row saves, uses whole-dollar 
   expect(screen.queryByRole('columnheader', { name: 'Model' })).toBeNull()
   expect(screen.queryByRole('button', { name: /^Save$/ })).toBeNull()
   expect(screen.getAllByRole('button', { name: 'Save Changes' })).toHaveLength(1)
-  expect(screen.getAllByRole('checkbox')).toHaveLength(7)
+  expect(screen.getAllByRole('checkbox', { name: / enabled$/ })).toHaveLength(7)
   for (const input of screen.getAllByRole('spinbutton')) {
     expect(input).toHaveAttribute('step', '1'); expect(input).toHaveAttribute('min', '0'); expect(input).toHaveValue(0)
   }

@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from support import TestAuthorization, TestModel  # noqa: E402
 
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository  # noqa: E402
+from pib.adapters.postgres.capabilities import PostgresCapabilities  # noqa: E402
 from pib.adapters.postgres.database import Database  # noqa: E402
 from pib.adapters.postgres.final_briefs import PostgresFinalBriefs  # noqa: E402
 from pib.adapters.postgres.research_execution import PostgresResearchSessions  # noqa: E402
@@ -137,7 +138,11 @@ class ResearchModel(TestModel):
                     "recurrence": {
                         "kind": "INTERVAL",
                         "timezone": "UTC",
-                        "starts_at": value["observed_at"],
+                        "starts_at": (
+                            datetime.fromisoformat(value["observed_at"]) - timedelta(hours=3)
+                        ).isoformat()
+                        if os.environ.get("PIB_TEST_ADMIN_CAPABILITIES") == "1"
+                        else value["observed_at"],
                         "expires_at": (
                             datetime.fromisoformat(value["observed_at"]) + timedelta(hours=3)
                         ).isoformat(),
@@ -721,6 +726,8 @@ def application(dsn, mode="supported", *, dapr_host=None):
     )
     versions = research_versions(program)
     sessions = PostgresResearchSessions(database)
+    # Test and worker processes share current persisted Admin state, default OFF.
+    capabilities = PostgresCapabilities(database)
     operations = PostgresRuntimeRepository(database, versions)
     tools = RightsTools(database, sessions, mode)
     service = RuntimeService(
@@ -738,6 +745,7 @@ def application(dsn, mode="supported", *, dapr_host=None):
                 telemetry=app.telemetry,
                 tracking=PostgresTrackingRepository(database),
                 history=PostgresConversationHistory(database),
+                capabilities=capabilities,
             )
         ),
         authorization=authorization,
@@ -753,6 +761,7 @@ def application(dsn, mode="supported", *, dapr_host=None):
         rights=tools,
         program=program,
         versions=versions,
+        capabilities=capabilities,
         briefs=BriefApplicationService(
             PostgresTrackingRepository(database),
             PostgresFinalBriefs(database),
@@ -769,12 +778,12 @@ def application(dsn, mode="supported", *, dapr_host=None):
         from pib.application.attention import AttentionIntelligence
 
         execution.attention = research.attention = AttentionIntelligence(
-            PostgresAttentionRepository(database), authorization, tools
+            PostgresAttentionRepository(database), authorization, tools, capabilities=capabilities
         )
         research.briefs.attention = research.attention
     if mode in {"brief-world", "brief-world-recurring", "brief-attention-world"}:
         execution.world_knowledge = research.world_knowledge = WorldKnowledge(
-            PostgresWorldRepository(database), authorization, tools
+            PostgresWorldRepository(database), authorization, tools, capabilities=capabilities
         )
         research.briefs.world_knowledge = research.world_knowledge
         if research.attention:

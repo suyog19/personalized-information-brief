@@ -19,6 +19,10 @@
     "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/skills/skill-toolbox-attach.md": {
       "sha256": "45177496c2fa0f485ec392d651c96dfce3f117de95a02291b748213b4c293158",
       "reason": "Immutable upstream document excerpt; relative targets refer to the upstream repository, not this checkout."
+    },
+    "docs/implementation/evidence/epic117-admin-controls-20261024/global-source-verification.json": {
+      "raw_sha256": "819d6f5927e2e84bd123ffa25e514a6d00de4a5a9f3762e81288138c496bf9a2",
+      "reason": "Immutable original first-checkpoint engineering report introduced at df766eaf96ac1e147594258b73dc88b5fe1b8fcc; Git blob f7d69dcefa0f9ac392a9cfd56ffc4251f90648b5, 5794 bytes. Preserve all original results, source hashes and 64 CRLF endings. Exact-path .gitattributes recognizes CRLF only; trailing-space, space-before-tab and credential-pattern checks remain active. This JSON has no Markdown links to exempt."
     }
   },
   "non_secret_patterns": [

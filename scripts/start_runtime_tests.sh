@@ -2,7 +2,8 @@
 set -euo pipefail
 # Disposable database only. No production defaults and no paid model calls.
 container="${PIB_TEST_POSTGRES_CONTAINER:-pib-runtime-postgres}"
-docker run -d --name "$container" -e POSTGRES_PASSWORD=pib-local \
+docker run -d --name "$container" --label pib.task=runtime-tests \
+  -e POSTGRES_PASSWORD=pib-local \
   -e POSTGRES_DB=pib -p 55432:5432 postgres:17
 # pg_isready can briefly succeed while the initial PostgreSQL cluster is
 # still restarting. Check the actual SQL connection and retry createdb.

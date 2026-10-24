@@ -96,8 +96,11 @@ def test_routing_and_foundation_require_cohort():
     assert classify(["tests/local_cohort/test_journeys.py"])["integration"]
     workflow = (Path(__file__).parents[2] / ".github/workflows/checks.yml").read_text()
     assert "python -m scripts.ci_cohort" in workflow
-    assert "needs: [scope, fast-python, fast-web, durable-runtime, cohort]" in workflow
-    assert 'test "$COHORT_RESULT" = success' in workflow
+    assert (
+        "needs: [scope, fast-python, fast-web, postgres-integration, "
+        "durable-runtime, recurring-runtime, cohort]"
+    ) in workflow
+    assert "for boundary in POSTGRES RUNTIME RECURRING COHORT; do" in workflow
     cohort = workflow.split("  cohort:\n", 1)[1].split("  gate:\n", 1)[0]
     assert "runs-on: ubuntu-24.04" in cohort
     assert "npx --no-install playwright install chromium" in cohort
@@ -131,3 +134,31 @@ def test_linux_native_manifest_and_evidence_acl_lifecycle(tmp_path):
         )["10001"]
         == 1
     )
+
+
+@pytest.mark.skipif(__import__("os").name == "nt", reason="native Linux Foundation Bash gate")
+@pytest.mark.parametrize("boundary", ["POSTGRES", "RUNTIME", "RECURRING", "COHORT"])
+@pytest.mark.parametrize("result", ["success", "failure", "cancelled", "skipped"])
+def test_foundation_executes_every_required_partition_gate(boundary, result):
+    import os
+    import subprocess
+    from pathlib import Path
+
+    workflow = (Path(__file__).parents[2] / ".github/workflows/checks.yml").read_text()
+    gate = workflow.split("  gate:\n", 1)[1].split("        run: |\n", 1)[1]
+    environment = dict(os.environ, DRAFT="false", SCOPE_RESULT="success")
+    for flag in ("PYTHON", "WEB", "INTEGRATION"):
+        environment[flag + "_REQUIRED"] = "true"
+    for check in ("PYTHON", "WEB", "POSTGRES", "RUNTIME", "RECURRING", "COHORT"):
+        environment[check + "_RESULT"] = "success"
+    environment[boundary + "_RESULT"] = result
+    completed = subprocess.run(["bash", "-e"], input=gate, text=True, env=environment)
+    assert (completed.returncode == 0) == (result == "success")
+
+    # Unselected integration partitions must all be skipped, never silently run.
+    environment["INTEGRATION_REQUIRED"] = "false"
+    for check in ("POSTGRES", "RUNTIME", "RECURRING", "COHORT"):
+        environment[check + "_RESULT"] = "skipped"
+    environment[boundary + "_RESULT"] = result
+    completed = subprocess.run(["bash", "-e"], input=gate, text=True, env=environment)
+    assert (completed.returncode == 0) == (result == "skipped")

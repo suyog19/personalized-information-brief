@@ -55,7 +55,14 @@ def program():
     )
 
 
-async def integrated_fixture(approved_program=None, principal=None, semantic_payload=None):
+async def integrated_fixture(
+    approved_program=None,
+    principal=None,
+    semantic_payload=None,
+    *,
+    enable_composition=False,
+    capability_versions=None,
+):
     values = await setup(principal=principal, semantic_payload=semantic_payload)
     db, owner, _, _, record, admission, _, observation, publication = values
     observation = observation.model_copy(
@@ -82,13 +89,39 @@ async def integrated_fixture(approved_program=None, principal=None, semantic_pay
             )
         ).fetchone()
     canonical = CanonicalIntent.model_validate(row["body"])
+    from pib.adapters.postgres.capabilities import PostgresCapabilities
+    from pib.application.capabilities import CapabilityPatch
+    from tests.capability_support import set_capabilities
+
+    await set_capabilities(
+        db,
+        enable_world_knowledge=bool(approved.world_knowledge_approval_ref),
+        enable_attention_intelligence=bool(approved.attention_approval_ref),
+        enable_personalized_research=bool(approved.personalization_approval_ref),
+    )
+    settings = await PostgresCapabilities(db).current()
+    if enable_composition:
+        settings = await PostgresCapabilities(db).update(
+            Principal(user_id="synthetic-admin", roles=("ADMIN",)),
+            CapabilityPatch(expected_version=settings.version, enable_brief_composition=True),
+        )
     start = StartRequest(
         agent_run_id=admission.runtime_run_ref,
         principal=owner,
         agent_definition=record.start.agent_definition,
         idempotency_key=admission.idempotency_key,
-        input={"run_ref": admission.run_ref},
-        versions=record.start.versions,
+        input={
+            "run_ref": admission.run_ref,
+            "admin_capabilities": settings.model_dump(mode="json"),
+        },
+        versions=record.start.versions.model_copy(
+            update={
+                "capability_versions": {
+                    **record.start.versions.capability_versions,
+                    **(capability_versions or {}),
+                }
+            }
+        ),
         limits=approved.limits,
     )
     launch = ResearchLaunch(admission=admission, start=start, program=approved)
@@ -573,7 +606,6 @@ def test_expired_source_rights_block_read_late_publication_and_are_purged():
         "different_origin",
         "different_url",
         "different_rights",
-        "no_display_right",
         "retention_overrun",
     ],
 )
@@ -589,8 +621,6 @@ def test_invalid_source_permit_never_persists_content(defect):
             permit = permit.model_copy(update={"source_lineage": ("https://example.org/other",)})
         elif defect == "different_rights":
             permit = permit.model_copy(update={"lineage_rights_refs": ("different-rights",)})
-        elif defect == "no_display_right":
-            permit = permit.model_copy(update={"display_excerpt": False})
         else:
             permit = permit.model_copy(
                 update={"expires_at": datetime.now(UTC) + timedelta(days=31)}

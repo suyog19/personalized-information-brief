@@ -100,3 +100,9 @@ header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
 .provider-table input[type=number] { min-width: 8rem; }
 .provider-table input[type=checkbox] { width: 1.2rem; height: 1.2rem; }
 .provider-table small { display: block; min-width: 10rem; }
+.capability-settings { margin-block: 1.5rem 2rem; }
+.capability-settings fieldset { border: 1px solid #c7d3c9; border-radius: .5rem; margin-block: 1rem; padding: 1rem; }
+.capability-settings legend { padding-inline: .35rem; font-weight: 600; }
+.capability-settings .capability-toggle { display: grid; grid-template-columns: 1.2rem 1fr; gap: .75rem; align-items: start; margin-block: .75rem 1.25rem; }
+.capability-toggle input[type="checkbox"] { width: 1.1rem; height: 1.1rem; margin: .2rem 0 0; }
+.capability-toggle small { display: block; margin-top: .25rem; font-weight: normal; line-height: 1.5; }

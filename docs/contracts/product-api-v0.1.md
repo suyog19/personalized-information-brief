@@ -1,5 +1,20 @@
 # Product API Contract v0.1
 
+## Epic #117 installation controls (24 October 2026)
+
+The existing ADMIN-only `GET/PATCH /api/v1/admin/capabilities` now exposes nine
+independent strict Booleans plus the existing optimistic version. New fields are
+`enable_world_knowledge`, `enable_attention_intelligence`,
+`enable_personalized_research` and `enable_feedback_adaptation`, all default OFF.
+The same singleton, immutable audit and partial patch apply; stale versions conflict
+and current authenticated roles remain authoritative. No per-feature toggle API.
+Switching ON starts no paid call. Feedback submission/corrections/history are
+separate from adaptation: OFF does not block capture. Only new eligible feedback
+captured during a still-valid ON epoch may initiate adaptation; old feedback is
+not backfilled. Existing independent evaluation, privacy, consent, source and
+financial authority remain mandatory. Historical exact receipts stay readable.
+[Implementation and verification](../implementation/epic117-remaining-admin-controls.md).
+
 **Status:** Accepted product/application boundary  
 **Recorded:** 7 October 2026  
 **Depends on:** [User Experience Contract v0.1](../product/user-experience-v0.1.md)

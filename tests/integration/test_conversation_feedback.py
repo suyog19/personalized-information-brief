@@ -17,6 +17,7 @@ from pib.bootstrap.feedback_execution import (
 from pib.bootstrap.feedback_learning import FeedbackSources
 from pib.runtime.execution import RuntimeService
 from pib.runtime.models import ResourceLimits
+from tests.capability_support import set_capabilities
 from tests.integration.test_conversation_execution import Telemetry, prepared
 from tests.integration.test_feedback_effect_recovery import InterpreterWire
 from tests.integration.test_feedback_learning import (
@@ -41,6 +42,9 @@ def test_explicit_conversation_feedback_reuses_c5_and_off_on_never_relearns(
     async def exercise():
         app, owner, fence, _, conversation_runtime, _, finance = await prepared()
         db = app.repository.database
+        # This journey tests user consent and financial vetoes with installation
+        # adaptation available. Enable before capture; OFF-era feedback stays ineligible.
+        await set_capabilities(db, enable_feedback_adaptation=True)
         knowledge = PostgresUserKnowledgeRepository(db)
         await knowledge.set_controls(owner, learning=enabled_at_capture, personalization=True)
         thread = await app.create(

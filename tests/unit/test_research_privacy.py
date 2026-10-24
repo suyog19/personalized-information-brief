@@ -184,3 +184,25 @@ def test_historical_duplicate_typed_ids_do_not_become_payment_data(field):
     assert denied({field: "4111111111111111"})
     assert denied({field: "api_key=sk-abcdefghijklmnopqrstuvwxyz"})
     assert denied({"summary": opaque})
+
+
+def test_selection_receipt_accepts_only_complete_runtime_generated_operation_reference():
+    identity = "specialization:" + HASH
+    assert contains_obvious_secret_or_payment_data(identity)
+    body = {"review_context": {"selection_operation_ref": identity}}
+    assert not contains_research_secret_or_payment_data(body)
+    assert mask_research_opaque_identities(body) == {
+        "review_context": {"selection_operation_ref": "opaque-identity"}
+    }
+    for value in (
+        "4111 1111 1111 1111",
+        "api_key=" + identity,
+        "password=secret",
+        "Card " + identity,
+        identity + " extra prose",
+        identity[:-1],
+        "https://example.test/" + identity,
+    ):
+        assert contains_research_secret_or_payment_data({"selection_operation_ref": value})
+    for field in ("summary", "query", "claim", "unknown"):
+        assert contains_research_secret_or_payment_data({field: identity})

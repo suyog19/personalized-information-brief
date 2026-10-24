@@ -1,5 +1,16 @@
 # World Knowledge capability v0.1
 
+### Installation availability (Epic #117, owner-authorized 24 October 2026)
+
+`enable_world_knowledge` defaults OFF. ON permits supported eligible updates,
+retrieval and research context without the redundant world feature approval.
+OFF prevents new use/updates; retained revisions and historical source/owner
+validation remain governed by their original permissions. No rebuild on ON.
+Source eligibility, independent review, provenance, retention and programme funding
+are unchanged. Runtime envelope identities remain stable; new component versions
+are pinned in immutable research admission metadata. See the
+[engineering continuation](../implementation/epic117-remaining-admin-controls.md).
+
 ### No-update and reusable reconciliation: review v0.7 (16 October 2026)
 
 [The no-update clarification](world-no-update-semantics-v0.1.md) separates repeated

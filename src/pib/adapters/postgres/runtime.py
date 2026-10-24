@@ -156,6 +156,19 @@ class PostgresRuntimeRepository:
         self.database = database
         self.deployed_versions = deployed_versions
 
+    async def _operation_boundary(
+        self,
+        connection: Connection,
+        principal: Principal,
+        operation: RuntimeOperationRecord,
+        *,
+        finishing: bool,
+    ) -> None:
+        """Application-specific persistence admission; no external calls or mutations."""
+
+    async def _checkpoint_boundary(self, connection: Connection, record: AgentRunRecord) -> None:
+        """Application-specific admission before any run row lock."""
+
     async def load_for_worker(self, run_id: str) -> AgentRunRecord:
         """Private adapter path. Worker must authorize recover before capabilities."""
         async with self.database.transaction() as connection:
@@ -296,6 +309,7 @@ class PostgresRuntimeRepository:
         interaction: HumanInputRequest | None = None,
     ) -> None:
         async with self.database.transaction() as connection:
+            await self._checkpoint_boundary(connection, record)
             previous = await _load(connection, record.snapshot.agent_run_id, True)
             _owner(previous, record.principal)
             if record.snapshot.status != RunStatus.FAILED:
@@ -533,6 +547,80 @@ class PostgresRuntimeRepository:
             row = await cursor.fetchone()
             return RuntimeOperationRecord.model_validate(row["record"]) if row else None
 
+    async def record_not_dispatched(
+        self,
+        principal: Principal,
+        operation: RuntimeOperationRecord,
+    ) -> RuntimeOperationRecord:
+        """Atomically record a pre-claim refusal without reserving a provider call.
+
+        Absence of a Runtime claim proves this identity has not dispatched. Any
+        existing STARTED claim remains ambiguous; never zero-settle it here.
+        """
+        if operation.error is None or operation.result is not None:
+            raise fail(ErrorCategory.INVALID_OPERATION, "NON_DISPATCH_PROOF_REQUIRED")
+        denied = RuntimeOperationRecord.model_validate(
+            {
+                **operation.model_dump(),
+                "request_snapshot": None,
+                "result": None,
+                "status": OperationStatus.FAILED,
+                "attempt_count": 0,
+                "usage": {"cost_usd": 0},
+                "attribution": {**operation.attribution, "financial_outcome": "NOT_DISPATCHED"},
+            }
+        )
+        async with self.database.transaction() as cx:
+            record = await _load(cx, operation.agent_run_id, True)
+            _owner(record, principal)
+            compatible(record.snapshot.versions, self.deployed_versions)
+            if record.snapshot.status != RunStatus.RUNNING:
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RUN_NOT_RUNNING")
+            row = await (
+                await cx.execute(
+                    "SELECT record FROM pii.operations WHERE run_id=%s "
+                    "AND operation_ref=%s FOR UPDATE",
+                    (operation.agent_run_id, operation.operation_ref),
+                )
+            ).fetchone()
+            if row:
+                original = RuntimeOperationRecord.model_validate(row["record"])
+                if (
+                    original.request_fingerprint != operation.request_fingerprint
+                    or original.kind != operation.kind
+                ):
+                    raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "IDEMPOTENCY_CONFLICT")
+                if original.status == OperationStatus.STARTED:
+                    raise fail(ErrorCategory.INVALID_OPERATION, "AMBIGUOUS_OPERATION")
+                return original
+            if await (
+                await cx.execute(
+                    "SELECT 1 FROM pii.retention_run_revocations "
+                    "WHERE owner_scope=%s AND run_id=%s",
+                    (owner_scope(principal), operation.agent_run_id),
+                )
+            ).fetchone():
+                raise fail(ErrorCategory.RUN_CANCELLED, "RUN_REVOKED")
+            await cx.execute(
+                "INSERT INTO pii.operations VALUES (%s,%s,%s,%s)",
+                (
+                    operation.agent_run_id,
+                    operation.operation_ref,
+                    operation.request_fingerprint,
+                    Jsonb(denied.model_dump(mode="json")),
+                ),
+            )
+            updated = record.model_copy(
+                update={
+                    "snapshot": record.snapshot.model_copy(
+                        update={"revision": record.snapshot.revision + 1}
+                    ),
+                    "updated_at": datetime.now(UTC),
+                }
+            )
+            await _save(cx, updated, record.snapshot.revision)
+            return denied
+
     async def begin_operation(
         self,
         principal: Principal,
@@ -545,6 +633,7 @@ class PostgresRuntimeRepository:
         """
         operation = RuntimeOperationRecord.model_validate_json(operation.model_dump_json())
         async with self.database.transaction() as connection:
+            await self._operation_boundary(connection, principal, operation, finishing=False)
             record = await _load(connection, operation.agent_run_id, True)
             _owner(record, principal)
             compatible(record.snapshot.versions, self.deployed_versions)
@@ -786,6 +875,7 @@ class PostgresRuntimeRepository:
         if operation.status == OperationStatus.STARTED:
             raise fail(ErrorCategory.INVALID_OPERATION, "OPERATION_NOT_FINISHED")
         async with self.database.transaction() as connection:
+            await self._operation_boundary(connection, principal, operation, finishing=True)
             record = await _load(connection, operation.agent_run_id, True)
             _owner(record, principal)
             cursor = await connection.execute(

@@ -1,0 +1,65 @@
+"""Pinned optional research contracts shared by execution and publication validation."""
+
+from pydantic import JsonValue
+
+from pib.agents.research.attention import ATTENTION_PROMPT_VERSION, ATTENTION_REVIEW_PROMPT_VERSION
+from pib.agents.research.skills import WORLD_SYNTHESIS_VERSION
+from pib.application.capabilities import CapabilitySettings
+from pib.core.errors import ErrorCategory
+from pib.core.world import WORLD_CONTEXT_VERSION, WORLD_RETRIEVAL_VERSION
+from pib.runtime.models import StartRequest
+from pib.runtime.policy import fail
+
+
+def research_capability_snapshot() -> dict[str, JsonValue]:
+    """Supported optional contracts for new admissions; not another enable switch.
+
+    Keep the Runtime/programme envelope stable for accepted plans and in-flight
+    recovery. New launches pin these exact component versions independently.
+    """
+    return {
+        "version": "research-capabilities-v0.1",
+        "versions": {
+            "attention": "v0.1",
+            "brief-rendering": "v0.2",
+            "attention-review": "v0.1",
+            "attention-qualifications": "v0.9",
+            "attention-qualification-prompt": "attention-proposal-v0.8",
+            "attention-qualification-review-prompt": "attention-review-v0.7",
+            "attention-proposal-prompt": ATTENTION_PROMPT_VERSION,
+            "attention-review-prompt": ATTENTION_REVIEW_PROMPT_VERSION,
+            "world-attention-boundary": "v0.1",
+            "attention-research-boundary": "v0.1",
+            "world-knowledge": "v0.1",
+            "world-retrieval": WORLD_RETRIEVAL_VERSION,
+            "world-context": WORLD_CONTEXT_VERSION,
+            "world-synthesis": WORLD_SYNTHESIS_VERSION,
+            "world-publication": "v0.2",
+            "world-review": "v0.7",
+            "world-continuity": "v0.1",
+            "world-relationships": "v0.1",
+            "world-brief-fidelity": "v0.4",
+        },
+    }
+
+
+def component_versions(start: StartRequest) -> dict[str, str]:
+    pinned = start.input.get("research_capabilities")
+    result = dict(start.versions.capability_versions)
+    if pinned is not None:
+        if pinned != research_capability_snapshot():
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+            )
+        assert isinstance(pinned, dict) and isinstance(pinned["versions"], dict)
+        admitted = CapabilitySettings.model_validate(start.input.get("admin_capabilities", {}))
+        for key, value in pinned["versions"].items():
+            enabled = (
+                admitted.enable_attention_intelligence
+                if key.startswith("attention") or key == "brief-rendering"
+                else admitted.enable_world_knowledge
+            )
+            result.pop(key, None)
+            if enabled:
+                result[key] = str(value)
+    return result

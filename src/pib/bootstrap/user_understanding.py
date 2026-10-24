@@ -2,7 +2,7 @@
 
 from pib.adapters.dapr.runtime import DaprAgentRuntimeAdapter
 from pib.adapters.postgres.database import Database
-from pib.adapters.postgres.runtime import PostgresRuntimeRepository
+from pib.adapters.postgres.feedback_runtime import PostgresFeedbackRuntimeRepository
 from pib.agents.knowledge_learning.agent import (
     CORRECTION_PROMPT_VERSION,
     PROMPT_VERSION,
@@ -51,7 +51,7 @@ def compose_learning_runtime(
     input_token_price_usd: float = 0,
     output_token_price_usd: float = 0,
 ) -> DaprAgentRuntimeAdapter:
-    repository = PostgresRuntimeRepository(database, versions)
+    repository = PostgresFeedbackRuntimeRepository(database, versions)
     service = RuntimeService(
         repository=repository,
         execution=KnowledgeLearningExecution(

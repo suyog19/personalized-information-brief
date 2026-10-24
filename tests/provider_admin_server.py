@@ -8,6 +8,7 @@ from pathlib import Path
 
 import uvicorn
 
+from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.credential_audit import PostgresCredentialAudit
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
@@ -93,13 +94,14 @@ async def main():
         None,
         SyntheticAuthentication(),
         administration=PostgresOperatorProviderControls(db),
+        capabilities=PostgresCapabilities(db),
         credentials=ProviderCredentials(secret_store, PostgresCredentialAudit(db)),
     )
     await uvicorn.Server(
         uvicorn.Config(
             Surface(api),
             host=os.environ.get("PIB_TEST_BROWSER_HOST", "127.0.0.1"),
-            port=18148,
+            port=int(os.environ.get("PIB_TEST_BROWSER_PORT", "18148")),
             access_log=False,
             loop="none",
         )

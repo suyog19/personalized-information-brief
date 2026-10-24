@@ -88,8 +88,8 @@ jobs:
         working-directory: web
       - run: python3 scripts/verify.py fast --part web
 
-  durable-runtime:
-    name: Integration Python 3.11 and browser
+  postgres-integration:
+    name: PostgreSQL integration Python 3.11
     needs: [scope, fast-python, fast-web]
     if: >-
       always() && !cancelled() && needs.scope.result == 'success' &&
@@ -120,10 +120,62 @@ jobs:
       - run: python -m pip install -e '.[dev,openai,runtime,iam]'
       - name: Start disposable PostgreSQL and real Dapr 1.18.4
         run: bash scripts/start_runtime_tests.sh
-      - name: Real PostgreSQL transactions and A1–A14 failure injection
+      - name: PostgreSQL integration
         run: |
           export PIB_TEST_DAPRD_PID="$(cat "$PIB_TEST_DAPRD_PID_FILE")"
-          python -m pytest tests/integration tests/runtime --junitxml=/tmp/runtime-results.xml --basetemp=/tmp/pib-runtime-pytest
+          python -m pytest tests/integration --junitxml=/tmp/postgres-results.xml --basetemp=/tmp/pib-postgres-pytest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: postgres-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            /tmp/postgres-results.xml
+            /tmp/pib-dapr/*.log
+            /tmp/pib-postgres-pytest/**/*.log
+      - name: Stop owned disposable PostgreSQL and Dapr
+        if: always()
+        run: |
+          if test -f "$PIB_TEST_DAPRD_PID_FILE"; then
+            kill "$(cat "$PIB_TEST_DAPRD_PID_FILE")" 2>/dev/null || true
+          fi
+          docker rm -f pib-runtime-postgres || true
+
+  durable-runtime:
+    name: Runtime Python 3.11 and browser
+    needs: [scope, fast-python, fast-web]
+    if: >-
+      always() && !cancelled() && needs.scope.result == 'success' &&
+      needs.scope.outputs.integration == 'true' &&
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      (needs.fast-python.result == 'success' || needs.fast-python.result == 'skipped') &&
+      needs.fast-web.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PIB_TEST_POSTGRES_DSN: postgresql://postgres:pib-local@localhost:55432/pib_runtime_tests
+      PIB_DAPR_POSTGRES_DSN: host=localhost port=55432 user=postgres password=pib-local dbname=pib sslmode=disable
+      PIB_TEST_DAPR: '1'
+      PIB_TEST_POSTGRES_CONTAINER: pib-runtime-postgres
+      PIB_TEST_DAPRD: /tmp/pib-dapr/daprd
+      PIB_TEST_DAPRD_PID_FILE: /tmp/pib-dapr/current-sidecar.pid
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements-runtime.lock
+      - run: python -m pip install -e '.[dev,openai,runtime,iam]'
+      - name: Start disposable PostgreSQL and real Dapr 1.18.4
+        run: bash scripts/start_runtime_tests.sh
+      - name: Runtime and A1-A14 failure injection (excluding recurring)
+        run: |
+          export PIB_TEST_DAPRD_PID="$(cat "$PIB_TEST_DAPRD_PID_FILE")"
+          python -m pytest tests/runtime --ignore=tests/runtime/test_recurring_fulfilment_workflow.py --ignore=tests/runtime/test_admin_recurring_workflow.py --junitxml=/tmp/runtime-results.xml --basetemp=/tmp/pib-runtime-pytest
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -136,6 +188,8 @@ jobs:
       - name: Prepare browser regression and synthetic consent boundary
         working-directory: web
         run: |
+          # Admin browser fixtures launch the repository-local Python interpreter.
+          python -m venv --system-site-packages ../.venv
           npm ci
           npm run build
           npx playwright install --with-deps chromium
@@ -165,6 +219,58 @@ jobs:
             /tmp/pib-dapr/*.log
             /tmp/pib-runtime-pytest/**/*.log
             web/test-results/
+      - name: Stop owned disposable PostgreSQL and Dapr
+        if: always()
+        run: |
+          if test -f "$PIB_TEST_DAPRD_PID_FILE"; then
+            kill "$(cat "$PIB_TEST_DAPRD_PID_FILE")" 2>/dev/null || true
+          fi
+          docker rm -f pib-runtime-postgres || true
+
+  recurring-runtime:
+    name: Recurring fulfilment Python 3.11
+    needs: [scope, fast-python, fast-web]
+    if: >-
+      always() && !cancelled() && needs.scope.result == 'success' &&
+      needs.scope.outputs.integration == 'true' &&
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      (needs.fast-python.result == 'success' || needs.fast-python.result == 'skipped') &&
+      needs.fast-web.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PIB_TEST_POSTGRES_DSN: postgresql://postgres:pib-local@localhost:55432/pib_runtime_tests
+      PIB_DAPR_POSTGRES_DSN: host=localhost port=55432 user=postgres password=pib-local dbname=pib sslmode=disable
+      PIB_TEST_DAPR: '1'
+      PIB_TEST_POSTGRES_CONTAINER: pib-runtime-postgres
+      PIB_TEST_DAPRD: /tmp/pib-dapr/daprd
+      PIB_TEST_DAPRD_PID_FILE: /tmp/pib-dapr/current-sidecar.pid
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements-runtime.lock
+      - run: python -m pip install -e '.[dev,openai,runtime,iam]'
+      - name: Start disposable PostgreSQL and real Dapr 1.18.4
+        run: bash scripts/start_runtime_tests.sh
+      - name: Recurring fulfilment and Admin OFF-restart-ON
+        run: |
+          export PIB_TEST_DAPRD_PID="$(cat "$PIB_TEST_DAPRD_PID_FILE")"
+          python -m pytest tests/runtime/test_recurring_fulfilment_workflow.py tests/runtime/test_admin_recurring_workflow.py --junitxml=/tmp/recurring-results.xml --basetemp=/tmp/pib-recurring-pytest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recurring-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            /tmp/recurring-results.xml
+            /tmp/pib-dapr/*.log
+            /tmp/pib-recurring-pytest/**/*.log
       - name: Stop owned disposable PostgreSQL and Dapr
         if: always()
         run: |
@@ -238,7 +344,7 @@ jobs:
 
   gate:
     name: Foundation gate
-    needs: [scope, fast-python, fast-web, durable-runtime, cohort]
+    needs: [scope, fast-python, fast-web, postgres-integration, durable-runtime, recurring-runtime, cohort]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -251,13 +357,15 @@ jobs:
           INTEGRATION_REQUIRED: ${{ needs.scope.outputs.integration }}
           PYTHON_RESULT: ${{ needs.fast-python.result }}
           WEB_RESULT: ${{ needs.fast-web.result }}
-          INTEGRATION_RESULT: ${{ needs.durable-runtime.result }}
+          POSTGRES_RESULT: ${{ needs.postgres-integration.result }}
+          RUNTIME_RESULT: ${{ needs.durable-runtime.result }}
+          RECURRING_RESULT: ${{ needs.recurring-runtime.result }}
           COHORT_RESULT: ${{ needs.cohort.result }}
           DRAFT: ${{ github.event.pull_request.draft || false }}
         run: |
           test "$DRAFT" != true
           test "$SCOPE_RESULT" = success
-          for boundary in PYTHON WEB INTEGRATION; do
+          for boundary in PYTHON WEB; do
             required="${boundary}_REQUIRED"
             result="${boundary}_RESULT"
             if test "${!required}" = true; then
@@ -266,8 +374,11 @@ jobs:
               test "${!result}" = skipped
             fi
           done
-          if test "$INTEGRATION_REQUIRED" = true; then
-            test "$COHORT_RESULT" = success
-          else
-            test "$COHORT_RESULT" = skipped
-          fi
+          for boundary in POSTGRES RUNTIME RECURRING COHORT; do
+            result="${boundary}_RESULT"
+            if test "$INTEGRATION_REQUIRED" = true; then
+              test "${!result}" = success
+            else
+              test "${!result}" = skipped
+            fi
+          done

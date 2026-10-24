@@ -13,6 +13,7 @@ from pib.core.errors import ErrorCategory, PortError
 from pib.core.research_review import research_revision_allowed, validate_publication_review
 from pib.model.models import ModelResponse, ModelUsage
 from pib.runtime.policy import fail
+from tests.capability_support import StaticCapabilities
 from tests.presentation_support import run
 from tests.unit.test_research_agent import Model, context
 from tests.unit.test_research_dialogue_execution import fixture, runtime_record
@@ -135,6 +136,7 @@ async def configured(monkeypatch, mode):
                     "versions": launch.start.versions.model_copy(
                         update={
                             "capability_versions": {
+                                "world-knowledge": "v0.1",
                                 "world-review": "v0.7",
                                 "world-synthesis": "v0.3",
                             }
@@ -146,7 +148,9 @@ async def configured(monkeypatch, mode):
     )
     sessions.value = launch
     execution.model = model
+    execution.capabilities = StaticCapabilities(enable_world_knowledge=True)
     execution.world_knowledge = SimpleNamespace(
+        revalidate_for_use=AsyncMock(),
         revalidate_run=AsyncMock(),
         revalidate=AsyncMock(),
     )
@@ -227,6 +231,21 @@ def test_hard_failure_after_objection_propagates_without_further_model_dispatch(
         with pytest.raises(PortError):
             await execution.step(record.model_copy(update={"working_state": first.working_state}))
         assert len(model.calls) == count and sessions.finished is None
+
+    run(exercise())
+
+
+@pytest.mark.parametrize("code", ["WORLD_KNOWLEDGE_DISABLED", "WORLD_SOURCE_REVOKED"])
+def test_world_context_revalidation_denial_prevents_model_dispatch(monkeypatch, code):
+    async def exercise():
+        execution, record, sessions, model, _ = await configured(monkeypatch, "repair")
+        execution.world_knowledge.revalidate_for_use.side_effect = fail(
+            ErrorCategory.AUTHORIZATION_DENIED, code
+        )
+        with pytest.raises(PortError, match=code):
+            await execution.step(record)
+        execution.world_knowledge.revalidate_for_use.assert_awaited_once()
+        assert not model.calls and sessions.finished is None
 
     run(exercise())
 

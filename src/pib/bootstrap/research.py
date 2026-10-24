@@ -14,12 +14,13 @@ from pydantic import Field, JsonValue, ValidationError, field_validator
 from pib.adapters.model.provider_control import DatabaseControlledOpenAI
 from pib.adapters.postgres.attention import PostgresAttentionRepository
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
+from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.final_briefs import PostgresFinalBriefs
 from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
 from pib.adapters.postgres.personal_research import PostgresPersonalResearch
+from pib.adapters.postgres.research_content import STORAGE_DENIED, PostgresResearchRuntimeRepository
 from pib.adapters.postgres.research_execution import PostgresResearchSessions
-from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
 from pib.adapters.postgres.workbench import PostgresConversationHistory
 from pib.adapters.postgres.world import PostgresWorldRepository
@@ -49,7 +50,11 @@ from pib.application.user_understanding import PrivacyReview
 from pib.application.world import WorldKnowledge
 from pib.bootstrap.durable_runtime import DurableApplication
 from pib.bootstrap.personalization_budget import require_personalization_budget
-from pib.bootstrap.research_execution import ResearchExecution, research_versions
+from pib.bootstrap.research_execution import (
+    ResearchExecution,
+    research_capability_snapshot,
+    research_versions,
+)
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import Contract
 from pib.identity.models import Principal
@@ -57,7 +62,7 @@ from pib.memory.personalization import PersonalizationPort
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.model.ports import ModelPort
 from pib.persistence.final_briefs import PublishedBrief
-from pib.persistence.research_execution import ResearchProgram, utc_now
+from pib.persistence.research_execution import ResearchProgram, SourcePermit, utc_now
 from pib.runtime.execution import RuntimeService
 from pib.runtime.policy import fail, fingerprint
 from pib.source_directory import configured_source_directory
@@ -71,7 +76,7 @@ class ResearchConfiguration(Contract):
     program: ResearchProgram
     discovery_mode: Literal["EXA_METADATA", "DISABLED"] = "EXA_METADATA"
     discovery_rights: DiscoveryRightsGrant | None = None
-    source_rights: tuple[SourceRightsGrant, ...] = Field(min_length=1, max_length=100)
+    source_rights: tuple[SourceRightsGrant, ...] = Field(default=(), max_length=100)
     provider_discovery_authority: dict[str, JsonValue] = Field(
         default_factory=dict,
         max_length=5,
@@ -139,20 +144,8 @@ class ResearchConfiguration(Contract):
 
     def valid(self) -> bool:
         now = utc_now()
-        return (
-            self.program.expires_at > now
-            and self.program.source_policy_ref
-            == fingerprint([source.model_dump(mode="json") for source in self.source_rights])
-            and any(
-                source.expires_at > now
-                and source.retention_until > now
-                and source.allow_fetch
-                and source.allow_retain
-                and source.allow_display
-                and source.attribution_notice
-                and (source.license_url or source.acquisition_origin == "CONTROLLED_FIXTURE")
-                for source in self.source_rights
-            )
+        return self.program.expires_at > now and self.program.source_policy_ref == fingerprint(
+            [source.model_dump(mode="json") for source in self.source_rights]
         )
 
 
@@ -227,6 +220,19 @@ class AuthorizedResearchTools:
             timeout_seconds=min(60, self.configuration.program.limits.operation_timeout_seconds),
         )
 
+    def check_stored_source(self, permit: SourcePermit) -> None:
+        if not self.ready():
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED)
+        try:
+            self.provider.check_source_lineage(
+                permit.source_lineage,
+                permit.lineage_rights_refs,
+                display=permit.display_excerpt,
+                permissions=permit.operation_permissions,
+            )
+        except SourceDenied:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED) from None
+
     def catalog(self) -> tuple[bool, tuple[ResearchSourceScope, ...]]:
         if not self.ready():
             return False, ()
@@ -247,7 +253,6 @@ class AuthorizedResearchTools:
             and source.retention_until > now
             and source.allow_fetch
             and source.allow_retain
-            and source.allow_display
             and source.attribution_notice
             and (source.license_url or source.acquisition_origin == "CONTROLLED_FIXTURE")
         )[:50]
@@ -289,13 +294,28 @@ class AuthorizedResearchTools:
         sources = await self.sessions.observations(principal, run_ref)
         try:
             for permit in permits:
-                if permit.expires_at <= utc_now() or not permit.display_excerpt:
+                if permit.expires_at <= utc_now():
                     raise SourceDenied("Evidence display or retention denied")
                 self.provider.check_source_lineage(
-                    permit.source_lineage, permit.lineage_rights_refs
+                    permit.source_lineage,
+                    permit.lineage_rights_refs,
+                    display=permit.display_excerpt,
+                    permissions=permit.operation_permissions,
                 )
             for source in sources:
-                await self.provider.revalidate_observation(source)
+                await self.provider.revalidate_observation(
+                    source,
+                    display=next(
+                        p.display_excerpt
+                        for p in permits
+                        if p.observation_ref == source.observation_ref
+                    ),
+                    permissions=next(
+                        p.operation_permissions
+                        for p in permits
+                        if p.observation_ref == source.observation_ref
+                    ),
+                )
         except SourceDenied:
             raise fail(
                 ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_SOURCE_RIGHTS_REVOKED"
@@ -311,13 +331,28 @@ class AuthorizedResearchTools:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_PERMITS_MISSING")
         try:
             for permit in brief.permits:
-                if permit.expires_at <= utc_now() or not permit.display_excerpt:
+                if permit.expires_at <= utc_now():
                     raise SourceDenied("Brief source rights expired")
                 self.provider.check_source_lineage(
-                    permit.source_lineage, permit.lineage_rights_refs
+                    permit.source_lineage,
+                    permit.lineage_rights_refs,
+                    display=permit.display_excerpt,
+                    permissions=permit.operation_permissions,
                 )
             for source in brief.observations:
-                await self.provider.revalidate_observation(source)
+                await self.provider.revalidate_observation(
+                    source,
+                    display=next(
+                        p.display_excerpt
+                        for p in brief.permits
+                        if p.observation_ref == source.observation_ref
+                    ),
+                    permissions=next(
+                        p.operation_permissions
+                        for p in brief.permits
+                        if p.observation_ref == source.observation_ref
+                    ),
+                )
         except SourceDenied:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_RIGHTS_REVOKED") from None
 
@@ -491,6 +526,8 @@ def compose_research(
         else None,
         discovery_grant=discovery,
         source_grants=sources,
+        capabilities=PostgresCapabilities(application.database),
+        retention_until=lambda: configuration.program.expires_at,
         additional_discovery=tuple(additional),
     )
     if dynamic_credentials:
@@ -519,12 +556,15 @@ def compose_research(
         )
     if specialization is not None:
         versions = specialization.versions(versions)
-    operations = PostgresRuntimeRepository(application.database, versions)
+    sessions.source_storage_check = tools.check_stored_source
+    operations = PostgresResearchRuntimeRepository(application.database, versions)
+    operations.source_check = tools.check_stored_source
     runtime = RuntimeService(
         repository=operations,
         execution=(
             execution := ResearchExecution(
                 model=research_model,
+                capabilities=PostgresCapabilities(application.database),
                 operations=operations,
                 sessions=sessions,
                 artifacts=sessions.artifacts,
@@ -560,7 +600,9 @@ def compose_research(
         authorization=application.service.authorization,
         rights=tools,
         program=configuration.program,
+        capabilities=PostgresCapabilities(application.database),
         versions=versions,
+        research_capabilities=research_capability_snapshot(),
         briefs=BriefApplicationService(
             PostgresTrackingRepository(application.database),
             PostgresFinalBriefs(application.database),
@@ -571,23 +613,29 @@ def compose_research(
     )
 
     execution.research_history = ResearchHistory(service, sessions)
-    if configuration.program.world_knowledge_approval_ref is not None:
-        execution.world_knowledge = service.world_knowledge = WorldKnowledge(
-            PostgresWorldRepository(application.database), application.service.authorization, tools
-        )
+    execution.world_knowledge = service.world_knowledge = WorldKnowledge(
+        PostgresWorldRepository(application.database),
+        application.service.authorization,
+        tools,
+        capabilities=PostgresCapabilities(application.database),
+    )
     if service.briefs:
         service.briefs.world_knowledge = service.world_knowledge
-    if configuration.program.attention_approval_ref is not None:
-        execution.attention = service.attention = AttentionIntelligence(
-            PostgresAttentionRepository(application.database),
-            application.service.authorization,
-            tools,
-            personalization=personalization,
-            world=service.world_knowledge,
-            history=execution.research_history,
-        )
-        if service.briefs:
-            service.briefs.attention = service.attention
+    execution.attention = service.attention = AttentionIntelligence(
+        PostgresAttentionRepository(application.database),
+        application.service.authorization,
+        tools,
+        personalization=(
+            personalization
+            if funded_model is not None or configuration.program.personalization_approval_ref
+            else None
+        ),
+        world=service.world_knowledge,
+        history=execution.research_history,
+        capabilities=PostgresCapabilities(application.database),
+    )
+    if service.briefs:
+        service.briefs.attention = service.attention
     return service
 
 

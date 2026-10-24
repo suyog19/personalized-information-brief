@@ -12,6 +12,7 @@ from typing import Any
 import psycopg
 from psycopg.types.json import Jsonb
 
+from pib.adapters.postgres.capabilities import require_feedback_learning
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.identity.models import Principal
 from pib.memory.knowledge_changes import KnowledgeChange, apply_changes
@@ -482,6 +483,18 @@ class PostgresUserKnowledgeRepository:
                 set(self.admitted_evidence_refs)
                 | {r for c in changes for n in c.proposed for r in n.evidence_refs}
             )
+            from pib.adapters.postgres.capabilities import PostgresCapabilities
+
+            await PostgresCapabilities.in_transaction(cx, fence=True)
+            prior_batch = await (
+                await cx.execute(
+                    "SELECT fingerprint FROM pii.user_knowledge_batches "
+                    "WHERE tenant_scope=%s AND owner_scope=%s AND idempotency_key=%s",
+                    (*scope, idempotency_key),
+                )
+            ).fetchone()
+            if prior_batch is None:
+                await require_feedback_learning(cx, scope[1], tuple(refs))
             if refs:
                 await cx.execute(
                     "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",

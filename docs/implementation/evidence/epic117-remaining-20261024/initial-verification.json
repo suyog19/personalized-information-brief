@@ -1,0 +1,39 @@
+{
+    "starting_head":  "1ccfba58cf6588045ebd7686c0cfabdd3d12b41f",
+    "initial_migrations":  {
+                               "retained":  "Actual synthetic source observation, source permit rights and programme body/fingerprint",
+                               "corrected":  "Pre-epic schema uses original migration mechanism before current bootstrap",
+                               "failed_upgrade_fixture_attempt":  1,
+                               "admin_api_postgres_pass":  3,
+                               "fresh_and_upgrade_pass":  2
+                           },
+    "dapr":  {
+                 "scheduler_clock":  "Application-only controlled advance; real DB/authority/hourly recurrence/Dapr unchanged",
+                 "results":  [
+                                 "OFF schedule admission denied",
+                                 "ON actual scheduled research completion",
+                                 "OFF future due claim and worker restart denied dispatch",
+                                 "OFF incurred accounting unchanged",
+                                 "ON settings update does not dispatch itself",
+                                 "Normal scheduler records one miss and dispatches latest once",
+                                 "User PAUSED and accepted plan preserved across OFF/ON"
+                             ],
+                 "early_fixture_error":  1,
+                 "passed":  1,
+                 "failed_fixture_attempt":  1,
+                 "components_version":  "1.18.4",
+                 "duration_seconds":  32.63,
+                 "early_invalid_interval_attempt":  "Stopped after original hourly minimum rejected fixture",
+                 "command":  "docker runner: python -m pytest tests/runtime/test_admin_recurring_workflow.py -q -p no:cacheprovider"
+             },
+    "postgres_restart":  "PASS: actual server restart; full settings and audit snapshot byte-equal",
+    "resources":  "Task-labelled isolated Postgres16, Dapr placement/scheduler/sidecar/runner and explicit non-overlapping network",
+    "owner_dev_touched":  false,
+    "external_spend_usd":  0,
+    "pr_push_merge_ci":  false,
+    "source_sha256":  {
+                          "tests/integration/test_epic117_initial_migrations.py":  "93f7fb10665f7f8dc0a3d63b536fb5535514b2f09bbe2150c92de3fa9eec3d8f",
+                          "tests/runtime/test_admin_recurring_workflow.py":  "6ec348739f04b9e5936683bd98b4d0ab8f8a6465b9914216b998d68648cf6c49",
+                          "tests/runtime/integrated_research_support.py":  "35875436b2a74f79148360f8e6e14cbebfed8dafedaac55bf7a6acbbdaec4c97"
+                      }
+}

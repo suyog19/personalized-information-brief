@@ -19,6 +19,7 @@ from pib.core.attention import (
 )
 from pib.core.final_brief import validate_content
 from pib.model.models import ModelResponse, ModelUsage
+from tests.capability_support import StaticCapabilities
 from tests.unit.test_final_brief import fixture
 
 
@@ -466,10 +467,20 @@ def test_private_replay_revalidates_world_source_authority_without_new_model_cal
         Candidates((revision,)),
         Access(denied=("run:0",) if world_access == "denied" else ()),
         Rights(),
+        capabilities=StaticCapabilities(enable_world_knowledge=True),
     )
     repository = SimpleNamespace(replay=AsyncMock(return_value=decision), revalidate=AsyncMock())
     service = AttentionIntelligence(
-        repository, Access(), Rights(), world=world if world_access != "unavailable" else None
+        repository,
+        Access(),
+        Rights(),
+        world=world if world_access != "unavailable" else None,
+        capabilities=StaticCapabilities(
+            enable_world_knowledge=True,
+            enable_attention_intelligence=True,
+            enable_personalized_research=True,
+            enable_feedback_adaptation=True,
+        ),
     )
     model = FixedAttentionModel(context)
     operation = service.evaluate(

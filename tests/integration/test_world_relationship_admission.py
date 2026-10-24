@@ -4,6 +4,7 @@ import os
 
 import pytest
 
+from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.agents.research.agent import ResearchAgent, ResearchReviewer
 from pib.agents.research.models import ResearchInput
 from pib.application.world import WorldKnowledge
@@ -87,8 +88,14 @@ def test_admission_retrieves_relationship_for_shared_independent_review_and_atom
 ):
     async def exercise():
         first, repo, relation, wire = await seed()
-        values, sessions, intent, completion, repo = await prepared(first[1], updates=())
-        knowledge = WorldKnowledge(repo, Policy(True), Rights())
+        values, sessions, intent, completion, repo = await prepared(
+            first[1],
+            updates=(),
+            capability_versions={"world-continuity": "v0.1", "world-review": "v0.7"},
+        )
+        knowledge = WorldKnowledge(
+            repo, Policy(True), Rights(), capabilities=PostgresCapabilities(repo.database)
+        )
         context, epoch = await knowledge.assemble_continuity(
             values[1],
             values[5].run_ref,
@@ -182,9 +189,9 @@ def test_relationships_discovered_by_authorized_candidate_endpoints_without_prio
     async def exercise():
         first, _, relation, _ = await seed()
         values, _, _, _, repo = await prepared(first[1], updates=())
-        context, _ = await WorldKnowledge(repo, Policy(True), Rights()).assemble_continuity(
-            values[1], values[5].run_ref, (), "pilot", include_relationships=True
-        )
+        context, _ = await WorldKnowledge(
+            repo, Policy(True), Rights(), capabilities=PostgresCapabilities(repo.database)
+        ).assemble_continuity(values[1], values[5].run_ref, (), "pilot", include_relationships=True)
         assert relation in [r.update for r in context]
 
     run(exercise())
@@ -209,7 +216,10 @@ def test_known_missing_or_unauthorized_relationship_admission_fails_before_seman
             repo.find = without_relationship
         with pytest.raises(PortError):
             await WorldKnowledge(
-                repo, Policy(failure != "authorization"), Rights()
+                repo,
+                Policy(failure != "authorization"),
+                Rights(),
+                capabilities=PostgresCapabilities(repo.database),
             ).assemble_continuity(
                 values[1],
                 values[5].run_ref,
@@ -230,7 +240,10 @@ def test_exact_historical_relationship_endpoint_and_current_revision_are_both_re
         original_ref = wire["historical_duplicates"][0]["original_ref"]
         original = next(r for r in before if r.update.identity_ref == original_ref)
         values, sessions, intent, completion, repo = await prepared(
-            first[1], context=before, updates=()
+            first[1],
+            context=before,
+            updates=(),
+            capability_versions={"world-continuity": "v0.1", "world-review": "v0.7"},
         )
         refined = original.update.model_copy(
             update={
@@ -271,7 +284,9 @@ def test_exact_historical_relationship_endpoint_and_current_revision_are_both_re
             ),
         )
         consumer, _, _, _, repo = await prepared(first[1], updates=())
-        context, _ = await WorldKnowledge(repo, Policy(True), Rights()).assemble_continuity(
+        context, _ = await WorldKnowledge(
+            repo, Policy(True), Rights(), capabilities=PostgresCapabilities(repo.database)
+        ).assemble_continuity(
             consumer[1],
             consumer[5].run_ref,
             (first[5].run_ref,),

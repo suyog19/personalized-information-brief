@@ -18,6 +18,7 @@ from pib.core.final_brief import (
 from pib.core.research import SourceObservation
 from pib.identity.models import Principal
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
+from pib.memory.source_passages import brief_narrative, contains_source_passage, restricted_passages
 from pib.persistence.final_briefs import PublishedBrief, publication_source_catalog
 from pib.persistence.research_execution import ResearchCompletion, SourcePermit
 from pib.runtime.policy import fail, fingerprint
@@ -56,6 +57,24 @@ async def store_final_brief(
         await validate_persisted_selection(cx, scope, run_ref, composition.selection)
     if contains_research_secret_or_payment_data(composition.model_dump(mode="json")):
         raise fail(ErrorCategory.INVALID_OPERATION, "BRIEF_PRIVACY_DENIED")
+    release_rows = await (
+        await cx.execute(
+            "SELECT body FROM pii.research_source_permits WHERE owner_scope=%s AND run_ref=%s",
+            (scope, run_ref),
+        )
+    ).fetchall()
+    release_permits = tuple(SourcePermit.model_validate(item["body"]) for item in release_rows)
+    passages = restricted_passages(sources, release_permits)
+    if (
+        composition.disposition == "PUBLISHED"
+        and composition.attempts[-1].content is not None
+        and contains_source_passage(brief_narrative(composition.attempts[-1].content), passages)
+    ):
+        # Application veto, not an invented independent evaluator judgment.
+        # Keep the exact attempted content and fidelity/cost records internally.
+        composition = composition.model_copy(
+            update={"disposition": "WITHHELD", "application_veto": "source-passage-release-v0.1"}
+        )
     digest = fingerprint(composition.model_dump(mode="json"))
     prior = await (
         await cx.execute(
@@ -127,7 +146,7 @@ async def store_final_brief(
         ).fetchone()
         if inherited and inherited["deadline"]:
             deadline = min(deadline, inherited["deadline"])
-    if deadline <= clock["now"] or any(not item.display_excerpt for item in permits):
+    if deadline <= clock["now"]:
         raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_RIGHTS_EXPIRED")
     # Keep source locators/digests and supporting passages in assessments, never
     # full acquired excerpts or irrelevant source pages in the history snapshot.

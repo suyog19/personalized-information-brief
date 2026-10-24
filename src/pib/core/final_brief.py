@@ -258,6 +258,9 @@ class CompositionAttempt(Contract):
 
 
 class BriefComposition(Contract):
+    application_veto: Literal["source-passage-release-v0.1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     communication_meaning: CommunicationMeaning | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
@@ -614,7 +617,12 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
     last = composition.attempts[-1]
     if any(attempt.rendering_conflict is not None for attempt in composition.attempts):
         raise ValueError("rendering conflict cannot authorize publication")
-    if composition.disposition != "PUBLISHED" or last.content is None or last.fidelity is None:
+    if (
+        composition.application_veto is not None
+        or composition.disposition != "PUBLISHED"
+        or last.content is None
+        or last.fidelity is None
+    ):
         raise ValueError("composition withheld")
     if composition.selection is None:
         validate_content(input, last.content)

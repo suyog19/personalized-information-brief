@@ -2,7 +2,10 @@
 
 from typing import Any, Protocol
 
+from pydantic import JsonValue
+
 from pib.application.attention import AttentionIntelligence
+from pib.application.capabilities import CapabilityReader, DisabledCapabilities
 from pib.application.models import ProductError, TrackingRecord
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.ports import TrackingRepository
@@ -13,6 +16,12 @@ from pib.core.research import CanonicalIntentLink
 from pib.core.types import VersionEnvelope
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
+from pib.memory.source_passages import (
+    contains_source_passage,
+    passage_safe_projection,
+    research_narrative,
+    restricted_passages,
+)
 from pib.persistence.ports import CanonicalIntentRepository
 from pib.persistence.research import ResearchAdmission
 from pib.persistence.research_execution import (
@@ -97,7 +106,11 @@ class ResearchApplicationService:
         versions: VersionEnvelope,
         briefs: BriefApplicationService | None = None,
         final_briefs: BriefDiagnostics | None = None,
+        capabilities: CapabilityReader | None = None,
+        research_capabilities: dict[str, JsonValue] | None = None,
     ) -> None:
+        self.research_capabilities = research_capabilities
+        self.capabilities = capabilities or DisabledCapabilities()
         self.tracking, self.canonical, self.sessions = tracking, canonical, sessions
         self.orchestrator, self.authorization, self.rights = orchestrator, authorization, rights
         self.program, self.versions = program, versions
@@ -211,8 +224,11 @@ class ResearchApplicationService:
     ) -> dict[str, Any]:
         if self.external_activity_only:
             raise ProductError("UNAVAILABLE")
-        if execution_key is not None and self.program.recurring_approval_ref is None:
-            raise ProductError("UNAVAILABLE")
+        if (
+            execution_key is not None
+            and not (await self.capabilities.current()).enable_recurring_monitoring
+        ):
+            raise ProductError("RECURRING_MONITORING_DISABLED")
         record = await self._owned(principal, identity)
         if record.edit_token != token or record.state != "saved":
             raise ProductError("CONFLICT")
@@ -277,6 +293,12 @@ class ResearchApplicationService:
             runtime_run_ref=runtime_ref,
             idempotency_key="research:" + stable,
         )
+        recovered = await self.sessions.launch(principal, run_ref)
+        if recovered is not None:
+            if await self.sessions.runtime_record(principal, run_ref) is None:
+                await self.orchestrator.start_research(recovered.start)
+            return await self.read(principal, identity, run_ref)
+        capability_settings = await self.capabilities.current()
         start = StartRequest(
             agent_run_id=runtime_ref,
             principal=principal,
@@ -284,6 +306,12 @@ class ResearchApplicationService:
             idempotency_key=admission.idempotency_key,
             input={
                 "run_ref": run_ref,
+                "admin_capabilities": capability_settings.model_dump(mode="json"),
+                **(
+                    {"research_capabilities": self.research_capabilities}
+                    if self.research_capabilities is not None
+                    else {}
+                ),
                 "tracking_ref": identity,
                 "conversation_id": conversation,
                 "canonical_ref": record.canonical_ref,
@@ -445,7 +473,15 @@ class ResearchApplicationService:
                 knowledge_blocked = knowledge is not None and world_status != "COMMITTED"
                 conflict = world_status == "CONFLICT"
                 view["knowledge_commit"] = world_status
-                allowed = completion.disposition != "WITHHELD" and not knowledge_blocked
+                passage_veto = contains_source_passage(
+                    research_narrative(completion.proposal),
+                    restricted_passages(sources, permits.values()),
+                )
+                allowed = (
+                    completion.disposition != "WITHHELD"
+                    and not knowledge_blocked
+                    and not passage_veto
+                )
                 view["publication"] = {
                     "eligible": allowed,
                     "disposition": "PUBLISHED" if allowed else "WITHHELD",
@@ -461,6 +497,11 @@ class ResearchApplicationService:
                         else completion.review.summary
                     ),
                 }
+                if passage_veto:
+                    view["publication"]["reason"] = (
+                        "Source-passage reproduction withheld; "
+                        "internal evaluated research is retained."
+                    )
                 if allowed or diagnostics:
                     view["outcome"] = completion.proposal.outcome.model_dump(mode="json")
                     view["briefing"] = completion.proposal.briefing.model_dump(mode="json")
@@ -574,6 +615,7 @@ class ResearchApplicationService:
                 developments=[],
                 knowledge_proposal=None,
                 knowledge_commit=None,
+                composition=None,
             )
             view["publication"] = {
                 "eligible": False,
@@ -586,6 +628,17 @@ class ResearchApplicationService:
             raise ProductError("CONFLICT")
         if not await self._allowed(principal, "pii.context.read", identity):
             raise ProductError("NOT_FOUND")
+        if view.get("observations"):
+            citations = [
+                {k: v for k, v in item.items() if k != "excerpt"} for item in view["observations"]
+            ]
+            view = passage_safe_projection(
+                view,
+                restricted_passages(sources, permits.values()),
+                narrative=research_narrative(completion.proposal) if completion else (),
+            )
+            for item, citation in zip(view["observations"], citations, strict=True):
+                item.update(citation)
         return view
 
     async def cancel(self, principal: Principal, identity: str, run_ref: str) -> dict[str, Any]:

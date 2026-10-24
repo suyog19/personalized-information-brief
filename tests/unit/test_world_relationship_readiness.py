@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from pib.bootstrap.research import validate_research_token_plan
+from tests.capability_support import StaticCapabilities
 from tests.integration.test_integrated_research_storage import program
 from tests.presentation_support import run
 from tests.unit.test_research_dialogue_execution import runtime_record
@@ -47,10 +48,14 @@ def test_retained_failed_review_rejected_by_preflight_and_funded_envelope_fits()
         assert used_bound + remaining_bound <= bound
 
 
-def test_normal_runtime_admission_retrieves_and_binds_material_relationship_context(monkeypatch):
+@pytest.mark.parametrize("admin", [False, True])
+def test_normal_runtime_admission_retrieves_and_binds_material_relationship_context(
+    monkeypatch, admin
+):
     async def exercise():
         execution, _, sessions, model, _ = await configured(monkeypatch, "no_update")
         context = values(relationship="retained")[1].world_knowledge.context
+        execution.capabilities = StaticCapabilities(enable_world_knowledge=admin)
         world = execution.world_knowledge
         world.assemble_continuity = AsyncMock(return_value=(context, 4))
         world.repository = SimpleNamespace(continuity_epoch=AsyncMock(return_value=4))
@@ -75,6 +80,12 @@ def test_normal_runtime_admission_retrieves_and_binds_material_relationship_cont
         )
         sessions.value = launch
         record = await runtime_record(execution, launch, sessions.sources)
+        if not admin:
+            world.assemble_continuity.assert_not_awaited()
+            assert not record.working_state.get("world_context")
+            assert "continuity_epoch" not in record.working_state
+            assert not model.calls
+            return
         world.assemble_continuity.assert_awaited_once()
         assert world.assemble_continuity.call_args.kwargs["include_relationships"] is True
         assert record.working_state["world_context"] == [r.model_dump(mode="json") for r in context]

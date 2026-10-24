@@ -1,0 +1,93 @@
+{
+  "date": "2026-10-24",
+  "branch": "feat/epic117-admin-capability-controls",
+  "production_parent": "df766eaf96ac1e147594258b73dc88b5fe1b8fcc",
+  "status": "local_implementation_and_focused_unpaid_acceptance_complete_owner_review_pending",
+  "sha256": {
+    "tests/capability_behavior_server.py": "9768ee74e27fb1715baef22f369e27c67992eafd0d289c0314dc2c6cb0b007dd",
+    "web/browser-tests/capability-behavior-local.spec.ts": "0f434c95e3eb8ed909a9310e6b4c7a7bfc34f90dabddff235db5f22b6f360059",
+    "docs/implementation/evidence/epic117-admin-controls-20261024/browser-backend-verification.json": "77bd92eb61a713ad83b0521f1aac618c70a5e4f231b6f45c9b463ff5e9eeecd7",
+    "docs/implementation/evidence/epic117-admin-controls-20261024/global-evidence-factual-brief.png": "d79ce7d4af21a55ec15c12017d516bc081e7d685927f674a88037950bbbb0444",
+    "docs/implementation/evidence/epic117-admin-controls-20261024/recurring-owner-state-preserved.png": "44afaa4de66da4288e9a0d81bd3dcfcf069ad847103fe8349740faa866b6b2c3"
+  },
+  "final_browser": {
+    "checks": [
+      "New unlisted evidence ON with no licence/display grant",
+      "Research completion with composition OFF",
+      "No completed-run backfill on enable",
+      "New factual cited final brief ON without source passages",
+      "Retained brief after disable",
+      "New OFF research INCONCLUSIVE with zero observations",
+      "Accepted monitoring plan and one completed scheduled execution",
+      "ACTIVE/PAUSED/COMPLETED preserved across Admin OFF/ON",
+      "Resume disabled OFF; explicit owner resume and finish ON"
+    ],
+    "server_database": "pib_epic117_behavior8_tests",
+    "server": "python -m tests.capability_behavior_server",
+    "passed": 1,
+    "command": "PIB_CAPABILITY_BEHAVIOR_URL=http://127.0.0.1:18158 npx playwright test browser-tests/capability-behavior-local.spec.ts --workers=1",
+    "skipped": 0,
+    "screenshots_visually_inspected": true,
+    "failed": 0,
+    "duration": "2.2 minutes including browser startup; journey 2.1 minutes"
+  },
+  "backend_audit": {
+    "completed_occurrences": 1,
+    "settings_versions": 10,
+    "positive_source_grants": 0,
+    "final_briefs": 2,
+    "assertions": "PASS",
+    "occurrence_attempts": 1,
+    "programme_feature_approval_refs": 0,
+    "completed_executions": 5,
+    "unsettled_budget_operations": 0,
+    "source_permits": 3,
+    "audit_rows": 10
+  },
+  "static": {
+    "typescript": "PASS: npx tsc -b",
+    "scoped_git_diff_check": "PASS",
+    "ruff_check": "PASS: tests/capability_behavior_server.py",
+    "ruff_format": "PASS: tests/capability_behavior_server.py"
+  },
+  "earlier_increment": {
+    "unique_postgres_pass": 94,
+    "configuration_browser_pass": 1,
+    "frontend_pass": 44,
+    "note": "Earlier manifests retain exact commands/revisions. Overlapping runs are not summed.",
+    "affected_unit_pass": 431
+  },
+  "development_iterations": {
+    "earlier_synthetic_accounting_preserved": true,
+    "fixture_failures": [
+      "Missing presentation reconciliation",
+      "Scripted decision omitted usage accounting",
+      "Incorrect briefs response field name"
+    ],
+    "other": "One intermediate run stopped while history wiring was corrected; a strengthened 30-second completion wait timed out immediately before actual completion, then became bounded 60 seconds. Initial narrower journey and corrected final behavior7/behavior8 journeys passed."
+  },
+  "independent_review": {
+    "reviewer_executed_tests": false,
+    "human_approval": false,
+    "result": "No remaining high-confidence source/fixture findings after corrections",
+    "type": "read-only agent review"
+  },
+  "limitations": [
+    "Synthetic IAM/model responses and controlled HTTP/DNS",
+    "Seeded canonical intent; Agent #1 not exercised",
+    "Direct RuntimeService test dispatch; Dapr not exercised",
+    "Future-due dispatch while OFF tested in PostgreSQL, not time-advanced browser",
+    "Personalization and brief conversations unavailable in bounded fixture",
+    "No live provider/model semantic evidence, fresh clone, full suites or hosted CI"
+  ],
+  "restrictions": {
+    "owner_dev_changed": false,
+    "merge": false,
+    "branch_pushed": false,
+    "holdout_inspected": false,
+    "hosted_actions": false,
+    "external_spend_usd": 0,
+    "pr_preflight_or_readiness_workflow": false,
+    "pr_created": false
+  }
+}

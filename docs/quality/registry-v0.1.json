@@ -664,7 +664,7 @@
       "sources": [
         {
           "path": "docs/architecture/cluster4-attention-intelligence-v0.1.md",
-          "sha256": "795c41d2b04683cb4d47bd4a76bd2685c48ca1819cde038d6887d9234a9a136d"
+          "sha256": "a4d71c0e834829936cc917012c4f1a0dcedf7c96e3b7fa8b732f25df882ea77c"
         },
         {
           "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
@@ -687,7 +687,7 @@
       "sources": [
         {
           "path": "docs/architecture/cluster4-attention-intelligence-v0.1.md",
-          "sha256": "795c41d2b04683cb4d47bd4a76bd2685c48ca1819cde038d6887d9234a9a136d"
+          "sha256": "a4d71c0e834829936cc917012c4f1a0dcedf7c96e3b7fa8b732f25df882ea77c"
         },
         {
           "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
@@ -710,7 +710,7 @@
       "sources": [
         {
           "path": "docs/architecture/cluster4-attention-intelligence-v0.1.md",
-          "sha256": "795c41d2b04683cb4d47bd4a76bd2685c48ca1819cde038d6887d9234a9a136d"
+          "sha256": "a4d71c0e834829936cc917012c4f1a0dcedf7c96e3b7fa8b732f25df882ea77c"
         },
         {
           "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
@@ -733,7 +733,7 @@
       "sources": [
         {
           "path": "docs/architecture/cluster4-attention-intelligence-v0.1.md",
-          "sha256": "795c41d2b04683cb4d47bd4a76bd2685c48ca1819cde038d6887d9234a9a136d"
+          "sha256": "a4d71c0e834829936cc917012c4f1a0dcedf7c96e3b7fa8b732f25df882ea77c"
         },
         {
           "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
@@ -1752,7 +1752,7 @@
         "SCN-BRF06-POSITIVE-01@v1"
       ],
       "path": "tests/unit/test_attention.py",
-      "sha256": "c92cf7eb80dd8b4d21f1e05700870fb114e119ea748eaa29fbbb9c373f761892",
+      "sha256": "261b52ef2e89d12b851d12059cecdb16d538a1390296519d4d9bad8f76db1cca",
       "selector": "test_valid_optional_alternatives_are_representable",
       "level": "UNIT",
       "kind": "DETERMINISTIC",
@@ -1769,7 +1769,7 @@
         "SCN-BRF06-NEGATIVE-02@v1"
       ],
       "path": "tests/unit/test_attention.py",
-      "sha256": "c92cf7eb80dd8b4d21f1e05700870fb114e119ea748eaa29fbbb9c373f761892",
+      "sha256": "261b52ef2e89d12b851d12059cecdb16d538a1390296519d4d9bad8f76db1cca",
       "selector": "test_protected_findings_cannot_be_filtered_even_with_accept",
       "level": "UNIT",
       "kind": "DETERMINISTIC",
@@ -1786,7 +1786,7 @@
         "SCN-BRF06-LONGITUDINAL-04@v1"
       ],
       "path": "tests/integration/test_attention.py",
-      "sha256": "563da15adee9bf69a0019fbf0bac5366295102067a6564597f6a1cab549101aa",
+      "sha256": "e045e9a2e8d744a2d7a177c55c98bd7086669798c8022ae6278e9ef62786f779",
       "selector": "test_three_investigations_defer_reconsider_publish_then_justified_silence",
       "level": "INTEGRATION",
       "kind": "DETERMINISTIC",
@@ -1884,7 +1884,7 @@
       "behavior_ids": [],
       "scenario_ids": [],
       "path": "tests/unit/test_attention.py",
-      "sha256": "c92cf7eb80dd8b4d21f1e05700870fb114e119ea748eaa29fbbb9c373f761892",
+      "sha256": "261b52ef2e89d12b851d12059cecdb16d538a1390296519d4d9bad8f76db1cca",
       "selector": "test_holistic_two_calls_and_input_identity_minimization",
       "level": "UNIT",
       "kind": "DETERMINISTIC",
@@ -1904,7 +1904,7 @@
         "SCN-BRF06-POSITIVE-01@v1"
       ],
       "path": "tests/integration/test_attention.py",
-      "sha256": "563da15adee9bf69a0019fbf0bac5366295102067a6564597f6a1cab549101aa",
+      "sha256": "e045e9a2e8d744a2d7a177c55c98bd7086669798c8022ae6278e9ef62786f779",
       "selector": "test_recovery_publication_cannot_fulfil_a_different_decisions_unpublished_findings",
       "level": "INTEGRATION",
       "kind": "DETERMINISTIC",
@@ -2096,7 +2096,7 @@
         "RES-05"
       ],
       "path": "tests/unit/test_research_source_tools.py",
-      "sha256": "9928f5212af44ff6a698522487d329a23229e2e7d5482326f0aa33c21a005532",
+      "sha256": "c351a2012550b32e31b44f34ae5fecc8a0a261d27bbdd1719a7959de07b6d40a",
       "selector": "test_default_denied_without_any_network_dispatch",
       "level": "UNIT",
       "kind": "DETERMINISTIC",
@@ -2112,7 +2112,7 @@
         "RES-05"
       ],
       "path": "tests/unit/test_research_source_tools.py",
-      "sha256": "9928f5212af44ff6a698522487d329a23229e2e7d5482326f0aa33c21a005532",
+      "sha256": "c351a2012550b32e31b44f34ae5fecc8a0a261d27bbdd1719a7959de07b6d40a",
       "selector": "test_unavailable_content_is_never_observation",
       "level": "UNIT",
       "kind": "DETERMINISTIC",
@@ -2128,7 +2128,7 @@
         "RES-05"
       ],
       "path": "tests/unit/test_research_source_tools.py",
-      "sha256": "9928f5212af44ff6a698522487d329a23229e2e7d5482326f0aa33c21a005532",
+      "sha256": "c351a2012550b32e31b44f34ae5fecc8a0a261d27bbdd1719a7959de07b6d40a",
       "selector": "test_paid_dispatch_failure_is_ambiguous",
       "level": "UNIT",
       "kind": "DETERMINISTIC",

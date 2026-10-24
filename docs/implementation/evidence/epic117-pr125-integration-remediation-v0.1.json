@@ -1,0 +1,893 @@
+{
+  "version": "epic117-pr125-integration-remediation-v0.1",
+  "date": "2026-10-24",
+  "published_baseline": "819760146c24b05737501779f92f214ea4ca56aa",
+  "retained_hosted_run": 40091956857,
+  "production_changes": false,
+  "historical_evidence_changes": false,
+  "original27": [
+    {
+      "node": "tests/integration/test_conversation_feedback.py::test_explicit_conversation_feedback_reuses_c5_and_off_on_never_relearns[False-False]",
+      "root_cause": "conversation_adaptation",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 5.691
+    },
+    {
+      "node": "tests/integration/test_conversation_feedback.py::test_explicit_conversation_feedback_reuses_c5_and_off_on_never_relearns[False-True]",
+      "root_cause": "conversation_adaptation",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 13.909
+    },
+    {
+      "node": "tests/integration/test_conversation_feedback.py::test_explicit_conversation_feedback_reuses_c5_and_off_on_never_relearns[True-False]",
+      "root_cause": "conversation_adaptation",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 9.063
+    },
+    {
+      "node": "tests/integration/test_conversation_feedback.py::test_explicit_conversation_feedback_reuses_c5_and_off_on_never_relearns[True-True]",
+      "root_cause": "conversation_adaptation",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 31.876
+    },
+    {
+      "node": "tests/integration/test_epic117_initial_migrations.py::test_fresh_and_pre_epic_upgrade_preserve_funding_and_source_policy[fresh]",
+      "root_cause": "migration_target",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 2.781
+    },
+    {
+      "node": "tests/integration/test_epic117_initial_migrations.py::test_fresh_and_pre_epic_upgrade_preserve_funding_and_source_policy[pre-epic-upgrade]",
+      "root_cause": "migration_target",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 3.865
+    },
+    {
+      "node": "tests/integration/test_feedback_research_journey.py::test_feedback_commit_restart_future_research_and_off_probe[False]",
+      "root_cause": "personalization",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 13.004
+    },
+    {
+      "node": "tests/integration/test_feedback_research_journey.py::test_feedback_commit_restart_future_research_and_off_probe[True]",
+      "root_cause": "personalization",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 29.2
+    },
+    {
+      "node": "tests/integration/test_res05_longitudinal.py::test_tc_res05_007_008_persisted_t0_t1_and_changed_history",
+      "root_cause": "history_fence",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 2.305
+    },
+    {
+      "node": "tests/runtime/test_final_brief_workflow.py::test_durable_final_composition_history_and_withholding[attention-unrenderable]",
+      "root_cause": "brief_capability",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 26.877
+    },
+    {
+      "node": "tests/runtime/test_final_brief_workflow.py::test_durable_final_composition_history_and_withholding[attention-world]",
+      "root_cause": "brief_capability",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 51.446
+    },
+    {
+      "node": "tests/runtime/test_final_brief_workflow.py::test_durable_final_composition_history_and_withholding[attention]",
+      "root_cause": "brief_capability",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 15.788
+    },
+    {
+      "node": "tests/runtime/test_final_brief_workflow.py::test_durable_final_composition_history_and_withholding[failed]",
+      "root_cause": "brief_capability",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 11.839
+    },
+    {
+      "node": "tests/runtime/test_final_brief_workflow.py::test_durable_final_composition_history_and_withholding[inconclusive]",
+      "root_cause": "brief_capability",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 12.886
+    },
+    {
+      "node": "tests/runtime/test_final_brief_workflow.py::test_durable_final_composition_history_and_withholding[partial]",
+      "root_cause": "brief_capability",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 14.611
+    },
+    {
+      "node": "tests/runtime/test_final_brief_workflow.py::test_durable_final_composition_history_and_withholding[reject]",
+      "root_cause": "brief_capability",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 13.237
+    },
+    {
+      "node": "tests/runtime/test_final_brief_workflow.py::test_durable_final_composition_history_and_withholding[revision]",
+      "root_cause": "brief_capability",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 30.259
+    },
+    {
+      "node": "tests/runtime/test_final_brief_workflow.py::test_durable_final_composition_history_and_withholding[supported]",
+      "root_cause": "brief_capability",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 28.307
+    },
+    {
+      "node": "tests/runtime/test_final_brief_workflow.py::test_durable_final_composition_history_and_withholding[world]",
+      "root_cause": "brief_capability",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 43.568
+    },
+    {
+      "node": "tests/runtime/test_portfolio_research_workflow.py::test_portfolio_durable_research_original_inspection_and_unchanged_review[bounded-parallel-expected2]",
+      "root_cause": "portfolio_interface",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 14.98
+    },
+    {
+      "node": "tests/runtime/test_portfolio_research_workflow.py::test_portfolio_durable_research_original_inspection_and_unchanged_review[contract-news-expected0]",
+      "root_cause": "portfolio_interface",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 14.792
+    },
+    {
+      "node": "tests/runtime/test_portfolio_research_workflow.py::test_portfolio_durable_research_original_inspection_and_unchanged_review[sequential-complement-expected1]",
+      "root_cause": "portfolio_interface",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 24.321
+    },
+    {
+      "node": "tests/runtime/test_portfolio_research_workflow.py::test_portfolio_durable_research_original_inspection_and_unchanged_review[settled-fallback-expected3]",
+      "root_cause": "portfolio_interface",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 16.574
+    },
+    {
+      "node": "tests/runtime/test_recurring_fulfilment_workflow.py::test_background_recurring_research_publishes_briefs_and_supplies_history[edit-brief-recurring]",
+      "root_cause": "recurring_capability",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 29.529
+    },
+    {
+      "node": "tests/runtime/test_recurring_fulfilment_workflow.py::test_background_recurring_research_publishes_briefs_and_supplies_history[expiry-brief-recurring]",
+      "root_cause": "recurring_capability",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 39.392
+    },
+    {
+      "node": "tests/runtime/test_recurring_fulfilment_workflow.py::test_background_recurring_research_publishes_briefs_and_supplies_history[remove-brief-recurring]",
+      "root_cause": "recurring_capability",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 40.259
+    },
+    {
+      "node": "tests/runtime/test_recurring_fulfilment_workflow.py::test_background_recurring_research_publishes_briefs_and_supplies_history[remove-brief-world-recurring]",
+      "root_cause": "recurring_capability",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 96.16
+    }
+  ],
+  "roots": {
+    "conversation_adaptation": {
+      "count": 4,
+      "cause": "Installation adaptation OFF at capture/dispatch left conversation feedback CAPTURED, not PENDING.",
+      "fix": "Enable adaptation through trusted Admin helper before capture; preserve user-consent epochs, source checks, funding ceilings and off/on denial assertions.",
+      "evidence": "db-before.xml"
+    },
+    "migration_target": {
+      "count": 2,
+      "cause": "Migration test rejected CI endpoint/user before migration assertions.",
+      "fix": "Validate explicit local/task/hosted TEST Docker identity and compatible binding, reject owner Compose and alternate libpq routes, require TEST database naming and original/child ownership; retain unique child databases.",
+      "evidence": "db-before.xml"
+    },
+    "personalization": {
+      "count": 2,
+      "cause": "Published default-disabled reader omitted advisory context; original tests indexed advisory unconditionally. Serial reproduction confirms both cases fail KeyError advisory.",
+      "fix": "Read persisted settings, enable composition/personalization for enabled-feature probe, preserve user consent OFF with no personal binding/fingerprint/learned checkpoint prose; ordinary public checkpoint fields remain valid.",
+      "evidence": "personal-published-serial.xml"
+    },
+    "history_fence": {
+      "count": 1,
+      "cause": "The fixture selected already-completed research recovery, with tools=None, instead of unfinished pre-dispatch history validation.",
+      "fix": "Admit separate unfinished launch before withdrawal and exercise unchanged pre-dispatch fence; retain committed history/review and no-model-call assertion.",
+      "evidence": "db-before.xml"
+    },
+    "brief_capability": {
+      "count": 10,
+      "cause": "Shared Runtime fixture used default-OFF readers even though brief/World/Attention modes expected enabled supported pathways.",
+      "fix": "Always wire current persisted reader, including World/Attention; each enabled journey sets only required flags. Quarantine and withholding assertions remain.",
+      "evidence": "brief-before.xml (representative); hosted module markers"
+    },
+    "portfolio_interface": {
+      "count": 4,
+      "cause": "Candidate metadata admission now awaits access_for, missing from old grant_for-only double.",
+      "fix": "Use real PublicSourceInspector with bounded synthetic source grant; default Admin public flags OFF, no network inspection for metadata, candidates remain nonevidence.",
+      "evidence": "portfolio-interface-before.log"
+    },
+    "recurring_capability": {
+      "count": 4,
+      "cause": "Recurrence OFF and default-disabled shared reader prevented required dispatch/publication; one isolated reproduction spent180s polling (193.79s total).",
+      "fix": "Explicit recurrence/composition and optional World settings shared with worker; fail promptly on OFF or definitively completed non-planning research without publication. Keep180s positive bound and original scheduling/history/financial/duplicate assertions.",
+      "evidence": "recurring-before.xml (representative); hosted module markers"
+    }
+  },
+  "previously_unfinished11": [
+    {
+      "node": "tests/runtime/test_res_module_workflow.py::test_platform_disabled_legacy_grants_use_generic_without_selector_or_publication_bypass",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 28.806
+    },
+    {
+      "node": "tests/runtime/test_res_module_workflow.py::test_platform_domain_policy_owns_selection_review_and_publication_without_legacy_grants[ai]",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 17.636
+    },
+    {
+      "node": "tests/runtime/test_res_module_workflow.py::test_platform_domain_policy_owns_selection_review_and_publication_without_legacy_grants[cricket]",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 17.567
+    },
+    {
+      "node": "tests/runtime/test_res_module_workflow.py::test_platform_domain_policy_owns_selection_review_and_publication_without_legacy_grants[unsupported-certainty]",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 15.426
+    },
+    {
+      "node": "tests/runtime/test_res_module_workflow.py::test_platform_same_app_domain_intent_planning_research_attention_and_final_brief[ai]",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 23.746
+    },
+    {
+      "node": "tests/runtime/test_res_module_workflow.py::test_platform_same_app_domain_intent_planning_research_attention_and_final_brief[cricket]",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 24.349
+    },
+    {
+      "node": "tests/runtime/test_res_module_workflow.py::test_skill_and_complementary_provider_selection_survive_durable_review[ai]",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 14.448
+    },
+    {
+      "node": "tests/runtime/test_res_module_workflow.py::test_skill_and_complementary_provider_selection_survive_durable_review[cricket]",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 15.885
+    },
+    {
+      "node": "tests/runtime/test_res_module_workflow.py::test_skill_and_complementary_provider_selection_survive_durable_review[cross-domain]",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 27.023
+    },
+    {
+      "node": "tests/runtime/test_res_module_workflow.py::test_skill_and_complementary_provider_selection_survive_durable_review[generic]",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 12.988
+    },
+    {
+      "node": "tests/runtime/test_res_module_workflow.py::test_skill_and_complementary_provider_selection_survive_durable_review[unsupported-certainty]",
+      "targeted_result": "PASS",
+      "full_result": "PASS",
+      "full_seconds": 25.477
+    }
+  ],
+  "targeted_unique_cases": 42,
+  "extra_controls": 4,
+  "targeted_dapr": {
+    "passed": 33,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 869.98
+  },
+  "targeted_recurring4_seconds": 196.833,
+  "baseline_recurring1_seconds": 193.79,
+  "serial_baseline_note": "Initial DB/portfolio batches overlapped a Dapr worker. Their logs retained, worker-contention TEST_PRINCIPAL error not attributed to hosted roots. Authoritative personal baseline reran original published test bytes serially with equivalent published DisabledCapabilities behavior; both raise KeyError advisory.",
+  "fast": {
+    "passed": 2916,
+    "failed": 0,
+    "skipped": 51,
+    "warnings": 10,
+    "seconds": 150.69
+  },
+  "independent_review": {
+    "agent": "integration_review",
+    "critical": 0,
+    "major": 0,
+    "human_approval": false,
+    "final_evidence_consistency": "PASS; 0 Critical/Major, all27+11PASS, 627final outcomes, hashes and runtime verified; directory-count documentation typo corrected"
+  },
+  "full_suite": {
+    "passed": 626,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 1,
+    "collected": 627,
+    "unknown": 0,
+    "pytest_seconds": 2297.5,
+    "wall": {
+      "elapsed_seconds": 2299.748373162999,
+      "exit_code": 0,
+      "command": [
+        "/usr/local/bin/python",
+        "-m",
+        "pytest",
+        "tests/integration",
+        "tests/runtime",
+        "--junitxml=/evidence/integration-final.xml",
+        "--durations=30",
+        "--tb=short",
+        "-o",
+        "cache_dir=/tmp/pytest-full-cache",
+        "--basetemp=/evidence/full-pytest"
+      ]
+    },
+    "skip_reason": "Explicit isolated launcher smoke only; PIB_LOCAL_DEVELOPER_SMOKE not enabled",
+    "modules": {
+      "tests.integration.test_accepted_fulfilment_plans": {
+        "cases": 8,
+        "seconds": 9.036,
+        "skipped": 0
+      },
+      "tests.integration.test_admin_capabilities_postgres": {
+        "cases": 3,
+        "seconds": 2.008,
+        "skipped": 0
+      },
+      "tests.integration.test_advanced_capabilities": {
+        "cases": 11,
+        "seconds": 25.891999999999996,
+        "skipped": 0
+      },
+      "tests.integration.test_attention": {
+        "cases": 34,
+        "seconds": 45.48799999999999,
+        "skipped": 0
+      },
+      "tests.integration.test_bootstrap_credential_storage": {
+        "cases": 1,
+        "seconds": 1.376,
+        "skipped": 0
+      },
+      "tests.integration.test_capability_runtime_postgres": {
+        "cases": 5,
+        "seconds": 4.586,
+        "skipped": 0
+      },
+      "tests.integration.test_cluster6_readiness": {
+        "cases": 22,
+        "seconds": 192.89699999999996,
+        "skipped": 0
+      },
+      "tests.integration.test_communication_meaning_publication": {
+        "cases": 1,
+        "seconds": 1.777,
+        "skipped": 0
+      },
+      "tests.integration.test_conversation_execution": {
+        "cases": 2,
+        "seconds": 12.818999999999999,
+        "skipped": 0
+      },
+      "tests.integration.test_conversation_feedback": {
+        "cases": 4,
+        "seconds": 60.539,
+        "skipped": 0
+      },
+      "tests.integration.test_conversations": {
+        "cases": 6,
+        "seconds": 5.0200000000000005,
+        "skipped": 0
+      },
+      "tests.integration.test_developer_stack": {
+        "cases": 1,
+        "seconds": 0.0,
+        "skipped": 1
+      },
+      "tests.integration.test_discovery_financial_batch_postgres": {
+        "cases": 10,
+        "seconds": 6.399000000000001,
+        "skipped": 0
+      },
+      "tests.integration.test_discovery_reuse": {
+        "cases": 5,
+        "seconds": 3.214,
+        "skipped": 0
+      },
+      "tests.integration.test_epic117_initial_migrations": {
+        "cases": 2,
+        "seconds": 6.646000000000001,
+        "skipped": 0
+      },
+      "tests.integration.test_evidence_lifecycle": {
+        "cases": 6,
+        "seconds": 5.292999999999999,
+        "skipped": 0
+      },
+      "tests.integration.test_feedback_effect_recovery": {
+        "cases": 2,
+        "seconds": 10.731,
+        "skipped": 0
+      },
+      "tests.integration.test_feedback_learning": {
+        "cases": 8,
+        "seconds": 29.282999999999998,
+        "skipped": 0
+      },
+      "tests.integration.test_feedback_lifecycle_ownership": {
+        "cases": 1,
+        "seconds": 9.422,
+        "skipped": 0
+      },
+      "tests.integration.test_feedback_research_journey": {
+        "cases": 2,
+        "seconds": 42.204,
+        "skipped": 0
+      },
+      "tests.integration.test_final_briefs": {
+        "cases": 12,
+        "seconds": 12.489,
+        "skipped": 0
+      },
+      "tests.integration.test_focused_investigations": {
+        "cases": 7,
+        "seconds": 102.347,
+        "skipped": 0
+      },
+      "tests.integration.test_global_source_storage_postgres": {
+        "cases": 7,
+        "seconds": 7.184,
+        "skipped": 0
+      },
+      "tests.integration.test_guarded_model_accounting": {
+        "cases": 6,
+        "seconds": 5.1899999999999995,
+        "skipped": 0
+      },
+      "tests.integration.test_integrated_research_storage": {
+        "cases": 19,
+        "seconds": 17.037999999999997,
+        "skipped": 0
+      },
+      "tests.integration.test_learning_boundaries": {
+        "cases": 5,
+        "seconds": 4.55,
+        "skipped": 0
+      },
+      "tests.integration.test_lifecycle_acl_upgrade": {
+        "cases": 1,
+        "seconds": 2.088,
+        "skipped": 0
+      },
+      "tests.integration.test_local_knowledge_initialization": {
+        "cases": 1,
+        "seconds": 4.587,
+        "skipped": 0
+      },
+      "tests.integration.test_local_restore_gate": {
+        "cases": 1,
+        "seconds": 0.764,
+        "skipped": 0
+      },
+      "tests.integration.test_missing_information_fidelity": {
+        "cases": 2,
+        "seconds": 2.135,
+        "skipped": 0
+      },
+      "tests.integration.test_model_capacity_runtime": {
+        "cases": 2,
+        "seconds": 2.554,
+        "skipped": 0
+      },
+      "tests.integration.test_model_learning_boundary": {
+        "cases": 9,
+        "seconds": 9.02,
+        "skipped": 0
+      },
+      "tests.integration.test_openai_adapter": {
+        "cases": 16,
+        "seconds": 0.060000000000000026,
+        "skipped": 0
+      },
+      "tests.integration.test_personalization_consumption": {
+        "cases": 4,
+        "seconds": 6.484999999999999,
+        "skipped": 0
+      },
+      "tests.integration.test_personalized_research": {
+        "cases": 5,
+        "seconds": 5.5009999999999994,
+        "skipped": 0
+      },
+      "tests.integration.test_platform_iam": {
+        "cases": 5,
+        "seconds": 3.0149999999999997,
+        "skipped": 0
+      },
+      "tests.integration.test_postgres_knowledge_batches": {
+        "cases": 3,
+        "seconds": 2.276,
+        "skipped": 0
+      },
+      "tests.integration.test_postgres_pool": {
+        "cases": 4,
+        "seconds": 5.422999999999999,
+        "skipped": 0
+      },
+      "tests.integration.test_postgres_presentations": {
+        "cases": 1,
+        "seconds": 1.045,
+        "skipped": 0
+      },
+      "tests.integration.test_postgres_runtime": {
+        "cases": 25,
+        "seconds": 28.715999999999998,
+        "skipped": 0
+      },
+      "tests.integration.test_postgres_tracking": {
+        "cases": 2,
+        "seconds": 2.2560000000000002,
+        "skipped": 0
+      },
+      "tests.integration.test_postgres_user_knowledge": {
+        "cases": 2,
+        "seconds": 1.482,
+        "skipped": 0
+      },
+      "tests.integration.test_product_knowledge_journey": {
+        "cases": 7,
+        "seconds": 23.816,
+        "skipped": 0
+      },
+      "tests.integration.test_provider_administration": {
+        "cases": 1,
+        "seconds": 0.747,
+        "skipped": 0
+      },
+      "tests.integration.test_provider_administration_privileges": {
+        "cases": 18,
+        "seconds": 17.585,
+        "skipped": 0
+      },
+      "tests.integration.test_provider_configuration_batch_postgres": {
+        "cases": 1,
+        "seconds": 0.809,
+        "skipped": 0
+      },
+      "tests.integration.test_provider_credential_storage": {
+        "cases": 1,
+        "seconds": 0.861,
+        "skipped": 0
+      },
+      "tests.integration.test_public_source_permissions_postgres": {
+        "cases": 1,
+        "seconds": 1.36,
+        "skipped": 0
+      },
+      "tests.integration.test_recurring_fulfilment": {
+        "cases": 10,
+        "seconds": 9.785,
+        "skipped": 0
+      },
+      "tests.integration.test_reflective_dispatch": {
+        "cases": 7,
+        "seconds": 8.261,
+        "skipped": 0
+      },
+      "tests.integration.test_res05_longitudinal": {
+        "cases": 1,
+        "seconds": 2.305,
+        "skipped": 0
+      },
+      "tests.integration.test_res_module_skills": {
+        "cases": 1,
+        "seconds": 1.175,
+        "skipped": 0
+      },
+      "tests.integration.test_research_budget_freeze": {
+        "cases": 6,
+        "seconds": 9.158,
+        "skipped": 0
+      },
+      "tests.integration.test_research_financial_status": {
+        "cases": 10,
+        "seconds": 6.3740000000000006,
+        "skipped": 0
+      },
+      "tests.integration.test_research_history_context": {
+        "cases": 2,
+        "seconds": 1.759,
+        "skipped": 0
+      },
+      "tests.integration.test_research_migration_compatibility": {
+        "cases": 2,
+        "seconds": 1.09,
+        "skipped": 0
+      },
+      "tests.integration.test_research_runtime": {
+        "cases": 27,
+        "seconds": 39.192,
+        "skipped": 0
+      },
+      "tests.integration.test_research_storage": {
+        "cases": 15,
+        "seconds": 10.809000000000001,
+        "skipped": 0
+      },
+      "tests.integration.test_retained_research_reads": {
+        "cases": 6,
+        "seconds": 4.814,
+        "skipped": 0
+      },
+      "tests.integration.test_source_passage_release_postgres": {
+        "cases": 3,
+        "seconds": 2.21,
+        "skipped": 0
+      },
+      "tests.integration.test_specialization_learning_conversation": {
+        "cases": 15,
+        "seconds": 46.753000000000014,
+        "skipped": 0
+      },
+      "tests.integration.test_specialization_world_reconciliation": {
+        "cases": 1,
+        "seconds": 2.127,
+        "skipped": 0
+      },
+      "tests.integration.test_standard_consent": {
+        "cases": 10,
+        "seconds": 22.269,
+        "skipped": 0
+      },
+      "tests.integration.test_workbench_history": {
+        "cases": 1,
+        "seconds": 0.476,
+        "skipped": 0
+      },
+      "tests.integration.test_world_continuity_context": {
+        "cases": 14,
+        "seconds": 27.281,
+        "skipped": 0
+      },
+      "tests.integration.test_world_historical_duplicates": {
+        "cases": 13,
+        "seconds": 18.512999999999998,
+        "skipped": 0
+      },
+      "tests.integration.test_world_knowledge": {
+        "cases": 16,
+        "seconds": 55.107,
+        "skipped": 0
+      },
+      "tests.integration.test_world_reconciliation_revision": {
+        "cases": 2,
+        "seconds": 3.6260000000000003,
+        "skipped": 0
+      },
+      "tests.integration.test_world_relationship_admission": {
+        "cases": 7,
+        "seconds": 24.018,
+        "skipped": 0
+      },
+      "tests.runtime.test_admin_recurring_workflow": {
+        "cases": 1,
+        "seconds": 54.03,
+        "skipped": 0
+      },
+      "tests.runtime.test_dapr_runtime": {
+        "cases": 25,
+        "seconds": 147.278,
+        "skipped": 0
+      },
+      "tests.runtime.test_final_brief_workflow": {
+        "cases": 11,
+        "seconds": 261.793,
+        "skipped": 0
+      },
+      "tests.runtime.test_integrated_research_workflow": {
+        "cases": 7,
+        "seconds": 125.745,
+        "skipped": 0
+      },
+      "tests.runtime.test_knowledge_workflow": {
+        "cases": 8,
+        "seconds": 60.31900000000001,
+        "skipped": 0
+      },
+      "tests.runtime.test_policy": {
+        "cases": 74,
+        "seconds": 0.030000000000000013,
+        "skipped": 0
+      },
+      "tests.runtime.test_portfolio_research_workflow": {
+        "cases": 6,
+        "seconds": 100.872,
+        "skipped": 0
+      },
+      "tests.runtime.test_product_knowledge_workflow": {
+        "cases": 2,
+        "seconds": 26.456,
+        "skipped": 0
+      },
+      "tests.runtime.test_product_workflow": {
+        "cases": 7,
+        "seconds": 38.493,
+        "skipped": 0
+      },
+      "tests.runtime.test_recurring_fulfilment_workflow": {
+        "cases": 4,
+        "seconds": 205.34,
+        "skipped": 0
+      },
+      "tests.runtime.test_res_module_workflow": {
+        "cases": 11,
+        "seconds": 223.351,
+        "skipped": 0
+      }
+    },
+    "local_30_minute_margin": false,
+    "hosted_time_not_proven_equivalent": true,
+    "once_only": true
+  },
+  "changed_code_paths": [
+    "tests/integration/test_conversation_feedback.py",
+    "tests/integration/test_epic117_initial_migrations.py",
+    "tests/integration/test_feedback_research_journey.py",
+    "tests/integration/test_res05_longitudinal.py",
+    "tests/runtime/integrated_research_support.py",
+    "tests/runtime/portfolio_research_support.py",
+    "tests/runtime/test_final_brief_workflow.py",
+    "tests/runtime/test_recurring_fulfilment_workflow.py",
+    "tests/runtime/test_res_module_workflow.py",
+    "tests/unit/test_epic117_migration_safety.py"
+  ],
+  "restrictions": {
+    "push": false,
+    "pr_update": false,
+    "hosted_run": false,
+    "paid_call": false,
+    "merge": false,
+    "owner_dev_mutation": false
+  },
+  "verification_source_sha256": {
+    "tests/integration/test_conversation_feedback.py": "e0b4abcf6b62658a7fb521e01265794fc4d3c699122dd726e3c008a9040ac5da",
+    "tests/integration/test_epic117_initial_migrations.py": "2a60447c30e91fe9e1b7347e79dd7490b91af7d86cd30d6ffd8ca863f17b6776",
+    "tests/integration/test_feedback_research_journey.py": "e7b1d12c9143b44e4444c17d35eb54dce94b226208988fa645b2afb3f8079f1c",
+    "tests/integration/test_res05_longitudinal.py": "03f9efffa116b93a2d0f9ba73ef56fc38472eeead0991fcd2b834f8419dba4c5",
+    "tests/runtime/integrated_research_support.py": "4a90cd2c1d8644fa4b899b9d24c31281ce593781cf055b9f5fbb4c4c39f07016",
+    "tests/runtime/portfolio_research_support.py": "7a86bf26d3b546d519cc3286214ade28277353e8028531e1b59efef5e473a988",
+    "tests/runtime/test_final_brief_workflow.py": "1e5af1e9136a79caa10a7464df7c815e07afe72932aa2fa17d27aa286d1ab60a",
+    "tests/runtime/test_recurring_fulfilment_workflow.py": "06ff3342970df7b63fba45147f3bc13ec212eec9386ee37c2abc6715c945dfde",
+    "tests/runtime/test_res_module_workflow.py": "6a83be6da3fd672431a74cd42042c953cddd7bf21ae34265b4e9ed9b847c8a24",
+    "tests/unit/test_epic117_migration_safety.py": "373dde463ed7875daff5c3fe33efb65ab55edf918251f2b5000c6a98f1c942fa"
+  },
+  "tested_python_code_unchanged_since_full_start": true,
+  "bootstrap_compatibility": {
+    "change": "Add TEST ownership label to existing startup Docker command; document selected-container prerequisite",
+    "paths": [
+      "scripts/start_runtime_tests.sh",
+      "docs/development/ci-execution-policy.md",
+      "docs/onboarding/developer-setup.md"
+    ],
+    "validation": [
+      "bash -n PASS",
+      "10 migration-target safety unit cases PASS"
+    ],
+    "note": "Full pytest uses the already labelled task-owned TEST stack; startup metadata change verified separately, not presented as an executed startup-script run."
+  },
+  "timing_verdict": "HOLD local30-minute hosted-job margin not established; no timeout/workflow change",
+  "io_microbenchmark": {
+    "files": 49,
+    "iterations": 10,
+    "bind_read_seconds": 1.554962123000223,
+    "native_read_seconds": 0.005701254999621597,
+    "ratio": 272.7403217543206,
+    "note": "Read-only file-read microbenchmark, not an alternate test run or a full-runtime extrapolation"
+  },
+  "environment": {
+    "python": "3.11.17",
+    "pytest": "9.0.2",
+    "psycopg": "3.3.6",
+    "dapr_sdk": "1.18.3",
+    "dapr_workflow": "1.18.3",
+    "daprd": "1.18.4",
+    "postgres": "17.11 (Debian 17.11-1.pgdg13+2)"
+  },
+  "next_cycle_estimate": {
+    "unchanged_standard_minutes": [
+      45,
+      48
+    ],
+    "unchanged_usd_with_storage": [
+      0.35,
+      0.37
+    ],
+    "partition_proposal_minutes": [
+      56,
+      62
+    ],
+    "partition_usd_with_storage": [
+      0.416,
+      0.452
+    ],
+    "storage_allowance_usd": 0.08,
+    "not_authorization": true,
+    "timeout_risk_unresolved": true
+  },
+  "private_evidence_sha256": {
+    "brief-before.log": "7391b3c292d7d9e1e9ef7789100025dd67c9bde5f5be541352dc2b992cee0918",
+    "brief-before.xml": "893fece4c1ff8a6f12d0720f91c7d3cceff4a6ad535643b94c943027987f2a54",
+    "dapr-after.log": "f05dbebd2e342e26cb3d7cb2ec50d33a7bbccf021356e98ae5bfa21d20e243a3",
+    "dapr-after.xml": "0e8eddc05ec676f082e72b683d960b3734b6eafdbe60bc708edaf1929e639707",
+    "database-names.json": "6a33f2bdf14196cdec12fca678e8c06096708e36ba96ac07ad037175e12c578b",
+    "db-after.log": "9be89b5eb54ccec27fe25f4ab03afafb2af28dcd0ae136ea600bc17880cfbfbc",
+    "db-after.xml": "f1cf1bb98423a02ce0d04759c2fea70d8efc8f8cb8a1e671468470fad93ab826",
+    "db-before.log": "7c6a52166f8a08ce7dcd0b1054ef7bdc602ab6685c8c9f508d0ce65452fb1a41",
+    "db-before.xml": "82d2ae8cb3361a9dccc55749f3b6957749ecb78a77967f6e84a37d08ae87d5a3",
+    "fast-final.log": "c628feb85ef4ee2a9459b6051bc7760737f278567331cc722e5772faacfcd87d",
+    "fast-final.xml": "38a8d580df416acadbafbe0bae83e72ad1d88775e5024f062d51bffbeab271d8",
+    "hosted-module-timing.json": "8fd7414c8da566944a578c394df4a897c4e8af806bbeaa8dd1692eb5b5e70ca3",
+    "integration-final-timing.json": "e2c4cc44f62358b701a61e917ceacedc374d828b590b212056eca7843eb2284d",
+    "integration-final.log": "fb91a33a375577819ba14bd9009a49c0bb37b08d0c4e3e39be1115e6c424242e",
+    "integration-final.xml": "998786e50f69879a73fc4f9eb109f0a94c7db3cd0c3248c61df9a76a648875d9",
+    "io-measure.json": "7877388ca01936c7367935b08383c0e37f6fb05010100b8d595eb236d02cfe66",
+    "personal-after.log": "f8a0e85637ca0e347d51cf3fcf79a5744f7938db40d35be375d409a9af57482f",
+    "personal-after.xml": "80526251095fc974a840285b8cd81daa736bb4a4c9ba9975ce2a38bdce8c4012",
+    "personal-published-serial.log": "880f5dd491a69b495e97fdcfd6ad0cea946b2d3521c9d4542920ae64d3364964",
+    "personal-published-serial.xml": "1c82a34c340225b160830a097fe612ee4620fc788e530877a037bd36f1d2f963",
+    "portfolio-before.log": "d44cd4d6e7de90c969d5bb32696e32f67c97e529aa48e22a921630430307c2ff",
+    "portfolio-before.xml": "ed1502c58d45673e55a6c6ca4234ee3cd49d112a3190c35756900736e770a268",
+    "portfolio-interface-before.log": "98faa9291c3f6840b0a42dad9e0c1680a7d954db1893529ad9804cb20ee6af4e",
+    "recurring-before.log": "35dcbb5b7c14d159281dad67690b9d39e57c889c0a60cac2175289fdb27d3732",
+    "recurring-before.xml": "db28e264298ce9e1f3739a67ec6f4657f9627ab063b76d49783a035b4ecb148f",
+    "registry-final.json": "c24a1310b89bb705312ecee2f94ec47b0da3b19869556de999676fd4edfecbff",
+    "versions.json": "d4a3b95cff08746d801b9d138d72dff90be9f0085a1f701a23dd6c6f3a75f791"
+  },
+  "resource_disposition": "Only pib-epic117-ci-tests and pib-epic117-ci-postgres stopped after logs captured; retained containers/volumes/databases; no owner DEV changes",
+  "directory_totals": {
+    "tests/integration": {
+      "cases": 471,
+      "junit_seconds": 1043.115
+    },
+    "tests/runtime": {
+      "cases": 156,
+      "junit_seconds": 1243.707
+    }
+  }
+}

@@ -363,6 +363,11 @@ def test_tc_res05_007_008_persisted_t0_t1_and_changed_history(tmp_path):
             == "WITHHELD"
         )
 
+        # Keep a separate unfinished launch for the pre-dispatch history fence.
+        # The already committed launch above exercises historical recovery instead.
+        pending_launch, pending_operations = await admit(history0)
+        assert await sessions.completion(owner, pending_launch.admission.run_ref) is None
+
         # Supported rights-withdrawal operation appends a revocation. It does not
         # rewrite either the source or the independently reviewed historical body.
         rights.denied = True
@@ -387,7 +392,7 @@ def test_tc_res05_007_008_persisted_t0_t1_and_changed_history(tmp_path):
         never_called = Model({})
         execution = ResearchExecution(
             model=never_called,
-            operations=operations,
+            operations=pending_operations,
             sessions=fresh,
             artifacts=None,
             canonical=canonical,
@@ -396,9 +401,9 @@ def test_tc_res05_007_008_persisted_t0_t1_and_changed_history(tmp_path):
             telemetry=None,
         )
         execution.research_history = history_service(fresh_db, fresh)
-        runtime = await PostgresRuntimeRepository(fresh_db, operations.deployed_versions).get(
-            owner, supported_launch.admission.runtime_run_ref
-        )
+        runtime = await PostgresRuntimeRepository(
+            fresh_db, pending_operations.deployed_versions
+        ).get(owner, pending_launch.admission.runtime_run_ref)
         with pytest.raises(PortError, match="RESEARCH_HISTORY_EXPIRED_OR_CHANGED"):
             await execution.step(runtime)
         assert never_called.calls == []

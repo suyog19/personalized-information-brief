@@ -1,5 +1,24 @@
 # Recurring fulfilment v0.1
 
+## Admin availability amendment ? 24 October 2026 (local candidate)
+
+`enable_recurring_monitoring` defaults OFF and gates new schedule activation,
+occurrence dispatch and subsequent recurring operation admission. It replaces
+`recurring_approval_ref` as the feature-enable switch, preserving original programme
+records/fingerprints, actual funding and accepted-plan/task authority. Composition
+availability is independently read from the Admin settings; required plan capabilities
+still must be available. Existing valid plan attribution is preserved.
+
+OFF never changes a user's PAUSED, COMPLETED, EXPIRED or SUPERSEDED state or deletes
+accepted plans, schedules, history or accounting. Operator availability is projected
+separately. Pause/complete remain available while OFF and do not wait on the Admin
+settings row. ON makes valid existing schedules eligible for the ordinary scheduler;
+its bounded latest-only recovery records older misses and dispatches at most the
+latest eligible occurrence. Updating the flag itself dispatches nothing. Short DB
+admission fences precede schedule/run locks; no locks cross external calls. Original
+accepted-plan, owner, consent, expiry, idempotency and financial gates remain.
+
+
 Status: development implementation candidate. Functional and semantic acceptance pending.
 This extends application capabilities; canonical semantics and Agent/Runtime authority remain unchanged.
 

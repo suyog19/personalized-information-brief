@@ -1,3 +1,22 @@
+**24 October 2026: Epic #117 continuation.** Migrations 0048-0049 extend the same
+Admin controls to nine default-OFF switches. Use the existing Save capabilities /
+Refresh saved capabilities actions; changes need no application restart and grant
+no spending authority. Admin personalization ON still requires user consent and
+existing funded privacy/model configuration. Feedback adaptation OFF preserves
+submission and history; ON does not drain old feedback. Experimental Attention
+meaning v0.1 remains unavailable. This work was tested only on disposable resources;
+the owner DEV installation was not upgraded or modified.
+[Exact verification and restrictions](../implementation/epic117-remaining-admin-controls.md).
+
+**24 October 2026: Epic #117 feature-branch note.** New migrations 0045?0047 add
+installation capability settings, audit/privileges and recurring admission fences.
+The initial five switches default OFF; the continuation above adds four. Existing Provider Administration contains separate
+Save capabilities / Refresh saved capabilities actions; changing availability
+never funds an operation or calls a provider. This local candidate has focused
+unpaid browser acceptance, without real IAM/provider or Dapr acceptance. Public-source
+permissions reach bounded acquisition and durable-content fences. Use only disposable test
+resources for its local verification. [Details](../implementation/epic117-admin-capability-controls.md).
+
 **23 October 2026: launcher personalization setup.** For the checkout-owned `dev.py`
 installation, use the [new knowledge setup commands](../development/developer-quickstart.md#personalization-setup-no-paid-calls).
 Legacy `scripts/local-dev.ps1` commands below target the separate owner stack.
@@ -93,6 +112,11 @@ executions must not silently resume under new versions. Run the focused sufficie
 tests in [the implementation evidence](../quality/reports/res05-functional-implementation.md).
 Real model/provider execution still needs separate budget approval. Standalone
 PostgreSQL/Dapr pytest must have sole worker ownership of its isolated TEST runtime.
+Fresh/upgrade migration witnesses also require `PIB_TEST_POSTGRES_CONTAINER`
+to identify the disposable TEST cluster. The standard runtime-test startup script
+labels that container; owner DEV/Compose clusters are rejected. See the
+[CI execution policy](../development/ci-execution-policy.md) for the explicit
+INTEGRATION environment. Child migration databases and diagnostic attempts remain retained.
 [The RES-05 component study](../quality/reports/res05-semantic-evaluation.md) uses
 the existing budget/model ports and controlled Development sources. Its private
 allowance and retained failures must not be reset or reused as new authorization.

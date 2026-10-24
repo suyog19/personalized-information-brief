@@ -5,6 +5,7 @@ from typing import Any, Literal, Protocol
 
 from pydantic import AwareDatetime
 
+from pib.application.capabilities import CapabilityReader, DisabledCapabilities
 from pib.application.models import ProductError, TrackingRecord
 from pib.application.ports import TrackingRepository
 from pib.application.services.research import ResearchApplicationService, research_start_fingerprint
@@ -100,7 +101,9 @@ class FulfilmentService:
         canonical: CanonicalIntentRepository,
         authorization: AuthorizationPort,
         research: ResearchApplicationService | None,
+        capabilities: CapabilityReader | None = None,
     ) -> None:
+        self.capabilities = capabilities or DisabledCapabilities()
         self.repository, self.tracking, self.canonical = repository, tracking, canonical
         self.authorization, self.research = authorization, research
         self.cursor = ""
@@ -117,10 +120,10 @@ class FulfilmentService:
             or plan.program_fingerprint != fingerprint(research.program.model_dump(mode="json"))
             or plan.research_versions_fingerprint
             != fingerprint(research.versions.model_dump(mode="json"))
-            or not research.program.recurring_approval_ref
-            or not research.program.brief_composition_approval_ref
             or not set(plan.required_capabilities).issubset(
-                fulfilment_capabilities(brief_composition=True).available_capabilities
+                fulfilment_capabilities(
+                    brief_composition=(await self.capabilities.current()).enable_brief_composition
+                ).available_capabilities
             )
             or not await research.available(principal, schedule.tracking_ref)
         ):
@@ -150,6 +153,8 @@ class FulfilmentService:
             raise ProductError("CONFLICT")
         payload = intent.semantic_payload
         if payload.lifecycle not in {Lifecycle.RECURRING, Lifecycle.BOUNDED}:
+            return
+        if not (await self.capabilities.current()).enable_recurring_monitoring:
             return
         research = self.research
         programme = research.program.model_dump(mode="json") if research else None
@@ -229,17 +234,12 @@ class FulfilmentService:
             return
         if schedule.status in {"PAUSED", "COMPLETED", "SUPERSEDED", "UNSUPPORTED", "EXPIRED"}:
             return
-        if research is None or research.program.recurring_approval_ref is None:
+        if research is None:
             await self.repository.transition(
                 principal,
                 schedule,
                 "BLOCKED",
                 "Recurring research has no approved operating budget.",
-            )
-            return
-        if research.program.brief_composition_approval_ref is None:
-            await self.repository.transition(
-                principal, schedule, "BLOCKED", "Final briefing has no approved operating scope."
             )
             return
         if not await research.available(principal, identity):
@@ -310,7 +310,7 @@ class FulfilmentService:
                 )
                 return
             capabilities = fulfilment_capabilities(
-                brief_composition=research.program.brief_composition_approval_ref is not None
+                brief_composition=(await self.capabilities.current()).enable_brief_composition
             ).available_capabilities
             if not set(proposal.required_capabilities).issubset(capabilities):
                 await self.repository.transition(
@@ -391,6 +391,8 @@ class FulfilmentService:
         self, principal: Principal, schedule: MonitoringSchedule, occurrence: dict[str, Any]
     ) -> None:
         assert self.research is not None
+        if not (await self.capabilities.current()).enable_recurring_monitoring:
+            return
         ref = str(occurrence["occurrence_ref"])
         stable = research_start_fingerprint(
             principal,
@@ -458,6 +460,14 @@ class FulfilmentService:
             try:
                 await self.reconcile(record)
             except (ProductError, PortError, ValueError) as error:
+                code = (
+                    error.error.code
+                    if isinstance(error, PortError)
+                    else getattr(error, "code", None)
+                )
+                if code == "RECURRING_MONITORING_DISABLED":
+                    # An operator stop is not a failed plan or a user state transition.
+                    continue
                 if isinstance(error, ProductError) and error.code in {"NOT_FOUND", "CONFLICT"}:
                     continue
                 current = await self.repository.current(record.start.principal, record.id)
@@ -502,6 +512,7 @@ class FulfilmentService:
                 if brief is not None and await self.research.briefs._live(principal, brief):
                     brief_refs.setdefault(brief.run_ref, []).append(brief.brief_ref)
         view: dict[str, Any] = {
+            "operator_enabled": (await self.capabilities.current()).enable_recurring_monitoring,
             "status": schedule.status if schedule else "NOT_MONITORED",
             "reason": schedule.reason if schedule else "This need is not currently monitored.",
             "assessment": explanation,
@@ -562,6 +573,11 @@ class FulfilmentService:
     ) -> dict[str, Any]:
         record = await self.owned(principal, identity)
         schedule = await self.repository.current(principal, identity)
+        if (
+            action in {"resume", "reactivate"}
+            and not (await self.capabilities.current()).enable_recurring_monitoring
+        ):
+            raise ProductError("RECURRING_MONITORING_DISABLED")
         if record.edit_token != token or schedule is None or schedule.edit_token != token:
             raise ProductError("CONFLICT")
         if (action, schedule.status) in {

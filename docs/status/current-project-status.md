@@ -1,3 +1,34 @@
+**24 October 2026: PR #125 integration remediation is locally clean; HOLD hosted timing.**
+All 27 reported failures and 11 previously unfinished cases pass. The full local
+PostgreSQL/Dapr suite completed 626 PASS / 1 opt-in SKIP in 38m17.50s, with no unknown
+outcomes. No production code, migration or workflow changed. The measured local
+runtime does not establish margin for the existing 30-minute hosted job; any
+workflow partition or further hosted cycle needs separate owner authorization.
+Experimental Attention remains quarantined and Feedback effectiveness unproven.
+[Local correction and timing evidence](../implementation/epic117-pr125-integration-remediation.md).
+
+**24 October 2026: Epic #117 remaining Admin controls, local engineering checkpoint.**
+Stories #121-#124 extend the existing facility to nine default-OFF controls.
+Supported World/Attention paths, consent-bound personalization and feedback
+adaptation have current backend admission/use/write fences. Historical records,
+feedback capture, actual financial receipts and optional-feature-independent
+research are preserved. Targeted real Dapr recurrence/restart and fresh/pre-epic
+PostgreSQL checks are included. Experimental Attention v0.1 is still quarantined;
+Cluster 5 benefit/functional limitations remain. No real-model acceptance, owner
+acceptance, deployment or merge readiness is inferred.
+[Current engineering evidence](../implementation/epic117-remaining-admin-controls.md).
+
+**24 October 2026: Epic #117 local implementation and unpaid acceptance.** Shared PostgreSQL/API/UI
+settings and #119/#120 execution gates are implemented locally. #118 now includes
+global-only bounded acquisition, all-eight-combination API/DB tests and current
+PostgreSQL content-write fences. Focused Chrome acceptance covers source ON/OFF,
+factual composition, scheduled completion and preservation of owner lifecycle states.
+The owner approved separate internal retention and passage display; retained
+evidence supports factual cited briefs with copied-passage withholding. This is a
+local candidate for owner review. Synthetic engineering fixtures
+and browser checks do not constitute real-model acceptance. No PR, hosted CI, push, merge or deployment.
+[Scope, tests and remaining work](../implementation/epic117-admin-capability-controls.md).
+
 **23 October 2026: PR #116 final local remediation; HOLD MERGE.** Existing-installation
 upgrades now require `up --build`. Independent platform and security agent reviews
 and actual synthetic browser acceptance identified and corrected a pre-existing

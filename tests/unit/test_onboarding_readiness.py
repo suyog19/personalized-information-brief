@@ -160,3 +160,89 @@ def test_review_whitespace_attribute_is_exact_path_only(tmp_path):
     ).splitlines()
     assert result[0] == REVIEW + ": whitespace: -blank-at-eol,cr-at-eol"
     assert result[1:] == [name + ": whitespace: unspecified" for name in paths[1:]]
+
+
+EPIC117_EVIDENCE = (
+    "docs/implementation/evidence/epic117-admin-controls-20261024/global-source-verification.json"
+)
+EPIC117_EVIDENCE_BYTES = (REPOSITORY / EPIC117_EVIDENCE).read_bytes()
+
+
+def test_epic117_original_evidence_bytes_are_pinned(monkeypatch, tmp_path):
+    import hashlib
+
+    assert hashlib.sha256(EPIC117_EVIDENCE_BYTES).hexdigest() == (
+        "819d6f5927e2e84bd123ffa25e514a6d00de4a5a9f3762e81288138c496bf9a2"
+    )
+    setup_raw_review(monkeypatch, tmp_path, EPIC117_EVIDENCE_BYTES, EPIC117_EVIDENCE)
+    assert scanner.main() == 0
+
+
+@pytest.mark.parametrize("mutation", ["lf", "content", "whitespace", "invalid_utf8"])
+def test_epic117_changed_evidence_fails_raw_integrity(monkeypatch, tmp_path, mutation):
+    modified = {
+        "lf": EPIC117_EVIDENCE_BYTES.replace(b"\r\n", b"\n"),
+        "content": EPIC117_EVIDENCE_BYTES.replace(b'"date"', b'"changed_date"'),
+        "whitespace": EPIC117_EVIDENCE_BYTES + b" ",
+        "invalid_utf8": EPIC117_EVIDENCE_BYTES + b"\xff",
+    }[mutation]
+    assert modified != EPIC117_EVIDENCE_BYTES
+    setup_raw_review(monkeypatch, tmp_path, modified, EPIC117_EVIDENCE)
+    assert scanner.main() == 1
+
+
+def test_epic117_raw_integrity_still_scans_credentials(monkeypatch, tmp_path, capsys):
+    import hashlib
+
+    token = "ghp_" + "x" * 30
+    data = json.dumps({"synthetic": token}).encode()
+    setup_raw_review(monkeypatch, tmp_path, data, EPIC117_EVIDENCE)
+    policy_path = tmp_path / "scripts/onboarding-scan-review.json"
+    policy = json.loads(policy_path.read_bytes())
+    policy["copied_document_links"][EPIC117_EVIDENCE]["raw_sha256"] = hashlib.sha256(
+        data
+    ).hexdigest()
+    policy_path.write_text(json.dumps(policy), "utf-8")
+    assert scanner.main() == 1
+    output = capsys.readouterr().out
+    assert "potential GitHub token" in output and token not in output
+
+
+def test_epic117_crlf_attribute_is_exact_path_only(tmp_path):
+    subprocess.run(["git", "-C", str(tmp_path), "init", "-q"], check=True)
+    (tmp_path / ".gitattributes").write_bytes((REPOSITORY / ".gitattributes").read_bytes())
+    paths = [
+        EPIC117_EVIDENCE,
+        EPIC117_EVIDENCE + ".changed",
+        "elsewhere/" + EPIC117_EVIDENCE,
+        EPIC117_EVIDENCE.replace("global-source-verification", "unrelated"),
+    ]
+    result = subprocess.check_output(
+        ["git", "-C", str(tmp_path), "check-attr", "whitespace", "--", *paths], text=True
+    ).splitlines()
+    assert result[0] == (
+        EPIC117_EVIDENCE + ": whitespace: trailing-space,space-before-tab,cr-at-eol"
+    )
+    assert result[1:] == [name + ": whitespace: unspecified" for name in paths[1:]]
+
+
+@pytest.mark.parametrize(
+    "name,content,passes",
+    [
+        (EPIC117_EVIDENCE, b'{"fixture": true}\r\n', True),
+        (EPIC117_EVIDENCE, b'{"fixture": true} \r\n', False),
+        (EPIC117_EVIDENCE + ".changed", b'{"fixture": true}\r\n', False),
+    ],
+)
+def test_epic117_crlf_exception_keeps_whitespace_gate(tmp_path, name, content, passes):
+    subprocess.run(["git", "-C", str(tmp_path), "init", "-q"], check=True)
+    (tmp_path / ".gitattributes").write_bytes((REPOSITORY / ".gitattributes").read_bytes())
+    target = tmp_path / name
+    target.parent.mkdir(parents=True)
+    target.write_bytes(content)
+    subprocess.run(["git", "-C", str(tmp_path), "add", "--", name], check=True)
+    result = subprocess.run(
+        ["git", "-C", str(tmp_path), "diff", "--cached", "--check", "--", name],
+        capture_output=True,
+    )
+    assert (result.returncode == 0) is passes

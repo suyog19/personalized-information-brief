@@ -2,11 +2,13 @@
 
 import json
 from collections.abc import Awaitable, Callable
-from typing import Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
+from psycopg import AsyncConnection
 from psycopg.types.json import Jsonb
 
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
+from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.learning_evidence import PostgresLearningEvidence
 from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
@@ -16,6 +18,7 @@ from pib.application.models import ProductError
 from pib.application.services.briefs import BriefApplicationService
 from pib.bootstrap.conversation_learning import LearningSanitizer
 from pib.core.attention import AttentionFeedback
+from pib.core.errors import PortError
 from pib.core.feedback import (
     EFFECT_OWNER,
     FeedbackContext,
@@ -53,6 +56,26 @@ class FeedbackSources:
         self.conversation_sponsor: Callable[[Principal, str], Awaitable[None]] | None = None
         self.conversation_source_check: Callable[[Principal, str], Awaitable[None]] | None = None
 
+    async def require_adaptation(
+        self,
+        principal: Principal,
+        feedback_ref: str,
+        cx: AsyncConnection[dict[str, Any]] | None = None,
+    ) -> None:
+        if cx is None:
+            async with self.database.transaction() as connection:
+                await self.require_adaptation(principal, feedback_ref, connection)
+            return
+        settings = await PostgresCapabilities.in_transaction(cx, fence=True)
+        admitted = await (
+            await cx.execute(
+                "SELECT pii.feedback_adaptation_admitted(%s,%s) AS admitted",
+                (owner_scope(principal), feedback_ref),
+            )
+        ).fetchone()
+        if not settings.enable_feedback_adaptation or not admitted or not admitted["admitted"]:
+            raise KnowledgeDenied("Feedback adaptation unavailable for this origin")
+
     async def load(
         self,
         principal: Principal,
@@ -61,6 +84,8 @@ class FeedbackSources:
         learning: bool = False,
         sponsor: bool = True,
     ) -> AttentionFeedback:
+        if learning:
+            await self.require_adaptation(principal, feedback_ref)
         if sponsor and self.conversation_sponsor:
             await self.conversation_sponsor(principal, feedback_ref)
         elif self.conversation_source_check:
@@ -147,6 +172,9 @@ class FeedbackSources:
         evidence = (
             await PostgresLearningEvidence(self.database).resolve(principal, refs) if refs else ()
         )
+        for item in evidence:
+            if item.source_ref.startswith("atf_"):
+                await self.require_adaptation(principal, item.source_ref)
         return tuple(
             [
                 FeedbackLearningContext(
@@ -272,6 +300,7 @@ class FeedbackSources:
         if expected != actual or len(actual) != len(contexts):
             raise KnowledgeDenied("Admitted feedback context set changed")
         for context in contexts:
+            await self.require_adaptation(principal, context.feedback_ref)
             await self.context(
                 principal, context.feedback_ref, sponsor=False, verify_against=context.context
             )
@@ -382,6 +411,7 @@ class FeedbackLearning:
                 },
             )
             async with db.transaction() as cx:
+                await self.sources.require_adaptation(principal, feedback_ref, cx)
                 await cx.execute(
                     "INSERT INTO pii.feedback_effect_dispatches VALUES (%s,%s,%s,%s) "
                     "ON CONFLICT DO NOTHING",
@@ -422,6 +452,20 @@ class FeedbackLearning:
                     outcome, outcome
                 )
             ), request.agent_run_id
+        try:
+            existing_run = await self.runtime.repository.get(principal, request.agent_run_id)
+        except PortError as error:
+            if error.error.code != "RUN_UNAVAILABLE":
+                raise
+            existing_run = None
+        if existing_run is not None:
+            # Reading a durable dispatch is not permission to initiate adaptation.
+            # Keep active/unknown work pending so its real financial exposure survives.
+            return (
+                "FAILED"
+                if existing_run.snapshot.status in {"FAILED", "CANCELLED", "COMPLETED"}
+                else "DISPATCHED"
+            ), request.agent_run_id
         await self.sources.check_evidence(principal, tuple(str(x) for x in refs))
         snapshot = await self.runtime.start(request)
         if snapshot.status in {"FAILED", "CANCELLED"}:
@@ -446,6 +490,7 @@ class FeedbackEffectLedger:
         ]
         scope, ref = owner_scope(principal), reviewed.feedback.feedback_ref
         async with self.sources.database.transaction() as cx:
+            await self.sources.require_adaptation(principal, ref, cx)
             await cx.execute(
                 "INSERT INTO pii.feedback_effect_plans VALUES (%s,%s,%s,%s) ON CONFLICT DO NOTHING",
                 (scope, ref, reviewed.digest(), Jsonb(plan)),

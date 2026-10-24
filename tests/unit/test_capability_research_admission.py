@@ -1,0 +1,84 @@
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
+import pytest
+
+from pib.application.capabilities import CapabilitySettings
+from pib.application.models import ProductError
+from tests.presentation_support import OWNER, run
+from tests.unit.test_research_product_service import service_fixture
+
+
+def test_admin_flag_replaces_reference_for_new_recurring_admission():
+    async def scenario():
+        service, record, _, _, sessions, orchestrator, _, _ = service_fixture()
+        service.program = service.program.model_copy(update={"recurring_approval_ref": "historic"})
+        with pytest.raises(ProductError, match="RECURRING_MONITORING_DISABLED"):
+            await service.start(OWNER, record.id, record.edit_token, execution_key="occ:test")
+        service.program = service.program.model_copy(update={"recurring_approval_ref": None})
+        reader = AsyncMock(return_value=CapabilitySettings(enable_recurring_monitoring=True))
+        service.capabilities = SimpleNamespace(current=reader)
+        result = await service.start(OWNER, record.id, record.edit_token, execution_key="occ:test")
+        assert result["scheduled"] and sessions.admits == 1 and len(orchestrator.calls) == 1
+        reader.return_value = CapabilitySettings(enable_recurring_monitoring=False)
+        with pytest.raises(ProductError, match="RECURRING_MONITORING_DISABLED"):
+            await service.start(OWNER, record.id, record.edit_token, execution_key="occ:next")
+        assert sessions.admits == 1 and len(orchestrator.calls) == 1
+
+    run(scenario())
+
+
+def test_switch_change_does_not_reenter_or_rebind_existing_research():
+    async def scenario():
+        service, record, _, _, sessions, orchestrator, _, _ = service_fixture()
+        reader = AsyncMock(return_value=CapabilitySettings())
+        service.capabilities = SimpleNamespace(current=reader)
+        result = await service.start(OWNER, record.id, record.edit_token)
+        original = sessions.launches[result["run_id"]]
+        assert original.start.input["admin_capabilities"]["enable_brief_composition"] is False
+        reader.return_value = CapabilitySettings(version=1, enable_brief_composition=True)
+        repeated = await service.start(OWNER, record.id, record.edit_token)
+        assert repeated["run_id"] == result["run_id"]
+        assert sessions.launches[result["run_id"]] == original
+        assert len(orchestrator.calls) == sessions.admits == 1
+
+    run(scenario())
+
+
+def test_pre_feature_valid_plan_version_attribution_is_unchanged():
+    from datetime import UTC, datetime
+
+    from pib.bootstrap.research_execution import research_versions
+    from pib.runtime.policy import fingerprint
+    from tests.integration.test_integrated_research_storage import program
+
+    approved = program().model_copy(
+        update={
+            "program_ref": "compatibility-fixture",
+            "expires_at": datetime(2027, 1, 1, tzinfo=UTC),
+            "recurring_approval_ref": "historic",
+            "brief_composition_approval_ref": "historic",
+        }
+    )
+    # Captured from authoritative main 158224d with the same synthetic programme.
+    assert fingerprint(research_versions(approved).model_dump(mode="json")) == (
+        "70a223c679ce2fefee69832ae13ee2eba877b9fdb31c584a2bc6de47cdfb1526"
+    )
+
+
+def test_disable_during_reconciliation_does_not_mark_a_valid_schedule_blocked():
+    from pib.application.fulfilment import FulfilmentService
+
+    async def scenario():
+        repository = SimpleNamespace(
+            records=AsyncMock(return_value=(SimpleNamespace(id="tracking:test"),)),
+            current=AsyncMock(),
+            transition=AsyncMock(),
+        )
+        service = FulfilmentService(repository, None, None, None, None)
+        service.reconcile = AsyncMock(side_effect=ProductError("RECURRING_MONITORING_DISABLED"))
+        await service.sweep()
+        repository.current.assert_not_called()
+        repository.transition.assert_not_called()
+
+    run(scenario())

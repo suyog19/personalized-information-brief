@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
+from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
 from pib.core.errors import ErrorCategory
@@ -67,6 +68,26 @@ class PostgresLearningEvidence:
             raise KnowledgeDenied("Evidence not admissible")
         scope = self.knowledge._scope(principal)
         async with self.database.transaction() as cx:
+            settings = await PostgresCapabilities.in_transaction(cx, fence=True)
+            origin = await (
+                await cx.execute(
+                    "SELECT pii.feedback_adaptation_admitted(owner_scope,feedback_ref) AS live "
+                    "FROM pii.feedback_learning_origins WHERE owner_scope=%s AND feedback_ref=%s",
+                    (scope[1], source_ref),
+                )
+            ).fetchone()
+            existing = await (
+                await cx.execute(
+                    "SELECT 1 FROM pii.learning_evidence WHERE owner_scope=%s AND evidence_ref=%s",
+                    (scope[1], ref),
+                )
+            ).fetchone()
+            if (
+                origin
+                and not existing
+                and (not settings.enable_feedback_adaptation or not origin["live"])
+            ):
+                raise KnowledgeDenied("Feedback adaptation unavailable for new evidence")
             await cx.execute(
                 "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
                 (scope[1] + ":retention",),

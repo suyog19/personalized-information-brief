@@ -16,6 +16,7 @@ from pib.application.user_understanding import UserUnderstandingService
 from pib.bootstrap.research_execution import research_versions
 from pib.persistence.models import ConversationEvidence
 from pib.runtime.execution import RuntimeService
+from tests.capability_support import set_capabilities
 from tests.integration.test_feedback_learning import (
     Authority,
     LearningWire,
@@ -55,6 +56,7 @@ def test_feedback_commit_restart_future_research_and_off_probe(personalization_o
                 original_expression=latest["original_expression"],
             ),
         )
+        await set_capabilities(db, enable_brief_composition=True, enable_personalized_research=True)
         app, research, original_program = application(DSN, "brief-supported")
         app.runtime.service.authorization = Authority()
         await app.runtime.service.start(record.start)
@@ -108,16 +110,20 @@ def test_feedback_commit_restart_future_research_and_off_probe(personalization_o
         requests = [json.loads(r.input_json) for r in calls if r.operation_ref.endswith(":decide")]
         assert requests
         for request in requests:
-            narratives = request["advisory"]["narratives"]
+            narratives = request.get("advisory", {}).get("narratives", [])
             assert bool(narratives) is personalization_on
             if personalization_on:
                 assert narratives[0]["prose"] == learned[0].prose
             assert request["intent"]["semantic_payload"]
         checkpoint = await runtime.repository.get(owner, launch.start.agent_run_id)
-        assert not {"history", "candidates", "objections"} & checkpoint.working_state.keys()
+        if personalization_on:
+            assert not {"history", "candidates", "objections"} & checkpoint.working_state.keys()
+        else:
+            # Consent OFF uses ordinary research, without a personal binding.
+            assert "personal_context_fingerprint" not in checkpoint.working_state
         assert learned[0].prose not in checkpoint.model_dump_json()
         completion = await research.sessions.completion(owner, launch.admission.run_ref)
-        assert completion.review.personalization_context_fingerprint
+        assert bool(completion.review.personalization_context_fingerprint) is personalization_on
         assert len(await research.briefs.repository.list(owner, record.id)) == 1
         assert len(learner_model.calls) == 2
 

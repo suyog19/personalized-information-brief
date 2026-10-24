@@ -1,0 +1,38 @@
+{
+  "status": "partial_operation_admission_full_story118_incomplete",
+  "parent_checkpoint": "5133af16458bf1bd23d5a2a892c2b596d34e0902",
+  "branch": "feat/epic117-admin-capability-controls",
+  "results": {
+    "focused_unit": {
+      "pass": 109,
+      "fail": 0,
+      "skip": 0
+    },
+    "postgres_api_operation_admission": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "ruff_check": "PASS",
+    "ruff_format_five_files": "PASS",
+    "mypy_linux_270_files": "PASS",
+    "full_story118_acquisition_storage_publication": "INCOMPLETE",
+    "browser_rerun": "NOT_RUN_UI_UNCHANGED"
+  },
+  "scope": "Current independent operation admission only; original full-inspection retention/display gates remain. No global-only durable source content or publication acceptance.",
+  "source_sha256": {
+    "src/pib/adapters/research_tools/http.py": "513e0699f7e494c64aec268415600874e6e54528f3e745cf86220ff917be9c49",
+    "src/pib/bootstrap/research.py": "7acdb3ba6f903d4a56309b264fe6bc7d26c3e665ae5bc1c08002317a9bf4a5c3",
+    "src/pib/tools/research.py": "5844a6228329650b66a23101fbe2b518a61b1a2207ef7b477b8a33426d8db2fe",
+    "tests/unit/test_public_source_operation_permissions.py": "e64cee810273ba67a711c91398b9efd4d45bfd04ff3b2526515a0711b5491226",
+    "tests/integration/test_public_source_permissions_postgres.py": "18d674fecb0f2ecc4db8b5de16611ea08453f5ca1aa931bf59774e1feb70defa"
+  },
+  "warnings": [
+    "Existing Dapr legacy extension packaging FutureWarning"
+  ],
+  "independent_review": "Read-only agent source review; replay-denial and mixed-expiry gaps corrected and rechecked; no independently executed tests; not human approval",
+  "paid_calls": 0,
+  "PR_created": false,
+  "push_performed": false,
+  "hosted_CI_triggered": false
+}

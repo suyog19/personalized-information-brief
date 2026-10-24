@@ -1,5 +1,12 @@
 # Local PIB development
 
+> Epic #117 local candidate: nine capability switches default OFF and use the existing
+> Admin page. This feature branch has focused unpaid browser acceptance using
+> isolated synthetic inputs. Public-source enforcement includes
+> acquisition and durable-content fences. It has not been deployed to an existing
+> owner installation. See [the continuation report](../implementation/epic117-remaining-admin-controls.md).
+
+
 Install **Git, Python 3.11 and Docker with Compose v2** (Linux containers).
 On macOS/Windows, start Docker Desktop and enable file sharing for the checkout.
 Containers use the existing Linux amd64 lock/images; Apple Silicon uses Docker

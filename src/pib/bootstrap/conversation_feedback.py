@@ -117,6 +117,10 @@ class ConversationFeedback:
         except KnowledgeDenied:
             return "UNSUPPORTED", None
         await self.sponsor(principal, ref)
+        try:
+            await self.dispatcher.sources.require_adaptation(principal, ref)
+        except KnowledgeDenied:
+            return "CAPTURED", ref
         status = await self.dispatcher.admit(principal, ref)
         return ("PENDING" if status == "DISPATCHED" else "DENIED"), ref
 

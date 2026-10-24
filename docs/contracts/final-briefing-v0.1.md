@@ -1,4 +1,46 @@
+**24 October 2026: owner-approved Story #118 retention/display correction.**
+Internal bounded evidence retention is distinct from source-passage display.
+A valid retained `SourcePermit` with `display_excerpt=false` may support independent
+evaluation and factual cited final composition. It does not license copied passages.
+Original evidence, supporting quotes, provenance, source-specific restrictions,
+expiry, privacy, ownership, financial receipts and independent review remain intact.
+Historical display-authorized permits retain their current display/revocation checks.
+
+`source-passage-release-v0.1` adds an application publication veto for retained-text
+overlap: eight consecutive normalized words, or the complete shorter source passage
+of at least three words. Unicode compatibility/case, punctuation and whitespace are
+normalized. Typed visible prose excludes hidden reference IDs; split prose fields
+cannot evade the check. Copied output is withheld, preserving attempted content,
+independent fidelity verdicts and costs internally. The optional composition
+`application_veto` records this deterministic reason without inventing an independent
+review result. It cannot coexist with a published final record.
+
+Product diagnostics and derived historical/shared narratives do not grant passage
+display authority. Only bound citation/provenance metadata is restored after outward
+screening. Raw composition/Attention diagnostics are withheld for no-display briefs.
+This overlap check supplements existing independent review; it does not establish
+arbitrary paraphrase quality or authorize a website licence. Global operator
+permissions must never be represented as website licences. Implementation and
+unexercised acceptance paths are tracked in the Epic #117 implementation report.
+
 # Final briefing contract v0.1
+
+## Admin availability amendment ? 24 October 2026 (local candidate)
+
+For new execution, `enable_brief_composition` is the operational capability switch.
+The original `brief_composition_approval_ref` is retained as historical attribution,
+not a second enablement requirement. New research records the admitted settings in
+its immutable start input. Only a new run admitted with composition ON is eligible;
+current OFF prevents subsequent Composer/Fidelity model operations. A final short
+PostgreSQL admission fence suppresses new composition publication after OFF while
+retaining independently evaluated research and all prior Runtime financial receipts.
+A completed research result cannot later acquire a first composition receipt.
+Existing published briefs retain their normal read/rights/retention lifecycle.
+Funding, provider controls, independent evaluation/fidelity and publication authority
+remain mandatory. No Admin update triggers a model call. The public-source storage
+versus passage-display question remains unresolved in this candidate; this amendment
+does not broaden any source licence. Historical versions below remain intact.
+
 
 ## Cluster 4 opt-in selection extension, 16 October 2026
 
@@ -259,3 +301,14 @@ or service is introduced; all nine approved principles remain intact.
 Residual limitation: selected claims and required qualifications are upstream semantic
 judgments, not automatically safe snippets. Context minimization reduces accidental
 leakage but cannot prove semantic nondisclosure. Independent assurance remains essential.
+
+## Admin public-source attribution correction (24 October 2026)
+
+For new globally admitted evidence, SourcePermit retains concrete URL/operation/
+Admin-version permission snapshots. Its existing rights reference may identify the
+store operation authority; this is not a website licence or permission to display
+source passages. Source-specific grants retain their existing references and display
+semantics. Legacy records and serialization remain unchanged when new metadata is
+absent. Internal evidence remains bounded by programme/research retention and the
+existing independent evaluation, privacy and publication controls. Disabling global
+storage blocks new content writes relying on it without deleting historical evidence.

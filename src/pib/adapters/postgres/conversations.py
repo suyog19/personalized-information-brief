@@ -4,6 +4,7 @@ from typing import Any
 
 from psycopg.types.json import Jsonb
 
+from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.research import Connection
 from pib.application.models import ProductError
@@ -222,6 +223,7 @@ class PostgresConversations:
             + ([request.model_dump(mode="json"), mode, historical_authorized] if request else [])
         )
         async with self.database.transaction() as cx:
+            await PostgresCapabilities.in_transaction(cx, fence=True)
             row = await self._locked(cx, scope, tracking_ref, brief_ref, thread_ref)
             old = await (
                 await cx.execute(

@@ -454,4 +454,18 @@ class FocusedInvestigations:
         await self.research.rights.revalidate_evidence(principal, ref)
         if deadline <= utc_now():
             raise ProductError("UNAVAILABLE")
+        if completion and result.get("sources"):
+            from pib.memory.source_passages import (
+                passage_safe_projection,
+                research_narrative,
+                restricted_passages,
+            )
+
+            citations = result["sources"]
+            result = passage_safe_projection(
+                result,
+                restricted_passages(sources, permits.values()),
+                narrative=research_narrative(completion.proposal),
+            )
+            result["sources"] = citations
         return result

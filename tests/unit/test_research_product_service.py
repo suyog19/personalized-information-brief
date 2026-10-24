@@ -84,6 +84,7 @@ class Sessions:
         self.admits = 0
         self.result = None
         self.sources = ()
+        self.source_permits = ()
         self.finance = ResearchFinancialStatus(
             operation_count=1,
             unsettled_operation_count=0,
@@ -150,7 +151,7 @@ class Sessions:
         return self.sources
 
     async def permits(self, principal, run_ref):
-        return ()
+        return self.source_permits
 
     async def events(self, principal, run_ref):
         return ({"sequence": 1, "event_ref": "event:1", "summary": "Public decision"},)
@@ -295,6 +296,20 @@ def test_ordinary_projection_omits_passages_evaluation_and_diagnostic_events():
         intent, proposal, observations = proposal_fixture()
         review = review_fixture(intent, proposal, observations)
         sessions.sources = observations
+        from pib.persistence.research_execution import SourcePermit
+
+        sessions.source_permits = tuple(
+            SourcePermit(
+                observation_ref=o.observation_ref,
+                rights_ref=o.source_origin_ref or "fixture",
+                expires_at=sessions.value.program.expires_at,
+                display_excerpt=True,
+                offset=0,
+                source_type="text",
+                truncated=False,
+            )
+            for o in observations
+        )
         sessions.result = SimpleNamespace(proposal=proposal, review=review, disposition="SUPPORTED")
         run_ref = sessions.value.admission.run_ref
         ordinary = await service.read(OWNER, record.id, run_ref)
@@ -624,8 +639,12 @@ def test_linked_rerun_lost_ack_reuses_exact_successor_without_restarting_complet
 def test_scheduled_admission_does_not_consume_the_on_demand_identity():
     async def exercise():
         service, record, _, _, _, orchestrator, _, _ = service_fixture()
-        service.program = service.program.model_copy(
-            update={"recurring_approval_ref": "UNPAID_FIXTURE_ONLY"}
+        from unittest.mock import AsyncMock
+
+        from pib.application.capabilities import CapabilitySettings
+
+        service.capabilities = SimpleNamespace(
+            current=AsyncMock(return_value=CapabilitySettings(enable_recurring_monitoring=True))
         )
         scheduled = await service.start(
             OWNER, record.id, record.edit_token, execution_key="occ_fixture"

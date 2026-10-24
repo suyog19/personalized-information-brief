@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ApiError, request } from './api'
 
 export type MonitoringView = {
-  status: string; reason: string; assessment?: string | null; next_cursor?: string | null; next_investigation: string | null
+  operator_enabled?: boolean; status: string; reason: string; assessment?: string | null; next_cursor?: string | null; next_investigation: string | null
   history: { investigation_id: string; due_at: string; status: string; decision: string; brief_ids: string[] }[]
 }
 const label = (value: string) => ({ ACTIVE: 'Monitoring', ASSESSING: 'Checking feasibility', PAUSED: 'Paused',
@@ -65,10 +65,11 @@ export function Monitoring({ token, id, etag, onExpired }: {
     {error && <p role="alert">{error}</p>}
     {value && <>
       <p><strong>{label(value.status)}</strong></p><p>{value.reason}</p>{value.assessment && <p>{value.assessment}</p>}
-      {value.next_investigation && <p>Next investigation: <time dateTime={value.next_investigation}>{new Date(value.next_investigation).toLocaleString()}</time></p>}
+      {value.operator_enabled === false && <p role="status">Recurring monitoring is disabled by an administrator. Your schedule and history are preserved.</p>}
+      {value.operator_enabled !== false && value.next_investigation && <p>Next investigation: <time dateTime={value.next_investigation}>{new Date(value.next_investigation).toLocaleString()}</time></p>}
       {['ACTIVE', 'ASSESSING', 'BLOCKED'].includes(value.status) && <button disabled={busy || !etag} onClick={() => void control('pause')}>Pause monitoring</button>}
-      {value.status === 'PAUSED' && <button disabled={busy || !etag} onClick={() => void control('resume')}>Resume monitoring</button>}
-      {['COMPLETED', 'BLOCKED'].includes(value.status) && <button disabled={busy || !etag} onClick={() => void control('reactivate')}>Reassess monitoring</button>}
+      {value.status === 'PAUSED' && <button disabled={busy || !etag || value.operator_enabled === false} onClick={() => void control('resume')}>Resume monitoring</button>}
+      {['COMPLETED', 'BLOCKED'].includes(value.status) && <button disabled={busy || !etag || value.operator_enabled === false} onClick={() => void control('reactivate')}>Reassess monitoring</button>}
       {['ACTIVE', 'PAUSED'].includes(value.status) && <button className="quiet" disabled={busy || !etag} onClick={() => void control('complete')}>Finish monitoring</button>}
       {!!value.history.length && <>
         <h3>Scheduled investigations</h3>

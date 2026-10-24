@@ -19,7 +19,11 @@ import httpx
 sys.path.insert(0, str(Path(__file__).parent))
 import integrated_research_support as base  # noqa: E402
 
-from pib.adapters.research_tools.http import ExaSearchAdapter, ResearchToolProvider  # noqa: E402
+from pib.adapters.research_tools.http import (  # noqa: E402
+    ExaSearchAdapter,
+    PublicSourceInspector,
+    ResearchToolProvider,
+)
 from pib.adapters.research_tools.tavily_parallel import (  # noqa: E402
     ParallelSearchAdapter,
     TavilySearchAdapter,
@@ -137,11 +141,11 @@ class PortfolioModel(base.ResearchModel):
         )
 
 
-class OriginalAdmission:
-    def grant_for(self, url):
-        if not url.startswith("https://source.example/"):
-            raise ValueError("Outside controlled original-source scope")
-        return SourceRightsGrant(
+class OriginalAdmission(PublicSourceInspector):
+    def __init__(self):
+        # Exercise the current per-operation admission interface without fetching.
+        # Admin defaults remain OFF; only this synthetic original-source grant applies.
+        grant = SourceRightsGrant(
             rights_ref="synthetic-source",
             host="source.example",
             expires_at=datetime.now(UTC) + timedelta(days=1),
@@ -151,6 +155,7 @@ class OriginalAdmission:
             allow_display=True,
             acquisition_origin="CONTROLLED_FIXTURE",
         )
+        super().__init__(lambda: (grant,))
 
 
 WIRE_OPERATION: ContextVar[str] = ContextVar("portfolio_wire_operation")

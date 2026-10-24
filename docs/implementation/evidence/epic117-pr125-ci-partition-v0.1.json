@@ -1,0 +1,582 @@
+{
+  "version": "epic117-pr125-ci-partition-v0.1",
+  "parent": "0d0098f517590180644a206b6e9c561886942e37",
+  "date": "2026-10-24",
+  "baseline_full_junit_sha256": "998786e50f69879a73fc4f9eb109f0a94c7db3cd0c3248c61df9a76a648875d9",
+  "partition_results": {
+    "postgres": {
+      "container": "pib-epic117-partition-postgres-37df406d",
+      "command": [
+        "/usr/local/bin/python",
+        "-m",
+        "pytest",
+        "tests/integration",
+        "--junitxml=/evidence/ci-partition/postgres/results.xml",
+        "--basetemp=/evidence/ci-partition/postgres/pytest",
+        "--durations=15",
+        "--tb=short",
+        "-o",
+        "cache_dir=/tmp/partition-cache"
+      ],
+      "setup_seconds": 4.264943924999898,
+      "pytest_wall_seconds": 1163.3986272840011,
+      "total_seconds": 1178.149598848,
+      "exit_code": 0,
+      "collected": 471,
+      "passed": 470,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0,
+      "node_identity_sha256": "8d184306cdfe7593f55699e816bded95fa14b91373930cff01567ef2df96c4d7"
+    },
+    "runtime": {
+      "container": "pib-epic117-partition-runtime-final-91a0c428",
+      "command": [
+        "/usr/local/bin/python",
+        "-m",
+        "pytest",
+        "tests/runtime",
+        "--ignore=tests/runtime/test_recurring_fulfilment_workflow.py",
+        "--ignore=tests/runtime/test_admin_recurring_workflow.py",
+        "--junitxml=/evidence/ci-partition/runtime-final/results.xml",
+        "--basetemp=/evidence/ci-partition/runtime-final/pytest",
+        "--durations=15",
+        "--tb=short",
+        "-o",
+        "cache_dir=/tmp/partition-cache"
+      ],
+      "setup_seconds": 4.000571575999857,
+      "pytest_wall_seconds": 800.4682570780005,
+      "total_seconds": 809.0155342680009,
+      "exit_code": 0,
+      "collected": 151,
+      "passed": 151,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "node_identity_sha256": "7d7b312ead42256d9945a1d12026e5e54cdc30f4d8c4753d0c9ae00d16ff22c8"
+    },
+    "recurring": {
+      "container": "pib-epic117-partition-recurring-final-2714e04a",
+      "command": [
+        "/usr/local/bin/python",
+        "-m",
+        "pytest",
+        "tests/runtime/test_recurring_fulfilment_workflow.py",
+        "tests/runtime/test_admin_recurring_workflow.py",
+        "--junitxml=/evidence/ci-partition/recurring-final/results.xml",
+        "--basetemp=/evidence/ci-partition/recurring-final/pytest",
+        "--durations=15",
+        "--tb=short",
+        "-o",
+        "cache_dir=/tmp/partition-cache"
+      ],
+      "setup_seconds": 4.685452682999312,
+      "pytest_wall_seconds": 193.92390941500162,
+      "total_seconds": 203.85647524200067,
+      "exit_code": 0,
+      "collected": 5,
+      "passed": 5,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "node_identity_sha256": "ec9d5cb8706392a4657b2b01d198b802688d79361914f73bb5ac3aeac0c986b8"
+    }
+  },
+  "population": {
+    "total": 627,
+    "passed": 626,
+    "skipped": 1,
+    "failed": 0,
+    "errors": 0,
+    "unknown": 0,
+    "duplicate_or_omitted": 0,
+    "exact_baseline_identity_match": true,
+    "combined_identity_sha256": "407da9faa0be37b057e74a35e90cb12bc620c081827214886abda2184698e8cc"
+  },
+  "expected_skip": [
+    {
+      "case": "tests.integration.test_developer_stack::test_developer_stack_login_owner_isolation_and_zero_paid_configuration",
+      "reason": "Explicit isolated launcher smoke only"
+    }
+  ],
+  "coverage": {
+    "baseline_cases": 627,
+    "partition_counts": {
+      "postgres-integration": 471,
+      "durable-runtime": 151,
+      "recurring-runtime": 5
+    },
+    "selectors": {
+      "postgres-integration": "python -m pytest tests/integration --junitxml=/tmp/postgres-results.xml --basetemp=/tmp/pib-postgres-pytest",
+      "durable-runtime": "python -m pytest tests/runtime --ignore=tests/runtime/test_recurring_fulfilment_workflow.py --ignore=tests/runtime/test_admin_recurring_workflow.py --junitxml=/tmp/runtime-results.xml --basetemp=/tmp/pib-runtime-pytest",
+      "recurring-runtime": "python -m pytest tests/runtime/test_recurring_fulfilment_workflow.py tests/runtime/test_admin_recurring_workflow.py --junitxml=/tmp/recurring-results.xml --basetemp=/tmp/pib-recurring-pytest"
+    },
+    "unchanged_jobs": [
+      "scope",
+      "fast-python",
+      "fast-web",
+      "cohort"
+    ],
+    "duplicates": 0,
+    "omissions": 0,
+    "browser_regression_and_consent_steps_unchanged": true,
+    "browser_preparation_adds_system_site_packages_venv": true
+  },
+  "source_sha256": {
+    ".github/workflows/checks.yml": "79e4900e4bc5303cd62fa22ae67ad938bbaa72309187b3214682a4a9cdcb3dd5",
+    "tests/unit/test_ci_cohort.py": "32f3f9c49527cbff7d5a7dd0bf074e0962233783e11165a880211aeb417dc2b0",
+    "docs/development/ci-execution-policy.md": "af31c1e85f0da34932f22dbed537c62e794e5b5df7466e250aa27c8034e39a59",
+    "src/pib/memory/research_privacy.py": "9dfbd561d7354d8b4bf5390b1bac0d6ad3e40e2d7e5ee2f97f72f27ec5ba80c8",
+    "tests/unit/test_research_privacy.py": "69c823939c4c2b01b1d20ae59280c3b73b38bfe891546616940d3f46bbe4a1db"
+  },
+  "product_test_sources_unchanged": true,
+  "local_provisioning_note": "Fresh PG cluster and Dapr per partition; local public Dapr tables and pii app schema share TEST database, hosted unchanged helper uses separate pib and pib_runtime_tests databases",
+  "static_verification": {
+    "actionlint": "1.7.12 PASS; shellcheck and pyflakes unavailable/disabled; every run block independently bash-n checked",
+    "ruff_check": "PASS",
+    "ruff_format": "PASS",
+    "mypy": "274 source files PASS",
+    "windows_full_fast": {
+      "passed": 2917,
+      "skipped": 67,
+      "warnings": 10,
+      "seconds": 125.28
+    },
+    "windows_focused_units": {
+      "passed": 31,
+      "skipped": 17
+    },
+    "linux_actual_gate_cases": {
+      "passed": 16,
+      "bash_executions": 32
+    },
+    "registry": "VALID 0errors33unchanged warnings",
+    "onboarding": {
+      "status": "PASS",
+      "tracked_paths": 4823,
+      "relative_links": 1800,
+      "reviewed_nonsecret_patterns": 6,
+      "copied_source_links": 40
+    },
+    "staged_diff_check": "PASS"
+  },
+  "private_artifact_sha256": {
+    "browser-python-prerequisite.json": "f191f4c30ae7976ee294d83710bb247dc321897ba4fcdbbdd7dcc517729813da",
+    "coverage-static.json": "128d72dabdae1e945384ff875348bb3a202c14d4a2cabb0b02f8e2368c572d6f",
+    "fast-final.log": "78ea48b1bab5f4909788f4a2b45af41156373f4aedba5dd19add48365ccc2bc0",
+    "fast-final.xml": "a6de8ecd5d417605d1d7e629f02e5ffb36a2596c1f5d85a9eca997cc77d72923",
+    "final-timing.json": "23d88501221f7bef72b59530de92a4525b04b956c55019a18c2eaa7167ccd4d4",
+    "linux-focused.log": "183719a62bfd71296714bec9f6e167b01c4a7fd469b1621ff784f9753d46d660",
+    "linux-focused.xml": "4e38e01087b2650eaaf1b79fa65933b07cff895e29fe4369ec096fa550174e39",
+    "postfix-source-sha256.json": "3cb368fe141526d721a61e14e007375d65324d2b4988fed9276392ee63eef8c0",
+    "privacy-diagnostic.json": "08990bb43003d8b9da5742225fe312a0f30b571cf4679b9d6cfa5a10232d4e3a",
+    "privacy-replay-after.json": "ee096ee364ec6924cb33eadc0d2001be55cbf43af135852752817859b2a2b1b0",
+    "recurring-timing.json": "6b6f06b39b95664f00fe486f278cada132a8b8aec9be5a7ace322790efc68cd6",
+    "timing.json": "44536eaae7ef456b411181b3b3490650a4009926d65ab335640d43062606ac22",
+    "postgres\\collection.log": "3181f5a2c41ac3535b860b99812fbc3c06669bd6619ce90ae34e8e16e57c7eea",
+    "postgres\\pytest.log": "7c96c9de28b24afab0e3da713e18ffc1135de71da46f6f4d2fd599b4351a1d12",
+    "postgres\\results.xml": "0d515ea7a8d5b5ad20a1eb113eee0087abb709dfecc2c869804b0ad1f4a8e4c0",
+    "runtime\\collection.log": "f6a304b05f775b464ac15f557a4438a1c1fc08b6b447d4a2f3622d0740b5518f",
+    "runtime\\pytest.log": "3a961c166b7caae7452983c4f4d16cf0522f20b6233f0ddff2bd1ed76b9998a6",
+    "runtime\\results.xml": "955b18fd01be0a6c14c1a42c78544859eadad9174551376ede886370206d3fde",
+    "recurring\\collection.log": "98379de2be03cc6d6b3d3322f5aa7c1bfdce0ee4666e304245273184512db1e6",
+    "recurring\\pytest.log": "d6481c60367a4409bc2dd4bd7fb36f0a2fba0b11923718fa6806d48534209454",
+    "recurring\\results.xml": "c2942fe90d3658ac9aac52bc06cad0b5477526eefa3620f831138f67cc89797e",
+    "runtime-final\\collection.log": "4d4f00006e845cb01edd1bc95a7c08b03def27a1666d4d221ce6110cfc699295",
+    "runtime-final\\pytest.log": "fe2c5dc6b25d9d2f77b6c3fedeb22226f5813b9a8f413d7e7887b347d3b9f996",
+    "runtime-final\\results.xml": "3bb9e232550e4caf5e3a06724e1fa34b5158e0124e3c119d3cd83e5626da553f",
+    "recurring-final\\collection.log": "0f33241d968cdea66dff838bfce8bbd0e2421f84c29763949b73e740d1c6e7aa",
+    "recurring-final\\pytest.log": "714d4df56a5536f0c7d2982ae8c374c135c99c59dfdbed48b4fb9abb53397286",
+    "recurring-final\\results.xml": "219331dd2afa477141f72f34dc8f39d65a77d6023f036730664cb52f95dc2ce5",
+    "browser-summary.json": "449836159a8a7902dc4fabc720f90fc12bcf9ee12d2d1be55aa06fae69aaa154",
+    "browser-timing.json": "7cc9ec628d07aea7f3cbcc8cf780211cbf8e920783a3b85f7983aa38c3c2d792",
+    "browser-prepare.json": "3b7041f7da3e52d7dcd045cedb44caf3f209e67b547a8203d45c89c313e9ad57",
+    "privacy-versioned-replay.json": "661fc01d452bf16d70cb30e7e3971b81d8f11ef3b3c7131512f74061189eee86",
+    "failed-run-records.json": "29753c339b6e6a90bdd9ff109996b890e7cf5f9724052d5f8e77e6a00b772635",
+    "resource-final-state.json": "cfe42925279bee730eabbec28753e63b66637105e771aa73b75a3ea07190e31a"
+  },
+  "restrictions": {
+    "push": false,
+    "pr_update": false,
+    "hosted_ci": false,
+    "paid_provider_call": false,
+    "merge": false,
+    "owner_dev_modified": false,
+    "historical_evidence_rewritten": false
+  },
+  "new_production_defect": {
+    "initial_runtime": {
+      "passed": 150,
+      "failed": 1,
+      "pytest_seconds": 846.53,
+      "failure": "unsupported-certainty: RESEARCH_EVENT_PRIVACY_DENIED"
+    },
+    "rejected_field": "selection_operation_ref",
+    "rejected_value_sha256": "f86aaa19265f58fd97375d428ac7464b626474376e57927f1f7af1c93cc01dee",
+    "correction": "Only complete specialization:[a-f0-9]{64} recognized as generated identity in this field; arbitrary content remains scanned",
+    "reported_owner_before_correction": true,
+    "independent_security_review": "0Critical/Major",
+    "postgres_evidence_attribution": "Pre-fix passing PostgreSQL result reused; narrow field-only correction has deterministic unit and fresh Runtime coverage",
+    "initial_recurring_interruption": "Two passes then interrupted for consistent post-fix verification; original artifacts retained",
+    "postfix_regression": "PASS in fresh full151 Runtime; unchanged unsupported-certainty test asserts independent WITHHELD, no outcome or briefing"
+  },
+  "browser": {
+    "stats": {
+      "startTime": "2026-10-24T15:08:28.134Z",
+      "duration": 45191.886999999995,
+      "expected": 26,
+      "skipped": 4,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "title": "real UI/API/PostgreSQL: nine switches, restart, conflict, non-admin denial and expiry",
+        "file": "admin-capabilities.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "brief history, citations, refresh and relogin at 360px",
+        "file": "briefs.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "brief history, citations, refresh and relogin at 1440px",
+        "file": "briefs.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "Admin settings govern new source evidence and factual cited composition",
+        "file": "capability-behavior-local.spec.ts",
+        "status": "skipped",
+        "results": [
+          "skipped"
+        ]
+      },
+      {
+        "title": "normal local HTTP, PostgreSQL and Dapr consent journey",
+        "file": "consent-local.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "unavailable personalization stays visible and retry recovers before consent is offered",
+        "file": "consent.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "one-time consent accept survives login and refresh",
+        "file": "consent.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "one-time consent decline survives login and refresh",
+        "file": "consent.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "persisted final publication, history, relogin, revision and Workbench over real HTTP",
+        "file": "final-brief-local.spec.ts",
+        "status": "skipped",
+        "results": [
+          "skipped"
+        ]
+      },
+      {
+        "title": "owner knowledge journey at 360px",
+        "file": "knowledge.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "owner knowledge journey at 768px",
+        "file": "knowledge.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "owner knowledge journey at 1440px",
+        "file": "knowledge.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "monitoring lifecycle and brief links at 360px",
+        "file": "monitoring.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "monitoring lifecycle and brief links at 1440px",
+        "file": "monitoring.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "ADMIN configuration persists across actual application restart; regular users are denied",
+        "file": "provider-admin.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "staged page workflow with controlled responses",
+        "file": "provider-credentials.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "complete page with actual encrypted store and PostgreSQL in isolated TEST",
+        "file": "provider-credentials.spec.ts",
+        "status": "skipped",
+        "results": [
+          "skipped"
+        ]
+      },
+      {
+        "title": "unpaid real API research journey retains exact intent and independent publication",
+        "file": "research-local.spec.ts",
+        "status": "skipped",
+        "results": [
+          "skipped"
+        ]
+      },
+      {
+        "title": "research command, five views and retained result after relogin at 360px",
+        "file": "research.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "research command, five views and retained result after relogin at 1440px",
+        "file": "research.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "complete accessible journey at 360px",
+        "file": "responsive.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "complete accessible journey at 390px",
+        "file": "responsive.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "complete accessible journey at 430px",
+        "file": "responsive.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "complete accessible journey at 768px",
+        "file": "responsive.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "complete accessible journey at 1440px",
+        "file": "responsive.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "owner workbench navigation, refresh and readable layout at 360px",
+        "file": "workbench.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "owner workbench navigation, refresh and readable layout at 768px",
+        "file": "workbench.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "owner workbench navigation, refresh and readable layout at 1440px",
+        "file": "workbench.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "qualified change intelligence survives refresh at 360px",
+        "file": "world.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      },
+      {
+        "title": "qualified change intelligence survives refresh at 1440px",
+        "file": "world.spec.ts",
+        "status": "expected",
+        "results": [
+          "passed"
+        ]
+      }
+    ],
+    "mandatory_consent": "PASS",
+    "mandatory_admin_postgres": "PASS",
+    "workers": 2,
+    "preparation_commands": [
+      {
+        "command": [
+          "npm",
+          "ci"
+        ],
+        "seconds": 7.771490458999324,
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "npm",
+          "run",
+          "build"
+        ],
+        "seconds": 5.579728564000106,
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "npx",
+          "playwright",
+          "install",
+          "--with-deps",
+          "chromium"
+        ],
+        "seconds": 160.3606093010003,
+        "exit_code": 0
+      }
+    ],
+    "fresh_stack_and_checks": {
+      "container": "pib-epic117-partition-browser-58dc4d3d",
+      "command": [
+        "npm",
+        "run",
+        "test:browser",
+        "--",
+        "--reporter=list,json",
+        "--workers=2"
+      ],
+      "setup_seconds": 5.629918134000036,
+      "browser_wall_seconds": 46.537812036000105,
+      "total_seconds": 58.17757268999958,
+      "exit_code": 0
+    },
+    "runtime_plus_browser_measured_active_seconds": 1040.9049352820002,
+    "timing_note": "Separate local phases; aggregate excludes small venv/tool-copy preparation; includes extra fresh browser stack, not a measured continuous hosted job"
+  },
+  "linux_focused": {
+    "passed": 58,
+    "seconds": 3.53,
+    "gate_cases": 16,
+    "gate_bash_executions": 32,
+    "privacy_cases": 42
+  },
+  "next_cycle_estimate": {
+    "linux_jobs_minutes": {
+      "postgres": [
+        20,
+        23
+      ],
+      "runtime_and_browser": [
+        20,
+        24
+      ],
+      "recurring": [
+        6,
+        8
+      ]
+    },
+    "other_jobs_previous_rounded_minutes": 14,
+    "expected_total_rounded_minutes": [
+      60,
+      70
+    ],
+    "planning_rate_usd_per_minute": 0.006,
+    "storage_allowance_usd": 0.08,
+    "expected_usd": [
+      0.44,
+      0.5
+    ],
+    "proposed_maximum_minutes": 80,
+    "proposed_maximum_usd": 0.6,
+    "owner_authorization_pending": true,
+    "job_limits_unchanged_minutes": 30
+  },
+  "independent_review": {
+    "agent": "ci_partition_review",
+    "read_only": true,
+    "critical": 0,
+    "major": 0,
+    "human_github_approval": false,
+    "final_artifact_consistency": "PASS; source/private hashes, exact627 case multiset, browser results, failure history and timing/budget independently verified"
+  },
+  "changed_files": [
+    ".github/workflows/checks.yml",
+    "docs/development/ci-execution-policy.md",
+    "docs/implementation/epic117-pr125-ci-partition.md",
+    "docs/implementation/evidence/epic117-pr125-ci-partition-v0.1.json",
+    "src/pib/memory/research_privacy.py",
+    "tests/unit/test_ci_cohort.py",
+    "tests/unit/test_research_privacy.py"
+  ],
+  "resource_disposition": "All six new labelled PostgreSQL containers and task test container stopped; containers, volumes, databases and raw logs retained; owner DEV resources untouched"
+}
