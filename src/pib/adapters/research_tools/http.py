@@ -283,16 +283,28 @@ class PublicSourceInspector:
             )
         raise SourceDenied("No current " + operation + " permission for this source path")
 
-    def grant_for(self, url: str) -> SourceRightsGrant:
+    def grant_for(self, url: str, *, display: bool = True) -> SourceRightsGrant:
         matching = self.matching_grants(url)
         # The same explicit-denial precedence applies to fresh operations,
         # Runtime replay and retained evidence. Admin availability never upgrades
         # historical source-rights evidence or removes its display obligations.
-        self._check_restrictions(matching, ("allow_fetch", "allow_retain", "allow_display"))
+        self._check_restrictions(
+            matching,
+            ("allow_fetch", "allow_retain", "allow_display")
+            if display
+            else ("allow_fetch", "allow_retain"),
+        )
         for grant in self._current_grants(matching):
             if self._documented(grant):
                 return grant
         raise SourceDenied("No current fetch, retention and display grant for this source path")
+
+    def display_allowed(self, url: str) -> bool:
+        try:
+            self.grant_for(url)
+            return True
+        except SourceDenied:
+            return False
 
     async def _get(
         self, client: httpx.AsyncClient, url: str, *, robots: bool = False
@@ -371,7 +383,7 @@ class PublicSourceInspector:
         ) as client:
             for _ in range(6):
                 await self.operation_permission(url, "inspect")
-                lineage_grants.append(self.grant_for(url))
+                lineage_grants.append(self.grant_for(url, display=False))
                 lineage_urls.append(url)
                 await self._robots(client, url)
                 status, headers, body = await self._get(client, url)
@@ -387,12 +399,12 @@ class PublicSourceInspector:
             else:
                 raise SourceDenied("Redirect limit exceeded")
         # Recheck live rights after network access, before releasing any passage.
-        self.grant_for(original)
-        grant = self.grant_for(url)
+        self.grant_for(original, display=False)
+        grant = self.grant_for(url, display=False)
         for prior_url, prior in zip(lineage_urls, lineage_grants, strict=True):
             await self.operation_permission(prior_url, "inspect")
             await self.operation_permission(prior_url, "store")
-            if self.grant_for(prior_url) != prior:
+            if self.grant_for(prior_url, display=False) != prior:
                 raise SourceDenied("Source lineage grant revoked during acquisition")
         source_type = headers.get("content-type", "").split(";")[0].strip().lower()
         sections: list[tuple[str, int]] = []
@@ -450,7 +462,7 @@ class PublicSourceInspector:
                 target = str(httpx.URL(resolved).copy_with(fragment=None))
                 if target in seen or contains_obvious_secret_or_payment_data(label or ""):
                     continue
-                target_grant = self.grant_for(target)
+                target_grant = self.grant_for(target, display=False)
                 seen.add(target)
                 navigation.append(
                     OriginalNavigationLocator(
@@ -468,6 +480,7 @@ class PublicSourceInspector:
         result = InspectionResult(
             status=SourceToolStatus.OK,
             reason="Authorized original-source passage inspected",
+            display_excerpt=all(self.display_allowed(item) for item in lineage_urls),
             observation=observation,
             original_url=original,
             final_url=url,
@@ -730,7 +743,7 @@ class ResearchToolProvider:
             admitted = []
             for candidate in result_search.candidates:
                 try:
-                    grant = self.inspection.grant_for(str(candidate.url))
+                    grant = self.inspection.grant_for(str(candidate.url), display=False)
                     admitted.append(
                         candidate.model_copy(
                             update={
@@ -770,7 +783,7 @@ class ResearchToolProvider:
             if result.status == SourceToolStatus.OK:
                 for candidate in result.candidates:
                     if candidate.source_rights_eligible:
-                        current = self.inspection.grant_for(str(candidate.url))
+                        current = self.inspection.grant_for(str(candidate.url), display=False)
                         if current.rights_ref != candidate.source_rights_ref:
                             raise SourceDenied("Cached candidate source rights revoked")
         elif request.tool_name == "research.inspect":
@@ -797,11 +810,18 @@ class ResearchToolProvider:
                             result_inspect.lineage_rights_refs,
                             strict=True,
                         ):
-                            grant_source = self.inspection.grant_for(str(url))
+                            grant_source = self.inspection.grant_for(
+                                str(url), display=result_inspect.display_excerpt
+                            )
                             if grant_source.rights_ref != rights_ref:
                                 raise SourceDenied("Cached source grant replaced or revoked")
                             await self.inspection._robots(client, str(url))
-                            if self.inspection.grant_for(str(url)) != grant_source:
+                            if (
+                                self.inspection.grant_for(
+                                    str(url), display=result_inspect.display_excerpt
+                                )
+                                != grant_source
+                            ):
                                 raise SourceDenied("Cached source rights revoked during recheck")
                 # The last awaited host check may outlive an earlier lineage grant.
                 for url, rights_ref in zip(
@@ -809,7 +829,12 @@ class ResearchToolProvider:
                     result_inspect.lineage_rights_refs,
                     strict=True,
                 ):
-                    if self.inspection.grant_for(str(url)).rights_ref != rights_ref:
+                    if (
+                        self.inspection.grant_for(
+                            str(url), display=result_inspect.display_excerpt
+                        ).rights_ref
+                        != rights_ref
+                    ):
                         raise SourceDenied("Cached lineage rights no longer current")
                 for locator in result_inspect.nav_candidates:
                     if (
@@ -818,7 +843,7 @@ class ResearchToolProvider:
                         != result_inspect.observation.observation_ref
                         or locator.discovered_from != result_inspect.final_url
                         or locator.retrieved_at != result_inspect.observation.retrieved_at
-                        or self.inspection.grant_for(str(locator.url)).rights_ref
+                        or self.inspection.grant_for(str(locator.url), display=False).rights_ref
                         != locator.target_rights_ref
                     ):
                         raise SourceDenied(
@@ -828,23 +853,27 @@ class ResearchToolProvider:
         else:
             raise SourceDenied("Cached discovery capability is no longer registered")
 
-    async def revalidate_observation(self, observation: SourceObservation) -> None:
+    async def revalidate_observation(
+        self, observation: SourceObservation, *, display: bool = True
+    ) -> None:
         """Rights recheck for retained evidence before model or owner-view release.
 
         Full redirect lineage/retention is held by InspectionResult and must also
         remain fenced by the caller's persisted source permit. This method checks
         the observed final URL and its exact source-origin rights reference.
         """
-        grant = self.inspection.grant_for(str(observation.source_url))
+        grant = self.inspection.grant_for(str(observation.source_url), display=display)
         if grant.rights_ref != observation.source_origin_ref:
             raise SourceDenied("Retained observation rights replaced or revoked")
 
-    def check_source_lineage(self, urls: tuple[str, ...], refs: tuple[str, ...]) -> None:
+    def check_source_lineage(
+        self, urls: tuple[str, ...], refs: tuple[str, ...], *, display: bool = True
+    ) -> None:
         """Pure grant check for retained content release; no source refetch on UI polls."""
         if not urls or len(urls) != len(refs) or len(urls) > 6:
             raise SourceDenied("Retained source lineage invalid")
         for url, rights_ref in zip(urls, refs, strict=True):
-            if self.inspection.grant_for(url).rights_ref != rights_ref:
+            if self.inspection.grant_for(url, display=display).rights_ref != rights_ref:
                 raise SourceDenied("Retained redirect lineage rights replaced or revoked")
 
 

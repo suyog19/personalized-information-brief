@@ -1,0 +1,68 @@
+{
+  "status": "approved_retention_display_correction_global_story118_incomplete",
+  "parent_checkpoint": "c533628885e90dc2cf5ceb58b1331142aede314e",
+  "branch": "feat/epic117-admin-capability-controls",
+  "owner_decision": "Option1 explicitly approved 24 October 2026: separate internal retention and passage display; factual cited briefs allowed; no new flag or approval mechanism.",
+  "scope": "Source-specific retention-only internal inspection/storage and factual final briefs; copied-passage application veto and outward/derived projection controls. Global-only acquisition and receipt/prompt/checkpoint fencing still unfinished.",
+  "results": {
+    "focused_unit_batch": {
+      "pass": 291,
+      "fail": 0,
+      "skip": 0
+    },
+    "final_source_passage_focused": {
+      "pass": 13,
+      "additional_unique_cases": 1
+    },
+    "postgres_batch": {
+      "pass": 33,
+      "fail": 0,
+      "skip": 0
+    },
+    "final_postgres_focused": {
+      "pass": 3,
+      "additional_unique_cases": 1
+    },
+    "unique_units": 292,
+    "unique_postgres": 34,
+    "ruff_check_21_files": "PASS",
+    "ruff_format_21_files": "PASS",
+    "mypy_linux_271_files": "PASS",
+    "scoped_diff_check": "PASS",
+    "browser": "NOT_RERUN_UI_UNCHANGED_FULL_STORY118_ACCEPTANCE_MISSING"
+  },
+  "source_sha256": {
+    "src/pib/adapters/postgres/final_briefs.py": "18fbf1d8d132f40fe0c497313c18965e55e05720d04a592bd71b5ecf0fb7ea29",
+    "src/pib/adapters/postgres/research_execution.py": "3936937a3412977908c53a4686029ce9832aa4bf8927298d691aa523a188dc67",
+    "src/pib/adapters/research_tools/http.py": "8c5e42826d2a340ffb6ca8d5adb169da2d4d2381e7cb99642772ee0903396c63",
+    "src/pib/application/research_history.py": "e4672e41508dcb8a4ac083d7baa6b3a29255711582751df63f6c32404018373f",
+    "src/pib/application/services/briefs.py": "dc5c583abb3967cd527913d29a40058adf796c1633804f7c5209d6669b5de0b6",
+    "src/pib/application/services/research.py": "0843a9519af5afe41d21ea84679e6222dd6e407f86029331004c39eb79b3908e",
+    "src/pib/bootstrap/focused_investigations.py": "57e1b31aefc3daa629bd251ec1e0e03e6e1f4be76976543b5efcc18ce8fb9781",
+    "src/pib/bootstrap/research.py": "71f4217dd5ed4435b7c1b27a1d0e183a1938089081e842389bfd6d0ff9a27781",
+    "src/pib/bootstrap/research_execution.py": "3e64cb90cbd5a1e4ef6bcaf5d3620a25bc52f3d439a88bea4b6cc7c084faae0f",
+    "src/pib/core/final_brief.py": "d8d8ddf8956c3fe7ee223efbd1d15386a83787127df715f5a1ef27851ab86c60",
+    "src/pib/memory/task_privacy.py": "3cb1dcaef7ea65c59fb7b4ef2e129f3734abc354b61007c76563e2409b806d74",
+    "src/pib/persistence/final_briefs.py": "bee87cfcc500eb40d93c3995b2857a7ae4415d7e0725749475ed9d80147f21fe",
+    "src/pib/tools/research.py": "117a9ff6c5630c24471f84dd06e43f4b2d0c5aa02565a3217a00613188920fd8",
+    "tests/integration/test_final_briefs.py": "1cbad937d5b55343d92f530033783807c76a933cbde98effe6ecfc18e1ee4a64",
+    "tests/integration/test_integrated_research_storage.py": "8966af2692a174098ba0459e15355b80d8e394a8c4a6aac377e1e89e818017e6",
+    "tests/unit/test_public_source_operation_permissions.py": "cce81de7d4fee973d1f56ca6d870f063672ca19970c74db0b9a54cecfbc38289",
+    "tests/unit/test_research_product_service.py": "d849bdf84f5af82bd002d3cd68e778a0cc991a92bfbe5332fd1c5172b47c191f",
+    "tests/unit/test_research_source_tools.py": "c351a2012550b32e31b44f34ae5fecc8a0a261d27bbdd1719a7959de07b6d40a",
+    "src/pib/memory/source_passages.py": "b39355222dc38a20a654649b4032e1e0916d8f9d050c14a3ff404963bcae83ff",
+    "tests/unit/test_source_passage_release.py": "4b685804c9af8a1bcb5c0c6704f1734c5a05037941ac3db0a6effc99505e1d15",
+    "tests/integration/test_source_passage_release_postgres.py": "333710ce8468d9bb589b96cb26999f01bd3c62251f4a3a7cafe36b8bd0905601"
+  },
+  "independent_review": "Read-only agent source review with corrections/regressions; no independently executed tests; not human approval.",
+  "limitations": [
+    "Global-only full research path not implemented",
+    "No real source/provider/model calls",
+    "Follow-up original-evidence context retains prior display boundary",
+    "Overlap screen supplements independent review and does not establish arbitrary paraphrase quality"
+  ],
+  "paid_calls": 0,
+  "PR_created": false,
+  "push_performed": false,
+  "hosted_CI_triggered": false
+}

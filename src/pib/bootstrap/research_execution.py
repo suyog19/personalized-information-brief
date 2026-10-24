@@ -1338,7 +1338,7 @@ class ResearchExecution:
                     }
                     boundary = (
                         public_research_boundary(
-                            sources[index], permits[sources[index].observation_ref]
+                            sources[index], permits[sources[index].observation_ref], internal=True
                         )
                         if field == "observations"
                         else shared_world_boundary(context.world_context[index])
@@ -1803,7 +1803,7 @@ class ResearchExecution:
                     )
                     if launch.focused_scope
                     else result_inspection.retention_until,
-                    display_excerpt=True,
+                    display_excerpt=result_inspection.display_excerpt,
                     offset=result_inspection.text_offset or 0,
                     source_type=result_inspection.source_type or "text",
                     truncated=result_inspection.truncated,

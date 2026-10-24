@@ -6,14 +6,14 @@ Branch: `feat/epic117-admin-capability-controls`, based on authoritative main
 The original checkout, its unrelated integrity-file change and owner DEV resources
 were not altered. This checkpoint does not redefine the full three-story objective.
 
-## Implemented scope and remaining decision
+## Implemented scope and remaining work
 
 | Requirement | Current evidence/status |
 |---|---|
 | One settings facility, all five default OFF | `CapabilitySettings`, migration 0045; strict Boolean/independence tests |
 | PostgreSQL persistence, restart, version conflict, atomic immutable audit | PostgreSQL tests, actual API tests, restricted application-login test, browser restart |
 | Existing Admin UI/API, current ADMIN only | Authenticated GET/PATCH `/api/v1/admin/capabilities`; five visible controls and descriptions; session/conflict tests |
-| #118 fetch/inspect/store operation enforcement | **Partial operation admission only.** Current settings admit each operation independently without a positive source grant; all eight combinations have unit/API/DB coverage. Full inspection still requires the existing retention/display grant. Unlisted evidence acquisition, durable storage and publication acceptance remain incomplete. |
+| #118 fetch/inspect/store operation enforcement | **Partial operation admission only.** Current settings admit each operation independently without a positive source grant; all eight combinations have unit/API/DB coverage. Full inspection still requires source-specific retention authority; the approved display separation now supports internal evidence and factual briefs. Unlisted evidence acquisition, durable storage and publication acceptance remain incomplete. |
 | #119 new-execution composition availability | Current settings replace approval-reference feature gating; new starts pin settings; scripted ResearchExecution/Composer/Fidelity tests and PostgreSQL final-persistence tests |
 | #120 recurring availability | Application and DB activation/dispatch fences, current reader, owner-state preservation, latest-only recovery tests |
 | Financial, owner, consent, publication authority | Existing gates retained; no spending granted by a toggle; selected regression suites passed |
@@ -21,23 +21,17 @@ were not altered. This checkpoint does not redefine the full three-story objecti
 | Real UI/browser evidence | Passed Chrome UI → actual ProductAPI → PostgreSQL test; synthetic test authentication only |
 | Independent review | Independent agent source review, findings corrected; not human approval |
 | Real provider/model semantics and real DEV IAM | Unrun; no paid/live execution authorized or performed |
-| Future consolidated PR readiness | **No**: #118 decision, implementation and required acquisition/storage/publication acceptance remain outstanding |
+| Future consolidated PR readiness | **No**: remaining #118 global-only implementation and acquisition/storage/publication/browser acceptance remain outstanding |
 
-### Blocking #118 publication contract question
+### Resolved #118 publication contract question
 
-Existing `PublicSourceInspector.grant_for` requires fetch, retain and display
-permission together. `PostgresResearchSessions.store_source` also requires
-`display_excerpt=true`, as do retained evidence/read and final brief persistence
-paths. An operator's global storage permission cannot truthfully be represented
-as a website licence or an unrestricted source-passage display grant.
-
-An owner decision was requested: separate internal bounded evidence retention
-from source-passage display, permit factual cited briefs, and withhold copied
-passages without a genuine source-specific display grant; or keep publication
-restricted to source-specific display grants. The latter would make the global
-switch insufficient for general-purpose factual briefing and must be an explicit
-owner choice. No fabricated licence, wildcard source URL or silent publication
-policy change has been introduced. The full #118 implementation remains open.
+The owner approved Option 1 on 24 October 2026: separate internal bounded
+retention from passage display; allow factual evidence-backed briefs with original
+citations; withhold copied passages unless explicitly permitted. Preserve evidence
+for independent evaluation, source safety, provenance and retention. This is an
+approved correction within #118, without another flag or approval mechanism.
+The earlier blocking question is resolved. The correction increment is described
+below; full global-only acquisition/receipt/storage enforcement is still unfinished.
 
 Do not deploy this checkpoint: operation admission is wired, but the three
 public-source switches do not yet provide their full advertised research behavior.
@@ -181,7 +175,7 @@ read-only agent review, described below; full #118 acceptance remains outstandin
 
 No PR/draft, push, merge, PR-preflight/readiness, hosted Actions, paid call or
 deployment was performed. No historical corpus, owner data or ledgers were reset.
-All three stories remain the objective. After the owner resolves #118, implement
+All three stories remain the objective. The owner resolved the #118 decision; implement
 the remaining public-source retention/receipt split and races, factual-versus-passage
 publication controls, full-operation combinations and required API/DB/browser evidence;
 then obtain fresh cross-boundary source/evidence review and update this report.
@@ -212,7 +206,8 @@ check still precedes full inspection. Store admission metadata does not authoriz
 a durable Runtime receipt or evidence write. There is no global-only source
 content, fabricated licence, new retention deadline or publication bypass.
 Configuration eligibility, unlisted acquisition, receipt/storage fences and
-factual-versus-passage publication remain unfinished pending the owner decision.
+factual-versus-passage publication were unfinished at this checkpoint. The later
+owner-approved correction below supersedes that decision blocker.
 The browser evidence above covers Admin configuration, not those missing paths.
 
 Focused verification of this increment passed:
@@ -246,3 +241,60 @@ agent rechecked the source with no outstanding finding for this increment. It di
 not independently execute tests. This is agent review, not human approval or full
 #118 cross-boundary acceptance. No PR, push, merge, hosted CI, paid call or owner
 DEV change occurred. No additional migration or dependency was added.
+
+## Approved retention/display correction increment
+
+Parent: `c533628885e90dc2cf5ceb58b1331142aede314e`. The source-specific path now
+accepts fetch/retention authority independently of passage display, propagates the
+actual display bit through `InspectionResult` and `SourcePermit`, and allows bounded
+internal evidence storage with display OFF. Default display-authorized inspection
+serialization is unchanged. Source grants, explicit denials, lineage, expiry,
+privacy and technical protections remain current and mandatory. No grant is
+fabricated and no historical source permit is rebound to new authority.
+
+Factual cited final content can publish with retained no-display evidence. Copied
+passages receive a versioned application veto; the exact attempted content, genuine
+fidelity verdict and costs remain internal. Research publication/World commitment
+screen copied derived narratives. Product research/brief/focused diagnostics and
+historical context screen retained-text overlap, including passages split across
+fields or interrupted by hidden reference IDs. Generic diagnostic property names
+do not grant display rights. Citation metadata is restored only by the owning
+projector from bound sources/permits. Raw composition and Attention diagnostics
+are omitted for no-display briefs. Follow-up original-evidence context still
+requires its existing display boundary; it has not been broadened in this increment.
+
+The helper is a deterministic retained-text overlap check, not a semantic plagiarism
+or paraphrase-quality evaluator. The versioned threshold and limitations are recorded
+in the final briefing contract addendum. Existing independent evaluation is retained.
+No Agent #1 behavior, model prompt, dependency, migration or Admin setting was added.
+
+Verification:
+
+- A focused batch of 291 unit tests passed across source tools/admission, configuration,
+  research/brief product, typed task privacy, final composition, dialogue execution,
+  Runtime dispatch and recurring fulfilment. A final focused rerun passed all 13
+  source-passage tests, including one additional historical split-finding case:
+  292 unique unit cases passed across these commands.
+- 33 PostgreSQL tests passed across final briefs, integrated research storage and
+  the initial two new retention/display cases. After adding the split-prose
+  regression, the three new cases passed: factual publication, copied-passage veto
+  and split summary/finding veto. This is 34 unique PostgreSQL cases, not 36.
+- All semantic artifacts are synthetic. No real source, model or provider was called.
+- Known Dapr packaging and two existing fixture serializer warnings remain.
+- UI is unchanged; browser/frontend tests were not repeated for this increment.
+
+Full #118 is **not complete**. Global-only source eligibility/acquisition,
+content-bearing Runtime receipt/prompt/checkpoint storage fencing, all-eight full
+operation combinations and corresponding API/DB/browser acceptance remain required.
+The original configuration still requires source-specific positive authority. The
+goal is active and the owner decision is resolved; no new policy approval is pending.
+
+Ruff check and format check passed for all 21 changed Python files; Linux-target
+mypy passed for 271 source files. Scoped `git diff --check` passed. Independent
+agent source review found projection split-field/reference/key gaps, brief diagnostic
+exposure and a historical-context callsite; all were corrected with regressions.
+The reviewer did not execute tests and supplies no human acceptance. Incremental
+hashes/results are recorded in
+[retention/display evidence](evidence/epic117-admin-controls-20261024/retention-display-verification.json).
+Earlier evidence manifests remain unchanged historical records. No PR, push,
+merge, hosted CI, paid call or owner DEV change occurred.

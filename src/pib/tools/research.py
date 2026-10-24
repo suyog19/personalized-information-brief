@@ -90,6 +90,8 @@ class OriginalNavigationLocator(Contract):
 
 
 class InspectionResult(Contract):
+    # Omitted for legacy display-authorized records to preserve their digests.
+    display_excerpt: bool = Field(default=True, exclude_if=lambda value: value is True)
     status: SourceToolStatus
     reason: str = Field(max_length=500)
     observation: SourceObservation | None = None

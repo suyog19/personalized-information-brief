@@ -72,17 +72,19 @@ class TaskPrivacyBoundary:
 
 
 def public_research_boundary(
-    observation: SourceObservation, permit: SourcePermit
+    observation: SourceObservation, permit: SourcePermit, *, internal: bool = False
 ) -> TaskPrivacyBoundary:
     """Only after an owning reader revalidates the exact stored observation/permit.
 
     PUBLIC default/URL is insufficient. The existing anonymous Internet tool's
-    admitted original-source provenance and live display/retention permit provide
-    the source boundary. Neither establishes that content is privacy-permissible.
+    admitted original-source provenance and live retention permit provide the
+    internal evidence boundary. Ordinary context release still requires display
+    permission; internal research processing is separately screened for privacy.
+    Neither establishes that content is privacy-permissible.
     """
     if (
         observation.observation_ref != permit.observation_ref
-        or not permit.display_excerpt
+        or (not internal and not permit.display_excerpt)
         or permit.expires_at <= utc_now()
     ):
         raise ValueError("source privacy boundary lacks live admitted permit")

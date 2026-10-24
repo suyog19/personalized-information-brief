@@ -9,8 +9,11 @@ backfill is allowed. Recurring OFF preserves schedule/plan/user states and preve
 new activation/dispatch. Existing latest-only missed-occurrence policy remains.
 Public-source operations now read current independent admission flags, with
 explicit source restrictions and expiry preserved. Full inspection still requires
-the existing retention/display grant; global-only evidence acquisition, durable
-storage and publication remain incomplete pending the source-text boundary decision.
+the existing source-specific retention grant. The owner-approved correction
+separates internal evidence from passage display; factual cited final briefs may
+publish, while copied passages are withheld. Original evidence/evaluation and
+financial records remain internal. Global-only acquisition, receipt/storage fences
+and corresponding browser acceptance remain incomplete.
 [Evidence and limitations](../implementation/epic117-admin-capability-controls.md).
 
 **23 October 2026: PR #116 focused closure.** Existing installations rebuild with

@@ -68,7 +68,8 @@ class PublishedBrief(Contract):
             raise ValueError("published brief has incoherent cutoff or retention")
         last = self.composition.attempts[-1]
         if (
-            self.composition.disposition != "PUBLISHED"
+            self.composition.application_veto is not None
+            or self.composition.disposition != "PUBLISHED"
             or last.content != self.content
             or last.fidelity is None
             or last.fidelity.reviewed_at > self.published_at

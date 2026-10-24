@@ -14,6 +14,12 @@ from pib.core.research import CanonicalIntentLink
 from pib.core.types import VersionEnvelope
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
+from pib.memory.source_passages import (
+    contains_source_passage,
+    passage_safe_projection,
+    research_narrative,
+    restricted_passages,
+)
 from pib.persistence.ports import CanonicalIntentRepository
 from pib.persistence.research import ResearchAdmission
 from pib.persistence.research_execution import (
@@ -458,7 +464,15 @@ class ResearchApplicationService:
                 knowledge_blocked = knowledge is not None and world_status != "COMMITTED"
                 conflict = world_status == "CONFLICT"
                 view["knowledge_commit"] = world_status
-                allowed = completion.disposition != "WITHHELD" and not knowledge_blocked
+                passage_veto = contains_source_passage(
+                    research_narrative(completion.proposal),
+                    restricted_passages(sources, permits.values()),
+                )
+                allowed = (
+                    completion.disposition != "WITHHELD"
+                    and not knowledge_blocked
+                    and not passage_veto
+                )
                 view["publication"] = {
                     "eligible": allowed,
                     "disposition": "PUBLISHED" if allowed else "WITHHELD",
@@ -474,6 +488,11 @@ class ResearchApplicationService:
                         else completion.review.summary
                     ),
                 }
+                if passage_veto:
+                    view["publication"]["reason"] = (
+                        "Source-passage reproduction withheld; "
+                        "internal evaluated research is retained."
+                    )
                 if allowed or diagnostics:
                     view["outcome"] = completion.proposal.outcome.model_dump(mode="json")
                     view["briefing"] = completion.proposal.briefing.model_dump(mode="json")
@@ -587,6 +606,7 @@ class ResearchApplicationService:
                 developments=[],
                 knowledge_proposal=None,
                 knowledge_commit=None,
+                composition=None,
             )
             view["publication"] = {
                 "eligible": False,
@@ -599,6 +619,17 @@ class ResearchApplicationService:
             raise ProductError("CONFLICT")
         if not await self._allowed(principal, "pii.context.read", identity):
             raise ProductError("NOT_FOUND")
+        if view.get("observations"):
+            citations = [
+                {k: v for k, v in item.items() if k != "excerpt"} for item in view["observations"]
+            ]
+            view = passage_safe_projection(
+                view,
+                restricted_passages(sources, permits.values()),
+                narrative=research_narrative(completion.proposal) if completion else (),
+            )
+            for item, citation in zip(view["observations"], citations, strict=True):
+                item.update(citation)
         return view
 
     async def cancel(self, principal: Principal, identity: str, run_ref: str) -> dict[str, Any]:

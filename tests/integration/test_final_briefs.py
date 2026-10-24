@@ -28,7 +28,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-async def prepared(lifetime=None, *, public_research=False):
+async def prepared(lifetime=None, *, public_research=False, display=True):
     values, sessions, launch, intent, permit = await integrated_fixture(enable_composition=True)
     db, owner, tracking, orchestrator, record, admission, _, source, proposal = values
     if lifetime is not None:
@@ -57,6 +57,7 @@ async def prepared(lifetime=None, *, public_research=False):
                 "attribution_notice": "Synthetic licensed public publication; not live evidence.",
             }
         )
+    permit = permit.model_copy(update={"display_excerpt": display})
     await sessions.store_source(owner, admission.run_ref, source, permit)
     completion = completion_fixture(intent, proposal, source)
     input = composition_input(intent, completion, (source,))

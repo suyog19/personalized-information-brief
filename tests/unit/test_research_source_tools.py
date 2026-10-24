@@ -273,7 +273,6 @@ def test_expiry_permission_and_path_prefix_are_all_required() -> None:
     denied_grants = [
         source_grant().model_copy(update={"expires_at": NOW}),
         source_grant().model_copy(update={"retention_until": NOW}),
-        source_grant().model_copy(update={"allow_display": False}),
         source_grant().model_copy(update={"allow_retain": False}),
         source_grant().model_copy(update={"path_prefix": "/public"}),
     ]

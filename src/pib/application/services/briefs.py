@@ -1,6 +1,6 @@
 """Authenticated final brief inbox; historical content grants no research authority."""
 
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 
 from pib.application.attention import AttentionIntelligence
 from pib.application.models import ProductError, TrackingRecord
@@ -10,6 +10,7 @@ from pib.core.attention import AttentionFeedback
 from pib.core.errors import ErrorCategory, PortError
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
+from pib.memory.source_passages import brief_narrative, passage_safe_projection, restricted_passages
 from pib.persistence.final_briefs import (
     FinalBriefRepository,
     PublishedBrief,
@@ -68,6 +69,16 @@ def brief_projection(brief: PublishedBrief, record: TrackingRecord) -> dict[str,
             for s in sorted(catalog, key=lambda s: s.observation_ref)
             if s.observation_ref in selected_sources
         ]
+    citations = result["sources"]
+    result = cast(
+        dict[str, Any],
+        passage_safe_projection(
+            result,
+            restricted_passages(brief.observations, brief.permits, brief.assessments),
+            narrative=brief_narrative(brief.content),
+        ),
+    )
+    result["sources"] = citations  # Exact bound public citation metadata, no passages.
     return result
 
 
@@ -147,10 +158,18 @@ class BriefApplicationService:
                 await self.attention.explain(
                     principal, identity, brief.composition.selection.decision_ref
                 )
-                if brief.composition.selection
+                if all(p.display_excerpt for p in brief.permits)
+                and brief.composition.selection
                 and brief.composition.selection.version != "brief-selection-v0.4"
                 else None
             )
+        citations = view["sources"]
+        view = passage_safe_projection(
+            view,
+            restricted_passages(brief.observations, brief.permits, brief.assessments),
+            narrative=brief_narrative(brief.content),
+        )
+        view["sources"] = citations
         return {"brief_id": brief.brief_ref, "sources": view["sources"]} if sources_only else view
 
     async def feedback(
@@ -179,7 +198,9 @@ class BriefApplicationService:
                         "intent": brief.intent.model_dump(mode="json"),
                         "research_review_ref": brief.research_review_ref,
                         "research_eligibility": brief.research_eligibility,
-                        "composition": brief.composition.model_dump(mode="json"),
+                        "composition": brief.composition.model_dump(mode="json")
+                        if all(p.display_excerpt for p in brief.permits)
+                        else None,
                     }
                 )
         await self._owned(principal, identity)

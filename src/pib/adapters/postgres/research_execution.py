@@ -26,6 +26,11 @@ from pib.core.research import SourceObservation
 from pib.core.research_review import validate_publication_review
 from pib.identity.models import Principal
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
+from pib.memory.source_passages import (
+    contains_source_passage,
+    research_narrative,
+    restricted_passages,
+)
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 from pib.persistence.research import ResearchStorageRecord
 from pib.persistence.research_execution import (
@@ -464,8 +469,7 @@ class PostgresResearchSessions:
         if permit.observation_ref != observation.observation_ref or permit.expires_at <= utc_now():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SOURCE_PERMIT_INVALID")
         if (
-            not permit.display_excerpt
-            or not permit.source_lineage
+            not permit.source_lineage
             or len(permit.source_lineage) != len(permit.lineage_rights_refs)
             or permit.source_lineage[-1] != str(observation.source_url)
             or permit.lineage_rights_refs[-1] != permit.rights_ref
@@ -948,12 +952,22 @@ class PostgresResearchSessions:
             )
             if focused is not None:
                 return  # Child result belongs exclusively to its originating conversation.
-            world_status = await commit_world(
-                cx,
-                scope,
-                run_ref,
-                completion,
-                continuity_epoch=working["continuity_epoch"] if continuity_enabled else None,
+            release_passages = restricted_passages(
+                commit_sources,
+                (SourcePermit.model_validate(item["permit"]) for item in source_rows),
+            )
+            narrative = research_narrative(completion.proposal)
+            passage_veto = contains_source_passage(narrative, release_passages)
+            world_status = (
+                "WITHHELD"
+                if passage_veto
+                else await commit_world(
+                    cx,
+                    scope,
+                    run_ref,
+                    completion,
+                    continuity_epoch=working["continuity_epoch"] if continuity_enabled else None,
+                )
             )
             if composition is not None:
                 await store_final_brief(

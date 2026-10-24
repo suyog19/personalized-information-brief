@@ -160,8 +160,9 @@ def test_permissions_do_not_fabricate_passage_display_or_licensed_evidence():
         result = await inspector.inspect(
             InspectRequest(url="https://source.example/doc"), "test:op"
         )
-        assert result.status == "DENIED" and result.observation is None
-        assert result.license_url is None and result.rights_ref is None
+        assert result.status == "OK" and result.observation is not None
+        assert result.display_excerpt is False
+        assert result.license_url == grant.license_url and result.rights_ref == grant.rights_ref
 
     asyncio.run(scenario())
 
@@ -272,6 +273,9 @@ def test_new_explicit_restriction_fences_cached_replay_and_retained_content(fiel
                 (str(observation.source_url),), (observation.source_origin_ref,)
             )
         fresh = await provider.execute(request.model_copy(update={"operation_ref": "source:new"}))
-        assert fresh.content["status"] == "DENIED" and fresh.content["observation"] is None
+        if field == "allow_display":
+            assert fresh.content["status"] == "OK" and fresh.content["display_excerpt"] is False
+        else:
+            assert fresh.content["status"] == "DENIED" and fresh.content["observation"] is None
 
     asyncio.run(scenario())

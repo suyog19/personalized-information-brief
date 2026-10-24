@@ -1,3 +1,28 @@
+**24 October 2026: owner-approved Story #118 retention/display correction.**
+Internal bounded evidence retention is distinct from source-passage display.
+A valid retained `SourcePermit` with `display_excerpt=false` may support independent
+evaluation and factual cited final composition. It does not license copied passages.
+Original evidence, supporting quotes, provenance, source-specific restrictions,
+expiry, privacy, ownership, financial receipts and independent review remain intact.
+Historical display-authorized permits retain their current display/revocation checks.
+
+`source-passage-release-v0.1` adds an application publication veto for retained-text
+overlap: eight consecutive normalized words, or the complete shorter source passage
+of at least three words. Unicode compatibility/case, punctuation and whitespace are
+normalized. Typed visible prose excludes hidden reference IDs; split prose fields
+cannot evade the check. Copied output is withheld, preserving attempted content,
+independent fidelity verdicts and costs internally. The optional composition
+`application_veto` records this deterministic reason without inventing an independent
+review result. It cannot coexist with a published final record.
+
+Product diagnostics and derived historical/shared narratives do not grant passage
+display authority. Only bound citation/provenance metadata is restored after outward
+screening. Raw composition/Attention diagnostics are withheld for no-display briefs.
+This overlap check supplements existing independent review; it does not establish
+arbitrary paraphrase quality or authorize a website licence. Global operator
+permissions must never be represented as website licences. Implementation and
+unexercised acceptance paths are tracked in the Epic #117 implementation report.
+
 # Final briefing contract v0.1
 
 ## Admin availability amendment ? 24 October 2026 (local candidate)

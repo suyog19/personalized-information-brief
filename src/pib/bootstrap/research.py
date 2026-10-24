@@ -149,7 +149,6 @@ class ResearchConfiguration(Contract):
                 and source.retention_until > now
                 and source.allow_fetch
                 and source.allow_retain
-                and source.allow_display
                 and source.attribution_notice
                 and (source.license_url or source.acquisition_origin == "CONTROLLED_FIXTURE")
                 for source in self.source_rights
@@ -248,7 +247,6 @@ class AuthorizedResearchTools:
             and source.retention_until > now
             and source.allow_fetch
             and source.allow_retain
-            and source.allow_display
             and source.attribution_notice
             and (source.license_url or source.acquisition_origin == "CONTROLLED_FIXTURE")
         )[:50]
@@ -290,13 +288,22 @@ class AuthorizedResearchTools:
         sources = await self.sessions.observations(principal, run_ref)
         try:
             for permit in permits:
-                if permit.expires_at <= utc_now() or not permit.display_excerpt:
+                if permit.expires_at <= utc_now():
                     raise SourceDenied("Evidence display or retention denied")
                 self.provider.check_source_lineage(
-                    permit.source_lineage, permit.lineage_rights_refs
+                    permit.source_lineage,
+                    permit.lineage_rights_refs,
+                    display=permit.display_excerpt,
                 )
             for source in sources:
-                await self.provider.revalidate_observation(source)
+                await self.provider.revalidate_observation(
+                    source,
+                    display=next(
+                        p.display_excerpt
+                        for p in permits
+                        if p.observation_ref == source.observation_ref
+                    ),
+                )
         except SourceDenied:
             raise fail(
                 ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_SOURCE_RIGHTS_REVOKED"
@@ -312,13 +319,22 @@ class AuthorizedResearchTools:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_PERMITS_MISSING")
         try:
             for permit in brief.permits:
-                if permit.expires_at <= utc_now() or not permit.display_excerpt:
+                if permit.expires_at <= utc_now():
                     raise SourceDenied("Brief source rights expired")
                 self.provider.check_source_lineage(
-                    permit.source_lineage, permit.lineage_rights_refs
+                    permit.source_lineage,
+                    permit.lineage_rights_refs,
+                    display=permit.display_excerpt,
                 )
             for source in brief.observations:
-                await self.provider.revalidate_observation(source)
+                await self.provider.revalidate_observation(
+                    source,
+                    display=next(
+                        p.display_excerpt
+                        for p in brief.permits
+                        if p.observation_ref == source.observation_ref
+                    ),
+                )
         except SourceDenied:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_RIGHTS_REVOKED") from None
 

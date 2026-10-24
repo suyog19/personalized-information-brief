@@ -587,7 +587,6 @@ def test_expired_source_rights_block_read_late_publication_and_are_purged():
         "different_origin",
         "different_url",
         "different_rights",
-        "no_display_right",
         "retention_overrun",
     ],
 )
@@ -603,8 +602,6 @@ def test_invalid_source_permit_never_persists_content(defect):
             permit = permit.model_copy(update={"source_lineage": ("https://example.org/other",)})
         elif defect == "different_rights":
             permit = permit.model_copy(update={"lineage_rights_refs": ("different-rights",)})
-        elif defect == "no_display_right":
-            permit = permit.model_copy(update={"display_excerpt": False})
         else:
             permit = permit.model_copy(
                 update={"expires_at": datetime.now(UTC) + timedelta(days=31)}
