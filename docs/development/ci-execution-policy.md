@@ -15,7 +15,14 @@ not current verification requirements.
 
 The profiles compose within one run: unit/evaluation tests belong to FAST,
 integration/runtime tests belong to INTEGRATION, and packaging belongs to FULL.
-FULL does not repeat FAST or INTEGRATION. Environment-gated browser fixtures
+FULL does not repeat FAST or INTEGRATION. Hosted INTEGRATION uses three required
+30-minute jobs: PostgreSQL (`tests/integration`); Runtime (`tests/runtime`, excluding
+`test_recurring_fulfilment_workflow.py` and `test_admin_recurring_workflow.py`) followed
+by the existing browser/consent regression; and those two recurring Runtime modules.
+Each job starts its own disposable PostgreSQL and real Dapr stack. Foundation gate
+requires all three and the separate cohort to succeed; cancellation, timeout or an
+unexpected skip cannot satisfy it. The selectors partition the existing test roots;
+no module is duplicated or dropped. Environment-gated browser fixtures
 retain their existing prerequisites; synthetic consent is explicitly enabled in
 hosted INTEGRATION/FULL. The separate research-local browser fixture still
 requires its dedicated unpaid setup and is not claimed as coverage when skipped.
@@ -35,7 +42,7 @@ tests. Narrower routing needs dependency/coverage evidence.
 
 Require **Foundation gate** on the latest PR head. It runs with `always()`,
 rejects drafts, routing failures, cancelled/failed/missing selected jobs and
-unexpected skips. Do not require the conditional integration job or old removed
+unexpected skips. Do not independently require conditional integration partition jobs or old removed
 matrix checks. Fast job display names are preserved. As observed on 14 October
 2026, GitHub returned “Branch not protected” for main and sj-integrated and no
 repository rulesets; this change does not alter IAM or branch protection.
@@ -51,7 +58,7 @@ merge-authorized); readiness launches verification. There are no Foundation push
 triggers, including after merge. Manual dispatch is separate from PR concurrency;
 avoid dispatching alongside an active PR run. Explicit FULL requires a separately
 approved hosted budget. Cancellation supersedes old runs for the same PR/event;
-timeouts are 2 minutes for scope/gate, 5 for each FAST job, 30 for INTEGRATION.
+timeouts are 2 minutes for scope/gate, 5 for each FAST job, 30 for each INTEGRATION partition.
 Onboarding has cancellation, read-only permission and a 3-minute timeout.
 
 ## Local interface
