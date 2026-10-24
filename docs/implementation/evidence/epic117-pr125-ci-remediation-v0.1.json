@@ -1,0 +1,873 @@
+{
+  "version": "epic117-pr125-ci-remediation-v0.1",
+  "date": "2026-10-24",
+  "published_head": "dafedb3ed6053c100e7a9b421e744ddba690fa84",
+  "hosted_runs": {
+    "foundation": 40090335278,
+    "onboarding": 40090335308,
+    "attempt": 1
+  },
+  "source": "Exact failure summary from retained Foundation job log; no model/provider calls.",
+  "original_failure_count": 53,
+  "root_causes": {
+    "registry": {
+      "count": 41,
+      "cause": "12 current whole-file source/test hash references across four Epic117-modified files were not reconciled; stale registry invalidates quality/cohort/RES05 execution and derived coverage assertions.",
+      "correction": "Manually reconcile only those 12 current SHA256 references; regenerate current static coverage; version old/new mapping hashes and unchanged historical evidence. No historical receipt, expectation, selector, approval or acceptance changed.",
+      "files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ]
+    },
+    "quarantine_fixture": {
+      "count": 2,
+      "cause": "Untyped launch/request/record doubles omit versions and agent_run_id; unconfigured AsyncMock completion is truthy and enters completed recovery rather than the intended unfinished quarantine route.",
+      "correction": "Use typed existing launch/Runtime fixture with explicit unfinished completion; assert quarantine before program-ready/finish/model with Admin OFF and ON.",
+      "files": [
+        "tests/unit/test_cluster4_development_admission.py"
+      ]
+    },
+    "world_revalidation_fixture": {
+      "count": 7,
+      "cause": "World service double lacks new revalidate_for_use; World synthesis fixture also omits explicit Admin ON and world-knowledge version, so merely adding a permissive mock would not exercise the intended World pathway.",
+      "correction": "Model World ON and historical component version explicitly; implement current service method in the double; add disabled/revoked-use denial tests proving model dispatch cannot continue.",
+      "files": [
+        "tests/unit/test_research_reconciliation_revision.py"
+      ]
+    },
+    "provider_capability_fixture": {
+      "count": 2,
+      "cause": "Full composition now injects PostgresCapabilities as well as operator controls; synthetic provider fixture mocks only the latter, so per-operation source authorization tries its intentionally unusable DSN.",
+      "correction": "Inject existing StaticCapabilities with all Admin switches OFF at the composition boundary. Existing source grants, per-provider enablement, key rotation/revocation, rights/tariff/source veto assertions still apply. No production authorization bypass.",
+      "files": [
+        "tests/unit/test_provider_authority.py"
+      ]
+    },
+    "world_admission_fixture": {
+      "count": 1,
+      "cause": "The test expects continuity retrieval without explicit Admin World enablement; default OFF correctly suppresses retrieval.",
+      "correction": "Parameterize Admin OFF/ON. OFF requires no retrieval/context/model; ON requires actual runtime context binding, synthesis and independent review. Reuse explicitly enabled reconciliation fixture.",
+      "files": [
+        "tests/unit/test_world_relationship_readiness.py",
+        "tests/unit/test_research_reconciliation_revision.py"
+      ]
+    }
+  },
+  "failed_cases": [
+    {
+      "hosted_failed_node": "tests/unit/test_cluster4_development_admission.py::test_retained_experimental_launch_cannot_resume_past_runtime_admission[start]",
+      "root_cause": "quarantine_fixture",
+      "correction_files": [
+        "tests/unit/test_cluster4_development_admission.py"
+      ],
+      "verification_selector": "tests/unit/test_cluster4_development_admission.py::test_retained_experimental_launch_cannot_resume_past_runtime_admission",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 4
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_cluster4_development_admission.py::test_retained_experimental_launch_cannot_resume_past_runtime_admission[step]",
+      "root_cause": "quarantine_fixture",
+      "correction_files": [
+        "tests/unit/test_cluster4_development_admission.py"
+      ],
+      "verification_selector": "tests/unit/test_cluster4_development_admission.py::test_retained_experimental_launch_cannot_resume_past_runtime_admission",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 4
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_cohort_scope.py::test_cohort_report_keeps_partial_failure_visible",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_cohort_scope.py::test_cohort_report_keeps_partial_failure_visible",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 1
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_cohort_scope.py::test_cohort_report_does_not_infer_pass_from_setup",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_cohort_scope.py::test_cohort_report_does_not_infer_pass_from_setup",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 1
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_credential_runtime_rotation.py::test_all_provider_add_rotate_remove_catalog_and_disabled_controls",
+      "root_cause": "provider_capability_fixture",
+      "correction_files": [
+        "tests/unit/test_provider_authority.py"
+      ],
+      "verification_selector": "tests/unit/test_credential_runtime_rotation.py::test_all_provider_add_rotate_remove_catalog_and_disabled_controls",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 1
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_provider_authority.py::test_all_six_families_and_seven_operations_use_current_db_enablement",
+      "root_cause": "provider_capability_fixture",
+      "correction_files": [
+        "tests/unit/test_provider_authority.py"
+      ],
+      "verification_selector": "tests/unit/test_provider_authority.py::test_all_six_families_and_seven_operations_use_current_db_enablement",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 1
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_actual_outcome_preserved[PASS]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_actual_outcome_preserved",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 4
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_actual_outcome_preserved[FAIL]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_actual_outcome_preserved",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 4
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_actual_outcome_preserved[SKIP]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_actual_outcome_preserved",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 4
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_actual_outcome_preserved[ERROR]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_actual_outcome_preserved",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 4
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_parameter_cases_retain_individual_identity",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_parameter_cases_retain_individual_identity",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 1
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_unmapped_and_component_only_never_create_scenario_coverage",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_unmapped_and_component_only_never_create_scenario_coverage",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 1
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined[registry_sha256-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 13
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined[source_stable-False]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 13
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined[run_id-bad]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 13
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined[environment-value3]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 13
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined[profile-SEMANTIC]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 13
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined[source-value5]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 13
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined[started_at-2026-01-01T10:00:00]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 13
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined[finished_at-2025-01-01T10:00:00+00:00]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 13
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined[finished_at-2099-01-01T10:00:00+00:00]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 13
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined[mapping_ids-value9]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 13
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined[mapping_ids-value10]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 13
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined[exit_code-2]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 13
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined[command-value12]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_invalid_provenance_quarantined",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 13
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_repeated_runs_preserve_failure_and_duplicate_ids_rejected",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_repeated_runs_preserve_failure_and_duplicate_ids_rejected",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 1
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_setup_skip_or_error_is_not_an_executed_assertion[SKIP]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_setup_skip_or_error_is_not_an_executed_assertion",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 2
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_execution.py::test_setup_skip_or_error_is_not_an_executed_assertion[ERROR]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_execution.py::test_setup_skip_or_error_is_not_an_executed_assertion",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 2
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_traceability.py::test_baseline_denominators_and_read_only_repeatability",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_traceability.py::test_baseline_denominators_and_read_only_repeatability",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 1
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_traceability.py::test_gaps_and_orphan_evidence_are_warnings_not_passes",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_traceability.py::test_gaps_and_orphan_evidence_are_warnings_not_passes",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 1
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_traceability.py::test_many_to_many_links_do_not_inflate_behavior_denominator",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_traceability.py::test_many_to_many_links_do_not_inflate_behavior_denominator",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 1
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_traceability.py::test_unrelated_extra_scenario_edge_cannot_hide_gap",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_traceability.py::test_unrelated_extra_scenario_edge_cannot_hide_gap",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 1
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_traceability.py::test_stale_mapping_does_not_count_as_coverage[selector]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_traceability.py::test_stale_mapping_does_not_count_as_coverage",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 2
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_traceability.py::test_stale_mapping_does_not_count_as_coverage[digest]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_traceability.py::test_stale_mapping_does_not_count_as_coverage",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 2
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_traceability.py::test_default_send_is_component_only_not_optional_scenario_coverage",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_traceability.py::test_default_send_is_component_only_not_optional_scenario_coverage",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 1
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_traceability.py::test_optional_send_mapping_keeps_integration_and_execution_limits",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_traceability.py::test_optional_send_mapping_keeps_integration_and_execution_limits",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 1
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_traceability.py::test_matching_exclusion_review_is_recordable_without_acceptance",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_traceability.py::test_matching_exclusion_review_is_recordable_without_acceptance",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 1
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_traceability.py::test_negative_semantic_longitudinal_dimensions_can_coexist",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_traceability.py::test_negative_semantic_longitudinal_dimensions_can_coexist",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 1
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_traceability.py::test_declared_test_module_is_parsed_without_execution",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_traceability.py::test_declared_test_module_is_parsed_without_execution",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 1
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_quality_traceability.py::test_derived_reports_match_authoritative_inputs",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_quality_traceability.py::test_derived_reports_match_authoritative_inputs",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 1
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_res05_traceability.py::test_case_identity_and_component_links[TC-RES05-006]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_res05_traceability.py::test_case_identity_and_component_links",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 24
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_res05_traceability.py::test_case_identity_and_component_links[TC-RES05-019]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_res05_traceability.py::test_case_identity_and_component_links",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 24
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_res05_traceability.py::test_case_identity_and_component_links[TC-RES05-020]",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_res05_traceability.py::test_case_identity_and_component_links",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 24
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_res05_traceability.py::test_owner_approval_and_semantic_gaps_are_not_promoted",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_res05_traceability.py::test_owner_approval_and_semantic_gaps_are_not_promoted",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 1
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_res05_traceability.py::test_normalized_execution_keeps_current_mapping_attribution",
+      "root_cause": "registry",
+      "correction_files": [
+        "docs/quality/registry-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.json",
+        "docs/quality/reports/coverage-v0.1.md",
+        "docs/quality/epic117-registry-reconciliation-v0.1.json"
+      ],
+      "verification_selector": "tests/unit/test_res05_traceability.py::test_normalized_execution_keeps_current_mapping_attribution",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 1
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_research_reconciliation_revision.py::test_existing_execution_revises_once_and_never_finishes_rejected_first_proposal[repair]",
+      "root_cause": "world_revalidation_fixture",
+      "correction_files": [
+        "tests/unit/test_research_reconciliation_revision.py"
+      ],
+      "verification_selector": "tests/unit/test_research_reconciliation_revision.py::test_existing_execution_revises_once_and_never_finishes_rejected_first_proposal",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 4
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_research_reconciliation_revision.py::test_existing_execution_revises_once_and_never_finishes_rejected_first_proposal[persistent]",
+      "root_cause": "world_revalidation_fixture",
+      "correction_files": [
+        "tests/unit/test_research_reconciliation_revision.py"
+      ],
+      "verification_selector": "tests/unit/test_research_reconciliation_revision.py::test_existing_execution_revises_once_and_never_finishes_rejected_first_proposal",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 4
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_research_reconciliation_revision.py::test_existing_execution_revises_once_and_never_finishes_rejected_first_proposal[no_update]",
+      "root_cause": "world_revalidation_fixture",
+      "correction_files": [
+        "tests/unit/test_research_reconciliation_revision.py"
+      ],
+      "verification_selector": "tests/unit/test_research_reconciliation_revision.py::test_existing_execution_revises_once_and_never_finishes_rejected_first_proposal",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 4
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_research_reconciliation_revision.py::test_existing_execution_revises_once_and_never_finishes_rejected_first_proposal[unsupported]",
+      "root_cause": "world_revalidation_fixture",
+      "correction_files": [
+        "tests/unit/test_research_reconciliation_revision.py"
+      ],
+      "verification_selector": "tests/unit/test_research_reconciliation_revision.py::test_existing_execution_revises_once_and_never_finishes_rejected_first_proposal",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 4
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_research_reconciliation_revision.py::test_hard_failure_after_objection_propagates_without_further_model_dispatch[error0]",
+      "root_cause": "world_revalidation_fixture",
+      "correction_files": [
+        "tests/unit/test_research_reconciliation_revision.py"
+      ],
+      "verification_selector": "tests/unit/test_research_reconciliation_revision.py::test_hard_failure_after_objection_propagates_without_further_model_dispatch",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 3
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_research_reconciliation_revision.py::test_hard_failure_after_objection_propagates_without_further_model_dispatch[error1]",
+      "root_cause": "world_revalidation_fixture",
+      "correction_files": [
+        "tests/unit/test_research_reconciliation_revision.py"
+      ],
+      "verification_selector": "tests/unit/test_research_reconciliation_revision.py::test_hard_failure_after_objection_propagates_without_further_model_dispatch",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 3
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_research_reconciliation_revision.py::test_hard_failure_after_objection_propagates_without_further_model_dispatch[error2]",
+      "root_cause": "world_revalidation_fixture",
+      "correction_files": [
+        "tests/unit/test_research_reconciliation_revision.py"
+      ],
+      "verification_selector": "tests/unit/test_research_reconciliation_revision.py::test_hard_failure_after_objection_propagates_without_further_model_dispatch",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 3
+      }
+    },
+    {
+      "hosted_failed_node": "tests/unit/test_world_relationship_readiness.py::test_normal_runtime_admission_retrieves_and_binds_material_relationship_context",
+      "root_cause": "world_admission_fixture",
+      "correction_files": [
+        "tests/unit/test_world_relationship_readiness.py",
+        "tests/unit/test_research_reconciliation_revision.py"
+      ],
+      "verification_selector": "tests/unit/test_world_relationship_readiness.py::test_normal_runtime_admission_retrieves_and_binds_material_relationship_context",
+      "local_final_verification": {
+        "result": "PASS",
+        "passing_case_count": 2
+      }
+    }
+  ],
+  "baseline_local": {
+    "python": "3.11.9",
+    "platform": "Windows",
+    "passed": 2838,
+    "failed": 53,
+    "skipped": 51,
+    "warnings": 10,
+    "seconds": 98.53
+  },
+  "production_changes": false,
+  "evidence_original_sha256": "819d6f5927e2e84bd123ffa25e514a6d00de4a5a9f3762e81288138c496bf9a2",
+  "historical_evidence_bytes_changed": false,
+  "verification": "Final results in companion remediation report; raw local JUnit/logs retained privately and not acceptance evidence.",
+  "final_local": {
+    "python": "3.11.9",
+    "platform": "Windows",
+    "passed": 2906,
+    "failed": 0,
+    "skipped": 51,
+    "warnings": 10,
+    "seconds": 121.28,
+    "added_cases": 15,
+    "original_hosted_failures_reproduced_exactly": true,
+    "all_original_failure_selectors_now_pass": true,
+    "skips": {
+      "Linux encrypted backend contract": 16,
+      "native Linux ACL lifecycle": 1,
+      "Isolated root Linux container required to switch UID/GID": 7,
+      "Linux container filesystem contract": 7,
+      "Linux DEV filesystem contract": 16,
+      "POSIX descriptor and ACL permissions": 1,
+      "POSIX ACL check": 1,
+      "POSIX descriptor-relative rename race": 1,
+      "POSIX store ownership and FIFO": 1
+    }
+  },
+  "private_evidence_sha256": {
+    "local-before.xml": "099aaf0d8aa96bc0c9d08eea027a1976c55ac9d7a0a3438014c1d0729a7fd1c5",
+    "local-before.log": "6385755afa86e981ae239fe89b2e338bea5338300a60cd7bdc2945b4f0fd22a7",
+    "local-after.xml": "d79c9b38c49af54ea35b8faab9cc25e2c68ed7816b1c3c7d5cd4ceb3b1edba72",
+    "local-after.log": "ef8f8fa3330c8faeafc633bc11220b837189533d67bea535648c06dc82e264cc"
+  },
+  "independent_review": {
+    "agent": "independent_review",
+    "critical": 0,
+    "major": 0,
+    "passed": 202,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 1,
+    "seconds": 76.0,
+    "not_human_github_approval": true
+  }
+}

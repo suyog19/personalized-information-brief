@@ -14,6 +14,7 @@ from pib.runtime.policy import fail
 from pib.tools.models import ToolRequest
 from pib.tools.provider_authority import ProviderDiscoveryAuthority
 from pib.tools.research import SearchResult, SourceToolStatus, ToolDispatchAmbiguous
+from tests.capability_support import StaticCapabilities
 from tests.unit.test_research_configuration import configuration
 
 PROVIDERS = ("exa", "tavily", "parallel", "brave", "perplexity", "firecrawl")
@@ -62,6 +63,9 @@ def fixture(tmp_path, monkeypatch):
 
     controls = Controls()
     monkeypatch.setattr(research, "PostgresOperatorProviderControls", lambda db: controls)
+    # Synthetic Admin OFF state preserves the existing source grants; no database
+    # is part of this unit-level composition or provider credential exercise.
+    monkeypatch.setattr(research, "PostgresCapabilities", lambda db: StaticCapabilities())
     registered = {}
     app = SimpleNamespace(
         database=Database("unpaid-not-connected"),

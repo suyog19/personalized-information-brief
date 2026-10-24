@@ -1,18 +1,17 @@
 """Engineering integration quarantine: historic reads survive, experimental execution does not."""
 
 import asyncio
-from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
 
 from pib.application.models import ProductError
-from pib.bootstrap.research_execution import ResearchExecution
 from pib.core.errors import PortError
-from pib.identity.models import Principal
 from pib.persistence.research_execution import ResearchProgram
+from tests.capability_support import StaticCapabilities
 from tests.integration.test_integrated_research_storage import program
 from tests.unit.test_research_configuration import configuration
+from tests.unit.test_research_dialogue_execution import fixture, runtime_record
 from tests.unit.test_research_product_service import service_fixture
 
 
@@ -61,36 +60,30 @@ def test_product_cannot_admit_experimental_research_or_dispatch_models():
 
 
 @pytest.mark.parametrize("entry", ["start", "step"])
-def test_retained_experimental_launch_cannot_resume_past_runtime_admission(entry):
+@pytest.mark.parametrize("admin", [False, True])
+def test_retained_experimental_launch_cannot_resume_past_runtime_admission(
+    monkeypatch, entry, admin
+):
     async def exercise():
-        model, sessions = AsyncMock(), AsyncMock()
-        owner = Principal(user_id="unpaid-integration-owner")
-        request = SimpleNamespace(input={"run_ref": "retained-run"}, principal=owner)
-        sessions.launch.return_value = SimpleNamespace(
-            start=request, program=experimental(program())
-        )
-        runtime = ResearchExecution(
-            model=model,
-            sessions=sessions,
-            operations=AsyncMock(),
-            artifacts=AsyncMock(),
-            canonical=AsyncMock(),
-            authorization=AsyncMock(),
-            tools=AsyncMock(),
-            telemetry=AsyncMock(),
-        )
+        runtime, launch, _, _, model, sessions, observations = fixture(monkeypatch)
+        # Retain a valid typed Start/Runtime envelope and an unfinished launch.
+        # An unconstrained AsyncMock completion would falsely choose recovery.
+        record = await runtime_record(runtime, launch, observations)
+        launch = launch.model_copy(update={"program": experimental(launch.program)})
+        sessions.value = launch
+        sessions.program_ready = AsyncMock(return_value=True)
+        sessions.finish = AsyncMock()
+        runtime.capabilities = StaticCapabilities(enable_attention_intelligence=admin)
         with pytest.raises(PortError) as error:
             if entry == "start":
-                await runtime.prepare_start(request)
+                await runtime.prepare_start(launch.start)
             else:
-                await runtime.step(
-                    SimpleNamespace(working_state={"run_ref": "retained-run"}, principal=owner)
-                )
+                await runtime.step(record)
         assert error.value.error.code == (
             "RESEARCH_LAUNCH_UNAVAILABLE" if entry == "start" else "RESEARCH_PROGRAM_UNAVAILABLE"
         )
         sessions.program_ready.assert_not_awaited()
         sessions.finish.assert_not_awaited()
-        model.generate.assert_not_awaited()
+        assert not model.calls
 
     asyncio.run(exercise())

@@ -1,0 +1,168 @@
+{
+  "version": "epic117-registry-reconciliation-v0.1",
+  "date": "2026-10-24",
+  "source_revision": "dafedb3ed6053c100e7a9b421e744ddba690fa84",
+  "scope": "Manual reconciliation of 12 current whole-file references across four reviewed files; no schema, selector, expectation, authority or acceptance change.",
+  "registry": {
+    "original_sha256": "bdfc41530e917b9e49c27f78965a993c6b25ac514e1c4b78faaa84a4384748f4",
+    "current_sha256": "f51949201e50fb7f81baffcdd3772e5fe7219208fd14a8e538f1e15a56504915"
+  },
+  "changes": [
+    {
+      "record_id": "BRF-06-B01",
+      "path": "docs/architecture/cluster4-attention-intelligence-v0.1.md",
+      "original_sha256": "795c41d2b04683cb4d47bd4a76bd2685c48ca1819cde038d6887d9234a9a136d",
+      "current_sha256": "a4d71c0e834829936cc917012c4f1a0dcedf7c96e3b7fa8b732f25df882ea77c"
+    },
+    {
+      "record_id": "BRF-06-B02",
+      "path": "docs/architecture/cluster4-attention-intelligence-v0.1.md",
+      "original_sha256": "795c41d2b04683cb4d47bd4a76bd2685c48ca1819cde038d6887d9234a9a136d",
+      "current_sha256": "a4d71c0e834829936cc917012c4f1a0dcedf7c96e3b7fa8b732f25df882ea77c"
+    },
+    {
+      "record_id": "BRF-06-B03",
+      "path": "docs/architecture/cluster4-attention-intelligence-v0.1.md",
+      "original_sha256": "795c41d2b04683cb4d47bd4a76bd2685c48ca1819cde038d6887d9234a9a136d",
+      "current_sha256": "a4d71c0e834829936cc917012c4f1a0dcedf7c96e3b7fa8b732f25df882ea77c"
+    },
+    {
+      "record_id": "BRF-06-B04",
+      "path": "docs/architecture/cluster4-attention-intelligence-v0.1.md",
+      "original_sha256": "795c41d2b04683cb4d47bd4a76bd2685c48ca1819cde038d6887d9234a9a136d",
+      "current_sha256": "a4d71c0e834829936cc917012c4f1a0dcedf7c96e3b7fa8b732f25df882ea77c"
+    },
+    {
+      "record_id": "MAP-006",
+      "path": "tests/unit/test_attention.py",
+      "original_sha256": "c92cf7eb80dd8b4d21f1e05700870fb114e119ea748eaa29fbbb9c373f761892",
+      "current_sha256": "261b52ef2e89d12b851d12059cecdb16d538a1390296519d4d9bad8f76db1cca"
+    },
+    {
+      "record_id": "MAP-007",
+      "path": "tests/unit/test_attention.py",
+      "original_sha256": "c92cf7eb80dd8b4d21f1e05700870fb114e119ea748eaa29fbbb9c373f761892",
+      "current_sha256": "261b52ef2e89d12b851d12059cecdb16d538a1390296519d4d9bad8f76db1cca"
+    },
+    {
+      "record_id": "MAP-008",
+      "path": "tests/integration/test_attention.py",
+      "original_sha256": "563da15adee9bf69a0019fbf0bac5366295102067a6564597f6a1cab549101aa",
+      "current_sha256": "e045e9a2e8d744a2d7a177c55c98bd7086669798c8022ae6278e9ef62786f779"
+    },
+    {
+      "record_id": "MAP-014",
+      "path": "tests/unit/test_attention.py",
+      "original_sha256": "c92cf7eb80dd8b4d21f1e05700870fb114e119ea748eaa29fbbb9c373f761892",
+      "current_sha256": "261b52ef2e89d12b851d12059cecdb16d538a1390296519d4d9bad8f76db1cca"
+    },
+    {
+      "record_id": "MAP-015",
+      "path": "tests/integration/test_attention.py",
+      "original_sha256": "563da15adee9bf69a0019fbf0bac5366295102067a6564597f6a1cab549101aa",
+      "current_sha256": "e045e9a2e8d744a2d7a177c55c98bd7086669798c8022ae6278e9ef62786f779"
+    },
+    {
+      "record_id": "MAP-RES05-CP1-012",
+      "path": "tests/unit/test_research_source_tools.py",
+      "original_sha256": "9928f5212af44ff6a698522487d329a23229e2e7d5482326f0aa33c21a005532",
+      "current_sha256": "c351a2012550b32e31b44f34ae5fecc8a0a261d27bbdd1719a7959de07b6d40a"
+    },
+    {
+      "record_id": "MAP-RES05-CP1-013",
+      "path": "tests/unit/test_research_source_tools.py",
+      "original_sha256": "9928f5212af44ff6a698522487d329a23229e2e7d5482326f0aa33c21a005532",
+      "current_sha256": "c351a2012550b32e31b44f34ae5fecc8a0a261d27bbdd1719a7959de07b6d40a"
+    },
+    {
+      "record_id": "MAP-RES05-CP1-014",
+      "path": "tests/unit/test_research_source_tools.py",
+      "original_sha256": "9928f5212af44ff6a698522487d329a23229e2e7d5482326f0aa33c21a005532",
+      "current_sha256": "c351a2012550b32e31b44f34ae5fecc8a0a261d27bbdd1719a7959de07b6d40a"
+    }
+  ],
+  "reviewed_source_delta": {
+    "docs/architecture/cluster4-attention-intelligence-v0.1.md": "Adds the authorized Admin availability continuation; existing optional/protected/continuity expectations and experimental quarantine unchanged.",
+    "tests/unit/test_attention.py": "Adds capability injection for a private World replay test; mapped OPTIONAL/protected/default SEND selector bodies unchanged.",
+    "tests/integration/test_attention.py": "Injects shared capabilities, preserves immutable launch input and enables composition/personalization in synthetic fixtures; mapped transition/publication assertions unchanged. Integration execution remains NOT_RUN by this reconciliation.",
+    "tests/unit/test_research_source_tools.py": "Removes display permission from an unrelated acquisition-denial case to reflect the accepted retention/display separation; all three mapped denial/unavailable/ambiguous-dispatch selector bodies unchanged."
+  },
+  "preserved": [
+    {
+      "path": "docs/quality/pilot-review-v0.1.md",
+      "sha256": "179c15683ea2f67dfba50f092224d1405b2fc366ff3d58771c2fd1e6aacdeaaa",
+      "unchanged_from_revision": "dafedb3ed6053c100e7a9b421e744ddba690fa84"
+    },
+    {
+      "path": "docs/quality/reports/res05-checkpoint1-execution.json",
+      "sha256": "f6ce607b0d86ee879c7eb1be06f9c4746352ba879a8aacff49169cee022af493",
+      "unchanged_from_revision": "dafedb3ed6053c100e7a9b421e744ddba690fa84"
+    },
+    {
+      "path": "docs/quality/reports/res05-checkpoint1.md",
+      "sha256": "28cf734b2dbc4a2e859cc75824e8fe7e0839c2f6f202022a7767cfd55627c38f",
+      "unchanged_from_revision": "dafedb3ed6053c100e7a9b421e744ddba690fa84"
+    },
+    {
+      "path": "docs/quality/res05-checkpoint1-cases.json",
+      "sha256": "297b3bdd9aec12e3562b86867ce466ede819e7843798cc52ede405fb60090e08",
+      "unchanged_from_revision": "dafedb3ed6053c100e7a9b421e744ddba690fa84"
+    },
+    {
+      "path": "docs/quality/res05-checkpoint1-specification.md",
+      "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83",
+      "unchanged_from_revision": "dafedb3ed6053c100e7a9b421e744ddba690fa84"
+    },
+    {
+      "path": "evals/attention/results/cluster4-closure-20261017.json",
+      "sha256": "817a150e1ae7a7b24427f58e42865df1b139f2307c91306546219aa46d908de8",
+      "unchanged_from_revision": "dafedb3ed6053c100e7a9b421e744ddba690fa84"
+    },
+    {
+      "path": "evals/attention/results/cluster4-historical-meaning-20261017.json",
+      "sha256": "197ec0f1f06e60e7d3e43a44cb0eb68c0a93617c8e0e2aee04258c5578f6d0b4",
+      "unchanged_from_revision": "dafedb3ed6053c100e7a9b421e744ddba690fa84"
+    }
+  ],
+  "unchanged_registry_sections": [
+    "capabilities",
+    "scenarios",
+    "evidence",
+    "reviews",
+    "behavior expectations/prohibitions/IDs",
+    "mapping selectors/purposes/roles/edges",
+    "schema_revision"
+  ],
+  "current_derived_reports": {
+    "replaced_prior_sha256": {
+      "docs/quality/reports/coverage-v0.1.json": "811449e9674af4f607670c688f049cdec122effbf5cda9e74418a1e3d039a1a5",
+      "docs/quality/reports/coverage-v0.1.md": "387b5d2e66317e5102c0ed85add8fca81cb432911208a9b96f3f1a0bb4196118"
+    },
+    "disposition": "Regenerated current static coverage only; historical original bytes remain in source_revision Git objects. Zero current-registry executions/passes and all 33 warnings retained."
+  },
+  "acceptance": "No PASS, owner acceptance, independent approval, or semantic capability promotion inferred.",
+  "local_verification": [
+    {
+      "command": "python -m pytest -q tests/unit/test_quality_traceability.py tests/unit/test_quality_execution.py tests/unit/test_res05_traceability.py tests/unit/test_cohort_scope.py",
+      "result": "115 passed; 0 failed/skipped; 1 existing Dapr FutureWarning",
+      "seconds": 64.22
+    },
+    {
+      "command": "python -m pytest -q <six affected mapped UNIT selectors>",
+      "selectors": [
+        "tests/unit/test_attention.py::test_valid_optional_alternatives_are_representable",
+        "tests/unit/test_attention.py::test_protected_findings_cannot_be_filtered_even_with_accept",
+        "tests/unit/test_attention.py::test_holistic_two_calls_and_input_identity_minimization",
+        "tests/unit/test_research_source_tools.py::test_default_denied_without_any_network_dispatch",
+        "tests/unit/test_research_source_tools.py::test_unavailable_content_is_never_observation",
+        "tests/unit/test_research_source_tools.py::test_paid_dispatch_failure_is_ambiguous"
+      ],
+      "result": "15 passed; 0 failed/skipped",
+      "seconds": 0.77
+    },
+    {
+      "command": "validate(); compare derived coverage JSON and Markdown; git diff --check -- docs/quality",
+      "result": "VALID; reports reproduce exactly; zero errors; 33 retained warnings; clean diff formatting"
+    }
+  ]
+}

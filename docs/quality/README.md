@@ -1,5 +1,12 @@
 # Quality Engineering traceability MVP v0.1
 
+24 October Epic #117 continuation: [manual registry reconciliation](epic117-registry-reconciliation-v0.1.json)
+updates twelve current whole-file references across four reviewed source/test files.
+Only current static coverage reports are regenerated. Historical evidence, RES-05
+Checkpoint 1 receipts and original hashes, all scenario/acceptance states, mapping
+selectors/roles and integrity rules remain unchanged. No new execution or acceptance
+is inferred; the 33 existing gap warnings remain.
+
 19 October RES-05 Checkpoint 1: [owner specification](res05-checkpoint1-specification.md),
 [24-case traceability](res05-checkpoint1-cases.json) and
 [local report](reports/res05-checkpoint1.md). Eight additional RES-05 behaviors and

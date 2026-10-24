@@ -63,3 +63,7 @@
 
 # Preserve the reviewed World witness bytes while recognizing its CRLF endings.
 /tests/integration/test_specialization_world_reconciliation.py -text whitespace=trailing-space,space-before-tab,cr-at-eol
+
+# Preserve the original Epic #117 first-checkpoint report; recognize CRLF only.
+# Raw SHA-256 is pinned by onboarding-scan-review.json; real trailing spaces remain errors.
+/docs/implementation/evidence/epic117-admin-controls-20261024/global-source-verification.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
