@@ -32,7 +32,11 @@ async def initial():
 
 
 async def assembled(owner, prior_runs=(), goal="pilot"):
-    values, sessions, intent, completion, repo = await prepared(owner, updates=())
+    values, sessions, intent, completion, repo = await prepared(
+        owner,
+        updates=(),
+        capability_versions={"world-continuity": "v0.1", "world-review": "v0.5"},
+    )
     knowledge = WorldKnowledge(
         repo, Policy(True), Rights(), capabilities=PostgresCapabilities(repo.database)
     )
@@ -49,9 +53,9 @@ async def pin(values, context, epoch, *, missing=False, version="v0.5"):
             )
         ).fetchone()
         body = row["record"]
-        body["snapshot"]["versions"]["capability_versions"].update(
-            {"world-continuity": "v0.1", "world-review": version}
-        )
+        # Pin contracts at immutable launch admission, not only in mutable Runtime state.
+        assert body["snapshot"]["versions"]["capability_versions"]["world-review"] == version
+        assert body["snapshot"]["versions"]["capability_versions"]["world-continuity"] == "v0.1"
         body["working_state"]["world_context"] = [c.model_dump(mode="json") for c in context]
         if not missing:
             body["working_state"]["continuity_epoch"] = epoch
@@ -343,7 +347,178 @@ def test_append_only_upgrade_preserves_history_and_does_not_reapply_v4_guard(
     async def exercise(dsn):
         monkeypatch.setattr(storage, "DSN", dsn)
         monkeypatch.setattr(storage, "Database", BeforeContinuity)
-        values, candidate = await initial()
+        # Seed historical rows through the actual old schema's SQL guards. Current
+        # application adapters require Admin tables/columns that did not exist yet.
+        from datetime import UTC, datetime
+
+        from pib.adapters.postgres.database import owner_scope
+        from pib.core.canonicalization import CanonicalIntent
+        from pib.core.research_review import review_history_fingerprint
+        from pib.core.world import WorldRevision, WorldSource, allocated_world_refs
+        from pib.persistence.research_execution import ResearchLaunch, SourcePermit
+        from pib.runtime.policy import fingerprint
+        from tests.integration.test_integrated_research_storage import completion_fixture, program
+
+        values = await storage.setup()
+        db, owner, _, _, record, admission, repository, source, publication = values
+        source = source.model_copy(update={"source_origin_ref": "fixture-original-content-rights"})
+        values = (*values[:7], source, publication)
+        await repository.admit(owner, admission)
+        await repository.store_observation(owner, admission.run_ref, source)
+        approved = program().model_copy(
+            update={"world_knowledge_approval_ref": "fixture-unpaid-only"}
+        )
+        launch = ResearchLaunch(
+            admission=admission,
+            start=record.start.model_copy(
+                update={
+                    "agent_run_id": admission.runtime_run_ref,
+                    "idempotency_key": admission.idempotency_key,
+                    "input": {"run_ref": admission.run_ref},
+                    "limits": approved.limits,
+                }
+            ),
+            program=approved,
+        )
+        permit = SourcePermit(
+            observation_ref=source.observation_ref,
+            rights_ref="fixture-original-content-rights",
+            expires_at=approved.expires_at,
+            display_excerpt=True,
+            offset=0,
+            source_type="text/html",
+            truncated=False,
+            source_lineage=(str(source.source_url),),
+            lineage_rights_refs=("fixture-original-content-rights",),
+        )
+        proposed = update(
+            kind="SIGNAL",
+            identity_ref=allocated_world_refs(admission.run_ref)[0],
+            evidence_refs=(source.observation_ref,),
+        )
+        publication = publication.model_copy(
+            update={"world_knowledge": WorldProposal(updates=(proposed,))}
+        )
+        scope = owner_scope(owner)
+        async with db.transaction() as cx:
+            canonical = await (
+                await cx.execute(
+                    "SELECT body FROM pii.canonical_versions WHERE owner_scope=%s "
+                    "AND conversation_id=%s",
+                    (scope, record.start.input["conversation_id"]),
+                )
+            ).fetchone()
+            intent = CanonicalIntent.model_validate(canonical["body"])
+            completion = completion_fixture(intent, publication, source)
+            history = review_history_fingerprint(())
+            completion = completion.model_copy(
+                update={
+                    "review": completion.review.model_copy(
+                        update={
+                            "assessment_version": "independent-research-review-v0.3",
+                            "historical_context_fingerprint": history,
+                            "input_fingerprint": review_fingerprint(
+                                intent,
+                                publication,
+                                (source,),
+                                historical_context_fingerprint=history,
+                            ),
+                        }
+                    )
+                }
+            )
+            for query, params in (
+                (
+                    "INSERT INTO pii.research_programs(program_ref,fingerprint,body) "
+                    "VALUES(%s,%s,%s)",
+                    (
+                        approved.program_ref,
+                        fingerprint(approved.model_dump(mode="json")),
+                        Jsonb(approved.model_dump(mode="json")),
+                    ),
+                ),
+                (
+                    "INSERT INTO pii.research_launches VALUES(%s,%s,%s,%s,%s)",
+                    (
+                        scope,
+                        admission.run_ref,
+                        approved.program_ref,
+                        fingerprint(launch.model_dump(mode="json")),
+                        Jsonb(launch.model_dump(mode="json")),
+                    ),
+                ),
+                (
+                    "INSERT INTO pii.research_source_permits VALUES(%s,%s,%s,%s)",
+                    (
+                        scope,
+                        admission.run_ref,
+                        source.observation_ref,
+                        Jsonb(permit.model_dump(mode="json")),
+                    ),
+                ),
+                (
+                    "INSERT INTO pii.research_completions VALUES(%s,%s,%s,%s)",
+                    (
+                        scope,
+                        admission.run_ref,
+                        fingerprint(completion.model_dump(mode="json")),
+                        Jsonb(completion.model_dump(mode="json")),
+                    ),
+                ),
+            ):
+                await cx.execute(query, params)
+            retained = await (
+                await cx.execute(
+                    "SELECT expires_at FROM pii.research_runs WHERE owner_scope=%s AND run_ref=%s",
+                    (scope, admission.run_ref),
+                )
+            ).fetchone()
+            candidate = WorldRevision(
+                update=proposed,
+                revision=1,
+                run_ref=admission.run_ref,
+                source_run_refs=(admission.run_ref,),
+                recorded_at=datetime.now(UTC),
+                observed_at=publication.outcome.evaluated_at,
+                expires_at=min(retained["expires_at"], permit.expires_at),
+                review_ref=completion.review.assessment_ref,
+                sources=(
+                    WorldSource(
+                        observation_ref=source.observation_ref,
+                        source_url=source.source_url,
+                        observed_at=source.retrieved_at,
+                        origin_ref=permit.rights_ref,
+                        attribution="Synthetic fixture original source",
+                    ),
+                ),
+            )
+            await cx.execute(
+                "INSERT INTO pii.world_revisions VALUES(%s,%s,1,%s,%s,%s)",
+                (
+                    scope,
+                    proposed.identity_ref,
+                    admission.run_ref,
+                    proposed.kind,
+                    Jsonb(candidate.model_dump(mode="json")),
+                ),
+            )
+            await cx.execute(
+                "INSERT INTO pii.world_commits VALUES(%s,%s,%s,'COMMITTED')",
+                (
+                    scope,
+                    admission.run_ref,
+                    fingerprint(publication.world_knowledge.model_dump(mode="json")),
+                ),
+            )
+            await cx.execute(
+                "INSERT INTO pii.research_publications VALUES(%s,%s,%s)",
+                (scope, admission.run_ref, Jsonb(publication.model_dump(mode="json"))),
+            )
+            await cx.execute(
+                "UPDATE pii.research_runs SET published_at=now(),publication_fingerprint=%s "
+                "WHERE owner_scope=%s AND run_ref=%s",
+                (fingerprint(publication.model_dump(mode="json")), scope, admission.run_ref),
+            )
         database = Database(dsn)
         await database.migrate_all(Path("migrations"))
         await database.migrate_all(Path("migrations"))

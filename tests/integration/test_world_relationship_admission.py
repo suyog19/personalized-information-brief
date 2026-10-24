@@ -88,7 +88,11 @@ def test_admission_retrieves_relationship_for_shared_independent_review_and_atom
 ):
     async def exercise():
         first, repo, relation, wire = await seed()
-        values, sessions, intent, completion, repo = await prepared(first[1], updates=())
+        values, sessions, intent, completion, repo = await prepared(
+            first[1],
+            updates=(),
+            capability_versions={"world-continuity": "v0.1", "world-review": "v0.7"},
+        )
         knowledge = WorldKnowledge(
             repo, Policy(True), Rights(), capabilities=PostgresCapabilities(repo.database)
         )
@@ -236,7 +240,10 @@ def test_exact_historical_relationship_endpoint_and_current_revision_are_both_re
         original_ref = wire["historical_duplicates"][0]["original_ref"]
         original = next(r for r in before if r.update.identity_ref == original_ref)
         values, sessions, intent, completion, repo = await prepared(
-            first[1], context=before, updates=()
+            first[1],
+            context=before,
+            updates=(),
+            capability_versions={"world-continuity": "v0.1", "world-review": "v0.7"},
         )
         refined = original.update.model_copy(
             update={

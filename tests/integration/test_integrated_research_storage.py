@@ -56,7 +56,12 @@ def program():
 
 
 async def integrated_fixture(
-    approved_program=None, principal=None, semantic_payload=None, *, enable_composition=False
+    approved_program=None,
+    principal=None,
+    semantic_payload=None,
+    *,
+    enable_composition=False,
+    capability_versions=None,
 ):
     values = await setup(principal=principal, semantic_payload=semantic_payload)
     db, owner, _, _, record, admission, _, observation, publication = values
@@ -109,7 +114,14 @@ async def integrated_fixture(
             "run_ref": admission.run_ref,
             "admin_capabilities": settings.model_dump(mode="json"),
         },
-        versions=record.start.versions,
+        versions=record.start.versions.model_copy(
+            update={
+                "capability_versions": {
+                    **record.start.versions.capability_versions,
+                    **(capability_versions or {}),
+                }
+            }
+        ),
         limits=approved.limits,
     )
     launch = ResearchLaunch(admission=admission, start=start, program=approved)

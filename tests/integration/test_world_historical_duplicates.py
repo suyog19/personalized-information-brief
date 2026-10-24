@@ -60,7 +60,10 @@ async def continuation(judgment="ACKNOWLEDGED_DUPLICATE", issue=False, version="
     original = next(r for r in records if r.update.title == "Original")
     duplicate = next(r for r in records if r.update.title == "Duplicate")
     values, sessions, intent, completion, repo = await prepared(
-        first[1], context=records, updates=()
+        first[1],
+        context=records,
+        updates=(),
+        capability_versions={"world-continuity": "v0.1", "world-review": version},
     )
     epoch = await repo.continuity_epoch(values[1])
     await pin(values, records, epoch, version=version)
