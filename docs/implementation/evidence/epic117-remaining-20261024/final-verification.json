@@ -1,0 +1,145 @@
+{
+  "branch": "feat/epic117-admin-capability-controls",
+  "starting_revision": "1ccfba58cf6588045ebd7686c0cfabdd3d12b41f",
+  "initial_verification_revision": "0da5891c1736d7f1179557a6131d3962ff809998",
+  "implementation_revision": "ff244e102802744b70f79c866a26797ed5be435f",
+  "final_report_revision": "Resolve HEAD on the recorded branch; exact SHA is in the owner-facing checkpoint response.",
+  "results": {
+    "python_unit": {
+      "tests": 278,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 5.217
+    },
+    "postgres_main": {
+      "tests": 69,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 291.435
+    },
+    "postgres_attention_reference": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 4.36
+    },
+    "postgres_source": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 22.7
+    },
+    "frontend": {
+      "tests": 25,
+      "passed": 25,
+      "failures": 0,
+      "skipped": 0
+    },
+    "browser": {
+      "tests": 2,
+      "passed": 2,
+      "failures": 0,
+      "skipped": 0,
+      "elapsed": "3.8 minutes"
+    },
+    "dapr_recurring_final": {
+      "tests": 1,
+      "passed": 1,
+      "failures": 0,
+      "skipped": 0,
+      "seconds": 34.34
+    },
+    "ruff": {
+      "result": "PASS",
+      "formatted_files": 292
+    },
+    "mypy_linux": {
+      "result": "PASS",
+      "source_files": 274
+    },
+    "typescript_vite_build": {
+      "result": "PASS"
+    },
+    "postgres_actual_restart": {
+      "result": "PASS",
+      "evidence": "restart-result.json"
+    }
+  },
+  "restrictions": {
+    "owner_dev_modified": false,
+    "pr_created": false,
+    "pr_preflight_run": false,
+    "pushed": false,
+    "merged_or_rebased": false,
+    "hosted_ci_triggered": false,
+    "paid_provider_calls": false,
+    "holdout_inspected": false
+  },
+  "review": {
+    "agents": [
+      "remaining_readiness_review",
+      "review_capability_controls"
+    ],
+    "remaining_critical": 0,
+    "remaining_major": 0,
+    "human_acceptance": false,
+    "semantic_acceptance": false
+  },
+  "resources": "Only labelled task-owned containers and synthetic databases. Task services stopped; fixture databases and financial evidence retained.",
+  "new_migration_hygiene": "0048 introduced in this task is normalized to LF in report increment. SQL semantics unchanged; migrations 0001-0047 untouched.",
+  "source_sha256": {
+    "migrations/0048_advanced_admin_capabilities.sql": "587e0bd626dce9ff7c6758be6d87ac700dd36e514c68ac498a0e8692907a939a",
+    "migrations/0049_advanced_capability_privileges.sql": "7cbb3f29ce63a4bad7d3a40c19f02341745e7b604786990b68a469dc14ef5b67",
+    "src/pib/adapters/postgres/attention.py": "cb90e2366bd0477aae40a9c861b1422803c543d7a24e7c82cbb883f2c68198d4",
+    "src/pib/adapters/postgres/capabilities.py": "72c79a473e9d69510a4dcebcfc0e7f15248a13507cf47b01401c1660eb45ca5f",
+    "src/pib/adapters/postgres/conversations.py": "e8e01564b9ff34900b7336de1400259cbb8d7f1837a37741853f4afa904c6768",
+    "src/pib/adapters/postgres/feedback_runtime.py": "f8e8285b5a37cb21967bc5de6841c12cca59ba3e33f0d8032be19676ed51dccb",
+    "src/pib/adapters/postgres/learning_evidence.py": "a733fae010c3ec93a07e281260db1c835a30d562f174b6bfeee762668b226e12",
+    "src/pib/adapters/postgres/personal_research.py": "ae63d388bb453bd149ba3c0236ab275abf4c39fcea2be3fa25ce5ab37cdea74a",
+    "src/pib/adapters/postgres/research_content.py": "efe232e8c3875d3b4483813393a24b3c38b2befad02b5ce71f7f8be7c0207eab",
+    "src/pib/adapters/postgres/research_execution.py": "27b755c2a29369e13891d75f456e56eab060152513f69d6982be5b05d62face0",
+    "src/pib/adapters/postgres/user_knowledge.py": "384cf84ed4920ea3d897ed9bc79a90a685b9b05320620eb8715b09c45277dd7b",
+    "src/pib/adapters/postgres/world.py": "c584b68de7bacbf1bd3d69444446c4ec94414e679968293dc724c8385afb72a6",
+    "src/pib/application/attention.py": "38abe490324631cc719034ad58633fd7780f58fc6d1fe10a245b6f3432007ce6",
+    "src/pib/application/capabilities.py": "d316aaf6efb03b8372fa5e14d0440671b55d1d42f7e9cc4d7ba90b27effd7a9e",
+    "src/pib/application/research_capabilities.py": "ce9c704dc95f185d53f0cc93f79f5ba5d99520915aa7d98654f6a79ef3005a06",
+    "src/pib/application/services/research.py": "648e67a56d6b9dfb14962ff76cf005c13869ad0b336ea7a245ca820cbbe321fd",
+    "src/pib/application/world.py": "017e2fccba1c8741574b11f9f88c2ab31f13ad10c654e3a8a296f11ea4dbf5c3",
+    "src/pib/bootstrap/conversation_feedback.py": "8ea7bb7584e22312a999babf0eca1bb5cf7f8428f5f21bd6d819a0492032b01c",
+    "src/pib/bootstrap/feedback_execution.py": "74d0c5d489288fa46fbd89bffb5d8814e31b623c92d4dce12bd732becfb51dd9",
+    "src/pib/bootstrap/feedback_learning.py": "54ec04347534fa1d344c36783b071348d81b1bb6729e247499cab4b93659c376",
+    "src/pib/bootstrap/knowledge_execution.py": "43f312fe40ae8fcc88bbfeb3449a718ed430d91d4bdc36db3ab10317a8cd6a69",
+    "src/pib/bootstrap/local_dev.py": "661a0d7b328edaf50815a888e2e15b696da45133c9d139967b86b9eda6fcfcc8",
+    "src/pib/bootstrap/product_runtime.py": "792572279707506146b7219535bcc053d3e74a81a48681ab4fa9cd0a7fe40486",
+    "src/pib/bootstrap/research.py": "0638f7dc9a04335136ea456559d64501c8b601580f75c37765f78ef3ca1d3dfc",
+    "src/pib/bootstrap/research_execution.py": "25c7bb5431219bce8ac43f37829e27bb637651402d9b7881728944273f164b3b",
+    "src/pib/bootstrap/user_understanding.py": "a633ab4b17e308c9b7765192b00fdad3dde6ec95a6319e995637d36cb97f99a0",
+    "tests/capability_behavior_server.py": "7ded4d76f755d215136b4c16023d519fb4383f9bf77b9e05660d2eb9db487851",
+    "tests/capability_support.py": "274ff1256d8cdf742801839960a0450075eba94ab8607d95a5b3df58e60e71a1",
+    "tests/integration/test_advanced_capabilities.py": "06863dc63d11a26d99a299000d8344d8ace30b072c32d354ce1ea24341e9271c",
+    "tests/integration/test_attention.py": "e045e9a2e8d744a2d7a177c55c98bd7086669798c8022ae6278e9ef62786f779",
+    "tests/integration/test_epic117_initial_migrations.py": "7c23d481030e4236c6781644a7e6cc04016029a1180a4339e4334de9573d8079",
+    "tests/integration/test_feedback_learning.py": "04b20d6af09098ea7887fe43e63e3083ffab3f871de16a1cecc4033eb57a25e8",
+    "tests/integration/test_integrated_research_storage.py": "69aaac3f5623ef13359ed78ae0dcf6172e47e5f066e36d51515acb4491e470df",
+    "tests/integration/test_specialization_world_reconciliation.py": "3bc823145b94ae7951df8c20f008f7f9ecb0ab4067e62b1f3eeba47e6a0ee4f0",
+    "tests/integration/test_world_continuity_context.py": "ecb5ee708a7d0abe3eec7ea18bb1258397efea32023bdd1696cc020f36bbb515",
+    "tests/integration/test_world_knowledge.py": "997fcda970609647fc7fc618d85a9a811813d9da81bd8aaff506eea3a0371295",
+    "tests/integration/test_world_relationship_admission.py": "0ea217a2d0a3177884e2ba6205218349554e9a6fa1245cf3196ee1367d287f25",
+    "tests/unit/test_advanced_capabilities.py": "4d589315633c92321ed9412182c5d62c65d867b897481df0bd883c298fbae18c",
+    "tests/unit/test_attention.py": "261b52ef2e89d12b851d12059cecdb16d538a1390296519d4d9bad8f76db1cca",
+    "tests/unit/test_attention_historical_meaning.py": "33832d97978efdf34ad87515d416a70f8a30b9adad7f77212023c67200c4a06f",
+    "tests/unit/test_guarded_model_accounting.py": "4a890f9d88874a882b6298151e452d19aa66cd352c7f0e512782236865f12bc4",
+    "tests/unit/test_public_source_acquisition.py": "c51c247786787eaae5035443eec0211c2bf5bccbb49216aae089212cb1cc7d93",
+    "tests/unit/test_world.py": "558298dcf7c6f02ea9c194a198531a3a4ef0fc35f13a4e3934b7ff74cbbae7db",
+    "tests/unit/test_world_review_remediation.py": "44341f9e7717414e4474932635741e3f6e2e4d807ba7e13ee3bb6e286860d2f4",
+    "web/browser-tests/admin-capabilities.spec.ts": "37fc6066ef862c9093bf3bc91f78af3563047f8cda0a2048afdc084a2d56ac7c",
+    "web/browser-tests/capability-behavior-local.spec.ts": "90fed1c3cae23dd4dd31ae8240255d4f1f01ff738e9ca4cd07aaee4b0067dca2",
+    "web/playwright.capabilities.config.ts": "89a1f3df92de35fbabbc19f89bbfe82927ce06daf6a596b38edde02efa7ab03f",
+    "web/src/CapabilityAdmin.test.tsx": "462ef547c36895294a62fb0a090903c87a7cbb2ecb2d9fb8d2feb3da8d120b3a",
+    "web/src/CapabilityAdmin.tsx": "8d5b197b9c3390856fe1bee48d7c1be4b80cc9573712fdcc0b714140d2052b1c"
+  }
+}

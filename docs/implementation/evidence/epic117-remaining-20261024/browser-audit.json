@@ -1,0 +1,30 @@
+{
+  "runtime_states": [
+    [
+      "COMPLETED",
+      7
+    ],
+    [
+      "CREATED",
+      1
+    ]
+  ],
+  "world_commit_states": [
+    [
+      "COMMITTED",
+      1
+    ]
+  ],
+  "world_revisions": 1,
+  "feedback_retained": 1,
+  "adaptation_dispatches": 0,
+  "learning_dispatches": 0,
+  "source_permits_display": [
+    [
+      "false",
+      5
+    ]
+  ],
+  "unknown_operation_receipts": 0,
+  "simulated_programme_unsettled": 0
+}

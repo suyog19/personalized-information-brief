@@ -1,0 +1,21 @@
+{
+  "result": "PASS",
+  "tables": {
+    "admin_capabilities": {
+      "rows": 1,
+      "sha256": "aac4b6da7c4010d79702eddae744e036a3e9223ae9d8d0a5bcb7d13b1e9aa7e4"
+    },
+    "admin_capability_audit": {
+      "rows": 453,
+      "sha256": "9fb916d8074a1e866dbb096a95894cbe57e5aeb49ccc5313c11de43f5f55236b"
+    },
+    "research_programs": {
+      "rows": 178,
+      "sha256": "75524154d16116be93f29db4331f38396d6a31d8a409672d112189b3cafe6305"
+    },
+    "research_source_permits": {
+      "rows": 193,
+      "sha256": "67173fe197ee4baa9bee6baaefd49373d43a7c59f59c4a6ea5e685b333734718"
+    }
+  }
+}
