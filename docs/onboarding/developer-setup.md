@@ -354,7 +354,7 @@ npm ci
 cd ..
 ```
 
-`npm ci` expects the committed lockfile. Keep Python dependencies in the venv. Build uses the repository Dockerfile and pinned base dependencies. `requirements-runtime.lock` pins Linux amd64/Python 3.11 wheel hashes for Docker; do not install that lock into a Windows venv. Rebuild older local images before running integration tests; do not replace a running DEV application during verification.
+`npm ci` expects the committed lockfile. Keep Python dependencies in the venv. Build uses the repository Dockerfile and pinned base dependencies. `requirements-runtime.lock` pins Linux amd64 and arm64/Python 3.11 wheel hashes for Docker; do not install that lock into a Windows venv. Rebuild older local images before running integration tests; do not replace a running DEV application during verification.
 
 ## Unpaid source verification
 

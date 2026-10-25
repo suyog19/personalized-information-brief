@@ -1,4 +1,4 @@
-FROM python:3.11-slim-bookworm@sha256:8a00ecb83ed9d0864dfd102a1bdb2067fda907ceb30bb86d09da9ee558b19590
+FROM python:3.11-slim-bookworm@sha256:13cf302b7907f4ac48d97c287b4e72dfb0ba4db17b3d34d432f2dac4b4e93bda
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /workspace
 COPY requirements-runtime.lock requirements-test.lock ./

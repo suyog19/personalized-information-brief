@@ -24,6 +24,21 @@ def installation(monkeypatch, tmp_path):
     )
 
 
+def fake_images(platforms, engine="x86_64"):
+    """Docker stub: local image tags mapped to os/architecture, plus the engine's architecture."""
+
+    def docker(*args, **kwargs):
+        if args[:2] == ("image", "ls"):
+            return "\n".join(platforms)
+        if args[:2] == ("image", "inspect"):
+            return "\n".join(platforms[name] for name in args[4:])
+        if args[:3] == ("info", "--format", "{{.Architecture}}"):
+            return engine
+        return ""
+
+    return docker
+
+
 def test_commands_and_independent_modes():
     for name in ("down", "status", "logs", "reset-data"):
         assert dev.parser().parse_args([name]).command == name
@@ -58,7 +73,7 @@ def test_build_and_start_order(monkeypatch, installation, arguments, images, exp
         return json.dumps(config) if args[0] == "config" else ""
 
     monkeypatch.setattr(dev, "compose", compose)
-    monkeypatch.setattr(dev, "docker", lambda *a, **kw: images)
+    monkeypatch.setattr(dev, "docker", fake_images(dict.fromkeys(images.split(), "linux/amd64")))
     monkeypatch.setattr(dev, "check_resources", lambda *a, **kw: None)
     monkeypatch.setattr(dev, "status", lambda *a: None)
     dev.up(installation, dev.parser().parse_args(arguments))
@@ -67,6 +82,76 @@ def test_build_and_start_order(monkeypatch, installation, arguments, images, exp
     assert calls[-2] == ("run", "--rm", "--no-deps", "secret-check")
     assert calls[-1][0] == "up" and "--no-build" in calls[-1] and "--wait" in calls[-1]
     assert not any("secret-provision" in a or "volume" in a for a in calls)
+
+
+@pytest.mark.parametrize(
+    "state,arguments,engine,images,platform,built",
+    [
+        # New installations follow the Docker engine: native on Apple Silicon.
+        ({"provision": "new"}, ["up"], "aarch64", {}, "linux/arm64", ["pii-runtime", "web"]),
+        ({"provision": "new"}, ["up"], "x86_64", {}, "linux/amd64", ["pii-runtime", "web"]),
+        (
+            {"provision": "new"},
+            ["up", "--platform", "linux/amd64"],
+            "aarch64",
+            {},
+            "linux/amd64",
+            ["pii-runtime", "web"],
+        ),
+        # Older installations without a recorded platform keep their amd64 images.
+        (
+            {},
+            ["up"],
+            "aarch64",
+            {"runtime:local": "linux/amd64", "web:local": "linux/amd64"},
+            "linux/amd64",
+            [],
+        ),
+        # A recorded or requested platform rebuilds images of the other architecture.
+        (
+            {"platform": "linux/arm64"},
+            ["up"],
+            "aarch64",
+            {"runtime:local": "linux/amd64", "web:local": "linux/arm64"},
+            "linux/arm64",
+            ["pii-runtime"],
+        ),
+        (
+            {},
+            ["up", "--platform", "linux/arm64"],
+            "aarch64",
+            {"runtime:local": "linux/amd64", "web:local": "linux/amd64"},
+            "linux/arm64",
+            ["pii-runtime", "web"],
+        ),
+    ],
+)
+def test_platform_selection_and_rebuild(
+    monkeypatch, installation, state, arguments, engine, images, platform, built
+):
+    installation.update(state)
+    calls = []
+    config = {
+        "services": {
+            "pii-runtime": {"image": "runtime:local", "build": "."},
+            "web": {"image": "web:local", "build": "web"},
+        }
+    }
+
+    def compose(state, *args, **kwargs):
+        calls.append(args)
+        return json.dumps(config) if args[0] == "config" else ""
+
+    monkeypatch.setattr(dev, "compose", compose)
+    monkeypatch.setattr(dev, "docker", fake_images(images, engine))
+    monkeypatch.setattr(dev, "check_resources", lambda *a, **kw: None)
+    monkeypatch.setattr(dev, "status", lambda *a: None)
+    dev.up(installation, dev.parser().parse_args(arguments))
+    builds = [a for a in calls if a[0] == "build"]
+    assert builds == ([("build", *built)] if built else [])
+    assert dev.load(create=False)["platform"] == platform
+    overlay = json.loads((dev.STATE / "compose.json").read_text())
+    assert {service["platform"] for service in overlay["services"].values()} == {platform}
 
 
 def test_first_provision_is_single_attempt(monkeypatch, installation):
@@ -131,6 +216,8 @@ def test_overlay_isolates_network_storage_and_proxies(installation):
     value = json.loads(path.read_text())
     assert value["networks"]["default"]["name"] == installation["project"]
     assert all(service["platform"] == "linux/amd64" for service in value["services"].values())
+    value = json.loads(dev.overlay(dict(installation, platform="linux/arm64")).read_text())
+    assert all(service["platform"] == "linux/arm64" for service in value["services"].values())
     assert "egress" not in value["networks"]
     for name in dev.RESOURCES:
         assert value["volumes"][name] == {

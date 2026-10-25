@@ -1,3 +1,11 @@
+**25 October 2026: native Apple Silicon containers.** New launcher installations
+build for the Docker engine's architecture (arm64 on Apple Silicon, amd64 on
+Windows/Intel); `python dev.py up --platform linux/amd64|linux/arm64` overrides it.
+The runtime lock adds arm64 hashes for the same package versions, and the Python
+base digest is now the multi-architecture index containing the unchanged amd64 image.
+`infra/postgres/init.sh` is executable so first-start database roles are created on
+macOS Docker Desktop. [Developer guide](docs/development/developer-quickstart.md).
+
 **24 October 2026: Epic #117 local engineering continuation (#121-#124).**
 The existing Admin page now manages nine audited, PostgreSQL-backed Boolean
 controls, all default OFF. World Knowledge, supported Attention, personalized

@@ -9,8 +9,14 @@
 
 Install **Git, Python 3.11 and Docker with Compose v2** (Linux containers).
 On macOS/Windows, start Docker Desktop and enable file sharing for the checkout.
-Containers use the existing Linux amd64 lock/images; Apple Silicon uses Docker
-Desktop's amd64 emulation. Native ARM containers have not been validated.
+The runtime lock and pinned base images cover Linux amd64 and arm64 with the same
+package versions. A new installation builds for the Docker engine's architecture:
+native arm64 on Apple Silicon, amd64 on Windows/Intel. `up --platform linux/amd64`
+selects Docker Desktop's amd64 emulation instead; the choice is saved per installation.
+Installations created before this option keep amd64 until `up --platform linux/arm64`;
+the launcher then rebuilds images of the other architecture and keeps all data.
+Native arm64 startup was verified on Apple Silicon (Docker Desktop 29.9, simulated
+mode); the amd64 runtime image was rebuilt and import-checked under emulation.
 The first build downloads dependencies/images; allow a few minutes. Host Node/npm,
 PIB Python packages, AWS and provider keys are unnecessary for default startup.
 
@@ -54,6 +60,7 @@ is fabricated. Existing specialized test fixtures remain test-only.
 | `python dev.py up` | Reuse images; build only missing images; apply migrations and wait for health |
 | `python dev.py up --build` | Cached build, then deploy |
 | `python dev.py up --clean-build` | Build without cache, then deploy; keep all data/keys |
+| `python dev.py up --platform linux/arm64` | Switch container architecture (`linux/amd64` or `linux/arm64`); rebuild images, keep data |
 | `python dev.py down` | Stop/remove containers and network; keep data |
 | `python dev.py restart-app` | Recreate the runtime using saved configuration; refresh Platform credentials when selected |
 | `python dev.py status` | Health, selected modes and URLs |
@@ -250,5 +257,11 @@ real evidence/accounting and obtain separate owner/security-reviewed recovery.
   boundary after confirmation; otherwise seek owner-assisted recovery.
 - **OTP/Platform failure:** refresh your own authorized DEV workload session and
   browser OTP. Default synthetic mode needs neither AWS nor OTP.
+- **macOS: `role "pii_app" does not exist` in `migrate` logs:** Docker Desktop's macOS
+  file sharing reports a non-executable bind-mounted script as executable, so Postgres
+  initialization failed (`bad interpreter: Permission denied` in `postgres` logs).
+  `infra/postgres/init.sh` is now executable in Git. For an installation initialized
+  before that, create the roles once, then rerun `up`:
+  `docker exec <postgres-container> /docker-entrypoint-initdb.d/01-pii.sh`.
 - **Secrets verification failure:** retain both volumes and private launcher state;
   there is no automatic repair. A clean image build does not repair storage.
