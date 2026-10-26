@@ -188,6 +188,54 @@ acceptance and quality equivalence remain unknown until that pilot passes. The
 issue's live acceptance checkbox and overall closure remain pending authorized
 environment selection, execution and assessment of the retained results.
 
+### Prepared pilot runner
+
+`scripts/issue129_development_pilot.py` defaults to unpaid preparation. It captures
+seven requests from the existing ResearchAgent, ResearchReviewer and BriefComposer
+using only authored Development fixtures: adequate and missing-measurement
+synthesis; supported and invented-zero research review; supported composition;
+faithful and strengthened-conclusion Fidelity review. Authored review seeds are
+explicitly unbilled fixtures. Prompts, typed output classes, domain hashes, source,
+catalog and tariff revisions are pinned. The largest captured wire-accounting
+envelope is 34,295 bytes, below the approved 48,000-byte bound.
+
+The intended sequence is OpenAI, Sonnet, Opus, then one OpenAI return probe: 22
+single attempts if every phase completes. The approved maximum remains 30, at
+most 10/model. Separate immutable local allowances partition the approved USD 10
+as OpenAI 2.50, Sonnet 2.50 and Opus 5.00; they use the existing persistent
+LocalAcceptanceBudget, not historical grants. The runner neither changes active
+selection nor enables providers; those actions use the authenticated Admin UI.
+Fresh signed IAM and the DB selector revalidate every attempt. It retains requests,
+response IDs, versions, usage/cache/tier evidence, latency, both schema hashes and
+failures privately. Any failed/unknown attempt stops the campaign without retries
+or reserve release. OpenAI Standard cached reads use the verified discounted rate;
+unknown tier/cache usage leaves the reservation held.
+
+Preparation, Ruff and formatting pass. An unpaid container preflight initially
+identified the launcher's read-only `/acceptance` mount; its failure is retained.
+The runner instead uses its own directory in the existing writable `/live-accounting`
+mount, with no mount change. The subsequent preflight safely refused the missing
+Anthropic credential before creating any allowance, reservation or paid attempt.
+The final sealed runner/plan must match before dispatch; retained preparation
+attempts are never overwritten. Component results require semantic assessment and
+do not independently prove integrated product acceptance or quality equivalence.
+
+Unpaid preparation command (choose a fresh ignored output directory):
+
+```powershell
+.venv-ci/Scripts/python.exe scripts/issue129_development_pilot.py --output local-dev-private/issue129-pilot-<fresh-run-id>
+```
+
+Unpaid preflight inside the existing DEV runtime, after copying the sealed runner
+and plan into a new private accounting subdirectory:
+
+```sh
+python /live-accounting/<pilot-directory>/runner.py --preflight --model gpt-6-sol --output /live-accounting/<pilot-directory>
+```
+
+`--dispatch` is the separately approved charge-bearing mode. Do not run it while
+the key is absent, selection is incompatible or the campaign has a STOP receipt.
+
 ## Rollback
 
 Disable both LLM rows before reverting application
