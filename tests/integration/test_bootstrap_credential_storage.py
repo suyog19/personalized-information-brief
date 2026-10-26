@@ -73,7 +73,11 @@ def test_cli_preflight_real_postgres_rotation_and_revocation(tmp_path, monkeypat
         previous = [await controls.current(provider) for provider in ("openai", "exa")]
         config = configuration()
         config = config.model_copy(
-            update={"program": config.program.model_copy(update={"model": "gpt-6-sol"})}
+            update={
+                "program": config.program.model_copy(
+                    update={"model": "gpt-6-sol", "model_provider": "openai"}
+                )
+            }
         )
         path = tmp_path / "program.json"
         path.write_text(config.model_dump_json())

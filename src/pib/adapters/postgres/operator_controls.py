@@ -186,15 +186,27 @@ class PostgresOperatorProviderControls:
                 if selection["version"] != value.active_llm.expected_version:
                     raise ProductError("CONFLICT")
             # Stable lock ordering also makes overlapping multi-provider batches safe.
-            for patch in sorted(value.updates, key=lambda item: item.provider):
+            names = {patch.provider for patch in value.updates}
+            if value.active_llm is not None:
+                names.add(value.active_llm.provider)
+            before_rows = {}
+            for name in sorted(names):
                 before = await (
                     await cx.execute(
                         "SELECT * FROM pii.provider_administration WHERE provider=%s FOR UPDATE",
-                        (patch.provider,),
+                        (name,),
                     )
                 ).fetchone()
                 if before is None:
                     raise ProductError("NOT_FOUND")
+                before_rows[name] = before
+            if value.active_llm is not None and (
+                before_rows[value.active_llm.provider]["version"]
+                != value.active_llm.expected_provider_version
+            ):
+                raise ProductError("CONFLICT")
+            for patch in sorted(value.updates, key=lambda item: item.provider):
+                before = before_rows[patch.provider]
                 if before["version"] != patch.expected_version:
                     raise ProductError("CONFLICT")
                 edits = patch.model_dump(

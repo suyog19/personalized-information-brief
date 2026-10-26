@@ -17,10 +17,12 @@ API identities, not quality-equivalence claims or account-access guarantees.
 The existing batch PUT additionally accepts:
 
 ```json
-{"updates":[],"active_llm":{"provider":"anthropic","expected_version":0}}
+{"updates":[],"active_llm":{"provider":"anthropic","expected_version":0,"expected_provider_version":0}}
 ```
 
 Provider patches retain their own expected versions and independent settings.
+Selection also checks the target provider's observed version, so a concurrent model
+edit cannot silently activate a different model from the one the administrator saw.
 Selection and all submitted settings commit with their immutable audits in one
 PostgreSQL transaction. Selection-only batches are valid. Empty batches, duplicate
 providers, arbitrary models and crossed provider/model combinations are rejected.

@@ -77,9 +77,37 @@ semantic quality acceptance. Screenshot: `web/test-results/provider-administrati
 
 Self-challenge identified and corrected stale selector composition, schema incompatibility,
 projected-schema reservation size, missing fee evidence, and receipt persistence during
-a switch. This is author self-review, not an independent architecture/security review.
+a switch. A final concurrency check also requires the observed target-provider revision
+when activating a provider; a concurrent model edit cannot silently change the selected
+pair. This is author self-review, not an independent architecture/security review.
 Cross-boundary review is recommended across Research, Evidence/Evaluation and Product/Platform.
 No independent Gate A PASS or owner functional acceptance is asserted.
+
+### Recorded engineering checks
+
+Main implementation revision: `f85292db0d423c192dfe9dc82fc339118fa4f8ad`.
+The follow-up retains OpenAI cached-input counts and fences the target-provider
+revision during activation; its exact revision is in the delivery message.
+
+| Check | Recorded result |
+| --- | --- |
+| Ruff check / format, src and tests | PASS |
+| mypy --platform linux | PASS, 286 source files; native Windows default reports existing POSIX-only os APIs |
+| Python unit + deterministic evaluation, committed main implementation | 3,111 passed, 67 platform/prerequisite skips, two pre-existing serializer warnings |
+| Clean detached checkout, focused adapter/schema/accounting/capacity/concurrency tests | 75 passed; dependencies reused from the Python 3.11 verification venv |
+| Native selected PostgreSQL Runtime/research/learning/conversation/provider integration | 93 passed |
+| Candidate Linux PostgreSQL/Dapr product, research and final-brief collections | 35 passed |
+| Committed clean-checkout Dapr follow-up | Three passed; research-veto worker hit its existing 30-second startup deadline under concurrent QA, then passed alone in 15.67s; no deadline or code was changed to obtain a pass |
+| Linux encrypted-store/bootstrap/credential/rotation unit tests with candidate source override | 57 passed |
+| Vitest | 163 passed |
+| TypeScript / Vite build | PASS |
+| Chrome provider administration and credential workflow | Two passed; encrypted-store browser case skipped because its separate explicit URL was not configured |
+| Python 3.11 sdist/wheel build | PASS using isolated build 1.6.1 / setuptools 84.2.1; the original verification venv's setuptools 65.5 was too old for the existing >=77 build requirement |
+
+Targeted follow-up checks cover the final activation CAS, native credential integration
+fixture alignment, OpenAI cache receipt and UI request. Full hosted Foundation,
+exhaustive integration/runtime failure injection, clean dependency installation,
+real DEV browser/IAM acceptance and paid model/schema acceptance are not claimed.
 
 ## Governed live acceptance proposal — not authorized
 

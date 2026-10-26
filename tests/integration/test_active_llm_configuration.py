@@ -47,7 +47,11 @@ def test_active_selection_atomic_audit_restart_stale_version_and_privileges():
                         "enabled": True,
                     }
                 ],
-                "active_llm": {"provider": "anthropic", "expected_version": selected["version"]},
+                "active_llm": {
+                    "provider": "anthropic",
+                    "expected_version": selected["version"],
+                    "expected_provider_version": claude["version"],
+                },
             }
         )
         with pytest.raises(ProductError, match="NOT_FOUND"):
@@ -106,6 +110,9 @@ def test_active_selection_atomic_audit_restart_stale_version_and_privileges():
                             "active_llm": {
                                 "provider": "openai",
                                 "expected_version": saved["active_llm"]["version"],
+                                "expected_provider_version": (await controls.current("openai"))[
+                                    "version"
+                                ],
                             }
                         }
                     ),
@@ -124,6 +131,9 @@ def test_active_selection_atomic_audit_restart_stale_version_and_privileges():
                     "active_llm": {
                         "provider": selected["provider"],
                         "expected_version": saved["active_llm"]["version"],
+                        "expected_provider_version": (await controls.current(selected["provider"]))[
+                            "version"
+                        ],
                     },
                     "updates": [
                         {
@@ -133,6 +143,64 @@ def test_active_selection_atomic_audit_restart_stale_version_and_privileges():
                             "enabled": claude["enabled"],
                         }
                     ],
+                }
+            ),
+        )
+
+    with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+        runner.run(scenario())
+
+
+def test_stale_target_model_version_cannot_silently_change_active_pair():
+    async def scenario():
+        controls = PostgresOperatorProviderControls(Database(DSN))
+        admin = Principal(user_id="synthetic-target-cas-" + uuid4().hex, roles=("ADMIN",))
+        initial = await controls.list(admin)
+        target = await controls.current("anthropic")
+        changed_model = (
+            "claude-opus-5-5" if target["model_id"] == "claude-sonnet-5-5" else "claude-sonnet-5-5"
+        )
+        await controls.batch(
+            admin,
+            ProviderConfigurationBatch.model_validate(
+                {
+                    "updates": [
+                        {
+                            "provider": "anthropic",
+                            "expected_version": target["version"],
+                            "model_id": changed_model,
+                        }
+                    ]
+                }
+            ),
+        )
+        with pytest.raises(ProductError, match="CONFLICT"):
+            await controls.batch(
+                admin,
+                ProviderConfigurationBatch.model_validate(
+                    {
+                        "active_llm": {
+                            "provider": "anthropic",
+                            "expected_version": initial["active_llm"]["version"],
+                            "expected_provider_version": target["version"],
+                        }
+                    }
+                ),
+            )
+        assert (await controls.list(admin))["active_llm"] == initial["active_llm"]
+        current = await controls.current("anthropic")
+        assert current["model_id"] == changed_model
+        await controls.batch(
+            admin,
+            ProviderConfigurationBatch.model_validate(
+                {
+                    "updates": [
+                        {
+                            "provider": "anthropic",
+                            "expected_version": current["version"],
+                            "model_id": target["model_id"],
+                        }
+                    ]
                 }
             ),
         )

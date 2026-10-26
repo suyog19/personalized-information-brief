@@ -8,6 +8,7 @@ type Row = { provider: string; enabled: boolean; budget_usd: string; model_id: s
 let active: { provider: string; version: number }
 let values: Row[]
 let batches: Record<string, unknown>[][]
+let selections: Record<string, unknown>[]
 let credentialCalls: { provider: string; method: string; body: Record<string, unknown> }[]
 let credentials: Record<string, { status: string; revision: string }>
 let configStatus: number
@@ -16,7 +17,7 @@ let failedCredential: string
 const expired = vi.fn()
 const back = vi.fn()
 beforeEach(() => {
-  active = { provider: 'openai', version: 0 }; configStatus = 200; readStatus = 200; failedCredential = ''; batches = []; credentialCalls = []
+  active = { provider: 'openai', version: 0 }; configStatus = 200; readStatus = 200; failedCredential = ''; batches = []; selections = []; credentialCalls = []
   expired.mockReset(); back.mockReset()
   values = names.map(provider => ({ provider, enabled: false, budget_usd: '0', model_id: null, version: 0 }))
   credentials = Object.fromEntries(names.map(provider => [provider, { status: 'not_configured', revision: '0' }]))
@@ -37,7 +38,7 @@ beforeEach(() => {
       const { updates, active_llm } = JSON.parse(String(init.body))
       batches.push(updates)
       if (configStatus !== 200) return new Response('{}', { status: configStatus })
-      if (active_llm) active = { provider: active_llm.provider, version: active.version + 1 }
+      if (active_llm) { selections.push(active_llm); active = { provider: active_llm.provider, version: active.version + 1 } }
       values = values.map(row => {
         const update = updates.find((item: Record<string, unknown>) => item.provider === row.provider)
         return update ? { ...row, ...update, version: row.version + 1 } : row
@@ -65,6 +66,7 @@ it('preserves provider-specific models while switching and durably saves active 
   await user.click(screen.getByRole('button', { name: 'Save Changes' }))
   await screen.findByText('All changes saved.')
   expect(active.provider).toBe('anthropic')
+  expect(selections).toEqual([{ provider: 'anthropic', expected_version: 0, expected_provider_version: 0 }])
   expect(values.find(value => value.provider === 'openai')?.model_id).toBe('gpt-6-sol')
   expect(screen.getByText(/Saved active provider: anthropic/)).toBeVisible()
 })

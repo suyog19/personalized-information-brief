@@ -227,6 +227,9 @@ class OpenAIModelAdapter:
             usage=ModelUsage(
                 input_tokens=response.usage.input_tokens if response.usage else None,
                 output_tokens=response.usage.output_tokens if response.usage else None,
+                cache_read_input_tokens=getattr(
+                    getattr(response.usage, "input_tokens_details", None), "cached_tokens", None
+                ),
                 reasoning_tokens=getattr(
                     getattr(response.usage, "output_tokens_details", None), "reasoning_tokens", None
                 ),

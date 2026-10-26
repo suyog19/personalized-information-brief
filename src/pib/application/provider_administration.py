@@ -57,6 +57,7 @@ class ProviderConfigurationPatch(Contract):
 class ActiveLLMUpdate(Contract):
     provider: str
     expected_version: int = Field(ge=0, strict=True)
+    expected_provider_version: int = Field(ge=0, strict=True)
 
     @model_validator(mode="after")
     def supported_provider(self) -> "ActiveLLMUpdate":

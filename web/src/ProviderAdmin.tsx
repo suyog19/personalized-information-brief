@@ -152,7 +152,8 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
     try {
       if (pending.length || selectionDirty) {
         const result = await request<{ items: Provider[]; active_llm?: Selection }>('/api/v1/admin/providers', token,
-          { updates: pending, ...(selectionDirty ? { active_llm: { provider: active, expected_version: selection.version } } : {}) }, undefined, { method: 'PUT' })
+          { updates: pending, ...(selectionDirty ? { active_llm: { provider: active, expected_version: selection.version,
+            expected_provider_version: saved.find(item => item.provider === active)!.version } } : {}) }, undefined, { method: 'PUT' })
         if (!live()) return
         const merged = saved.map(item => result.items.find(value => value.provider === item.provider) || item)
         setSaved(merged); setDraft(merged); configurationSaved = true
