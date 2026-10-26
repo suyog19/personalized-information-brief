@@ -2,8 +2,9 @@
 
 Baseline: `00cc6b01335c930124d409ee83570e72f7efab46`, current main on 26 October 2026.
 Branch: `feat/llm-provider-selection`. Owner-approved candidate `9344af6` is installed
-in local DEV. No hosted CI, paid provider call, provider reconnaissance call,
-reserve release or merge has occurred.
+in local DEV. The approved pilot has run seven successful OpenAI attempts and one
+failed Sonnet attempt; it is stopped with retained exposure. No hosted CI, reserve
+release or merge has occurred.
 Implementation revision and final check totals are recorded in the delivery message.
 
 The [selection contract](../contracts/llm-provider-selection-v0.1.md) specifies the
@@ -112,21 +113,22 @@ Full hosted Foundation,
 exhaustive integration/runtime failure injection, clean dependency installation,
 real DEV browser/IAM acceptance and paid model/schema acceptance are not claimed.
 
-## Governed live acceptance — budget approved; environment pending
+## Governed live acceptance — approved pilot stopped
 
 On 26 October 2026 the owner explicitly approved the documented Development-only
 pilot: USD 10 inclusive, at most 30 attempts across the three models, no paid search.
 The owner selected “Approve pilot; I will specify account/environment and backend”.
-This authorizes the scope and ceiling below; it does not identify an execution
-account, DEV environment or credential source. Those details remain pending.
+This authorizes the scope and ceiling below. Subsequent owner decisions select
+local DEV, approve installation and confirm that the Anthropic key is saved.
 The owner subsequently selected the existing local DEV installation. Read-only
 inspection identified project `pib-dev-eb623b6bf9eb`, Platform IAM account
 `533267271027`, encrypted-file credential storage and installed revision `00cc6b0`.
 The running workload session is expired; the configured own-account
 `pii-dev-workload` source successfully answered STS identity on 26 October 2026.
-The store contains an OpenAI record and no Anthropic record. Credential values were
-not printed or copied. No live attempt, paid reconnaissance or reserve release
-has occurred.
+The store initially contained an OpenAI record and no Anthropic record. The owner
+subsequently saved the Anthropic key through secure Provider Administration; both
+credential statuses are now configured. Credential values were not printed or
+copied. See the stopped pilot record below; no reserve release has occurred.
 
 ### Owner-approved local installation
 
@@ -235,6 +237,52 @@ python /live-accounting/<pilot-directory>/runner.py --preflight --model gpt-6-so
 
 `--dispatch` is the separately approved charge-bearing mode. Do not run it while
 the key is absent, selection is incompatible or the campaign has a STOP receipt.
+
+### Approved pilot result — stopped after Sonnet HTTP 400
+
+Sealed plan SHA-256:
+`61a568299c0f72c5ee0683980165ef203812a10a48d755614b0421360ee2e1bf`.
+Runner revision: `ab32187374a6b47bf9d7228b06434167f30971be`; installed application
+source remains the reviewed candidate `9344af6`. Private request/response receipts,
+allowance identities, failed reservations and STOP remain in the existing writable
+accounting mount's `issue129-development-pilot-sealed-20261026` directory.
+
+| Model | Attempts | Outcome | Settled actual USD | Unconfirmed reserved USD |
+| --- | ---: | --- | ---: | ---: |
+| gpt-6-sol | 7 | All seven original typed outputs and deterministic reference/eligibility validators pass | 0.095052 | 0 |
+| claude-sonnet-5-5 | 1 | First synthesis returned provider_http_400 after 653 ms; no output or usage | Unknown | 0.119552 |
+| claude-opus-5-5 | 0 | Not dispatched after STOP | 0 | 0 |
+
+Total retained exposure is USD 0.214604, including known actual and the unreleased
+Sonnet reservation; eight of at most 30 attempts have been used. OpenAI latency
+range is 2.434–16.001 seconds, median 10.945 seconds. All seven have provider response
+IDs and zero reported cached-input tokens. Author assessment finds the two synthesis
+outputs preserve trial scope and missing measurement uncertainty; independent
+research review accepts the supported candidate and rejects invented zero with
+cited objections. Fidelity accepts the faithful seed and rejects strengthened
+causality. These are seven fictional component controls, not independent review,
+integrated longitudinal acceptance or evidence of cross-provider equivalence.
+
+The real ADMIN UI saved OpenAI → Sonnet → OpenAI without an application restart;
+SDK-level evidence includes successful OpenAI receipts and the attempted
+Anthropic request with both schema hashes. Sonnet successful schema/semantic
+acceptance and the Opus comparison are NOT PROVEN. OpenAI is restored as active;
+the owner's separate Anthropic enablement, budget, model and credential are retained.
+
+The cause of HTTP 400 is unproven. The original adapter deliberately discarded
+provider error prose; the available console workspace log had no matching Sonnet
+entry. Public documentation and offline inspection show supported wire keywords,
+zero optional fields and 16 unions after reference expansion, but do not establish
+the rejection reason. No schema change is justified from this evidence. Do not
+infer a billing error or a zero charge from HTTP status alone.
+
+A local diagnostic improvement retains only allowlisted error type, validated
+request ID and coarse error category. It never retains provider prose/body, changes
+fee settlement, releases reserves or retries. Synthetic HTTP/error/transport tests:
+32 passed; Ruff/format and targeted Linux mypy pass. It is separate from the
+installed source until explicitly recorded as installed. Any new charge-bearing
+diagnostic operation requires a decision after this campaign's STOP, preserving
+the original eight attempts and USD 0.119552 unconfirmed exposure.
 
 ## Rollback
 

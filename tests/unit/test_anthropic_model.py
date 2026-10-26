@@ -98,6 +98,61 @@ def test_http_failures_no_retry_no_response_body_exposure(monkeypatch, status, c
 
 
 @pytest.mark.parametrize(
+    "message,kind",
+    [
+        ("Schema is too complex for compilation. private prose", "structured_schema"),
+        ("Your credit balance is too low. private prose", "account_billing"),
+        ("output_config.effort is invalid. private prose", "request_configuration"),
+        ("The requested model is unavailable. private prose", "model_availability"),
+    ],
+)
+def test_http_diagnostics_retain_only_safe_categories_without_retry(monkeypatch, message, kind):
+    calls = transport(
+        monkeypatch,
+        httpx.Response(
+            400,
+            json={"error": {"type": "invalid_request_error", "message": message}},
+            headers={"request-id": "req_synthetic123"},
+        ),
+    )
+    model = adapter()
+    with pytest.raises(PortError, match="provider_http_400"):
+        asyncio.run(model.generate(request(), Output))
+    assert model.last_response_metadata == {
+        "http_status": 400,
+        "request_id": "req_synthetic123",
+        "error_type": "invalid_request_error",
+        "error_kind": kind,
+    }
+    assert "private prose" not in json.dumps(model.last_response_metadata)
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("secret_field", ["message", "type", "request-id"])
+def test_http_diagnostics_withhold_provider_fields_containing_credentials(
+    monkeypatch, secret_field
+):
+    error = {"type": "invalid_request_error", "message": "Schema invalid"}
+    request_id = "req_synthetic123"
+    if secret_field == "request-id":
+        request_id = "req_synthetic-credential"
+    else:
+        error[secret_field] = "synthetic-credential"
+    transport(
+        monkeypatch,
+        httpx.Response(
+            400,
+            json={"error": error},
+            headers={"request-id": request_id},
+        ),
+    )
+    model = adapter()
+    with pytest.raises(PortError):
+        asyncio.run(model.generate(request(), Output))
+    assert model.last_response_metadata == {"http_status": 400}
+
+
+@pytest.mark.parametrize(
     "error,category",
     [
         (httpx.ReadTimeout("synthetic-credential"), ErrorCategory.TIMEOUT),
@@ -111,6 +166,19 @@ def test_transport_uncertainty_is_retained(monkeypatch, error, category):
     assert caught.value.error.category == category and len(calls) == 1
     assert caught.value.error.model_execution.cost_usd is None
     assert "synthetic-credential" not in str(caught.value)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [None, [], {"error": []}, {"error": {"type": [], "message": {}}}],
+)
+def test_malformed_http_error_payload_preserves_original_safe_failure(monkeypatch, body):
+    calls = transport(monkeypatch, httpx.Response(400, json=body))
+    model = adapter()
+    with pytest.raises(PortError, match="provider_http_400"):
+        asyncio.run(model.generate(request(), Output))
+    assert model.last_response_metadata == {"http_status": 400}
+    assert len(calls) == 1
 
 
 @pytest.mark.parametrize(

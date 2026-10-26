@@ -7,6 +7,7 @@ Provider acceptance of each exact wire schema remains a separate live evidence g
 
 import hashlib
 import json
+import re
 import time
 from typing import Any
 
@@ -116,6 +117,7 @@ class AnthropicModelAdapter:
             raise failure(ErrorCategory.MODEL_UNAVAILABLE, "provider_transport_error") from None
         if response.status_code != 200:
             status = response.status_code
+            self.last_response_metadata = self.http_failure_metadata(response)
             category = (
                 ErrorCategory.AUTHORIZATION_DENIED
                 if status in {401, 403}
@@ -211,3 +213,50 @@ class AnthropicModelAdapter:
             raise failure(
                 ErrorCategory.INVALID_STRUCTURED_OUTPUT, "local_schema_validation"
             ) from None
+
+    def http_failure_metadata(self, response: httpx.Response) -> dict[str, object]:
+        """Retain bounded diagnostic categories, never provider error prose/body.
+
+        A rejected schema must be distinguishable from unavailable account/model
+        configuration without replaying an uncertain charged request to obtain logs.
+        Classification is diagnostic only: it never settles fees or permits retries.
+        """
+        metadata: dict[str, object] = {"http_status": response.status_code}
+        if len(response.content) > 16384:
+            return metadata
+        request_id = response.headers.get("request-id", "")
+        try:
+            body = response.json()
+        except (ValueError, RecursionError):
+            return metadata
+        if contains_credential([body, request_id], self._credential.get_secret_value()):
+            return metadata
+        if re.fullmatch(r"req_[A-Za-z0-9_]{8,120}", request_id):
+            metadata["request_id"] = request_id
+        if not isinstance(body, dict) or not isinstance(body.get("error"), dict):
+            return metadata
+        error = body["error"]
+        error_type = error.get("type")
+        if isinstance(error_type, str) and error_type in {
+            "invalid_request_error",
+            "authentication_error",
+            "permission_error",
+            "not_found_error",
+            "rate_limit_error",
+            "api_error",
+            "overloaded_error",
+        }:
+            metadata["error_type"] = error_type
+        message = error.get("message")
+        if isinstance(message, str):
+            text = message.casefold()
+            for terms, category in (
+                (("credit balance", "billing"), "account_billing"),
+                (("schema", "compilation", "grammar"), "structured_schema"),
+                (("output_config", "effort", "thinking"), "request_configuration"),
+                (("model",), "model_availability"),
+            ):
+                if any(term in text for term in terms):
+                    metadata["error_kind"] = category
+                    break
+        return metadata
