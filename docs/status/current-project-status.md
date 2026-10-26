@@ -1,3 +1,8 @@
+**26 October 2026: team PR policy.** All four collaborators can create, review
+and merge PRs. `main` requires a PR and the latest-head Foundation gate, including
+for administrators; approvals are optional. `.github/CODEOWNERS` requests all four
+collaborators for ready PRs. See [contribution policy](../../CONTRIBUTING.md).
+
 **24 October 2026: PR #125 integration remediation is locally clean; HOLD hosted timing.**
 All 27 reported failures and 11 previously unfinished cases pass. The full local
 PostgreSQL/Dapr suite completed 626 PASS / 1 opt-in SKIP in 38m17.50s, with no unknown

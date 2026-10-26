@@ -1,3 +1,8 @@
+**26 October 2026: team PR policy.** All four collaborators can create, review
+and merge PRs. `main` requires a PR and the latest-head Foundation gate, including
+for administrators; approvals are optional. `.github/CODEOWNERS` requests all four
+collaborators for ready PRs. See [contribution policy](CONTRIBUTING.md).
+
 **24 October 2026: Epic #117 local engineering continuation (#121-#124).**
 The existing Admin page now manages nine audited, PostgreSQL-backed Boolean
 controls, all default OFF. World Knowledge, supported Attention, personalized

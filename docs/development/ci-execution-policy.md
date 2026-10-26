@@ -46,7 +46,7 @@ unexpected skips. Do not independently require conditional integration partition
 matrix checks. Fast job display names are preserved. As observed on 14 October
 2026, GitHub returned “Branch not protected” for main and sj-integrated and no
 repository rulesets; this change does not alter IAM or branch protection.
-Owners must configure/review the required check and independent review policy
+Owners must configure/review the required check and review policy
 before merge. Require the PR branch to be up to date with its target before
 merging, so the tested PR merge tree matches the integration result. Disallow
 direct pushes by policy/protection. A future merge queue needs an explicitly
@@ -125,3 +125,16 @@ owned `/__test/identity`; persisted-state and foreign-owner assertions run once.
 Content-free stage/category diagnostics preserve failure localization without
 publishing exception text or payloads. See the
 [PR #112 CI correction and evidence](../implementation/pr112-ci-correction-2026-10-22.md).
+
+
+## Owner-approved collaboration policy, 26 October 2026
+
+`main` now has active branch protection: changes must arrive through a PR,
+including for administrators; the Foundation gate is required with an up-to-date
+branch. Required approving reviews are zero; code-owner and last-push approval
+requirements are disabled. Force pushes and branch deletion are disabled.
+All four collaborators retain write access or higher and may merge eligible PRs.
+Independent and cross-capability review remain recommended, rather than a mandatory
+merge gate. `.github/CODEOWNERS` requests all four collaborators for ready PRs;
+GitHub excludes the PR author. This supersedes the earlier unprotected-state
+observation and mandatory independent-review policy above.
