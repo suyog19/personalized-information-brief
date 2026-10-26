@@ -125,7 +125,8 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 - EVD-C4-CLOSURE: `evals/attention/results/cluster4-closure-20261017.json`, source `e62c23face761a1d53860c941d21355f712faaa8`, run/campaign `cluster4-closure-20261017`, original REVISE / BLOCKED. SHA256 `817a150e1ae7a7b24427f58e42865df1b139f2307c91306546219aa46d908de8`. Original independent whole-journey objections remain; no new assertion of acceptance or learning.
 - EVD-E2E-RESILIENCE-20261026: `docs/quality/reports/e2e-resilience-20261026.md`, source `58b09f1b5658c19df47fb88d3a8f5064df6dea6e + working candidate; see e2e-resilience-20261026-source.json`, run/campaign `unpaid-local-boundary-resilience-20261026`, original ENGINEERING_CANDIDATE / LIVE_ACCEPTANCE_NOT_RUN. SHA256 `6c3484e6330dab08d4b05bf767c6d86b721ec09bdb1600ff6809034ae2d7d52f`. Bounded deterministic fixture evidence only; original Attention review details unavailable. No NFR/scenario/capability acceptance or new target; existing formal PROPOSED/NOT_RUN states retained.
 - EVD-E2E-RESILIENCE-CLOSURE-20261026: `docs/quality/reports/e2e-resilience-closure-20261026.md`, source `b962f8bf9d75bf40dff8f06e51206b769280cc82`, run/campaign `unpaid-local-resilience-closure-20261026`, original INDEPENDENT_ENGINEERING_REVIEW_CLEARED / OWNER_ACCEPTANCE_NOT_RUN. SHA256 `b5acf76c77f6c0e7e94413c152eccb6596da04dfcad3637d1d9f26728834a972`. Focused deterministic and independent code evidence only. Original Attention review unavailable; constructed regression distinct. All formal NFR/scenario/capability acceptance states unchanged.
-- EVD-COMPOSER-PUBLICATION-RECOVERY-20261026: `docs/quality/reports/composer-publication-recovery-20261026.md`, source `a14e4c5a36db1f60de861387abcf8bd62f2b55a4 + local patch; see composer-publication-recovery-20261026-source.json`, run/campaign `unpaid-local-composer-publication-recovery-20261026`, original LOCAL_ENGINEERING_CANDIDATE / OWNER_REVIEW_AND_LIVE_ACCEPTANCE_NOT_RUN. SHA256 `d2f96b98b79a1acf06f47cd03e5ca5afb56adb3f52e4f70c943ab292d4c1556b`. Deterministic control-path evidence only; lexical overlap verified read-only, no legal conclusion or matcher exemption. No deployment or paid rerun. Formal NFR/scenario/capability classifications unchanged.
+- EVD-COMPOSER-PUBLICATION-RECOVERY-20261026: `docs/quality/reports/composer-publication-recovery-20261026.md`, source `09003c014fede1dde7b38e6f309324e9fb943321`, run/campaign `unpaid-local-composer-publication-recovery-20261026`, original LOCAL_ENGINEERING_CANDIDATE / OWNER_REVIEW_AND_LIVE_ACCEPTANCE_NOT_RUN. SHA256 `92c8bec69448805615bfabf5e77b3f0a6eae3d11003abb46c8f642bfb51d078b`. Deterministic control-path evidence only; lexical overlap verified read-only, no legal conclusion or matcher exemption. No deployment or paid rerun. Formal NFR/scenario/capability classifications unchanged.
+- EVD-COMPOSER-PUBLICATION-DEPLOYMENT-20261026: `docs/quality/reports/composer-publication-deployment-20261026.md`, source `09003c014fede1dde7b38e6f309324e9fb943321`, run/campaign `unpaid-local-dev-composer-recovery-install-20261026`, original OWNER_AUTHORIZED_LOCAL_DEPLOYMENT / LIVE_ACCEPTANCE_NOT_RUN. SHA256 `7869d31507c3aa2dc6d5a3725a607422c94e03d62ab4e9ec2bbac5962e0c5eb1`. Installed source/image, health, signed IAM, read-only data preservation and explicit additional USD 5 programme activation only. Prior financial records and per-run limits preserved. No paid run or functional acceptance; formal NFR/capability/scenario classifications unchanged.
 
 ## Selector inspection (static only)
 
@@ -191,6 +192,7 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 - WARNING: behavior verification gap: RES-05-B11
 - WARNING: behavior verification gap: RES-05-B12
 - WARNING: behavior verification gap: USR-09-B03
+- WARNING: orphan historical evidence: EVD-COMPOSER-PUBLICATION-DEPLOYMENT-20261026
 - WARNING: orphan historical evidence: EVD-COMPOSER-PUBLICATION-RECOVERY-20261026
 - WARNING: orphan historical evidence: EVD-E2E-RESILIENCE-20261026
 - WARNING: orphan historical evidence: EVD-E2E-RESILIENCE-CLOSURE-20261026
@@ -211,7 +213,7 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 Input SHA256 digests:
 
 - `docs/product/pii-functional-capability-baseline.xlsx`: `404396000653fc29723e60be7377d63eb4366e54f132d1b9ad3a7fb2ef1cea44`
-- `docs/quality/registry-v0.1.json`: `790cfc3741eaefef30c1ba4b7f354ac83418cf80f69d42cf0c1c7b24d12f96b9`
+- `docs/quality/registry-v0.1.json`: `2dd2fce0d3d854e1bb5838dbc40b710c17686fb88f7f43f91f0206266038c5b1`
 - `docs/quality/nfr-v0.1.json`: `c14773b7074e4486a47918deec88ad96956323ded09ceddef704c0581e3d1249`
 - `docs/quality/schemas/registry-v0.1.schema.json`: `c0a98381f97c5cb4d864bcdcb593db5f0319353b926560f99f50c2bc75181bef`
 - `docs/quality/schemas/nfr-v0.1.schema.json`: `dfd9bc261591320fe614cb587a754c1ac53b0d9d4b59361de46d656bd5c25279`

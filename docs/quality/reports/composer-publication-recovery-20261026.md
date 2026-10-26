@@ -1,5 +1,11 @@
 # Composer-to-publication rights recovery — 26 October 2026
 
+**Deployment addendum:** owner-authorized implementation
+`09003c014fede1dde7b38e6f309324e9fb943321` is now installed in existing local DEV.
+[Exact image, preservation checks and operational limits](composer-publication-deployment-20261026.md).
+The sections below retain the pre-deployment candidate/evaluation context; live
+functional acceptance remains NOT_RUN.
+
 Local implementation candidate for owner review; **not deployed or live accepted**.
 Branch `fix/e2e-boundary-resilience`, base
 `a14e4c5a36db1f60de861387abcf8bd62f2b55a4`. The accompanying

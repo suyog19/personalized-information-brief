@@ -8,7 +8,8 @@ collaborators for ready PRs. See [contribution policy](../../CONTRIBUTING.md).
 was withheld by source-passage rights. A local candidate adds bounded rewording and
 fresh Fidelity review while retaining the authoritative veto and atomic final outcome.
 [Source, verification and limits](../quality/reports/composer-publication-recovery-20261026.md).
-Not deployed or live accepted; no paid rerun or NFR promotion.
+Installed in local DEV as `09003c0` by owner authorization; no paid rerun, live
+acceptance or NFR promotion. [Deployment checks](../quality/reports/composer-publication-deployment-20261026.md).
 
 **26 October 2026: research-to-brief resilience reviewed and installed locally.** Focused corrections
 and deterministic regression evidence are recorded under the existing QE plan.

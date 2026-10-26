@@ -3,7 +3,8 @@ attempts now admit one rights correction with fresh Fidelity review and an uncha
 final storage veto. Existing research events record the actual publication outcome
 in that transaction. No component, workflow engine, service or database migration is
 added. [Candidate evidence](../quality/reports/composer-publication-recovery-20261026.md).
-This subsequent patch is not deployed or live accepted.
+This patch is installed locally as `09003c0`; live acceptance remains pending.
+[Deployment evidence](../quality/reports/composer-publication-deployment-20261026.md).
 
 **26 October 2026: reviewed boundary resilience installed in existing local DEV.** The existing
 Attention skill can make one resource-admitted correction against retained context

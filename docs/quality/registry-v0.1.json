@@ -2309,12 +2309,22 @@
     {
       "id": "EVD-COMPOSER-PUBLICATION-RECOVERY-20261026",
       "path": "docs/quality/reports/composer-publication-recovery-20261026.md",
-      "sha256": "d2f96b98b79a1acf06f47cd03e5ca5afb56adb3f52e4f70c943ab292d4c1556b",
-      "source_revision": "a14e4c5a36db1f60de861387abcf8bd62f2b55a4 + local patch; see composer-publication-recovery-20261026-source.json",
+      "sha256": "92c8bec69448805615bfabf5e77b3f0a6eae3d11003abb46c8f642bfb51d078b",
+      "source_revision": "09003c014fede1dde7b38e6f309324e9fb943321",
       "run_ref": "unpaid-local-composer-publication-recovery-20261026",
       "role": "HISTORICAL_CONTEXT_ONLY",
       "original_disposition": "LOCAL_ENGINEERING_CANDIDATE / OWNER_REVIEW_AND_LIVE_ACCEPTANCE_NOT_RUN",
       "limitations": "Deterministic control-path evidence only; lexical overlap verified read-only, no legal conclusion or matcher exemption. No deployment or paid rerun. Formal NFR/scenario/capability classifications unchanged."
+    },
+    {
+      "id": "EVD-COMPOSER-PUBLICATION-DEPLOYMENT-20261026",
+      "path": "docs/quality/reports/composer-publication-deployment-20261026.md",
+      "sha256": "7869d31507c3aa2dc6d5a3725a607422c94e03d62ab4e9ec2bbac5962e0c5eb1",
+      "source_revision": "09003c014fede1dde7b38e6f309324e9fb943321",
+      "run_ref": "unpaid-local-dev-composer-recovery-install-20261026",
+      "role": "HISTORICAL_CONTEXT_ONLY",
+      "original_disposition": "OWNER_AUTHORIZED_LOCAL_DEPLOYMENT / LIVE_ACCEPTANCE_NOT_RUN",
+      "limitations": "Installed source/image, health, signed IAM, read-only data preservation and explicit additional USD 5 programme activation only. Prior financial records and per-run limits preserved. No paid run or functional acceptance; formal NFR/capability/scenario classifications unchanged."
     }
   ],
   "reviews": [
