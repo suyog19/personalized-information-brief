@@ -1,3 +1,5 @@
+**26 October 2026: issue #129 local candidate.** Provider Administration adds independent OpenAI/Anthropic settings, a durable active LLM selection and per-attempt routing. Existing funding and publication gates remain binding. No DEV deployment or paid acceptance is claimed. [Implementation, verification and live-acceptance proposal](docs/implementation/issue-129-llm-routing.md).
+
 **Capstone baseline consolidation, 26 October 2026.** Current work targets `main`
 for the IIT Bombay ePGD AI & DS capstone: reliable existing research-to-brief
 execution, AI/ML evaluation and submission deliverables. Broader productization

@@ -1,0 +1,114 @@
+# Issue #129 implementation and acceptance record
+
+Baseline: `00cc6b01335c930124d409ee83570e72f7efab46`, current main on 26 October 2026.
+Branch: `feat/llm-provider-selection`. Local candidate; no DEV deployment, hosted
+CI, paid provider call, provider reconnaissance call, reserve release or merge.
+Implementation revision and final check totals are recorded in the delivery message.
+
+The [selection contract](../contracts/llm-provider-selection-v0.1.md) specifies the
+configuration, wire schema, failure and accounting boundaries. Existing financial
+authority and Agent #1 behavior remain intact. No new package dependency is added.
+
+## Call-path inventory
+
+| Capability | Live entrypoint | Routing and pin behavior |
+| --- | --- | --- |
+| Understanding / intent formation | runtime_server → compose_durable → IntentExecution → DurableModelGateway | Fresh generic admissions resolve DB provider/model; raw selector revalidates each attempt |
+| Intent presentation / Fidelity | product_api → ModelIntentPresentationRenderer / Fidelity | Request or reconciler scope binds selection; key/version includes provider/model; next call fences a switch |
+| Conversations / focused investigations | configure_conversations → ConversationExecution / ResearchExecution | Shared approved allowance and exact conversation programme pin; incompatible selection stops |
+| Adaptive research / synthesis | compose_research → ResearchExecution | Programme provider/model pin plus DB selector; search is separate |
+| Independent research evaluation | ResearchExecution → research review capability → shared ModelPort | Same attempt fence, independent prompt/verdict and deterministic publication veto retained |
+| Attention / relevance / world review | ResearchExecution and attention adapters → durable model | Same programme and Runtime pin; no alternate OpenAI branch |
+| Final brief composition / Fidelity | BriefComposer / BriefFidelityReview → durable model | Existing approval, evidence and rights gates; same raw dispatch selector |
+| Feedback / immediate and reflective learning | product_runtime → FeedbackExecution / KnowledgeLearningExecution | Fresh generic admissions resolve selection; existing inclusive grants remain binding |
+| Privacy / minimization / sanitization | LocalKnowledgePrivacy and guarded nested ModelPort | Attempt-local scope or owning programme pin; same funded provider, no standalone vendor client |
+| Recurring / background fulfilment | Runtime reconciler → admitted ResearchExecution | Existing programme remains pinned; future calls reject an incompatible selection |
+| CLI / semantic evaluations | configured_model / authorized_evaluation_model | Explicit allowlisted provider/model pins; historical composer evaluation defaults stay OpenAI; fresh Claude evaluation requires explicit tariff arguments |
+
+Vendor client construction is confined to the OpenAI adapter and the Anthropic
+Messages adapter. Anthropic uses HTTPX directly, with no hidden SDK retry layer.
+The historical DatabaseControlledOpenAI import is an alias to the neutral selector;
+production composition uses DatabaseControlledModel. Historical standalone study
+scripts are not repinned or granted new authority.
+
+## Requirement / scenario / evidence matrix
+
+| Requirement | Critical scenario and prohibited outcome | Evidence |
+| --- | --- | --- |
+| Independent settings / active pair | Configure both, switch away/back, restart; never lose the other model/budget | ProviderAdmin Vitest; provider-admin browser restart; active_llm_configuration PostgreSQL tests |
+| Closed catalog and ADMIN authority | Cross-provider model, arbitrary model, stale selection, USER claim; no unauthorized configuration or call | Batch/unit security tests; PostgreSQL CAS/privileges; browser USER denial |
+| Raw routing | One ModelPort OpenAI → Claude → OpenAI; no old-provider or fallback request | test_llm_transport_routing uses real OpenAI SDK and Anthropic HTTP code with synthetic HTTP transport |
+| Pins / tariffs / revocation | Change provider/model, remove or rotate key, disable; no incompatible subsequent dispatch | test_llm_provider_selection; operator dispatch; credential rotation tests |
+| Schema fidelity | Recursive/open JSON, original bounds, extra keys and wrong wire types; no weakening of local validation | test_anthropic_schema; test_anthropic_model |
+| Financial evidence | Refusal/truncation/schema rejection/echo after usage; preserve known numeric receipt, never rejected content | Anthropic adapter tests; shared durable receipt tests |
+| In-flight switch | Switch while a request runs; do not lose original fee receipt or rewrite its identity | PostgreSQL test_switch_during_attempt_preserves_original_durable_receipt |
+| Secure storage | Environment non-editable; encrypted backend missing/corrupt; never fall back or echo a key | Existing Linux SecretStore/bootstrap/rotation tests, extended identity allowlist and credential audit migration |
+| Product / publication boundaries | Existing research, evaluator, composer and ownership vetoes continue working | Existing unit/evaluation and targeted PostgreSQL/Dapr suites |
+
+## Verification and limits
+
+Native verification uses `.venv-ci/Scripts/python.exe` (Python 3.11.9). Windows
+PostgreSQL tests use WindowsSelectorEventLoopPolicy, as required by psycopg.
+Migrations and actual pii_app grants run only on the owned disposable PostgreSQL
+container `pib-issue129-test-postgres`, with synthetic TEST credentials and databases.
+No existing DEV container, credential volume, user record or financial ledger is edited.
+
+Linux checks mount candidate src/tests/migrations and set `PYTHONPATH=/app/src`.
+Initial Docker commands omitted that override and loaded the installed baseline;
+those results are not candidate evidence. Initial Runtime setup also lacked full
+migrations and later the public config/source-directory fixture mount. These failed
+setup attempts were retained; fixes affect only the test command, not application
+admission, queue limits, corpus or publication behavior. The final candidate commands
+include the source override and tracked public config mount.
+
+The first broad Python run exposed preflight fixtures missing the new active-selection
+interface. Later historical-freeze checks detected additions to the domain schema
+module. Wire registration/accounting was moved to a separate module, restoring the
+original domain schema file byte-for-byte. Archived manifests, corpora, prompts,
+answers and paid-dispatch gates remain unchanged; the 95 focused freeze tests pass.
+
+Manual Chrome inspection used the isolated `tests.provider_admin_server` at loopback,
+synthetic ADMIN login, and a no-model TEST fixture: staged OpenAI and Claude models,
+independent enablement/budgets, dummy credential addition, provider switching, save,
+reload/reauthentication and retained settings. The page exposed status only; the
+submitted dummy value was cleared. Automated Chrome additionally verifies actual
+server restart and USER denial. This is unpaid UI acceptance, not real DEV IAM or
+semantic quality acceptance. Screenshot: `web/test-results/provider-administration.png`.
+
+Self-challenge identified and corrected stale selector composition, schema incompatibility,
+projected-schema reservation size, missing fee evidence, and receipt persistence during
+a switch. This is author self-review, not an independent architecture/security review.
+Cross-boundary review is recommended across Research, Evidence/Evaluation and Product/Platform.
+No independent Gate A PASS or owner functional acceptance is asserted.
+
+## Governed live acceptance proposal — not authorized
+
+Development only; no Validation or sealed Holdout inspection. Compare exactly the
+three catalog models using controlled, rights-cleared synthetic research observations
+and existing intent/research/evaluator/composer/privacy/learning contracts. Retain
+failures, intermediate artifacts, model/prompt/schema versions, both schema hashes,
+provider response IDs, latency, usage, prices and unresolved exposure.
+
+Proposed ceiling: USD 10 inclusive, at most 30 single attempts (10/model), no paid
+source discovery, max 48,000 total input bytes per attempt including wire schema and
+provider overhead allowance, max 4,000 output tokens. Standard global tariffs above
+give a conservative aggregate token exposure bound of USD 5.44. Use the existing
+durable reservation/settlement and persistent allowance mechanisms, with a fresh
+explicit approval and model-specific programme/tariff bindings. Reference prices
+alone do not admit execution. No retries of ambiguous charged attempts or automatic
+release of an uncertain reserve. Stop on credential echo, rights/privacy veto,
+unverified tariff, incompatible schema/model, exhausted ceiling or unknown charge.
+
+Use real signed DEV IAM and the developer's own authorized credential source; do not
+copy sessions, keys or historical ledgers into a TEST identity. Owner confirmation
+must identify the approved account/environment and scope before execution. API/schema
+acceptance and quality equivalence remain unknown until that pilot passes. The
+issue's live acceptance checkbox and overall closure remain pending that approval.
+
+## Rollback
+
+No deployment is performed here. Disable both LLM rows before reverting application
+code to an older OpenAI-only build; otherwise old code would ignore active selection.
+Retain additive migrations and audit/history. Do not downgrade SQL, delete receipts,
+reset ledgers or automatically replay failed work. Re-enable only under the reviewed
+application/version and existing financial authority.

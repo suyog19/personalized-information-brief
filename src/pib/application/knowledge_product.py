@@ -1,5 +1,6 @@
 """Owner-facing projection and durable correction submission, without source evidence."""
 
+from collections.abc import Awaitable, Callable
 from dataclasses import asdict
 from typing import Any
 
@@ -47,6 +48,7 @@ class KnowledgeProduct:
             versions,
             limits,
         )
+        self.version_resolver: Callable[[], Awaitable[VersionEnvelope]] | None = None
 
     async def view(self, principal: Principal) -> dict[str, Any]:
         # Management remains visible while either control is disabled.
@@ -83,7 +85,7 @@ class KnowledgeProduct:
                 principal=principal,
                 agent_definition="knowledge-learning-v0.1",
                 idempotency_key="correction",
-                versions=self.versions,
+                versions=await self.version_resolver() if self.version_resolver else self.versions,
                 limits=self.limits,
                 input={
                     "mode": "CORRECTION",

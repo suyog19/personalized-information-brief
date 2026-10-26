@@ -45,19 +45,19 @@ async function journey(page: Page, base: string) {
   await expect(row.getByText('Credential not configured', { exact: true })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'openai enabled' })).toBeChecked()
   await expect(page.getByLabel('openai budget USD')).toHaveValue('11')
-  await expect(page.getByRole('combobox')).toHaveValue('gpt-6-sol')
+  await expect(page.getByRole('combobox', { name: 'OpenAI model' })).toHaveValue('gpt-6-sol')
   expect(await page.evaluate(() => Object.values(localStorage).join('') + Object.values(sessionStorage).join('')))
     .not.toContain('synthetic-browser-value')
   await page.getByRole('checkbox', { name: 'openai enabled' }).uncheck()
   await page.getByRole('checkbox', { name: 'exa enabled' }).uncheck()
   await page.getByLabel('openai budget USD').fill('0')
-  await page.getByRole('combobox').selectOption('')
+  await page.getByRole('combobox', { name: 'OpenAI model' }).selectOption('')
   await save.click()
   await expect(page.getByText('All changes saved.', { exact: true })).toBeVisible()
 }
 
 test('staged page workflow with controlled responses', async ({ page }) => {
-  const providers = ['openai', 'exa', 'tavily', 'parallel', 'brave', 'perplexity', 'firecrawl']
+  const providers = ['openai', 'anthropic', 'exa', 'tavily', 'parallel', 'brave', 'perplexity', 'firecrawl']
   let values = providers.map(provider => ({ provider, enabled: false, budget_usd: '0', model_id: null, version: 0 }))
   let configured = false; let revision = '0'; let mutations = 0; let batches = 0
   await page.route('**/auth/**', route => route.fulfill({ json: { accessToken: 'synthetic-admin' } }))
@@ -71,7 +71,7 @@ test('staged page workflow with controlled responses', async ({ page }) => {
       values = values.map(value => { const patch = updates.find((u: { provider: string }) => u.provider === value.provider)
         return patch ? { ...value, ...patch, version: value.version + 1 } : value })
     }
-    await route.fulfill({ json: { items: values, supported_models: ['gpt-6-sol'] } })
+    await route.fulfill({ json: { items: values, supported_models: { openai: ['gpt-6-sol'], anthropic: ['claude-sonnet-5-5', 'claude-opus-5-5'] }, active_llm: { provider: 'openai', version: 0 } } })
   })
   await page.route('**/api/v1/admin/providers/*/credential', async route => {
     const provider = route.request().url().split('/').at(-2)

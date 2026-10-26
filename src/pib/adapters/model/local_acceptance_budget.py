@@ -16,11 +16,12 @@ from pydantic import BaseModel
 from pib.adapters.model.local_model_lock import LocalModelLock
 from pib.core.errors import ErrorCategory, ModelFailureDiagnostics, PortError
 from pib.core.types import Contract, PositiveInt, Text
+from pib.model.binding import current_binding
 from pib.model.capacity import OutputCapacityPolicy, check_capacity, input_bytes
 from pib.model.guarded import has_model_dispatch_scope, revalidate_model_dispatch_scope
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
-from pib.model.schema import structured_schema
+from pib.model.wire_schema import accounting_schema_bytes, wire_schema_evidence
 from pib.runtime.policy import fail, fingerprint
 
 
@@ -178,7 +179,7 @@ class LocalAcceptanceBudget:
             size = (
                 len(request.instructions.encode())
                 + len(request.input_json.encode())
-                + len(json.dumps(structured_schema(output_type)).encode())
+                + accounting_schema_bytes(output_type)
                 + 1024
             )
             if (
@@ -232,7 +233,7 @@ class LocalAcceptanceBudget:
                 size = (
                     len(request.instructions.encode())
                     + len(request.input_json.encode())
-                    + len(json.dumps(structured_schema(output_type)).encode())
+                    + accounting_schema_bytes(output_type)
                     + 1024
                 )
                 profile_body = ledger.get("conversation_capacity_policy")
@@ -305,7 +306,7 @@ class LocalAcceptanceBudget:
             reservation = (
                 len(request.instructions.encode())
                 + len(request.input_json.encode())
-                + len(json.dumps(structured_schema(output_type)).encode())
+                + accounting_schema_bytes(output_type)
                 + 1024
             ) * input_price + request.max_output_tokens * output_price
             event = ledger.get("conversation_continuation")
@@ -342,6 +343,12 @@ class LocalAcceptanceBudget:
                 call["reserved_input_bytes"] = size
                 call["reserved_output_tokens"] = request.max_output_tokens
             ledger["calls"].append(call)
+            binding = current_binding()
+            if binding is not None:
+                call.update(provider=binding.provider, model=binding.model)
+                evidence = wire_schema_evidence(output_type, binding.provider)
+                if evidence is not None:
+                    call["provider_schema"] = evidence
             self._save(ledger)
             started = time.monotonic()
             try:
@@ -393,6 +400,13 @@ class LocalAcceptanceBudget:
             if response.usage.reasoning_tokens is not None:
                 call["reasoning_tokens"] = response.usage.reasoning_tokens
             call["status"] = "COMPLETED"
+            call.update(provider=response.provider, model=response.model)
+            if response.schema_evidence is not None:
+                call["provider_schema"] = response.schema_evidence.model_dump(mode="json")
+            for key in ("cache_read_input_tokens", "cache_write_input_tokens", "provider_effort"):
+                value = getattr(response.usage, key)
+                if value is not None:
+                    call[key] = value
             self._save(ledger)
             if self._conversation_output_check:
                 # Charge/usage is already durably recorded. Reject oversize

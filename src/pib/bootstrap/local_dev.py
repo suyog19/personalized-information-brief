@@ -16,7 +16,7 @@ from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
 from pib.adapters.secrets.configuration import credential_configured
-from pib.application.provider_administration import SUPPORTED_MODELS
+from pib.application.model_catalog import supported_model
 from pib.bootstrap.durable_runtime import deployed_versions
 from pib.bootstrap.local_knowledge_configuration import load_local_knowledge_configuration
 from pib.core.errors import PortError
@@ -24,10 +24,13 @@ from pib.identity.models import AuthorizationRequest
 from pib.runtime.policy import fingerprint
 
 
-def versions() -> dict[str, Any]:
+async def versions() -> dict[str, Any]:
+    selected = await PostgresOperatorProviderControls(
+        Database(os.environ["PIB_POSTGRES_DSN"])
+    ).active()
     return deployed_versions(
-        "openai",
-        SUPPORTED_MODELS[0],
+        selected["provider"],
+        selected["model_id"] or "unselected",
         configuration=fingerprint(
             {
                 "input_token_price_usd": float(os.environ["PIB_INPUT_TOKEN_PRICE_USD"]),
@@ -97,12 +100,15 @@ async def diagnostics(token: str) -> bool:
     )
     model_configuration = await PostgresOperatorProviderControls(
         Database(os.environ["PIB_POSTGRES_DSN"])
-    ).current("openai")
-    checks["openai_configured"] = not model_configuration["enabled"] or (
-        await credential_configured("openai")
+    ).active()
+    checks["model_credential_configured"] = not model_configuration["enabled"] or (
+        await credential_configured(model_configuration["provider"])
     )
     checks["model_configuration"] = (
-        (not model_configuration["enabled"] or model_configuration["model_id"] in SUPPORTED_MODELS)
+        (
+            not model_configuration["enabled"]
+            or supported_model(model_configuration["provider"], model_configuration["model_id"])
+        )
         and float(os.environ["PIB_INPUT_TOKEN_PRICE_USD"]) > 0
         and float(os.environ["PIB_OUTPUT_TOKEN_PRICE_USD"]) > 0
         and os.environ["PIB_IAM_BASE_URL"] == "https://api-dev.suyogjoshi.com"
@@ -178,6 +184,9 @@ async def migrate_database(
         advanced_privileges = migrations_directory / "0049_advanced_capability_privileges.sql"
         if advanced_privileges.exists():
             await connection.execute(advanced_privileges.read_text(encoding="utf-8"))
+        llm_privileges = migrations_directory / "0051_active_llm_privileges.sql"
+        if llm_privileges.exists():
+            await connection.execute(llm_privileges.read_text(encoding="utf-8"))
 
 
 def main() -> None:
@@ -197,7 +206,7 @@ def main() -> None:
             sys.argv = ["pib-runtime", "--local", "--host", "0.0.0.0", "--port", "8000"]
             serve()
         elif args.command == "versions":
-            print(json.dumps(versions()))
+            print(json.dumps(asyncio.run(versions())))
         elif args.command == "knowledge-preflight":
             if not asyncio.run(knowledge_preflight()):
                 raise SystemExit(1)

@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from pib.core.types import Contract
 from pib.model.models import ModelRequest
-from pib.model.schema import structured_schema
+from pib.model.wire_schema import accounting_schema_bytes
 
 Role = Literal[
     "decision",
@@ -122,7 +122,7 @@ def input_bytes(request: ModelRequest, output_type: type[BaseModel]) -> int:
     return (
         len(request.instructions.encode())
         + len(request.input_json.encode())
-        + len(json.dumps(structured_schema(output_type)).encode())
+        + accounting_schema_bytes(output_type)
         + 1024
     )
 

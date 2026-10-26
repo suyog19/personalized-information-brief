@@ -5,7 +5,8 @@ import math
 
 from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
 from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy
-from pib.adapters.openai.scoped_model import ScopedOpenAIModel
+from pib.adapters.model.provider_control import DatabaseControlledModel
+from pib.adapters.model.scoped import ScopedModel
 from pib.application.user_understanding import PrivacyReview
 from pib.bootstrap.conversation_learning import LearningSanitizer
 from pib.model.ports import ModelPort
@@ -34,7 +35,7 @@ def require_personalization_budget(
         raise ValueError("C5 requires a shared persistent model and privacy allowance")
     provider = model.provider
     if (
-        not isinstance(provider, ScopedOpenAIModel)
+        not isinstance(provider, (DatabaseControlledModel, ScopedModel))
         or not provider.standard_pricing
         or not provider.disable_cache_writes
     ):

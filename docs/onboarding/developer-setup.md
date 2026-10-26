@@ -1,3 +1,5 @@
+**26 October 2026: issue #129 candidate setup.** Apply migrations through 0051 using the existing migrator/bootstrap path. In Provider Administration, configure each LLM row independently, then choose the active provider and its allowlisted model. Save settings and credentials through the existing staged workflow; credentials remain a separate durability boundary. Environment-only credentials remain non-editable (`OPENAI_API_KEY` / `ANTHROPIC_API_KEY`). Selection, enablement, a saved key and informational budget do not authorize paid execution. Incompatible existing programme/model pins stop; obtain a fresh approved tariff/programme rather than editing a historical ledger. No restart is needed for the per-attempt selection gate. [Contract and failure behavior](../contracts/llm-provider-selection-v0.1.md).
+
 **26 October 2026: subsequent publication-recovery candidate.** See the
 [Composer rights recovery report](../quality/reports/composer-publication-recovery-20261026.md)
 for unpaid deterministic commands and the exact tested source. DEV runtime now runs

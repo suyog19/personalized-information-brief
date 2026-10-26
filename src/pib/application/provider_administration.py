@@ -5,10 +5,11 @@ from typing import Any, Protocol
 
 from pydantic import Field, StrictBool, model_validator
 
+from pib.application.model_catalog import MODELS_BY_PROVIDER, supported_model
 from pib.core.types import Contract
 from pib.identity.models import Principal
 
-PROVIDERS = ("openai", "exa", "tavily", "parallel", "brave", "perplexity", "firecrawl")
+PROVIDERS = ("openai", "anthropic", "exa", "tavily", "parallel", "brave", "perplexity", "firecrawl")
 SUPPORTED_MODELS = ("gpt-6-sol",)
 
 
@@ -41,8 +42,11 @@ class ProviderConfigurationPatch(Contract):
             or (
                 "model_id" in fields
                 and (
-                    self.provider != "openai"
-                    or (self.model_id is not None and self.model_id not in SUPPORTED_MODELS)
+                    self.provider not in MODELS_BY_PROVIDER
+                    or (
+                        self.model_id is not None
+                        and not supported_model(self.provider, self.model_id)
+                    )
                 )
             )
         ):
@@ -50,11 +54,25 @@ class ProviderConfigurationPatch(Contract):
         return self
 
 
+class ActiveLLMUpdate(Contract):
+    provider: str
+    expected_version: int = Field(ge=0, strict=True)
+
+    @model_validator(mode="after")
+    def supported_provider(self) -> "ActiveLLMUpdate":
+        if self.provider not in MODELS_BY_PROVIDER:
+            raise ValueError("Unsupported LLM provider")
+        return self
+
+
 class ProviderConfigurationBatch(Contract):
-    updates: tuple[ProviderConfigurationPatch, ...] = Field(min_length=1, max_length=7)
+    updates: tuple[ProviderConfigurationPatch, ...] = Field(default=(), max_length=8)
+    active_llm: ActiveLLMUpdate | None = None
 
     @model_validator(mode="after")
     def unique_providers(self) -> "ProviderConfigurationBatch":
+        if not self.updates and self.active_llm is None:
+            raise ValueError("Empty configuration batch")
         if len({item.provider for item in self.updates}) != len(self.updates):
             raise ValueError("Duplicate provider")
         return self

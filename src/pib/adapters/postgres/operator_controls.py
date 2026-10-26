@@ -7,10 +7,10 @@ from psycopg.types.json import Jsonb
 from pydantic import ValidationError
 
 from pib.adapters.postgres.database import Database
+from pib.application.model_catalog import CATALOG_VERSION, MODELS_BY_PROVIDER, supported_model
 from pib.application.models import ProductError
 from pib.application.provider_administration import (
     PROVIDERS,
-    SUPPORTED_MODELS,
     ProviderConfigurationBatch,
     ProviderControlUpdate,
     is_admin,
@@ -43,10 +43,52 @@ class PostgresOperatorProviderControls:
             rows = await (
                 await cx.execute("SELECT * FROM pii.provider_administration ORDER BY provider")
             ).fetchall()
+            selection = await (
+                await cx.execute("SELECT * FROM pii.active_llm_configuration WHERE singleton")
+            ).fetchone()
+        if selection is None:
+            raise ProductError("UNAVAILABLE")
         return {
             "items": [self.projection(row) for row in rows],
-            "supported_models": builtins.list(SUPPORTED_MODELS),
+            "supported_models": {
+                key: builtins.list(models) for key, models in MODELS_BY_PROVIDER.items()
+            },
+            "catalog_version": CATALOG_VERSION,
+            "active_llm": self.selection_projection(selection),
         }
+
+    @staticmethod
+    def selection_projection(row: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "provider": row["provider"],
+            "version": row["version"],
+            "updated_by": row["updated_by"],
+            "updated_at": row["updated_at"].isoformat(),
+        }
+
+    async def active(self) -> dict[str, Any]:
+        """One database snapshot; never cache a selector across attempts."""
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT p.*, a.version AS selection_version "
+                    "FROM pii.active_llm_configuration a "
+                    "JOIN pii.provider_administration p ON p.provider=a.provider WHERE a.singleton"
+                )
+            ).fetchone()
+        if row is None:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "LLM_CONFIGURATION_UNAVAILABLE")
+        return row
+
+    async def require_active(self, expected: dict[str, Any]) -> None:
+        current = await self.active()
+        if any(
+            current[key] != expected[key]
+            for key in ("provider", "selection_version", "version", "enabled", "model_id")
+        ):
+            raise fail(ErrorCategory.VERSION_INCOMPATIBLE, "LLM_CONFIGURATION_CHANGED")
+        if not current["enabled"] or not supported_model(current["provider"], current["model_id"]):
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PROVIDER_DISABLED_OR_MODEL_UNSELECTED")
 
     async def current(self, provider: str) -> dict[str, Any]:
         async with self.database.transaction() as cx:
@@ -64,8 +106,8 @@ class PostgresOperatorProviderControls:
         row = await self.current(provider)
         if not row["enabled"]:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PROVIDER_DISABLED")
-        if provider == "openai" and (
-            model_id not in SUPPORTED_MODELS or model_id != row["model_id"]
+        if provider in MODELS_BY_PROVIDER and (
+            not supported_model(provider, model_id) or model_id != row["model_id"]
         ):
             raise fail(ErrorCategory.VERSION_INCOMPATIBLE, "PROVIDER_MODEL_CHANGED_OR_UNSELECTED")
 
@@ -81,8 +123,7 @@ class PostgresOperatorProviderControls:
         if not is_admin(principal):
             raise ProductError("NOT_FOUND")
         if provider not in PROVIDERS or (
-            value.model_id is not None
-            and (provider != "openai" or value.model_id not in SUPPORTED_MODELS)
+            value.model_id is not None and not supported_model(provider, value.model_id)
         ):
             raise ProductError("INVALID_REQUEST")
         async with self.database.transaction() as cx:
@@ -133,6 +174,17 @@ class PostgresOperatorProviderControls:
         changed = []
         async with self.database.transaction() as cx:
             planned = []
+            selection = None
+            if value.active_llm is not None:
+                selection = await (
+                    await cx.execute(
+                        "SELECT * FROM pii.active_llm_configuration WHERE singleton FOR UPDATE"
+                    )
+                ).fetchone()
+                if selection is None:
+                    raise ProductError("UNAVAILABLE")
+                if selection["version"] != value.active_llm.expected_version:
+                    raise ProductError("CONFLICT")
             # Stable lock ordering also makes overlapping multi-provider batches safe.
             for patch in sorted(value.updates, key=lambda item: item.provider):
                 before = await (
@@ -188,4 +240,28 @@ class PostgresOperatorProviderControls:
                     ),
                 )
                 changed.append(self.projection(after))
-        return {"items": changed}
+            selected = None
+            if selection is not None and value.active_llm is not None:
+                after_selection = await (
+                    await cx.execute(
+                        "UPDATE pii.active_llm_configuration SET provider=%s,version=version+1,"
+                        "updated_by=%s,updated_at=clock_timestamp() WHERE singleton RETURNING *",
+                        (value.active_llm.provider, principal.user_id),
+                    )
+                ).fetchone()
+                assert after_selection is not None
+                selected = self.selection_projection(after_selection)
+                await cx.execute(
+                    "INSERT INTO pii.operator_provider_control_audit(provider,operation,actor,"
+                    "previous_version,next_version,previous_policy,next_policy) "
+                    "VALUES(%s,'active_llm',%s,%s,%s,%s,%s)",
+                    (
+                        after_selection["provider"],
+                        principal.user_id,
+                        selection["version"],
+                        after_selection["version"],
+                        Jsonb(self.selection_projection(selection)),
+                        Jsonb(selected),
+                    ),
+                )
+        return {"items": changed, **({"active_llm": selected} if selected is not None else {})}

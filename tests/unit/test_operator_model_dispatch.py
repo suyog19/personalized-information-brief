@@ -35,6 +35,12 @@ class Controls:
     async def current(self, provider):
         return dict(self.row)
 
+    async def active(self):
+        return {**self.row, "provider": "openai", "version": 0, "selection_version": 0}
+
+    async def require_active(self, row):
+        await self.require_enabled(row["provider"], model_id=row["model_id"])
+
     async def require_enabled(self, provider, *, model_id):
         self.checks.append((provider, model_id))
         if not self.row["enabled"] or self.row["model_id"] != model_id:

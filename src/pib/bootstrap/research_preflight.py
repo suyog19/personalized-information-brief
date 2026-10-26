@@ -14,7 +14,7 @@ from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
 from pib.adapters.postgres.research_execution import PostgresResearchSessions
 from pib.adapters.secrets.configuration import credential_configured
-from pib.application.provider_administration import SUPPORTED_MODELS
+from pib.application.model_catalog import supported_model
 from pib.bootstrap.research import load_research_configuration
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.persistence.research_execution import utc_now
@@ -94,15 +94,19 @@ async def preflight_authenticated_principal(
     enabled = {
         row["provider"]: row for row in await PostgresOperatorProviderControls(database).eligible()
     }
-    selected_model = enabled.get("openai", {}).get("model_id")
+    active = await PostgresOperatorProviderControls(database).active()
+    selected_model = active["model_id"]
+    selected_provider = active["provider"]
     checks = {
         "source_provider_configuration": loaded.valid(),
         "approved_program_registered": await sessions.program_ready(loaded.program),
-        "model_credential_present": await credential_configured("openai"),
+        "model_credential_present": await credential_configured(selected_provider),
         "discovery_credential_present": "exa" not in enabled
         or not loaded.discovery_admitted()
         or await credential_configured("exa"),
-        "model_configuration_matches": selected_model in SUPPORTED_MODELS
+        "model_configuration_matches": active["enabled"]
+        and supported_model(selected_provider, selected_model)
+        and selected_provider == loaded.program.model_provider
         and selected_model == loaded.program.model,
         "diagnostics_owner_enabled": os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") == "DEV"
         and principal.user_id

@@ -1,5 +1,6 @@
 """Bounded accepted-conversation admission in the existing monolith reconciler."""
 
+from collections.abc import Awaitable, Callable
 from typing import Protocol
 
 from psycopg.types.json import Jsonb
@@ -51,6 +52,7 @@ class ConversationLearningDispatcher:
         self.authorization, self.restore_fence = authorization, restore_fence
         self.sanitizer, self.telemetry, self.limits = sanitizer, telemetry, limits
         self.cursor = ""
+        self.version_resolver: Callable[[], Awaitable[VersionEnvelope]] | None = None
 
     async def sweep(self) -> None:
         async with self.database.transaction() as cx:
@@ -191,7 +193,9 @@ class ConversationLearningDispatcher:
                     principal=p,
                     agent_definition="knowledge-learning-v0.1",
                     idempotency_key="conversation",
-                    versions=self.versions,
+                    versions=await self.version_resolver()
+                    if self.version_resolver
+                    else self.versions,
                     limits=self.limits,
                     input={
                         "event_ref": identity,

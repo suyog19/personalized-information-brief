@@ -5,7 +5,8 @@ from typing import Any
 
 from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
 from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy
-from pib.adapters.openai.scoped_model import ScopedOpenAIModel
+from pib.adapters.model.provider_control import DatabaseControlledModel
+from pib.adapters.model.scoped import ScopedModel
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
 from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.research_content import PostgresResearchRuntimeRepository
@@ -37,11 +38,14 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
         raise ValueError("Conversation requires one shared inclusive allowance and privacy policy")
     provider = model.provider
     if (
-        not isinstance(provider, ScopedOpenAIModel)
+        not isinstance(provider, (DatabaseControlledModel, ScopedModel))
         or not provider.standard_pricing
         or not provider.disable_cache_writes
         or provider.model != binding.model
-        or binding.provider != "openai"
+        or (
+            isinstance(provider, DatabaseControlledModel)
+            and provider.expected_provider != binding.provider
+        )
     ):
         raise ValueError("Conversation requires explicitly bound Standard no-cache provider")
     research, service = product.research, product.conversations
@@ -128,7 +132,7 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
             )
         ):
             raise ValueError("Bounded study requires exact shared verbatim context privacy policy")
-        if (
+        if binding.provider == "openai" and (
             os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
             != "https://api.openai.com/v1"
         ):

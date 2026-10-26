@@ -334,6 +334,7 @@ class FeedbackLearning:
         if versions.capability_versions.get("feedback-learning-review") != "v0.1":
             raise ValueError("Independent feedback learning review version required")
         self.sources, self.runtime, self.versions, self.limits = sources, runtime, versions, limits
+        self.version_resolver: Callable[[], Awaitable[VersionEnvelope]] | None = None
         self.conversation_dispatch_guard = False
 
     async def consider(
@@ -401,7 +402,7 @@ class FeedbackLearning:
                 principal=principal,
                 agent_definition="knowledge-learning-v0.1",
                 idempotency_key="feedback",
-                versions=self.versions,
+                versions=await self.version_resolver() if self.version_resolver else self.versions,
                 limits=self.limits,
                 input={
                     "event_ref": event,

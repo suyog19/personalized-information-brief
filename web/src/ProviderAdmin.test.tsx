@@ -3,8 +3,9 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ProviderAdmin } from './ProviderAdmin'
 
-const names = ['openai', 'exa', 'tavily', 'parallel', 'brave', 'perplexity', 'firecrawl']
+const names = ['openai', 'anthropic', 'exa', 'tavily', 'parallel', 'brave', 'perplexity', 'firecrawl']
 type Row = { provider: string; enabled: boolean; budget_usd: string; model_id: string | null; version: number }
+let active: { provider: string; version: number }
 let values: Row[]
 let batches: Record<string, unknown>[][]
 let credentialCalls: { provider: string; method: string; body: Record<string, unknown> }[]
@@ -15,7 +16,7 @@ let failedCredential: string
 const expired = vi.fn()
 const back = vi.fn()
 beforeEach(() => {
-  configStatus = 200; readStatus = 200; failedCredential = ''; batches = []; credentialCalls = []
+  active = { provider: 'openai', version: 0 }; configStatus = 200; readStatus = 200; failedCredential = ''; batches = []; credentialCalls = []
   expired.mockReset(); back.mockReset()
   values = names.map(provider => ({ provider, enabled: false, budget_usd: '0', model_id: null, version: 0 }))
   credentials = Object.fromEntries(names.map(provider => [provider, { status: 'not_configured', revision: '0' }]))
@@ -33,21 +34,40 @@ beforeEach(() => {
       return new Response(JSON.stringify(credentials[provider]), { status: readStatus })
     }
     if (init.method === 'PUT') {
-      const { updates } = JSON.parse(String(init.body))
+      const { updates, active_llm } = JSON.parse(String(init.body))
       batches.push(updates)
       if (configStatus !== 200) return new Response('{}', { status: configStatus })
+      if (active_llm) active = { provider: active_llm.provider, version: active.version + 1 }
       values = values.map(row => {
         const update = updates.find((item: Record<string, unknown>) => item.provider === row.provider)
         return update ? { ...row, ...update, version: row.version + 1 } : row
       })
-      return new Response(JSON.stringify({ items: values.filter(row => updates.some((u: Row) => u.provider === row.provider)) }))
+      return new Response(JSON.stringify({ items: values.filter(row => updates.some((u: Row) => u.provider === row.provider)), active_llm: active }))
     }
-    return new Response(JSON.stringify({ items: values, supported_models: ['gpt-6-sol'] }), { status: readStatus })
+    return new Response(JSON.stringify({ items: values, supported_models: { openai: ['gpt-6-sol'], anthropic: ['claude-sonnet-5-5', 'claude-opus-5-5'] }, active_llm: active }), { status: readStatus })
   }))
 })
 function open() { render(<ProviderAdmin token="synthetic-session" onBack={back} onExpired={expired} />) }
 async function loaded() { open(); return await screen.findByRole('button', { name: 'Save Changes' }) }
 const row = (name: string) => screen.getByRole('rowheader', { name: new RegExp(`^${name}`) }).closest('tr')!
+
+it('preserves provider-specific models while switching and durably saves active selection', async () => {
+  const user = userEvent.setup(); await loaded()
+  await user.selectOptions(screen.getByLabelText('OpenAI model'), 'gpt-6-sol')
+  await user.selectOptions(screen.getByLabelText('Active LLM provider'), 'anthropic')
+  expect(screen.queryByRole('option', { name: 'gpt-6-sol' })).toBeNull()
+  await user.selectOptions(screen.getByLabelText('Anthropic model'), 'claude-opus-5-5')
+  await user.click(screen.getByLabelText('anthropic enabled'))
+  await user.selectOptions(screen.getByLabelText('Active LLM provider'), 'openai')
+  expect(screen.getByLabelText('OpenAI model')).toHaveValue('gpt-6-sol')
+  await user.selectOptions(screen.getByLabelText('Active LLM provider'), 'anthropic')
+  expect(screen.getByLabelText('Anthropic model')).toHaveValue('claude-opus-5-5')
+  await user.click(screen.getByRole('button', { name: 'Save Changes' }))
+  await screen.findByText('All changes saved.')
+  expect(active.provider).toBe('anthropic')
+  expect(values.find(value => value.provider === 'openai')?.model_id).toBe('gpt-6-sol')
+  expect(screen.getByText(/Saved active provider: anthropic/)).toBeVisible()
+})
 
 it('separates LLM controls, has no Model column or row saves, uses whole-dollar zero defaults', async () => {
   const save = await loaded()
@@ -59,7 +79,7 @@ it('separates LLM controls, has no Model column or row saves, uses whole-dollar 
   expect(screen.queryByRole('columnheader', { name: 'Model' })).toBeNull()
   expect(screen.queryByRole('button', { name: /^Save$/ })).toBeNull()
   expect(screen.getAllByRole('button', { name: 'Save Changes' })).toHaveLength(1)
-  expect(screen.getAllByRole('checkbox', { name: / enabled$/ })).toHaveLength(7)
+  expect(screen.getAllByRole('checkbox', { name: / enabled$/ })).toHaveLength(8)
   for (const input of screen.getAllByRole('spinbutton')) {
     expect(input).toHaveAttribute('step', '1'); expect(input).toHaveAttribute('min', '0'); expect(input).toHaveValue(0)
   }
@@ -69,7 +89,7 @@ it('separates LLM controls, has no Model column or row saves, uses whole-dollar 
 it('stages multiple edited providers and model together; leaves unedited fields out', async () => {
   const user = userEvent.setup(); const save = await loaded()
   await user.click(screen.getByRole('checkbox', { name: 'openai enabled' }))
-  await user.selectOptions(screen.getByRole('combobox'), 'gpt-6-sol')
+  await user.selectOptions(screen.getByRole('combobox', { name: 'OpenAI model' }), 'gpt-6-sol')
   await user.clear(screen.getByLabelText('openai budget USD')); await user.type(screen.getByLabelText('openai budget USD'), '10')
   await user.click(screen.getByRole('checkbox', { name: 'brave enabled' }))
   expect(batches).toEqual([])
@@ -93,12 +113,12 @@ it('rejects negative/fractional/empty budgets without rounding and accepts zero'
 
 it('discards settings and credential drafts without mutating either store', async () => {
   const user = userEvent.setup(); await loaded()
-  await user.selectOptions(screen.getByRole('combobox'), 'gpt-6-sol')
+  await user.selectOptions(screen.getByRole('combobox', { name: 'OpenAI model' }), 'gpt-6-sol')
   await user.click(screen.getByLabelText('exa enabled'))
   await user.click(within(row('exa')).getByRole('button', { name: 'Add credential' }))
   await user.type(screen.getByLabelText('exa new credential'), 'synthetic-unsaved')
   await user.click(screen.getByRole('button', { name: 'Discard Changes' }))
-  expect(screen.getByRole('combobox')).toHaveValue('')
+  expect(screen.getByRole('combobox', { name: 'OpenAI model' })).toHaveValue('')
   expect(screen.getByLabelText('exa enabled')).not.toBeChecked()
   expect(screen.queryByLabelText('exa new credential')).toBeNull()
   expect(batches).toEqual([]); expect(credentialCalls).toEqual([])
@@ -129,14 +149,14 @@ it.each([409, 503])('preserves draft after failed configuration %s and reconcile
 it('records partial outcomes, clears submitted secrets and never blindly replays a completed rotation', async () => {
   const user = userEvent.setup(); await loaded()
   await user.click(screen.getByLabelText('brave enabled'))
-  for (const provider of ['openai', 'exa', 'tavily']) {
+  for (const provider of ['openai', 'anthropic', 'exa', 'tavily']) {
     await user.click(within(row(provider)).getByRole('button', { name: 'Add credential' }))
     await user.type(screen.getByLabelText(`${provider} new credential`), 'synthetic-' + provider)
   }
   failedCredential = 'exa'
   await user.click(screen.getByRole('button', { name: 'Save Changes' }))
   await screen.findByText(/Partially saved:/)
-  expect(credentialCalls.map(value => value.provider)).toEqual(['openai', 'exa'])
+  expect(credentialCalls.map(value => value.provider)).toEqual(['openai', 'anthropic', 'exa'])
   expect(screen.queryByLabelText('openai new credential')).toBeNull()
   expect(screen.queryByLabelText('exa new credential')).toBeNull()
   expect(screen.getByLabelText('tavily new credential')).toHaveValue('synthetic-tavily')
@@ -145,7 +165,7 @@ it('records partial outcomes, clears submitted secrets and never blindly replays
   failedCredential = ''
   await user.click(screen.getByRole('button', { name: 'Save Changes' }))
   await screen.findByText('All changes saved.')
-  expect(credentialCalls.map(value => value.provider)).toEqual(['openai', 'exa', 'tavily'])
+  expect(credentialCalls.map(value => value.provider)).toEqual(['openai', 'anthropic', 'exa', 'tavily'])
   expect(batches).toHaveLength(1)
   expect(localStorage.length).toBe(0); expect(sessionStorage.length).toBe(0)
 })

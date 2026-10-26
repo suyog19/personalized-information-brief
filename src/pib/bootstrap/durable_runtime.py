@@ -80,6 +80,17 @@ def compose_durable(
     if specialization is not None:
         versions = specialization.versions(versions)
     repository = PostgresRuntimeRepository(database, versions)
+    from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
+    from pib.adapters.model.provider_control import DatabaseControlledModel
+    from pib.bootstrap.model_selection import selected_versions
+
+    raw = model.provider if isinstance(model, LocalAcceptanceBudget) else model
+    if isinstance(raw, DatabaseControlledModel) and raw.expected_model is None:
+
+        async def resolve_versions() -> VersionEnvelope:
+            return await selected_versions(database, versions)
+
+        repository.version_resolver = resolve_versions
     canonical_repository = PostgresCanonicalIntentRepository(database)
     telemetry = telemetry or PostgresTelemetry(database.dsn)
     conversations = PostgresConversationRepository(database)
@@ -135,6 +146,7 @@ def production_application(
     dsn: str,
     model: ModelPort,
     model_name: str,
+    provider_name: str = "openai",
     iam_base_url: str,
     aws_region: str,
     input_token_price_usd: float,
@@ -148,7 +160,7 @@ def production_application(
     if input_token_price_usd <= 0 or output_token_price_usd <= 0:
         raise ValueError("production model pricing must be explicitly configured")
     versions = deployed_versions(
-        "openai",
+        provider_name,
         model_name,
         configuration=fingerprint(
             {

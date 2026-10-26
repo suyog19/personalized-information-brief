@@ -155,6 +155,25 @@ class PostgresRuntimeRepository:
     def __init__(self, database: Database, deployed_versions: VersionEnvelope) -> None:
         self.database = database
         self.deployed_versions = deployed_versions
+        self.version_resolver: Callable[[], Awaitable[VersionEnvelope]] | None = None
+
+    async def current_versions(self) -> VersionEnvelope:
+        return await self.version_resolver() if self.version_resolver else self.deployed_versions
+
+    def record_versions(self, recorded: VersionEnvelope) -> VersionEnvelope:
+        """A switch cannot erase accounting for an already dispatched attempt.
+
+        Only model identity varies at admission. All other deployed contracts must
+        still match. The raw attempt gate independently fences subsequent calls.
+        """
+        if self.version_resolver is None:
+            return self.deployed_versions
+        return self.deployed_versions.model_copy(
+            update={
+                "model_provider": recorded.model_provider,
+                "model": recorded.model,
+            }
+        )
 
     async def _operation_boundary(
         self,
@@ -213,7 +232,7 @@ class PostgresRuntimeRepository:
         working_state: dict[str, Any],
     ) -> RunSnapshot:
         request = StartRequest.model_validate_json(request.model_dump_json())
-        compatible(request.versions, self.deployed_versions)
+        compatible(request.versions, await self.current_versions())
         digest = fingerprint(request.model_dump(mode="json"))
         if evidence.conversation_id != conversation_id:
             raise fail(ErrorCategory.INVALID_OPERATION, "EVIDENCE_SCOPE_MISMATCH")
@@ -289,7 +308,7 @@ class PostgresRuntimeRepository:
             return record
 
     async def resume_outcome(self, request: ResumeRequest) -> RunSnapshot | None:
-        compatible(request.expected_versions, self.deployed_versions)
+        compatible(request.expected_versions, await self.current_versions())
         async with self.database.transaction() as connection:
             record = await _load(connection, request.agent_run_id)
             _owner(record, request.principal)
@@ -313,7 +332,7 @@ class PostgresRuntimeRepository:
             previous = await _load(connection, record.snapshot.agent_run_id, True)
             _owner(previous, record.principal)
             if record.snapshot.status != RunStatus.FAILED:
-                compatible(previous.snapshot.versions, self.deployed_versions)
+                compatible(previous.snapshot.versions, await self.current_versions())
             if previous.snapshot.status in TERMINAL:
                 raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "TERMINAL_RUN")
             if previous.snapshot.revision != expected_revision:
@@ -376,7 +395,7 @@ class PostgresRuntimeRepository:
         working_state: dict[str, Any],
     ) -> RunSnapshot:
         request = ResumeRequest.model_validate_json(request.model_dump_json())
-        compatible(request.expected_versions, self.deployed_versions)
+        compatible(request.expected_versions, await self.current_versions())
         digest = fingerprint(request.model_dump(mode="json"))
         async with self.database.transaction() as connection:
             replay = await _command(
@@ -573,7 +592,7 @@ class PostgresRuntimeRepository:
         async with self.database.transaction() as cx:
             record = await _load(cx, operation.agent_run_id, True)
             _owner(record, principal)
-            compatible(record.snapshot.versions, self.deployed_versions)
+            compatible(record.snapshot.versions, self.record_versions(record.snapshot.versions))
             if record.snapshot.status != RunStatus.RUNNING:
                 raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RUN_NOT_RUNNING")
             row = await (
@@ -636,7 +655,7 @@ class PostgresRuntimeRepository:
             await self._operation_boundary(connection, principal, operation, finishing=False)
             record = await _load(connection, operation.agent_run_id, True)
             _owner(record, principal)
-            compatible(record.snapshot.versions, self.deployed_versions)
+            compatible(record.snapshot.versions, self.record_versions(record.snapshot.versions))
             if record.snapshot.status != RunStatus.RUNNING:
                 raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RUN_NOT_RUNNING")
             if await (
@@ -823,7 +842,7 @@ class PostgresRuntimeRepository:
         async with self.database.transaction() as connection:
             record = await _load(connection, run_id, True)
             _owner(record, principal)
-            compatible(record.snapshot.versions, self.deployed_versions)
+            compatible(record.snapshot.versions, self.record_versions(record.snapshot.versions))
             if record.snapshot.status != RunStatus.RUNNING:
                 raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RUN_NOT_RUNNING")
             rows = await (

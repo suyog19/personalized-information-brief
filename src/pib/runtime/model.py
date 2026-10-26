@@ -11,11 +11,13 @@ from pydantic import BaseModel, ValidationError
 from pib.core.errors import ErrorCategory, ModelFailureDiagnostics, PortError
 from pib.core.types import VersionEnvelope
 from pib.identity.models import Principal
+from pib.model.binding import ModelBinding, model_binding
 from pib.model.capacity import OutputCapacityPolicy, check_capacity
 from pib.model.execution import execution_failure
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 from pib.model.schema import structured_schema
+from pib.model.wire_schema import accounting_schema_bytes, wire_schema_evidence
 from pib.observability.models import TelemetryEvent
 from pib.observability.ports import TelemetryPort
 from pib.runtime.persistence import RuntimeOperationRepository
@@ -80,6 +82,7 @@ class DurableModelGateway:
             input_value = json.loads(request.input_json)
         except ValueError:
             raise fail(ErrorCategory.INVALID_OPERATION, "MODEL_INPUT_JSON") from None
+        provider_schema = wire_schema_evidence(output_type, self.versions.model_provider)
         operation = RuntimeOperationRecord(
             agent_run_id=self.agent_run_id,
             operation_ref=request.operation_ref,
@@ -92,6 +95,7 @@ class DurableModelGateway:
                     "principal": self.principal.model_dump(mode="json"),
                     "conversation_id": self.conversation_id,
                     "output_schema": structured_schema(output_type),
+                    **({"provider_schema": provider_schema} if provider_schema else {}),
                 }
             ),
             attribution={
@@ -105,6 +109,7 @@ class DurableModelGateway:
                 "model": self.versions.model,
                 "prompt_version": request.prompt_version,
                 "schema_version": request.output_schema_version,
+                **({"provider_schema": provider_schema} if provider_schema else {}),
                 "max_output_tokens": request.max_output_tokens,
                 **(
                     {
@@ -117,7 +122,7 @@ class DurableModelGateway:
                 "token_reservation": (
                     len(request.instructions.encode("utf-8"))
                     + len(request.input_json.encode("utf-8"))
-                    + len(json.dumps(structured_schema(output_type)).encode("utf-8"))
+                    + accounting_schema_bytes(output_type, self.versions.model_provider)
                     + 1024
                     + request.max_output_tokens
                 ),
@@ -125,7 +130,7 @@ class DurableModelGateway:
                     (
                         len(request.instructions.encode("utf-8"))
                         + len(request.input_json.encode("utf-8"))
-                        + len(json.dumps(structured_schema(output_type)).encode("utf-8"))
+                        + accounting_schema_bytes(output_type, self.versions.model_provider)
                         + 1024
                     )
                     * self.input_token_price_usd
@@ -159,7 +164,15 @@ class DurableModelGateway:
             response = None
             try:
                 async with asyncio.timeout(self.timeout_seconds):
-                    response = await self.provider.generate(request, output_type)
+                    with model_binding(
+                        ModelBinding(
+                            self.versions.model_provider,
+                            self.versions.model,
+                            self.input_token_price_usd,
+                            self.output_token_price_usd,
+                        )
+                    ):
+                        response = await self.provider.generate(request, output_type)
                 output_type.model_validate(response.output)
             except (TimeoutError, ValidationError) as error:
                 category = (
@@ -205,6 +218,11 @@ class DurableModelGateway:
                         "provider": response.provider,
                         "model": response.model,
                         "provider_response_ref": response.provider_response_ref,
+                        **(
+                            {"provider_schema": response.schema_evidence.model_dump(mode="json")}
+                            if response.schema_evidence
+                            else {}
+                        ),
                         "usage_estimated": response.usage.input_tokens is None
                         or response.usage.output_tokens is None,
                     },

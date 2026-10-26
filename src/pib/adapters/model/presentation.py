@@ -12,6 +12,7 @@ from pib.application.presentation.models import (
 )
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
+from pib.model.binding import ModelBinding, current_binding, model_binding
 from pib.model.models import ModelRequest, ModelResponse, ModelUsage
 from pib.model.ports import ModelPort
 from pib.runtime.policy import fail, fingerprint
@@ -83,6 +84,11 @@ class _ModelCapability:
         self.input_price = input_token_price_usd
         self.output_price = output_token_price_usd
 
+    @property
+    def selected_configuration(self) -> str:
+        binding = current_binding()
+        return f"{binding.provider}:{binding.model}" if binding else self.configuration_version
+
     async def call(
         self,
         version: str,
@@ -93,17 +99,22 @@ class _ModelCapability:
         serialized = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
         if len(serialized.encode("utf-8")) > 65536:
             raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "PRESENTATION_INPUT_LIMIT")
-        result = await self.model.generate(
-            ModelRequest(
-                operation_ref="presentation:" + fingerprint([version, value]),
-                instructions=instructions,
-                input_json=serialized,
-                prompt_version=version,
-                output_schema_version="intent-presentation-v0.1",
-                max_output_tokens=3072,
-            ),
-            output_type,
-        )
+        binding = current_binding()
+        if binding is None:
+            provider, _, model = self.configuration_version.partition(":")
+            binding = ModelBinding(provider, model, self.input_price, self.output_price)
+        with model_binding(binding):
+            result = await self.model.generate(
+                ModelRequest(
+                    operation_ref="presentation:" + fingerprint([version, value]),
+                    instructions=instructions,
+                    input_json=serialized,
+                    prompt_version=version,
+                    output_schema_version="intent-presentation-v0.1",
+                    max_output_tokens=3072,
+                ),
+                output_type,
+            )
         return result
 
     def usage(self, result: ModelResponse) -> ModelUsage:
@@ -120,7 +131,7 @@ class _ModelCapability:
 class ModelIntentPresentationRenderer(_ModelCapability):
     @property
     def version(self) -> str:
-        return RENDERER_VERSION + ":" + self.configuration_version
+        return RENDERER_VERSION + ":" + self.selected_configuration
 
     async def render(
         self,
@@ -152,7 +163,7 @@ class ModelIntentPresentationRenderer(_ModelCapability):
 class ModelIntentPresentationFidelity(_ModelCapability):
     @property
     def version(self) -> str:
-        return FIDELITY_VERSION + ":" + self.configuration_version
+        return FIDELITY_VERSION + ":" + self.selected_configuration
 
     async def review(
         self,

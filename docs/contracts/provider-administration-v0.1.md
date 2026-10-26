@@ -1,5 +1,9 @@
 # Provider Administration v0.1
 
+Issue #129 adds the separately versioned [LLM provider selection extension](llm-provider-selection-v0.1.md).
+It supersedes the seven-provider enumeration, flat model listing and OpenAI-only
+execution boundary below. The financial and credential authority boundaries remain intact.
+
 Owner scope: 21 October 2026, including the subsequent decision to defer the
 financial model. This supersedes the operational prototype in migration 0041.
 It does not change canonical intent, publication authority or financial policy.

@@ -112,7 +112,7 @@ def test_research_provider_uses_programme_timeout_without_dispatch(monkeypatch, 
         captured.update(kwargs)
         raise StopBeforeComposition
 
-    monkeypatch.setattr(research, "DatabaseControlledOpenAI", provider)
+    monkeypatch.setattr(research, "DatabaseControlledModel", provider)
     with pytest.raises(StopBeforeComposition):
         research.compose_research(app)
     assert captured["timeout_seconds"] == 300
