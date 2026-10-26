@@ -133,8 +133,9 @@ publishing exception text or payloads. See the
 including for administrators; the Foundation gate is required with an up-to-date
 branch. Required approving reviews are zero; code-owner and last-push approval
 requirements are disabled. Force pushes and branch deletion are disabled.
-All four collaborators retain write access or higher and may merge eligible PRs.
+Four collaborators have write access or higher; @Numinus1 has a pending write-access
+invitation. After accepting, all five may merge eligible PRs.
 Independent and cross-capability review remain recommended, rather than a mandatory
-merge gate. `.github/CODEOWNERS` requests all four collaborators for ready PRs;
+merge gate. `.github/CODEOWNERS` requests all five collaborators for ready PRs;
 GitHub excludes the PR author. This supersedes the earlier unprotected-state
 observation and mandatory independent-review policy above.

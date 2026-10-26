@@ -6,7 +6,7 @@ PIB is a shared development application. Read [README](README.md), [current work
 
 - After successful promotion, use updated `main` as the authoritative development baseline: branch new work from it and target PRs to `main`. Until promotion completes, retain the existing `sj-integrated` baseline. Use `feat/<capability>-<purpose>`, `fix/<area>-<purpose>`, `chore/<purpose>`, or `docs/<purpose>`.
 - One coherent change per PR. Describe scope, affected contracts, migrations, risk, verification evidence, known limitations and rollback.
-- Owner-approved collaboration policy (26 October 2026): all four collaborators may create PRs, review other authors' PRs and merge PRs, including into `main`. Direct pushes to `main` are blocked for everyone, including administrators. The latest-head Foundation gate and an up-to-date branch remain required; approvals, code-owner approvals and last-push approvals are optional. Independent and cross-capability review remain recommended, especially for shared contracts/security/migrations. GitHub does not allow authors to approve their own PRs.
+- Owner-approved collaboration policy (26 October 2026): all five collaborators may create PRs, review other authors' PRs and merge PRs, including into `main`. Direct pushes to `main` are blocked for everyone, including administrators. The latest-head Foundation gate and an up-to-date branch remain required; approvals, code-owner approvals and last-push approvals are optional. Independent and cross-capability review remain recommended, especially for shared contracts/security/migrations. GitHub does not allow authors to approve their own PRs.
 - Semantic changes require documented general failure classes and appropriately separated Development / Validation / sealed Holdout evidence.
 
 ## Five capability review lanes
@@ -17,7 +17,7 @@ PIB is a shared development application. Read [README](README.md), [current work
 4. Relevance & Personalization: `src/pib/agents/knowledge_learning/`, memory, consent, personalization.
 5. Product & Platform: `web/`, `src/pib/api/`, `src/pib/runtime/`, `infra/`, `migrations/`, `scripts/`, CI.
 
-These lanes coordinate through shared contracts and the Application Orchestrator; they must not become separate competing architectures. `.github/CODEOWNERS` requests @suyog19, @git-shrjoshi, @ajay-ds-ai and @deshpande0477 for all changed files. Review requests are advisory; draft PRs request owners when marked ready. GitHub excludes the PR author from review requests, and each recipient controls notification delivery.
+These lanes coordinate through shared contracts and the Application Orchestrator; they must not become separate competing architectures. `.github/CODEOWNERS` requests @suyog19, @git-shrjoshi, @ajay-ds-ai, @deshpande0477 and @Numinus1 for all changed files. Review requests are advisory; draft PRs request owners when marked ready. GitHub excludes the PR author from review requests, and each recipient controls notification delivery. @Numinus1 must accept the existing write-access invitation before access and automatic reviewer eligibility take effect.
 
 ## Tests and usage boundaries
 

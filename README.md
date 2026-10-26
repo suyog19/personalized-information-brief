@@ -1,6 +1,6 @@
-**26 October 2026: team PR policy.** All four collaborators can create, review
+**26 October 2026: team PR policy.** All five collaborators can create, review
 and merge PRs. `main` requires a PR and the latest-head Foundation gate, including
-for administrators; approvals are optional. `.github/CODEOWNERS` requests all four
+for administrators; approvals are optional. `.github/CODEOWNERS` requests all five
 collaborators for ready PRs. See [contribution policy](CONTRIBUTING.md).
 
 **24 October 2026: Epic #117 local engineering continuation (#121-#124).**
