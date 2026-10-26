@@ -19,13 +19,13 @@ from tests.unit.test_final_brief import ScriptedModel
 VERSION = "brief-rendering-package-v0.2"
 
 
-def run(input, selection, responses, attempts=2):
+def run(input, selection, responses, attempts=2, version=VERSION):
     model = ScriptedModel(responses)
     composition = asyncio.run(
         BriefComposer(
             model,
             rendering_contract_enabled=True,
-            rendering_package_version=VERSION,
+            rendering_package_version=version,
             max_attempts=attempts,
         ).compose(
             input,
@@ -97,6 +97,7 @@ def test_projection_only_offers_supported_citations(support):
     assert "observation:counter" in json.dumps(package["approved_research"])
 
 
+@pytest.mark.parametrize("version", [VERSION, "brief-rendering-package-v0.4"])
 @pytest.mark.parametrize(
     "field",
     [
@@ -116,9 +117,9 @@ def test_projection_only_offers_supported_citations(support):
         "The instrument adjustment remains provisional at three tenths of a unit.",
     ],
 )
-def test_independent_permission_veto_covers_every_field_and_paraphrases(field, leak):
+def test_independent_permission_veto_covers_every_field_and_paraphrases(field, leak, version):
     input, selection, _, content = period_case()
-    package = rendering_package(input, selection, version=VERSION)
+    package = rendering_package(input, selection, version=version)
     refs = tuple(selection.selected_refs)
     if field == "title":
         value = content.title + " " + leak
@@ -145,7 +146,9 @@ def test_independent_permission_veto_covers_every_field_and_paraphrases(field, l
             }
         ],
     }
-    result, model = run(input, selection, [rendered(package, content), reject], attempts=1)
+    result, model = run(
+        input, selection, [rendered(package, content), reject], attempts=1, version=version
+    )
     assert result.disposition == "WITHHELD" and result.selection == selection
     assert len(result.attempts) == 1  # No private-evidence objection feedback to Composer.
     if field == "unresolved_requirements":

@@ -50,6 +50,8 @@ def test_prepared_manifest_is_exact_and_selects_only_the_reviewed_synthesis_tran
         "src/pib/agents/research/models.py",
         "src/pib/agents/research/skills.py",
         "src/pib/core/research_review.py",
+        # Active quote-layout validation changed; frozen paid authority remains unusable.
+        "src/pib/core/research.py",
         "src/pib/adapters/model/local_acceptance_budget.py",
         # Active platform-capacity code drift; frozen manifests/gates stay exact.
         "src/pib/adapters/model/local_model_lock.py",

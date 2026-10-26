@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from verify import MANIFEST, WORKFLOW, WORKFLOW_CAPTURE, verify_current
+from verify import ATTRIBUTES_CAPTURE, MANIFEST, WORKFLOW, WORKFLOW_CAPTURE, verify_current
 
 
 class IntegrityTests(unittest.TestCase):
@@ -79,6 +79,32 @@ class IntegrityTests(unittest.TestCase):
     def test_modified_archived_workflow_is_rejected(self) -> None:
         frozen = self.workflow_manifest()
         (self.root / WORKFLOW_CAPTURE).write_bytes(b"tampered archive")
+        with self.assertRaises(ValueError):
+            verify_current(self.root, frozen)
+
+    def attributes_manifest(self) -> bytes:
+        original = b"original captured attributes\r\n"
+        archive = self.root / ATTRIBUTES_CAPTURE
+        archive.parent.mkdir(parents=True)
+        archive.write_bytes(original)
+        (self.root / ".gitattributes").write_bytes(b"current repository attributes\n")
+        frozen = json.dumps({".gitattributes": hashlib.sha256(original).hexdigest()}).encode()
+        (self.root / MANIFEST).write_bytes(frozen)
+        return frozen
+
+    def test_active_attributes_can_evolve_while_capture_remains_verified(self) -> None:
+        frozen = self.attributes_manifest()
+        self.assertEqual(verify_current(self.root, frozen), 1)
+
+    def test_modified_captured_attributes_are_rejected(self) -> None:
+        frozen = self.attributes_manifest()
+        (self.root / ATTRIBUTES_CAPTURE).write_bytes(b"tampered attributes")
+        with self.assertRaises(ValueError):
+            verify_current(self.root, frozen)
+
+    def test_missing_attributes_capture_cannot_fall_back_to_active_file(self) -> None:
+        frozen = self.attributes_manifest()
+        (self.root / ATTRIBUTES_CAPTURE).unlink()
         with self.assertRaises(ValueError):
             verify_current(self.root, frozen)
 

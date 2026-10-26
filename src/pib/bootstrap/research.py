@@ -409,6 +409,7 @@ def compose_research(
             expected_model=configuration.program.model,
             standard_pricing=True,
             disable_cache_writes=True,
+            timeout_seconds=configuration.program.limits.operation_timeout_seconds,
         )
     sessions = PostgresResearchSessions(application.database)
     personal_state = PostgresPersonalResearch(application.database, personalization)

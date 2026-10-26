@@ -20,6 +20,7 @@ from urllib.robotparser import RobotFileParser
 import httpx
 from pydantic import JsonValue, ValidationError
 
+from pib.adapters.research_tools.discovery_metadata import normalize_candidates
 from pib.application.capabilities import CapabilityReader, DisabledCapabilities
 from pib.core.research import RetrievalStatus, SourceObservation
 from pib.core.types import Contract
@@ -29,7 +30,6 @@ from pib.tools.discovery import EXA_CAPABILITY, DiscoveryAdapter, DiscoveryCapab
 from pib.tools.models import ToolRequest, ToolResponse
 from pib.tools.research import (
     RESEARCH_TOOL_VERSION,
-    DiscoveryCandidate,
     DiscoveryRightsGrant,
     InspectionResult,
     InspectRequest,
@@ -124,6 +124,19 @@ def admitted_url(url: str) -> tuple[str, str]:
     ):
         raise SourceDenied("Credential-bearing source locator denied")
     return host, path
+
+
+def discovery_url_allowed(url: str) -> bool:
+    """Pure locator screening; DNS, robots and source permission remain separate."""
+    try:
+        host, _ = admitted_url(url)
+    except (SourceDenied, ValueError):
+        return False
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return True  # DNS resolution and all acquisition checks remain mandatory.
+    return address.is_global
 
 
 class _VisibleText(HTMLParser):
@@ -710,40 +723,26 @@ class ExaSearchAdapter:
         except (KeyError, TypeError, ValueError, ValidationError) as exc:
             raise ToolDispatchAmbiguous("Malformed discovery usage; reconcile charge") from exc
         try:
-            raw_candidates = payload["results"]
-            if not isinstance(raw_candidates, list) or len(raw_candidates) > request.max_results:
-                raise ValueError("invalid candidate count")
-            candidates = []
-            for item in raw_candidates:
-                try:
-                    admitted_url(item["url"])
-                    if contains_obvious_secret_or_payment_data(
-                        json.dumps(
-                            {"title": item.get("title"), "publishedDate": item.get("publishedDate")}
-                        )
-                    ):
-                        continue
-                    candidates.append(
-                        DiscoveryCandidate(
-                            url=item["url"],
-                            title=item.get("title"),
-                            published_at=item.get("publishedDate"),
-                        )
-                    )
-                except (SourceDenied, ValidationError, ValueError):
-                    continue
+            batch = normalize_candidates(
+                payload.get("results"),
+                max_results=request.max_results,
+                url_allowed=discovery_url_allowed,
+                date_keys=("publishedDate",),
+            )
             if self._grant() != grant:
                 return self._result(
                     SourceToolStatus.DENIED, "Discovery rights revoked during dispatch", cost=cost
                 )
             result = SearchResult(
-                status=SourceToolStatus.OK,
-                reason="Discovery candidates are not evidence",
-                candidates=tuple(candidates),
+                status=batch.status,
+                reason=batch.reason,
+                candidates=batch.candidates,
                 rights_ref=grant.rights_ref,
                 retention_until=min(grant.retention_until, grant.expires_at),
             )
             response_ref = payload.get("requestId")
+            if response_ref is not None and not isinstance(response_ref, str):
+                raise ValueError("Malformed provider response identity")
             if contains_research_secret_or_payment_data({"provider_response_ref": response_ref}):
                 raise ValueError("provider identifier privacy denied")
             return ToolResponse(

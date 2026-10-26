@@ -1,0 +1,200 @@
+{
+  "target_revision": "a601bca27e0b8fe2573677897dff7ee8c74dd007",
+  "source_revision": "242edae617d7a942e250fe8fb537f633bf7e0b3f",
+  "code_checkpoint": "ed63df2991f2ead85b77c5c82bee8de37991224a",
+  "integrity_checkpoint": "e4fca666e84364a2eabc8054f5322e22f863c6fd",
+  "branch": "chore/capstone-main-integration-20261026",
+  "runtime_tree_identity": {
+    "src": {
+      "candidate": "c45921b09464e2f16a6ae33844c9c6f50697f1a8",
+      "source": "c45921b09464e2f16a6ae33844c9c6f50697f1a8"
+    },
+    "tests": {
+      "candidate": "763520bbdcb149a561c0283a73bb3ca2c1e800e5",
+      "source": "763520bbdcb149a561c0283a73bb3ca2c1e800e5"
+    },
+    "web": {
+      "candidate": "21cebcff6e4d028283aceee46b2890f0ee4e3a7b",
+      "source": "21cebcff6e4d028283aceee46b2890f0ee4e3a7b"
+    },
+    "config": {
+      "candidate": "67ea2c4ed75e03462962ff52291c32880a0778da",
+      "source": "67ea2c4ed75e03462962ff52291c32880a0778da"
+    },
+    "migrations": {
+      "candidate": "344f9f183caae76b84426ac132df6a5f3db799dc",
+      "source": "344f9f183caae76b84426ac132df6a5f3db799dc"
+    }
+  },
+  "reviewed_sha256": {
+    "src/pib/agents/brief_composer.py": "02ef0c5482f9d8d14cd9981b274e3638d2de8607f4e09d236168b156f40c5424",
+    "src/pib/adapters/postgres/final_briefs.py": "1f67af15906f60711d03904fb9c4859be21d09a76d5b8f55cde176be9c2fa277",
+    "src/pib/bootstrap/research_execution.py": "b3a2172d0fd964ffd1356ef8134400b85dfa8721d4234b443f11fc1996be5cc5",
+    "src/pib/core/research.py": "ddc9d5728b119deaf412e3055e6b4fd138adc5f5dabd60ccc475726d1b37d04e",
+    "src/pib/application/research_capabilities.py": "3f8fc12e4de2cdf585d933fdc10a584f722af3b5c6c10329e8e7f3fb07aa8a34",
+    "src/pib/application/services/research.py": "61024c5e8292441db3ef67a281045ecacb33e31cf1b103d2d5941ea916fc4083",
+    "scripts/atlas_ci/verify.py": "a1df88bba751f1b495f43e78f0e1472489cba0582e73fa3202d6fce85a1a4a10",
+    "scripts/atlas_ci/test_verify.py": "e74605da0c3c48fb5257cf21fc2e6bc05b3821fd887cac68d18a9d2bdec96893",
+    ".github/atlas-history/gitattributes-20261010.snapshot": "37de67fa4672e4b7b31840ab3ed3ad45c4d10dc7af450c8f487969c9b533fd2b",
+    "CONTRIBUTING.md": "8d46e0c032a1ec631c54073236d8c6b22f438c301d5766eb6579bcfbc49cf725"
+  },
+  "receipts": {
+    "fast.xml": {
+      "sha256": "8c916e4159d56971e6ca8ba70fdd019e8404234b330004549d10698e24791ab0",
+      "tests": 3139,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 3
+    },
+    "integration.xml": {
+      "sha256": "81515625ca890245ae07bf8d5dd86b90c083568af8d594cfed4af19e99985739",
+      "tests": 73,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "native.xml": {
+      "sha256": "24c58ceb4b115a01e3d51b2376999c8f40ef03f601403756d6229ece6522d5f8",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "windows-verifier.xml": {
+      "sha256": "bd63c63fef0728ed8abfc44ff0130f2ad75f0675c65621894476745465d6f018",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "traceability-final.xml": {
+      "sha256": "b55f9e7fadd7eaf43aad7e3f9d66595ef7f3c018a85ffa6885a229f3befdbafc",
+      "tests": 45,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "historical_windows_skip_selectors_verified_on_linux": 67,
+  "frontend": {
+    "tests_pass": 162,
+    "browser_research_pass": 3,
+    "typescript_vite": "PASS",
+    "receipt": "tool transcript"
+  },
+  "ruff": "PASS",
+  "format": "PASS1471files",
+  "mypy": "PASS278sourcefiles",
+  "development_corpus_scenarios": 34,
+  "onboarding_checkpoint": {
+    "tracked_paths": 4855,
+    "relative_links": 1861,
+    "result": "PASS"
+  },
+  "atlas_replay": {
+    "result": "PASS",
+    "artifacts": 46,
+    "wrapper_tests": 12,
+    "capture_commit": "6a440cbcfb013819e1ab09aae9bcac97c3afcaef"
+  },
+  "private_receipt_directory": "local-dev-private/capstone-integration-20261026 (original source checkout)",
+  "hosted_ci": "NOT_RUN",
+  "live_acceptance": "NOT_RUN",
+  "dev_changes": false,
+  "paid_dispatches": 0,
+  "changed_paths": [
+    ".github/atlas-history/gitattributes-20261010.snapshot",
+    "CONTRIBUTING.md",
+    "README.md",
+    "config/research-e2e-diagnostic-v0.1.limits.json",
+    "docs/architecture/current-working-system.md",
+    "docs/contracts/attention-obligation-semantics-v0.1.md",
+    "docs/contracts/final-briefing-v0.1.md",
+    "docs/contracts/research-discovery-reuse-v0.1.md",
+    "docs/contracts/research-sufficiency-v0.1.md",
+    "docs/contracts/world-no-update-semantics-v0.1.md",
+    "docs/development/bounded-research-correction-plan-v0.1.md",
+    "docs/development/developer-quickstart.md",
+    "docs/development/provider-administration-local-dev.md",
+    "docs/development/research-e2e-diagnostic-v0.1.md",
+    "docs/implementation/approved-qualification-rendering-v0.1.md",
+    "docs/implementation/bounded-research-correction-v0.1.md",
+    "docs/implementation/discovery-metadata-recovery-v0.1.md",
+    "docs/implementation/world-review-authority-v0.1.md",
+    "docs/onboarding/developer-setup.md",
+    "docs/quality/nfr-v0.1.json",
+    "docs/quality/registry-v0.1.json",
+    "docs/quality/reports/capstone-integration-20261026-review.md",
+    "docs/quality/reports/capstone-integration-20261026-source.json",
+    "docs/quality/reports/capstone-integration-20261026.md",
+    "docs/quality/reports/composer-publication-deployment-20261026.md",
+    "docs/quality/reports/composer-publication-recovery-20261026-source.json",
+    "docs/quality/reports/composer-publication-recovery-20261026.md",
+    "docs/quality/reports/coverage-v0.1.json",
+    "docs/quality/reports/coverage-v0.1.md",
+    "docs/quality/reports/e2e-resilience-20261026-checks.json",
+    "docs/quality/reports/e2e-resilience-20261026-source.json",
+    "docs/quality/reports/e2e-resilience-20261026.md",
+    "docs/quality/reports/e2e-resilience-closure-20261026-independent-review.md",
+    "docs/quality/reports/e2e-resilience-closure-20261026-source.json",
+    "docs/quality/reports/e2e-resilience-closure-20261026.md",
+    "docs/status/current-project-status.md",
+    "research-poc/search-provider-atlas/microsoft/.gitattributes",
+    "scripts/atlas_ci/test_verify.py",
+    "scripts/atlas_ci/verify.py",
+    "src/pib/adapters/postgres/final_briefs.py",
+    "src/pib/adapters/postgres/research_execution.py",
+    "src/pib/adapters/research_tools/discovery_metadata.py",
+    "src/pib/adapters/research_tools/http.py",
+    "src/pib/adapters/research_tools/tavily_parallel.py",
+    "src/pib/adapters/research_tools/web_portfolio.py",
+    "src/pib/agents/brief_composer.py",
+    "src/pib/agents/brief_qualification_rendering.py",
+    "src/pib/agents/research/agent.py",
+    "src/pib/agents/research/attention.py",
+    "src/pib/agents/research/models.py",
+    "src/pib/agents/research/world_authority.py",
+    "src/pib/application/attention.py",
+    "src/pib/application/research_capabilities.py",
+    "src/pib/application/research_history.py",
+    "src/pib/application/services/research.py",
+    "src/pib/bootstrap/research.py",
+    "src/pib/bootstrap/research_execution.py",
+    "src/pib/core/final_brief.py",
+    "src/pib/core/research.py",
+    "src/pib/core/research_correction.py",
+    "src/pib/runtime/model.py",
+    "src/pib/specialization/consumption.py",
+    "tests/integration/test_bounded_correction_resources.py",
+    "tests/integration/test_composer_rights_recovery.py",
+    "tests/integration/test_research_diagnostic_resources.py",
+    "tests/integration/test_world_knowledge.py",
+    "tests/runtime/integrated_research_support.py",
+    "tests/runtime/test_final_brief_workflow.py",
+    "tests/unit/test_attention_correction.py",
+    "tests/unit/test_bounded_research_correction.py",
+    "tests/unit/test_brief_approved_qualifications.py",
+    "tests/unit/test_brief_disclosure.py",
+    "tests/unit/test_brief_rendering.py",
+    "tests/unit/test_capability_research_admission.py",
+    "tests/unit/test_composer_rights_recovery.py",
+    "tests/unit/test_discovery_metadata_recovery.py",
+    "tests/unit/test_missing_information_study.py",
+    "tests/unit/test_research_diagnostic_profile.py",
+    "tests/unit/test_research_product_service.py",
+    "tests/unit/test_research_reconciliation_revision.py",
+    "tests/unit/test_source_passage_release.py",
+    "tests/unit/test_supporting_quote_whitespace.py",
+    "tests/unit/test_world_review_authority.py",
+    "web/browser-tests/research.spec.ts",
+    "web/src/ResearchResult.test.tsx",
+    "web/src/ResearchResult.tsx",
+    "web/src/research-api.ts"
+  ],
+  "changed_path_count": 87,
+  "onboarding_final": {
+    "tracked_paths": 4859,
+    "relative_links": 1866,
+    "result": "PASS"
+  }
+}

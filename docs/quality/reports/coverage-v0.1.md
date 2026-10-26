@@ -123,6 +123,11 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 
 - EVD-C4-HISTORY: `evals/attention/results/cluster4-historical-meaning-20261017.json`, source `33347ef8d9d26efbad8126f3eee43acded7034f6`, run/campaign `res_15e2826a18ff9e029e757c5ece3d68bc`, original BLOCKED. SHA256 `197ec0f1f06e60e7d3e43a44cb0eb68c0a93617c8e0e2aee04258c5578f6d0b4`. B admission failed; C/personalized sequence unrun; original versions, failures and financial uncertainty preserved.
 - EVD-C4-CLOSURE: `evals/attention/results/cluster4-closure-20261017.json`, source `e62c23face761a1d53860c941d21355f712faaa8`, run/campaign `cluster4-closure-20261017`, original REVISE / BLOCKED. SHA256 `817a150e1ae7a7b24427f58e42865df1b139f2307c91306546219aa46d908de8`. Original independent whole-journey objections remain; no new assertion of acceptance or learning.
+- EVD-E2E-RESILIENCE-20261026: `docs/quality/reports/e2e-resilience-20261026.md`, source `58b09f1b5658c19df47fb88d3a8f5064df6dea6e + working candidate; see e2e-resilience-20261026-source.json`, run/campaign `unpaid-local-boundary-resilience-20261026`, original ENGINEERING_CANDIDATE / LIVE_ACCEPTANCE_NOT_RUN. SHA256 `6c3484e6330dab08d4b05bf767c6d86b721ec09bdb1600ff6809034ae2d7d52f`. Bounded deterministic fixture evidence only; original Attention review details unavailable. No NFR/scenario/capability acceptance or new target; existing formal PROPOSED/NOT_RUN states retained.
+- EVD-E2E-RESILIENCE-CLOSURE-20261026: `docs/quality/reports/e2e-resilience-closure-20261026.md`, source `b962f8bf9d75bf40dff8f06e51206b769280cc82`, run/campaign `unpaid-local-resilience-closure-20261026`, original INDEPENDENT_ENGINEERING_REVIEW_CLEARED / OWNER_ACCEPTANCE_NOT_RUN. SHA256 `b5acf76c77f6c0e7e94413c152eccb6596da04dfcad3637d1d9f26728834a972`. Focused deterministic and independent code evidence only. Original Attention review unavailable; constructed regression distinct. All formal NFR/scenario/capability acceptance states unchanged.
+- EVD-COMPOSER-PUBLICATION-RECOVERY-20261026: `docs/quality/reports/composer-publication-recovery-20261026.md`, source `09003c014fede1dde7b38e6f309324e9fb943321`, run/campaign `unpaid-local-composer-publication-recovery-20261026`, original LOCAL_ENGINEERING_CANDIDATE / OWNER_REVIEW_AND_LIVE_ACCEPTANCE_NOT_RUN. SHA256 `92c8bec69448805615bfabf5e77b3f0a6eae3d11003abb46c8f642bfb51d078b`. Deterministic control-path evidence only; lexical overlap verified read-only, no legal conclusion or matcher exemption. No deployment or paid rerun. Formal NFR/scenario/capability classifications unchanged.
+- EVD-COMPOSER-PUBLICATION-DEPLOYMENT-20261026: `docs/quality/reports/composer-publication-deployment-20261026.md`, source `09003c014fede1dde7b38e6f309324e9fb943321`, run/campaign `unpaid-local-dev-composer-recovery-install-20261026`, original OWNER_AUTHORIZED_LOCAL_DEPLOYMENT / LIVE_ACCEPTANCE_NOT_RUN. SHA256 `7869d31507c3aa2dc6d5a3725a607422c94e03d62ab4e9ec2bbac5962e0c5eb1`. Installed source/image, health, signed IAM, read-only data preservation and explicit additional USD 5 programme activation only. Prior financial records and per-run limits preserved. No paid run or functional acceptance; formal NFR/capability/scenario classifications unchanged.
+- EVD-CAPSTONE-INTEGRATION-20261026: `docs/quality/reports/capstone-integration-20261026.md`, source `e4fca666e84364a2eabc8054f5322e22f863c6fd; runtime trees identical to 242edae; source manifest and independent review adjacent`, run/campaign `unpaid-local-capstone-integration-20261026`, original INDEPENDENT_ENGINEERING_REVIEW_CLEARED / HOSTED_CI_AND_OWNER_ACCEPTANCE_NOT_RUN. SHA256 `5fb2a0dd528f351c31201087719d2c5df7f15d4c5db1ef632590a32d2c594059`. Existing completed stabilization reconciled onto origin/main a601bca; no new architecture. Focused/local deterministic and integrity evidence only; known Attention time failure remains. No live acceptance, NFR promotion, CI approval, PR, merge or DEV changes.
 
 ## Selector inspection (static only)
 
@@ -188,6 +193,11 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 - WARNING: behavior verification gap: RES-05-B11
 - WARNING: behavior verification gap: RES-05-B12
 - WARNING: behavior verification gap: USR-09-B03
+- WARNING: orphan historical evidence: EVD-CAPSTONE-INTEGRATION-20261026
+- WARNING: orphan historical evidence: EVD-COMPOSER-PUBLICATION-DEPLOYMENT-20261026
+- WARNING: orphan historical evidence: EVD-COMPOSER-PUBLICATION-RECOVERY-20261026
+- WARNING: orphan historical evidence: EVD-E2E-RESILIENCE-20261026
+- WARNING: orphan historical evidence: EVD-E2E-RESILIENCE-CLOSURE-20261026
 - WARNING: scenario without executable mapping: SCN-BRF06-SEMANTIC-03@v1
 - WARNING: scenario without executable mapping: SCN-RES05-FOUNDATION-05@v1
 - WARNING: scenario without executable mapping: SCN-RES05-FOUNDATION-06@v1
@@ -205,8 +215,8 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 Input SHA256 digests:
 
 - `docs/product/pii-functional-capability-baseline.xlsx`: `404396000653fc29723e60be7377d63eb4366e54f132d1b9ad3a7fb2ef1cea44`
-- `docs/quality/registry-v0.1.json`: `f51949201e50fb7f81baffcdd3772e5fe7219208fd14a8e538f1e15a56504915`
-- `docs/quality/nfr-v0.1.json`: `2e4c764ae48f4cab47f65444c7b375655d40fe477132249a3ce59d8feac7211b`
+- `docs/quality/registry-v0.1.json`: `2fde9b4f257b641f9b647c3e1c5ca4251985d07528188bbf0c5b9f1c9227b3ac`
+- `docs/quality/nfr-v0.1.json`: `c14773b7074e4486a47918deec88ad96956323ded09ceddef704c0581e3d1249`
 - `docs/quality/schemas/registry-v0.1.schema.json`: `c0a98381f97c5cb4d864bcdcb593db5f0319353b926560f99f50c2bc75181bef`
 - `docs/quality/schemas/nfr-v0.1.schema.json`: `dfd9bc261591320fe614cb587a754c1ac53b0d9d4b59361de46d656bd5c25279`
 - `scripts/quality/traceability.py`: `4e72cccd8d7b59f43fe237f973ff7343317fd466faa468075f570c383fbff493`

@@ -131,7 +131,7 @@ def rendering_package(
         "required_limitations": sorted(limitations),
         "unresolved_requirements": sorted(unmet),
     }
-    if version == "brief-rendering-package-v0.2":
+    if version in {"brief-rendering-package-v0.2", "brief-rendering-package-v0.4"}:
         payload["version"] = version
         selected = [f for f in input.outcome.findings if f.finding_ref in selection.selected_refs]
         assessments = {a.assessment_ref: a for a in input.assessments}
@@ -157,16 +157,23 @@ def rendering_package(
             "required_limitations": sorted(limitations),
             "unresolved_requirements": sorted(unmet),
         }
+        if version == "brief-rendering-package-v0.4":
+            context = payload["authorized_rendering_context"]
+            assert isinstance(context, dict)
+            context["communication_scope"] = (
+                "reviewed-selected-findings-with-approved-qualifications-v0.1"
+            )
     elif version != "brief-rendering-package-v0.1":
         raise ValueError("unknown rendering package version")
     return {**payload, "package_fingerprint": fingerprint(payload)}
 
 
 def composer_rendering_context(package: dict[str, object]) -> dict[str, object]:
-    """Selected claims/citations only; full evidence is independently available to Fidelity.
+    """Selected message only; full evidence is independently available to Fidelity.
 
-    Required qualifications remain obligations, not permission to reveal other claims.
-    Their semantic compatibility with selection still requires independent review.
+    v0.4 explicitly includes reviewed applicable qualifications in that message.
+    Neither their storage nor applicability permits unrelated/excluded claims;
+    their support and compatibility still require independent review.
     """
     if package["version"] == "brief-rendering-package-v0.1":
         return package
@@ -237,6 +244,7 @@ class BriefFidelityReview(FidelityResponse):
         "brief-fidelity-v0.10",
         "brief-fidelity-v0.11",
         "brief-fidelity-v0.12",
+        "brief-fidelity-v0.13",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     reviewed_at: AwareDatetime
@@ -277,6 +285,7 @@ class BriefComposition(Contract):
         "brief-composition-v0.8",
         "brief-composition-v0.9",
         "brief-composition-v0.10",
+        "brief-composition-v0.11",
     ] = COMPOSER_PROMPT
     schema_version: Literal[
         "final-brief-content-v0.1",
@@ -298,6 +307,7 @@ class BriefComposition(Contract):
         "brief-fidelity-v0.10",
         "brief-fidelity-v0.11",
         "brief-fidelity-v0.12",
+        "brief-fidelity-v0.13",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     attempts: tuple[CompositionAttempt, ...] = Field(min_length=1, max_length=2)
@@ -701,11 +711,15 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
     if qualified and composition.prompt_version == "brief-composition-v0.9":
         active_prompt = "brief-composition-v0.9"
         active_fidelity = "brief-fidelity-v0.11"
+    if qualified and composition.prompt_version == "brief-composition-v0.11":
+        active_prompt = "brief-composition-v0.11"
+        active_fidelity = "brief-fidelity-v0.13"
     if composition.prompt_version != active_prompt:
         raise ValueError("composition prompt version is not active for this input")
     if composition.schema_version != (
         "brief-rendering-response-v0.1"
-        if active_prompt in {"brief-composition-v0.8", "brief-composition-v0.9"}
+        if active_prompt
+        in {"brief-composition-v0.8", "brief-composition-v0.9", "brief-composition-v0.11"}
         else "selected-brief-content-v0.3"
         if partitioned
         else "selected-brief-content-v0.2"

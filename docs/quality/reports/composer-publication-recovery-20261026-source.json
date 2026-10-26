@@ -1,0 +1,69 @@
+{
+  "base_revision": "a14e4c5a36db1f60de861387abcf8bd62f2b55a4",
+  "candidate_state": "LOCAL_UNCOMMITTED_NOT_DEPLOYED",
+  "recorded_at": "2026-10-26T07:00:16.083112+00:00",
+  "source_sha256": {
+    "src/pib/adapters/postgres/final_briefs.py": "1f67af15906f60711d03904fb9c4859be21d09a76d5b8f55cde176be9c2fa277",
+    "src/pib/agents/brief_composer.py": "02ef0c5482f9d8d14cd9981b274e3638d2de8607f4e09d236168b156f40c5424",
+    "src/pib/application/research_capabilities.py": "3f8fc12e4de2cdf585d933fdc10a584f722af3b5c6c10329e8e7f3fb07aa8a34",
+    "src/pib/application/services/research.py": "61024c5e8292441db3ef67a281045ecacb33e31cf1b103d2d5941ea916fc4083",
+    "src/pib/bootstrap/research_execution.py": "b3a2172d0fd964ffd1356ef8134400b85dfa8721d4234b443f11fc1996be5cc5",
+    "tests/integration/test_composer_rights_recovery.py": "1edc253cfb9b4a7fbea4e892dc3c8e8d8753d44647b5b5b364fba7a02d8f3237",
+    "tests/runtime/integrated_research_support.py": "81449eb3c4a9a83bf44812ddfc3bd8a20adf4e4f6565867bca6a5de5ae3dc9b9",
+    "tests/runtime/test_final_brief_workflow.py": "9ca82c63f19784c7f0cc30d9aff09f49c68e0cb706fb36c0e8b69e524502e7a7",
+    "tests/unit/test_composer_rights_recovery.py": "2e364d91a4b312d18c14f98251d09f15d8e8dc712868d600ac277b70dcb0fc19"
+  },
+  "native_runner_snapshot_matches": true,
+  "private_receipt_directory": "local-dev-private/composer-rights-20261026",
+  "receipts": {
+    "unit.xml": {
+      "sha256": "295d3e07a731cd28500117b8ff0e9dbfb9d1dbb726e9e757682f06649305eb63",
+      "tests": 207,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "reviewed-native.xml": {
+      "sha256": "f9e49253ce9373a036871b705ae36dc9f72fd47714fffdd919956a341e97be06",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "reviewed-integration.xml": {
+      "sha256": "384fdc8c952acf8b9586663b94d6fc1beaa6a4cca57a4385d7f7f9ce4201c4c6",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "traceability.xml": {
+      "sha256": "c18fb677e2904cb8ae9e07523fd9a7a9c111c6533bdcf38c1fa1e6d4915745d4",
+      "tests": 45,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "commands": [
+    ".venv-ci/Scripts/python.exe -m pytest tests/unit/test_composer_rights_recovery.py tests/unit/test_final_brief.py tests/unit/test_brief_rendering.py tests/unit/test_brief_disclosure.py tests/unit/test_brief_approved_qualifications.py tests/unit/test_source_passage_release.py tests/unit/test_capability_research_admission.py tests/unit/test_research_product_service.py tests/unit/test_brief_product.py tests/unit/test_attention_correction.py tests/unit/test_bounded_research_correction.py -q",
+    "python -m pytest tests/runtime/test_final_brief_workflow.py -k 'attention-rights or attention-correction-world or partial or inconclusive' -q -p no:cacheprovider --tb=short --junitxml=/results/reviewed-native.xml --basetemp=/results/pytest-reviewed-native",
+    "python -m pytest tests/integration/test_composer_rights_recovery.py tests/integration/test_source_passage_release_postgres.py tests/integration/test_final_briefs.py -q -p no:cacheprovider --tb=short --junitxml=/results/reviewed-integration.xml",
+    "npm test -- ResearchResult.test.tsx",
+    ".venv-ci/Scripts/python.exe -m mypy --platform linux src",
+    ".venv-ci/Scripts/python.exe -m pytest tests/unit/test_quality_traceability.py -q"
+  ],
+  "additional_results": {
+    "frontend": {
+      "pass": 46,
+      "receipt": "tool transcript"
+    },
+    "ruff_check": "PASS",
+    "ruff_format": "PASS",
+    "mypy": "PASS (278 source files)",
+    "paid_dispatches": 0,
+    "deployment": "NOT_RUN",
+    "live_acceptance": "NOT_RUN"
+  },
+  "test_cleanup": "Owned isolated TEST project removed; source and receipts retained; DEV unchanged"
+}

@@ -31,6 +31,7 @@ from pib.core.brief_qualifications import (
     catalog,
     mechanical_coverage,
 )
+from pib.core.errors import PortError
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
@@ -429,6 +430,9 @@ async def assess_attention(
     obligation_consistency: bool = False,
     reference_ownership: bool = False,
     specialization: "SpecializationSession | None" = None,
+    correction: bool = False,
+    correction_admission: Callable[[], Awaitable[None]] | None = None,
+    correction_event: Callable[[str, dict[str, object]], Awaitable[None]] | None = None,
 ) -> AttentionDecision:
     context = AttentionContext.model_validate_json(context.model_dump_json())
     if requirement_semantics and not semantic_meaning:
@@ -486,76 +490,74 @@ async def assess_attention(
         if specialization is not None
         else model
     )
-    proposed = await proposal_model.generate(
-        ModelRequest(
-            operation_ref=decision_ref + ":propose",
-            instructions=(
-                OBLIGATION_PROPOSAL_INSTRUCTIONS
-                if obligation_consistency
-                else MEANING_ATTENTION_INSTRUCTIONS
-                if semantic_meaning
-                else ATTENTION_INSTRUCTIONS
-            )
-            + (
-                REQUIREMENT_SEMANTICS_GUIDANCE
-                if requirement_semantics and not obligation_consistency
-                else ""
-            )
-            + (
-                (
-                    QUALIFICATION_GUIDANCE_V06
-                    if qualification_partitions
-                    else QUALIFICATION_GUIDANCE_V05
-                    if qualification_shared_scope
-                    else QUALIFICATION_GUIDANCE
-                )
-                if qualifications
-                else ""
-            )
-            + (PARTITION_GUIDANCE if qualification_partitions else "")
-            + (
-                SOURCE_SCOPE_GUIDANCE
-                if context.qualification_catalog_version and not semantic_meaning
-                else ""
-            )
-            + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else "")
-            + (REFERENCE_OWNERSHIP_GUIDANCE if reference_ownership else "")
-            + (HISTORY_GUIDANCE if context.historical_context else ""),
-            input_json=json.dumps(payload),
-            prompt_version="attention-proposal-v0.14"
-            if context.historical_context
-            else "attention-proposal-v0.13"
-            if reference_ownership
-            else "attention-proposal-v0.12"
+    proposal_request = ModelRequest(
+        operation_ref=decision_ref + ":propose",
+        instructions=(
+            OBLIGATION_PROPOSAL_INSTRUCTIONS
             if obligation_consistency
-            else "attention-proposal-v0.10"
-            if requirement_semantics
-            else "attention-proposal-v0.9"
+            else MEANING_ATTENTION_INSTRUCTIONS
             if semantic_meaning
-            else "attention-proposal-v0.8"
-            if qualification_mechanical_coverage
-            else "attention-proposal-v0.7"
-            if context.qualification_catalog_version
-            else "attention-proposal-v0.6"
-            if qualification_partitions
-            else "attention-proposal-v0.5"
-            if qualification_shared_scope
-            else "attention-proposal-v0.4"
+            else ATTENTION_INSTRUCTIONS
+        )
+        + (
+            REQUIREMENT_SEMANTICS_GUIDANCE
+            if requirement_semantics and not obligation_consistency
+            else ""
+        )
+        + (
+            (
+                QUALIFICATION_GUIDANCE_V06
+                if qualification_partitions
+                else QUALIFICATION_GUIDANCE_V05
+                if qualification_shared_scope
+                else QUALIFICATION_GUIDANCE
+            )
             if qualifications
-            else ATTENTION_PROMPT_VERSION,
-            output_schema_version="attention-v0.4"
-            if semantic_meaning
-            else "attention-v0.3"
-            if qualification_partitions
-            else "attention-v0.2"
-            if qualifications
-            else ATTENTION_VERSION,
-            max_output_tokens=min(
-                5000 if qualifications or semantic_meaning else 4096, max_output_tokens
-            ),
+            else ""
+        )
+        + (PARTITION_GUIDANCE if qualification_partitions else "")
+        + (
+            SOURCE_SCOPE_GUIDANCE
+            if context.qualification_catalog_version and not semantic_meaning
+            else ""
+        )
+        + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else "")
+        + (REFERENCE_OWNERSHIP_GUIDANCE if reference_ownership else "")
+        + (HISTORY_GUIDANCE if context.historical_context else ""),
+        input_json=json.dumps(payload),
+        prompt_version="attention-proposal-v0.14"
+        if context.historical_context
+        else "attention-proposal-v0.13"
+        if reference_ownership
+        else "attention-proposal-v0.12"
+        if obligation_consistency
+        else "attention-proposal-v0.10"
+        if requirement_semantics
+        else "attention-proposal-v0.9"
+        if semantic_meaning
+        else "attention-proposal-v0.8"
+        if qualification_mechanical_coverage
+        else "attention-proposal-v0.7"
+        if context.qualification_catalog_version
+        else "attention-proposal-v0.6"
+        if qualification_partitions
+        else "attention-proposal-v0.5"
+        if qualification_shared_scope
+        else "attention-proposal-v0.4"
+        if qualifications
+        else ATTENTION_PROMPT_VERSION,
+        output_schema_version="attention-v0.4"
+        if semantic_meaning
+        else "attention-v0.3"
+        if qualification_partitions
+        else "attention-v0.2"
+        if qualifications
+        else ATTENTION_VERSION,
+        max_output_tokens=min(
+            5000 if qualifications or semantic_meaning else 4096, max_output_tokens
         ),
-        proposal_type,
     )
+    proposed = await proposal_model.generate(proposal_request, proposal_type)
     await revalidate()
     proposal = proposal_type.model_validate(proposed.output)
     review_input: dict[str, object] = {
@@ -581,68 +583,162 @@ async def assess_attention(
         if specialization is not None
         else model
     )
-    reviewed = await review_model.generate(
-        ModelRequest(
-            operation_ref=decision_ref + ":review",
-            instructions=(
-                OBLIGATION_REVIEW_INSTRUCTIONS
-                if obligation_consistency
-                else ATTENTION_REVIEW_INSTRUCTIONS + MEANING_REVIEW_GUIDANCE
-                if semantic_meaning
-                else ATTENTION_REVIEW_INSTRUCTIONS
-            )
-            + (
-                REQUIREMENT_SEMANTICS_GUIDANCE
-                if requirement_semantics and not obligation_consistency
-                else ""
-            )
-            + (QUALIFICATION_REVIEW_GUIDANCE if qualifications else "")
-            + (PARTITION_REVIEW_GUIDANCE if qualification_partitions else "")
-            + (
-                SOURCE_SCOPE_GUIDANCE
-                if context.qualification_catalog_version and not semantic_meaning
-                else ""
-            )
-            + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else "")
-            + (REFERENCE_OWNERSHIP_GUIDANCE if reference_ownership else "")
-            + (HISTORY_GUIDANCE if context.historical_context else ""),
-            input_json=json.dumps(review_input),
-            prompt_version="attention-review-v0.13"
-            if context.historical_context
-            else "attention-review-v0.12"
-            if reference_ownership
-            else "attention-review-v0.11"
+    review_request = ModelRequest(
+        operation_ref=decision_ref + ":review",
+        instructions=(
+            OBLIGATION_REVIEW_INSTRUCTIONS
             if obligation_consistency
-            else "attention-review-v0.9"
-            if requirement_semantics
-            else "attention-review-v0.8"
+            else ATTENTION_REVIEW_INSTRUCTIONS + MEANING_REVIEW_GUIDANCE
             if semantic_meaning
-            else "attention-review-v0.7"
-            if qualification_mechanical_coverage
-            else "attention-review-v0.6"
-            if context.qualification_catalog_version
-            else "attention-review-v0.5"
-            if qualification_partitions
-            else "attention-review-v0.4"
-            if qualifications
-            else ATTENTION_REVIEW_PROMPT_VERSION,
-            output_schema_version="attention-review-v0.4"
-            if semantic_meaning
-            else "attention-review-v0.3"
-            if qualification_partitions
-            else "attention-review-v0.2"
-            if qualifications
-            else ATTENTION_REVIEW_VERSION,
-            max_output_tokens=min(3500, max_output_tokens),
-        ),
-        review_type,
+            else ATTENTION_REVIEW_INSTRUCTIONS
+        )
+        + (
+            REQUIREMENT_SEMANTICS_GUIDANCE
+            if requirement_semantics and not obligation_consistency
+            else ""
+        )
+        + (QUALIFICATION_REVIEW_GUIDANCE if qualifications else "")
+        + (PARTITION_REVIEW_GUIDANCE if qualification_partitions else "")
+        + (
+            SOURCE_SCOPE_GUIDANCE
+            if context.qualification_catalog_version and not semantic_meaning
+            else ""
+        )
+        + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else "")
+        + (REFERENCE_OWNERSHIP_GUIDANCE if reference_ownership else "")
+        + (HISTORY_GUIDANCE if context.historical_context else ""),
+        input_json=json.dumps(review_input),
+        prompt_version="attention-review-v0.13"
+        if context.historical_context
+        else "attention-review-v0.12"
+        if reference_ownership
+        else "attention-review-v0.11"
+        if obligation_consistency
+        else "attention-review-v0.9"
+        if requirement_semantics
+        else "attention-review-v0.8"
+        if semantic_meaning
+        else "attention-review-v0.7"
+        if qualification_mechanical_coverage
+        else "attention-review-v0.6"
+        if context.qualification_catalog_version
+        else "attention-review-v0.5"
+        if qualification_partitions
+        else "attention-review-v0.4"
+        if qualifications
+        else ATTENTION_REVIEW_PROMPT_VERSION,
+        output_schema_version="attention-review-v0.4"
+        if semantic_meaning
+        else "attention-review-v0.3"
+        if qualification_partitions
+        else "attention-review-v0.2"
+        if qualifications
+        else ATTENTION_REVIEW_VERSION,
+        max_output_tokens=min(3500, max_output_tokens),
     )
+    reviewed = await review_model.generate(review_request, review_type)
     await revalidate()
     review = review_type.model_validate(reviewed.output)
     decided = now()
-    validate_attention(
-        context, proposal, review, decided, requirement_semantics=requirement_semantics
-    )
+
+    async def emit(status: str, reason: str) -> None:
+        if correction_event is not None:
+            await correction_event(
+                status,
+                {
+                    "reason": reason,
+                    "review_fingerprint": fingerprint(review.model_dump(mode="json")),
+                    "categories": sorted({o.category for o in review.objections}),
+                    "attempt": 1,
+                },
+            )
+
+    try:
+        validate_attention(
+            context, proposal, review, decided, requirement_semantics=requirement_semantics
+        )
+    except ValueError as error:
+        # Structural, authority and provenance errors are never routed as semantic repair.
+        if str(error) != "attention independent review veto":
+            raise
+        material = [o for o in review.objections if o.severity != "MINOR"]
+        actionable = bool(material) and all(
+            o.severity == "MATERIAL"
+            and o.category in {"OMISSION", "OBLIGATION", "CONSOLIDATION", "RELEVANCE"}
+            for o in material
+        )
+        if not correction or not actionable:
+            await emit("declined", "DISABLED" if not correction else "NON_REPAIRABLE_REVIEW")
+            raise
+        await emit("requested", "ACTIONABLE_REVIEW")
+        if correction_admission is not None:
+            try:
+                await correction_admission()
+            except Exception as admission_error:
+                await emit(
+                    "declined",
+                    admission_error.error.code
+                    if isinstance(admission_error, PortError)
+                    else "RESOURCE_OR_CONTEXT_ADMISSION_FAILED",
+                )
+                raise
+        await revalidate()
+        correction_payload = {
+            "full_context": payload,
+            "prior_proposal": proposal.model_dump(mode="json"),
+            "independent_review": review.model_dump(mode="json"),
+        }
+        if len(json.dumps(correction_payload).encode()) > 192000:
+            await emit("declined", "FEEDBACK_OVERFLOW")
+            raise ValueError("attention correction feedback exceeds byte bound") from error
+        await emit("started", "ADMITTED")
+        proposal_request = proposal_request.model_copy(
+            update={
+                "operation_ref": decision_ref + ":correct",
+                "input_json": json.dumps(correction_payload),
+                "prompt_version": proposal_request.prompt_version + "-correction-v0.1",
+                "instructions": proposal_request.instructions
+                + (
+                    "\nOne correction using only the unchanged admitted context. Examine the cited "
+                    "objections against evidence and qualification policy; "
+                    "the reviewer may be wrong. "
+                    "Repair supported scope/qualification assignments or explain a supported "
+                    "alternative. "
+                    "Do not invent evidence, omit binding caveats, "
+                    "or assume publication permission."
+                ),
+            }
+        )
+        proposed = await proposal_model.generate(proposal_request, proposal_type)
+        await revalidate()
+        proposal = proposal_type.model_validate(proposed.output)
+        review_input = {"full_context": payload, "proposal": proposal.model_dump(mode="json")}
+        if obligation_consistency:
+            assert isinstance(proposal, AttentionProposalV04)
+            review_input = obligation_review_input(context, proposal)
+        if qualification_mechanical_coverage:
+            assert isinstance(proposal, AttentionProposalV03)
+            review_input["mechanical_coverage"] = attention_mechanical_coverage(context, proposal)
+        if len(json.dumps(review_input).encode()) > 192000:
+            raise ValueError("attention independent review input exceeds byte bound") from error
+        review_request = review_request.model_copy(
+            update={
+                "operation_ref": decision_ref + ":correct-review",
+                "input_json": json.dumps(review_input),
+            }
+        )
+        reviewed = await review_model.generate(review_request, review_type)
+        await revalidate()
+        review = review_type.model_validate(reviewed.output)
+        decided = now()
+        try:
+            validate_attention(
+                context, proposal, review, decided, requirement_semantics=requirement_semantics
+            )
+        except ValueError:
+            await emit("failed", "CORRECTED_REVISION_REJECTED")
+            raise
+        await emit("completed", "FRESH_REVIEW_ACCEPTED")
     return AttentionDecision(
         version="attention-v0.4"
         if semantic_meaning
@@ -670,7 +766,7 @@ async def assess_attention(
         ),
         proposal=proposal,
         review=review,
-        operation_refs=(decision_ref + ":propose", decision_ref + ":review"),
+        operation_refs=(proposal_request.operation_ref, review_request.operation_ref),
         provider_models=(
             f"{proposed.provider}/{proposed.model}",
             f"{reviewed.provider}/{reviewed.model}",

@@ -18,6 +18,7 @@ MANIFEST = "docs/research/search-provider-atlas/closure-20261010/integrity.json"
 VERIFIER = "docs/research/search-provider-atlas/closure-20261010/verify_closure.py"
 WORKFLOW = ".github/workflows/atlas-closure-checks.yml"
 WORKFLOW_CAPTURE = ".github/atlas-history/atlas-closure-checks-20261010.yml.snapshot"
+ATTRIBUTES_CAPTURE = ".github/atlas-history/gitattributes-20261010.snapshot"
 
 
 def git(root: Path, *args: str) -> bytes:
@@ -30,7 +31,13 @@ def verify_current(root: Path, frozen_manifest: bytes) -> int:
         raise ValueError("historical manifest bytes changed")
     manifest = json.loads(frozen_manifest)
     for name, expected in manifest.items():
-        preserved_name = WORKFLOW_CAPTURE if name == WORKFLOW else name
+        # Active repository attributes evolve just like the active workflow.
+        # Verify their original capture against the immutable manifest, not a
+        # rehashed current policy or a weakened frozen-evidence comparison.
+        preserved_name = {
+            WORKFLOW: WORKFLOW_CAPTURE,
+            ".gitattributes": ATTRIBUTES_CAPTURE,
+        }.get(name, name)
         path = (root / preserved_name).resolve()
         if not path.is_relative_to(root.resolve()) or not path.is_file():
             raise ValueError(f"missing/escaping historical artifact: {name}")

@@ -11,6 +11,7 @@ from uuid import uuid4
 import httpx
 import pytest
 
+from pib.adapters.postgres.database import Database
 from pib.core.errors import PortError
 from tests.capability_support import set_capabilities
 
@@ -71,13 +72,16 @@ async def attribution(case):
 
 async def domain_journey(case):
     app, research, program = module.application(DSN)
-    if os.environ.get("PIB_TEST_RES_FINAL_FLOW") == "1":
-        await set_capabilities(
-            app.database,
-            enable_brief_composition=True,
-            enable_recurring_monitoring=True,
-            enable_attention_intelligence=True,
-        )
+    final_flow = os.environ.get("PIB_TEST_RES_FINAL_FLOW") == "1"
+    # Shared TEST capability state can outlive the preceding composition journey.
+    # Research-only witnesses must not reserve calls for an unintended Composer.
+    await set_capabilities(
+        app.database,
+        enable_brief_composition=final_flow,
+        enable_recurring_monitoring=final_flow,
+        enable_attention_intelligence=final_flow,
+        enable_world_knowledge=False,
+    )
     await module.portfolio.base.install(app, program)
     authentication = journey.Authentication()
     product = journey.product_api(app, authentication)
@@ -309,12 +313,27 @@ def test_skill_and_complementary_provider_selection_survive_durable_review(
 
 
 @pytest.mark.parametrize("case", ["ai", "cricket", "unsupported-certainty"])
+@pytest.mark.parametrize("previous_composition_enabled", [False, True])
 def test_platform_domain_policy_owns_selection_review_and_publication_without_legacy_grants(
-    monkeypatch, module_worker, case
+    monkeypatch, module_worker, case, previous_composition_enabled
 ):
     monkeypatch.setenv("PIB_TEST_RES_PLATFORM_POLICY", "1")
     monkeypatch.setenv("PIB_TEST_RES_MODULE_CASE", case)
     monkeypatch.setenv("PIB_TEST_PORTFOLIO_CASE", "sequential-complement")
+
+    async def preceding_settings():
+        database = Database(DSN)
+        try:
+            await set_capabilities(
+                database,
+                enable_brief_composition=previous_composition_enabled,
+                enable_attention_intelligence=False,
+                enable_world_knowledge=False,
+            )
+        finally:
+            await database.close()
+
+    journey.run(preceding_settings())
     module_worker()
     run_ref = journey.run(domain_journey(case))
     assert run_ref.startswith("res_")

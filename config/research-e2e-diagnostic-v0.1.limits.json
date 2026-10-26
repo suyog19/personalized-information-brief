@@ -1,0 +1,11 @@
+{
+  "max_model_calls": 20,
+  "max_total_tokens": 500000,
+  "max_output_tokens": 20000,
+  "max_tool_calls": 12,
+  "max_steps": 30,
+  "operation_timeout_seconds": 300,
+  "max_cost_usd": 2.0,
+  "max_attempts": 1,
+  "max_clarifications": 3
+}

@@ -1,3 +1,6 @@
 # Hash-protected offline fixtures must survive Windows checkout byte-for-byte.
 *.json text eol=lf
 contracts/** text eol=lf
+
+# Preserve the inherited CRLF manifest without rewriting frozen evidence.
+/integrity.json -text whitespace=trailing-space,space-before-tab,cr-at-eol

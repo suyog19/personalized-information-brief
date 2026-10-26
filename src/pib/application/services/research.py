@@ -142,6 +142,15 @@ class ResearchApplicationService:
                 before.capability_versions.get("platform-iam")
                 != after.capability_versions.get("platform-iam")
             )
+        if any(
+            after.capability_versions.get(key)
+            and before.capability_versions.get(key) != after.capability_versions.get(key)
+            for key in ("discovery-metadata", "supporting-quote-whitespace")
+        ):
+            # An explicit owner rerun may test a corrected input boundary.
+            # Financial settlement and allowed failure class were checked above;
+            # the normal start path still checks current owner/version/rights.
+            return True
         if (
             self.program.attention_approval_ref
             and before.capability_versions.get("attention")
@@ -150,6 +159,7 @@ class ResearchApplicationService:
                 after.capability_versions.get(key)
                 and before.capability_versions.get(key) != after.capability_versions.get(key)
                 for key in (
+                    "attention-correction",
                     "attention-proposal-prompt",
                     "attention-review-prompt",
                     "attention-qualifications",
@@ -583,6 +593,24 @@ class ResearchApplicationService:
                         if receipt
                         else "NOT_COMPOSED"
                     )
+                    if receipt and not knowledge_blocked:
+                        final_event = next(
+                            (
+                                e
+                                for e in await self.sessions.events(principal, run_ref)
+                                if e.get("kind") == "brief.publication.completed"
+                            ),
+                            None,
+                        )
+                        if final_event:
+                            result = final_event["data"]
+                            view["publication"] = {
+                                "eligible": result["disposition"] == "PUBLISHED",
+                                "disposition": result["disposition"],
+                                "reason": "Final brief durably published after publication gates."
+                                if result["disposition"] == "PUBLISHED"
+                                else "Final brief withheld: " + result["reason"],
+                            }
             if diagnostics:
                 view["events"] = list(await self.sessions.events(principal, run_ref))
                 if self.final_briefs is not None:
@@ -595,6 +623,27 @@ class ResearchApplicationService:
                     "A technical failure stopped this run. "
                     "An uncertain charged operation will not be automatically repeated."
                 )
+                if completion is not None:
+                    events = await self.sessions.events(principal, run_ref)
+                    attention_failure = next(
+                        (e for e in events if e.get("kind") == "attention.failed"), None
+                    )
+                    if attention_failure is not None:
+                        category = attention_failure.get("data", {}).get("failure_category")
+                        view["publication_stopped_at"] = "ATTENTION"
+                        if category == "INDEPENDENT_REVIEW_VETO":
+                            view["error"] = (
+                                "Independent Attention review rejected the communication proposal. "
+                                "The reviewed research is retained; no final brief was published."
+                            )
+                        elif isinstance(category, str) and category.startswith(
+                            "ATTENTION_CORRECTION_"
+                        ):
+                            view["error"] = (
+                                "Attention correction could not proceed within the remaining "
+                                "resources. The reviewed research is retained; "
+                                "no final brief was published."
+                            )
             await self.sessions.retained_record(principal, run_ref)
             await self.rights.revalidate_evidence(principal, run_ref)
             if self.world_knowledge:
@@ -616,6 +665,7 @@ class ResearchApplicationService:
                 knowledge_proposal=None,
                 knowledge_commit=None,
                 composition=None,
+                publication_stopped_at=None,
             )
             view["publication"] = {
                 "eligible": False,

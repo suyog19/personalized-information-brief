@@ -221,3 +221,65 @@ def test_brief_history_screens_split_findings_with_hidden_assessment_references(
     )
     historical = brief_context(brief)
     assert all(f.claim == WITHHELD_PASSAGE for f in historical.findings)
+
+
+@pytest.mark.parametrize("published", [True, False])
+def test_history_restores_bound_citation_metadata_before_validation(published):
+    import asyncio
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from pib.application.research_history import ResearchHistory, brief_context
+    from tests.unit.test_brief_product import product_fixture
+
+    _, _, _, _, repository, _, _ = product_fixture()
+    brief = repository.value
+    source = brief.observations[0]
+    # A restricted excerpt can overlap an otherwise authorized citation URL.
+    url = "https://source.example/restricted/source/passage"
+    source = source.model_copy(update={"source_url": url, "excerpt": url})
+    original = brief.outcome.findings[0]
+    outcome = brief.outcome.model_copy(
+        update={"findings": (original.model_copy(update={"claim": url}),)}
+    )
+    brief = brief.model_copy(
+        update={
+            "outcome": outcome,
+            "observations": (source,),
+            "permits": tuple(
+                p.model_copy(update={"display_excerpt": False}) for p in brief.permits
+            ),
+        }
+    )
+    if published:
+        result = brief_context(brief)
+    else:
+        completion = SimpleNamespace(
+            proposal=SimpleNamespace(outcome=outcome, world_knowledge=None), disposition="WITHHELD"
+        )
+        sessions = SimpleNamespace(
+            launch=AsyncMock(
+                return_value=SimpleNamespace(
+                    admission=SimpleNamespace(tracking_ref="tracking:test", intent=brief.intent),
+                    focused_scope=None,
+                )
+            ),
+            retained_record=AsyncMock(),
+            completion=AsyncMock(return_value=completion),
+            observations=AsyncMock(return_value=brief.observations),
+            permits=AsyncMock(return_value=brief.permits),
+        )
+        research = SimpleNamespace(
+            _owned=AsyncMock(),
+            _allowed=AsyncMock(return_value=True),
+            briefs=None,
+            sessions=sessions,
+            rights=SimpleNamespace(revalidate_evidence=AsyncMock()),
+        )
+        history = ResearchHistory(research, None)
+        result = asyncio.run(history.assemble(None, "tracking:test", (brief.run_ref,)))[0]
+        sessions.retained_record.assert_awaited_once()
+        research.rights.revalidate_evidence.assert_awaited_once()
+    assert str(result.source_attribution[0].source_url) == url
+    assert result.findings[0].claim == WITHHELD_PASSAGE
+    assert result.authority == "HISTORICAL_CONTEXT_ONLY"

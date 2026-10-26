@@ -1,4 +1,32 @@
+**25 October 2026: World review authority handoff.** New research admissions give
+synthesis and independent review the same application-allocated World identity pool.
+Allocation is not evidence or publication permission; unauthorized IDs and independent
+vetoes remain blocked. Date-only source timestamps require an explicit precision
+qualification. [Diagnosis, verification and local deployment](../implementation/world-review-authority-v0.1.md).
+
+**25 October 2026: discovery metadata recovery.** Optional metadata problems and
+malformed individual search results are isolated so usable candidates can continue
+through normal research. No charge replay or new live research is triggered.
+[Scope, tests and local DEV deployment](../implementation/discovery-metadata-recovery-v0.1.md).
+
+**25 October 2026: approved-qualification rendering.** The versioned composer handoff
+includes selected findings with their reviewed applicable qualifications. Independent
+fidelity and excluded-information publication vetoes remain mandatory.
+[Scope, verification and local DEV readiness](../implementation/approved-qualification-rendering-v0.1.md).
+
+**25 October 2026: bounded research correction v0.2.** New admissions can use one
+retained-evidence correction with complete cited objections, fresh independent review
+and explicit resource admission. Publication and financial safeguards remain mandatory.
+[Implementation, verification and local deployment](../implementation/bounded-research-correction-v0.1.md).
+
 # Local PIB development
+
+Temporary [research diagnostic profile v0.1](research-e2e-diagnostic-v0.1.md) is an
+explicit opt-in for an owner-approved new programme. It is not a launcher default
+or spending authority. Owner-authorized deployment to the existing DEV installation
+is complete; the owner will trigger the UI test. See the deployment record for the
+active image, private configuration, SSO expiry and UI retry limitation. Ordinary
+simulated startup is unchanged.
 
 > Epic #117 local candidate: nine capability switches default OFF and use the existing
 > Admin page. This feature branch has focused unpaid browser acceptance using
@@ -14,9 +42,9 @@ Desktop's amd64 emulation. Native ARM containers have not been validated.
 The first build downloads dependencies/images; allow a few minutes. Host Node/npm,
 PIB Python packages, AWS and provider keys are unnecessary for default startup.
 
-After successful promotion, `main` is the authoritative development baseline for
-new team checkouts and feature PRs. Until promotion completes, use the existing
-`sj-integrated` baseline instead; the `main` commands below apply after promotion.
+Use `main` as the authoritative development baseline for new team checkouts and
+feature PRs. `sj-integrated` is historical. The capstone stabilization candidate
+remains separate until its PR passes checks and receives owner merge approval.
 
 ```sh
 git clone --branch main https://github.com/suyog19/personalized-information-brief.git pib-local

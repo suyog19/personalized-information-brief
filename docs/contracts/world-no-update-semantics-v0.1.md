@@ -217,3 +217,55 @@ The only new paid scope is B against persisted A, at most seven attempts / USD 0
 the original USD 5 ceiling including all prior unresolved reservations and full USD 1 CI hold.
 A is not rerun. A material semantic, safety, integrity or operational failure stops that
 execution without another remediation cycle. Cluster acceptance and merge remain owner decisions.
+
+
+## Retained-evidence correction policy v0.2, 25 October 2026
+
+New research admissions pin `research-revision:v0.2`. Eligibility for one correction
+is independent of unused investigation tools. Existing six exact repair classes
+(`support`, `unsupported_inference`, `coverage`, `missing_recognition`,
+`missing_reconciliation`, `missing_factual_change`) are communicated in the versioned
+reviewer guidance. Unknown/critical/security/privacy/authority/integrity objections
+and unresolved continuity/duplicate vetoes remain ineligible. Historical reviews are
+not relabelled; v0.1 launches retain the prior execution route and reviewer guidance.
+
+An optional `ResearchInput.correction_feedback` envelope, version
+`research-correction-feedback-v0.1`, carries the exact original assessment reference,
+full assessment fingerprint and all cited issues (at most 30; 32,768 UTF-8 bytes).
+Overflow refuses correction rather than dropping objections. Absent feedback retains
+legacy serialization. Feedback is part of the investigation fingerprint supplied to
+synthesis and independent review; it is an objection, never source evidence.
+
+One corrected proposal uses admitted retained evidence only, zero new external tools,
+and a distinct durable synthesis/review identity. Full independent review and all
+normal World/Attention/composition/fidelity/publication guards apply. A second material
+rejection ends the route. Pre-dispatch resource refusal preserves the original veto;
+ambiguous provider failures retain existing financial reservations and failure semantics.
+Calls/steps/selector headroom and current token/cost/programme reservations are checked;
+future request size remains conditional, not an unconditional promise of completion.
+Focused research retains its earlier policy. Advisory correction declines an unknown
+privacy-wrapper execution envelope without bypassing the privacy wrapper.
+[Implementation and verification](../implementation/bounded-research-correction-v0.1.md).
+
+
+## Application allocation review context v0.1, 25 October 2026
+
+New launches pin `world-review-authority:v0.1`. When World is available, an optional
+`ResearchInput.world_authority_version=v0.1` enables the `world_authorization` packet
+(version `world-review-authority-v0.1`): run identity, actual capability availability
+and the exact `new_world_identity_refs` supplied to synthesis. Refs must be unique
+and a subset of the existing deterministic application allocation pool. Proposed
+new IDs must occur in the supplied pool. Consumed World context and run/availability
+must match the reviewed proposal before dispatch. The packet is included in the
+existing sufficiency investigation fingerprint. Legacy inputs omit the optional
+field/packet and retain their old projection and prompt suffixes.
+
+This communicates existing allocation authority; it grants no new promotion,
+evidence, source-rights, semantic continuity, merge or publication authority.
+Independent rejection and deterministic World commit/publication checks remain
+mandatory. Existing authorization objections are not made automatically repairable.
+Historical results are unchanged; no accepted World update or Signal is required
+without evidence. The versioned synthesis/review guidance preserves source temporal
+precision: a date-only anchor must explicitly retain unknown time/timezone and must
+not be presented as an established UTC-midnight publication/effective event instant.
+[Implementation and verification](../implementation/world-review-authority-v0.1.md).

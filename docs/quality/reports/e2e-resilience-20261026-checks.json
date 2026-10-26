@@ -1,0 +1,109 @@
+{
+  "version": "e2e-resilience-evidence-20261026",
+  "base_revision": "58b09f1b5658c19df47fb88d3a8f5064df6dea6e",
+  "source_manifest": "docs/quality/reports/e2e-resilience-20261026-source.json",
+  "source_manifest_sha256": "103ed52bf5047c966e77a5791603c8e71e3bb2296851dd531f7329e290c46ccb",
+  "unit": {
+    "tests": 3094,
+    "passed": 3027,
+    "failed": 0,
+    "skipped": 67,
+    "receipt_path": "local-dev-private/resilience-20261026/unit-complete.xml",
+    "receipt_sha256": "e6180236b039c22f9ab4b37b70a8bb621144588c395bb0ea51b11508fe396ea8"
+  },
+  "native_campaign_v2": {
+    "tests": 11,
+    "passed": 9,
+    "failed": 2,
+    "skipped": 0,
+    "receipt_path": "local-dev-private/resilience-20261026/runtime-v2.xml",
+    "receipt_sha256": "a2c17134bdc7e9c18137f3ea9af0ab4d84748ddc212b4031f04117e63057f95f"
+  },
+  "native_targeted_v3": {
+    "tests": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "receipt_path": "local-dev-private/resilience-20261026/runtime-v3-resource.xml",
+    "receipt_sha256": "f679b168bd3911caf13bc86f429169152467a4825bd6bbe3bcd96e366bf73831"
+  },
+  "native_latest_per_selector": {
+    "tests.runtime.test_final_brief_workflow::test_durable_final_composition_history_and_withholding[partial]": {
+      "result": "PASS",
+      "receipt": "runtime-v2.xml"
+    },
+    "tests.runtime.test_final_brief_workflow::test_durable_final_composition_history_and_withholding[inconclusive]": {
+      "result": "PASS",
+      "receipt": "runtime-v2.xml"
+    },
+    "tests.runtime.test_final_brief_workflow::test_durable_final_composition_history_and_withholding[research-veto]": {
+      "result": "PASS",
+      "receipt": "runtime-v3-resource.xml"
+    },
+    "tests.runtime.test_final_brief_workflow::test_durable_final_composition_history_and_withholding[attention]": {
+      "result": "PASS",
+      "receipt": "runtime-v2.xml"
+    },
+    "tests.runtime.test_final_brief_workflow::test_durable_final_composition_history_and_withholding[attention-world]": {
+      "result": "PASS",
+      "receipt": "runtime-v2.xml"
+    },
+    "tests.runtime.test_final_brief_workflow::test_durable_final_composition_history_and_withholding[attention-correction-world]": {
+      "result": "PASS",
+      "receipt": "runtime-v2.xml"
+    },
+    "tests.runtime.test_final_brief_workflow::test_durable_final_composition_history_and_withholding[attention-correction-reject]": {
+      "result": "PASS",
+      "receipt": "runtime-v2.xml"
+    },
+    "tests.runtime.test_final_brief_workflow::test_durable_final_composition_history_and_withholding[attention-correction-resource]": {
+      "result": "PASS",
+      "receipt": "runtime-v3-resource.xml"
+    },
+    "tests.runtime.test_final_brief_workflow::test_durable_final_composition_history_and_withholding[attention-unrenderable]": {
+      "result": "PASS",
+      "receipt": "runtime-v2.xml"
+    },
+    "tests.runtime.test_final_brief_workflow::test_durable_final_composition_history_and_withholding[correction-attention-world]": {
+      "result": "PASS",
+      "receipt": "runtime-v2.xml"
+    },
+    "tests.runtime.test_final_brief_workflow::test_durable_final_composition_history_and_withholding[correction-persistent]": {
+      "result": "PASS",
+      "receipt": "runtime-v2.xml"
+    }
+  },
+  "integration": {
+    "tests": 50,
+    "passed": 50,
+    "failed": 0,
+    "skipped": 0,
+    "receipt_path": "local-dev-private/resilience-20261026/integration-v3.xml",
+    "receipt_sha256": "e3c9d8057dca06a7ffba8a75d9ffd091ea861f6b151f1ffb98b1c3163235fe15"
+  },
+  "frontend": {
+    "unit_passed": 162,
+    "unit_files": 14,
+    "typescript_vite_build": "PASS",
+    "chrome_browser_passed": 3,
+    "fixture_scope": "Synthetic routes; no live semantic/manual acceptance."
+  },
+  "static_checks": {
+    "ruff_check": "PASS",
+    "ruff_format": "PASS",
+    "mypy_linux_target": "PASS (278 source files)",
+    "git_diff_check": "PASS"
+  },
+  "new_paid_exposure_usd": 0,
+  "live_semantic_acceptance": "NOT_RUN",
+  "manual_owner_browser_acceptance": "NOT_RUN",
+  "formal_nfr_state": "All 11 PROPOSED / NOT_RUN; no numerical target or acceptance change.",
+  "historical_attention_review": "UNAVAILABLE; owner-described six-finding/two-shared-caveat fixture is constructed, not exact replay.",
+  "final_traceability_tests": {
+    "passed": 45,
+    "failed": 0,
+    "receipt_path": "local-dev-private/resilience-20261026/traceability-final.log",
+    "receipt_sha256": "45932095102e8c78b4a58c8281484fd1bc1d6980992153f7648e3bd2d152a540"
+  },
+  "test_resource_cleanup": "Disposable TEST containers, volumes and network removed; DEV installation image/services unchanged."
+}

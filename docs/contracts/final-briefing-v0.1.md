@@ -312,3 +312,39 @@ semantics. Legacy records and serialization remain unchanged when new metadata i
 absent. Internal evidence remains bounded by programme/research retention and the
 existing independent evaluation, privacy and publication controls. Disabling global
 storage blocks new content writes relying on it without deleting historical evidence.
+
+
+## Approved qualification rendering extension, 25 October 2026
+
+Owner-approved `brief-qualified-rendering:v0.1` uses rendering package v0.4,
+composer v0.11 and mandatory independent fidelity v0.13. The reviewed selected
+message includes selected findings and their applicable approved date, attribution,
+scope, uncertainty and limitation qualifications even when those details are stored
+outside the finding claim. The writer composes that message; it does not reselect
+relevance or infer new facts. Existing exact qualification/citation controls remain.
+
+Qualification applicability or an upstream ACCEPT never permits unrelated or
+DEFER/SUPPRESS disclosure. Concrete contradictions or inseparable prohibited facts
+still require cited UNRENDERABLE; storage separation alone does not. Independent
+fidelity checks full evidence and selection and retains its factual/permission veto.
+Application publication authority, financial ceilings, rights, privacy and retention
+remain unchanged. New version pairs are explicitly validated; legacy pinned optional
+snapshots and earlier packages retain their prior behavior. This does not activate
+the quarantined semantic-meaning path or change Agent #1.
+[Implementation, replay and deployment evidence](../implementation/approved-qualification-rendering-v0.1.md).
+
+## Composer publication-rights correction candidate, 26 October 2026
+
+Owner-requested `brief-source-rights-correction:v0.1` reuses the existing two-attempt
+Composer bound for one eligible rights correction. After independent Fidelity
+accepts an attempt, the existing source-passage release validator may supply only
+affected fields from that attempted communication as private correction feedback.
+Rewording must preserve permitted facts, citations, attribution and all required
+qualifications. A revised communication needs a new independent Fidelity review and
+the same binding rights check. Current rights and exact Runtime/programme admission
+still apply; no display permission or broader disclosure is inferred from retention.
+The final storage veto remains authoritative. The actual PUBLISHED/WITHHELD outcome
+is recorded atomically with final storage through existing research events. Prior
+pinned behavior and immutable historical runs are preserved. This does not extend
+the quarantined semantic-meaning rendering contract or authorize a live run.
+[Candidate verification and limits](../quality/reports/composer-publication-recovery-20261026.md).

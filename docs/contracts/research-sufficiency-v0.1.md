@@ -60,3 +60,23 @@ the admitted excerpt length and offset. It can overlap inspected text after edge
 whitespace removal, and cannot skip unseen characters. Input validation rejects
 forged values; old records omit the optional field. Research v0.8 uses this locator
 and reconciles actual-measurement conflicts with the overall Partial assessment.
+
+
+## Supporting-passage layout clarification, 26 October 2026
+
+New admissions pin `supporting-quote-whitespace:v0.2`. Passage membership normalizes
+CRLF to LF and caps LF runs of three or more at two LF. It preserves every
+horizontal whitespace character, indentation, and single-line/paragraph boundary.
+It does not join lines/tokens, change words/punctuation/case/Unicode, or rewrite
+original source, quote, fingerprints or verification receipts. Other quote/span
+validators remain unchanged.
+
+Layout membership does not establish semantic equivalence: blank-line counts in
+literal or structured data may matter. The opt-in independent-review supplement
+and prompt suffix `quote-layout-v0.2` require review of the ORIGINAL source/quote,
+with material altered support rejected or left unsupported unless verified.
+Mandatory rights/privacy/authority/publication vetoes remain binding. Legacy
+reviewer instructions are unchanged. This clarifies bounded passage verification,
+not sufficiency, canonical semantics or owner acceptance. The earlier uncommitted
+v0.1 all-ASCII-whitespace candidate was narrowed after independent review.
+[Closure and independent findings](../quality/reports/e2e-resilience-closure-20261026.md).

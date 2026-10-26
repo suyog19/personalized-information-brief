@@ -5,6 +5,7 @@ Authentication, authorization, semantic evidence review and persistence fences
 are separate boundary responsibilities.
 """
 
+import re
 from enum import StrEnum
 from typing import Annotated
 
@@ -209,9 +210,13 @@ def validate_briefing_references(
             raise ValueError("evidence assessment has missing source")
         if any(ref not in source_by_ref for ref in item.competing_observation_refs):
             raise ValueError("evidence assessment has missing competing source")
-        # Exact passage membership proves provenance, not claim entailment.
+        # Compare only line-ending/excess-blank-line layout; retain both originals.
+        # Preserve indentation, horizontal whitespace and single/paragraph boundaries.
+        # Membership is provenance, never semantic equivalence: review the originals.
         if item.supporting_excerpt is not None and (
-            source.excerpt is None or item.supporting_excerpt not in source.excerpt
+            source.excerpt is None
+            or re.sub(r"\n{3,}", "\n\n", item.supporting_excerpt.replace("\r\n", "\n"))
+            not in re.sub(r"\n{3,}", "\n\n", source.excerpt.replace("\r\n", "\n"))
         ):
             raise ValueError("assessment excerpt absent from source observation")
     outcome_findings = {finding.finding_ref: finding for finding in outcome.findings}
