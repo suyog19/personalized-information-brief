@@ -566,6 +566,18 @@ class ResearchAgent:
         return proposal
 
 
+QUOTE_LAYOUT_REVIEW_GUIDANCE_V02 = """
+Supporting-quote layout policy v0.2: passage membership may normalize CRLF to LF
+and cap excess LF runs at two LF. It preserves horizontal whitespace, indentation,
+and single-line/paragraph boundaries. This proves ONLY bounded passage membership,
+never semantic equivalence or entailment. Examine the ORIGINAL source and quote.
+Do not reject solely for permitted layout differences in prose. Blank-line counts
+inside literal/structured data may change meaning: reject material altered support
+or leave it unsupported unless verified against the original. A normalized match
+never overrides source rights, provenance, or your independent publication veto.
+"""
+
+
 class ResearchReviewer:
     """Independent role. Separate call, criteria and response from researcher claims."""
 
@@ -576,6 +588,7 @@ class ResearchReviewer:
         max_output_tokens: int = 5000,
         sufficiency_review: bool = False,
         repair_categories: bool = False,
+        quote_layout: bool = False,
         specialization: SpecializationSession | None = None,
     ) -> None:
         if max_output_tokens < 1:
@@ -584,6 +597,7 @@ class ResearchReviewer:
         self._max_output_tokens = max_output_tokens
         self._sufficiency_review = sufficiency_review
         self._repair_categories = repair_categories
+        self._quote_layout = quote_layout
         self._model = (
             specialization.model(model, "understand-world", "research-evaluation", evaluator=True)
             if specialization
@@ -699,6 +713,7 @@ class ResearchReviewer:
                 operation_ref=operation_ref,
                 instructions=REVIEW_INSTRUCTIONS
                 + (REPAIR_CATEGORY_GUIDANCE if self._repair_categories else "")
+                + (QUOTE_LAYOUT_REVIEW_GUIDANCE_V02 if self._quote_layout else "")
                 + (
                     "\nIndependently assess the COMPLETE corrected proposal and the prior cited "
                     "objections in correction_feedback. Mentioning an objection is not proof "
@@ -788,6 +803,7 @@ class ResearchReviewer:
                     }
                 ),
                 prompt_version=criteria
+                + ("-quote-layout-v0.2" if self._quote_layout else "")
                 + ("-repair-categories-v0.2" if self._repair_categories else "")
                 + ("-world-authority-v0.1" if authority is not None else "")
                 + "-contradiction-v0.1"

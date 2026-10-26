@@ -658,8 +658,9 @@ def test_scheduled_admission_does_not_consume_the_on_demand_identity():
     run(exercise())
 
 
+@pytest.mark.parametrize("key", ["attention-proposal-prompt", "attention-correction"])
 @pytest.mark.parametrize("defect", [None, "unsettled", "unchanged", "unapproved", "irrelevant"])
-def test_failed_attention_retest_needs_explicit_corrected_component_and_settlement(defect):
+def test_failed_attention_retest_needs_explicit_corrected_component_and_settlement(defect, key):
     async def exercise():
         service, record, _, _, sessions, _, _, _ = service_fixture()
         service.program = service.program.model_copy(
@@ -673,7 +674,7 @@ def test_failed_attention_retest_needs_explicit_corrected_component_and_settleme
                 "capability_versions": {
                     **service.versions.capability_versions,
                     "attention": "v0.1",
-                    "attention-proposal-prompt": "v0.2",
+                    key: "v0.2",
                 }
             }
         )
@@ -687,9 +688,7 @@ def test_failed_attention_retest_needs_explicit_corrected_component_and_settleme
                 update={
                     "capability_versions": {
                         **service.versions.capability_versions,
-                        (
-                            "irrelevant" if defect == "irrelevant" else "attention-proposal-prompt"
-                        ): "v0.3",
+                        ("irrelevant" if defect == "irrelevant" else key): "v0.3",
                     }
                 }
             )
@@ -709,7 +708,8 @@ def test_failed_attention_retest_needs_explicit_corrected_component_and_settleme
 @pytest.mark.parametrize(
     "defect", [None, "unchanged", "unsettled", "uncertain", "reserved", "different_error"]
 )
-def test_metadata_fix_only_enables_explicit_settled_failed_retest(defect):
+@pytest.mark.parametrize("key", ["discovery-metadata", "supporting-quote-whitespace"])
+def test_metadata_fix_only_enables_explicit_settled_failed_retest(defect, key):
     async def exercise():
         service, record, _, _, sessions, orchestrator, _, _ = service_fixture()
         original = await service.start(OWNER, record.id, record.edit_token)
@@ -723,7 +723,7 @@ def test_metadata_fix_only_enables_explicit_settled_failed_retest(defect):
                 update={
                     "capability_versions": {
                         **service.versions.capability_versions,
-                        "discovery-metadata": "v0.1",
+                        key: "v0.1",
                     }
                 }
             )
@@ -752,5 +752,38 @@ def test_metadata_fix_only_enables_explicit_settled_failed_retest(defect):
             )
             assert successor["run_id"] == repeated["run_id"] != original["run_id"]
             assert len(orchestrator.calls) == 2
+
+    run(exercise())
+
+
+@pytest.mark.parametrize(
+    "category", ["INDEPENDENT_REVIEW_VETO", "ATTENTION_CORRECTION_MODEL_CALL_HEADROOM"]
+)
+def test_reviewed_research_without_final_brief_has_authorized_stage_projection(category):
+    async def exercise():
+        service, record, _, _, sessions, _, _, rights = service_fixture()
+        await service.start(OWNER, record.id, record.edit_token)
+        intent, proposal, observations = proposal_fixture()
+        sessions.sources = observations
+        sessions.result = SimpleNamespace(
+            proposal=proposal,
+            review=review_fixture(intent, proposal, observations),
+            disposition="SUPPORTED",
+        )
+        sessions.runtime.snapshot.status = "FAILED"
+
+        async def events(principal, run_ref):
+            return ({"kind": "attention.failed", "data": {"failure_category": category}},)
+
+        sessions.events = events
+        view = await service.read(OWNER, record.id, sessions.value.admission.run_ref)
+        assert view["publication_stopped_at"] == "ATTENTION"
+        assert "no final brief was published" in view["error"]
+        assert "technical failure" not in view["error"]
+        assert view["events"] == []  # No diagnostic payload is exposed by the product read.
+        rights.denied = True
+        revoked = await service.read(OWNER, record.id, sessions.value.admission.run_ref)
+        assert revoked["status"] == "REVOKED"
+        assert not revoked.get("publication_stopped_at")
 
     run(exercise())

@@ -1,3 +1,8 @@
+**26 October 2026: resilience verification.** See the
+[boundary-resilience report](../quality/reports/e2e-resilience-20261026.md) for
+focused tests, isolated TEST requirements and version compatibility. This candidate
+is not deployed; deterministic fixtures grant no live execution or budget authority.
+
 **24 October 2026: Epic #117 continuation.** Migrations 0048-0049 extend the same
 Admin controls to nine default-OFF switches. Use the existing Save capabilities /
 Refresh saved capabilities actions; changes need no application restart and grant

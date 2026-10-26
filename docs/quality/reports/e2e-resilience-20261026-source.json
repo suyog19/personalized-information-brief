@@ -1,0 +1,37 @@
+{
+  "base_revision": "58b09f1b5658c19df47fb88d3a8f5064df6dea6e",
+  "branch": "fix/e2e-boundary-resilience",
+  "implementation_state": "UNCOMMITTED_ENGINEERING_CANDIDATE",
+  "files": {
+    "src/pib/agents/research/attention.py": "6ed0b9bc4775e2c31415c7e5bda472b38a2eb649b16271ab950428809026394c",
+    "src/pib/application/attention.py": "91c54bf6e973e69472e349c1b93ab5c94c226c129099a9067589d7b0155dd806",
+    "src/pib/application/research_capabilities.py": "91820d8fb8b384cfe1651242f533614d254de16602131f0224c78090228e544b",
+    "src/pib/application/services/research.py": "5b48c138597aac92bebc731ef5297ebcc9c64dc4ea7da8ed2b0a214aa30faaf1",
+    "src/pib/bootstrap/research_execution.py": "5f4ebaf67f064689dbf8c533442567da21d32859b088223be9decddf51116a7e",
+    "src/pib/core/research.py": "623782f67738e466a859be47b6fda35f637a889c05e566e3b0695a19b9a4b77e",
+    "tests/runtime/integrated_research_support.py": "5598e0fda2efac4cadcab983fc1681f0d5a87860d48d1ebc7327e05e74b811d9",
+    "tests/runtime/test_final_brief_workflow.py": "4dc51a7ae0c1aa7c19c9fa1e9714570d979b232a34bee5c6b2b2fd3d76279625",
+    "tests/unit/test_attention_correction.py": "1fbc3cbdba4f80bc75e7355c82c2e4f0da134242718b7ea881cb5493cc450eeb",
+    "tests/unit/test_capability_research_admission.py": "1f431761b46fb0a22c1c691ce5b7208f6923aaee7833c2c8e6ec6c12c3c4e1ae",
+    "tests/unit/test_missing_information_study.py": "b8bc3062af5f5f7135827259bb73eafd9a7b1eadf943c65228087f60ec337d9b",
+    "tests/unit/test_research_product_service.py": "51c6aac34eefce38560265c1469b9e8c19bb4250d343380dbffc830abeaac5c7",
+    "tests/unit/test_supporting_quote_whitespace.py": "26acaeea8831dc03e4408322cc7f3c986485e192f970b9b1ba8d5073907db30f",
+    "web/browser-tests/research.spec.ts": "b04a9f4bc2621728d63b8075c43740eb5ada5054b3c687f16ec4249cb454055c",
+    "web/src/ResearchResult.test.tsx": "e96618747049a3b1ead0877a83017d3d3a703931f471d8f2c521ff7d3bae2ade",
+    "web/src/ResearchResult.tsx": "09fb9d9b5e302396f35f882c3461a2bd251520438bd3a32c59f59793fd07b259",
+    "web/src/research-api.ts": "5af44a28833a25ebf82212119df7484793c5eb04cc279f3eac531e3219f305bb"
+  },
+  "native_snapshots": [
+    {
+      "snapshot": "v2",
+      "manifest_path": "local-dev-private/resilience-20261026/source-v2-manifest.json",
+      "manifest_sha256": "f0389f0462f1a0801dbc6fd36c77357b18d4a6e2f401010075aa6a62f821f949"
+    },
+    {
+      "snapshot": "v3",
+      "manifest_path": "local-dev-private/resilience-20261026/source-v3-manifest.json",
+      "manifest_sha256": "cef3e920dcd7aec8b37c3c77a64bbf9fd6300c9bcfb93d6c3ed553924935defe"
+    }
+  ],
+  "limitations": "Both native snapshots use identical production source bytes. Snapshot v3 corrects only the resource/explicit-veto fixtures; final lint shortens unit fixture messages without changing its oracle."
+}

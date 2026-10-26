@@ -17,6 +17,7 @@ export type ResearchView = {
   versions?: Record<string, unknown>
   historical_context_refs?: string[]
   final_brief_status?: 'PUBLISHED' | 'WITHHELD' | 'NOT_COMPOSED'
+  publication_stopped_at?: 'ATTENTION'
   composition?: { composer_version: string; prompt_version: string; schema_version: string; fidelity_version: string; input_fingerprint: string; disposition: string; attempts: { attempt: number; operation_ref: string; provider?: string | null; model?: string | null; withholding_reason?: string | null; content?: unknown; fidelity?: { review_ref: string; version: string; reviewed_at: string; verdict: string; summary: string; objections: { severity: string; category: string; message: string; context_refs?: string[] }[] } | null }[] } | null
   final_publications?: { brief_id: string; title: string; published_at: string; need_version: number; current_need: boolean }[]
   rerun_of?: string | null

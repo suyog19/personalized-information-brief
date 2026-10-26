@@ -35,6 +35,9 @@ pytestmark = pytest.mark.skipif(
         "world",
         "attention",
         "attention-world",
+        "attention-correction-world",
+        "attention-correction-reject",
+        "attention-correction-resource",
         "attention-unrenderable",
         "correction",
         "correction-attention-world",
@@ -55,7 +58,12 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
             app.database,
             enable_brief_composition=True,
             enable_world_knowledge=mode
-            in {"world", "attention-world", "correction-attention-world"},
+            in {
+                "world",
+                "attention-world",
+                "correction-attention-world",
+                "attention-correction-world",
+            },
             enable_attention_intelligence=(
                 mode.startswith("attention") or mode == "correction-attention-world"
             ),
@@ -158,6 +166,50 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                     )
                     == 2
                 )
+            if mode == "attention-correction-resource":
+                # Earlier bounded research repair uses the available correction headroom.
+                evaluations = [
+                    e for e in diagnostics["events"] if e["kind"] == "evaluation.completed"
+                ]
+                assert [e["data"]["verdict"] for e in evaluations] == ["REJECT", "ACCEPT"]
+                declined = next(
+                    e for e in diagnostics["events"] if e["kind"] == "attention.correction.declined"
+                )
+                assert declined["data"]["reason"] == "ATTENTION_CORRECTION_MODEL_CALL_HEADROOM"
+                assert not listing.json()["briefs"]
+                assert view["publication_stopped_at"] == "ATTENTION"
+                assert "remaining resources" in view["error"]
+                assert not any(
+                    e["kind"] == "brief.composition.started" for e in diagnostics["events"]
+                )
+                return
+            if mode in {"attention-correction-world", "attention-correction-reject"}:
+                correction_events = [
+                    e
+                    for e in diagnostics["events"]
+                    if e["kind"].startswith("attention.correction.")
+                ]
+                assert [e["kind"] for e in correction_events] == [
+                    "attention.correction.requested",
+                    "attention.correction.started",
+                    "attention.correction.failed"
+                    if mode.endswith("reject")
+                    else "attention.correction.completed",
+                ]
+                if mode.endswith("reject"):
+                    assert not listing.json()["briefs"]
+                    assert view["publication_stopped_at"] == "ATTENTION"
+                    assert "Independent Attention review rejected" in view["error"]
+                    assert not any(
+                        e["kind"] == "brief.composition.started" for e in diagnostics["events"]
+                    )
+                    failure = next(
+                        e for e in diagnostics["events"] if e["kind"] == "attention.failed"
+                    )
+                    assert failure["data"]["failure_category"] == "INDEPENDENT_REVIEW_VETO"
+                    assert failure["data"]["brief_outcome"] == "NOT_PUBLISHED"
+                    return
+                assert correction_events[-1]["data"]["reason"] == "FRESH_REVIEW_ACCEPTED"
             if mode == "attention-unrenderable":
                 assert view["status"] == "COMPLETED" and view["final_brief_status"] == "WITHHELD"
                 assert listing.json()["briefs"] == []
@@ -216,6 +268,8 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                         e["kind"] == "brief.composition.failed" for e in diagnostics["events"]
                     )
                 else:
+                    assert diagnostics["evaluation"]["verdict"] == "REJECT"
+                    assert view["publication"]["disposition"] == "WITHHELD"
                     assert not any(
                         e["kind"] == "brief.composition.started" for e in diagnostics["events"]
                     )
@@ -225,7 +279,12 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                 "error": view.get("error"),
                 "runtime_error": diagnostics.get("runtime_error"),
             }
-            if mode in {"world", "attention-world", "correction-attention-world"}:
+            if mode in {
+                "world",
+                "attention-world",
+                "correction-attention-world",
+                "attention-correction-world",
+            }:
                 assert view["knowledge_commit"] == "COMMITTED"
                 assert view["developments"][0]["current"] == "Measured result 42."
                 assert diagnostics["knowledge_proposal"]["updates"]
@@ -250,7 +309,12 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                     "The result describes a July 2026 test, not a new October event."
                     in detail["content"]["limitations"]
                 )
-            if mode in {"attention", "attention-world", "correction-attention-world"}:
+            if mode in {
+                "attention",
+                "attention-world",
+                "correction-attention-world",
+                "attention-correction-world",
+            }:
                 event = next(
                     e for e in diagnostics["events"] if e["kind"] == "brief.composition.started"
                 )
@@ -288,7 +352,12 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                 assert (
                     len((await client.get(path + "/briefs", headers=headers)).json()["briefs"]) == 1
                 )
-            if mode in {"world", "attention-world", "correction-attention-world"}:
+            if mode in {
+                "world",
+                "attention-world",
+                "correction-attention-world",
+                "attention-correction-world",
+            }:
                 rerun = await client.post(
                     path + "/research", headers=write_headers, json={"rerun_of": ref}
                 )

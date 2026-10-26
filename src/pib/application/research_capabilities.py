@@ -11,7 +11,9 @@ from pib.runtime.models import StartRequest
 from pib.runtime.policy import fail
 
 
-def research_capability_snapshot(*, qualified_rendering: bool = True) -> dict[str, JsonValue]:
+def research_capability_snapshot(
+    *, qualified_rendering: bool = True, attention_correction: bool = True
+) -> dict[str, JsonValue]:
     """Supported optional contracts for new admissions; not another enable switch.
 
     Keep the Runtime/programme envelope stable for accepted plans and in-flight
@@ -24,6 +26,7 @@ def research_capability_snapshot(*, qualified_rendering: bool = True) -> dict[st
             "brief-rendering": "v0.2",
             **({"brief-qualified-rendering": "v0.1"} if qualified_rendering else {}),
             "attention-review": "v0.1",
+            **({"attention-correction": "v0.1"} if attention_correction else {}),
             "attention-qualifications": "v0.9",
             "attention-qualification-prompt": "attention-proposal-v0.8",
             "attention-qualification-review-prompt": "attention-review-v0.7",
@@ -48,9 +51,12 @@ def component_versions(start: StartRequest) -> dict[str, str]:
     pinned = start.input.get("research_capabilities")
     result = dict(start.versions.capability_versions)
     if pinned is not None:
-        if pinned not in (
-            research_capability_snapshot(),
-            research_capability_snapshot(qualified_rendering=False),
+        if pinned not in tuple(
+            research_capability_snapshot(
+                qualified_rendering=rendering, attention_correction=correction
+            )
+            for rendering in (False, True)
+            for correction in (False, True)
         ):
             raise fail(
                 ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
@@ -58,6 +64,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         assert isinstance(pinned, dict) and isinstance(pinned["versions"], dict)
         # A legacy optional snapshot cannot inherit a newly supported envelope flag.
         result.pop("brief-qualified-rendering", None)
+        result.pop("attention-correction", None)
         admitted = CapabilitySettings.model_validate(start.input.get("admin_capabilities", {}))
         for key, value in pinned["versions"].items():
             enabled = (

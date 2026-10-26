@@ -84,3 +84,39 @@ def test_disable_during_reconciliation_does_not_mark_a_valid_schedule_blocked():
         repository.transition.assert_not_called()
 
     run(scenario())
+
+
+@pytest.mark.parametrize("correction", [False, True])
+@pytest.mark.parametrize("enabled", [False, True])
+def test_attention_correction_snapshot_preserves_legacy_and_admin_admission(correction, enabled):
+    from pib.application.research_capabilities import (
+        component_versions,
+        research_capability_snapshot,
+    )
+
+    async def scenario():
+        service, record, _, _, sessions, _, _, _ = service_fixture()
+        service.research_capabilities = research_capability_snapshot(
+            attention_correction=correction
+        )
+        service.capabilities = SimpleNamespace(
+            current=AsyncMock(
+                return_value=CapabilitySettings(
+                    enable_attention_intelligence=enabled,
+                )
+            )
+        )
+        service.versions = service.versions.model_copy(
+            update={
+                "capability_versions": {
+                    **service.versions.capability_versions,
+                    "attention-correction": "v0.1",
+                }
+            }
+        )
+        await service.start(OWNER, record.id, record.edit_token)
+        actual = component_versions(sessions.value.start)
+        assert (actual.get("attention-correction") == "v0.1") == (enabled and correction)
+        assert not service.program.attention_approval_ref
+
+    run(scenario())

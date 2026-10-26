@@ -142,10 +142,12 @@ class ResearchApplicationService:
                 before.capability_versions.get("platform-iam")
                 != after.capability_versions.get("platform-iam")
             )
-        if after.capability_versions.get("discovery-metadata") and before.capability_versions.get(
-            "discovery-metadata"
-        ) != after.capability_versions.get("discovery-metadata"):
-            # An explicit owner rerun may test a corrected metadata boundary.
+        if any(
+            after.capability_versions.get(key)
+            and before.capability_versions.get(key) != after.capability_versions.get(key)
+            for key in ("discovery-metadata", "supporting-quote-whitespace")
+        ):
+            # An explicit owner rerun may test a corrected input boundary.
             # Financial settlement and allowed failure class were checked above;
             # the normal start path still checks current owner/version/rights.
             return True
@@ -157,6 +159,7 @@ class ResearchApplicationService:
                 after.capability_versions.get(key)
                 and before.capability_versions.get(key) != after.capability_versions.get(key)
                 for key in (
+                    "attention-correction",
                     "attention-proposal-prompt",
                     "attention-review-prompt",
                     "attention-qualifications",
@@ -602,6 +605,27 @@ class ResearchApplicationService:
                     "A technical failure stopped this run. "
                     "An uncertain charged operation will not be automatically repeated."
                 )
+                if completion is not None:
+                    events = await self.sessions.events(principal, run_ref)
+                    attention_failure = next(
+                        (e for e in events if e.get("kind") == "attention.failed"), None
+                    )
+                    if attention_failure is not None:
+                        category = attention_failure.get("data", {}).get("failure_category")
+                        view["publication_stopped_at"] = "ATTENTION"
+                        if category == "INDEPENDENT_REVIEW_VETO":
+                            view["error"] = (
+                                "Independent Attention review rejected the communication proposal. "
+                                "The reviewed research is retained; no final brief was published."
+                            )
+                        elif isinstance(category, str) and category.startswith(
+                            "ATTENTION_CORRECTION_"
+                        ):
+                            view["error"] = (
+                                "Attention correction could not proceed within the remaining "
+                                "resources. The reviewed research is retained; "
+                                "no final brief was published."
+                            )
             await self.sessions.retained_record(principal, run_ref)
             await self.rights.revalidate_evidence(principal, run_ref)
             if self.world_knowledge:
@@ -623,6 +647,7 @@ class ResearchApplicationService:
                 knowledge_proposal=None,
                 knowledge_commit=None,
                 composition=None,
+                publication_stopped_at=None,
             )
             view["publication"] = {
                 "eligible": False,

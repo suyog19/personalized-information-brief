@@ -2285,6 +2285,26 @@
       "role": "HISTORICAL_CONTEXT_ONLY",
       "original_disposition": "REVISE / BLOCKED",
       "limitations": "Original independent whole-journey objections remain; no new assertion of acceptance or learning."
+    },
+    {
+      "id": "EVD-E2E-RESILIENCE-20261026",
+      "path": "docs/quality/reports/e2e-resilience-20261026.md",
+      "sha256": "6c3484e6330dab08d4b05bf767c6d86b721ec09bdb1600ff6809034ae2d7d52f",
+      "source_revision": "58b09f1b5658c19df47fb88d3a8f5064df6dea6e + working candidate; see e2e-resilience-20261026-source.json",
+      "run_ref": "unpaid-local-boundary-resilience-20261026",
+      "role": "HISTORICAL_CONTEXT_ONLY",
+      "original_disposition": "ENGINEERING_CANDIDATE / LIVE_ACCEPTANCE_NOT_RUN",
+      "limitations": "Bounded deterministic fixture evidence only; original Attention review details unavailable. No NFR/scenario/capability acceptance or new target; existing formal PROPOSED/NOT_RUN states retained."
+    },
+    {
+      "id": "EVD-E2E-RESILIENCE-CLOSURE-20261026",
+      "path": "docs/quality/reports/e2e-resilience-closure-20261026.md",
+      "sha256": "da0b1f03bed9c8c3833d3265dae0959338824ba680b111e61da55875e406320b",
+      "source_revision": "58b09f1b5658c19df47fb88d3a8f5064df6dea6e + reviewed closure candidate; see e2e-resilience-closure-20261026-source.json",
+      "run_ref": "unpaid-local-resilience-closure-20261026",
+      "role": "HISTORICAL_CONTEXT_ONLY",
+      "original_disposition": "INDEPENDENT_ENGINEERING_REVIEW_CLEARED / OWNER_ACCEPTANCE_NOT_RUN",
+      "limitations": "Focused deterministic and independent code evidence only. Original Attention review unavailable; constructed regression distinct. All formal NFR/scenario/capability acceptance states unchanged."
     }
   ],
   "reviews": [

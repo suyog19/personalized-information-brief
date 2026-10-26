@@ -104,7 +104,7 @@ class ResearchModel(TestModel):
             from tests.integration.test_attention import FixtureModel
 
             value = json.loads(request.input_json)
-            context = value["full_context"] if issubclass(output_type, AttentionReview) else value
+            context = value.get("full_context", value)
             await count_call(
                 self.database,
                 "AttentionReview"
@@ -113,7 +113,33 @@ class ResearchModel(TestModel):
                 request.operation_ref,
                 context["needs"][0]["brief"]["outcome"]["run_ref"],
             )
-            return await FixtureModel().generate(request, output_type)
+            fixture_request = request
+            if request.operation_ref.endswith(":correct"):
+                fixture_request = request.model_copy(update={"input_json": json.dumps(context)})
+            response = await FixtureModel().generate(fixture_request, output_type)
+            if self.brief_mode in {
+                "attention-correction-world",
+                "attention-correction-reject",
+                "attention-correction-resource",
+            }:
+                if issubclass(output_type, AttentionReview) and (
+                    not request.operation_ref.endswith(":correct-review")
+                    or self.brief_mode == "attention-correction-reject"
+                ):
+                    output = {
+                        **response.output,
+                        "verdict": "REJECT",
+                        "objections": [
+                            {
+                                "severity": "MATERIAL",
+                                "category": "OMISSION",
+                                "message": "Synthetic scope objection; not semantic evidence.",
+                                "context_refs": [context["expected_review_refs"][0]],
+                            }
+                        ],
+                    }
+                    return response.model_copy(update={"output": output})
+            return response
         if output_type is FulfilmentProposal:
             value = json.loads(request.input_json)
             catalogue = value["fulfilment_capability_catalogue"]
@@ -377,11 +403,15 @@ class ResearchModel(TestModel):
                 issues = [
                     {
                         "severity": "MATERIAL",
-                        "category": "unsupported_inference",
-                        "summary": "Synthetic material source-support concern",
+                        "category": "authorization",
+                        "summary": "Synthetic authority veto; correction cannot grant authority.",
                     }
                 ]
-            if self.brief_mode and self.brief_mode.startswith("correction"):
+            correcting_research = self.brief_mode and (
+                self.brief_mode.startswith("correction")
+                or self.brief_mode == "attention-correction-resource"
+            )
+            if correcting_research:
                 reject = (
                     not value.get("correction_feedback")
                     or self.brief_mode == "correction-persistent"
@@ -400,7 +430,11 @@ class ResearchModel(TestModel):
                     if self.brief_mode == "correction-overflow":
                         issues = [{**issues[0], "summary": "x" * 8000} for _ in range(30)]
             output = {
-                "verdict": "QUALIFY" if self.mode in {"partial", "inconclusive"} else "ACCEPT",
+                "verdict": "REJECT"
+                if self.mode == "veto"
+                else "QUALIFY"
+                if self.mode in {"partial", "inconclusive"}
+                else "ACCEPT",
                 "summary": "Synthetic independent source audit",
                 "issues": issues,
                 "checkpoints": [
@@ -413,7 +447,7 @@ class ResearchModel(TestModel):
                 ],
                 "caveats": ["Synthetic provider is not semantic-quality evidence"],
             }
-            if self.brief_mode and self.brief_mode.startswith("correction") and issues:
+            if correcting_research and issues:
                 output["verdict"] = "REJECT"
             if issubclass(
                 output_type, (WorldResearchReviewResponse, WorldResearchReviewResponseV06)
@@ -505,7 +539,9 @@ class ResearchModel(TestModel):
                     "assessment_ref": "assessment:" + suffix,
                     "observation_ref": source["observation_ref"],
                     "claim": claim,
-                    "supporting_excerpt": claim,
+                    "supporting_excerpt": "Measured \n\nresult 42."
+                    if self.brief_mode == "attention-correction-world"
+                    else claim,
                     "support": "SUPPORTED",
                 }
             ]
@@ -530,6 +566,7 @@ class ResearchModel(TestModel):
             "world-recurring",
             "attention-world",
             "correction-attention-world",
+            "attention-correction-world",
         }:
             from tests.unit.test_world import update
 
@@ -663,12 +700,15 @@ class RightsTools:
             )
             return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0.007)
         excerpt = "Measured result 42."
+        if self.mode == "brief-attention-correction-world":
+            excerpt = "Measured \n\n\n\nresult 42."
         if self.mode == "brief-attention":
             excerpt += " The result describes a July 2026 test, not a new October event."
         if self.mode in {
             "brief-world",
             "brief-attention-world",
             "brief-correction-attention-world",
+            "brief-attention-correction-world",
         }:
             excerpt += " Source publication date: October 1, 2026. No time or timezone is provided."
         observation = SourceObservation(
@@ -768,6 +808,9 @@ def application(dsn, mode="supported", *, dapr_host=None):
             "brief-attention",
             "brief-attention-world",
             "brief-correction-attention-world",
+            "brief-attention-correction-world",
+            "brief-attention-correction-reject",
+            "brief-attention-correction-resource",
             "brief-attention-unrenderable",
         }
         else None,
@@ -781,6 +824,7 @@ def application(dsn, mode="supported", *, dapr_host=None):
             "brief-world-recurring",
             "brief-attention-world",
             "brief-correction-attention-world",
+            "brief-attention-correction-world",
         }
         else None,
         limits=ResourceLimits.model_validate_json(
@@ -797,6 +841,10 @@ def application(dsn, mode="supported", *, dapr_host=None):
             max_cost_usd=2,
         ),
     )
+    if mode == "brief-attention-correction-resource":
+        program = program.model_copy(
+            update={"limits": program.limits.model_copy(update={"max_model_calls": 12})}
+        )
     if mode == "brief-correction-last-step":
         program = program.model_copy(
             update={"limits": program.limits.model_copy(update={"max_steps": 4})}
@@ -854,6 +902,9 @@ def application(dsn, mode="supported", *, dapr_host=None):
         "brief-attention",
         "brief-attention-world",
         "brief-correction-attention-world",
+        "brief-attention-correction-world",
+        "brief-attention-correction-reject",
+        "brief-attention-correction-resource",
         "brief-attention-unrenderable",
     }:
         from pib.adapters.postgres.attention import PostgresAttentionRepository
@@ -868,6 +919,7 @@ def application(dsn, mode="supported", *, dapr_host=None):
         "brief-world-recurring",
         "brief-attention-world",
         "brief-correction-attention-world",
+        "brief-attention-correction-world",
     }:
         execution.world_knowledge = research.world_knowledge = WorldKnowledge(
             PostgresWorldRepository(database), authorization, tools, capabilities=capabilities

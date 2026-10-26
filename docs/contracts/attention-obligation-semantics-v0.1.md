@@ -82,3 +82,18 @@ v0.11/v0.10 source is preserved at `381042d`. The existing
 Attention proposal/review v0.4 wire shapes remain; legacy prompts/policies and frozen
 failures are preserved. No application/SQL enablement is claimed until calibration
 passes. Existing independent Fidelity remains a separate actual-content veto.
+
+
+## Bounded correction implementation clarification, 26 October 2026
+
+New admissions may pin `attention-correction:v0.1` through the existing optional
+capability snapshot. Legacy snapshots do not inherit the new correction flag.
+One cited, actionable MATERIAL scope/omission/obligation/relevance objection can
+return to the same proposal skill with unchanged admitted context, followed by a
+fresh independent review. The reviewer is not assumed correct; supported alternate
+scope is permissible. Rejected or unreviewed proposals cannot proceed. Privacy,
+CRITICAL objections, foreign/missing context and structural invalidity do not gain
+repair authority. Resource refusal and final veto retain their genuine reasons in
+existing operations/events. No new canonical authority, semantic criterion or
+exception to protection/qualification/fidelity rules is introduced.
+[Implementation, synthetic evidence and remaining review](../quality/reports/e2e-resilience-20261026.md).

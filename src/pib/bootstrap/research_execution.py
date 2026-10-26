@@ -262,6 +262,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
                     "brief-rendering": "v0.2",
                     "brief-qualified-rendering": "v0.1",
                     "attention-review": "v0.1",
+                    "attention-correction": "v0.1",
                     "attention-qualifications": "v0.9",
                     "attention-qualification-prompt": "attention-proposal-v0.8",
                     "attention-qualification-review-prompt": "attention-review-v0.7",
@@ -277,6 +278,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "search": "v0.1",
             "discovery-catalog": DISCOVERY_CATALOG_VERSION,
             "discovery-metadata": "v0.1",
+            "supporting-quote-whitespace": "v0.2",
             "world-review-authority": "v0.1",
             "research-reuse": "v0.2",
             "discovery-portfolio": "v0.1",
@@ -2410,6 +2412,7 @@ class ResearchExecution:
         )
         review = await ResearchReviewer(
             model=model,
+            quote_layout=optional_versions.get("supporting-quote-whitespace") == "v0.2",
             repair_categories=bounded_correction,
             specialization=specialization,
             max_output_tokens=min(5000, record.limits.max_output_tokens),
@@ -2689,12 +2692,65 @@ class ResearchExecution:
                 if launch.start.input.get("execution_key")
                 else None,
             )
+
+            async def attention_correction_event(status: str, data: dict[str, object]) -> None:
+                await self.sessions.event(
+                    principal,
+                    run_ref,
+                    ResearchEvent(
+                        event_ref=action_ref + ":attention-correction-" + status,
+                        actor="attention",
+                        kind="attention.correction." + status,
+                        summary="Bounded Attention correction: " + status + ".",
+                        occurred_at=completion.review.assessed_at,
+                        data=data,
+                    ),
+                )
+
+            async def attention_correction_admission() -> None:
+                if advisory_context is not None:
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED,
+                        "ATTENTION_CORRECTION_PRIVACY_WRAPPER_CAPACITY_UNKNOWN",
+                    )
+                lookup = getattr(self.operations, "operation", None)
+                getter = getattr(self.operations, "get", None)
+                if lookup is None or getter is None:
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED,
+                        "ATTENTION_CORRECTION_CAPACITY_UNKNOWN",
+                    )
+                prior = await lookup(
+                    principal,
+                    record.snapshot.agent_run_id,
+                    "atd_"
+                    + fingerprint([principal.model_dump(), run_ref + ":attention"])[:32]
+                    + ":correct",
+                )
+                if prior is not None:
+                    return  # Existing durable identity owns replay and ambiguous charges.
+                current = await getter(principal, record.snapshot.agent_run_id)
+                pending = finishing_selection_calls(
+                    specialization, world=False, composition=True, attention=False
+                )
+                reason = correction_capacity_reason(
+                    current, 2 + 2 * self.composition_attempts + pending, additional_steps=0
+                )
+                if reason is not None:
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED, "ATTENTION_CORRECTION_" + reason
+                    )
+                await context_check()
+
             try:
                 attention_decision = await self.attention.evaluate(
                     principal,
                     (need,),
                     model=model,
                     specialization=specialization,
+                    correction=optional_versions.get("attention-correction") == "v0.1",
+                    correction_admission=attention_correction_admission,
+                    correction_event=attention_correction_event,
                     operation_key=run_ref + ":attention",
                     runtime_run_ref=record.snapshot.agent_run_id,
                     expires_at=deadline,
@@ -2731,7 +2787,7 @@ class ResearchExecution:
                         for m in attention_decision.proposal.communication_meanings
                         if m.need_ref == need.need_ref
                     )
-            except Exception:
+            except Exception as error:
                 await self.tools.revalidate_evidence(principal, run_ref)
                 await context_check()
                 await self.sessions.event(
@@ -2743,6 +2799,16 @@ class ResearchExecution:
                         kind="attention.failed",
                         summary="Attention failed; research retained without a final brief.",
                         occurred_at=completion.review.assessed_at,
+                        data={
+                            "stage": "attention",
+                            "failure_category": error.error.code
+                            if isinstance(error, PortError)
+                            else "INDEPENDENT_REVIEW_VETO"
+                            if str(error) == "attention independent review veto"
+                            else type(error).__name__,
+                            "research_disposition": completion.disposition,
+                            "brief_outcome": "NOT_PUBLISHED",
+                        },
                     ),
                 )
                 await self.sessions.finish(principal, run_ref, intent, completion)
