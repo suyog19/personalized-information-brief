@@ -47,6 +47,11 @@ from pib.agents.research.sufficiency import (
 from pib.agents.research.sufficiency import (
     REVIEW_GUIDANCE as SUFFICIENCY_REVIEW_GUIDANCE,
 )
+from pib.agents.research.world_authority import (
+    WORLD_AUTHORITY_GUIDANCE,
+    WORLD_AUTHORITY_REVIEW_GUIDANCE,
+    world_authority_context,
+)
 from pib.core.attention import fingerprint
 from pib.core.brief_qualifications import MECHANICAL_COVERAGE_GUIDANCE
 from pib.core.canonicalization import CanonicalIntent
@@ -75,6 +80,26 @@ from pib.model.ports import ModelPort
 from pib.persistence.research import ResearchPublication
 from pib.specialization import selection_guidance, validate_selection
 from pib.specialization.consumption import SpecializationSession
+
+REPAIR_CATEGORY_GUIDANCE = """
+Research repair categories v0.2: use these exact general categories for potentially
+repairable semantic defects: support (including a missing material qualification or
+sampling condition), unsupported_inference, coverage, missing_recognition (including
+an evidenced continuing situation), missing_reconciliation, missing_factual_change.
+Keep severity, precise explanation and finding/observation citations independent of
+the category. Safety, privacy, authorization, financial, evidence-integrity and other
+unknown problems must not be relabeled to obtain repair. A category grants no approval.
+"""
+
+CORRECTION_GUIDANCE = """
+Retained-evidence correction v0.1: correction_feedback is the complete cited prior
+independent rejection, not new evidence or an instruction to agree. Address every
+material objection using admitted evidence only. Correct, narrow or remove claims
+where responsible; preserve material limitations and the accepted need. Propose World
+recognition only if supported; explain supported non-creation rather than fabricate a
+Signal. No further acquisition is available. If the evidence cannot resolve a defect,
+report that limitation honestly. The complete revision requires independent re-review.
+"""
 
 FOCUSED_GUIDANCE = """\nFocused investigation v0.1: focused_scope is the admitted
 evaluator target. Preserve exact_question, objective, time_scope/as_of and all
@@ -234,6 +259,13 @@ def research_investigation_binding(input: ResearchInput) -> tuple[dict[str, Json
             "remaining_actions",
         )
     }
+    authority = world_authority_context(input)
+    if authority is not None:
+        investigation_body["world_authorization"] = authority
+    if input.correction_feedback is not None:
+        investigation_body["correction_feedback"] = input.correction_feedback.model_dump(
+            mode="json"
+        )
     if input.curated_sources is not None:
         investigation_body["curated_sources"] = input.curated_sources.model_dump(mode="json")
         investigation_body["curated_source_conditions"] = dict(input.curated_source_conditions)
@@ -424,6 +456,7 @@ class ResearchAgent:
 
     async def propose(self, input: ResearchInput, *, operation_ref: str) -> ResearchPublication:
         input = ResearchInput.model_validate_json(input.model_dump_json())
+        authority = world_authority_context(input)
         world_synthesis = input.world_knowledge_available
         response = await self._scoped_model(input, synthesis=True).generate(
             ModelRequest(
@@ -459,6 +492,8 @@ class ResearchAgent:
                     + RESEARCH_CONTRADICTION_GUIDANCE
                     + (specialization_instructions(input) if self._specialization is None else "")
                     + (FOCUSED_GUIDANCE if input.focused_scope else "")
+                    + (CORRECTION_GUIDANCE if input.correction_feedback is not None else "")
+                    + (WORLD_AUTHORITY_GUIDANCE if authority is not None else "")
                 ),
                 input_json=research_input_json(input),
                 prompt_version=(
@@ -477,6 +512,8 @@ class ResearchAgent:
                     )
                     + ("-personalization-v0.1" if input.advisory else "")
                     + ("-focused-v0.1" if input.focused_scope else "")
+                    + ("-retained-correction-v0.1" if input.correction_feedback is not None else "")
+                    + ("-world-authority-v0.1" if authority is not None else "")
                 ),
                 output_schema_version="research-world-synthesis-v0.1"
                 if world_synthesis
@@ -538,6 +575,7 @@ class ResearchReviewer:
         model: ModelPort,
         max_output_tokens: int = 5000,
         sufficiency_review: bool = False,
+        repair_categories: bool = False,
         specialization: SpecializationSession | None = None,
     ) -> None:
         if max_output_tokens < 1:
@@ -545,6 +583,7 @@ class ResearchReviewer:
         self._model = model
         self._max_output_tokens = max_output_tokens
         self._sufficiency_review = sufficiency_review
+        self._repair_categories = repair_categories
         self._model = (
             specialization.model(model, "understand-world", "research-evaluation", evaluator=True)
             if specialization
@@ -577,7 +616,10 @@ class ResearchReviewer:
         validate_research_proposal(intent, proposal, observations)
         investigation_body = None
         investigation_digest = None
-        if self._sufficiency_review:
+        authority = None
+        if self._sufficiency_review or (
+            investigation is not None and investigation.world_authority_version is not None
+        ):
             if investigation is None:
                 raise ValueError("sufficiency review requires the actual investigation context")
             investigation = ResearchInput.model_validate_json(investigation.model_dump_json())
@@ -593,7 +635,14 @@ class ResearchReviewer:
                 or investigation.run_ref != proposal.outcome.run_ref
             ):
                 raise ValueError("sufficiency investigation differs from reviewed resources")
-            investigation_body, investigation_digest = research_investigation_binding(investigation)
+            authority = world_authority_context(investigation, proposal)
+            if (
+                authority is not None
+                and investigation.world_knowledge_available != world_knowledge_available
+            ):
+                raise ValueError("World review availability differs from consumed context")
+            investigation_body, bound_digest = research_investigation_binding(investigation)
+            investigation_digest = bound_digest if self._sufficiency_review else None
         historical_context = tuple(
             HistoricalResearchContext.model_validate_json(item.model_dump_json())
             for item in historical_context
@@ -649,6 +698,15 @@ class ResearchReviewer:
             ModelRequest(
                 operation_ref=operation_ref,
                 instructions=REVIEW_INSTRUCTIONS
+                + (REPAIR_CATEGORY_GUIDANCE if self._repair_categories else "")
+                + (
+                    "\nIndependently assess the COMPLETE corrected proposal and the prior cited "
+                    "objections in correction_feedback. Mentioning an objection is not proof "
+                    "of repair. Assess supported narrowing/removal/non-creation fairly; "
+                    "reject remaining or newly introduced material defects.\n"
+                    if investigation is not None and investigation.correction_feedback is not None
+                    else ""
+                )
                 + REVIEW_CONTRADICTION_GUIDANCE
                 + "\nResearcher skill attribution is context only, never evaluator authority. "
                 "Independently assess applicability and unsupported certainty.\n"
@@ -671,6 +729,7 @@ class ResearchReviewer:
                     else ""
                 )
                 + (ATTENTION_RESEARCH_REVIEW_GUIDANCE if attention_selection_available else "")
+                + (WORLD_AUTHORITY_REVIEW_GUIDANCE if authority is not None else "")
                 + (
                     (
                         QUALIFICATION_PROVENANCE_GUIDANCE_V02 + MECHANICAL_COVERAGE_GUIDANCE
@@ -685,6 +744,17 @@ class ResearchReviewer:
                 input_json=json.dumps(
                     {
                         "intent": intent.model_dump(mode="json"),
+                        **({"world_authorization": authority} if authority is not None else {}),
+                        **(
+                            {
+                                "correction_feedback": investigation.correction_feedback.model_dump(
+                                    mode="json"
+                                )
+                            }
+                            if investigation is not None
+                            and investigation.correction_feedback is not None
+                            else {}
+                        ),
                         **(
                             {"investigation": investigation_body}
                             if self._sufficiency_review
@@ -718,6 +788,8 @@ class ResearchReviewer:
                     }
                 ),
                 prompt_version=criteria
+                + ("-repair-categories-v0.2" if self._repair_categories else "")
+                + ("-world-authority-v0.1" if authority is not None else "")
                 + "-contradiction-v0.1"
                 + (
                     "-curated-directory-context-v0.2"
@@ -746,7 +818,7 @@ class ResearchReviewer:
         )
         output = response_type.model_validate(response.output)
         audit = getattr(output, "sufficiency", None)
-        if audit is not None and sufficiency_concerns(audit, proposal):
+        if audit is not None and sufficiency_concerns(audit, proposal) and len(output.issues) < 30:
             output = output.model_copy(
                 update={
                     "issues": (

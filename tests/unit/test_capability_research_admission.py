@@ -45,7 +45,7 @@ def test_switch_change_does_not_reenter_or_rebind_existing_research():
     run(scenario())
 
 
-def test_pre_feature_valid_plan_version_attribution_is_unchanged():
+def test_new_admissions_explicitly_version_bounded_correction_policy():
     from datetime import UTC, datetime
 
     from pib.bootstrap.research_execution import research_versions
@@ -60,8 +60,10 @@ def test_pre_feature_valid_plan_version_attribution_is_unchanged():
             "brief_composition_approval_ref": "historic",
         }
     )
-    # Captured from authoritative main 158224d with the same synthetic programme.
-    assert fingerprint(research_versions(approved).model_dump(mode="json")) == (
+    # New admissions declare the changed policy; retained launches keep their own envelope.
+    current = research_versions(approved)
+    assert current.capability_versions["research-revision"] == "v0.2"
+    assert fingerprint(current.model_dump(mode="json")) != (
         "70a223c679ce2fefee69832ae13ee2eba877b9fdb31c584a2bc6de47cdfb1526"
     )
 

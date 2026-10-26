@@ -142,6 +142,13 @@ class ResearchApplicationService:
                 before.capability_versions.get("platform-iam")
                 != after.capability_versions.get("platform-iam")
             )
+        if after.capability_versions.get("discovery-metadata") and before.capability_versions.get(
+            "discovery-metadata"
+        ) != after.capability_versions.get("discovery-metadata"):
+            # An explicit owner rerun may test a corrected metadata boundary.
+            # Financial settlement and allowed failure class were checked above;
+            # the normal start path still checks current owner/version/rights.
+            return True
         if (
             self.program.attention_approval_ref
             and before.capability_versions.get("attention")

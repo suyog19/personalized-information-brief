@@ -135,7 +135,12 @@ def test_malformed_or_changed_rendering_is_not_a_legitimate_refusal(defect):
 
 
 @pytest.mark.parametrize(
-    "version", ["brief-rendering-package-v0.1", "brief-rendering-package-v0.2"]
+    "version",
+    [
+        "brief-rendering-package-v0.1",
+        "brief-rendering-package-v0.2",
+        "brief-rendering-package-v0.4",
+    ],
 )
 def test_inseparable_shared_condition_has_cited_unrenderable_outcome_without_retry(version):
     import hashlib

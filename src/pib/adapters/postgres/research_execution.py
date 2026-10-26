@@ -280,6 +280,26 @@ class PostgresResearchSessions:
             exact_settlement_complete=settled,
         )
 
+    async def remaining_budget(self, principal: Principal, launch: ResearchLaunch) -> float:
+        """Conservative read-only projection; reserve remains the financial authority."""
+        await self.live_record(principal, launch.admission.run_ref)
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT coalesce(sum(coalesce(actual_usd,reserved_usd)),0) AS exposure "
+                    "FROM pii.research_budget_operations WHERE program_ref=%s",
+                    (launch.program.program_ref,),
+                )
+            ).fetchone()
+        assert row is not None
+        # Conservatively retain the UAT reserve; never release it in a sizing check.
+        return max(
+            0.0,
+            launch.program.approved_budget_usd
+            - launch.program.uat_reserve_usd
+            - float(row["exposure"]),
+        )
+
     async def program_ready(self, program: ResearchProgram) -> bool:
         if program.expires_at <= utc_now():
             return False

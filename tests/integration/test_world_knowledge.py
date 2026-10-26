@@ -46,12 +46,16 @@ async def prepared(
     store_current=True,
     approved_program=None,
     capability_versions=None,
+    enable_composition=False,
 ):
     approved = approved_program or program().model_copy(
         update={"world_knowledge_approval_ref": "fixture-unpaid-only"}
     )
     values, sessions, launch, intent, permit = await integrated_fixture(
-        approved, principal, capability_versions=capability_versions
+        approved,
+        principal,
+        capability_versions=capability_versions,
+        enable_composition=enable_composition,
     )
     db, owner, _, _, _, admission, _, source, proposal = values
     permit = permit.model_copy(
@@ -534,7 +538,12 @@ def test_conflicted_batches_cannot_publish_research_or_final_briefs_and_can_reco
             previous_understanding=prior.update.understanding,
         )
         batches = [
-            await prepared(owner, (prior,), (change, update(identity_ref=f"side:{i}")))
+            await prepared(
+                owner,
+                (prior,),
+                (change, update(identity_ref=f"side:{i}")),
+                enable_composition=True,
+            )
             for i in range(2)
         ]
         compositions = [world_composition(i, c, (v[7],)) for v, s, i, c, r in batches]

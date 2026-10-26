@@ -88,6 +88,34 @@ class SpecializationSession:
     def bindings(self) -> tuple[ConsumerBinding, ...]:
         return tuple(self._bindings.values())
 
+    def pending_selection_calls(self, scopes: tuple[tuple[Responsibility, str, bool], ...]) -> int:
+        """Read-only call headroom for currently eligible, not-yet-bound scopes.
+
+        Selection remains a separately admitted model operation; this grants no
+        instruction, financial authority or guarantee against later catalogue change.
+        """
+        pending = 0
+        for responsibility, task_scope, evaluator in set(scopes):
+            if (responsibility, task_scope, evaluator) in self._bindings:
+                continue
+            admitted = next(
+                (
+                    s
+                    for s in self.admitted_catalogs
+                    if s.responsibility == responsibility and s.task_scope == task_scope
+                ),
+                None,
+            )
+            snapshot = (
+                self.catalog.eligible_snapshot(admitted)
+                if admitted is not None
+                else self.catalog.snapshot(
+                    self.granted_skill_ids, responsibility=responsibility, task_scope=task_scope
+                )
+            )
+            pending += bool(snapshot.definitions)
+        return pending
+
     def revise(self, revision_ref: str) -> "SpecializationSession":
         """An explicit changed-meaning/evidence admission; old bindings stay immutable."""
         if revision_ref == self.revision_ref:
