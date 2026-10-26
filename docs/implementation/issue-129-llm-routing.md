@@ -111,7 +111,14 @@ Full hosted Foundation,
 exhaustive integration/runtime failure injection, clean dependency installation,
 real DEV browser/IAM acceptance and paid model/schema acceptance are not claimed.
 
-## Governed live acceptance proposal — not authorized
+## Governed live acceptance — budget approved; environment pending
+
+On 26 October 2026 the owner explicitly approved the documented Development-only
+pilot: USD 10 inclusive, at most 30 attempts across the three models, no paid search.
+The owner selected “Approve pilot; I will specify account/environment and backend”.
+This authorizes the scope and ceiling below; it does not identify an execution
+account, DEV environment or credential source. Those details remain pending.
+No live attempt, paid reconnaissance or reserve release has occurred.
 
 Development only; no Validation or sealed Holdout inspection. Compare exactly the
 three catalog models using controlled, rights-cleared synthetic research observations
@@ -119,11 +126,11 @@ and existing intent/research/evaluator/composer/privacy/learning contracts. Reta
 failures, intermediate artifacts, model/prompt/schema versions, both schema hashes,
 provider response IDs, latency, usage, prices and unresolved exposure.
 
-Proposed ceiling: USD 10 inclusive, at most 30 single attempts (10/model), no paid
+Approved ceiling: USD 10 inclusive, at most 30 single attempts (10/model), no paid
 source discovery, max 48,000 total input bytes per attempt including wire schema and
 provider overhead allowance, max 4,000 output tokens. Standard global tariffs above
 give a conservative aggregate token exposure bound of USD 5.44. Use the existing
-durable reservation/settlement and persistent allowance mechanisms, with a fresh
+durable reservation/settlement and persistent allowance mechanisms, with the recorded
 explicit approval and model-specific programme/tariff bindings. Reference prices
 alone do not admit execution. No retries of ambiguous charged attempts or automatic
 release of an uncertain reserve. Stop on credential echo, rights/privacy veto,
@@ -133,7 +140,8 @@ Use real signed DEV IAM and the developer's own authorized credential source; do
 copy sessions, keys or historical ledgers into a TEST identity. Owner confirmation
 must identify the approved account/environment and scope before execution. API/schema
 acceptance and quality equivalence remain unknown until that pilot passes. The
-issue's live acceptance checkbox and overall closure remain pending that approval.
+issue's live acceptance checkbox and overall closure remain pending authorized
+environment selection, execution and assessment of the retained results.
 
 ## Rollback
 
