@@ -352,11 +352,26 @@ class ResearchModel(TestModel):
                     output["directory_gap_target"] = "Measured result"
         elif output_type in {ResearchPublication, WorldResearchSynthesis}:
             output = self.proposal(value, request.operation_ref)
+            if value.get("correction_feedback"):
+                assert value["remaining_actions"] == 0
+                assert value["correction_feedback"]["issues"][0]["observation_refs"]
+                note = "Synthetic retained-source qualification preserved during correction."
+                output["outcome"]["limitations"] = [*output["outcome"]["limitations"], note]
+                output["briefing"]["limitations"] = [*output["briefing"]["limitations"], note]
             if output_type is WorldResearchSynthesis and output.get("world_knowledge"):
                 output["world_knowledge"] = {"updates": output["world_knowledge"]["updates"]}
         else:
             assert issubclass(output_type, ResearchReviewResponse)
             assert "historical_context" in value
+            if value.get("world_knowledge_available"):
+                from pib.core.world import allocated_world_refs
+
+                authority = value["world_authorization"]
+                assert authority == value["investigation"]["world_authorization"]
+                assert authority["new_world_identity_refs"] == list(
+                    allocated_world_refs(value["proposal"]["outcome"]["run_ref"])
+                )
+                assert authority["world_knowledge_available"] is True
             issues = []
             if self.mode == "veto":
                 issues = [
@@ -366,6 +381,24 @@ class ResearchModel(TestModel):
                         "summary": "Synthetic material source-support concern",
                     }
                 ]
+            if self.brief_mode and self.brief_mode.startswith("correction"):
+                reject = (
+                    not value.get("correction_feedback")
+                    or self.brief_mode == "correction-persistent"
+                )
+                if reject:
+                    finding = value["proposal"]["outcome"]["findings"][0]
+                    issues = [
+                        {
+                            "severity": "MATERIAL",
+                            "category": "support",
+                            "summary": "Preserve the synthetic retained-source qualification.",
+                            "finding_refs": [finding["finding_ref"]],
+                            "observation_refs": [value["observations"][0]["observation_ref"]],
+                        }
+                    ]
+                    if self.brief_mode == "correction-overflow":
+                        issues = [{**issues[0], "summary": "x" * 8000} for _ in range(30)]
             output = {
                 "verdict": "QUALIFY" if self.mode in {"partial", "inconclusive"} else "ACCEPT",
                 "summary": "Synthetic independent source audit",
@@ -380,6 +413,8 @@ class ResearchModel(TestModel):
                 ],
                 "caveats": ["Synthetic provider is not semantic-quality evidence"],
             }
+            if self.brief_mode and self.brief_mode.startswith("correction") and issues:
+                output["verdict"] = "REJECT"
             if issubclass(
                 output_type, (WorldResearchReviewResponse, WorldResearchReviewResponseV06)
             ):
@@ -458,6 +493,8 @@ class ResearchModel(TestModel):
         }
         incomplete = self.mode in {"partial", "inconclusive"}
         limits = ["Independent corroboration unavailable"] if incomplete else []
+        if self.brief_mode == "attention":
+            limits.append("The result describes a July 2026 test, not a new October event.")
         observations = value["observations"]
         findings, assessments, brief_findings = [], [], []
         if observations:
@@ -488,7 +525,12 @@ class ResearchModel(TestModel):
             ]
         assessment = "INCONCLUSIVE" if not findings else "PARTIAL" if incomplete else "SUFFICIENT"
         knowledge = None
-        if self.brief_mode in {"world", "world-recurring", "attention-world"}:
+        if self.brief_mode in {
+            "world",
+            "world-recurring",
+            "attention-world",
+            "correction-attention-world",
+        }:
             from tests.unit.test_world import update
 
             context = value["world_context"]
@@ -498,6 +540,13 @@ class ResearchModel(TestModel):
                 if prior
                 else value["new_world_identity_refs"][0],
                 kind="SIGNAL",
+                temporal={
+                    "source_published_at": "2026-10-01T00:00:00Z",
+                    "qualification": (
+                        "Publication date only: October 1, 2026. Timestamp is a date-only anchor; "
+                        "actual time and timezone are unknown. Effective event time is unknown."
+                    ),
+                },
                 evidence_refs=[observations[0]["observation_ref"]],
                 understanding="Measured result 42.",
                 uncertainty="Fixture measurement only.",
@@ -519,7 +568,7 @@ class ResearchModel(TestModel):
                 "assessment": assessment,
                 "stop_reason": ("EVIDENCE_INSUFFICIENT" if incomplete else "EVIDENCE_SUFFICIENT"),
                 "findings": findings,
-                "unmet_requirements": limits,
+                "unmet_requirements": limits if incomplete else [],
                 "limitations": limits,
                 "evaluated_at": value["observed_at"],
             },
@@ -605,7 +654,7 @@ class RightsTools:
                 else (
                     {
                         "url": "https://source.example/measurement",
-                        "title": "Measurement",
+                        "title": "" if self.mode == "brief-attention" else "Measurement",
                         "source_rights_eligible": True,
                     },
                 ),
@@ -614,6 +663,14 @@ class RightsTools:
             )
             return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0.007)
         excerpt = "Measured result 42."
+        if self.mode == "brief-attention":
+            excerpt += " The result describes a July 2026 test, not a new October event."
+        if self.mode in {
+            "brief-world",
+            "brief-attention-world",
+            "brief-correction-attention-world",
+        }:
+            excerpt += " Source publication date: October 1, 2026. No time or timezone is provided."
         observation = SourceObservation(
             observation_ref="source:" + hashlib.sha256(request.operation_ref.encode()).hexdigest(),
             source_url="https://source.example/measurement",
@@ -706,15 +763,31 @@ def application(dsn, mode="supported", *, dapr_host=None):
         source_policy_ref="synthetic-source",
         brief_composition_approval_ref="UNPAID_FIXTURE_ONLY" if mode.startswith("brief-") else None,
         attention_approval_ref="UNPAID_ATTENTION_FIXTURE"
-        if mode in {"brief-attention", "brief-attention-world", "brief-attention-unrenderable"}
+        if mode
+        in {
+            "brief-attention",
+            "brief-attention-world",
+            "brief-correction-attention-world",
+            "brief-attention-unrenderable",
+        }
         else None,
         recurring_approval_ref="UNPAID_RECURRING_FIXTURE"
         if mode in {"brief-recurring", "brief-world-recurring"}
         else None,
         world_knowledge_approval_ref="UNPAID_WORLD_FIXTURE"
-        if mode in {"brief-world", "brief-world-recurring", "brief-attention-world"}
+        if mode
+        in {
+            "brief-world",
+            "brief-world-recurring",
+            "brief-attention-world",
+            "brief-correction-attention-world",
+        }
         else None,
-        limits=ResourceLimits(
+        limits=ResourceLimits.model_validate_json(
+            Path("config/research-e2e-diagnostic-v0.1.limits.json").read_text(encoding="utf-8")
+        )
+        if os.environ.get("PIB_TEST_RESEARCH_DIAGNOSTIC_PROFILE") == "1"
+        else ResourceLimits(
             max_steps=16,
             max_model_calls=16,
             max_tool_calls=12,
@@ -724,6 +797,10 @@ def application(dsn, mode="supported", *, dapr_host=None):
             max_cost_usd=2,
         ),
     )
+    if mode == "brief-correction-last-step":
+        program = program.model_copy(
+            update={"limits": program.limits.model_copy(update={"max_steps": 4})}
+        )
     versions = research_versions(program)
     sessions = PostgresResearchSessions(database)
     # Test and worker processes share current persisted Admin state, default OFF.
@@ -773,7 +850,12 @@ def application(dsn, mode="supported", *, dapr_host=None):
         final_briefs=PostgresFinalBriefs(database) if mode.startswith("brief-") else None,
     )
     execution.research_history = ResearchHistory(research, sessions)
-    if mode in {"brief-attention", "brief-attention-world", "brief-attention-unrenderable"}:
+    if mode in {
+        "brief-attention",
+        "brief-attention-world",
+        "brief-correction-attention-world",
+        "brief-attention-unrenderable",
+    }:
         from pib.adapters.postgres.attention import PostgresAttentionRepository
         from pib.application.attention import AttentionIntelligence
 
@@ -781,7 +863,12 @@ def application(dsn, mode="supported", *, dapr_host=None):
             PostgresAttentionRepository(database), authorization, tools, capabilities=capabilities
         )
         research.briefs.attention = research.attention
-    if mode in {"brief-world", "brief-world-recurring", "brief-attention-world"}:
+    if mode in {
+        "brief-world",
+        "brief-world-recurring",
+        "brief-attention-world",
+        "brief-correction-attention-world",
+    }:
         execution.world_knowledge = research.world_knowledge = WorldKnowledge(
             PostgresWorldRepository(database), authorization, tools, capabilities=capabilities
         )

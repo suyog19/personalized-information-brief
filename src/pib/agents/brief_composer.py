@@ -7,6 +7,10 @@ from typing import TYPE_CHECKING
 
 from pydantic import ValidationError
 
+from pib.agents.brief_qualification_rendering import (
+    QUALIFIED_FIDELITY_GUIDANCE,
+    QUALIFIED_RENDERING_INSTRUCTIONS,
+)
 from pib.core.brief_qualifications import MECHANICAL_COVERAGE_GUIDANCE, catalog, mechanical_coverage
 from pib.core.brief_selection import BriefSelection, validate_selection
 from pib.core.communication_meaning import CommunicationMeaning, rendering_meaning
@@ -251,6 +255,7 @@ class BriefComposer:
         if rendering_package_version not in {
             "brief-rendering-package-v0.1",
             "brief-rendering-package-v0.2",
+            "brief-rendering-package-v0.4",
         }:
             raise ValueError("unknown rendering package version")
         self.rendering_package_version = rendering_package_version
@@ -370,6 +375,10 @@ qualification makes communication ineligible, independent fidelity must withhold
                 compose_prompt = "brief-composition-v0.9"
                 fidelity_version = "brief-fidelity-v0.11"
                 composition_instructions = DISCLOSURE_RENDERING_INSTRUCTIONS
+            if self.rendering_package_version == "brief-rendering-package-v0.4":
+                compose_prompt = "brief-composition-v0.11"
+                fidelity_version = "brief-fidelity-v0.13"
+                composition_instructions = QUALIFIED_RENDERING_INSTRUCTIONS
         for revision in range(self.max_attempts):
             ref = f"{operation_ref}:compose:{revision}"
             content = None
@@ -446,7 +455,13 @@ qualification makes communication ineligible, independent fidelity must withhold
                         instructions=FIDELITY_INSTRUCTIONS
                         + (
                             DISCLOSURE_FIDELITY_GUIDANCE
-                            if compose_prompt == "brief-composition-v0.9"
+                            if compose_prompt
+                            in {"brief-composition-v0.9", "brief-composition-v0.11"}
+                            else ""
+                        )
+                        + (
+                            QUALIFIED_FIDELITY_GUIDANCE
+                            if compose_prompt == "brief-composition-v0.11"
                             else ""
                         )
                         + (
@@ -539,7 +554,8 @@ Objections may cite exact qualification_ref identifiers as well as original evid
             # Full-evidence objections are private to review, not a backchannel into
             # selected-only Composer context. Reassessment requires a new admission.
             if reason is None or (
-                compose_prompt == "brief-composition-v0.9" and review is not None
+                compose_prompt in {"brief-composition-v0.9", "brief-composition-v0.11"}
+                and review is not None
             ):
                 break
         return BriefComposition(

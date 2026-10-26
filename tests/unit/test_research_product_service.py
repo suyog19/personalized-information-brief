@@ -704,3 +704,53 @@ def test_failed_attention_retest_needs_explicit_corrected_component_and_settleme
         )
 
     run(exercise())
+
+
+@pytest.mark.parametrize(
+    "defect", [None, "unchanged", "unsettled", "uncertain", "reserved", "different_error"]
+)
+def test_metadata_fix_only_enables_explicit_settled_failed_retest(defect):
+    async def exercise():
+        service, record, _, _, sessions, orchestrator, _, _ = service_fixture()
+        original = await service.start(OWNER, record.id, record.edit_token)
+        sessions.runtime.snapshot.status = "FAILED"
+        sessions.runtime.snapshot.error = ControlError(
+            category=ErrorCategory.INVALID_OPERATION,
+            code="TOKEN_LIMIT" if defect == "different_error" else "RESEARCH_OUTPUT_INVALID",
+        )
+        if defect != "unchanged":
+            service.versions = service.versions.model_copy(
+                update={
+                    "capability_versions": {
+                        **service.versions.capability_versions,
+                        "discovery-metadata": "v0.1",
+                    }
+                }
+            )
+        if defect == "unsettled":
+            sessions.finance = sessions.finance.model_copy(
+                update={"exact_settlement_complete": False}
+            )
+        if defect == "uncertain":
+            sessions.finance = sessions.finance.model_copy(
+                update={"all_operations_succeeded": False}
+            )
+        if defect == "reserved":
+            sessions.runtime.snapshot.usage = sessions.runtime.snapshot.usage.model_copy(
+                update={"reserved_cost_usd": 0.01}
+            )
+        assert (await service.read(OWNER, record.id, original["run_id"]))["rerun_eligible"] == (
+            defect is None
+        )
+        assert len(orchestrator.calls) == 1  # read never starts a run
+        if defect is None:
+            successor = await service.start(
+                OWNER, record.id, record.edit_token, rerun_of=original["run_id"]
+            )
+            repeated = await service.start(
+                OWNER, record.id, record.edit_token, rerun_of=original["run_id"]
+            )
+            assert successor["run_id"] == repeated["run_id"] != original["run_id"]
+            assert len(orchestrator.calls) == 2
+
+    run(exercise())

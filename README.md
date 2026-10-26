@@ -3,6 +3,37 @@ and merge PRs. `main` requires a PR and the latest-head Foundation gate, includi
 for administrators; approvals are optional. `.github/CODEOWNERS` requests all five
 collaborators for ready PRs. See [contribution policy](CONTRIBUTING.md).
 
+**25 October 2026: World review authority handoff.** New research admissions give
+synthesis and independent review the same application-allocated World identity pool.
+Allocation is not evidence or publication permission; unauthorized IDs and independent
+vetoes remain blocked. Date-only source timestamps require an explicit precision
+qualification. [Diagnosis, verification and local deployment](docs/implementation/world-review-authority-v0.1.md).
+
+**25 October 2026: discovery metadata recovery.** Optional metadata problems and
+malformed individual search results are isolated so usable candidates can continue
+through normal research. No charge replay or new live research is triggered.
+[Scope, tests and local DEV deployment](docs/implementation/discovery-metadata-recovery-v0.1.md).
+
+**25 October 2026: approved-qualification rendering.** The versioned composer handoff
+includes selected findings with their reviewed applicable qualifications. Independent
+fidelity and excluded-information publication vetoes remain mandatory.
+[Scope, verification and local DEV readiness](docs/implementation/approved-qualification-rendering-v0.1.md).
+
+**25 October 2026: bounded research correction v0.2.** New admissions can use one
+retained-evidence correction with complete cited objections, fresh independent review
+and explicit resource admission. Publication and financial safeguards remain mandatory.
+[Implementation, verification and local deployment](docs/implementation/bounded-research-correction-v0.1.md).
+
+**25 October 2026: temporary research diagnostic profile deployed to local DEV.**
+The [profile and bounded validation plan](docs/development/research-e2e-diagnostic-v0.1.md)
+retain USD 2/run, correct enabled finishing-call headroom and propagate the configured
+research model timeout. Owner-authorized local deployment is healthy; the owner will
+trigger the UI test. Recurring monitoring is OFF. No research/model call was triggered
+by deployment, and the historical unsettled reservation is unchanged.
+After the first diagnostic live run hit TOKEN_LIMIT, the owner-requested 500,000-token
+successor is active. It carries only the remaining existing allowance; no budget
+reset, reservation settlement or research retry was performed.
+
 **24 October 2026: Epic #117 local engineering continuation (#121-#124).**
 The existing Admin page now manages nine audited, PostgreSQL-backed Boolean
 controls, all default OFF. World Knowledge, supported Attention, personalized

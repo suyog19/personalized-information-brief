@@ -20,11 +20,12 @@ from typing import Any
 import httpx
 from pydantic import JsonValue
 
+from pib.adapters.research_tools.discovery_metadata import normalize_candidates
+from pib.adapters.research_tools.http import discovery_url_allowed
 from pib.adapters.research_tools.portfolio import PortfolioSearchAdapter
 from pib.tools.discovery import DiscoveryCapability
 from pib.tools.models import ToolResponse
 from pib.tools.research import (
-    DiscoveryCandidate,
     DiscoveryRightsGrant,
     SearchRequest,
     SearchResult,
@@ -76,26 +77,19 @@ class _PinnedTariffAdapter(PortfolioSearchAdapter):
         cost: float,
         response_ref: object = None,
     ) -> ToolResponse:
-        if not isinstance(rows, list) or len(rows) > 100:
-            raise ValueError("Malformed discovery results")
-        candidates = []
-        for row in rows:
-            if not isinstance(row, dict):
-                raise ValueError("Malformed discovery candidate")
-            candidates.append(
-                DiscoveryCandidate(
-                    url=row["url"],
-                    title=row.get("title"),
-                    published_at=row.get("date", row.get("page_age")),
-                )
-            )
+        batch = normalize_candidates(
+            rows,
+            max_results=request.max_results,
+            url_allowed=discovery_url_allowed,
+            date_keys=("date", "page_age"),
+        )
         if response_ref is not None and not isinstance(response_ref, str):
             raise ValueError("Malformed discovery response identity")
         return ToolResponse(
             content=SearchResult(
-                status=SourceToolStatus.OK,
-                reason="Discovery metadata only; original-source admission and inspection required",
-                candidates=tuple(candidates[: request.max_results]),
+                status=batch.status,
+                reason=batch.reason,
+                candidates=batch.candidates,
             ).model_dump(mode="json"),
             cost_usd=cost,
             provider_response_ref=response_ref,

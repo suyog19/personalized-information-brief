@@ -36,6 +36,11 @@ pytestmark = pytest.mark.skipif(
         "attention",
         "attention-world",
         "attention-unrenderable",
+        "correction",
+        "correction-attention-world",
+        "correction-persistent",
+        "correction-overflow",
+        "correction-last-step",
     ],
 )
 def test_durable_final_composition_history_and_withholding(research_worker, mode, monkeypatch):
@@ -49,8 +54,11 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
         await set_capabilities(
             app.database,
             enable_brief_composition=True,
-            enable_world_knowledge=mode in {"world", "attention-world"},
-            enable_attention_intelligence=mode.startswith("attention"),
+            enable_world_knowledge=mode
+            in {"world", "attention-world", "correction-attention-world"},
+            enable_attention_intelligence=(
+                mode.startswith("attention") or mode == "correction-attention-world"
+            ),
         )
         await install(app, program)
         product = product_api(app, Authentication())
@@ -93,6 +101,63 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
             admin = await client.get(path + "/workbench", headers=write_headers)
             assert admin.status_code == 200, admin.json()
             diagnostics = admin.json()["research"]
+            if os.environ.get("PIB_TEST_RESEARCH_DIAGNOSTIC_PROFILE") == "1":
+                assert program.limits.max_model_calls == 20
+                assert program.limits.max_total_tokens == 500000
+                assert program.limits.max_cost_usd == 2
+                allowances = [
+                    e for e in diagnostics["events"] if e["kind"] == "execution.allowance"
+                ]
+                assert allowances
+                assert allowances[0]["data"]["finishing_model_calls"] == (
+                    10
+                    if (mode.startswith("attention") or mode == "correction-attention-world")
+                    else 8
+                )
+                operations = [
+                    e for e in diagnostics["events"] if e["kind"] == "operation.completed"
+                ]
+                assert operations
+                assert all(
+                    "cost_usd" in e["data"]["usage"]
+                    for e in operations
+                    if e["data"]["status"] == "SUCCEEDED"
+                )
+                assert all("latency_ms" in e["data"]["usage"] for e in operations)
+            if mode.startswith("correction"):
+                evaluations = [
+                    e for e in diagnostics["events"] if e["kind"] == "evaluation.completed"
+                ]
+                assert evaluations[0]["data"]["verdict"] == "REJECT"
+                if mode == "correction-overflow":
+                    assert len(evaluations) == 1 and not listing.json()["briefs"]
+                    admission = next(
+                        e
+                        for e in diagnostics["events"]
+                        if e["kind"] == "research.correction.admission"
+                    )
+                    assert admission["data"]["reason"] == "FEEDBACK_OVERFLOW"
+                    return
+                assert len(evaluations) == 2
+                assert any(
+                    e["kind"] == "research.correction.completed" for e in diagnostics["events"]
+                )
+                if mode == "correction-persistent":
+                    assert evaluations[1]["data"]["verdict"] == "REJECT"
+                    assert not listing.json()["briefs"]
+                    return
+                assert evaluations[1]["data"]["verdict"] == "ACCEPT"
+                # Correction does not add another discovery or inspection.
+                assert (
+                    len(
+                        [
+                            e
+                            for e in diagnostics["events"]
+                            if e["kind"] in {"research.search", "research.inspect"}
+                        ]
+                    )
+                    == 2
+                )
             if mode == "attention-unrenderable":
                 assert view["status"] == "COMPLETED" and view["final_brief_status"] == "WITHHELD"
                 assert listing.json()["briefs"] == []
@@ -160,7 +225,7 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                 "error": view.get("error"),
                 "runtime_error": diagnostics.get("runtime_error"),
             }
-            if mode in {"world", "attention-world"}:
+            if mode in {"world", "attention-world", "correction-attention-world"}:
                 assert view["knowledge_commit"] == "COMMITTED"
                 assert view["developments"][0]["current"] == "Measured result 42."
                 assert diagnostics["knowledge_proposal"]["updates"]
@@ -178,12 +243,19 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
             assert len(diagnostics["composition"]["attempts"]) == (2 if mode == "revision" else 1)
             route = path + "/briefs/" + brief_id
             detail = (await client.get(route, headers=headers)).json()
-            if mode in {"attention", "attention-world"}:
+            if mode == "attention":
+                searches = [e for e in diagnostics["events"] if e["kind"] == "research.search"]
+                assert searches[0]["data"]["missing_optional_titles"] == 1
+                assert (
+                    "The result describes a July 2026 test, not a new October event."
+                    in detail["content"]["limitations"]
+                )
+            if mode in {"attention", "attention-world", "correction-attention-world"}:
                 event = next(
                     e for e in diagnostics["events"] if e["kind"] == "brief.composition.started"
                 )
-                assert event["data"]["prompt_version"] == "brief-composition-v0.9"
-                assert event["data"]["fidelity_version"] == "brief-fidelity-v0.11"
+                assert event["data"]["prompt_version"] == "brief-composition-v0.11"
+                assert event["data"]["fidelity_version"] == "brief-fidelity-v0.13"
                 assert (
                     detail["attention"]["personalization_influence"]
                     == "No personal narrative was used."
@@ -216,7 +288,7 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                 assert (
                     len((await client.get(path + "/briefs", headers=headers)).json()["briefs"]) == 1
                 )
-            if mode in {"world", "attention-world"}:
+            if mode in {"world", "attention-world", "correction-attention-world"}:
                 rerun = await client.post(
                     path + "/research", headers=write_headers, json={"rerun_of": ref}
                 )

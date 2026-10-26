@@ -9,13 +9,13 @@ from typing import Any
 
 from pydantic import JsonValue
 
+from pib.adapters.research_tools.discovery_metadata import normalize_candidates
+from pib.adapters.research_tools.http import discovery_url_allowed
 from pib.adapters.research_tools.portfolio import PortfolioSearchAdapter
 from pib.tools.models import ToolResponse
 from pib.tools.research import (
-    DiscoveryCandidate,
     SearchRequest,
     SearchResult,
-    SourceToolStatus,
     ToolDispatchAmbiguous,
 )
 from pib.tools.tavily_parallel import ParallelSearchRequest, TavilySearchRequest
@@ -34,29 +34,17 @@ def _receipt(payload: dict[str, Any], key: str) -> str:
     return value
 
 
-def _candidates(payload: dict[str, Any], request: SearchRequest) -> tuple[DiscoveryCandidate, ...]:
-    rows = payload.get("results")
-    if not isinstance(rows, list) or len(rows) > request.max_results:
-        raise ToolDispatchAmbiguous("Malformed or unbounded provider results")
-    candidates = []
-    for row in rows:
-        if not isinstance(row, dict):
-            raise ToolDispatchAmbiguous("Malformed provider candidate")
-        candidates.append(
-            DiscoveryCandidate(
-                url=row["url"],
-                title=row.get("title"),
-                published_at=row.get("published_date", row.get("publish_date")),
-            )
-        )
-    return tuple(candidates)
-
-
 def _result(payload: dict[str, Any], request: SearchRequest, cost: float, ref: str) -> ToolResponse:
+    batch = normalize_candidates(
+        payload.get("results"),
+        max_results=request.max_results,
+        url_allowed=discovery_url_allowed,
+        date_keys=("published_date", "publish_date"),
+    )
     result = SearchResult(
-        status=SourceToolStatus.OK,
-        reason="Provider metadata locators only; original source inspection remains required",
-        candidates=_candidates(payload, request),
+        status=batch.status,
+        reason=batch.reason,
+        candidates=batch.candidates,
     )
     return ToolResponse(
         content=result.model_dump(mode="json"), cost_usd=cost, provider_response_ref=ref
