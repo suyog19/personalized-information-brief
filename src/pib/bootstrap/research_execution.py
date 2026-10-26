@@ -90,6 +90,7 @@ from pib.memory.research_privacy import (
     contains_research_secret_or_payment_data,
     mask_research_opaque_identities,
 )
+from pib.memory.source_passages import restricted_passages
 from pib.memory.task_privacy import (
     TaskPrivacyBuilder,
     TypedTaskPrivacyReview,
@@ -2819,6 +2820,24 @@ class ResearchExecution:
             and completion.disposition != "WITHHELD"
             and (selection is None or selection.communicate)
         ):
+
+            async def admit_composer_rights_revision() -> str | None:
+                await self.tools.revalidate_evidence(principal, run_ref)
+                await context_check()
+                getter = getattr(self.operations, "get", None)
+                if getter is None:
+                    return "CAPACITY_UNKNOWN"
+                current = await getter(principal, record.snapshot.agent_run_id)
+                pending = finishing_selection_calls(
+                    specialization, world=False, composition=True, attention=False
+                )
+                reason = correction_capacity_reason(current, 2 + pending, additional_steps=0)
+                remaining = getattr(self.sessions, "remaining_budget", None)
+                if reason is None and remaining is not None:
+                    if await remaining(principal, launch) <= 0:
+                        reason = "PROGRAMME_HEADROOM"
+                return reason
+
             await self.sessions.event(
                 principal,
                 run_ref,
@@ -2906,6 +2925,12 @@ class ResearchExecution:
                     now=utc_now,
                     selection=selection,
                     communication_meaning=reviewed_meaning,
+                    restricted_source_passages=restricted_passages(
+                        sources, await self.sessions.permits(principal, run_ref)
+                    )
+                    if optional_versions.get("brief-source-rights-correction") == "v0.1"
+                    else (),
+                    admit_rights_revision=admit_composer_rights_revision,
                 )
                 composing = False
             except Exception:
@@ -2953,12 +2978,15 @@ class ResearchExecution:
                     event_ref=action_ref + ":composition-completed",
                     actor="fidelity" if composition.attempts[-1].fidelity else "composer",
                     kind="brief.composition.completed",
-                    summary="Fidelity gates passed; final publication is pending."
+                    summary="Composition and Fidelity passed; durable publication is unconfirmed."
                     if composition.disposition == "PUBLISHED"
-                    else "Fidelity gates withheld final publication.",
+                    else "Composition, Fidelity or rights checks withheld final publication.",
                     occurred_at=utc_now(),
                     data={
-                        "disposition": composition.disposition,
+                        "disposition": "ELIGIBLE"
+                        if composition.disposition == "PUBLISHED"
+                        else "WITHHELD",
+                        "application_veto": composition.application_veto,
                         "attempts": len(composition.attempts),
                         "input_fingerprint": composition.input_fingerprint,
                         "review_refs": [

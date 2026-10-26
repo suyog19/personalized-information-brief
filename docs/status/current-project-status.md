@@ -3,6 +3,13 @@ and merge PRs. `main` requires a PR and the latest-head Foundation gate, includi
 for administrators; approvals are optional. `.github/CODEOWNERS` requests all five
 collaborators for ready PRs. See [contribution policy](../../CONTRIBUTING.md).
 
+**26 October 2026: subsequent Composer/publication recovery candidate.** Live run
+`res_14662a8447dea7a317c4b998f2747ad9` passed semantic reviews but final publication
+was withheld by source-passage rights. A local candidate adds bounded rewording and
+fresh Fidelity review while retaining the authoritative veto and atomic final outcome.
+[Source, verification and limits](../quality/reports/composer-publication-recovery-20261026.md).
+Not deployed or live accepted; no paid rerun or NFR promotion.
+
 **26 October 2026: research-to-brief resilience reviewed and installed locally.** Focused corrections
 and deterministic regression evidence are recorded under the existing QE plan.
 Existing DEV is ready for owner fresh-need testing; no live semantic/manual

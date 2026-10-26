@@ -2305,6 +2305,16 @@
       "role": "HISTORICAL_CONTEXT_ONLY",
       "original_disposition": "INDEPENDENT_ENGINEERING_REVIEW_CLEARED / OWNER_ACCEPTANCE_NOT_RUN",
       "limitations": "Focused deterministic and independent code evidence only. Original Attention review unavailable; constructed regression distinct. All formal NFR/scenario/capability acceptance states unchanged."
+    },
+    {
+      "id": "EVD-COMPOSER-PUBLICATION-RECOVERY-20261026",
+      "path": "docs/quality/reports/composer-publication-recovery-20261026.md",
+      "sha256": "d2f96b98b79a1acf06f47cd03e5ca5afb56adb3f52e4f70c943ab292d4c1556b",
+      "source_revision": "a14e4c5a36db1f60de861387abcf8bd62f2b55a4 + local patch; see composer-publication-recovery-20261026-source.json",
+      "run_ref": "unpaid-local-composer-publication-recovery-20261026",
+      "role": "HISTORICAL_CONTEXT_ONLY",
+      "original_disposition": "LOCAL_ENGINEERING_CANDIDATE / OWNER_REVIEW_AND_LIVE_ACCEPTANCE_NOT_RUN",
+      "limitations": "Deterministic control-path evidence only; lexical overlap verified read-only, no legal conclusion or matcher exemption. No deployment or paid rerun. Formal NFR/scenario/capability classifications unchanged."
     }
   ],
   "reviews": [

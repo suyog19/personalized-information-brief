@@ -332,3 +332,19 @@ remain unchanged. New version pairs are explicitly validated; legacy pinned opti
 snapshots and earlier packages retain their prior behavior. This does not activate
 the quarantined semantic-meaning path or change Agent #1.
 [Implementation, replay and deployment evidence](../implementation/approved-qualification-rendering-v0.1.md).
+
+## Composer publication-rights correction candidate, 26 October 2026
+
+Owner-requested `brief-source-rights-correction:v0.1` reuses the existing two-attempt
+Composer bound for one eligible rights correction. After independent Fidelity
+accepts an attempt, the existing source-passage release validator may supply only
+affected fields from that attempted communication as private correction feedback.
+Rewording must preserve permitted facts, citations, attribution and all required
+qualifications. A revised communication needs a new independent Fidelity review and
+the same binding rights check. Current rights and exact Runtime/programme admission
+still apply; no display permission or broader disclosure is inferred from retention.
+The final storage veto remains authoritative. The actual PUBLISHED/WITHHELD outcome
+is recorded atomically with final storage through existing research events. Prior
+pinned behavior and immutable historical runs are preserved. This does not extend
+the quarantined semantic-meaning rendering contract or authorize a live run.
+[Candidate verification and limits](../quality/reports/composer-publication-recovery-20261026.md).

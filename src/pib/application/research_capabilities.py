@@ -12,7 +12,10 @@ from pib.runtime.policy import fail
 
 
 def research_capability_snapshot(
-    *, qualified_rendering: bool = True, attention_correction: bool = True
+    *,
+    qualified_rendering: bool = True,
+    attention_correction: bool = True,
+    source_rights_correction: bool = True,
 ) -> dict[str, JsonValue]:
     """Supported optional contracts for new admissions; not another enable switch.
 
@@ -22,6 +25,7 @@ def research_capability_snapshot(
     return {
         "version": "research-capabilities-v0.1",
         "versions": {
+            **({"brief-source-rights-correction": "v0.1"} if source_rights_correction else {}),
             "attention": "v0.1",
             "brief-rendering": "v0.2",
             **({"brief-qualified-rendering": "v0.1"} if qualified_rendering else {}),
@@ -53,10 +57,13 @@ def component_versions(start: StartRequest) -> dict[str, str]:
     if pinned is not None:
         if pinned not in tuple(
             research_capability_snapshot(
-                qualified_rendering=rendering, attention_correction=correction
+                qualified_rendering=rendering,
+                attention_correction=correction,
+                source_rights_correction=rights,
             )
             for rendering in (False, True)
             for correction in (False, True)
+            for rights in (False, True)
         ):
             raise fail(
                 ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
@@ -65,10 +72,13 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         # A legacy optional snapshot cannot inherit a newly supported envelope flag.
         result.pop("brief-qualified-rendering", None)
         result.pop("attention-correction", None)
+        result.pop("brief-source-rights-correction", None)
         admitted = CapabilitySettings.model_validate(start.input.get("admin_capabilities", {}))
         for key, value in pinned["versions"].items():
             enabled = (
-                admitted.enable_attention_intelligence
+                admitted.enable_brief_composition
+                if key == "brief-source-rights-correction"
+                else admitted.enable_attention_intelligence
                 if key.startswith("attention")
                 or key in {"brief-rendering", "brief-qualified-rendering"}
                 else admitted.enable_world_knowledge

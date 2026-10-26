@@ -593,6 +593,24 @@ class ResearchApplicationService:
                         if receipt
                         else "NOT_COMPOSED"
                     )
+                    if receipt and not knowledge_blocked:
+                        final_event = next(
+                            (
+                                e
+                                for e in await self.sessions.events(principal, run_ref)
+                                if e.get("kind") == "brief.publication.completed"
+                            ),
+                            None,
+                        )
+                        if final_event:
+                            result = final_event["data"]
+                            view["publication"] = {
+                                "eligible": result["disposition"] == "PUBLISHED",
+                                "disposition": result["disposition"],
+                                "reason": "Final brief durably published after publication gates."
+                                if result["disposition"] == "PUBLISHED"
+                                else "Final brief withheld: " + result["reason"],
+                            }
             if diagnostics:
                 view["events"] = list(await self.sessions.events(principal, run_ref))
                 if self.final_briefs is not None:

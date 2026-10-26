@@ -39,6 +39,8 @@ pytestmark = pytest.mark.skipif(
         "attention-correction-reject",
         "attention-correction-resource",
         "attention-unrenderable",
+        "attention-rights",
+        "attention-rights-repeat",
         "correction",
         "correction-attention-world",
         "correction-persistent",
@@ -109,6 +111,38 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
             admin = await client.get(path + "/workbench", headers=write_headers)
             assert admin.status_code == 200, admin.json()
             diagnostics = admin.json()["research"]
+            if mode.startswith("attention-rights"):
+                assert view["status"] == "COMPLETED", diagnostics.get("runtime_error")
+                composition = diagnostics["composition"]
+                assert len(composition["attempts"]) == 2
+                assert all(a["fidelity"]["verdict"] == "ACCEPT" for a in composition["attempts"])
+                assert composition["attempts"][0]["withholding_reason"].startswith(
+                    "source-passage-release-v0.1"
+                )
+                final = next(
+                    e for e in diagnostics["events"] if e["kind"] == "brief.publication.completed"
+                )
+                expected = "WITHHELD" if mode.endswith("repeat") else "PUBLISHED"
+                assert final["data"]["disposition"] == expected
+                assert view["final_brief_status"] == view["publication"]["disposition"] == expected
+                assert "pending" not in final["summary"].lower()
+                if mode.endswith("repeat"):
+                    assert listing.json()["briefs"] == []
+                    assert final["data"]["reason"] == "source-passage-release-v0.1"
+                else:
+                    briefs = listing.json()["briefs"]
+                    assert len(briefs) == 1
+                    detail = (
+                        await client.get(path + "/briefs/" + briefs[0]["brief_id"], headers=headers)
+                    ).json()
+                    assert detail["content"]["findings"][0]["text"] == (
+                        "The reported measurement has a value of 42."
+                    )
+                    assert detail["sources"] and detail["sources"][0]["source_url"]
+                    assert (
+                        await client.get(path + "/briefs", headers=headers)
+                    ).json() == listing.json()
+                return
             if os.environ.get("PIB_TEST_RESEARCH_DIAGNOSTIC_PROFILE") == "1":
                 assert program.limits.max_model_calls == 20
                 assert program.limits.max_total_tokens == 500000

@@ -1,3 +1,9 @@
+**26 October 2026: subsequent publication-recovery candidate.** See the
+[Composer rights recovery report](../quality/reports/composer-publication-recovery-20261026.md)
+for unpaid deterministic commands and the exact local candidate. The running DEV
+revision has not received this patch. Owner review, any deployment authorization
+and live browser acceptance remain separate; do not rerun research automatically.
+
 **26 October 2026: resilience verification.** See the
 [resilience closure report](../quality/reports/e2e-resilience-closure-20261026.md) for
 focused tests, isolated TEST requirements, exact installed DEV revision and the

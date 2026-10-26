@@ -260,6 +260,14 @@ class ResearchModel(TestModel):
                         "unresolved_requirements": value["unresolved_requirements"],
                     }
                 )
+                if self.brief_mode and self.brief_mode.startswith("attention-rights"):
+                    if request.operation_ref.endswith(":0") or self.brief_mode.endswith("repeat"):
+                        output["title"] = "Measured result 42."
+                    else:
+                        output["title"] = "A controlled measurement"
+                        output["summary"]["text"] = "The reported measurement has a value of 42."
+                        for finding in output["findings"]:
+                            finding["text"] = "The reported measurement has a value of 42."
             else:
                 rejected = self.brief_mode == "reject" or (
                     self.brief_mode == "revision" and request.operation_ref.endswith(":0")
@@ -673,11 +681,16 @@ class RightsTools:
     async def revalidate_evidence(self, principal, run_ref):
         await self.sessions.retained_record(principal, run_ref)
         for permit in await self.sessions.permits(principal, run_ref):
-            assert permit.display_excerpt and permit.expires_at > datetime.now(UTC)
+            assert permit.display_excerpt == ("attention-rights" not in self.mode)
+            assert permit.expires_at > datetime.now(UTC)
 
     async def revalidate_brief(self, brief):
         assert brief.expires_at > datetime.now(UTC)
-        assert all(p.display_excerpt and p.expires_at > datetime.now(UTC) for p in brief.permits)
+        assert all(
+            p.display_excerpt == ("attention-rights" not in self.mode)
+            and p.expires_at > datetime.now(UTC)
+            for p in brief.permits
+        )
 
     async def execute(self, request):
         # The call ledger is keyed by logical Runtime operation; no in-memory fixture state.
@@ -737,6 +750,7 @@ class RightsTools:
             retention_until=datetime.now(UTC) + timedelta(days=1),
             acquisition_origin="CONTROLLED_FIXTURE",
             attribution_notice="Controlled synthetic fixture; explicit test-owner permission.",
+            display_excerpt="attention-rights" not in self.mode,
         )
         return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0)
 
@@ -812,6 +826,8 @@ def application(dsn, mode="supported", *, dapr_host=None):
             "brief-attention-correction-reject",
             "brief-attention-correction-resource",
             "brief-attention-unrenderable",
+            "brief-attention-rights",
+            "brief-attention-rights-repeat",
         }
         else None,
         recurring_approval_ref="UNPAID_RECURRING_FIXTURE"
@@ -898,6 +914,10 @@ def application(dsn, mode="supported", *, dapr_host=None):
         final_briefs=PostgresFinalBriefs(database) if mode.startswith("brief-") else None,
     )
     execution.research_history = ResearchHistory(research, sessions)
+    if "attention-rights" in mode:
+        from pib.application.research_capabilities import research_capability_snapshot
+
+        research.research_capabilities = research_capability_snapshot()
     if mode in {
         "brief-attention",
         "brief-attention-world",
@@ -906,6 +926,8 @@ def application(dsn, mode="supported", *, dapr_host=None):
         "brief-attention-correction-reject",
         "brief-attention-correction-resource",
         "brief-attention-unrenderable",
+        "brief-attention-rights",
+        "brief-attention-rights-repeat",
     }:
         from pib.adapters.postgres.attention import PostgresAttentionRepository
         from pib.application.attention import AttentionIntelligence

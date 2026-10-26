@@ -3,7 +3,7 @@
   "baseline_revision": "cfdabd18c0bea2f20885cf0ce2e66cbfbec3cb66",
   "input_sha256": {
     "docs/product/pii-functional-capability-baseline.xlsx": "404396000653fc29723e60be7377d63eb4366e54f132d1b9ad3a7fb2ef1cea44",
-    "docs/quality/registry-v0.1.json": "af59b191c23b4069da8e0be16be852a8e32cde24f167199923e5f96da66339e7",
+    "docs/quality/registry-v0.1.json": "790cfc3741eaefef30c1ba4b7f354ac83418cf80f69d42cf0c1c7b24d12f96b9",
     "docs/quality/nfr-v0.1.json": "c14773b7074e4486a47918deec88ad96956323ded09ceddef704c0581e3d1249",
     "docs/quality/schemas/registry-v0.1.schema.json": "c0a98381f97c5cb4d864bcdcb593db5f0319353b926560f99f50c2bc75181bef",
     "docs/quality/schemas/nfr-v0.1.schema.json": "dfd9bc261591320fe614cb587a754c1ac53b0d9d4b59361de46d656bd5c25279",
@@ -34,6 +34,7 @@
     "behavior verification gap: RES-05-B11",
     "behavior verification gap: RES-05-B12",
     "behavior verification gap: USR-09-B03",
+    "orphan historical evidence: EVD-COMPOSER-PUBLICATION-RECOVERY-20261026",
     "orphan historical evidence: EVD-E2E-RESILIENCE-20261026",
     "orphan historical evidence: EVD-E2E-RESILIENCE-CLOSURE-20261026",
     "scenario without executable mapping: SCN-BRF06-SEMANTIC-03@v1",
@@ -1838,6 +1839,16 @@
       "role": "HISTORICAL_CONTEXT_ONLY",
       "original_disposition": "INDEPENDENT_ENGINEERING_REVIEW_CLEARED / OWNER_ACCEPTANCE_NOT_RUN",
       "limitations": "Focused deterministic and independent code evidence only. Original Attention review unavailable; constructed regression distinct. All formal NFR/scenario/capability acceptance states unchanged."
+    },
+    {
+      "id": "EVD-COMPOSER-PUBLICATION-RECOVERY-20261026",
+      "path": "docs/quality/reports/composer-publication-recovery-20261026.md",
+      "sha256": "d2f96b98b79a1acf06f47cd03e5ca5afb56adb3f52e4f70c943ab292d4c1556b",
+      "source_revision": "a14e4c5a36db1f60de861387abcf8bd62f2b55a4 + local patch; see composer-publication-recovery-20261026-source.json",
+      "run_ref": "unpaid-local-composer-publication-recovery-20261026",
+      "role": "HISTORICAL_CONTEXT_ONLY",
+      "original_disposition": "LOCAL_ENGINEERING_CANDIDATE / OWNER_REVIEW_AND_LIVE_ACCEPTANCE_NOT_RUN",
+      "limitations": "Deterministic control-path evidence only; lexical overlap verified read-only, no legal conclusion or matcher exemption. No deployment or paid rerun. Formal NFR/scenario/capability classifications unchanged."
     }
   ],
   "unmapped_test_inventory": "NOT_SCANNED: no claim about unrelated tests or Holdout"

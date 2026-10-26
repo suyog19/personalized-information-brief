@@ -3,6 +3,12 @@ and merge PRs. `main` requires a PR and the latest-head Foundation gate, includi
 for administrators; approvals are optional. `.github/CODEOWNERS` requests all five
 collaborators for ready PRs. See [contribution policy](CONTRIBUTING.md).
 
+**26 October 2026: Composer publication recovery candidate, local only.** A later
+live run exposed a source-rights veto after Fidelity ACCEPT. The focused candidate
+reuses one Composer revision, fresh Fidelity review and the binding final rights
+check. [Evidence and owner-review limits](docs/quality/reports/composer-publication-recovery-20261026.md).
+This correction is not deployed or live accepted; the earlier installed revision follows.
+
 **26 October 2026: reviewed boundary resilience installed in local DEV.** One bounded
 Attention correction with fresh independent review, line-ending/excess-blank-line quote tolerance,
 and explicit downstream withholding diagnostics reuse existing controls.
