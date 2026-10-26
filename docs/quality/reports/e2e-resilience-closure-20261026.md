@@ -165,7 +165,63 @@ the original failure and stop before any new paid attempt.
 
 ## Operational closure
 
-Deployment results, exact implementation/image revisions, service health and
-post-update financial preservation will be appended after the reviewed local
-commit is installed. Until that record exists, this file is preparation evidence,
-not a declaration that DEV is ready or that the owner has accepted it.
+Reviewed, tested and installed implementation:
+`b962f8bf9d75bf40dff8f06e51206b769280cc82`. Subsequent closure documentation
+does not change deployed application code. No push, PR, merge or hosted CI ran.
+
+At **26 October 2026 11:22 IST**, all six existing services were running/healthy:
+runtime, web, PostgreSQL, runtime Dapr sidecar, placement and scheduler. UI and
+API health returned HTTP 200; an unauthenticated tracking request returned 401.
+The runtime and web OCI revision labels both match the implementation above.
+Reviewed package hashes match the source manifest, and web uses the baked reviewed
+assets rather than the old checkout's source mounts.
+
+| Image | SHA256 |
+| --- | --- |
+| Runtime | `781ff40cdb1088b83a789e1f66a1d85e6f1a08cd6fcbe7464c73ee07d0b5ea72` |
+| Web | `ca5b42a491bfa0835e049018bc38439eb70b2a4ae6460560655b9b9531530cbe` |
+
+The original PostgreSQL container and persistent mounts were retained. Schema
+revision remains 49; no migration, reset or fresh database initialization ran.
+Original private configuration and formation ledger hashes are unchanged. The
+approved successor is installed and configured, with **zero budget operations**.
+All historical programme and budget-operation row hashes match the pre-update
+receipts, including both unsettled reservations. There are zero active executions
+and undelivered outbox entries; recurring monitoring remains OFF.
+
+**Preservation exception:** restarting the existing retention worker applied its
+unchanged expiry policy at `2026-10-26T05:36:59.924929Z`. Four already-expired source
+observations, their four permits and associated content-bearing workbench payloads
+were purged. Existing retention audit counters report 4 and 63; these overlap and
+must not be added as independent totals. The initial strict whole-data equality
+guard correctly failed; its failure log is retained. A separate read-only receipt
+records this exception rather than reporting complete historical byte preservation.
+All 11 research-run identities remain; their only row change was the newly recorded
+revocation timestamp on `res_01c15f96960ea687bfbe337eeb15e0fc`. Reversing only that
+timestamp in a read-only projection reproduces the original whole-run-table digest.
+Saved items, canonical versions, World factual records, provider/admin controls and
+financial rows match the original hashes. No manual deletion, rights extension or
+restoration of expired content was performed. The original quote's layout was
+verified before cleanup; expired original content is now unavailable under policy.
+
+An unpaid application preflight using the stored owner and fresh signed Platform
+IAM confirmed Research availability, saved-item readability and inbox retrieval.
+Its transactions were rollback-only and model/tool dispatch was explicitly
+forbidden. The old run correctly projects REVOKED. Provider keys are configured,
+but their acceptance by external providers remains untested until the owner run.
+
+Private operational evidence is `deployment-verification.json`, alongside the
+original `deployment.log`, before/after projections and image verification. The
+separate `deployment.override.yaml` selects the reviewed images and programme;
+original launcher files remain untouched for rollback. A plain invocation of the
+old launcher can select its old images/configuration: any operator restart or IAM
+refresh must retain the reviewed override. Do not blindly rerun the deployment
+script whose strict historical-data guard detected the retention event.
+
+DEV is ready for the **fresh-need owner manual route** above. Current workload
+credentials expire at **11:48:04 IST today** (`06:18:04Z`); complete the experiment
+before then, or perform an unpaid credential refresh and health check while
+retaining the reviewed override. The funding programme remains valid until
+23:59:59 IST. No Codex live research, paid provider call or automatic retry ran.
+Owner manual browser and semantic acceptance remain **NOT_RUN**. Formal NFR states
+remain unchanged; deterministic success does not establish live acceptance.

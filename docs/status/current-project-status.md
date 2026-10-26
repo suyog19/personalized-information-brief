@@ -3,10 +3,12 @@ and merge PRs. `main` requires a PR and the latest-head Foundation gate, includi
 for administrators; approvals are optional. `.github/CODEOWNERS` requests all five
 collaborators for ready PRs. See [contribution policy](../../CONTRIBUTING.md).
 
-**26 October 2026: research-to-brief resilience candidate.** Focused corrections
+**26 October 2026: research-to-brief resilience reviewed and installed locally.** Focused corrections
 and deterministic regression evidence are recorded under the existing QE plan.
-No live semantic/manual acceptance, NFR promotion, merge or deployment.
-[Report and limitations](../quality/reports/e2e-resilience-20261026.md).
+Existing DEV is ready for owner fresh-need testing; no live semantic/manual
+acceptance, NFR promotion, merge or push. Existing expiry cleanup purged expired
+source content during restart; financial/canonical/World records were preserved.
+[Exact revision, preservation exception and manual guide](../quality/reports/e2e-resilience-closure-20261026.md).
 
 **25 October 2026: World review authority handoff.** New research admissions give
 synthesis and independent review the same application-allocated World identity pool.

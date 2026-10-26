@@ -2299,8 +2299,8 @@
     {
       "id": "EVD-E2E-RESILIENCE-CLOSURE-20261026",
       "path": "docs/quality/reports/e2e-resilience-closure-20261026.md",
-      "sha256": "da0b1f03bed9c8c3833d3265dae0959338824ba680b111e61da55875e406320b",
-      "source_revision": "58b09f1b5658c19df47fb88d3a8f5064df6dea6e + reviewed closure candidate; see e2e-resilience-closure-20261026-source.json",
+      "sha256": "b5acf76c77f6c0e7e94413c152eccb6596da04dfcad3637d1d9f26728834a972",
+      "source_revision": "b962f8bf9d75bf40dff8f06e51206b769280cc82",
       "run_ref": "unpaid-local-resilience-closure-20261026",
       "role": "HISTORICAL_CONTEXT_ONLY",
       "original_disposition": "INDEPENDENT_ENGINEERING_REVIEW_CLEARED / OWNER_ACCEPTANCE_NOT_RUN",

@@ -3,10 +3,11 @@ and merge PRs. `main` requires a PR and the latest-head Foundation gate, includi
 for administrators; approvals are optional. `.github/CODEOWNERS` requests all five
 collaborators for ready PRs. See [contribution policy](CONTRIBUTING.md).
 
-**26 October 2026: boundary resilience candidate (not deployed).** One bounded
+**26 October 2026: reviewed boundary resilience installed in local DEV.** One bounded
 Attention correction with fresh independent review, line-ending/excess-blank-line quote tolerance,
 and explicit downstream withholding diagnostics reuse existing controls.
-[Verification and remaining acceptance](docs/quality/reports/e2e-resilience-20261026.md).
+[Verification, preservation exception and owner manual guide](docs/quality/reports/e2e-resilience-closure-20261026.md).
+Owner browser/semantic acceptance remains pending; no merge or push.
 
 **25 October 2026: World review authority handoff.** New research admissions give
 synthesis and independent review the same application-allocated World identity pool.

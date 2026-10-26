@@ -1,7 +1,10 @@
 **26 October 2026: resilience verification.** See the
-[boundary-resilience report](../quality/reports/e2e-resilience-20261026.md) for
-focused tests, isolated TEST requirements and version compatibility. This candidate
-is not deployed; deterministic fixtures grant no live execution or budget authority.
+[resilience closure report](../quality/reports/e2e-resilience-closure-20261026.md) for
+focused tests, isolated TEST requirements, exact installed DEV revision and the
+owner manual guide. Preserve the reviewed deployment override on operator restart;
+the original launcher configuration is retained for rollback. Existing source
+expiry rules still apply. Deterministic fixtures grant no live execution authority;
+owner browser and semantic acceptance remain pending.
 
 **24 October 2026: Epic #117 continuation.** Migrations 0048-0049 extend the same
 Admin controls to nine default-OFF switches. Use the existing Save capabilities /

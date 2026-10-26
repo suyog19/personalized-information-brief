@@ -1,9 +1,9 @@
-**26 October 2026: boundary resilience candidate, not deployed.** The existing
+**26 October 2026: reviewed boundary resilience installed in existing local DEV.** The existing
 Attention skill can make one resource-admitted correction against retained context
 and obtain fresh independent review before continuation. Quote membership permits
 line-ending/excess-blank-line differences while preserving structural whitespace and original evidence. Existing receipts,
 audit events, Runtime reservations and publication gates remain authoritative.
-[Engineering evidence](../quality/reports/e2e-resilience-20261026.md).
+[Engineering evidence and pending owner acceptance](../quality/reports/e2e-resilience-closure-20261026.md).
 
 **25 October 2026: World review authority handoff.** New research admissions give
 synthesis and independent review the same application-allocated World identity pool.
