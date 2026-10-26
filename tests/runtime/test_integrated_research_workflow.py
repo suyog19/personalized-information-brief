@@ -180,10 +180,21 @@ async def exercise(mode, *, worker=None, restart=None, lifecycle=False):
             assert ordinary["briefing"] is None and ordinary["outcome"] is None
             assert ordinary["publication"]["disposition"] == "WITHHELD"
             assert research_view["evaluation"]["issues"][0]["severity"] == "MATERIAL"
-            assert (
-                sum(event["kind"] == "evaluation.completed" for event in research_view["events"])
-                == 2
-            )
+            assert research_view["evaluation"]["verdict"] == "REJECT"
+            reviews = [
+                event
+                for event in research_view["events"]
+                if event["kind"] == "evaluation.completed"
+            ]
+            assert len(reviews) == 1
+            assert reviews[0]["data"]["issues"][0]["category"] == "authorization"
+            admissions = [
+                event
+                for event in research_view["events"]
+                if event["kind"] == "research.correction.admission"
+            ]
+            assert len(admissions) == 1
+            assert admissions[0]["data"]["reason"] == "ISSUE_CLASS_OR_CONTINUITY"
         else:
             expected = {
                 "supported": "SUFFICIENT",
