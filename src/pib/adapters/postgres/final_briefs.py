@@ -20,8 +20,53 @@ from pib.identity.models import Principal
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.memory.source_passages import brief_narrative, contains_source_passage, restricted_passages
 from pib.persistence.final_briefs import PublishedBrief, publication_source_catalog
-from pib.persistence.research_execution import ResearchCompletion, SourcePermit
+from pib.persistence.research_execution import (
+    ResearchCompletion,
+    ResearchEvent,
+    SourcePermit,
+    utc_now,
+)
 from pib.runtime.policy import fail, fingerprint
+
+
+async def _publication_outcome(
+    cx: Connection, scope: str, run_ref: str, *, brief_ref: str | None, reason: str
+) -> None:
+    """Commit the actual publication outcome in the final brief's transaction."""
+    event = ResearchEvent(
+        event_ref=run_ref + ":brief-publication",
+        actor="publication",
+        kind="brief.publication.completed",
+        summary="Final brief durably published."
+        if brief_ref
+        else "Final brief withheld: " + reason,
+        occurred_at=utc_now(),
+        data={
+            "disposition": "PUBLISHED" if brief_ref else "WITHHELD",
+            "brief_ref": brief_ref,
+            "reason": reason,
+        },
+    )
+    body = event.model_dump(mode="json")
+    count = await (
+        await cx.execute(
+            "SELECT count(*) AS n FROM pii.research_events WHERE owner_scope=%s AND run_ref=%s",
+            (scope, run_ref),
+        )
+    ).fetchone()
+    if count and count["n"] >= 300:
+        raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "RESEARCH_TIMELINE_LIMIT")
+    await cx.execute(
+        "INSERT INTO pii.research_events(owner_scope,run_ref,event_ref,fingerprint,body) "
+        "VALUES(%s,%s,%s,%s,%s)",
+        (
+            scope,
+            run_ref,
+            event.event_ref,
+            fingerprint({k: v for k, v in body.items() if k != "occurred_at"}),
+            Jsonb(body),
+        ),
+    )
 
 
 async def store_final_brief(
@@ -103,8 +148,20 @@ async def store_final_brief(
         # Retain the exact independently judged composition attempt, but never
         # promote it to a published communication after failed reconciliation.
         if world is None or world["status"] != "COMMITTED":
+            await _publication_outcome(
+                cx, scope, run_ref, brief_ref=None, reason="WORLD_COMMIT_UNCONFIRMED"
+            )
             return
     if content is None:
+        await _publication_outcome(
+            cx,
+            scope,
+            run_ref,
+            brief_ref=None,
+            reason=composition.application_veto
+            or composition.attempts[-1].withholding_reason
+            or "COMPOSITION_WITHHELD",
+        )
         return
     permits_rows = await (
         await cx.execute(
@@ -211,6 +268,9 @@ async def store_final_brief(
     )
 
     await attention_published(cx, scope, run_ref, brief.brief_ref)
+    await _publication_outcome(
+        cx, scope, run_ref, brief_ref=brief.brief_ref, reason="ALL_PUBLICATION_GATES_PASSED"
+    )
 
 
 class PostgresFinalBriefs:

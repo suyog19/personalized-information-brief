@@ -94,7 +94,7 @@ export function ResearchSummary({ run }: { run: ResearchView }) {
   const deliverable = published && !!run.outcome && !!run.briefing
   const limitations = completed ? [...new Set([...(run.outcome?.limitations || []), ...(run.briefing?.limitations || [])])] : []
   return <div className="research-summary">
-    <p role="status">{run.status === 'FAILED' ? 'Technical failure' : completed && !published ? 'Research completed · publication withheld' : completed && !deliverable ? 'Research completed · briefing unavailable' : completed ?
+    <p role="status">{run.status === 'FAILED' && run.publication_stopped_at === 'ATTENTION' ? 'Reviewed research · final brief not published' : run.status === 'FAILED' ? 'Technical failure' : completed && !published ? 'Research completed · publication withheld' : completed && !deliverable ? 'Research completed · briefing unavailable' : completed ?
       run.outcome?.assessment === 'SUFFICIENT' ? 'Supported result' : run.outcome?.assessment === 'PARTIAL' ? 'Partial result' : 'Inconclusive result' :
       run.status === 'QUEUED' ? 'Research queued' : run.status === 'RUNNING' ? 'Research in progress' : run.status.toLowerCase().replaceAll('_', ' ')}</p>
     {activeResearch(run) && <p>You can leave and return. This run will be retained for the accepted intent.</p>}

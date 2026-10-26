@@ -7,6 +7,7 @@ from typing import Any, Literal, Protocol, cast
 from pydantic import BaseModel, ValidationError
 
 from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
+from pib.adapters.research_tools.discovery_metadata import optional_metadata
 from pib.agents.brief_composer import BriefComposer
 from pib.agents.research.agent import (
     ResearchAgent,
@@ -65,7 +66,14 @@ from pib.core.fulfilment import (
     FULFILMENT_VERSION,
     fulfilment_capabilities,
 )
-from pib.core.research_review import RESEARCH_REVISION_VERSION, research_revision_allowed
+from pib.core.research_correction import (
+    RESEARCH_CORRECTION_VERSION,
+    ResearchCorrectionFeedback,
+    research_correction_eligible,
+)
+from pib.core.research_review import (
+    research_revision_allowed,
+)
 from pib.core.research_sufficiency import SUFFICIENCY_VERSION
 from pib.core.types import VersionEnvelope
 from pib.core.world import (
@@ -82,6 +90,7 @@ from pib.memory.research_privacy import (
     contains_research_secret_or_payment_data,
     mask_research_opaque_identities,
 )
+from pib.memory.source_passages import restricted_passages
 from pib.memory.task_privacy import (
     TaskPrivacyBuilder,
     TypedTaskPrivacyReview,
@@ -90,6 +99,7 @@ from pib.memory.task_privacy import (
     public_research_boundary,
     shared_world_boundary,
 )
+from pib.model.capacity import input_bytes
 from pib.model.execution import guarded_model_call
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
@@ -112,7 +122,11 @@ from pib.runtime.model import DurableModelGateway
 from pib.runtime.models import ResumeRequest, StartRequest
 from pib.runtime.persistence import RuntimeOperationRepository
 from pib.runtime.policy import fail, fingerprint
-from pib.runtime.records import AgentRunRecord, OperationStatus, RuntimeOperationRecord
+from pib.runtime.records import (
+    AgentRunRecord,
+    OperationStatus,
+    RuntimeOperationRecord,
+)
 from pib.runtime.tool import RuntimeTool, tool_operation_ref
 from pib.runtime.tool_batch import execute_tool_batch
 from pib.source_directory import (
@@ -121,7 +135,7 @@ from pib.source_directory import (
     DirectorySnapshot,
     SourceDirectory,
 )
-from pib.specialization import SkillCatalogSnapshot, SkillRef, SpecializationCatalog
+from pib.specialization import Responsibility, SkillCatalogSnapshot, SkillRef, SpecializationCatalog
 from pib.specialization.consumption import SpecializationSession, selection_privacy_document
 from pib.tools.discovery import DISCOVERY_CATALOG_VERSION, DiscoveryCapability, DiscoveryChoice
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
@@ -129,6 +143,83 @@ from pib.tools.ports import ToolProvider
 from pib.tools.research import InspectionResult, SearchResult, SourceToolStatus
 
 RESEARCH_DEFINITION = AGENT_VERSION
+
+
+def finishing_model_calls(
+    *, composition: bool, attention: bool, composition_attempts: int = 2, correction: bool = False
+) -> int:
+    """Leave room for synthesis/review and every enabled downstream attempt.
+
+    This is call headroom, not a financial reservation or publication permission.
+    Optional research revisions and skill selection still consume actual limits.
+    """
+    if composition_attempts not in {1, 2}:
+        raise ValueError("composition attempts must be 1 or 2")
+    calls = 2 + (2 if correction else 0)  # Synthesis/review, plus one retained-evidence correction.
+    if composition:
+        calls += 2 * composition_attempts  # Composer and independent fidelity per attempt.
+        if attention:
+            calls += 2  # Selection proposal and independent omission review.
+    return calls
+
+
+def correction_capacity_reason(
+    record: AgentRunRecord, calls: int, *, additional_steps: int = 1
+) -> str | None:
+    """Call/step headroom only; future request sizes remain conditional."""
+    usage, limits = record.snapshot.usage, record.limits
+    if usage.reserved_cost_usd or usage.reserved_tokens:
+        return "UNRESOLVED_OPERATIONS"
+    if usage.model_calls + calls > limits.max_model_calls:
+        return "MODEL_CALL_HEADROOM"
+    if usage.steps + additional_steps > limits.max_steps:
+        return "STEP_HEADROOM"
+    if usage.input_tokens + usage.output_tokens >= limits.max_total_tokens:
+        return "TOKEN_HEADROOM"
+    if usage.cost_usd >= limits.max_cost_usd:
+        return "COST_HEADROOM"
+    return None
+
+
+def correction_request_headroom(
+    *,
+    finishing: int,
+    selectors_before: int,
+    selectors_pending: int,
+    synthesis_done: bool,
+    primary: bool,
+    selector: bool,
+) -> int:
+    """Count each unconsumed finishing call, including the current selector, once."""
+    calls = finishing - selectors_before - int(synthesis_done) + selectors_pending
+    return calls + int(not primary and not (selector and selectors_pending > 0))
+
+
+def finishing_selection_calls(
+    session: SpecializationSession | None, *, world: bool, composition: bool, attention: bool
+) -> int:
+    if session is None:
+        return 0
+    scopes: list[tuple[Responsibility, str, bool]] = [
+        ("understand-world", "investigation", False),
+        ("understand-world", "research-evaluation", True),
+    ]
+    if world:
+        scopes += [
+            ("understand-world", "world-interpretation", False),
+            ("recognize-meaningful-change", "change-interpretation", False),
+        ]
+    if composition:
+        scopes += [
+            ("decide-what-matters", "brief-composition", False),
+            ("decide-what-matters", "brief-evaluation", True),
+        ]
+        if attention:
+            scopes += [
+                ("decide-what-matters", "attention", False),
+                ("decide-what-matters", "attention-evaluation", True),
+            ]
+    return session.pending_selection_calls(tuple(scopes))
 
 
 def timeline_summary(text: str) -> str:
@@ -165,11 +256,14 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
         runtime="pii-runtime-v0.1",
         runtime_configuration=fingerprint(program.model_dump(mode="json")),
         capability_versions={
+            "research-finishing-capacity": "v0.1",
             **(
                 {
                     "attention": "v0.1",
                     "brief-rendering": "v0.2",
+                    "brief-qualified-rendering": "v0.1",
                     "attention-review": "v0.1",
+                    "attention-correction": "v0.1",
                     "attention-qualifications": "v0.9",
                     "attention-qualification-prompt": "attention-proposal-v0.8",
                     "attention-qualification-review-prompt": "attention-review-v0.7",
@@ -184,12 +278,15 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "task-privacy": "v0.2",
             "search": "v0.1",
             "discovery-catalog": DISCOVERY_CATALOG_VERSION,
+            "discovery-metadata": "v0.1",
+            "supporting-quote-whitespace": "v0.2",
+            "world-review-authority": "v0.1",
             "research-reuse": "v0.2",
             "discovery-portfolio": "v0.1",
             "tool-batch": "v0.1",
             "inspection": "v0.1",
             "research-storage": "v0.1",
-            "research-revision": RESEARCH_REVISION_VERSION,
+            "research-revision": RESEARCH_CORRECTION_VERSION,
             "research-contradiction": "v0.1",
             "specialization": "v0.3",
             "evidence-sufficiency": SUFFICIENCY_VERSION,
@@ -988,6 +1085,9 @@ class ResearchExecution:
                         "query": choice.query,
                         "duplicate_prevented": suppressed,
                         "candidate_count": len(result.candidates),
+                        "missing_optional_titles": sum(
+                            optional_metadata(c.title, 1000) is None for c in result.candidates
+                        ),
                     }
                 )
                 for candidate in result.candidates:
@@ -996,9 +1096,9 @@ class ResearchExecution:
                     candidates[key] = ResearchCandidate(
                         curated_source_id=old.curated_source_id if old else None,
                         url=candidate.url,
-                        title=candidate.title,
+                        title=optional_metadata(candidate.title, 1000),
                         eligibility="ELIGIBLE" if candidate.source_rights_eligible else "DENIED",
-                        reason=candidate.admission_reason,
+                        reason=optional_metadata(candidate.admission_reason, 500),
                         discovery_capability_refs=tuple(
                             dict.fromkeys(
                                 (
@@ -1049,6 +1149,23 @@ class ResearchExecution:
         return StepResult(working_state=state)
 
     async def _step(self, record: AgentRunRecord) -> StepResult:
+        try:
+            return await self._research_step(record)
+        except PortError as error:
+            # Only our unpaid pre-dispatch checks may return to the original veto.
+            # Provider/runtime failures and ambiguous charges retain normal failure semantics.
+            if (
+                error.error.code.startswith("CORRECTION_CAPACITY_")
+                and record.working_state.get("correction_original") is not None
+            ):
+                working = dict(record.working_state)
+                working["correction_declined"] = error.error.code
+                return await self._research_step(
+                    record.model_copy(update={"working_state": working})
+                )
+            raise
+
+    async def _research_step(self, record: AgentRunRecord) -> StepResult:
         working: dict[str, Any] = dict(record.working_state)
         principal = record.principal
         run_ref = str(record.working_state["run_ref"])
@@ -1060,6 +1177,28 @@ class ResearchExecution:
         ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_UNAVAILABLE")
         optional_versions = component_versions(launch.start)
+        bounded_correction = (
+            optional_versions.get("research-revision") == "v0.2" and launch.focused_scope is None
+        )
+        correction_feedback = (
+            ResearchCorrectionFeedback.model_validate(working["correction_feedback"])
+            if working.get("correction_feedback") is not None
+            else None
+        )
+        if correction_feedback is not None and not bounded_correction:
+            raise fail(ErrorCategory.INVALID_OPERATION, "CORRECTION_VERSION_MISMATCH")
+        if correction_feedback is not None:
+            original_correction = ResearchCompletion.model_validate(working["correction_original"])
+            if (
+                int(working["review_attempts"]) != 1
+                or original_correction.disposition != "WITHHELD"
+                or original_correction.proposal.outcome.run_ref != run_ref
+                or original_correction.review.assessment_ref != correction_feedback.assessment_ref
+                or fingerprint(original_correction.review.model_dump(mode="json"))
+                != correction_feedback.assessment_fingerprint
+                or original_correction.review.issues != correction_feedback.issues
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "CORRECTION_ORIGINAL_MISMATCH")
         settings = await self.capabilities.current()
         world_available = (
             launch.focused_scope is None
@@ -1178,6 +1317,40 @@ class ResearchExecution:
             self.artifacts, self.authorization, principal, run_ref, record.snapshot.agent_run_id
         )
         await gate.check()
+        if working.get("correction_declined"):
+            original = ResearchCompletion.model_validate(working["correction_original"])
+            if (
+                correction_feedback is None
+                or original.disposition != "WITHHELD"
+                or original.review.assessment_ref != correction_feedback.assessment_ref
+                or fingerprint(original.review.model_dump(mode="json"))
+                != correction_feedback.assessment_fingerprint
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "CORRECTION_ORIGINAL_MISMATCH")
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=self.step_identity(record) + ":correction-declined",
+                    actor="application",
+                    kind="research.correction.declined",
+                    summary="Correction could not be admitted; original independent veto retained.",
+                    occurred_at=utc_now(),
+                    data={
+                        "reason": working["correction_declined"],
+                        "original_review_ref": original.review.assessment_ref,
+                    },
+                ),
+            )
+            original_intent = await self.canonical.get_version(
+                principal,
+                str(launch.start.input["conversation_id"]),
+                launch.admission.intent.canonical_version,
+            )
+            if original_intent is None:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CANONICAL_UNAVAILABLE")
+            await self.sessions.finish(principal, run_ref, original_intent, original)
+            return StepResult(working_state=working, result_ref="research-result:" + run_ref)
         if self.specialization_session is not None:
             specialization = await self.specialization_session(
                 principal, record.snapshot.agent_run_id
@@ -1236,14 +1409,61 @@ class ResearchExecution:
         )
         # Leave two Runtime steps available for finishing and independent feedback.
         maximum_actions = min(30, max(0, record.limits.max_steps - 2))
+        settings = await self.capabilities.current()
+        admitted_settings = launch.start.input.get("admin_capabilities", {})
+        composition_available = (
+            launch.focused_scope is None
+            and isinstance(admitted_settings, dict)
+            and admitted_settings.get("enable_brief_composition") is True
+            and settings.enable_brief_composition
+        )
+        finishing_calls = finishing_model_calls(
+            composition=composition_available,
+            attention=settings.enable_attention_intelligence
+            and optional_versions.get("attention") is not None,
+            composition_attempts=self.composition_attempts,
+            correction=bounded_correction
+            and advisory_context is None
+            and int(working["review_attempts"]) == 0,
+        )
+        selector_calls = (
+            finishing_selection_calls(
+                specialization,
+                world=world_available,
+                composition=composition_available,
+                attention=settings.enable_attention_intelligence
+                and optional_versions.get("attention") is not None,
+            )
+            if bounded_correction
+            else 0
+        )
+        finishing_calls += selector_calls
         remaining = max(
             0,
             min(
                 maximum_actions - int(working["iteration"]),
                 record.limits.max_tool_calls - record.snapshot.usage.tool_calls,
-                record.limits.max_model_calls
-                - record.snapshot.usage.model_calls
-                - (5 if (await self.capabilities.current()).enable_attention_intelligence else 3),
+                record.limits.max_model_calls - record.snapshot.usage.model_calls - finishing_calls,
+            ),
+        )
+        if correction_feedback is not None:
+            remaining = 0  # Retained evidence only; independently enforced below before dispatch.
+        await self.sessions.event(
+            principal,
+            run_ref,
+            ResearchEvent(
+                event_ref=action_ref + ":allowance",
+                actor="runtime",
+                kind="execution.allowance",
+                summary="Investigation allowance retains enabled finishing model calls.",
+                occurred_at=utc_now(),
+                data={
+                    "finishing_model_calls": finishing_calls,
+                    "finishing_selection_calls": selector_calls,
+                    "remaining_actions": remaining,
+                    "limits": record.limits.model_dump(mode="json"),
+                    "usage": record.snapshot.usage.model_dump(mode="json"),
+                },
             ),
         )
         refresh = getattr(self.tools, "refresh", None)
@@ -1345,6 +1565,9 @@ class ResearchExecution:
             advisory=json.loads(json.dumps(advisory_context.model_payload()))
             if advisory_context
             else None,
+            world_authority_version="v0.1"
+            if world_available and optional_versions.get("world-review-authority") == "v0.1"
+            else None,
             new_world_identity_refs=allocated_world_refs(run_ref) if world_available else (),
             world_knowledge_available=world_available,
             world_context=tuple(
@@ -1377,6 +1600,7 @@ class ResearchExecution:
             ),
             history=history,
             evaluator_objections=tuple(working.get("objections", [])),
+            correction_feedback=correction_feedback,
             remaining_actions=remaining,
             observed_at=started.occurred_at,
         )
@@ -1510,6 +1734,69 @@ class ResearchExecution:
             )
         else:
             personal_model = guarded
+        correction_review_pending = True
+
+        async def correction_request_admission(
+            request: ModelRequest, output_type: type[BaseModel]
+        ) -> None:
+            if correction_feedback is None or not correction_review_pending:
+                return
+            lookup = getattr(self.operations, "operation", None)
+            if lookup is not None:
+                prior = await lookup(principal, record.snapshot.agent_run_id, request.operation_ref)
+                if prior is not None:
+                    return  # Durable replay/ambiguity is owned by the existing claim boundary.
+            current = record
+            getter = getattr(self.operations, "get", None)
+            if getter is not None:
+                current = await getter(principal, record.snapshot.agent_run_id)
+            proposed = (
+                await lookup(principal, record.snapshot.agent_run_id, action_ref + ":propose")
+                if lookup is not None
+                else None
+            )
+            synthesis_done = proposed is not None and proposed.status == OperationStatus.SUCCEEDED
+            pending_selectors = finishing_selection_calls(
+                specialization,
+                world=world_available,
+                composition=composition_available,
+                attention=settings.enable_attention_intelligence
+                and optional_versions.get("attention") is not None,
+            )
+            required = correction_request_headroom(
+                finishing=finishing_calls,
+                selectors_before=selector_calls,
+                selectors_pending=pending_selectors,
+                synthesis_done=synthesis_done,
+                primary=request.operation_ref in {action_ref + ":propose", action_ref + ":review"},
+                selector=request.operation_ref.startswith("specialization:"),
+            )
+            reason = correction_capacity_reason(current, required, additional_steps=0)
+            bound = input_bytes(request, output_type)
+            usage = current.snapshot.usage
+            cost = (
+                bound * launch.program.input_token_price_usd
+                + request.max_output_tokens * launch.program.output_token_price_usd
+            )
+            if bound > 240000:
+                reason = "INPUT_BOUND"
+            elif (
+                usage.input_tokens
+                + usage.output_tokens
+                + usage.reserved_tokens
+                + bound
+                + request.max_output_tokens
+                > current.limits.max_total_tokens
+            ):
+                reason = "TOKEN_RESERVATION"
+            elif usage.cost_usd + usage.reserved_cost_usd + cost > current.limits.max_cost_usd:
+                reason = "COST_RESERVATION"
+            remaining_budget = getattr(self.sessions, "remaining_budget", None)
+            if remaining_budget is not None and cost > await remaining_budget(principal, launch):
+                reason = "PROGRAMME_RESERVATION"
+            if reason is not None:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_CAPACITY_" + reason)
+
         model = DurableModelGateway(
             provider=personal_model,
             repository=operations,
@@ -1520,6 +1807,9 @@ class ResearchExecution:
             telemetry=self.telemetry,
             timeout_seconds=record.limits.operation_timeout_seconds,
             output_capacity_policy=record.limits.output_capacity_policy,
+            admission_check=correction_request_admission
+            if correction_feedback is not None
+            else None,
             input_token_price_usd=launch.program.input_token_price_usd,
             output_token_price_usd=launch.program.output_token_price_usd,
         )
@@ -1591,7 +1881,19 @@ class ResearchExecution:
                 "v0.3" if optional_versions.get("world-synthesis") == "v0.3" else "v0.2"
             ),
         )
-        decision = await agent.decide(context, operation_ref=action_ref + ":decide")
+        if correction_feedback is not None:
+            # The model authors the correction in synthesis. Application restricts its
+            # available capabilities to retained evidence, without paying for tool choice.
+            decision = ResearchDecision(
+                action="finish",
+                skill="synthesis",
+                summary="One retained-evidence correction of the independent objections.",
+                specializations=context.selected_specializations,
+            )
+        else:
+            decision = await agent.decide(context, operation_ref=action_ref + ":decide")
+        if correction_feedback is not None and decision.action != "finish":
+            raise fail(ErrorCategory.INVALID_OPERATION, "CORRECTION_TOOL_DISPATCH_DENIED")
         if specialization is not None:
             binding = next(
                 (
@@ -1627,9 +1929,12 @@ class ResearchExecution:
             principal,
             run_ref,
             ResearchEvent(
-                event_ref=action_ref + ":decision",
+                event_ref=action_ref
+                + (":correction-started" if correction_feedback is not None else ":decision"),
                 actor="researcher",
-                kind="research.decision",
+                kind="research.correction.started"
+                if correction_feedback is not None
+                else "research.decision",
                 summary=timeline_summary(decision.summary),
                 occurred_at=utc_now(),
                 data=timeline_data(
@@ -2108,6 +2413,8 @@ class ResearchExecution:
         )
         review = await ResearchReviewer(
             model=model,
+            quote_layout=optional_versions.get("supporting-quote-whitespace") == "v0.2",
+            repair_categories=bounded_correction,
             specialization=specialization,
             max_output_tokens=min(5000, record.limits.max_output_tokens),
             sufficiency_review=optional_versions.get("evidence-sufficiency") == SUFFICIENCY_VERSION,
@@ -2159,22 +2466,148 @@ class ResearchExecution:
                 kind="evaluation.completed",
                 summary=timeline_summary(review.summary),
                 occurred_at=utc_now(),
-                data=timeline_data(
-                    {
-                        "verdict": review.verdict,
-                        "disposition": review.publication_disposition,
-                        "issues": [issue.model_dump(mode="json") for issue in review.issues],
-                        **(
-                            {"coverage": review.sufficiency.model_dump(mode="json")}
-                            if review.sufficiency is not None
-                            and context.curated_sources is not None
-                            else {}
-                        ),
-                    }
-                ),
+                data={
+                    **timeline_data(
+                        {
+                            "verdict": review.verdict,
+                            "disposition": review.publication_disposition,
+                            "issues": [issue.model_dump(mode="json") for issue in review.issues],
+                            **(
+                                {"coverage": review.sufficiency.model_dump(mode="json")}
+                                if review.sufficiency is not None
+                                and context.curated_sources is not None
+                                else {}
+                            ),
+                        }
+                    ),
+                    "verdict": review.verdict,
+                    "disposition": review.publication_disposition,
+                },
             ),
         )
-        if research_revision_allowed(
+        correction_review_pending = False
+        if correction_feedback is not None:
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":decision",
+                    actor="researcher",
+                    kind="research.decision",
+                    summary="Retained-evidence correction submitted to independent review.",
+                    occurred_at=utc_now(),
+                    data={
+                        "action": "finish",
+                        "skill": "synthesis",
+                        "specializations": [
+                            ref.model_dump(mode="json") for ref in context.selected_specializations
+                        ],
+                    },
+                ),
+            )
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":correction-completed",
+                    actor="application",
+                    kind="research.correction.completed",
+                    summary="The complete correction received fresh independent review.",
+                    occurred_at=utc_now(),
+                    data={
+                        "original_review_ref": correction_feedback.assessment_ref,
+                        "review_ref": review.assessment_ref,
+                        "disposition": review.publication_disposition,
+                    },
+                ),
+            )
+        if bounded_correction and review.publication_disposition == "WITHHELD":
+            correction_reason = None
+            feedback = None
+            if not research_correction_eligible(review, revisions=int(state["review_attempts"])):
+                correction_reason = (
+                    "ATTEMPT_EXHAUSTED"
+                    if int(state["review_attempts"])
+                    else "ISSUE_CLASS_OR_CONTINUITY"
+                )
+            else:
+                try:
+                    feedback = ResearchCorrectionFeedback(
+                        assessment_ref=review.assessment_ref,
+                        assessment_fingerprint=fingerprint(review.model_dump(mode="json")),
+                        issues=review.issues,
+                    )
+                except ValueError:
+                    correction_reason = "FEEDBACK_OVERFLOW"
+                current = record
+                getter = getattr(self.operations, "get", None)
+                if getter is not None:
+                    current = await getter(principal, record.snapshot.agent_run_id)
+                required = finishing_model_calls(
+                    composition=composition_available,
+                    attention=settings.enable_attention_intelligence
+                    and optional_versions.get("attention") is not None,
+                    composition_attempts=self.composition_attempts,
+                )
+                required += finishing_selection_calls(
+                    specialization,
+                    world=world_available,
+                    composition=composition_available,
+                    attention=settings.enable_attention_intelligence
+                    and optional_versions.get("attention") is not None,
+                )
+                correction_reason = correction_reason or correction_capacity_reason(
+                    current, required
+                )
+                if advisory_context is not None:
+                    # PrivacyReview is a semantic port, not a fixed-call financial
+                    # contract. Never infer its hidden call/cost envelope or bypass it.
+                    correction_reason = correction_reason or "PRIVACY_WRAPPER_CAPACITY_UNKNOWN"
+                remaining_budget = getattr(self.sessions, "remaining_budget", None)
+                if (
+                    correction_reason is None
+                    and remaining_budget is not None
+                    and await remaining_budget(principal, launch) <= 0
+                ):
+                    correction_reason = "PROGRAMME_HEADROOM"
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":correction-admission",
+                    actor="application",
+                    kind="research.correction.admission",
+                    summary="One retained-evidence correction admitted."
+                    if correction_reason is None
+                    else "Correction declined; independent publication veto retained.",
+                    occurred_at=utc_now(),
+                    data={
+                        "reason": correction_reason or "ADMITTED",
+                        "original_review_ref": review.assessment_ref,
+                        "maximum_new_tools": 0,
+                        "future_request_feasibility": "CONDITIONAL_RUNTIME_ADMISSION",
+                    },
+                ),
+            )
+            if correction_reason is None:
+                assert feedback is not None
+                state["review_attempts"] = 1
+                state["correction_feedback"] = feedback.model_dump(mode="json")
+                state["correction_original"] = ResearchCompletion(
+                    proposal=proposal, review=review, disposition=review.publication_disposition
+                ).model_dump(mode="json")
+                state["objections"] = []  # Full structured feedback replaces clipped prose.
+                next_history.append(
+                    ResearchHistoryItem(
+                        action_ref=action_ref + ":review",
+                        action="review",
+                        summary=review.summary,
+                        specializations=context.selected_specializations,
+                    )
+                )
+                state["history"] = [item.model_dump(mode="json") for item in next_history[-40:]]
+                return StepResult(working_state=state)
+        if not bounded_correction and research_revision_allowed(
             review, revisions=int(state["review_attempts"]), remaining_actions=remaining
         ):
             state["review_attempts"] = int(state["review_attempts"]) + 1
@@ -2260,12 +2693,65 @@ class ResearchExecution:
                 if launch.start.input.get("execution_key")
                 else None,
             )
+
+            async def attention_correction_event(status: str, data: dict[str, object]) -> None:
+                await self.sessions.event(
+                    principal,
+                    run_ref,
+                    ResearchEvent(
+                        event_ref=action_ref + ":attention-correction-" + status,
+                        actor="attention",
+                        kind="attention.correction." + status,
+                        summary="Bounded Attention correction: " + status + ".",
+                        occurred_at=completion.review.assessed_at,
+                        data=data,
+                    ),
+                )
+
+            async def attention_correction_admission() -> None:
+                if advisory_context is not None:
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED,
+                        "ATTENTION_CORRECTION_PRIVACY_WRAPPER_CAPACITY_UNKNOWN",
+                    )
+                lookup = getattr(self.operations, "operation", None)
+                getter = getattr(self.operations, "get", None)
+                if lookup is None or getter is None:
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED,
+                        "ATTENTION_CORRECTION_CAPACITY_UNKNOWN",
+                    )
+                prior = await lookup(
+                    principal,
+                    record.snapshot.agent_run_id,
+                    "atd_"
+                    + fingerprint([principal.model_dump(), run_ref + ":attention"])[:32]
+                    + ":correct",
+                )
+                if prior is not None:
+                    return  # Existing durable identity owns replay and ambiguous charges.
+                current = await getter(principal, record.snapshot.agent_run_id)
+                pending = finishing_selection_calls(
+                    specialization, world=False, composition=True, attention=False
+                )
+                reason = correction_capacity_reason(
+                    current, 2 + 2 * self.composition_attempts + pending, additional_steps=0
+                )
+                if reason is not None:
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED, "ATTENTION_CORRECTION_" + reason
+                    )
+                await context_check()
+
             try:
                 attention_decision = await self.attention.evaluate(
                     principal,
                     (need,),
                     model=model,
                     specialization=specialization,
+                    correction=optional_versions.get("attention-correction") == "v0.1",
+                    correction_admission=attention_correction_admission,
+                    correction_event=attention_correction_event,
                     operation_key=run_ref + ":attention",
                     runtime_run_ref=record.snapshot.agent_run_id,
                     expires_at=deadline,
@@ -2302,7 +2788,7 @@ class ResearchExecution:
                         for m in attention_decision.proposal.communication_meanings
                         if m.need_ref == need.need_ref
                     )
-            except Exception:
+            except Exception as error:
                 await self.tools.revalidate_evidence(principal, run_ref)
                 await context_check()
                 await self.sessions.event(
@@ -2314,6 +2800,16 @@ class ResearchExecution:
                         kind="attention.failed",
                         summary="Attention failed; research retained without a final brief.",
                         occurred_at=completion.review.assessed_at,
+                        data={
+                            "stage": "attention",
+                            "failure_category": error.error.code
+                            if isinstance(error, PortError)
+                            else "INDEPENDENT_REVIEW_VETO"
+                            if str(error) == "attention independent review veto"
+                            else type(error).__name__,
+                            "research_disposition": completion.disposition,
+                            "brief_outcome": "NOT_PUBLISHED",
+                        },
                     ),
                 )
                 await self.sessions.finish(principal, run_ref, intent, completion)
@@ -2324,6 +2820,24 @@ class ResearchExecution:
             and completion.disposition != "WITHHELD"
             and (selection is None or selection.communicate)
         ):
+
+            async def admit_composer_rights_revision() -> str | None:
+                await self.tools.revalidate_evidence(principal, run_ref)
+                await context_check()
+                getter = getattr(self.operations, "get", None)
+                if getter is None:
+                    return "CAPACITY_UNKNOWN"
+                current = await getter(principal, record.snapshot.agent_run_id)
+                pending = finishing_selection_calls(
+                    specialization, world=False, composition=True, attention=False
+                )
+                reason = correction_capacity_reason(current, 2 + pending, additional_steps=0)
+                remaining = getattr(self.sessions, "remaining_budget", None)
+                if reason is None and remaining is not None:
+                    if await remaining(principal, launch) <= 0:
+                        reason = "PROGRAMME_HEADROOM"
+                return reason
+
             await self.sessions.event(
                 principal,
                 run_ref,
@@ -2341,6 +2855,9 @@ class ResearchExecution:
                         "composer_version": "brief-composer-v0.1",
                         "prompt_version": "brief-composition-v0.10"
                         if semantic_meaning
+                        else "brief-composition-v0.11"
+                        if selection
+                        and optional_versions.get("brief-qualified-rendering") == "v0.1"
                         else "brief-composition-v0.9"
                         if selection and optional_versions.get("brief-rendering") == "v0.2"
                         else "brief-composition-v0.8"
@@ -2360,6 +2877,9 @@ class ResearchExecution:
                         else "brief-composition-v0.1",
                         "fidelity_version": "brief-fidelity-v0.12"
                         if semantic_meaning
+                        else "brief-fidelity-v0.13"
+                        if selection
+                        and optional_versions.get("brief-qualified-rendering") == "v0.1"
                         else "brief-fidelity-v0.11"
                         if selection and optional_versions.get("brief-rendering") == "v0.2"
                         else "brief-fidelity-v0.10"
@@ -2391,7 +2911,9 @@ class ResearchExecution:
                     rendering_contract_enabled=optional_versions.get("brief-rendering")
                     in {"v0.1", "v0.2"},
                     rendering_package_version=(
-                        "brief-rendering-package-v0.2"
+                        "brief-rendering-package-v0.4"
+                        if optional_versions.get("brief-qualified-rendering") == "v0.1"
+                        else "brief-rendering-package-v0.2"
                         if optional_versions.get("brief-rendering") == "v0.2"
                         else "brief-rendering-package-v0.1"
                     ),
@@ -2403,6 +2925,12 @@ class ResearchExecution:
                     now=utc_now,
                     selection=selection,
                     communication_meaning=reviewed_meaning,
+                    restricted_source_passages=restricted_passages(
+                        sources, await self.sessions.permits(principal, run_ref)
+                    )
+                    if optional_versions.get("brief-source-rights-correction") == "v0.1"
+                    else (),
+                    admit_rights_revision=admit_composer_rights_revision,
                 )
                 composing = False
             except Exception:
@@ -2450,12 +2978,15 @@ class ResearchExecution:
                     event_ref=action_ref + ":composition-completed",
                     actor="fidelity" if composition.attempts[-1].fidelity else "composer",
                     kind="brief.composition.completed",
-                    summary="Fidelity gates passed; final publication is pending."
+                    summary="Composition and Fidelity passed; durable publication is unconfirmed."
                     if composition.disposition == "PUBLISHED"
-                    else "Fidelity gates withheld final publication.",
+                    else "Composition, Fidelity or rights checks withheld final publication.",
                     occurred_at=utc_now(),
                     data={
-                        "disposition": composition.disposition,
+                        "disposition": "ELIGIBLE"
+                        if composition.disposition == "PUBLISHED"
+                        else "WITHHELD",
+                        "application_veto": composition.application_veto,
                         "attempts": len(composition.attempts),
                         "input_fingerprint": composition.input_fingerprint,
                         "review_refs": [

@@ -1,3 +1,19 @@
+**26 October 2026: subsequent publication-recovery candidate.** See the
+[Composer rights recovery report](../quality/reports/composer-publication-recovery-20261026.md)
+for unpaid deterministic commands and the exact tested source. DEV runtime now runs
+`09003c0` by owner deployment authorization; web source is unchanged. Follow the
+[current deployment override chain](../quality/reports/composer-publication-deployment-20261026.md)
+for operator restarts. Live browser acceptance remains separate; do not rerun
+research automatically.
+
+**26 October 2026: resilience verification.** See the
+[resilience closure report](../quality/reports/e2e-resilience-closure-20261026.md) for
+focused tests, isolated TEST requirements, exact installed DEV revision and the
+owner manual guide. Preserve the reviewed deployment override on operator restart;
+the original launcher configuration is retained for rollback. Existing source
+expiry rules still apply. Deterministic fixtures grant no live execution authority;
+owner browser and semantic acceptance remain pending.
+
 **24 October 2026: Epic #117 continuation.** Migrations 0048-0049 extend the same
 Admin controls to nine default-OFF switches. Use the existing Save capabilities /
 Refresh saved capabilities actions; changes need no application restart and grant
@@ -23,9 +39,9 @@ Legacy `scripts/local-dev.ps1` commands below target the separate owner stack.
 Consent setup makes no model calls; live learning still needs existing financial,
 IAM and privacy authority.
 
-**Main promotion guidance (pending):** After successful promotion, `main` is the
-authoritative development baseline for new checkouts and feature PRs. Until then,
-retain the existing `sj-integrated` baseline. Follow the
+**Main baseline, 26 October 2026:** `main` is the authoritative development baseline
+for new checkouts and feature PRs; `sj-integrated` is historical. The capstone
+stabilization candidate is not merged or live accepted. Follow the
 [current quickstart](../development/developer-quickstart.md) for branch selection
 and default local setup; the dated entries below retain their historical context.
 
@@ -339,8 +355,8 @@ Windows PowerShell 5.1+, Docker Desktop with Linux containers and Compose v2, AW
 
 ## Clone and install (no provider calls)
 
-After successful promotion, use the explicit `main` branch below. Until then,
-use `--branch sj-integrated` for the current integrated baseline.
+Use the explicit `main` branch below for the current capstone baseline. Historical
+feature-branch recipes elsewhere are retained as dated evidence.
 
 ```powershell
 git clone --branch main https://github.com/suyog19/personalized-information-brief.git

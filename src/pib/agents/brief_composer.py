@@ -1,15 +1,20 @@
 """Bounded downstream composition and independent fidelity; no acquisition capability."""
 
 import json
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from datetime import datetime
 from typing import TYPE_CHECKING
 
 from pydantic import ValidationError
 
+from pib.agents.brief_qualification_rendering import (
+    QUALIFIED_FIDELITY_GUIDANCE,
+    QUALIFIED_RENDERING_INSTRUCTIONS,
+)
 from pib.core.brief_qualifications import MECHANICAL_COVERAGE_GUIDANCE, catalog, mechanical_coverage
 from pib.core.brief_selection import BriefSelection, validate_selection
 from pib.core.communication_meaning import CommunicationMeaning, rendering_meaning
+from pib.core.errors import ErrorCategory, PortError
 from pib.core.final_brief import (
     BRIEF_SCHEMA,
     COMPOSER_PROMPT,
@@ -34,6 +39,7 @@ from pib.core.final_brief import (
     validate_selected_content,
 )
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
+from pib.memory.source_passages import brief_narrative, contains_source_passage
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 
@@ -210,6 +216,38 @@ every material/critical defect vetoes even with ACCEPT. No rewriting of Canonica
 or World Knowledge, no repair text to Composer, no publication authority.
 """
 
+SOURCE_RIGHTS_GUIDANCE = """
+Source-passage release v0.1 remains binding. Internal evidence retention is not
+permission to reproduce source passages. Express permitted supported facts in your
+own wording, preserving selected meaning, attribution, citations and every required
+qualification. Do not evade matching by punctuation, word splitting or superficial
+substitution. Do not remove findings, citations or qualifications to obtain a pass.
+Rights feedback identifies only fields of your own attempted communication; it grants
+no new rights or evidence. If faithful permitted wording is impossible, withhold.
+"""
+
+
+def rights_feedback(content: FinalBriefContent, passages: tuple[str, ...]) -> str | None:
+    """Same release validator as storage; no source text or deferred context in feedback."""
+    if not contains_source_passage(brief_narrative(content), passages):
+        return None
+    fields = [
+        name
+        for name, value in content.model_dump(mode="json").items()
+        if name != "findings" and contains_source_passage(value, passages)
+    ]
+    fields += [
+        "finding:" + f.finding_ref
+        for f in content.findings
+        if contains_source_passage(f.text, passages)
+    ]
+    return (
+        "source-passage-release-v0.1: prohibited source wording in "
+        + ", ".join(fields or ["adjacent communication fields"])
+        + ". Independently express the same permitted facts; retain citations and all "
+        "qualifications. No additional source text or rights are authorized."
+    )
+
 
 class BriefComposer:
     def __init__(
@@ -251,6 +289,7 @@ class BriefComposer:
         if rendering_package_version not in {
             "brief-rendering-package-v0.1",
             "brief-rendering-package-v0.2",
+            "brief-rendering-package-v0.4",
         }:
             raise ValueError("unknown rendering package version")
         self.rendering_package_version = rendering_package_version
@@ -263,6 +302,8 @@ class BriefComposer:
         now: Callable[[], datetime],
         selection: BriefSelection | None = None,
         communication_meaning: CommunicationMeaning | None = None,
+        restricted_source_passages: tuple[str, ...] = (),
+        admit_rights_revision: Callable[[], Awaitable[str | None]] | None = None,
     ) -> BriefComposition:
         input = BriefInput.model_validate_json(input.model_dump_json())
         if contains_research_secret_or_payment_data(input.model_dump(mode="json")):
@@ -272,9 +313,27 @@ class BriefComposer:
         if selection is not None and selection.version == "brief-selection-v0.4":
             if communication_meaning is None:
                 raise ValueError("semantic composition requires reviewed meaning")
-            return await self._compose_meaning(
+            # Semantic rendering has a distinct single-attempt contract. Its rights
+            # veto remains binding; recovery here is restricted to the active
+            # qualified-rendering path, not an implicit contract extension.
+            semantic_result = await self._compose_meaning(
                 input, selection, communication_meaning, operation_ref, now
             )
+            content = semantic_result.attempts[-1].content
+            objection = rights_feedback(content, restricted_source_passages) if content else None
+            if objection:
+                return semantic_result.model_copy(
+                    update={
+                        "disposition": "WITHHELD",
+                        "application_veto": "source-passage-release-v0.1",
+                        "attempts": (
+                            semantic_result.attempts[0].model_copy(
+                                update={"withholding_reason": objection}
+                            ),
+                        ),
+                    }
+                )
+            return semantic_result
         if communication_meaning is not None:
             raise ValueError("reviewed meaning requires semantic selection")
         world_guidance = WORLD_COMPOSITION_GUIDANCE if input.change_context is not None else ""
@@ -370,6 +429,10 @@ qualification makes communication ineligible, independent fidelity must withhold
                 compose_prompt = "brief-composition-v0.9"
                 fidelity_version = "brief-fidelity-v0.11"
                 composition_instructions = DISCLOSURE_RENDERING_INSTRUCTIONS
+            if self.rendering_package_version == "brief-rendering-package-v0.4":
+                compose_prompt = "brief-composition-v0.11"
+                fidelity_version = "brief-fidelity-v0.13"
+                composition_instructions = QUALIFIED_RENDERING_INSTRUCTIONS
         for revision in range(self.max_attempts):
             ref = f"{operation_ref}:compose:{revision}"
             content = None
@@ -377,13 +440,15 @@ qualification makes communication ineligible, independent fidelity must withhold
             review = None
             reason = None
             conflict = None
+            rights_objection = None
             try:
                 uncertainty, limitations, unmet = required_qualifications(input, selection)
                 response = await self.composition_model.generate(
                     ModelRequest(
                         operation_ref=ref,
                         instructions=composition_instructions
-                        + (world_guidance if package is None else ""),
+                        + (world_guidance if package is None else "")
+                        + (SOURCE_RIGHTS_GUIDANCE if restricted_source_passages else ""),
                         input_json=json.dumps(
                             {
                                 "rendering_package": composer_rendering_context(package),
@@ -399,7 +464,8 @@ qualification makes communication ineligible, independent fidelity must withhold
                                 "revision_objections": feedback,
                             }
                         ),
-                        prompt_version=compose_prompt,
+                        prompt_version=compose_prompt
+                        + ("-source-rights-v0.1" if restricted_source_passages else ""),
                         output_schema_version=schema_version,
                         max_output_tokens=self.max_output_tokens,
                     ),
@@ -446,7 +512,13 @@ qualification makes communication ineligible, independent fidelity must withhold
                         instructions=FIDELITY_INSTRUCTIONS
                         + (
                             DISCLOSURE_FIDELITY_GUIDANCE
-                            if compose_prompt == "brief-composition-v0.9"
+                            if compose_prompt
+                            in {"brief-composition-v0.9", "brief-composition-v0.11"}
+                            else ""
+                        )
+                        + (
+                            QUALIFIED_FIDELITY_GUIDANCE
+                            if compose_prompt == "brief-composition-v0.11"
                             else ""
                         )
                         + (
@@ -521,6 +593,35 @@ Objections may cite exact qualification_ref identifiers as well as original evid
                 ):
                     reason = "Independent fidelity review withheld this composition."
                     feedback = [item.message for item in review.objections] or [review.summary]
+                else:
+                    rights_objection = rights_feedback(content, restricted_source_passages)
+                    if rights_objection:
+                        reason = rights_objection
+                        feedback = [rights_objection]
+            except PortError as error:
+                if (
+                    revision == 0
+                    or error.error.category != ErrorCategory.RESOURCE_LIMIT_REACHED
+                    or error.error.code
+                    not in {
+                        "MODEL_CALL_LIMIT",
+                        "CAPABILITY_CALL_LIMIT",
+                        "TOKEN_LIMIT",
+                        "COST_LIMIT",
+                        "OUTPUT_TOKEN_LIMIT",
+                        "MODEL_INPUT_CAPACITY",
+                        "RESEARCH_PROJECT_BUDGET_LIMIT",
+                        "RESEARCH_SHORT_CONTEXT_TARIFF_LIMIT",
+                    }
+                    or not attempts[-1].withholding_reason
+                    or not attempts[-1].withholding_reason.startswith("source-passage-release-v0.1")
+                ):
+                    raise
+                # Only known pre-dispatch admission refusals become bounded
+                # withholding. Unknown/provider failures retain Runtime error and
+                # accounting semantics, including any uncertain reservation.
+                rights_objection = attempts[-1].withholding_reason
+                reason = rights_objection + " Correction resource refusal: " + error.error.code
             except (ValidationError, ValueError):
                 # No raw provider error/output is projected or mistaken for acceptance.
                 reason = "Composition failed structural, provenance or qualification validation."
@@ -536,13 +637,27 @@ Objections may cite exact qualification_ref identifiers as well as original evid
                     withholding_reason=reason,
                 )
             )
+            if rights_objection and revision + 1 < self.max_attempts:
+                unavailable = await admit_rights_revision() if admit_rights_revision else None
+                if unavailable:
+                    attempts[-1] = attempts[-1].model_copy(
+                        update={
+                            "withholding_reason": rights_objection
+                            + " Correction unavailable: "
+                            + unavailable
+                        }
+                    )
+                    break
             # Full-evidence objections are private to review, not a backchannel into
             # selected-only Composer context. Reassessment requires a new admission.
             if reason is None or (
-                compose_prompt == "brief-composition-v0.9" and review is not None
+                compose_prompt in {"brief-composition-v0.9", "brief-composition-v0.11"}
+                and review is not None
+                and rights_objection is None
             ):
                 break
         return BriefComposition(
+            application_veto="source-passage-release-v0.1" if rights_objection else None,
             selection=selection,
             schema_version=schema_version,
             prompt_version=compose_prompt,

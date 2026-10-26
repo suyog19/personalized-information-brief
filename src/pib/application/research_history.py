@@ -48,7 +48,8 @@ def brief_context(brief: PublishedBrief) -> HistoricalResearchContext:
             + item.unresolved_questions
             + brief_narrative(brief.content),
         )
-    ).model_copy(update={"source_attribution": item.source_attribution})
+        | {"source_attribution": [a.model_dump(mode="json") for a in item.source_attribution]}
+    )
 
 
 class ResearchHistoryPort(Protocol):
@@ -180,7 +181,8 @@ class ResearchHistory:
                         + item.limitations
                         + item.unresolved_questions,
                     )
-                ).model_copy(update={"source_attribution": attribution})
+                    | {"source_attribution": [a.model_dump(mode="json") for a in attribution]}
+                )
                 if len(item.model_dump_json().encode()) <= 24000:
                     result.append(item)
             except (ProductError, PortError) as error:

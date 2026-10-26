@@ -1,3 +1,50 @@
+**26 October 2026: local Composer/publication recovery candidate.** Existing Composer
+attempts now admit one rights correction with fresh Fidelity review and an unchanged
+final storage veto. Existing research events record the actual publication outcome
+in that transaction. No component, workflow engine, service or database migration is
+added. [Candidate evidence](../quality/reports/composer-publication-recovery-20261026.md).
+This patch is installed locally as `09003c0`; live acceptance remains pending.
+[Deployment evidence](../quality/reports/composer-publication-deployment-20261026.md).
+
+**26 October 2026: reviewed boundary resilience installed in existing local DEV.** The existing
+Attention skill can make one resource-admitted correction against retained context
+and obtain fresh independent review before continuation. Quote membership permits
+line-ending/excess-blank-line differences while preserving structural whitespace and original evidence. Existing receipts,
+audit events, Runtime reservations and publication gates remain authoritative.
+[Engineering evidence and pending owner acceptance](../quality/reports/e2e-resilience-closure-20261026.md).
+
+**25 October 2026: World review authority handoff.** New research admissions give
+synthesis and independent review the same application-allocated World identity pool.
+Allocation is not evidence or publication permission; unauthorized IDs and independent
+vetoes remain blocked. Date-only source timestamps require an explicit precision
+qualification. [Diagnosis, verification and local deployment](../implementation/world-review-authority-v0.1.md).
+
+**25 October 2026: per-item discovery metadata recovery.** Shared bounded adapter
+normalization isolates unusable items and preserves usable locators and exact known
+fees. The existing agent chooses subsequent investigation; evidence, privacy,
+financial and independent publication gates remain mandatory.
+[Implementation, retained replay and local readiness](../implementation/discovery-metadata-recovery-v0.1.md).
+
+**25 October 2026: approved-qualification rendering.** The versioned composer handoff
+includes selected findings with their reviewed applicable qualifications. Independent
+fidelity and excluded-information publication vetoes remain mandatory.
+[Scope, verification and local DEV readiness](../implementation/approved-qualification-rendering-v0.1.md).
+
+**25 October 2026: bounded research correction v0.2.** New admissions can use one
+retained-evidence correction with complete cited objections, fresh independent review
+and explicit resource admission. Publication and financial safeguards remain mandatory.
+[Implementation, verification and local deployment](../implementation/bounded-research-correction-v0.1.md).
+
+**25 October 2026: diagnostic execution sizing candidate.** No component or authority
+boundary changes. Existing programme ResourceLimits select the temporary profile;
+finishing-call holdback counts synthesis/review, enabled Attention and every allowed
+composition/fidelity attempt. Standalone research provider timeout follows the
+programme. [Limits, residual bounds and validation](../development/research-e2e-diagnostic-v0.1.md).
+Owner-authorized local deployment is complete; Recurring monitoring is OFF for the
+manual UI test. No model calls were started and existing evidence/accounting remains.
+The owner-requested 500k-token successor uses the same image and existing configuration
+mechanism, with only unspent, unreserved authority carried forward; no replenishment.
+
 **24 October 2026: Epic #117 continuation (#121-#124).** The same installation
 record, immutable audit, Admin API/UI and uncached reader now support nine
 independent controls. Additive migrations 0048-0049 add four default-OFF fields and

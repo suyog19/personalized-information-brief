@@ -108,3 +108,30 @@ for (const width of [360, 1440]) {
     expect(commands).toBe(2)
   })
 }
+
+
+test('Attention rejection shows reviewed research without suggesting no news or a delivered brief', async ({ page }) => {
+  const id = 'trk_' + '1'.repeat(32)
+  await page.route('**/auth/**', route => route.fulfill({ json: { accessToken: 'test-only' } }))
+  await page.route('**/me', route => route.fulfill({ json: { user: { status: 'ACTIVE', roles: ['USER'] } } }))
+  await page.route('**/api/v1/knowledge**', route => route.fulfill({ json: { status: 'UNAVAILABLE' } }))
+  await page.route('**/api/v1/capabilities', route => route.fulfill({ json: { research_workbench: true } }))
+  await page.route('**/api/v1/tracking/**', route => {
+    const path = new URL(route.request().url()).pathname
+    if (path.endsWith('/research')) return route.fulfill({ json: { available: true, run: {
+      ...researchFixture, status: 'FAILED', publication_stopped_at: 'ATTENTION', rerun_eligible: false,
+      error: 'Independent Attention review rejected the communication proposal. The reviewed research is retained; no final brief was published.',
+    } } })
+    return route.fulfill({ headers: { ETag: '"version"' }, json: { id, state: 'saved', title: 'Fixture intent', description: 'Compare storage options.' } })
+  })
+  await page.goto(`/following/${id}`)
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+  await page.getByLabel('Email', { exact: true }).fill('test@example.com')
+  await page.getByRole('button', { name: 'Send code' }).click()
+  await page.getByLabel('Email code').fill('123456')
+  await page.getByRole('button', { name: 'Verify code' }).click()
+  await expect(page.getByText('Reviewed research · final brief not published')).toBeVisible()
+  await expect(page.getByText('Technical failure', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('Fixture briefing', { exact: true })).toHaveCount(0)
+  await expect(page.getByText(/no news/i)).toHaveCount(0)
+})

@@ -68,10 +68,10 @@
         "FUL-05"
       ],
       "owner": "Unassigned; Product & Platform lane coordination proposed",
-      "service_class": "Recovery and replay",
+      "service_class": "Recovery, replay and separate bounded in-run correction",
       "workload": "PROPOSED: one synthetic user/need baseline, then bounded mixed workload; exact duration/concurrency to be reviewed",
       "metric": "Lost/duplicate publications, restart time and data-loss window",
-      "method": "Owned crash/restart and idempotent replay with original operation IDs",
+      "method": "Owned crash/restart and idempotent replay with original operation IDs; separately exercise one resource-admitted correction and fresh independent review using retained evidence. See reports/e2e-resilience-20261026.md; no change to crash-recovery guarantees.",
       "targets": {
         "development": "PROPOSED: characterize baseline; no numeric threshold approved",
         "pilot": "PROPOSED: TBD after baseline and owner review",
@@ -91,7 +91,7 @@
       "service_class": "Authorized end-to-end diagnostics",
       "workload": "PROPOSED: one synthetic user/need baseline, then bounded mixed workload; exact duration/concurrency to be reviewed",
       "metric": "Trace completeness and stalled-stage visibility",
-      "method": "Opaque correlation and bounded timings with no private payloads",
+      "method": "Opaque execution/operation correlation, existing receipts/events and bounded timings with no private payloads; identify stopping stage, rejection category, correction admission/attempt/outcome and final publication outcome. See reports/e2e-resilience-20261026.md.",
       "targets": {
         "development": "PROPOSED: characterize baseline; no numeric threshold approved",
         "pilot": "PROPOSED: TBD after baseline and owner review",
@@ -171,7 +171,7 @@
       "service_class": "External dependency degradation",
       "workload": "PROPOSED: one synthetic user/need baseline, then bounded mixed workload; exact duration/concurrency to be reviewed",
       "metric": "False success, bounded failure and qualified outcome rate",
-      "method": "Mock timeout/unsupported schema/outage cases; no provider reconnaissance",
+      "method": "Mock timeout/unsupported schema/outage, optional discovery metadata and line-ending/excess-blank-line quote cases (v0.2; preserve structural whitespace); preserve usable candidates, original evidence, rights and mandatory rejection. See reports/e2e-resilience-20261026.md; no provider reconnaissance.",
       "targets": {
         "development": "PROPOSED: characterize baseline; no numeric threshold approved",
         "pilot": "PROPOSED: TBD after baseline and owner review",
@@ -208,10 +208,10 @@
         "UX-03"
       ],
       "owner": "Unassigned; Product & Platform lane coordination proposed",
-      "service_class": "Accessible product interaction",
+      "service_class": "Accessible product interaction and outcome comprehension",
       "workload": "PROPOSED: one synthetic user/need baseline, then bounded mixed workload; exact duration/concurrency to be reviewed",
       "metric": "Keyboard/assistive controls and uncertainty/error comprehension",
-      "method": "Scoped browser/accessibility observations on synthetic data",
+      "method": "Scoped browser/accessibility observations on synthetic data; distinguish delivered brief, no material change, inconclusive evidence, technical failure and reviewed findings without final publication. See reports/e2e-resilience-20261026.md.",
       "targets": {
         "development": "PROPOSED: characterize baseline; no numeric threshold approved",
         "pilot": "PROPOSED: TBD after baseline and owner review",

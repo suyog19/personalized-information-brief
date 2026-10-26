@@ -206,3 +206,12 @@ test.each([401, 403, 404, 409, 503])('protected read error %s clears content', a
   if (status !== 401) expect(expired).not.toHaveBeenCalled()
   expect(screen.queryByText('Fixture briefing')).not.toBeInTheDocument()
 })
+
+
+test('reviewed findings blocked at Attention are distinguished from technical failure and silence', () => {
+  render(<ResearchSummary run={{ ...researchFixture, status: 'FAILED', publication_stopped_at: 'ATTENTION', error: 'Independent Attention review rejected the communication proposal.' }} />)
+  expect(screen.getByText('Reviewed research · final brief not published')).toBeVisible()
+  expect(screen.queryByText('Technical failure')).not.toBeInTheDocument()
+  expect(screen.queryByText('A bounded claim')).not.toBeInTheDocument()
+  expect(screen.queryByText(/no news/i)).not.toBeInTheDocument()
+})

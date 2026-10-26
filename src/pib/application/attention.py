@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from datetime import datetime
 from typing import TYPE_CHECKING, Protocol
 
@@ -189,6 +189,9 @@ class AttentionIntelligence:
         qualification_mechanical_coverage: bool = False,
         semantic_meaning: bool = False,
         specialization: SpecializationSession | None = None,
+        correction: bool = False,
+        correction_admission: Callable[[], Awaitable[None]] | None = None,
+        correction_event: Callable[[str, dict[str, object]], Awaitable[None]] | None = None,
     ) -> AttentionDecision:
         """Trusted orchestration only. Model must be the existing budgeted durable gateway."""
         settings = await self.capabilities.current()
@@ -234,6 +237,8 @@ class AttentionIntelligence:
             request_digest = fingerprint([request_digest, "qualification-catalog-v0.3"])
         if qualification_mechanical_coverage:
             request_digest = fingerprint([request_digest, "qualification-mechanical-coverage-v0.1"])
+        if correction:
+            request_digest = fingerprint([request_digest, "attention-correction-v0.1"])
         decision_ref = "atd_" + fingerprint([principal.model_dump(), operation_key])[:32]
         replay = await self.repository.replay(principal, decision_ref, request_digest)
         if replay is not None:
@@ -383,6 +388,9 @@ class AttentionIntelligence:
             obligation_consistency=semantic_meaning,
             reference_ownership=semantic_meaning,
             specialization=specialization,
+            correction=correction,
+            correction_admission=correction_admission,
+            correction_event=correction_event,
         )
         await revalidate()
         await self.repository.commit(principal, context, decision)

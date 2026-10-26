@@ -1,3 +1,71 @@
+**26 October 2026: capstone integration candidate.** Consolidate completed, validated
+boundary resilience on current `origin/main`; defer new productization, agents,
+architecture and supervisory intelligence. Owner merge approval and hosted checks
+remain outstanding. A reported delivered brief is not recorded live acceptance.
+[Exact reconciliation and verification](../quality/reports/capstone-integration-20261026.md).
+
+**26 October 2026: team PR policy.** All five collaborators can create, review
+and merge PRs. `main` requires a PR and the latest-head Foundation gate, including
+for administrators; approvals are optional. `.github/CODEOWNERS` requests all five
+collaborators for ready PRs. See [contribution policy](../../CONTRIBUTING.md).
+
+**26 October 2026: subsequent Composer/publication recovery candidate.** Live run
+`res_14662a8447dea7a317c4b998f2747ad9` passed semantic reviews but final publication
+was withheld by source-passage rights. A local candidate adds bounded rewording and
+fresh Fidelity review while retaining the authoritative veto and atomic final outcome.
+[Source, verification and limits](../quality/reports/composer-publication-recovery-20261026.md).
+Installed in local DEV as `09003c0` by owner authorization; no paid rerun, live
+acceptance or NFR promotion. [Deployment checks](../quality/reports/composer-publication-deployment-20261026.md).
+
+**26 October 2026: research-to-brief resilience reviewed and installed locally.** Focused corrections
+and deterministic regression evidence are recorded under the existing QE plan.
+Existing DEV is ready for owner fresh-need testing; no live semantic/manual
+acceptance, NFR promotion, merge or push. Existing expiry cleanup purged expired
+source content during restart; financial/canonical/World records were preserved.
+[Exact revision, preservation exception and manual guide](../quality/reports/e2e-resilience-closure-20261026.md).
+
+**25 October 2026: World review authority handoff.** New research admissions give
+synthesis and independent review the same application-allocated World identity pool.
+Allocation is not evidence or publication permission; unauthorized IDs and independent
+vetoes remain blocked. Date-only source timestamps require an explicit precision
+qualification. [Diagnosis, verification and local deployment](../implementation/world-review-authority-v0.1.md).
+
+**25 October 2026: discovery metadata recovery.** Optional metadata problems and
+malformed individual search results are isolated so usable candidates can continue
+through normal research. No charge replay or new live research is triggered.
+[Scope, tests and local DEV deployment](../implementation/discovery-metadata-recovery-v0.1.md).
+
+**25 October 2026: approved-qualification rendering.** The versioned composer handoff
+includes selected findings with their reviewed applicable qualifications. Independent
+fidelity and excluded-information publication vetoes remain mandatory.
+[Scope, verification and local DEV readiness](../implementation/approved-qualification-rendering-v0.1.md).
+Existing local DEV is healthy and ready for the owner UI test. Active aggregate
+authority is USD 9.769042 at USD 3/run; recurring monitoring remains OFF. No paid
+research was started by this deployment.
+
+**25 October 2026: owner-approved funding successor active in local DEV.**
+USD 5 additional authority plus USD 0.390274 carried balance provides USD 5.390274;
+per-run ceiling is now USD 3. Other diagnostic limits stay unchanged, historical
+reservations remain held, and recurring monitoring stays OFF. No paid run started
+by activation. [Exact scope and verification](../implementation/bounded-research-correction-v0.1.md#additional-owner-funding-and-usd-3run-25-october-2026).
+
+**25 October 2026: bounded research correction v0.2.** New admissions can use one
+retained-evidence correction with complete cited objections, fresh independent review
+and explicit resource admission. Publication and financial safeguards remain mandatory.
+[Implementation, verification and local deployment](../implementation/bounded-research-correction-v0.1.md).
+
+**25 October 2026: research diagnostic profile locally deployed by owner request.** Existing ResourceLimits
+provide a temporary 20-call/500k-token envelope at unchanged USD 2/run. Finishing
+headroom now covers enabled composition attempts and research provider timeout
+follows configuration. [Validation and owner authorization boundary](../development/research-e2e-diagnostic-v0.1.md).
+All six DEV services are healthy. The owner saved Recurring monitoring OFF and will
+trigger the UI test; no live outcome or final browser acceptance is claimed.
+Historical charges and the unresolved October 24 reservation are unchanged.
+The first live diagnostic run failed TOKEN_LIMIT before synthesis, with four retained
+observations, USD 0.258460 settled and USD 0.368622 unsettled. Owner requested the
+500k successor; only USD 1.372918 of the same USD 2 authority is carried forward.
+No paid retry was triggered by the token update.
+
 **24 October 2026: PR #125 integration remediation is locally clean; HOLD hosted timing.**
 All 27 reported failures and 11 previously unfinished cases pass. The full local
 PostgreSQL/Dapr suite completed 626 PASS / 1 opt-in SKIP in 38m17.50s, with no unknown

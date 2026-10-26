@@ -61,3 +61,21 @@ Versions: discovery portfolio v0.1, reuse guidance v0.2, tool batch v0.1; change
 research envelopes do not silently resume older work. Provider schema acceptance
 and real-model provider selection remain unrun. [Architecture/challenge](../implementation/cluster7-portfolio-gate-a-v0.2.md)
 and [tests/results/remaining gates](../implementation/cluster7-portfolio-engineering-v0.2.md).
+
+
+## External locator metadata recovery, 25 October 2026
+
+`discovery-metadata-v0.1` is a shared bounded adapter normalization behavior, not a
+new evidence or financial authority. Unusable optional title/date metadata becomes
+missing; invalid/unsafe candidate items are isolated while usable siblings survive.
+The existing typed SearchResult/ResearchCandidate contracts remain strict internally.
+Counts and partial/unavailable outcomes enter the ordinary research history so the
+agent can choose an authorized next action. No valid candidate means insufficient
+usable discovery from that operation, not proof of source silence or no material change.
+
+Current rights/privacy/retention/evidence checks, known/unknown financial accounting,
+operation identities, budgets and independent publication vetoes remain unchanged.
+Raw rejected metadata is not copied into logs or synthesized into factual claims.
+Legacy retained receipts remain immutable, with defensive optional-field normalization
+only in the derived working candidate projection.
+[Implementation and verification](../implementation/discovery-metadata-recovery-v0.1.md).

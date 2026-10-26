@@ -1,3 +1,29 @@
+**Capstone baseline consolidation, 26 October 2026.** Current work targets `main`
+for the IIT Bombay ePGD AI & DS capstone: reliable existing research-to-brief
+execution, AI/ML evaluation and submission deliverables. Broader productization
+and supervisory-intelligence work are deferred. The local integration candidate
+adds completed stabilization only; it is not merged or live functionally accepted.
+[Reconciliation, verification and PR readiness](docs/quality/reports/capstone-integration-20261026.md).
+Historical DEV deployment entries below do not grant shared credentials or funding.
+
+**26 October 2026: team PR policy.** All five collaborators can create, review
+and merge PRs. `main` requires a PR and the latest-head Foundation gate, including
+for administrators; approvals are optional. `.github/CODEOWNERS` requests all five
+collaborators for ready PRs. See [contribution policy](CONTRIBUTING.md).
+
+**26 October 2026: Composer publication recovery installed in local DEV.** A later
+live run exposed a source-rights veto after Fidelity ACCEPT. The focused candidate
+reuses one Composer revision, fresh Fidelity review and the binding final rights
+check. [Evidence and owner-review limits](docs/quality/reports/composer-publication-recovery-20261026.md).
+Runtime `09003c0` is installed by owner authorization; live acceptance remains pending.
+[Deployment and preservation checks](docs/quality/reports/composer-publication-deployment-20261026.md).
+
+**26 October 2026: reviewed boundary resilience installed in local DEV.** One bounded
+Attention correction with fresh independent review, line-ending/excess-blank-line quote tolerance,
+and explicit downstream withholding diagnostics reuse existing controls.
+[Verification, preservation exception and owner manual guide](docs/quality/reports/e2e-resilience-closure-20261026.md).
+Owner browser/semantic acceptance remains pending; no merge or push.
+
 **25 October 2026: native Apple Silicon containers.** New launcher installations
 build for the Docker engine's architecture (arm64 on Apple Silicon, amd64 on
 Windows/Intel); `python dev.py up --platform linux/amd64|linux/arm64` overrides it.
@@ -5,6 +31,37 @@ The runtime lock adds arm64 hashes for the same package versions, and the Python
 base digest is now the multi-architecture index containing the unchanged amd64 image.
 `infra/postgres/init.sh` is executable so first-start database roles are created on
 macOS Docker Desktop. [Developer guide](docs/development/developer-quickstart.md).
+
+**25 October 2026: World review authority handoff.** New research admissions give
+synthesis and independent review the same application-allocated World identity pool.
+Allocation is not evidence or publication permission; unauthorized IDs and independent
+vetoes remain blocked. Date-only source timestamps require an explicit precision
+qualification. [Diagnosis, verification and local deployment](docs/implementation/world-review-authority-v0.1.md).
+
+**25 October 2026: discovery metadata recovery.** Optional metadata problems and
+malformed individual search results are isolated so usable candidates can continue
+through normal research. No charge replay or new live research is triggered.
+[Scope, tests and local DEV deployment](docs/implementation/discovery-metadata-recovery-v0.1.md).
+
+**25 October 2026: approved-qualification rendering.** The versioned composer handoff
+includes selected findings with their reviewed applicable qualifications. Independent
+fidelity and excluded-information publication vetoes remain mandatory.
+[Scope, verification and local DEV readiness](docs/implementation/approved-qualification-rendering-v0.1.md).
+
+**25 October 2026: bounded research correction v0.2.** New admissions can use one
+retained-evidence correction with complete cited objections, fresh independent review
+and explicit resource admission. Publication and financial safeguards remain mandatory.
+[Implementation, verification and local deployment](docs/implementation/bounded-research-correction-v0.1.md).
+
+**25 October 2026: temporary research diagnostic profile deployed to local DEV.**
+The [profile and bounded validation plan](docs/development/research-e2e-diagnostic-v0.1.md)
+retain USD 2/run, correct enabled finishing-call headroom and propagate the configured
+research model timeout. Owner-authorized local deployment is healthy; the owner will
+trigger the UI test. Recurring monitoring is OFF. No research/model call was triggered
+by deployment, and the historical unsettled reservation is unchanged.
+After the first diagnostic live run hit TOKEN_LIMIT, the owner-requested 500,000-token
+successor is active. It carries only the remaining existing allowance; no budget
+reset, reservation settlement or research retry was performed.
 
 **24 October 2026: Epic #117 local engineering continuation (#121-#124).**
 The existing Admin page now manages nine audited, PostgreSQL-backed Boolean

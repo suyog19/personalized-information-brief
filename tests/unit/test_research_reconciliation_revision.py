@@ -101,7 +101,10 @@ class ReconciliationModel:
         if output_type is ResearchDecision:
             output = {"action": "finish", "skill": "synthesis", "summary": "Bounded synthesis"}
         elif output_type is WorldResearchSynthesis:
-            repaired = bool(payload["evaluator_objections"]) and self.mode == "repair"
+            repaired = (
+                bool(payload["evaluator_objections"] or payload.get("correction_feedback"))
+                and self.mode == "repair"
+            )
             proposal = values(relationship="proposed" if repaired else "absent")[1]
             output = proposal.model_dump(mode="json")
             output["outcome"]["evaluated_at"] = payload["observed_at"]

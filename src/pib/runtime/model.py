@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import json
 import time
+from collections.abc import Awaitable, Callable
 
 from pydantic import BaseModel, ValidationError
 
@@ -38,6 +39,7 @@ class DurableModelGateway:
         input_token_price_usd: float = 0,
         output_token_price_usd: float = 0,
         output_capacity_policy: OutputCapacityPolicy | None = None,
+        admission_check: Callable[[ModelRequest, type[BaseModel]], Awaitable[None]] | None = None,
     ) -> None:
         self.provider = provider
         self.repository = repository
@@ -51,6 +53,7 @@ class DurableModelGateway:
         self.input_token_price_usd = input_token_price_usd
         self.output_token_price_usd = output_token_price_usd
         self.output_capacity_policy = output_capacity_policy
+        self.admission_check = admission_check
 
     def _event(self, name: str, operation_ref: str, attempt: int) -> None:
         self.telemetry.emit(
@@ -71,6 +74,8 @@ class DurableModelGateway:
             request = self.output_capacity_policy.prepare(request, output_type)
         check_capacity(request, output_type)
         request = ModelRequest.model_validate_json(request.model_dump_json())
+        if self.admission_check is not None:
+            await self.admission_check(request, output_type)
         try:
             input_value = json.loads(request.input_json)
         except ValueError:

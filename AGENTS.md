@@ -50,7 +50,7 @@ Escalate ambiguities; do not pick a lower-precedence rule because it is easier t
 - Run relevant Ruff/format/mypy/pytest/Vitest/TypeScript checks; isolated PostgreSQL/Dapr integration and browser tests when relevant. Fresh-clone readiness is its own evidence requirement.
 - Maintain migrations append-only and backward compatible; do not rewrite historic SQL or frozen evaluation corpora. Preserve source/evidence digests.
 - Update README, [current status](docs/status/current-project-status.md), [architecture](docs/architecture/current-working-system.md), onboarding and relevant contracts when behavior changes.
-- Follow [CONTRIBUTING.md](CONTRIBUTING.md), preserve the five review lanes and require cross-boundary review for shared contracts. No silent merge.
+- Follow [CONTRIBUTING.md](CONTRIBUTING.md), preserve the five review lanes and recommend cross-boundary review for shared contracts. Owner-approved policy (26 October 2026) permits all collaborators to create, review and merge PRs without mandatory approval; direct pushes to `main` are blocked for everyone, including administrators, and the latest-head Foundation gate remains required. No silent merge.
 
 ## Stop / escalation
 

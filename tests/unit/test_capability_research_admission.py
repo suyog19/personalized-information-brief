@@ -45,7 +45,7 @@ def test_switch_change_does_not_reenter_or_rebind_existing_research():
     run(scenario())
 
 
-def test_pre_feature_valid_plan_version_attribution_is_unchanged():
+def test_new_admissions_explicitly_version_bounded_correction_policy():
     from datetime import UTC, datetime
 
     from pib.bootstrap.research_execution import research_versions
@@ -60,8 +60,10 @@ def test_pre_feature_valid_plan_version_attribution_is_unchanged():
             "brief_composition_approval_ref": "historic",
         }
     )
-    # Captured from authoritative main 158224d with the same synthetic programme.
-    assert fingerprint(research_versions(approved).model_dump(mode="json")) == (
+    # New admissions declare the changed policy; retained launches keep their own envelope.
+    current = research_versions(approved)
+    assert current.capability_versions["research-revision"] == "v0.2"
+    assert fingerprint(current.model_dump(mode="json")) != (
         "70a223c679ce2fefee69832ae13ee2eba877b9fdb31c584a2bc6de47cdfb1526"
     )
 
@@ -80,5 +82,41 @@ def test_disable_during_reconciliation_does_not_mark_a_valid_schedule_blocked():
         await service.sweep()
         repository.current.assert_not_called()
         repository.transition.assert_not_called()
+
+    run(scenario())
+
+
+@pytest.mark.parametrize("correction", [False, True])
+@pytest.mark.parametrize("enabled", [False, True])
+def test_attention_correction_snapshot_preserves_legacy_and_admin_admission(correction, enabled):
+    from pib.application.research_capabilities import (
+        component_versions,
+        research_capability_snapshot,
+    )
+
+    async def scenario():
+        service, record, _, _, sessions, _, _, _ = service_fixture()
+        service.research_capabilities = research_capability_snapshot(
+            attention_correction=correction
+        )
+        service.capabilities = SimpleNamespace(
+            current=AsyncMock(
+                return_value=CapabilitySettings(
+                    enable_attention_intelligence=enabled,
+                )
+            )
+        )
+        service.versions = service.versions.model_copy(
+            update={
+                "capability_versions": {
+                    **service.versions.capability_versions,
+                    "attention-correction": "v0.1",
+                }
+            }
+        )
+        await service.start(OWNER, record.id, record.edit_token)
+        actual = component_versions(sessions.value.start)
+        assert (actual.get("attention-correction") == "v0.1") == (enabled and correction)
+        assert not service.program.attention_approval_ref
 
     run(scenario())
