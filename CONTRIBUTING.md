@@ -32,8 +32,8 @@ Python 3.11 is the sole supported version. Use `python scripts/verify.py fast`,
 `integration`, or `full` with the prerequisites in the
 [CI execution policy](docs/development/ci-execution-policy.md). Hosted FAST and
 risk-based INTEGRATION run on ready PRs; FULL is explicitly dispatched with an
-approved cost ceiling. Require the latest-head Foundation gate and the existing
-recommended independent/cross-boundary review; no automatic post-merge Foundation run.
+approved cost ceiling. Require the latest-head Foundation gate; independent and
+cross-boundary reviews are recommended. No automatic post-merge Foundation run.
 
 Unpaid deterministic fixtures are not semantic reliability evidence. Model calls, source-provider calls, paid semantic evaluations and UAT reserve releases require explicit scope and budget authorization. Never tune HOLDOUT or reset operation ledgers to retry a charge.
 
