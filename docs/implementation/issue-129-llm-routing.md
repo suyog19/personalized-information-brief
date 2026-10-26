@@ -86,15 +86,15 @@ No independent Gate A PASS or owner functional acceptance is asserted.
 ### Recorded engineering checks
 
 Main implementation revision: `f85292db0d423c192dfe9dc82fc339118fa4f8ad`.
-The follow-up retains OpenAI cached-input counts and fences the target-provider
-revision during activation; its exact revision is in the delivery message.
+Follow-up revision: `1b1c06799090b7f9eb9e4805a495c5a87280acc8`, retaining OpenAI
+cached-input counts and fencing the target-provider revision during activation.
 
 | Check | Recorded result |
 | --- | --- |
 | Ruff check / format, src and tests | PASS |
 | mypy --platform linux | PASS, 286 source files; native Windows default reports existing POSIX-only os APIs |
-| Python unit + deterministic evaluation, committed main implementation | 3,111 passed, 67 platform/prerequisite skips, two pre-existing serializer warnings |
-| Clean detached checkout, focused adapter/schema/accounting/capacity/concurrency tests | 75 passed; dependencies reused from the Python 3.11 verification venv |
+| Python unit + deterministic evaluation, follow-up revision | 3,112 passed, 67 platform/prerequisite skips, two pre-existing serializer warnings; 188.02s |
+| Clean detached checkout, focused adapter/schema/accounting/capacity/concurrency tests | 82 passed on the follow-up revision; dependencies reused from the Python 3.11 verification venv |
 | Native selected PostgreSQL Runtime/research/learning/conversation/provider integration | 93 passed |
 | Candidate Linux PostgreSQL/Dapr product, research and final-brief collections | 35 passed |
 | Committed clean-checkout Dapr follow-up | Three passed; research-veto worker hit its existing 30-second startup deadline under concurrent QA, then passed alone in 15.67s; no deadline or code was changed to obtain a pass |
@@ -104,8 +104,10 @@ revision during activation; its exact revision is in the delivery message.
 | Chrome provider administration and credential workflow | Two passed; encrypted-store browser case skipped because its separate explicit URL was not configured |
 | Python 3.11 sdist/wheel build | PASS using isolated build 1.6.1 / setuptools 84.2.1; the original verification venv's setuptools 65.5 was too old for the existing >=77 build requirement |
 
-Targeted follow-up checks cover the final activation CAS, native credential integration
-fixture alignment, OpenAI cache receipt and UI request. Full hosted Foundation,
+Targeted follow-up checks passed: activation CAS and batch PostgreSQL (4), OpenAI
+cache receipt/adapter/transport (24), Linux encrypted-store PostgreSQL integration
+(2), ProviderAdmin Vitest (12), and Chrome (2 passed, 1 prerequisite skip).
+Full hosted Foundation,
 exhaustive integration/runtime failure injection, clean dependency installation,
 real DEV browser/IAM acceptance and paid model/schema acceptance are not claimed.
 
