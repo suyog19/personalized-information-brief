@@ -118,7 +118,33 @@ pilot: USD 10 inclusive, at most 30 attempts across the three models, no paid se
 The owner selected “Approve pilot; I will specify account/environment and backend”.
 This authorizes the scope and ceiling below; it does not identify an execution
 account, DEV environment or credential source. Those details remain pending.
-No live attempt, paid reconnaissance or reserve release has occurred.
+The owner subsequently selected the existing local DEV installation. Read-only
+inspection identified project `pib-dev-eb623b6bf9eb`, Platform IAM account
+`533267271027`, encrypted-file credential storage and installed revision `00cc6b0`.
+The running workload session is expired; the configured own-account
+`pii-dev-workload` source successfully answered STS identity on 26 October 2026.
+The store contains an OpenAI record and no Anthropic record. Credential values were
+not printed or copied. No live attempt, paid reconnaissance or reserve release
+has occurred.
+
+### Prepared local installation
+
+Built `pib-issue129-runtime:9344af6` and `pib-issue129-web:9344af6` locally from the
+tested candidate. A private override changes only the `migrate`, `pii-runtime` and
+`web` image fields; effective Compose comparison confirms all other settings,
+mounts, volumes and services are unchanged. Images are prepared, not installed.
+An owner-approved installation would apply additive migrations 0050–0051, retain
+the default active OpenAI selection and refresh workload credentials through the
+existing authorized source. Before restarting, verify no active work/outbox and
+record private preservation evidence. Do not reset data, transfer existing funding,
+replay historical runs or release unsettled reservations. The owner must enter the
+Anthropic key through the upgraded secure Admin UI; never send it in chat.
+
+Preparing installation also exposed a Compose/launcher omission for environment
+credentials. The follow-up passes `ANTHROPIC_API_KEY` only in the environment-backed
+Compose path, blanks it under encrypted storage and strips it from ordinary launcher
+inheritance, matching OpenAI. Launcher/verifier tests: 46 passed, 7 Linux-only skips;
+Ruff/format pass. No runtime or UI source changed in this follow-up.
 
 Development only; no Validation or sealed Holdout inspection. Compare exactly the
 three catalog models using controlled, rights-cleared synthetic research observations

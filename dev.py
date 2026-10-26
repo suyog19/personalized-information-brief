@@ -237,6 +237,7 @@ def environment(state: dict, *, require_iam: bool = False) -> dict[str, str]:
                 "AWS_",
                 "COMPOSE_",
                 "OPENAI_",
+                "ANTHROPIC_",
                 "EXA_",
                 "TAVILY_",
                 "PARALLEL_",

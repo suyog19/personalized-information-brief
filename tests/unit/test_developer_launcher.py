@@ -111,13 +111,17 @@ def test_switching_mode_stops_old_worker_before_build_or_validation(monkeypatch,
 def test_mode_environment_does_not_inherit_authority(monkeypatch, installation):
     for name in (
         "OPENAI_API_KEY",
+        "ANTHROPIC_API_KEY",
         "AWS_ACCESS_KEY_ID",
         "PIB_LOCAL_ACCEPTANCE_LEDGER",
         "COMPOSE_FILE",
     ):
         monkeypatch.setenv(name, "do-not-inherit")
     env = dev.environment(installation)
-    assert all(name not in env for name in ("OPENAI_API_KEY", "AWS_ACCESS_KEY_ID", "COMPOSE_FILE"))
+    assert all(
+        name not in env
+        for name in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "AWS_ACCESS_KEY_ID", "COMPOSE_FILE")
+    )
     assert "PIB_LOCAL_ACCEPTANCE_LEDGER" not in env
     installation["iam"] = "platform"
     with pytest.raises(dev.Rejected, match="workload session"):
