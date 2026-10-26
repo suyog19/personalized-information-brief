@@ -1,5 +1,9 @@
 # Provider Administration: Windows 11 / Docker DEV
 
+Historical feature-branch setup recipe. New capstone checkouts and PRs use `main`
+and the [current quickstart](developer-quickstart.md); the branch commands below
+retain their original review context and are not the current bootstrap procedure.
+
 For synthetic local Admin/User without AWS, use the [cross-platform quickstart](developer-quickstart.md).
 The Platform IAM requirements here describe the existing owner/operator stack.
 

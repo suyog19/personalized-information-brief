@@ -1,3 +1,9 @@
+**26 October 2026: capstone integration candidate.** Consolidate completed, validated
+boundary resilience on current `origin/main`; defer new productization, agents,
+architecture and supervisory intelligence. Owner merge approval and hosted checks
+remain outstanding. A reported delivered brief is not recorded live acceptance.
+[Exact reconciliation and verification](../quality/reports/capstone-integration-20261026.md).
+
 **26 October 2026: team PR policy.** All five collaborators can create, review
 and merge PRs. `main` requires a PR and the latest-head Foundation gate, including
 for administrators; approvals are optional. `.github/CODEOWNERS` requests all five

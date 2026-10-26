@@ -4,7 +4,7 @@ PIB is a shared development application. Read [README](README.md), [current work
 
 ## Branches and review
 
-- After successful promotion, use updated `main` as the authoritative development baseline: branch new work from it and target PRs to `main`. Until promotion completes, retain the existing `sj-integrated` baseline. Use `feat/<capability>-<purpose>`, `fix/<area>-<purpose>`, `chore/<purpose>`, or `docs/<purpose>`.
+- Use updated `main` as the authoritative development baseline: branch new work from it and target PRs to `main`. `sj-integrated` is historical; do not base new capstone work on it. The current stabilization integration still requires its own PR/checks and owner merge approval. Use `feat/<capability>-<purpose>`, `fix/<area>-<purpose>`, `chore/<purpose>`, or `docs/<purpose>`.
 - One coherent change per PR. Describe scope, affected contracts, migrations, risk, verification evidence, known limitations and rollback.
 - Owner-approved collaboration policy (26 October 2026): all five collaborators may create PRs, review other authors' PRs and merge PRs, including into `main`. Direct pushes to `main` are blocked for everyone, including administrators. The latest-head Foundation gate and an up-to-date branch remain required; approvals, code-owner approvals and last-push approvals are optional. Independent and cross-capability review remain recommended, especially for shared contracts/security/migrations. GitHub does not allow authors to approve their own PRs.
 - Semantic changes require documented general failure classes and appropriately separated Development / Validation / sealed Holdout evidence.

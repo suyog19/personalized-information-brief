@@ -1,3 +1,11 @@
+**Capstone baseline consolidation, 26 October 2026.** Current work targets `main`
+for the IIT Bombay ePGD AI & DS capstone: reliable existing research-to-brief
+execution, AI/ML evaluation and submission deliverables. Broader productization
+and supervisory-intelligence work are deferred. The local integration candidate
+adds completed stabilization only; it is not merged or live functionally accepted.
+[Reconciliation, verification and PR readiness](docs/quality/reports/capstone-integration-20261026.md).
+Historical DEV deployment entries below do not grant shared credentials or funding.
+
 **26 October 2026: team PR policy.** All five collaborators can create, review
 and merge PRs. `main` requires a PR and the latest-head Foundation gate, including
 for administrators; approvals are optional. `.github/CODEOWNERS` requests all five

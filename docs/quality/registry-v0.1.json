@@ -2325,6 +2325,16 @@
       "role": "HISTORICAL_CONTEXT_ONLY",
       "original_disposition": "OWNER_AUTHORIZED_LOCAL_DEPLOYMENT / LIVE_ACCEPTANCE_NOT_RUN",
       "limitations": "Installed source/image, health, signed IAM, read-only data preservation and explicit additional USD 5 programme activation only. Prior financial records and per-run limits preserved. No paid run or functional acceptance; formal NFR/capability/scenario classifications unchanged."
+    },
+    {
+      "id": "EVD-CAPSTONE-INTEGRATION-20261026",
+      "path": "docs/quality/reports/capstone-integration-20261026.md",
+      "sha256": "5fb2a0dd528f351c31201087719d2c5df7f15d4c5db1ef632590a32d2c594059",
+      "source_revision": "e4fca666e84364a2eabc8054f5322e22f863c6fd; runtime trees identical to 242edae; source manifest and independent review adjacent",
+      "run_ref": "unpaid-local-capstone-integration-20261026",
+      "role": "HISTORICAL_CONTEXT_ONLY",
+      "original_disposition": "INDEPENDENT_ENGINEERING_REVIEW_CLEARED / HOSTED_CI_AND_OWNER_ACCEPTANCE_NOT_RUN",
+      "limitations": "Existing completed stabilization reconciled onto origin/main a601bca; no new architecture. Focused/local deterministic and integrity evidence only; known Attention time failure remains. No live acceptance, NFR promotion, CI approval, PR, merge or DEV changes."
     }
   ],
   "reviews": [

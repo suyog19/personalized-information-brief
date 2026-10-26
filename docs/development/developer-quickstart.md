@@ -42,9 +42,9 @@ Desktop's amd64 emulation. Native ARM containers have not been validated.
 The first build downloads dependencies/images; allow a few minutes. Host Node/npm,
 PIB Python packages, AWS and provider keys are unnecessary for default startup.
 
-After successful promotion, `main` is the authoritative development baseline for
-new team checkouts and feature PRs. Until promotion completes, use the existing
-`sj-integrated` baseline instead; the `main` commands below apply after promotion.
+Use `main` as the authoritative development baseline for new team checkouts and
+feature PRs. `sj-integrated` is historical. The capstone stabilization candidate
+remains separate until its PR passes checks and receives owner merge approval.
 
 ```sh
 git clone --branch main https://github.com/suyog19/personalized-information-brief.git pib-local
