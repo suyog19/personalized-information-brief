@@ -1,4 +1,4 @@
-**26 October 2026: LLM provider selection candidate (#129).** OpenAI/Anthropic selection, secure credential reuse, exact local typed validation and versioned wire evidence are implemented locally. Deterministic and isolated browser verification are separate from the pending funded real-API comparison and owner acceptance. [Evidence and remaining gates](../implementation/issue-129-llm-routing.md).
+**26 October 2026: LLM provider selection (#129).** Candidate `9344af6` is installed in the owner-approved local DEV project with schema revision 51; existing data and financial history are preserved. OpenAI remains active. Deterministic and isolated browser verification passed; the USD 10 comparative pilot is approved but awaits the Anthropic credential and live acceptance. [Evidence and remaining gates](../implementation/issue-129-llm-routing.md).
 
 **26 October 2026: capstone integration candidate.** Consolidate completed, validated
 boundary resilience on current `origin/main`; defer new productization, agents,

@@ -1,8 +1,9 @@
 # Issue #129 implementation and acceptance record
 
 Baseline: `00cc6b01335c930124d409ee83570e72f7efab46`, current main on 26 October 2026.
-Branch: `feat/llm-provider-selection`. Local candidate; no DEV deployment, hosted
-CI, paid provider call, provider reconnaissance call, reserve release or merge.
+Branch: `feat/llm-provider-selection`. Owner-approved candidate `9344af6` is installed
+in local DEV. No hosted CI, paid provider call, provider reconnaissance call,
+reserve release or merge has occurred.
 Implementation revision and final check totals are recorded in the delivery message.
 
 The [selection contract](../contracts/llm-provider-selection-v0.1.md) specifies the
@@ -127,18 +128,36 @@ The store contains an OpenAI record and no Anthropic record. Credential values w
 not printed or copied. No live attempt, paid reconnaissance or reserve release
 has occurred.
 
-### Prepared local installation
+### Owner-approved local installation
 
 Built `pib-issue129-runtime:9344af6` and `pib-issue129-web:9344af6` locally from the
 tested candidate. A private override changes only the `migrate`, `pii-runtime` and
 `web` image fields; effective Compose comparison confirms all other settings,
-mounts, volumes and services are unchanged. Images are prepared, not installed.
-An owner-approved installation would apply additive migrations 0050–0051, retain
-the default active OpenAI selection and refresh workload credentials through the
-existing authorized source. Before restarting, verify no active work/outbox and
-record private preservation evidence. Do not reset data, transfer existing funding,
-replay historical runs or release unsettled reservations. The owner must enter the
-Anthropic key through the upgraded secure Admin UI; never send it in chat.
+mounts, volumes and services are unchanged. The owner then explicitly approved
+installation. At 20:48:11 IST on 26 October 2026 both images were installed and all
+six services were healthy. Additive migrations 0050–0051 applied successfully.
+OpenAI remains active; Anthropic remains disabled and unselected. Existing own-account
+workload credentials were refreshed in memory through the authorized source and
+expire at 21:44:13 IST. Signed IAM authorization checks for the sole persisted
+tracking owner passed context read, runtime start and research execution.
+
+Pre-installation queues were idle; post-installation active/outbox counts remain
+zero and recurring monitoring remains OFF. Every existing non-audit row digest
+matches, with only the expected migration rows and disabled Anthropic row added.
+Existing audit prefixes match and no retention purge occurred. Private configuration,
+financial files, all mounts and the PostgreSQL/Dapr containers are unchanged.
+All 259 installed production Python files match the reviewed source. Web and health
+return HTTP 200; unauthenticated tracking returns 401. Runtime imports and the
+built web image's TypeScript/Vite build pass without network access.
+
+Private receipts are retained under
+`local-dev-private/issue129-deployment-20261026/`. The first attempt stopped before
+any mutation on an inaccessible Windows test-fixture link; the corrected preservation
+scan and installation both completed. Retain the existing full Compose override
+chain plus that directory's `deployment.override.json` on operator restarts; the
+original launcher alone selects older images. No reset, funding transfer, historical
+replay or reserve release occurred. The owner must enter the Anthropic key through
+the upgraded secure Admin UI; never send it in chat. Live acceptance remains pending.
 
 Preparing installation also exposed a Compose/launcher omission for environment
 credentials. The follow-up passes `ANTHROPIC_API_KEY` only in the environment-backed
@@ -171,7 +190,7 @@ environment selection, execution and assessment of the retained results.
 
 ## Rollback
 
-No deployment is performed here. Disable both LLM rows before reverting application
+Disable both LLM rows before reverting application
 code to an older OpenAI-only build; otherwise old code would ignore active selection.
 Retain additive migrations and audit/history. Do not downgrade SQL, delete receipts,
 reset ledgers or automatically replay failed work. Re-enable only under the reviewed
