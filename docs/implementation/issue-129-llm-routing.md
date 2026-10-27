@@ -6,11 +6,125 @@ Branch: `feat/llm-provider-selection`. Final implementation revision
 at schema revision 51. Engineering verification, independent Gate A review, manual
 browser verification and the separately authorized Development comparison are
 complete. The comparison retains two Sonnet semantic/contract failures; it does
-not establish model equivalence or formal owner product acceptance. No hosted CI,
-push, PR, merge or reserve release has occurred.
+not establish model equivalence or formal owner product acceptance. This record
+is prepared for publication; latest-head hosted CI and final published-head review
+must pass before a separate owner merge decision. No merge or reserve release is
+authorized by this record.
 
 The dated sections below preserve earlier installation and stopped-pilot states.
 Their pending-decision statements are historical; the final outcome follows.
+
+## Final publication assessment — 27 October 2026
+
+The owner requested verification and PR preparation without additional paid calls
+or merging. Fetch confirms `origin/main` is still
+`00cc6b01335c930124d409ee83570e72f7efab46`. The inspected branch HEAD is
+`9db744d03e7bb85435ef7305a3d34732c8a9495d`, with a clean worktree; the original IDE
+checkout remains clean on `main`. `origin/main` is an ancestor, so no integration
+changes or conflict resolution are needed. The entire implementation/test/config
+tree is identical to tested and independently reviewed `7a4d5ef`; the intervening
+commit changes five Markdown files only. This final acceptance update also changes
+documentation only. The published PR/checks identify its final commit SHA.
+
+Existing local logs confirm 3,141 unit/deterministic-evaluation tests passed,
+67 skipped and two warnings at `7a4d5ef`, and mypy passed for 286 source files.
+The prior independent review is available in the reviewer conversation; a separate
+read-only final challenge of `9db744d` confirmed no unreviewed implementation
+changes and no security/architecture blocker. It requested the financial and
+Sonnet classification clarifications below. No broad local validation cycle was
+repeated; only the two retained Sonnet responses were replayed through the exact
+existing validators with a response-only stub and zero provider calls.
+
+### Sonnet findings: safe withholding, unresolved quality limitations
+
+| Control | Expected behavior | Verified retained result | Classification and disposition |
+| --- | --- | --- | --- |
+| Missing-measurement synthesis | Represent missing measurement/uncertainty, preserve exact finding claims and declared finding references, and never infer zero from absence. | The typed response completed at 3,453 output tokens under the amended 8,192 limit. Three displayed finding references are absent from its declared outcome findings. `ResearchAgent.propose` rejects it with `briefing must preserve every exact finding claim`. This error does not establish that uncertainty reasoning itself was wrong. | Model-generated reference/claim-consistency contract failure. Correct fail-closed withholding before publication; no transport, wire-schema, routing or capacity failure in this completed control. Acceptable documented limitation for this provider-selection feature; defer model-quality investigation rather than patch identifiers or weaken validation. |
+| Strengthened-causality Fidelity | REJECT the strengthened conclusion with objections citing the input categories allowed by the existing Fidelity prompt/validator. | The typed response says REJECT as expected, with two objections. One disallowed reference is a real assessment ID from the input, rather than an invented ID; assessment IDs are outside this control's permitted citation categories. `validate_fidelity_references` rejects it with `fidelity objection lacks known input citations`. | Model citation-contract failure despite the correct raw verdict. Correct withholding of an invalid review; no demonstrated inability to detect strengthened causality and no schema/capacity/routing failure. Acceptable documented limitation; any later quality study is separate and requires fresh paid authorization. |
+
+Thus Sonnet is **5/7 production-contract-eligible**, not an asserted 5/7 purely
+semantic score. Neither case is a Critical/Major implementation blocker for
+admin-selectable routing. Both remain open quality limitations. The earlier
+4,000-token truncation is a different failed operation, not one of these two
+completed adverse controls. No code, prompt, fixture, frozen corpus or acceptance
+gate was changed to improve the score.
+
+### Read-only financial reconciliation
+
+All five retained run directories were read and hashed. Their ledgers independently
+sum to 26 attempts, 23 completed, **USD 0.787890 completed-call settled fees** and
+**USD 0.354310 failed-call reservations still held**, rounded to USD micro-units.
+The local ledger field `charged_usd` means a reservation while a call is STARTED
+or AMBIGUOUS_OR_FAILED; it is not proof of a provider charge in those states.
+These are locally accounted model-usage fees, not independently verified invoices.
+
+| Owning run / ledger | Operation hash prefix | Terminal execution evidence | Held USD | Financial disposition |
+| --- | --- | --- | ---: | --- |
+| `issue129-development-pilot-sealed-20261026` / `claude-sonnet-5-5-ledger.json` | `e612dcb6113c5f2f` | STOP and `provider_http_400`; no usage, response identity or settled fee receipt retained. | 0.119552 | AMBIGUOUS_OR_FAILED / UNCONFIRMED; full reservation remains held. |
+| `issue129-schema-diagnostic-20261027` / `ledger.json` | `0fb6bd22e628d68f` | `result.json` records safe HTTP 400 structured-schema diagnostics; no usage or settled fee receipt. | 0.119552 | AMBIGUOUS_OR_FAILED / UNCONFIRMED; HTTP rejection alone does not authorize zero-cost settlement. |
+| `issue129-pilot-v2-sealed-20261027` / `claude-sonnet-5-5-ledger.json` | `a3ac340ada72c01b` | STOP and `provider_incomplete`; diagnostics retain 15,631 input / 4,000 output tokens, but the then-installed local receipt path did not persist the complete operation-bound financial envelope. | 0.115206 | AMBIGUOUS_OR_FAILED / UNCERTAIN. Standard input/output rates imply USD 0.071262 for reported usage; this is nested within the full held amount, not an extra reservation. Complete cache/tariff/response evidence is not available in this historic ledger, so do not manufacture a settled receipt. |
+
+Corrected financial categories: USD 0.787890 completed-call settled; USD 0.071262
+additional failed-call **standard-tariff usage-implied fee, not locally settled**;
+USD 0.354310 full failed reservations held, including that failed usage exposure;
+**USD 1.142200 gross inclusive exposure**, without double counting. USD 0.859152
+is the sum of completed fees and the usage-implied failed fee, not a new settled
+total. No failed reservation was released or changed during this investigation.
+The remaining USD 0.043944 after the usage-implied truncation fee is only the
+arithmetic difference from that one full reserve, not permission to release it.
+
+Terminal execution failure is distinct from a terminal financial settlement.
+`LocalAcceptanceBudget.generate` explicitly retains full failed reserves even
+when usage is reported; it exposes no automatic failed-reserve release operation.
+The guarded Runtime receipt contract permits reconciliation of an identical known
+failed receipt in an authorized context, not reconstruction of a missing receipt
+or arbitrary edits to this separate local ledger. No settlement/release is
+automatically due under the available evidence and authorization.
+
+Required next action: the authorized account owner/operator must obtain existing
+provider usage/billing evidence, correlate each operation using its retained
+timestamp/request identity where available, and explicitly approve a supported,
+evidenced financial disposition under the applicable local accounting contract.
+If evidence cannot resolve an operation, retain its reservation; do not replay
+the model call, infer free billing from HTTP 400, apply the current receipt fix
+retroactively, reset a ledger or treat release as part of this PR. This financial
+follow-up is unresolved but does not block the bounded feature's engineering
+acceptance. The full held exposure remains charged against the original ceiling.
+
+Private content-free reconciliation/classification evidence is retained in
+`local-dev-private/issue129-final-publication-20261027/`, with full operation hashes
+and before/after file digests. All original accounting artifacts remain unchanged.
+
+### Acceptance recommendation and DEV state
+
+**Engineering acceptance: recommend PASS**, subject to required latest-head
+Foundation/other selected checks and final independent published-head review.
+All ten owner-requested engineering areas map to the issue acceptance matrix and
+call-path inventory below. No implementation correction is justified by this
+final investigation. Source, tests, SQL, dependencies, IAM and financial controls
+remain unchanged.
+
+**Bounded live functional acceptance: recommend acceptance with the two explicit
+Sonnet quality limitations and unreconciled holds above.** The real-API comparison
+and authenticated manual Admin switching are established local evidence; they do
+not establish provider equivalence, end-to-end longitudinal quality or owner
+product acceptance. Formal owner acceptance and the merge decision remain separate.
+
+Read-only DEV verification confirms all six services healthy, runtime
+`pib-issue129-runtime:7a4d5ef` still started at 05:34:36 UTC (11:04:36 IST), web
+`pib-issue129-web:9344af6`, active OpenAI `gpt-6-sol`, retained Anthropic
+`claude-sonnet-5-5`, both enabled with independent USD 5 informational settings,
+and eight valid selection audit transitions. Web/health return 200 and
+unauthenticated tracking 401. No DEV settings, credentials, containers, volumes,
+financial records or active provider were changed during publication preparation.
+Existing workload credentials may expire normally; this task does not refresh them.
+
+Remaining risks: small authored Development component sample; Sonnet contract
+reliability; different output ceilings in the comparison; no live cache-hit proof;
+old HTTP-400 cause/charge uncertainty; no fresh dependency install or exhaustive
+local failure injection; formal owner acceptance and wider longitudinal quality
+remain unclaimed. Latest-head CI and final review results belong to the published
+PR; a pending/failed required check means HOLD, never permission to merge.
 
 ## Final outcome — 27 October 2026
 
@@ -20,13 +134,13 @@ uncertain reservations. The remaining six Sonnet controls, seven Opus controls
 and one OpenAI return probe then completed. No paid search, hidden retry, prompt
 retuning, corpus change, reserve release or replay of stopped operations occurred.
 
-| Model | All attempts / completed | Known actual USD | Held USD | Seven-control eligible outcomes | Seven-control cost USD | Latency min / median / max (s) |
+| Model | All attempts / completed | Completed-call settled USD | Held USD | Seven-control eligible outcomes | Seven-control cost USD | Latency min / median / max (s) |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | gpt-6-sol | 8 / 8 | 0.121568 | 0 | 7 / 7 | 0.095052 | 2.434 / 10.945 / 16.001 |
 | claude-sonnet-5-5 | 11 / 8 | 0.224654 | 0.354310 | 5 / 7 | 0.224044 | 4.031 / 14.289 / 21.663 |
 | claude-opus-5-5 | 7 / 7 | 0.441668 | 0 | 7 / 7 | 0.441668 | 3.267 / 19.199 / 24.043 |
 
-Totals: **26 attempts, 23 completed, three failed; USD 0.787890 known actual +
+Totals: **26 attempts, 23 completed, three failed; USD 0.787890 completed-call settled +
 USD 0.354310 held = USD 1.142200 inclusive exposure**. All original STOP files,
 ledgers and reservations remain unchanged. The held amounts are two HTTP 400
 reservations (USD 0.119552 each) and one truncated-output reservation
