@@ -1,11 +1,143 @@
 # Issue #129 implementation and acceptance record
 
 Baseline: `00cc6b01335c930124d409ee83570e72f7efab46`, current main on 26 October 2026.
-Branch: `feat/llm-provider-selection`. Owner-approved candidate `9344af6` is installed
-in local DEV. The approved pilot has run seven successful OpenAI attempts and one
-failed Sonnet attempt; it is stopped with retained exposure. No hosted CI, reserve
-release or merge has occurred.
-Implementation revision and final check totals are recorded in the delivery message.
+Branch: `feat/llm-provider-selection`. Final implementation revision
+`7a4d5efa8649cd3e6d583b668ad10b27d07b69ed` is installed in owner-approved local DEV
+at schema revision 51. Engineering verification, independent Gate A review, manual
+browser verification and the separately authorized Development comparison are
+complete. The comparison retains two Sonnet semantic/contract failures; it does
+not establish model equivalence or formal owner product acceptance. No hosted CI,
+push, PR, merge or reserve release has occurred.
+
+The dated sections below preserve earlier installation and stopped-pilot states.
+Their pending-decision statements are historical; the final outcome follows.
+
+## Final outcome — 27 October 2026
+
+The owner approved the 8,192-output-token / 11-Sonnet-attempt amendment while
+retaining the original USD 10 / 30-attempt aggregate ceiling, all charges and all
+uncertain reservations. The remaining six Sonnet controls, seven Opus controls
+and one OpenAI return probe then completed. No paid search, hidden retry, prompt
+retuning, corpus change, reserve release or replay of stopped operations occurred.
+
+| Model | All attempts / completed | Known actual USD | Held USD | Seven-control eligible outcomes | Seven-control cost USD | Latency min / median / max (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| gpt-6-sol | 8 / 8 | 0.121568 | 0 | 7 / 7 | 0.095052 | 2.434 / 10.945 / 16.001 |
+| claude-sonnet-5-5 | 11 / 8 | 0.224654 | 0.354310 | 5 / 7 | 0.224044 | 4.031 / 14.289 / 21.663 |
+| claude-opus-5-5 | 7 / 7 | 0.441668 | 0 | 7 / 7 | 0.441668 | 3.267 / 19.199 / 24.043 |
+
+Totals: **26 attempts, 23 completed, three failed; USD 0.787890 known actual +
+USD 0.354310 held = USD 1.142200 inclusive exposure**. All original STOP files,
+ledgers and reservations remain unchanged. The held amounts are two HTTP 400
+reservations (USD 0.119552 each) and one truncated-output reservation
+(USD 0.115206). An HTTP status does not prove absence of a charge.
+
+Catalog `llm-catalog-2026-10-26-v1` and tariff
+`llm-standard-global-2026-10-26-v1` remain pinned. Reference USD per million input /
+output tokens: OpenAI and Sonnet 2 / 10, Opus 4 / 20; the contract records official
+sources and cache rates. Prices were rechecked on 27 October. Retained private run
+identities under the existing `live-funding-20261024` accounting mount are
+`issue129-development-pilot-sealed-20261026`, `issue129-diagnostic-20261027`,
+`issue129-schema-diagnostic-20261027`, `issue129-pilot-v2-sealed-20261027` and
+`issue129-pilot-v3-8192-20261027`. Their plans, responses, operation IDs, allowance
+receipts, errors and STOPs remain private. Final content-free finance and unbilled
+validator-replay reports are retained in the original checkout's ignored
+`local-dev-private/issue129-capacity-proposal-20261027/` directory. No provider
+response body, credential or private user record is added to Git.
+
+The seven unchanged authored Development controls cover supported synthesis,
+missing measurement, positive research review, rejection of invented zero,
+composition, faithful Fidelity and rejection of strengthened causality. Actual
+production validators were replayed without provider calls. Sonnet's
+missing-measurement synthesis was withheld because its briefing did not preserve
+every exact finding claim; its strengthened-causality Fidelity response said
+REJECT but lacked known input citations. These remain failures, without special
+cases or retuning. OpenAI and Opus passed all seven controls. Generated composition
+passed its content validator but was not independently reviewed or published.
+All compared responses have provider IDs and zero reported cache reads/writes;
+live discounted-cache behavior is unproven and covered only by deterministic tests.
+OpenAI controls used a 4,000 output limit; the amended Claude controls allowed
+8,192, including provider reasoning. This limits direct cost/latency comparison.
+This small component study does not prove integrated longitudinal quality,
+statistical equivalence, Validation/Holdout performance or formal owner acceptance.
+
+Authenticated real-DEV ADMIN actions demonstrated OpenAI → Sonnet → Opus → OpenAI
+with SDK-level receipts and no restart during that sequence: runtime `9b12301`
+started at 05:05:21.994648483 UTC before all final switch attempts. Eight durable
+active-selection audit rows have actors, prior/next state and increasing versions.
+The saved final configuration is OpenAI `gpt-6-sol`; Anthropic retains
+`claude-sonnet-5-5`, enabled status, its independent USD 5 informational setting
+and configured credential. OpenAI is also enabled/configured with USD 5.
+
+At 05:34:46 UTC the final reviewed runtime `7a4d5ef` replaced `9b12301` using the
+existing guarded image-only installation. No migration or paid call ran. Every
+historical non-audit row digest and audit prefix, private configuration/ledger
+hash, mount and supporting container was preserved; no retention purge occurred.
+Schema remains 51, active/outbox counts are zero and recurrence is OFF. Own
+`pii-dev-workload` credentials were refreshed in memory through the existing source;
+expiry is 06:34:32 UTC. Web and `/healthz` return 200; unauthenticated tracking
+returns 401. The authenticated Admin page refreshed the saved OpenAI selection
+and both configured credential statuses after installation. Private screenshot:
+`.local/issue129-final-provider-state.jpg` in the original IDE checkout.
+All 259 installed production Python files match the candidate byte-for-byte;
+the existing Docker allowlist intentionally excludes 27 evaluation modules.
+
+Runtime image: `pib-issue129-runtime:7a4d5ef`, image ID
+`sha256:b1cdd29ea781ae8a9c2239b6b31c834c7de762b58260d5ca62ea34b24cfc6fce`.
+Web remains `pib-issue129-web:9344af6`; no subsequent web source changed.
+On operator restarts retain the complete recorded Compose override chain,
+including the final image override in
+`local-dev-private/issue129-final-install-20261027/diagnostic.override.json`.
+The private installation receipt records the full effective chain; a bare launcher
+restart would select older images. Do not discard financial history to restart.
+
+### Final engineering and independent challenge
+
+The paid comparison used runtime `9b12301` / `anthropic-wire-schema-v2` with the
+versioned catalog and tariff below. Subsequent strict JSON decoding rejects
+non-finite encoded numbers, preserving the same wire schema/hash. Final review
+fixes add explicit CLI tariff binding and retain optional cache/effort details on
+failed receipts. They change neither paid prompts nor financial history and were
+verified unpaid; no repeat paid comparison is claimed for these narrow fixes.
+
+At `7a4d5ef`, `python -m pytest tests/unit tests/evaluation -q` passes **3,141**, with
+67 platform/prerequisite skips and two existing serializer warnings (100.04s).
+`python -m ruff check src tests dev.py scripts/issue129_development_pilot.py` passes;
+the corresponding format check passes for 597 files. `python -m mypy --platform
+linux src` passes for 286 source files. Candidate `PYTHONPATH` was explicitly set;
+the source schema generator and frozen evidence were not changed. Relevant earlier
+PostgreSQL, Dapr, Linux credential-store, Vitest, TypeScript, Chrome and packaging
+checks are attributed below; those suites were not all repeated after the narrow
+CLI/receipt fix. Fresh dependency installation, exhaustive integration failure
+injection and latest-head hosted Foundation remain unrun.
+
+The owner-authorized separate read-only review agent
+`/root/issue129_independent_review` initially found two P2 gaps at `13602e9`: missing
+standalone CLI Anthropic tariff binding and missing cache/effort fields on failed
+receipts. Both are fixed in `7a4d5ef`. Re-review reports **Gate A PASS**, 80 focused
+tests passing in 15.72s, no regression or unresolved critical objection. Its five
+lanes covered Research Intelligence, Evidence & Independent Evaluation, Ongoing
+Fulfilment, Relevance & Personalization, and Product & Platform. The reviewer
+changed no files and accessed no private data, credentials, network or paid API.
+This independent architecture challenge does not substitute for owner acceptance.
+
+### Issue acceptance criteria — engineering evidence
+
+| # | Criterion | Result and evidence |
+| --- | --- | --- |
+| 1 | Independent configuration, one active pair, restart durability | PASS: API/UI/PostgreSQL and browser restart tests; real DEV settings preserved through final runtime replacement. |
+| 2 | Provider allowlists, authority, readiness and concurrency fail closed | PASS: catalog/Admin/CAS/credential/store/selector negative tests; unsupported storage and absent credentials do not dispatch. |
+| 3 | Switch without restart, SDK evidence, safe pinned work | PASS: final real sequence above, response/attempt identities; routing tests and PostgreSQL in-flight receipt witness; incompatible programme pins stop. |
+| 4 | All live paths and publication boundaries | PASS: inventory below, selector/composition regression and PostgreSQL/Dapr research/composer veto tests. Historical standalone experiments remain explicitly outside scope. |
+| 5 | Strict schema, bounded transport, safe failures | PASS: wire-v2 live typed outputs, original validators, refusal/truncation/rate/auth/schema/network/timeout synthetic tests; three paid failures retained. This does not mean every semantic output passes. |
+| 6 | Tariffs, usage, funding and versions | PASS for implemented contracts: finite explicit binding, cache/effort accounting, inclusive reservations and pin tests; pilot conservation above. No real cache-hit claim; provider budgets remain informational. |
+| 7 | Rotation/removal/disable, no secret disclosure | PASS: credential/selector/echo tests, Linux secure-store tests; owner entered real key through status-only UI. No real key rotation was performed for the study. |
+| 8 | Migration/defaults/grants/backward compatibility, tests, manual browser | PASS for local scope: recorded isolated migration/grants/API/UI/unit/integration/browser checks plus authenticated DEV manual switching/refresh. Latest-head hosted CI and clean dependency install remain unrun. |
+| 9 | Separately authorized real comparison | COMPLETE WITH ADVERSE RESULTS: all three models compared under amended USD 10 / 30 ceiling; Sonnet 5/7, others 7/7. No equivalence or broader semantic acceptance claim. |
+
+Implementation and the issue's bounded local demonstration are complete. Formal
+owner product acceptance, any publication/longitudinal study, hosted CI and
+integration/merge are separate decisions; no acceptance or merge is fabricated.
 
 The [selection contract](../contracts/llm-provider-selection-v0.1.md) specifies the
 configuration, wire schema, failure and accounting boundaries. Existing financial
@@ -83,7 +215,8 @@ a switch. A final concurrency check also requires the observed target-provider r
 when activating a provider; a concurrent model edit cannot silently change the selected
 pair. This is author self-review, not an independent architecture/security review.
 Cross-boundary review is recommended across Research, Evidence/Evaluation and Product/Platform.
-No independent Gate A PASS or owner functional acceptance is asserted.
+This initial self-review did not establish independent Gate A PASS or owner
+functional acceptance. The separate final challenge is recorded above.
 
 ### Recorded engineering checks
 
@@ -113,7 +246,7 @@ Full hosted Foundation,
 exhaustive integration/runtime failure injection, clean dependency installation,
 real DEV browser/IAM acceptance and paid model/schema acceptance are not claimed.
 
-## Governed live acceptance — approved pilot stopped
+## Historical governed live acceptance — initial approved pilot stopped
 
 On 26 October 2026 the owner explicitly approved the documented Development-only
 pilot: USD 10 inclusive, at most 30 attempts across the three models, no paid search.
