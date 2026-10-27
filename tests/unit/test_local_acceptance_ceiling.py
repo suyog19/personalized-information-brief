@@ -5,9 +5,72 @@ import pytest
 
 from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
 from pib.adapters.model.local_knowledge_privacy import PrivacyDecision
-from pib.core.errors import PortError
+from pib.core.errors import ControlError, ErrorCategory, PortError
+from pib.model.execution import execution_failure
 from pib.model.models import ModelRequest, ModelResponse, ModelUsage
 from pib.runtime.policy import fingerprint
+
+
+def test_failed_response_retains_known_fee_without_settlement_content_or_replay(tmp_path):
+    path = tmp_path / "budget.json"
+    path.write_text(
+        json.dumps(
+            {
+                "approval_ref": "unit",
+                "max_calls": 2,
+                "max_usd": 1,
+                "single_attempt_per_operation": True,
+                "calls": [],
+            }
+        )
+    )
+    request = ModelRequest(
+        operation_ref="private-operation-identifier",
+        instructions="private-instructions",
+        input_json="private-input",
+        prompt_version="unit",
+        output_schema_version="unit",
+        max_output_tokens=100,
+    )
+
+    class Provider:
+        calls = 0
+
+        async def generate(self, value, output_type):
+            self.calls += 1
+            raise execution_failure(
+                PortError(
+                    ControlError(
+                        category=ErrorCategory.INVALID_STRUCTURED_OUTPUT, code="provider_incomplete"
+                    )
+                ),
+                value,
+                "AFTER_RESPONSE",
+                ModelResponse(
+                    output={"rejected": "private-output"},
+                    provider="unit",
+                    model="unit",
+                    provider_response_ref="response:unit",
+                    usage=ModelUsage(input_tokens=10, output_tokens=100, cost_usd=0.001),
+                ),
+            )
+
+    provider = Provider()
+    budget = LocalAcceptanceBudget(provider, path, 0.000002, 0.000010)
+    with pytest.raises(PortError, match="provider_incomplete"):
+        asyncio.run(budget.generate(request, PrivacyDecision))
+    ledger = json.loads(path.read_text())
+    entry = ledger["calls"][0]
+    assert entry["status"] == "AMBIGUOUS_OR_FAILED"
+    assert entry["charged_usd"] > 0.001
+    assert entry["execution_evidence"]["cost_usd"] == 0.001
+    assert entry["execution_evidence"]["input_tokens"] == 10
+    assert entry["execution_evidence"]["phase"] == "AFTER_RESPONSE"
+    assert "private-" not in path.read_text()
+    with pytest.raises(PortError, match="LOCAL_ACCEPTANCE_UNSETTLED"):
+        asyncio.run(budget.generate(request, PrivacyDecision))
+    assert provider.calls == 1
+    assert json.loads(path.read_text()) == ledger
 
 
 @pytest.mark.parametrize("status", ["STARTED", "AMBIGUOUS_OR_FAILED", "COMPLETED"])

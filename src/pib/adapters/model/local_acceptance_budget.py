@@ -355,6 +355,24 @@ class LocalAcceptanceBudget:
                 response = await self.provider.generate(request, output_type)
             except BaseException as error:
                 call["status"] = "AMBIGUOUS_OR_FAILED"
+                if isinstance(error, PortError) and error.error.model_execution is not None:
+                    # Preserve known fees/usage independently of the held amount.
+                    # This neither settles a failed call nor releases its reserve;
+                    # omit the raw operation ref to keep this ledger content-free.
+                    evidence = error.error.model_execution.model_dump(mode="json")
+                    call["execution_evidence"] = {
+                        key: evidence[key]
+                        for key in (
+                            "version",
+                            "phase",
+                            "provider",
+                            "model",
+                            "provider_response_ref",
+                            "input_tokens",
+                            "output_tokens",
+                            "cost_usd",
+                        )
+                    }
                 if isinstance(error, PortError) and error.error.diagnostics is not None:
                     call["diagnostics"] = error.error.diagnostics.model_dump(mode="json")
                     call["failure_code"] = error.error.code

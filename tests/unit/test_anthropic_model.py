@@ -210,6 +210,12 @@ def test_rejected_output_preserves_numeric_receipt_never_content(monkeypatch, ch
     assert error.model_execution.cost_usd == pytest.approx(0.000072)
     assert "synthetic-credential" not in error.model_dump_json()
     assert "synthetic-credential" not in str(model.last_response_metadata)
+    if changes.get("stop_reason") == "max_tokens":
+        assert error.diagnostics.completion_status == "incomplete"
+        assert error.diagnostics.incomplete_reason == "max_output_tokens"
+    elif changes.get("stop_reason") == "refusal":
+        assert error.diagnostics.completion_status == "completed"
+        assert error.diagnostics.incomplete_reason is None
 
 
 @pytest.mark.parametrize(

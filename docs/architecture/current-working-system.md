@@ -1,9 +1,12 @@
 **26 October 2026: provider-neutral LLM candidate (#129).** The existing application now has one DB-controlled selector beneath ModelPort, an Anthropic Messages adapter, and a durable ADMIN-selected provider/model. Fresh generic admissions bind selection; existing approved programmes remain pinned and fail closed after an incompatible switch. In-flight receipts retain their original identity. No new service or agent boundary. [Contract](../contracts/llm-provider-selection-v0.1.md) and [candidate evidence](../implementation/issue-129-llm-routing.md).
 
-**27 October 2026:** Local DEV runs `fbab88e` with schema revision 51 and safe
-Anthropic HTTP diagnostic categories. This does not change selection, funding or
-publication authority. The comparative pilot stopped at Sonnet HTTP 400; its
-original uncertain reservation is retained and Claude compatibility is unproven.
+**27 October 2026:** Local DEV runs `0155a07` at schema revision 51. Anthropic
+wire-schema v2 encodes nullable container subtrees with their original domain
+schemas in descriptions and prunes unused grammar definitions; exact typed local
+validation, selection, funding and publication authority remain binding. Typed
+Sonnet synthesis passed; the next control was withheld at the approved output
+limit. Every earlier uncertain reservation remains held. Comparative acceptance
+is pending a paid execution-capacity decision.
 
 **26 October 2026: local Composer/publication recovery candidate.** Existing Composer
 attempts now admit one rights correction with fresh Fidelity review and an unchanged

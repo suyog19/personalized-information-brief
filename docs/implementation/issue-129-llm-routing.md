@@ -311,6 +311,64 @@ Admin selection path; the current browser session does not expose Manage provide
 The owner's Admin session is requested. This diagnostic has no product/publication
 effects and will retain its own result/exposure without clearing the old STOP.
 
+## 27 October v2 synthesis and capacity stop
+
+The authenticated Admin session selected Sonnet without restart. A distinct basic
+schema diagnostic completed with `{status: ready}`: 250 input / 11 output tokens,
+1.991 seconds and USD 0.000610. A subsequent separate research-schema diagnostic
+returned HTTP 400 with safe `invalid_request_error` / `structured_schema` metadata
+and a request ID. Offline Draft 2020-12 validation passed for the original schema;
+the provider log contains the successful basic request but no corresponding failed
+schema entry. The precise provider compiler reason remains unknown.
+
+Wire-schema v2 is a generic nullable-container representation change: nullable
+object/array subtrees become JSON-encoded strings with their full original schema
+and reachable definitions in descriptions. Unused grammar definitions are pruned.
+Full original typed validation still follows decoding; no prompt/corpus, Agent #1
+semantics, source rights or publication veto is relaxed. The synthesis grammar has
+two expanded unions rather than 16. All seven pilot schemas pass offline JSON
+Schema validation. Focused schema/adapter/transport checks: 42 passed; full Python
+unit/deterministic evaluation: 3,126 passed, 67 skipped, two existing warnings.
+
+Runtime `0155a07` was installed at 10:26:02 IST with the existing preservation
+guards: no migration, no changed private files/financial history, all historical
+non-audit row hashes and audit prefixes preserved, no new purge, and unchanged
+mounts/web/PostgreSQL/Dapr containers. Retain
+`local-dev-private/issue129-wire-v2-20261027/diagnostic.override.json` as the final
+additional Compose override. Failed preflight preparations are retained: one
+excluded the basic ledger filename from the opening count; another found Windows
+newline translation in a runner seal. Both stopped unpaid, before any allowance
+or model attempt. A fresh byte-exact continuation seals all previous receipt hashes,
+subtracts prior exposure and counts from each model's allowance, and retains STOP.
+
+V2 Sonnet synthesis for the supported comparison passed full local typed and
+deterministic evidence/reference validation: 15,630 input / 1,407 output tokens,
+14.289 seconds, USD 0.045330. Author inspection confirms scoped ten-hour/100-node
+counts and throughput, explicit limitations and no universal safety inference.
+This demonstrates this schema/fixture, not quality equivalence or every live schema.
+
+The next missing-measurement synthesis reached 4,000 output tokens after 25.977
+seconds (`provider_incomplete`) and was withheld. Reported input is 15,631 tokens.
+Its full USD 0.115206 reservation remains held; no partial output is used, no call
+is retried, and no remaining control or Opus attempt follows that STOP. OpenAI is
+restored. Across all original/diagnostic/v2 attempts: 12 calls (OpenAI 7, Sonnet 5,
+Opus 0), nine completed; USD 0.140992 known actual plus USD 0.354310 held exposure,
+USD 0.495302 inclusive. Neither HTTP 400 reservation has been released.
+
+The requested amendment is at most 8,192 output tokens per future attempt and
+11 Sonnet attempts, retaining the original USD 10 / 30-attempt aggregate ceiling,
+rights-cleared inputs, single attempts and all prior charges/holds. This is not
+yet approved or executed. The original scenarios and rejection controls stay fixed.
+
+A further local receipt fix preserves content-free ModelExecutionEvidence fee/usage
+alongside the unchanged failed-call reservation, rather than losing the adapter's
+numeric receipt. It omits the raw operation ref and output. Truncation diagnostics
+now retain `incomplete` / `max_output_tokens` rather than `unknown`. Targeted
+receipt/adapter tests pass (45); budget/continuation/capacity checks pass (66).
+Neither old private ledger nor failed reservation is rewritten by this fix.
+The complete suite after that fix passes: 3,127 unit/deterministic evaluation tests,
+67 skips, two existing warnings (88.59 seconds); targeted Linux mypy and Ruff pass.
+
 ## Rollback
 
 Disable both LLM rows before reverting application

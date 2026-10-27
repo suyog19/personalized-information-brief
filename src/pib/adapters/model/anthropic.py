@@ -9,7 +9,7 @@ import hashlib
 import json
 import re
 import time
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 from pydantic import BaseModel, SecretStr, ValidationError
@@ -43,6 +43,8 @@ class AnthropicModelAdapter:
         self.last_response_metadata = {}
         usage = ModelUsage()
         receipt: ModelResponse | None = None
+        completion_status: Literal["completed", "incomplete", "unknown"] = "unknown"
+        incomplete_reason: Literal["max_output_tokens"] | None = None
 
         def failure(category: ErrorCategory, code: str) -> PortError:
             error = PortError(
@@ -55,7 +57,8 @@ class AnthropicModelAdapter:
                             request.operation_ref.encode()
                         ).hexdigest(),
                         model_fingerprint=hashlib.sha256(self.model.encode()).hexdigest(),
-                        completion_status="unknown",
+                        completion_status=completion_status,
+                        incomplete_reason=incomplete_reason,
                         max_output_tokens=request.max_output_tokens,
                         input_tokens=usage.input_tokens,
                         output_tokens=usage.output_tokens,
@@ -170,6 +173,12 @@ class AnthropicModelAdapter:
             if not isinstance(ref, str) or not ref or len(ref) > 512:
                 raise ValueError("Invalid response identity")
             receipt = receipt.model_copy(update={"provider_response_ref": ref})
+            stop_reason = data.get("stop_reason")
+            if stop_reason in {"end_turn", "refusal"}:
+                completion_status = "completed"
+            elif stop_reason == "max_tokens":
+                completion_status = "incomplete"
+                incomplete_reason = "max_output_tokens"
             self.last_response_metadata = {
                 "response_id": ref,
                 "model": self.model,
@@ -179,9 +188,8 @@ class AnthropicModelAdapter:
                     "cache_read_input_tokens": reads,
                     "cache_creation_input_tokens": writes,
                 },
-                "completion_status": "completed"
-                if data.get("stop_reason") == "end_turn"
-                else "incomplete",
+                "completion_status": completion_status,
+                "incomplete_reason": incomplete_reason,
             }
             if data.get("stop_reason") != "end_turn":
                 code = (
