@@ -359,6 +359,15 @@ The requested amendment is at most 8,192 output tokens per future attempt and
 11 Sonnet attempts, retaining the original USD 10 / 30-attempt aggregate ceiling,
 rights-cleared inputs, single attempts and all prior charges/holds. This is not
 yet approved or executed. The original scenarios and rejection controls stay fixed.
+The private amendment proposal seals every old STOP/ledger hash and remains
+explicitly `PENDING_OWNER_APPROVAL` with dispatch disabled. Completion would use
+six remaining Sonnet controls, seven Opus controls and one OpenAI return probe:
+26 total attempts including all 12 prior attempts. At 48,000 input bytes and
+8,192 output tokens per future call, conservative inclusive exposure is USD
+4.231622 for that sequence; even the worst permitted remaining 18 calls under
+the proposed per-model limits bound it at USD 5.477062. Both figures include all
+old holds and round up to USD micro-units. The USD 10 ceiling is unchanged; these
+calculations are proposal evidence, not permission to dispatch or release money.
 
 A further local receipt fix preserves content-free ModelExecutionEvidence fee/usage
 alongside the unchanged failed-call reservation, rather than losing the adapter's
