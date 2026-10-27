@@ -368,6 +368,12 @@ receipt/adapter tests pass (45); budget/continuation/capacity checks pass (66).
 Neither old private ledger nor failed reservation is rewritten by this fix.
 The complete suite after that fix passes: 3,127 unit/deterministic evaluation tests,
 67 skips, two existing warnings (88.59 seconds); targeted Linux mypy and Ruff pass.
+Runtime `9b12301` was installed at 10:35:32 IST using the same image-only preservation
+guards. Schema remains 51, queues are idle, and every existing non-audit row/audit
+prefix, financial file, historical reservation, mount and supporting container is
+preserved. No paid call or reserve release accompanied installation. Append
+`local-dev-private/issue129-receipt-20261027/diagnostic.override.json` to the retained
+override chain on operator restarts. OpenAI remains the saved active provider.
 
 ## Rollback
 

@@ -1,6 +1,6 @@
 **26 October 2026: provider-neutral LLM candidate (#129).** The existing application now has one DB-controlled selector beneath ModelPort, an Anthropic Messages adapter, and a durable ADMIN-selected provider/model. Fresh generic admissions bind selection; existing approved programmes remain pinned and fail closed after an incompatible switch. In-flight receipts retain their original identity. No new service or agent boundary. [Contract](../contracts/llm-provider-selection-v0.1.md) and [candidate evidence](../implementation/issue-129-llm-routing.md).
 
-**27 October 2026:** Local DEV runs `0155a07` at schema revision 51. Anthropic
+**27 October 2026:** Local DEV runs `9b12301` at schema revision 51. Anthropic
 wire-schema v2 encodes nullable container subtrees with their original domain
 schemas in descriptions and prunes unused grammar definitions; exact typed local
 validation, selection, funding and publication authority remain binding. Typed
