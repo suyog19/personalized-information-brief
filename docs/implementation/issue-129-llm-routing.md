@@ -22,9 +22,11 @@ or merging. Fetch confirms `origin/main` is still
 `9db744d03e7bb85435ef7305a3d34732c8a9495d`, with a clean worktree; the original IDE
 checkout remains clean on `main`. `origin/main` is an ancestor, so no integration
 changes or conflict resolution are needed. The entire implementation/test/config
-tree is identical to tested and independently reviewed `7a4d5ef`; the intervening
-commit changes five Markdown files only. This final acceptance update also changes
-documentation only. The published PR/checks identify its final commit SHA.
+tree at that inspected HEAD is identical to tested and independently reviewed
+`7a4d5ef`; the intervening commit changes five Markdown files only. Acceptance
+clarifications were then published as `d6b941d` in PR #130. The subsequent hosted
+formatting correction below changes only Python line endings, with identical
+parsed code. The published PR/checks identify the final commit SHA.
 
 Existing local logs confirm 3,141 unit/deterministic-evaluation tests passed,
 67 skipped and two warnings at `7a4d5ef`, and mypy passed for 286 source files.
@@ -34,6 +36,18 @@ changes and no security/architecture blocker. It requested the financial and
 Sonnet classification clarifications below. No broad local validation cycle was
 repeated; only the two retained Sonnet responses were replayed through the exact
 existing validators with a response-only stub and zero provider calls.
+
+PR #130's first hosted run at `d6b941d` passed Fast Python and Fast web checks.
+Repository integrity checked 4,879 tracked paths and 1,876 relative Markdown links
+successfully, but its unchanged `git diff --check` gate rejected carriage returns
+on five added lines of `src/pib/bootstrap/conversation_learning.py`. Local
+`cr-at-eol` whitespace configuration had hidden that failure. The file is now
+normalized to LF; `ast.dump(..., include_attributes=False)` and the whitespace-
+insensitive diff are identical to reviewed code. Focused Ruff/format checks pass;
+selector/bootstrap regression checks pass (15 tests, 1.59s). No CI configuration,
+gate, prompt, schema or runtime behavior changed. The final push supersedes that
+first run rather than manually retrying it or treating its failed gate as a pass.
+The deployed DEV image remains `7a4d5ef`; no redeployment is needed for line endings.
 
 ### Sonnet findings: safe withholding, unresolved quality limitations
 
@@ -101,8 +115,8 @@ and before/after file digests. All original accounting artifacts remain unchange
 Foundation/other selected checks and final independent published-head review.
 All ten owner-requested engineering areas map to the issue acceptance matrix and
 call-path inventory below. No implementation correction is justified by this
-final investigation. Source, tests, SQL, dependencies, IAM and financial controls
-remain unchanged.
+final investigation. Apart from the hosted line-ending correction above, source,
+tests, SQL, dependencies, IAM and financial controls remain unchanged.
 
 **Bounded live functional acceptance: recommend acceptance with the two explicit
 Sonnet quality limitations and unreconciled holds above.** The real-API comparison
