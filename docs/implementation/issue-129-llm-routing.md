@@ -284,6 +284,33 @@ installed source until explicitly recorded as installed. Any new charge-bearing
 diagnostic operation requires a decision after this campaign's STOP, preserving
 the original eight attempts and USD 0.119552 unconfirmed exposure.
 
+## 27 October resumed investigation
+
+The owner explicitly requested resumption after the pause. The original STOP,
+seven settled OpenAI calls and failed Sonnet reservation remain unchanged. No
+historical charge is replayed or released. Investigation stays within the existing
+aggregate USD 10 / 30-attempt approval, including retained exposure.
+
+The IDE checkout was found on `main` and was left there; engineering continues in
+the existing isolated `pib-issue129-clean` worktree on `feat/llm-provider-selection`.
+Diagnostic tests reran against that worktree's source: 32 passed. At 10:15:44 IST,
+the tested diagnostic-only runtime image `fbab88e` replaced `9344af6`. Schema remains
+51; no migration ran. Effective Compose comparison admitted only the runtime image
+change. All historical non-audit table digests and audit prefixes match, with zero
+new retention purges. Existing private files, funding and uncertain reservations,
+mounts, web and PostgreSQL/Dapr containers are preserved. Private installation
+receipts and the required additional override are in
+`local-dev-private/issue129-resume-20261027/`. Workload expiry is 11:08:23 IST.
+
+A new basic-schema diagnostic is prepared as a distinct operation, rather than a
+replay of the original synthesis: at most one request, 1,024 output tokens and
+USD 0.05 within the aggregate approval. The unpaid preflight passed real signed
+IAM, measured a 1,289-byte input envelope and verified original receipt hashes.
+No new allowance or attempt was created. Execution still requires the authenticated
+Admin selection path; the current browser session does not expose Manage providers.
+The owner's Admin session is requested. This diagnostic has no product/publication
+effects and will retain its own result/exposure without clearing the old STOP.
+
 ## Rollback
 
 Disable both LLM rows before reverting application
