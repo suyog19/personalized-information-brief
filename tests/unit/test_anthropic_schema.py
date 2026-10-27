@@ -110,3 +110,18 @@ def test_nullable_container_wire_encoding_does_not_weaken_domain_validation():
         NullableContainers.model_validate_json(json.dumps(projection.decode(wire)), strict=True)
     with pytest.raises(ValueError):
         projection.validate_wire({**wire, "nested": {"count": 3}})
+
+
+@pytest.mark.parametrize("value", ["NaN", "Infinity", "-Infinity", "1e9999", '{"x":NaN}'])
+def test_json_encoded_values_reject_non_json_or_non_finite_numbers(value):
+    projection = AnthropicSchema(structured_schema(Output))
+    wire = {
+        "count": 3,
+        "label": "valid",
+        "entries": ["a", "b"],
+        "arbitrary": "{}",
+        "value": value,
+    }
+    projection.validate_wire(wire)
+    with pytest.raises(ValueError):
+        projection.decode(wire)

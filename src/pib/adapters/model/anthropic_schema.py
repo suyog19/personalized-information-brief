@@ -6,6 +6,7 @@ This is a reversible representation change, not deletion of domain fields.
 
 import hashlib
 import json
+import math
 from typing import Any, cast
 
 WIRE_SCHEMA_VERSION = "anthropic-wire-schema-v2"
@@ -31,6 +32,17 @@ def digest(value: object) -> str:
     return hashlib.sha256(
         json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
+
+
+def _finite_json_number(value: str) -> float:
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("Non-finite JSON number")
+    return number
+
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError("Non-JSON numeric constant")
 
 
 class AnthropicSchema:
@@ -234,7 +246,9 @@ class AnthropicSchema:
         if self.encoded(schema):
             if not isinstance(value, str):
                 raise ValueError("Expected JSON-encoded string")
-            return json.loads(value)
+            return json.loads(
+                value, parse_float=_finite_json_number, parse_constant=_reject_json_constant
+            )
         resolved = self.resolve(schema)
         if resolved is not schema:
             return self.decode(value, resolved)
