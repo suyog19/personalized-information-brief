@@ -125,6 +125,19 @@ reasoning counts remain unknown when not reported. Known usage on rejected/refus
 Existing programme/Runtime/allowance reservations, inclusive ceilings and uncertainty
 rules remain authoritative; this extension does not release uncertain reserves.
 
+Standalone `configured_model` callers selecting Anthropic must explicitly supply
+`input_price_usd` and `output_price_usd`, or configure both
+`PIB_INPUT_TOKEN_PRICE_USD` and `PIB_OUTPUT_TOKEN_PRICE_USD` in USD per token.
+Missing, non-finite or below-reference rates fail before dispatch. An inherited
+owning binding cannot be replaced or repinned by this bootstrap path. Legacy
+unbound OpenAI callers retain their existing behavior. Configuring a tariff grants
+no funds or permission to call a provider.
+
+Failure evidence carries optional cache-read/cache-write token counts and namespaced
+provider effort when known, including content-free local allowance receipts.
+Absent fields remain omitted from historical-compatible serialized evidence;
+retaining these details does not settle a reservation or release exposure.
+
 Catalog/price changes require an explicit version, reviewed model capabilities and
 tariff evidence, migration updates where needed, and new provider-schema acceptance.
 Retired or inaccessible models fail closed. Never substitute another model or

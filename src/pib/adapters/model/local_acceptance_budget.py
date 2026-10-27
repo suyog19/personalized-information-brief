@@ -371,7 +371,11 @@ class LocalAcceptanceBudget:
                             "input_tokens",
                             "output_tokens",
                             "cost_usd",
+                            "cache_read_input_tokens",
+                            "cache_write_input_tokens",
+                            "provider_effort",
                         )
+                        if key in evidence
                     }
                 if isinstance(error, PortError) and error.error.diagnostics is not None:
                     call["diagnostics"] = error.error.diagnostics.model_dump(mode="json")

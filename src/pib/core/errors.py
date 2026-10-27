@@ -47,6 +47,15 @@ class ModelExecutionEvidence(Contract):
     input_tokens: int | None = Field(default=None, ge=0, strict=True)
     output_tokens: int | None = Field(default=None, ge=0, strict=True)
     cost_usd: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    cache_read_input_tokens: int | None = Field(
+        default=None, ge=0, strict=True, exclude_if=lambda value: value is None
+    )
+    cache_write_input_tokens: int | None = Field(
+        default=None, ge=0, strict=True, exclude_if=lambda value: value is None
+    )
+    provider_effort: Text | None = Field(
+        default=None, max_length=64, exclude_if=lambda value: value is None
+    )
 
 
 class AuthorizationFailureDiagnostics(Contract):

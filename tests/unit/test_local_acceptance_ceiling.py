@@ -51,7 +51,14 @@ def test_failed_response_retains_known_fee_without_settlement_content_or_replay(
                     provider="unit",
                     model="unit",
                     provider_response_ref="response:unit",
-                    usage=ModelUsage(input_tokens=10, output_tokens=100, cost_usd=0.001),
+                    usage=ModelUsage(
+                        input_tokens=10,
+                        output_tokens=100,
+                        cost_usd=0.001,
+                        cache_read_input_tokens=3,
+                        cache_write_input_tokens=0,
+                        provider_effort="unit:high",
+                    ),
                 ),
             )
 
@@ -66,6 +73,9 @@ def test_failed_response_retains_known_fee_without_settlement_content_or_replay(
     assert entry["execution_evidence"]["cost_usd"] == 0.001
     assert entry["execution_evidence"]["input_tokens"] == 10
     assert entry["execution_evidence"]["phase"] == "AFTER_RESPONSE"
+    assert entry["execution_evidence"]["cache_read_input_tokens"] == 3
+    assert entry["execution_evidence"]["cache_write_input_tokens"] == 0
+    assert entry["execution_evidence"]["provider_effort"] == "unit:high"
     assert "private-" not in path.read_text()
     with pytest.raises(PortError, match="LOCAL_ACCEPTANCE_UNSETTLED"):
         asyncio.run(budget.generate(request, PrivacyDecision))

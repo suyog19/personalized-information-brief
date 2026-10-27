@@ -208,6 +208,9 @@ def test_rejected_output_preserves_numeric_receipt_never_content(monkeypatch, ch
     assert error.model_execution.phase == "AFTER_RESPONSE"
     assert error.model_execution.input_tokens == 30
     assert error.model_execution.cost_usd == pytest.approx(0.000072)
+    assert error.model_execution.cache_read_input_tokens == 20
+    assert error.model_execution.cache_write_input_tokens == 0
+    assert error.model_execution.provider_effort == "anthropic:high"
     assert "synthetic-credential" not in error.model_dump_json()
     assert "synthetic-credential" not in str(model.last_response_metadata)
     if changes.get("stop_reason") == "max_tokens":
