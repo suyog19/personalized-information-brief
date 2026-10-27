@@ -1,4 +1,4 @@
-"""Approved v1 wire projection. Domain schemas/validators remain authoritative.
+"""Versioned wire projection. Domain schemas/validators remain authoritative.
 
 Unrepresentable open objects and recursive values travel as JSON-encoded strings.
 This is a reversible representation change, not deletion of domain fields.
@@ -8,7 +8,7 @@ import hashlib
 import json
 from typing import Any, cast
 
-WIRE_SCHEMA_VERSION = "anthropic-wire-schema-v1"
+WIRE_SCHEMA_VERSION = "anthropic-wire-schema-v2"
 _CONSTRAINTS = {
     "minimum",
     "maximum",
@@ -56,7 +56,36 @@ class AnthropicSchema:
             return False
 
         self.recursive = {ref for ref in graph if recursive(ref, ref, {ref})}
+        self.references = refs
         self.wire = self.project(domain)
+        if "$defs" in self.wire:
+            reachable = self.reachable_definitions(self.wire, self.wire["$defs"])
+            if reachable:
+                self.wire["$defs"] = reachable
+            else:
+                self.wire.pop("$defs")
+
+    def reachable_definitions(
+        self, schema: dict[str, Any], definitions: dict[str, Any]
+    ) -> dict[str, Any]:
+        pending = self.references({k: v for k, v in schema.items() if k != "$defs"})
+        used: set[str] = set()
+        while pending:
+            ref = pending.pop()
+            if not ref.startswith("#/$defs/"):
+                raise ValueError("External schema references unsupported")
+            name = ref.removeprefix("#/$defs/")
+            if name in used:
+                continue
+            used.add(name)
+            pending.update(self.references(definitions[name]))
+        return {name: value for name, value in definitions.items() if name in used}
+
+    def nullable_container(self, schema: dict[str, Any]) -> bool:
+        children = [self.resolve(child) for child in schema.get("anyOf", ())]
+        return any(child.get("type") == "null" for child in children) and any(
+            child.get("type") in {"object", "array"} for child in children
+        )
 
     def validate_wire(self, value: Any, schema: dict[str, Any] | None = None) -> None:
         """Validate the closed projected subset independently of provider claims."""
@@ -112,16 +141,27 @@ class AnthropicSchema:
                 and schema.get("additionalProperties", True) is not False
             )
             or any(self.encoded(child) for child in schema.get("anyOf", ()))
+            or self.nullable_container(schema)
             or "allOf" in schema
         )
 
     def project(self, schema: dict[str, Any]) -> dict[str, Any]:
         if self.encoded(schema):
+            description = schema.get("description", "")
+            if self.nullable_container(schema):
+                # Keep the model-facing field/type/constraint instructions even
+                # when this subtree no longer participates in grammar expansion.
+                body = {k: v for k, v in schema.items() if k != "$defs"}
+                definitions = self.reachable_definitions(body, self.definitions)
+                if definitions:
+                    body["$defs"] = definitions
+                description += " Original domain schema: " + json.dumps(
+                    body, separators=(",", ":"), sort_keys=True
+                )
             return {
                 "type": "string",
                 "description": "Return this entire value as a JSON-encoded string. "
-                "Decode it once to recover the original JSON value. "
-                + schema.get("description", ""),
+                "Decode it once to recover the original JSON value. " + description,
             }
         result = {
             key: value

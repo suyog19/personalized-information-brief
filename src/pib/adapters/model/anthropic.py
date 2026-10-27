@@ -1,6 +1,6 @@
 """Single first-party Messages attempt using the existing HTTP transport dependency.
 
-No SDK retries, tools, cache breakpoints or endpoint overrides. The approved v1
+No SDK retries, tools, cache breakpoints or endpoint overrides. The versioned
 wire projection retains full local validation and both schema fingerprints.
 Provider acceptance of each exact wire schema remains a separate live evidence gate.
 """

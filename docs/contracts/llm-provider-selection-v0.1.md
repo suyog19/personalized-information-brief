@@ -68,10 +68,17 @@ The owner explicitly approved a versioned wire projection with full local valida
 in the issue #129 implementation conversation on 26 October 2026. This is a schema
 representation approval, not live semantic acceptance or spending approval.
 
-`anthropic-wire-schema-v1` preserves closed object structure and required fields.
+`anthropic-wire-schema-v2` preserves closed object structure and required fields
+outside explicitly JSON-encoded subtrees. Historical v1 receipts remain unchanged.
 Unsupported scalar/array constraints move to schema descriptions and remain binding
 in the original Pydantic type. Open JSON objects, unconstrained JSON and recursive
-values travel as explicitly JSON-encoded strings and are decoded once. The adapter
+values travel as explicitly JSON-encoded strings and are decoded once. Version 2
+also encodes nullable object/array unions this way to reduce grammar branching;
+their original schema and reachable definitions remain in field descriptions.
+Unused provider grammar definitions are pruned, never domain fields or validators.
+The research synthesis grammar drops from 16 expanded unions to two; provider
+acceptance remains a live evidence gate, not an inference from that reduction.
+The adapter
 validates the projected shape, screens decoded content for credential echoes, then
 validates against the original exact type. Unknown fields and invalid original
 constraints fail; no rejected output becomes a finding or published artifact.
