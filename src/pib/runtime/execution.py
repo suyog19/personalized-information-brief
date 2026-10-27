@@ -164,7 +164,9 @@ class RuntimeService:
             return {"status": record.snapshot.status}
         try:
             await self._authorize(record.principal, "pii.runtime.recover", run_id)
-            compatible(record.snapshot.versions, self.repository.deployed_versions)
+            resolver = getattr(self.repository, "current_versions", None)
+            current = await resolver() if resolver else self.repository.deployed_versions
+            compatible(record.snapshot.versions, current)
             if record.snapshot.status == RunStatus.WAITING_FOR_USER:
                 assert record.snapshot.pending_input is not None
                 return {

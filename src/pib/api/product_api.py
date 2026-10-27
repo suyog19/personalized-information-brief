@@ -2,6 +2,7 @@ import asyncio
 import json
 import re
 from collections.abc import Awaitable, Callable
+from contextlib import AbstractAsyncContextManager, AsyncExitStack
 from dataclasses import asdict
 from typing import Any, Protocol, TypeVar
 
@@ -93,6 +94,7 @@ class ProductAPI:
         administration: ProviderAdministration | None = None,
         credentials: ProviderCredentials | None = None,
         capabilities: CapabilityAdministration | None = None,
+        request_scope: Callable[[], AbstractAsyncContextManager[None]] | None = None,
     ) -> None:
         self.capabilities = capabilities
         self.administration = administration
@@ -104,6 +106,7 @@ class ProductAPI:
         self.knowledge = knowledge
         self.service = service
         self.authentication = authentication
+        self.request_scope = request_scope
 
     async def body(self, receive: Receive) -> dict[str, Any]:
         body = bytearray()
@@ -126,6 +129,7 @@ class ProductAPI:
         return value
 
     async def __call__(self, scope: Message, receive: Receive, send: Send) -> None:
+        selection_scope = AsyncExitStack()
         status = 200
         response_headers = []
         view: TrackingView | TrackingList | None
@@ -144,6 +148,8 @@ class ProductAPI:
                     raise ProductError("UNAVAILABLE") from None
                 raise ProductError("NOT_AUTHENTICATED") from None
             method, path = scope["method"], scope["path"]
+            if self.request_scope is not None and not path.startswith("/api/v1/admin/"):
+                await selection_scope.enter_async_context(self.request_scope())
             if path.startswith("/api/v1/admin/"):
                 if self.administration is None or not is_admin(principal):
                     raise ProductError("NOT_FOUND")
@@ -545,6 +551,8 @@ class ProductAPI:
             # Transport error boundary must never return infrastructure details.
             status, message = ERRORS["UNAVAILABLE"]
             result = {"error": {"code": "UNAVAILABLE", "message": message}}
+        finally:
+            await selection_scope.aclose()
         await send(
             {
                 "type": "http.response.start",

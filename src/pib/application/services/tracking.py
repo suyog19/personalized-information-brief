@@ -62,7 +62,9 @@ class TrackingService:
             return None
 
     async def create(self, principal: Principal, command: CreateTracking) -> TrackingView:
-        record = self.orchestrator.create_record(principal, command.message)
+        record = self.orchestrator.create_record(
+            principal, command.message, versions=await self.orchestrator.current_versions()
+        )
         record = record.model_copy(
             update={"learning_generation": await self.learning_generation(principal)}
         )
@@ -150,7 +152,9 @@ class TrackingService:
         self, principal: Principal, identity: str, message: CreateTracking, expected_token: str
     ) -> TrackingView:
         record = await self.owned(principal, identity)
-        changed = self.orchestrator.change_record(record, message.message)
+        changed = self.orchestrator.change_record(
+            record, message.message, versions=await self.orchestrator.current_versions()
+        )
         changed = changed.model_copy(
             update={"learning_generation": await self.learning_generation(principal)}
         )

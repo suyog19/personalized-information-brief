@@ -5,7 +5,8 @@ import { ProviderCredential } from './ProviderCredential'
 import type { CredentialDraft, CredentialStatus } from './ProviderCredential'
 
 type Provider = { provider: string; enabled: boolean; budget_usd: string; model_id: string | null; version: number }
-type Listing = { items: Provider[]; supported_models: string[] }
+type Selection = { provider: string; version: number }
+type Listing = { items: Provider[]; supported_models: Record<string, string[]>; active_llm: Selection }
 export type ProviderNavigationState = 'clean' | 'dirty' | 'saving'
 type Patch = { provider: string; expected_version: number; enabled?: boolean; budget_usd?: string; model_id?: string | null }
 
@@ -31,7 +32,9 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
   const capabilityNavigation = useCallback((state: ProviderNavigationState) => setCapabilityState(state), [])
   const [saved, setSaved] = useState<Provider[]>([])
   const [draft, setDraft] = useState<Provider[]>([])
-  const [models, setModels] = useState<string[]>([])
+  const [models, setModels] = useState<Record<string, string[]>>({})
+  const [selection, setSelection] = useState<Selection>({ provider: 'openai', version: 0 })
+  const [active, setActive] = useState('openai')
   const [credentials, setCredentials] = useState<Record<string, CredentialStatus>>({})
   const [secrets, setSecrets] = useState<Record<string, CredentialDraft>>({})
   const [issues, setIssues] = useState<Record<string, string>>({})
@@ -44,7 +47,8 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
   const mounted = useRef(true)
   const epoch = useRef(0)
   const pending = edits(saved, draft)
-  const dirty = pending.length > 0 || Object.keys(secrets).length > 0
+  const selectionDirty = active !== selection.provider
+  const dirty = selectionDirty || pending.length > 0 || Object.keys(secrets).length > 0
   const valid = pending.every(item => item.budget_usd === undefined || wholeBudget(item.budget_usd))
     && Object.values(secrets).every(value => value.action === 'delete' || safeCredential(value.value))
 
@@ -87,6 +91,7 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
         const statuses = await readCredentials(data.items, controller.signal, lifetime)
         if (!controller.signal.aborted) {
           setSaved(data.items); setDraft(data.items); setModels(data.supported_models); setCredentials(statuses)
+          setSelection(data.active_llm); setActive(data.active_llm.provider)
         }
       } catch (cause) {
         if (!controller.signal.aborted && !authFailure(cause)) setError('Provider administration is unavailable.')
@@ -130,6 +135,8 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
         return { ...item, ...fields }
       }))
       setSaved(data.items); setModels(data.supported_models); setCredentials(statuses); setNeedsRefresh(false)
+      setSelection(data.active_llm)
+      if (!selectionDirty) setActive(data.active_llm.provider)
       setMessage(dirty ? 'Saved values refreshed. Review your retained draft before saving again.' : 'Saved values refreshed.')
     } catch (cause) { if (mounted.current && current === epoch.current && !authFailure(cause)) setError('Unable to refresh. Your draft is retained.') }
     finally { if (mounted.current && current === epoch.current) setBusy(false) }
@@ -143,12 +150,14 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
     let configurationSaved = false
     const completed: string[] = []
     try {
-      if (pending.length) {
-        const result = await request<{ items: Provider[] }>('/api/v1/admin/providers', token,
-          { updates: pending }, undefined, { method: 'PUT' })
+      if (pending.length || selectionDirty) {
+        const result = await request<{ items: Provider[]; active_llm?: Selection }>('/api/v1/admin/providers', token,
+          { updates: pending, ...(selectionDirty ? { active_llm: { provider: active, expected_version: selection.version,
+            expected_provider_version: saved.find(item => item.provider === active)!.version } } : {}) }, undefined, { method: 'PUT' })
         if (!live()) return
         const merged = saved.map(item => result.items.find(value => value.provider === item.provider) || item)
         setSaved(merged); setDraft(merged); configurationSaved = true
+        if (result.active_llm) { setSelection(result.active_llm); setActive(result.active_llm.provider) }
       }
     } catch (cause) {
       if (!live()) return
@@ -190,6 +199,7 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
       const data = await request<Listing>('/api/v1/admin/providers', token)
       if (!live()) return
       setSaved(data.items); setDraft(data.items); setModels(data.supported_models)
+      setSelection(data.active_llm); setActive(data.active_llm.provider)
       setMessage('All changes saved.')
     } catch (cause) {
       if (!live()) return
@@ -198,7 +208,7 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
     } finally { if (live()) setBusy(false) }
   }
 
-  function discard() { setDraft(saved); setSecrets({}); setMessage('Pending changes discarded.'); setError('') }
+  function discard() { setDraft(saved); setActive(selection.provider); setSecrets({}); setMessage('Pending changes discarded.'); setError('') }
   return <section>
     <button className="quiet" disabled={busy || capabilityState === 'saving'} onClick={() => {
       if (onNavigationState || (!dirty && capabilityState === 'clean') || window.confirm('Discard unsaved administration changes and leave?')) onBack()
@@ -213,15 +223,26 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
     {loading && <p role="status">Loading providers…</p>}
     {!loading && !denied && saved.length > 0 && <>
       <h2>LLM Configuration</h2>
-      {draft.filter(item => item.provider === 'openai').map(item => <label key={item.provider}>
-        OpenAI model <select aria-label="OpenAI model" value={item.model_id || ''} disabled={busy}
+      <label>Active LLM provider <select aria-label="Active LLM provider" value={active} disabled={busy}
+        onChange={event => { setActive(event.target.value); setMessage('') }}>
+        <option value="openai">OpenAI</option><option value="anthropic">Anthropic</option>
+      </select></label>
+      <p>Saved active provider: {selection.provider}. Selection and enablement are separate.
+        Disabled providers, missing credentials, unsupported models and incompatible funded work block execution.</p>
+      {draft.filter(item => item.provider === active).map(item => <label key={item.provider}>
+        {item.provider === 'openai' ? 'OpenAI' : 'Anthropic'} model <select aria-label={item.provider === 'openai' ? 'OpenAI model' : 'Anthropic model'} value={item.model_id || ''} disabled={busy}
           onChange={event => update(item.provider, { model_id: event.target.value || null })}>
           <option value="">Unselected</option>
-          {models.map(model => <option key={model} value={model}>{model}</option>)}
+          {(models[item.provider] || []).map(model => <option key={model} value={model}>{model}</option>)}
         </select>
         {pending.some(value => value.provider === item.provider && 'model_id' in value)
           && <small> Saved model: {saved.find(value => value.provider === item.provider)?.model_id || 'unselected'}</small>}
       </label>)}
+      {draft.filter(item => item.provider === active).map(item => <p key={item.provider} role="status">
+        {item.provider}: {item.enabled ? 'enabled' : 'disabled'}, model {item.model_id || 'unselected'},
+        {' '}credential {credentials[item.provider]?.status || 'unavailable'}.
+        {!item.enabled && ' Enable this provider before execution.'}
+      </p>)}
       <h2>Provider Configuration</h2>
       <div className="provider-table"><table>
         <thead><tr>{['Provider', 'Enabled', 'Budget — not yet enforced (USD)', 'Credential']

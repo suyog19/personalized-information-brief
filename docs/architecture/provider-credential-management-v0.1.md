@@ -1,5 +1,10 @@
 # Provider Credential Management v0.1
 
+The [LLM selection extension](../contracts/llm-provider-selection-v0.1.md) adds
+Anthropic to the same provider-neutral credential and audit workflow. The seven
+provider identities described in the historical scope below become eight; no
+secret-storage, ADMIN, consent, retention or financial authority changes.
+
 Engineering implementation for the integrated DEV application, extending Provider
 Administration v0.1. This is not a production deployment or functional acceptance.
 

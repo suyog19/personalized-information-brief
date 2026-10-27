@@ -1,3 +1,17 @@
+**26 October 2026: provider-neutral LLM candidate (#129).** The existing application now has one DB-controlled selector beneath ModelPort, an Anthropic Messages adapter, and a durable ADMIN-selected provider/model. Fresh generic admissions bind selection; existing approved programmes remain pinned and fail closed after an incompatible switch. In-flight receipts retain their original identity. No new service or agent boundary. [Contract](../contracts/llm-provider-selection-v0.1.md) and [candidate evidence](../implementation/issue-129-llm-routing.md).
+
+**27 October 2026:** Local DEV runs reviewed `7a4d5ef` at schema revision 51. Anthropic
+wire-schema v2 encodes nullable container subtrees with their original domain
+schemas in descriptions and prunes unused grammar definitions; exact typed local
+validation, selection, funding and publication authority remain binding. Typed
+outputs use the unchanged production validators and publication vetoes. The
+approved Development comparison is complete: OpenAI and Opus passed seven controls,
+Sonnet five, with two reference failures withheld. Every earlier uncertain
+reservation remains held. Independent architecture review passes; no equivalence
+or formal owner acceptance is inferred. Standalone Anthropic bootstrap requires
+explicit finite provider/model tariffs and cannot replace an inherited binding;
+failure receipts retain known cache counts and provider effort without content.
+
 **26 October 2026: local Composer/publication recovery candidate.** Existing Composer
 attempts now admit one rights correction with fresh Fidelity review and an unchanged
 final storage veto. Existing research events record the actual publication outcome

@@ -1,3 +1,4 @@
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from uuid import uuid4
 
@@ -26,8 +27,14 @@ class ApplicationOrchestrator:
     def __init__(self, runtime: AgentRuntimePort, versions: VersionEnvelope) -> None:
         self.runtime = runtime
         self.versions = versions
+        self.version_resolver: Callable[[], Awaitable[VersionEnvelope]] | None = None
 
-    def create_record(self, principal: Principal, message: str) -> TrackingRecord:
+    async def current_versions(self) -> VersionEnvelope:
+        return await self.version_resolver() if self.version_resolver else self.versions
+
+    def create_record(
+        self, principal: Principal, message: str, *, versions: VersionEnvelope | None = None
+    ) -> TrackingRecord:
         if contains_obvious_secret_or_payment_data(message):
             raise ProductError("INVALID_REQUEST")
         identity = uuid4().hex
@@ -47,7 +54,7 @@ class ApplicationOrchestrator:
                         original_expression=message,
                     ).model_dump(mode="json"),
                 },
-                versions=self.versions,
+                versions=versions or self.versions,
                 limits=ResourceLimits(),
             ),
         )
@@ -72,8 +79,10 @@ class ApplicationOrchestrator:
             )
         )
 
-    def change_record(self, record: TrackingRecord, message: str) -> TrackingRecord:
-        fresh = self.create_record(record.start.principal, message)
+    def change_record(
+        self, record: TrackingRecord, message: str, *, versions: VersionEnvelope | None = None
+    ) -> TrackingRecord:
+        fresh = self.create_record(record.start.principal, message, versions=versions)
         request = fresh.start.model_copy(
             update={
                 "input": {

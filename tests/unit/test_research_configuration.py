@@ -148,6 +148,9 @@ def test_preflight_requires_all_allow_and_deny_checks_without_provider_dispatch(
         def __init__(self, *_):
             pass
 
+        async def active(self):
+            return {"provider": "openai", "model_id": selected, "enabled": enabled}
+
         async def eligible(self):
             return [{"provider": "openai", "model_id": selected}] if enabled else []
 
@@ -168,7 +171,11 @@ def test_preflight_requires_all_allow_and_deny_checks_without_provider_dispatch(
     path = tmp_path / "program.json"
     value = configuration()
     value = value.model_copy(
-        update={"program": value.program.model_copy(update={"model": "gpt-6-sol"})}
+        update={
+            "program": value.program.model_copy(
+                update={"model": "gpt-6-sol", "model_provider": "openai"}
+            )
+        }
     )
     monkeypatch.delenv("EXA_API_KEY", raising=False)
     path.write_text(value.model_dump_json(), encoding="utf-8")

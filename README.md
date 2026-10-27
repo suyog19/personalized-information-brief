@@ -1,3 +1,5 @@
+**27 October 2026: issue #129 implemented and verified locally.** Reviewed runtime `7a4d5ef` is installed at schema revision 51. Admin selection routes OpenAI and Anthropic without restart, with strict wire-v2/local validation and unchanged financial/publication gates. Independent Gate A review passes; 3,141 Python tests pass. The approved 26-attempt comparison retains USD 0.787890 completed-call settled plus USD 0.354310 held: OpenAI and Opus passed 7/7 controls, Sonnet 5/7 with two contract-invalid outputs withheld. The held truncation includes USD 0.071262 in usage-implied failed fees, pending reconciliation. OpenAI is restored. No equivalence, formal owner acceptance, hosted CI or merge is claimed. [Implementation, costs, acceptance matrix and limits](docs/implementation/issue-129-llm-routing.md).
+
 **Capstone baseline consolidation, 26 October 2026.** Current work targets `main`
 for the IIT Bombay ePGD AI & DS capstone: reliable existing research-to-brief
 execution, AI/ML evaluation and submission deliverables. Broader productization

@@ -238,6 +238,7 @@ class FeedbackDispatcher:
     ) -> None:
         configuration.verify_ceiling()
         self.sources, self.runtime, self.versions = sources, runtime, versions
+        self.version_resolver: Callable[[], Awaitable[VersionEnvelope]] | None = None
         self.configuration = configuration
         self.cursor = ""
         execution = runtime.execution
@@ -309,7 +310,9 @@ class FeedbackDispatcher:
                     principal=principal,
                     agent_definition=self.versions.agent_definition,
                     idempotency_key="feedback",
-                    versions=self.versions,
+                    versions=await self.version_resolver()
+                    if self.version_resolver
+                    else self.versions,
                     limits=self.configuration.interpretation_limits,
                     input={
                         "feedback_ref": feedback_ref,

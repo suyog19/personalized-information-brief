@@ -11,7 +11,31 @@ from openai import AsyncOpenAI
 
 from pib.adapters.openai import model as module
 from pib.core.errors import PortError
-from tests.integration.test_openai_adapter import FixtureOutput, request, response_body
+from tests.integration.test_openai_adapter import (
+    FixtureOutput,
+    make_adapter,
+    request,
+    response_body,
+)
+
+
+def test_openai_cache_read_usage_survives_in_the_typed_receipt(monkeypatch):
+    body = response_body()
+    body["usage"]["input_tokens"] = 10
+    body["usage"]["total_tokens"] = 11
+    body["usage"]["input_tokens_details"]["cached_tokens"] = 4
+    adapter, _ = make_adapter(monkeypatch, lambda _: httpx.Response(200, json=body))
+
+    async def scenario():
+        try:
+            response = await adapter.generate(request(), FixtureOutput)
+            assert response.usage.input_tokens == 10
+            assert response.usage.cache_read_input_tokens == 4
+            assert response.usage.cache_write_input_tokens is None
+        finally:
+            await adapter.aclose()
+
+    asyncio.run(scenario())
 
 
 @pytest.mark.parametrize("location", ["output", "response_id", "usage_extra"])

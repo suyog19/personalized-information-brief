@@ -22,11 +22,26 @@ class ModelRequest(Contract):
 
 
 class ModelUsage(Contract):
+    cache_read_input_tokens: NonNegativeInt | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    cache_write_input_tokens: NonNegativeInt | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    provider_effort: Text | None = Field(
+        default=None, max_length=64, exclude_if=lambda v: v is None
+    )
     reasoning_tokens: NonNegativeInt | None = Field(default=None, exclude_if=lambda v: v is None)
     input_tokens: NonNegativeInt | None = None
     output_tokens: NonNegativeInt | None = None
     latency_ms: NonNegativeInt | None = None
     cost_usd: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+
+
+class ModelSchemaEvidence(Contract):
+    version: Text = Field(max_length=96)
+    domain_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    wire_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 
 class ModelResponse(Contract):
@@ -37,3 +52,6 @@ class ModelResponse(Contract):
     model: Text
     provider_response_ref: Reference | None = None
     usage: ModelUsage
+    schema_evidence: ModelSchemaEvidence | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )

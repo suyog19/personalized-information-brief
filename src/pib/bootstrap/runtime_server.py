@@ -19,7 +19,7 @@ from pib.adapters.model.presentation import (
     ModelIntentPresentationFidelity,
     ModelIntentPresentationRenderer,
 )
-from pib.adapters.model.provider_control import DatabaseControlledOpenAI
+from pib.adapters.model.provider_control import DatabaseControlledModel
 from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
 from pib.adapters.postgres.conversations import PostgresConversations
@@ -114,10 +114,16 @@ def product_api(
         ),
         application.telemetry,
     )
+    orchestrator = ApplicationOrchestrator(
+        application.runtime, application.repository.deployed_versions
+    )
+    orchestrator.version_resolver = application.repository.version_resolver
+    from pib.bootstrap.model_selection import selection_scope
+
     return ProductAPI(
         TrackingService(
             PostgresTrackingRepository(application.database),
-            ApplicationOrchestrator(application.runtime, application.repository.deployed_versions),
+            orchestrator,
             FormationProjection(
                 presentation,
                 PostgresConversationRepository(application.database),
@@ -157,6 +163,11 @@ def product_api(
         capabilities=PostgresCapabilities(application.database),
         credentials=ProviderCredentials(
             configured_secret_store(), PostgresCredentialAudit(application.database)
+        ),
+        request_scope=lambda: selection_scope(
+            application.database,
+            application.input_token_price_usd,
+            application.output_token_price_usd,
         ),
     )
 
@@ -222,12 +233,14 @@ class RuntimeAPI:
         while True:
             if self.learning is not None:
                 try:
-                    await self.learning.sweep()
+                    async with self.execution_scope():
+                        await self.learning.sweep()
                 except Exception:
                     self.learning.diagnostic("learning:reconciler", "UNAVAILABLE")
             if self.feedback is not None:
                 try:
-                    await self.feedback.sweep()
+                    async with self.execution_scope():
+                        await self.feedback.sweep()
                 except Exception:
                     self.application.telemetry.emit(
                         TelemetryEvent(
@@ -260,10 +273,19 @@ class RuntimeAPI:
         while True:
             if self.product is not None:
                 try:
-                    await self.product.service.reconcile_presentations()
+                    if self.product.request_scope is None:
+                        await self.product.service.reconcile_presentations()
+                    else:
+                        async with self.product.request_scope():
+                            await self.product.service.reconcile_presentations()
                 except PortError:
                     pass
             await asyncio.sleep(1)
+
+    def execution_scope(self) -> contextlib.AbstractAsyncContextManager[None]:
+        if self.product is not None and self.product.request_scope is not None:
+            return self.product.request_scope()
+        return contextlib.nullcontext()
 
     async def __call__(self, scope: Message, receive: Receive, send: Send) -> None:
         if scope["type"] == "lifespan":
@@ -435,8 +457,6 @@ def main(*, local_developer: bool = False) -> None:
     validate_local_mode(dedicated=local_developer)
     if local_developer and not args.local:
         raise ValueError("Dedicated developer composition must be local")
-    # Adapter-compatible Runtime identity; selected model comes from PostgreSQL.
-    model = "gpt-6-sol"
     base_url, region = os.environ["PIB_IAM_BASE_URL"], os.environ["AWS_REGION"]
     from pib.adapters.postgres.database import Database
     from pib.adapters.postgres.pool import PoolSettings
@@ -449,6 +469,12 @@ def main(*, local_developer: bool = False) -> None:
         with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
             runner.run(database.migrate_all(args.migrations))
         return
+    from pib.application.model_catalog import MODELS_BY_PROVIDER
+
+    with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+        selection = runner.run(PostgresOperatorProviderControls(database).active())
+    provider_name = selection["provider"]
+    model = selection["model_id"] or MODELS_BY_PROVIDER[provider_name][0]
     authentication: Any
     if local_developer and os.environ["PIB_DEV_AUTH"] == "synthetic":
         from pib.bootstrap.developer_auth import LocalIdentity
@@ -458,7 +484,9 @@ def main(*, local_developer: bool = False) -> None:
         authentication = PlatformIAM(base_url, region)
     input_price = float(os.environ["PIB_INPUT_TOKEN_PRICE_USD"])
     output_price = float(os.environ["PIB_OUTPUT_TOKEN_PRICE_USD"])
-    provider: ModelPort = DatabaseControlledOpenAI(PostgresOperatorProviderControls(database))
+    provider: ModelPort = DatabaseControlledModel(
+        PostgresOperatorProviderControls(database),
+    )
     if args.local:
         from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
         from pib.bootstrap.conversation_budget import ConversationFinancialBinding
@@ -507,8 +535,10 @@ def main(*, local_developer: bool = False) -> None:
         if feedback_configuration or personal_research or conversation_binding:
             if not budget_path:
                 raise ValueError("C5 requires an explicit inclusive persistent allowance")
-            provider = DatabaseControlledOpenAI(
+            provider = DatabaseControlledModel(
                 PostgresOperatorProviderControls(database),
+                expected_provider=conversation_binding.provider if conversation_binding else None,
+                expected_model=conversation_binding.model if conversation_binding else None,
                 standard_pricing=True,
                 disable_cache_writes=True,
             )
@@ -546,7 +576,7 @@ def main(*, local_developer: bool = False) -> None:
             telemetry=PostgresTelemetry(database.dsn),
             provider_name="local-unavailable-v0.1"
             if local_developer and os.environ["PIB_DEV_PROVIDERS"] == "simulated"
-            else "openai",
+            else provider_name,
             model_name="unavailable"
             if local_developer and os.environ["PIB_DEV_PROVIDERS"] == "simulated"
             else model,
@@ -564,6 +594,7 @@ def main(*, local_developer: bool = False) -> None:
         app = production_application(
             dsn=database.dsn,
             model_name=model,
+            provider_name=provider_name,
             model=provider,
             iam_base_url=base_url,
             aws_region=region,

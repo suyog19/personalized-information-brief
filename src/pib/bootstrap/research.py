@@ -11,7 +11,7 @@ from typing import Literal
 from psycopg.types.json import Jsonb
 from pydantic import Field, JsonValue, ValidationError, field_validator
 
-from pib.adapters.model.provider_control import DatabaseControlledOpenAI
+from pib.adapters.model.provider_control import DatabaseControlledModel
 from pib.adapters.postgres.attention import PostgresAttentionRepository
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
 from pib.adapters.postgres.capabilities import PostgresCapabilities
@@ -404,9 +404,10 @@ def compose_research(
     else:
         # Legacy research keeps its separately funded programme; never inherit
         # an old intent/presentation allowance or any Cluster 4 reserve.
-        research_model = DatabaseControlledOpenAI(
+        research_model = DatabaseControlledModel(
             PostgresOperatorProviderControls(application.database),
             expected_model=configuration.program.model,
+            expected_provider=configuration.program.model_provider,
             standard_pricing=True,
             disable_cache_writes=True,
             timeout_seconds=configuration.program.limits.operation_timeout_seconds,
