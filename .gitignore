@@ -22,3 +22,11 @@ web/coverage/
 web/playwright-report/
 web/test-results/
 web/*.tsbuildinfo
+pib-dag/.venv/
+pib-dag/.env
+pib-dag/.env.*
+!pib-dag/.env.example
+pib-dag/data/*.db
+pib-dag/data/*.db-journal
+pib-dag/data/*.db-wal
+pib-dag/data/*.db-shm

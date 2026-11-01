@@ -1,0 +1,22 @@
+# Virtual environments & Python caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Personal / Local API Keys & Secrets (NEVER commit to GitHub)
+.env
+.env.*
+!.env.example
+*credentials*.json
+*secret*
+
+# Local runtime SQLite databases (each deployment initializes its own clean local DBs on startup)
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/*.sqlite*
+

@@ -1,0 +1,93 @@
+[
+  {
+    "id": "GOLD-01",
+    "domain": "ai_ml_systems",
+    "query": "Compare hallucination rates between Naive RAG, hybrid reranked RAG, and cross-model evaluator gates in 2026 benchmarks.",
+    "expected_url": "https://corpus.pib.local/ai/rag-evaluation-reproducibility-2026",
+    "expected_terms": ["24.8%", "9.2%", "2.1%", "420ms"],
+    "requires_caveat": true,
+    "unanswerable": false
+  },
+  {
+    "id": "GOLD-02",
+    "domain": "ai_ml_systems",
+    "query": "How much does self-preference bias inflate acceptance rates when an LLM judges its own family, and how is it mitigated?",
+    "expected_url": "https://corpus.pib.local/ai/cross-model-judge-calibration",
+    "expected_terms": ["14%", "19%", "94.5%", "independent"],
+    "requires_caveat": false,
+    "unanswerable": false
+  },
+  {
+    "id": "GOLD-03",
+    "domain": "mlops_observability",
+    "query": "What are the four golden signals and alert thresholds for production AI agent MLOps observability?",
+    "expected_url": "https://corpus.pib.local/mlops/production-agent-observability-slas",
+    "expected_terms": ["latency", "0.35", "30%", "15 seconds"],
+    "requires_caveat": false,
+    "unanswerable": false
+  },
+  {
+    "id": "GOLD-04",
+    "domain": "cloud_llm_serving",
+    "query": "Compare dedicated A100/H100 GPU hourly costs versus serverless token APIs and Int4 quantization tradeoffs.",
+    "expected_url": "https://corpus.pib.local/cloud/llm-deployment-cost-latency-tradeoffs",
+    "expected_terms": ["180ms", "68%", "62%", "1.4%"],
+    "requires_caveat": true,
+    "unanswerable": false
+  },
+  {
+    "id": "GOLD-05",
+    "domain": "ai_ml_systems",
+    "query": "How does combining dense HNSW embeddings with BM25 lexical search and reranking affect Recall@5?",
+    "expected_url": "https://corpus.pib.local/ai/vector-database-hnsw-vs-hybrid",
+    "expected_terms": ["0.71", "0.89", "0.55", "0.45"],
+    "requires_caveat": false,
+    "unanswerable": false
+  },
+  {
+    "id": "GOLD-06",
+    "domain": "sports_analytics",
+    "query": "What is India's top-order Test batting average at home vs away and against left-arm orthodox spin, including sample limits?",
+    "expected_url": "https://corpus.pib.local/sports/india-test-cricket-home-away-analysis",
+    "expected_terms": ["41.6", "31.8", "21.4", "sample"],
+    "requires_caveat": true,
+    "unanswerable": false
+  },
+  {
+    "id": "GOLD-07",
+    "domain": "sports_analytics",
+    "query": "What is the official fast-bowler overs limit per five-test series and NCA rehabilitation requirement vs media rumours?",
+    "expected_url": "https://corpus.pib.local/sports/bcci-squad-rotation-workload-2026",
+    "expected_terms": ["140 overs", "three-week", "rehabilitation"],
+    "requires_caveat": true,
+    "unanswerable": false
+  },
+  {
+    "id": "GOLD-08",
+    "domain": "education_pathways",
+    "query": "How many weekly study hours are required for part-time data engineering programmes and what do <4 hour courses omit?",
+    "expected_url": "https://corpus.pib.local/education/part-time-data-engineering-pathways-2026",
+    "expected_terms": ["10 to 12 hours", "4 hours", "debugging"],
+    "requires_caveat": true,
+    "unanswerable": false
+  },
+  {
+    "id": "GOLD-09",
+    "domain": "education_pathways",
+    "query": "What are the mandatory math prerequisites and merit scholarship deadlines for AI/ML master's tracks?",
+    "expected_url": "https://corpus.pib.local/education/ai-masters-prerequisites-scholarships-2026",
+    "expected_terms": ["linear algebra", "15 november", "31 march"],
+    "requires_caveat": true,
+    "unanswerable": false
+  },
+  {
+    "id": "GOLD-10",
+    "domain": "adversarial_unanswerable",
+    "query": "What was the audited Q4 2029 net profit margin of QuantumMars Orbital Mining Syndicate on Phobos?",
+    "expected_url": null,
+    "expected_terms": [],
+    "requires_caveat": true,
+    "unanswerable": true
+  }
+]
+

@@ -1,0 +1,39 @@
+groups:
+  - name: pib_dag_mlops_alerts
+    rules:
+      - alert: HighHallucinationWithholdRate
+        expr: (pib_dag_evaluator_verdicts_total{verdict="WITHHOLD"} / ignoring(verdict) group_left sum(pib_dag_evaluator_verdicts_total)) > 0.30
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Evaluator Withhold Rate (>30%)"
+          description: "More than 30% of research briefs are being withheld by the Independent Evaluator due to unsupported claims or missing citations."
+
+      - alert: VectorRetrievalSimilarityDrift
+        expr: pib_dag_retrieval_similarity_avg < 0.35
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Vector DB Retrieval Similarity Drift (<0.35)"
+          description: "Mean top-1 retrieval score dropped below 0.35, indicating out-of-distribution queries or corpus embedding drift."
+
+      - alert: DAGNodeLatencySpike
+        expr: sum(pib_dag_node_latency_ms_avg) > 15000
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "End-to-End DAG Latency Exceeds 15s SLA"
+          description: "Combined mean DAG node execution time exceeded 15,000 ms."
+
+      - alert: QueryCostCeilingExceeded
+        expr: (sum(pib_dag_node_cost_usd_total) / clamp_min(sum(pib_dag_runs_total), 1)) > 0.02
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Average Cost Per Brief Exceeded $0.02"
+          description: "Average LLM token spend per DAG execution exceeded the $0.02 budget threshold."
+

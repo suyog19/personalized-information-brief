@@ -1,0 +1,25 @@
+name: PIB-DAG CI/CD & Evaluation Gate
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+
+jobs:
+  test-and-evaluate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pib-dag
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run Unit & DAG Integration Tests
+        run: python -m pytest tests/ -v
+      - name: Run Layer 2 Gold Dataset Ablation Gate
+        run: python -m eval.evaluate
+

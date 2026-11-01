@@ -1,0 +1,61 @@
+{
+  "title": "PIB-DAG — MLOps & Agent Observability Dashboard",
+  "uid": "pib-dag-mlops-v1",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Mean Latency per DAG Node (ms)",
+      "type": "barchart",
+      "targets": [
+        {
+          "expr": "pib_dag_node_latency_ms_avg",
+          "legendFormat": "{{node}}"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 }
+    },
+    {
+      "id": 2,
+      "title": "Independent Evaluator Verdicts (ACCEPT / QUALIFY / WITHHOLD)",
+      "type": "piechart",
+      "targets": [
+        {
+          "expr": "pib_dag_evaluator_verdicts_total",
+          "legendFormat": "{{verdict}}"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 }
+    },
+    {
+      "id": 3,
+      "title": "Token Consumption by Node & Direction",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "pib_dag_node_tokens_total",
+          "legendFormat": "{{node}} ({{direction}})"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 }
+    },
+    {
+      "id": 4,
+      "title": "Vector DB Retrieval Similarity Drift Gauge & USD Spend",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "pib_dag_retrieval_similarity_avg",
+          "legendFormat": "Mean Top-1 Similarity"
+        },
+        {
+          "expr": "sum(pib_dag_node_cost_usd_total)",
+          "legendFormat": "Total Cost (USD)"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 }
+    }
+  ]
+}
+
