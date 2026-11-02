@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import JsonValue
 
+from pib.agents.research.audit_repair import repair_audit
 from pib.agents.research.contradictions import (
     RESEARCH_CONTRADICTION_GUIDANCE,
     REVIEW_CONTRADICTION_GUIDANCE,
@@ -589,6 +590,7 @@ class ResearchReviewer:
         sufficiency_review: bool = False,
         repair_categories: bool = False,
         quote_layout: bool = False,
+        audit_repair: bool = False,
         specialization: SpecializationSession | None = None,
     ) -> None:
         if max_output_tokens < 1:
@@ -598,6 +600,7 @@ class ResearchReviewer:
         self._sufficiency_review = sufficiency_review
         self._repair_categories = repair_categories
         self._quote_layout = quote_layout
+        self._audit_repair = audit_repair
         self._model = (
             specialization.model(model, "understand-world", "research-evaluation", evaluator=True)
             if specialization
@@ -709,7 +712,7 @@ class ResearchReviewer:
                 else SufficiencyResearchReviewResponse
             )
         response = await self._model.generate(
-            ModelRequest(
+            request := ModelRequest(
                 operation_ref=operation_ref,
                 instructions=REVIEW_INSTRUCTIONS
                 + (REPAIR_CATEGORY_GUIDANCE if self._repair_categories else "")
@@ -833,6 +836,15 @@ class ResearchReviewer:
             response_type,
         )
         output = response_type.model_validate(response.output)
+        if self._audit_repair:
+            output = await repair_audit(
+                model=self._model,
+                request=request,
+                response_type=response_type,
+                output=output,
+                proposal=proposal,
+                observations=observations,
+            )
         audit = getattr(output, "sufficiency", None)
         if audit is not None and sufficiency_concerns(audit, proposal) and len(output.issues) < 30:
             output = output.model_copy(

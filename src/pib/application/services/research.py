@@ -145,9 +145,13 @@ class ResearchApplicationService:
         if any(
             after.capability_versions.get(key)
             and before.capability_versions.get(key) != after.capability_versions.get(key)
-            for key in ("discovery-metadata", "supporting-quote-whitespace")
+            for key in (
+                "discovery-metadata",
+                "supporting-quote-whitespace",
+                "research-review-audit-repair",
+            )
         ):
-            # An explicit owner rerun may test a corrected input boundary.
+            # An explicit owner rerun may test a corrected validation/review boundary.
             # Financial settlement and allowed failure class were checked above;
             # the normal start path still checks current owner/version/rights.
             return True

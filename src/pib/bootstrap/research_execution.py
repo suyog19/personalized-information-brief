@@ -146,7 +146,12 @@ RESEARCH_DEFINITION = AGENT_VERSION
 
 
 def finishing_model_calls(
-    *, composition: bool, attention: bool, composition_attempts: int = 2, correction: bool = False
+    *,
+    composition: bool,
+    attention: bool,
+    composition_attempts: int = 2,
+    correction: bool = False,
+    audit_repair: bool = False,
 ) -> int:
     """Leave room for synthesis/review and every enabled downstream attempt.
 
@@ -156,6 +161,8 @@ def finishing_model_calls(
     if composition_attempts not in {1, 2}:
         raise ValueError("composition attempts must be 1 or 2")
     calls = 2 + (2 if correction else 0)  # Synthesis/review, plus one retained-evidence correction.
+    if audit_repair:
+        calls += 1 + int(correction)  # One possible audit correction per independent review.
     if composition:
         calls += 2 * composition_attempts  # Composer and independent fidelity per attempt.
         if attention:
@@ -290,6 +297,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "research-contradiction": "v0.1",
             "specialization": "v0.3",
             "evidence-sufficiency": SUFFICIENCY_VERSION,
+            "research-review-audit-repair": "v0.1",
             "platform-iam": "v0.2",
             **(
                 {"research-personalization": "v0.1"} if program.personalization_approval_ref else {}
@@ -1418,6 +1426,7 @@ class ResearchExecution:
             and settings.enable_brief_composition
         )
         finishing_calls = finishing_model_calls(
+            audit_repair=optional_versions.get("research-review-audit-repair") == "v0.1",
             composition=composition_available,
             attention=settings.enable_attention_intelligence
             and optional_versions.get("attention") is not None,
@@ -2412,6 +2421,7 @@ class ResearchExecution:
             ),
         )
         review = await ResearchReviewer(
+            audit_repair=optional_versions.get("research-review-audit-repair") == "v0.1",
             model=model,
             quote_layout=optional_versions.get("supporting-quote-whitespace") == "v0.2",
             repair_categories=bounded_correction,
@@ -2544,6 +2554,7 @@ class ResearchExecution:
                 if getter is not None:
                     current = await getter(principal, record.snapshot.agent_run_id)
                 required = finishing_model_calls(
+                    audit_repair=optional_versions.get("research-review-audit-repair") == "v0.1",
                     composition=composition_available,
                     attention=settings.enable_attention_intelligence
                     and optional_versions.get("attention") is not None,

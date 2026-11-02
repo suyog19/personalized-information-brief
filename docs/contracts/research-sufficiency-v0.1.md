@@ -80,3 +80,12 @@ reviewer instructions are unchanged. This clarifies bounded passage verification
 not sufficiency, canonical semantics or owner acceptance. The earlier uncommitted
 v0.1 all-ASCII-whitespace candidate was narrowed after independent review.
 [Closure and independent findings](../quality/reports/e2e-resilience-closure-20261026.md).
+
+
+## Candidate audit recovery v0.1 (2 November 2026)
+
+A newly admitted `research-review-audit-repair: v0.1` execution may request one additional independent review response when an otherwise schema-valid audit claims established coverage or claim support without inspected evidence references. This is correction of the existing audit contract, not new evaluation criteria or authority. A valid REJECT or material/critical issue never receives this correction. The original complete context, criteria and review output remain retained; the new operation has a distinct identity and versioned prompt. Normal financial/token/call admission applies.
+
+The correction cannot strengthen the verdict, discard prior caveats/issues or material requirements, promote an unsupported claim or previously unestablished requirement, remove a negative faithfulness/summary/qualification judgment, or alter the stopping judgment. Every original provenance, sufficiency, review, privacy, source-rights and publication check still applies. A second invalid response stops; a provider/admission failure is not retried here. The existing explicit settled-failure retest gate recognizes the changed audit-repair component; it grants no replay of uncertain paid operations and no mutation of a terminal predecessor.
+
+This local candidate requires cross-boundary engineering review before promotion. It does not resolve the separate conflict between mandatory exact qualification strings and restricted source wording.

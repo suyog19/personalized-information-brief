@@ -708,7 +708,9 @@ def test_failed_attention_retest_needs_explicit_corrected_component_and_settleme
 @pytest.mark.parametrize(
     "defect", [None, "unchanged", "unsettled", "uncertain", "reserved", "different_error"]
 )
-@pytest.mark.parametrize("key", ["discovery-metadata", "supporting-quote-whitespace"])
+@pytest.mark.parametrize(
+    "key", ["discovery-metadata", "supporting-quote-whitespace", "research-review-audit-repair"]
+)
 def test_metadata_fix_only_enables_explicit_settled_failed_retest(defect, key):
     async def exercise():
         service, record, _, _, sessions, orchestrator, _, _ = service_fixture()
