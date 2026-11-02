@@ -1,3 +1,5 @@
+**2 November 2026: Source-response diagnostic correction (offline).** Runtime retains explicit validation denials, timeouts and unknown failures separately; no unvalidated content or automatic redispatch is permitted. Existing denial code and known-charge settlement remain intact.
+
 **2 November 2026: Provider recovery candidate.** Existing frozen-prefix budget continuation can be configured explicitly for new operations without releasing uncertain charges. Typed HTTP diagnostics identify provider recovery conditions; automatic paid replay and provider switching remain prohibited. [Scope and verification](docs/implementation/product-recovery-provider-continuation-20261102.md).
 
 **2 November 2026: capability-save recovery candidate.** The development UI now creates a fresh request controller after React Strict Mode effect replay, allowing capability Save and Refresh to complete while retaining session cancellation. This local candidate does not change authorization, financial admission or publication authority.

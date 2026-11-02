@@ -1,3 +1,5 @@
+**2 November 2026: Source-response diagnostic correction (offline).** Runtime retains explicit validation denials, timeouts and unknown failures separately; no unvalidated content or automatic redispatch is permitted. Existing denial code and known-charge settlement remain intact.
+
 **2 November 2026: Explicit local continuation.** Existing frozen-prefix budget continuation can be configured explicitly for new operations without releasing uncertain charges. Typed HTTP diagnostics identify provider recovery conditions; automatic paid replay and provider switching remain prohibited. [Scope and verification](../implementation/product-recovery-provider-continuation-20261102.md).
 
 **2 November 2026: capability-save recovery candidate.** The development frontend needs the Strict Mode controller-lifecycle correction when Save capabilities stalls with disabled controls. Reload a verified corrected frontend and read the saved values before retrying; do not assume a stalled save committed or update the database directly. No backend migration is required.
