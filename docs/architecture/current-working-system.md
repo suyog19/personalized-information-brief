@@ -1,3 +1,5 @@
+**2 November 2026: development capability-form lifecycle correction.** Each mounted session effect owns its mutation AbortController, including React Strict Mode setup replay. Capability authorization, version checks, immutable audit and all product/research boundaries are unchanged.
+
 **26 October 2026: provider-neutral LLM candidate (#129).** The existing application now has one DB-controlled selector beneath ModelPort, an Anthropic Messages adapter, and a durable ADMIN-selected provider/model. Fresh generic admissions bind selection; existing approved programmes remain pinned and fail closed after an incompatible switch. In-flight receipts retain their original identity. No new service or agent boundary. [Contract](../contracts/llm-provider-selection-v0.1.md) and [candidate evidence](../implementation/issue-129-llm-routing.md).
 
 **27 October 2026:** Local DEV runs reviewed `7a4d5ef` at schema revision 51. Anthropic
