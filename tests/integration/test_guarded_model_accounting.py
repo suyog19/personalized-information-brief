@@ -10,7 +10,7 @@ from psycopg.types.json import Jsonb
 from pib.adapters.postgres.database import owner_scope
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.bootstrap.research_execution import ResearchBudgetOperations
-from pib.core.errors import ErrorCategory, PortError
+from pib.core.errors import ErrorCategory, ModelFailureDiagnostics, PortError, ProviderHTTPFailure
 from pib.model.models import ModelUsage
 from pib.runtime.model import DurableModelGateway
 from pib.runtime.models import RunSnapshot
@@ -26,18 +26,43 @@ pytestmark = pytest.mark.skipif(
 
 
 @pytest.mark.parametrize(
-    "case", ["before", "after", "unknown", "unknown_fee", "recovery", "deadline"]
+    "case",
+    ["before", "after", "unknown", "unknown_fee", "recovery", "deadline", "quota", "throttle"],
 )
 def test_guarded_receipt_and_reservation_integrity_in_postgres(case):
     async def exercise():
         values, sessions, launch, _, _ = await integrated_fixture()
         db, owner = values[:2]
+        provider_error = fail(ErrorCategory.MODEL_UNAVAILABLE, "provider_http_503")
+        if case in {"quota", "throttle"}:
+            provider_error = PortError(
+                fail(ErrorCategory.MODEL_UNAVAILABLE, "provider_http_429").error.model_copy(
+                    update={
+                        "diagnostics": ModelFailureDiagnostics(
+                            operation_fingerprint="a" * 64,
+                            model_fingerprint="b" * 64,
+                            completion_status="unknown",
+                            max_output_tokens=100,
+                            latency_ms=1,
+                            financial_exposure="UNCONFIRMED",
+                            http_failure=ProviderHTTPFailure(
+                                status=429,
+                                request_id="req_fixture123",
+                                error_code="insufficient_quota"
+                                if case == "quota"
+                                else "rate_limit_exceeded",
+                                recovery_condition="RESTORE_PROVIDER_CAPACITY"
+                                if case == "quota"
+                                else "WAIT_FOR_PROVIDER",
+                            ),
+                        )
+                    }
+                )
+            )
         model, request, provider, _, _ = build(
             pre_fail=case == "before",
             post_fail=case in {"after", "unknown_fee", "recovery"},
-            provider_error=fail(ErrorCategory.MODEL_UNAVAILABLE, "provider_http_503")
-            if case == "unknown"
-            else None,
+            provider_error=provider_error if case in {"unknown", "quota", "throttle"} else None,
             usage=ModelUsage()
             if case == "unknown_fee"
             else ModelUsage(input_tokens=10, output_tokens=5, cost_usd=0.00003),
@@ -122,7 +147,15 @@ def test_guarded_receipt_and_reservation_integrity_in_postgres(case):
             ).fetchone()
         assert row["record"]["result"] is None
         assert "private fixture output" not in str(row["record"])
-        if case in {"unknown", "unknown_fee", "deadline"}:
+        if case in {"quota", "throttle"}:
+            assert (
+                row["record"]["error"]["diagnostics"]["http_failure"]["request_id"]
+                == "req_fixture123"
+            )
+            assert row["record"]["error"]["diagnostics"]["http_failure"]["recovery_condition"] == (
+                "RESTORE_PROVIDER_CAPACITY" if case == "quota" else "WAIT_FOR_PROVIDER"
+            )
+        if case in {"unknown", "unknown_fee", "deadline", "quota", "throttle"}:
             assert financial.unresolved_operation_count == 1
             assert financial.unresolved_cost_usd > 0
             assert current.snapshot.usage.reserved_cost_usd == financial.unresolved_cost_usd

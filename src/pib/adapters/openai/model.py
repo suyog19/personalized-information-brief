@@ -14,6 +14,7 @@ from openai import (
 )
 from pydantic import BaseModel, SecretStr, ValidationError
 
+from pib.adapters.openai.http_failure import http_failure
 from pib.application.provider_credentials import contains_credential
 from pib.core.errors import ControlError, ErrorCategory, ModelFailureDiagnostics, PortError
 from pib.model.capacity import check_capacity
@@ -80,6 +81,7 @@ class OpenAIModelAdapter:
                 max_output_tokens=request.max_output_tokens,
                 latency_ms=round((time.monotonic() - started) * 1000),
                 financial_exposure="UNCERTAIN" if metadata.get("response_id") else "UNCONFIRMED",
+                http_failure=metadata.get("http_failure"),
             )
             return PortError(
                 ControlError(
@@ -128,6 +130,14 @@ class OpenAIModelAdapter:
             )
             raise fail(ErrorCategory.INVALID_OPERATION, code) from None
         except APIStatusError as error:
+            self.last_response_metadata = {
+                "http_failure": http_failure(
+                    error.status_code,
+                    error.body,
+                    error.response.headers,
+                    self._credential.get_secret_value(),
+                ).model_dump(mode="json")
+            }
             category = (
                 ErrorCategory.MODEL_UNAVAILABLE
                 if error.status_code == 429 or error.status_code >= 500
