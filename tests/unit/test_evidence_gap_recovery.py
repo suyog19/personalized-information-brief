@@ -104,8 +104,18 @@ async def configured(monkeypatch, mode):
     tools = []
 
     async def discover(
-        record, context, decision, state, action_ref, operations, gate, context_check
+        record,
+        context,
+        decision,
+        state,
+        action_ref,
+        operations,
+        gate,
+        context_check,
+        *,
+        html_selection=False,
     ):
+        assert not html_selection  # This fixture is an unchanged legacy admission.
         tools.append(decision.query)
         return StepResult(working_state=state)
 

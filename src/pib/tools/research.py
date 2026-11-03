@@ -85,6 +85,9 @@ class SearchResult(Contract):
 
 
 class InspectRequest(Contract):
+    extraction_version: Literal["v0.2"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     feedback_version: Literal["v0.1", "v0.2"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -108,6 +111,9 @@ class OriginalNavigationLocator(Contract):
 
 
 class InspectionResult(Contract):
+    extraction_version: Literal["v0.2"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     sections_omitted: int = Field(default=0, ge=0, le=50, exclude_if=lambda v: not v)
     metadata_version: Literal["v0.1"] | None = Field(
         default=None, exclude_if=lambda value: value is None

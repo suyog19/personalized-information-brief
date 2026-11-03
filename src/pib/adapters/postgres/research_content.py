@@ -185,6 +185,7 @@ def inspection_permit(result: InspectionResult) -> SourcePermit:
     if result.observation is None or result.retention_until is None or result.rights_ref is None:
         raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED)
     return SourcePermit(
+        extraction_version=result.extraction_version,
         observation_ref=result.observation.observation_ref,
         rights_ref=result.rights_ref,
         expires_at=result.retention_until,

@@ -885,3 +885,8 @@ Owner confirmed functional acceptance of the real browser checks and documented 
 attempt tracking, cumulatively bounded model projection and failed-menu
 source-authority fences implemented for engineering verification; no live acceptance or
 deployment. [Evidence and limits](../implementation/acquisition-feedback-v0.1.md).
+
+**Consolidated F03/F07 — Correction 2 candidate:** based on PR #133 merge
+`d3f6c22`, deterministic HTML content/locator priority is under engineering
+verification on `fix/f03-f07-product-improvements`. No individual PR, deployment
+or live product acceptance. [Assessment](../implementation/html-content-selection-v0.2.md).

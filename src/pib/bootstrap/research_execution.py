@@ -150,6 +150,17 @@ from pib.tools.research import InspectionResult, InspectRequest, SearchResult, S
 RESEARCH_DEFINITION = AGENT_VERSION
 
 
+def bounded_candidates(
+    candidates: list[ResearchCandidate], *, html_selection: bool = False
+) -> list[ResearchCandidate]:
+    if not html_selection:
+        return candidates[-40:]  # Exact legacy continuation behavior.
+    leads = [item for item in candidates if not item.navigation_locator][-40:]
+    navigation = [item for item in candidates if item.navigation_locator]
+    remaining = 40 - len(leads)
+    return leads + (navigation[-remaining:] if remaining else [])
+
+
 def inspection_feedback(
     request: InspectRequest,
     result: InspectionResult,
@@ -1040,6 +1051,8 @@ class ResearchExecution:
         operations: ResearchBudgetOperations,
         gate: ResearchOperationGate,
         context_check: Callable[[], Awaitable[None]],
+        *,
+        html_selection: bool = False,
     ) -> StepResult:
         requests = discovery_requests(decision, context.discovery_capabilities, action_ref)
         choices: tuple[ResearchDecision | DiscoveryChoice, ...] = (
@@ -1209,7 +1222,8 @@ class ResearchExecution:
         state["iteration"] = int(str(record.working_state["iteration"])) + len(requests)
         state["history"] = [item.model_dump(mode="json") for item in history[-40:]]
         state["candidates"] = [
-            item.model_dump(mode="json") for item in list(candidates.values())[-40:]
+            item.model_dump(mode="json")
+            for item in bounded_candidates(list(candidates.values()), html_selection=html_selection)
         ]
         return StepResult(working_state=state)
 
@@ -2402,7 +2416,15 @@ class ResearchExecution:
             return StepResult(working_state=state)
         if decision.action in {"search", "search_parallel"}:
             return await self._discover(
-                record, context, decision, state, action_ref, operations, gate, context_check
+                record,
+                context,
+                decision,
+                state,
+                action_ref,
+                operations,
+                gate,
+                context_check,
+                html_selection=optional_versions.get("html-inspection") == "v0.2",
             )
         if decision.action == "inspect":
             await context_check()
@@ -2494,6 +2516,11 @@ class ResearchExecution:
                     "max_characters": 6000,
                     "section": decision.section,
                     **(
+                        {"extraction_version": "v0.2"}
+                        if optional_versions.get("html-inspection") == "v0.2"
+                        else {}
+                    ),
+                    **(
                         {"feedback_version": context.inspection_feedback_version}
                         if context.inspection_feedback_version
                         else {}
@@ -2545,6 +2572,7 @@ class ResearchExecution:
                 ):
                     raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_SOURCE_PERMIT_MISSING")
                 permit = SourcePermit(
+                    extraction_version=result_inspection.extraction_version,
                     observation_ref=observation.observation_ref,
                     rights_ref=result_inspection.rights_ref,
                     expires_at=min(
@@ -2575,6 +2603,7 @@ class ResearchExecution:
                 )
                 windows = {item.observation_ref: item for item in context.inspection_windows}
                 windows[observation.observation_ref] = ResearchInspectionWindow(
+                    extraction_version=permit.extraction_version,
                     observation_ref=observation.observation_ref,
                     offset=permit.offset,
                     total_characters=result_inspection.total_characters
@@ -2609,15 +2638,26 @@ class ResearchExecution:
                 )
                 candidates = {str(item.url): item for item in context.candidates}
                 for locator in result_inspection.nav_candidates:
-                    candidates[str(locator.url)] = ResearchCandidate(
+                    candidate = ResearchCandidate(
+                        navigation_locator=True
+                        if optional_versions.get("html-inspection") == "v0.2"
+                        else None,
                         curated_source_id=curated.source_id if curated else None,
                         url=locator.url,
                         title=locator.label,
                         eligibility="ELIGIBLE",
                         reason="Independent original-page navigation locator; not evidence.",
                     )
+                    if optional_versions.get("html-inspection") == "v0.2":
+                        candidates.setdefault(str(locator.url), candidate)
+                    else:
+                        candidates[str(locator.url)] = candidate
                 state["candidates"] = [
-                    item.model_dump(mode="json") for item in list(candidates.values())[-40:]
+                    item.model_dump(mode="json")
+                    for item in bounded_candidates(
+                        list(candidates.values()),
+                        html_selection=optional_versions.get("html-inspection") == "v0.2",
+                    )
                 ]
                 data["nav_candidates"] = [
                     locator.model_dump(mode="json") for locator in result_inspection.nav_candidates

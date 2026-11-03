@@ -582,3 +582,7 @@ Product Track outcomes and deferred work: [canonical follow-up register](docs/pr
 parameters and advisory duplicate identity. Source-authorized menus are projected
 from existing receipts within a cumulative 12,288-byte feedback budget.
 [Scope, compatibility and verification](docs/implementation/acquisition-feedback-v0.1.md).
+
+**F03/F07 Correction 2 candidate:** version-pinned HTML content/locator priority
+and bounded navigation-candidate selection, with legacy continuation preserved.
+[Engineering scope and limitations](docs/implementation/html-content-selection-v0.2.md).

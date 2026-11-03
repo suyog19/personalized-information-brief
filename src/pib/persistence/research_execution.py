@@ -113,6 +113,9 @@ class ResearchEvent(Contract):
 
 
 class SourcePermit(Contract):
+    extraction_version: Literal["v0.2"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     operation_permissions: tuple[SourceOperationPermission, ...] = Field(
         default=(), max_length=18, exclude_if=lambda value: not value
     )

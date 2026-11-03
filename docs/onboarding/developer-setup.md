@@ -644,3 +644,8 @@ optional feedback across history. Revoked/expired failed-menu dependencies block
 continued content use; do not bypass those fences to resume a test.
 Use controlled fixtures for [Correction 1 verification](../implementation/acquisition-feedback-v0.1.md);
 do not retry historical operations or use provider credentials for these tests.
+
+HTML selection adds no dependency/configuration. New admissions pin the optional
+extraction version; use [controlled HTML fixtures](../implementation/html-content-selection-v0.2.md).
+Offsets refer to the pinned extracted text, not raw HTML. Keep compatible readers
+for new permits/windows during rollback; never reinterpret historic evidence.

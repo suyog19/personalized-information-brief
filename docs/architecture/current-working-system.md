@@ -685,3 +685,9 @@ menus stay in authority-bearing tool receipts and pass existing owner, retention
 rights and capability fences before bounded model projection (12,288 optional
 escaped JSON bytes total). No new execution stage or recovery loop.
 [Boundary and compatibility](../implementation/acquisition-feedback-v0.1.md).
+
+**F03/F07 HTML inspection candidate:** existing inspection uses optional pinned
+`html-inspection:v0.2` for conservative retained-content priority and selection
+before locator caps. Extraction version accompanies result/permit/window offsets;
+navigation fills candidate capacity after established leads at both merge sites.
+[Fidelity, legacy continuation and tradeoffs](../implementation/html-content-selection-v0.2.md).

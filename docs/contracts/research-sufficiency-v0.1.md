@@ -123,3 +123,15 @@ review, recovery bounds and publication vetoes are unchanged. Legacy admissions
 do not inherit the extension. Legacy optional v0.1 remains readable but unattributed
 source menus are withheld. No historic record or operation identity is rewritten.
 See [implementation and compatibility](../implementation/acquisition-feedback-v0.1.md).
+
+## HTML acquisition selection v0.2 (optional admission)
+
+New admissions additionally pin `html-inspection:v0.2`. The inspector may
+structurally prioritize retained visible content and locators before bounded
+selection; it does not decide factual relevance or weaken provenance/rights.
+Result, permit and window identify versioned extracted-text coordinates. Failed
+section menus retain all acquisition-feedback authority/budget constraints.
+Structured navigation-only candidates fill capacity after established research
+leads and cannot overwrite their attribution. Legacy admissions retain the old
+parser, tool arguments and candidate projection. No new action/recovery allowance.
+See [fidelity and verification](../implementation/html-content-selection-v0.2.md).

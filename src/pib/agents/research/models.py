@@ -33,6 +33,7 @@ ResearchSkill = Literal["strategy", "discovery", "inspection", "evidence", "synt
 
 
 class ResearchCandidate(Contract):
+    navigation_locator: Literal[True] | None = Field(default=None, exclude_if=lambda v: v is None)
     curated_source_id: Reference | None = Field(default=None, exclude_if=lambda v: v is None)
     discovery_capability_refs: tuple[Reference, ...] = Field(default=(), max_length=10)
     url: HttpUrl
@@ -102,6 +103,9 @@ class ResearchHistoryItem(Contract):
 class ResearchInspectionWindow(Contract):
     """Admitted inspection metadata; section names are locators, never evidence."""
 
+    extraction_version: Literal["v0.2"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     observation_ref: Reference
     offset: int = Field(ge=0)
     total_characters: int = Field(ge=0)

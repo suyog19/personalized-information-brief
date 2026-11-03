@@ -22,6 +22,7 @@ def research_capability_snapshot(
     source_rights_correction: bool = True,
     inspection_feedback: bool = True,
     inspection_feedback_version: Literal["v0.1", "v0.2"] = "v0.2",
+    html_selection: bool = True,
 ) -> dict[str, JsonValue]:
     """Supported optional contracts for new admissions; not another enable switch.
 
@@ -31,6 +32,7 @@ def research_capability_snapshot(
     return {
         "version": "research-capabilities-v0.1",
         "versions": {
+            **({"html-inspection": "v0.2"} if html_selection else {}),
             **(
                 {"research-inspection-feedback": inspection_feedback_version}
                 if inspection_feedback
@@ -73,12 +75,14 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 source_rights_correction=rights,
                 inspection_feedback=feedback,
                 inspection_feedback_version=feedback_version,
+                html_selection=html_selection,
             )
             for rendering in (False, True)
             for correction in (False, True)
             for rights in (False, True)
             for feedback in (False, True)
             for feedback_version in FEEDBACK_VERSIONS
+            for html_selection in (False, True)
         ):
             raise fail(
                 ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
@@ -89,11 +93,12 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         result.pop("attention-correction", None)
         result.pop("brief-source-rights-correction", None)
         result.pop("research-inspection-feedback", None)
+        result.pop("html-inspection", None)
         admitted = CapabilitySettings.model_validate(start.input.get("admin_capabilities", {}))
         for key, value in pinned["versions"].items():
             enabled = (
                 True
-                if key == "research-inspection-feedback"
+                if key in {"research-inspection-feedback", "html-inspection"}
                 else admitted.enable_brief_composition
                 if key == "brief-source-rights-correction"
                 else admitted.enable_attention_intelligence

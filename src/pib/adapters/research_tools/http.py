@@ -21,6 +21,7 @@ import httpx
 from pydantic import JsonValue, ValidationError
 
 from pib.adapters.research_tools.discovery_metadata import normalize_candidates
+from pib.adapters.research_tools.html_content import ContentText
 from pib.application.capabilities import CapabilityReader, DisabledCapabilities
 from pib.core.research import RetrievalStatus, SourceObservation
 from pib.core.types import Contract
@@ -518,13 +519,22 @@ class PublicSourceInspector:
         sections: list[tuple[str, int]] = []
         links: list[tuple[str, str | None]] = []
         title: str | None = None
+        extraction_version = None
         if source_type in {"text/html", "application/xhtml+xml"}:
-            parser = _VisibleText()
-            parser.feed(body.decode("utf-8", errors="replace"))
-            text = "".join(parser.parts)
-            sections = parser.sections
-            links = parser.links
-            title = " ".join(parser.title)[:1000] or None
+            html = body.decode("utf-8", errors="replace")
+            if request.extraction_version == "v0.2":
+                content = ContentText()
+                content.feed(html)
+                text, sections, links = content.extract()
+                title = " ".join(content.title)[:1000] or None
+                extraction_version = "v0.2"
+            else:
+                parser = _VisibleText()
+                parser.feed(html)
+                text = "".join(parser.parts)
+                sections = parser.sections
+                links = parser.links
+                title = " ".join(parser.title)[:1000] or None
         elif source_type in {"text/plain", "text/markdown"}:
             text = body.decode("utf-8", errors="replace")
         else:
@@ -538,13 +548,14 @@ class PublicSourceInspector:
                 menu = (
                     tuple(
                         name
-                        for name, _ in sections
+                        for name, _ in sections[:50]
                         if not contains_research_secret_or_payment_data(name)
                     )
                     if request.feedback_version == "v0.2"
                     else ()
                 )
                 failed = InspectionResult(
+                    extraction_version=extraction_version,
                     status=SourceToolStatus.UNAVAILABLE,
                     reason="Requested section unavailable",
                     failure_category="SECTION_UNAVAILABLE" if request.feedback_version else None,
@@ -581,6 +592,7 @@ class PublicSourceInspector:
                         )
                     if not failed.sections:
                         return InspectionResult(
+                            extraction_version=extraction_version,
                             status=SourceToolStatus.UNAVAILABLE,
                             reason="Requested section unavailable",
                             failure_category="SECTION_UNAVAILABLE",
@@ -637,6 +649,7 @@ class PublicSourceInspector:
             except (SourceDenied, ValueError):
                 continue
         result = InspectionResult(
+            extraction_version=extraction_version,
             status=SourceToolStatus.OK,
             reason="Authorized original-source passage inspected",
             display_excerpt=all(self.display_allowed(item) for item in lineage_urls),
@@ -647,7 +660,7 @@ class PublicSourceInspector:
             lineage_rights_refs=tuple(item.rights_ref for item in lineage_grants),
             text_offset=offset,
             total_characters=len(text),
-            sections=tuple(name for name, _ in sections),
+            sections=tuple(name for name, _ in sections[:50]),
             source_type=source_type,
             truncated=offset > 0 or offset + len(excerpt) < len(text),
             rights_ref=access.rights_ref,
