@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import JsonValue
 
+from pib.agents.pdf_guidance import PDF_EVIDENCE_GUIDANCE, PDF_INSPECTION_GUIDANCE
 from pib.agents.research.audit_repair import repair_audit
 from pib.agents.research.contradictions import (
     RESEARCH_CONTRADICTION_GUIDANCE,
@@ -275,6 +276,20 @@ def inspection_feedback_guidance(input: ResearchInput) -> str:
     return INSPECTION_FEEDBACK_GUIDANCE if input.inspection_feedback_version else ""
 
 
+def pdf_inspection_guidance(input: ResearchInput) -> str:
+    # First inspection uses the ordinary default action. Spend navigation context
+    # only once a PDF result exists, rather than taxing every non-PDF investigation.
+    if input.pdf_inspection_version and (
+        any(o.pdf for o in input.observations)
+        or any(
+            h.inspection and (h.inspection.failure_category or "").startswith("PDF_")
+            for h in input.history
+        )
+    ):
+        return PDF_INSPECTION_GUIDANCE
+    return ""
+
+
 GAP_RECOVERY_GUIDANCE = """
 Evidence-gap recovery v0.1: this is the ONE follow-up pass of this investigation,
 not a restart. gap_recovery is the prior independent sufficiency audit, not evidence.
@@ -310,6 +325,8 @@ def research_investigation_binding(input: ResearchInput) -> tuple[dict[str, Json
         investigation_body["gap_recovery"] = input.gap_recovery.model_dump(mode="json")
     if input.inspection_feedback_version is not None:
         investigation_body["inspection_feedback_version"] = input.inspection_feedback_version
+    if input.pdf_inspection_version is not None:
+        investigation_body["pdf_inspection_version"] = input.pdf_inspection_version
     if authority is not None:
         investigation_body["world_authorization"] = authority
     if input.correction_feedback is not None:
@@ -432,6 +449,7 @@ class ResearchAgent:
                 + RESEARCH_GUIDANCE
                 + RESEARCH_CONTRADICTION_GUIDANCE
                 + inspection_feedback_guidance(input)
+                + pdf_inspection_guidance(input)
                 + (DIRECTORY_GUIDANCE if input.curated_sources is not None else "")
                 + (specialization_instructions(input) if self._specialization is None else "")
                 + (GUIDANCE if input.advisory else "")
@@ -440,6 +458,7 @@ class ResearchAgent:
                 # The audit is context for a single bounded pass, never new evidence.
                 input_json=research_input_json(input, directory=True),
                 prompt_version=PROMPT_VERSION
+                + ("-pdf-inspection-v0.1" if pdf_inspection_guidance(input) else "")
                 + (
                     f"-inspection-feedback-{input.inspection_feedback_version}"
                     if input.inspection_feedback_version
@@ -560,6 +579,7 @@ class ResearchAgent:
                     + RESEARCH_GUIDANCE
                     + RESEARCH_CONTRADICTION_GUIDANCE
                     + inspection_feedback_guidance(input)
+                    + pdf_inspection_guidance(input)
                     + (specialization_instructions(input) if self._specialization is None else "")
                     + (FOCUSED_GUIDANCE if input.focused_scope else "")
                     + (CORRECTION_GUIDANCE if input.correction_feedback is not None else "")
@@ -623,6 +643,7 @@ class ResearchAgent:
                         else ""
                     )
                     + ("-gap-recovery-v0.1" if input.gap_recovery is not None else "")
+                    + ("-pdf-inspection-v0.1" if pdf_inspection_guidance(input) else "")
                     + (
                         f"-inspection-feedback-{input.inspection_feedback_version}"
                         if input.inspection_feedback_version
@@ -917,6 +938,7 @@ class ResearchReviewer:
             request := ModelRequest(
                 operation_ref=operation_ref,
                 instructions=REVIEW_INSTRUCTIONS
+                + (PDF_EVIDENCE_GUIDANCE if any(o.pdf for o in observations) else "")
                 + (REPAIR_CATEGORY_GUIDANCE if self._repair_categories else "")
                 + (QUOTE_LAYOUT_REVIEW_GUIDANCE_V02 if self._quote_layout else "")
                 + (
@@ -1008,6 +1030,7 @@ class ResearchReviewer:
                     }
                 ),
                 prompt_version=criteria
+                + ("-pdf-evidence-v0.1" if any(o.pdf for o in observations) else "")
                 + ("-quote-layout-v0.2" if self._quote_layout else "")
                 + ("-repair-categories-v0.2" if self._repair_categories else "")
                 + ("-world-authority-v0.1" if authority is not None else "")

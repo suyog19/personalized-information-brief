@@ -586,3 +586,7 @@ from existing receipts within a cumulative 12,288-byte feedback budget.
 **F03/F07 Correction 2 candidate:** version-pinned HTML content/locator priority
 and bounded navigation-candidate selection, with legacy continuation preserved.
 [Engineering scope and limitations](docs/implementation/html-content-selection-v0.2.md).
+
+**F03/F07 Correction 3 candidate:** ordinary text-layer PDFs through existing bounded
+inspection, with page provenance, resource containment and honest withholding.
+[Parser/security assessment and limitations](docs/implementation/bounded-pdf-inspection-v0.1.md).

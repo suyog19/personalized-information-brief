@@ -649,3 +649,9 @@ HTML selection adds no dependency/configuration. New admissions pin the optional
 extraction version; use [controlled HTML fixtures](../implementation/html-content-selection-v0.2.md).
 Offsets refer to the pinned extracted text, not raw HTML. Keep compatible readers
 for new permits/windows during rollback; never reinterpret historic evidence.
+
+PDF support adds pinned `pypdf==6.21.4` to the existing runtime extra/lock. Actual
+parsing requires Linux resource enforcement; unsupported platforms fail closed.
+Use [synthetic PDF and isolated SQL tests](../implementation/bounded-pdf-inspection-v0.1.md)
+without provider credentials. Rebuild only owned TEST images for verification;
+this change does not authorize a DEV rebuild or deployment.

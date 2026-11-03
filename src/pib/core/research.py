@@ -5,12 +5,14 @@ Authentication, authorization, semantic evidence review and persistence fences
 are separate boundary responsibilities.
 """
 
+import hashlib
 import re
 from enum import StrEnum
 from typing import Annotated
 
 from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 
+from pib.core.pdf import PdfPageProvenance
 from pib.core.types import Contract, PositiveInt, Reference
 from pib.core.world import WorldProposal
 
@@ -87,6 +89,7 @@ class ResearchRun(Contract):
 
 
 class SourceObservation(Contract):
+    pdf: PdfPageProvenance | None = Field(default=None, exclude_if=lambda v: v is None)
     observation_ref: Reference
     source_url: HttpUrl
     retrieved_at: AwareDatetime
@@ -100,6 +103,14 @@ class SourceObservation(Contract):
 
     @model_validator(mode="after")
     def coherent(self) -> "SourceObservation":
+        if self.pdf is not None and (
+            self.retrieval_status != RetrievalStatus.RETRIEVED
+            or not self.excerpt
+            or not self.content_sha256
+            or self.pdf.text_offset + len(self.excerpt) > self.pdf.page_characters
+            or hashlib.sha256(self.excerpt.encode()).hexdigest() != self.content_sha256
+        ):
+            raise ValueError("PDF provenance requires an admitted page excerpt")
         if self.retrieval_status == RetrievalStatus.UNAVAILABLE and (
             self.excerpt is not None or self.content_sha256 is not None
         ):

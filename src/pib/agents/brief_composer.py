@@ -11,6 +11,7 @@ from pib.agents.brief_qualification_rendering import (
     QUALIFIED_FIDELITY_GUIDANCE,
     QUALIFIED_RENDERING_INSTRUCTIONS,
 )
+from pib.agents.pdf_guidance import PDF_EVIDENCE_GUIDANCE
 from pib.core.brief_qualifications import MECHANICAL_COVERAGE_GUIDANCE, catalog, mechanical_coverage
 from pib.core.brief_selection import BriefSelection, validate_selection
 from pib.core.communication_meaning import CommunicationMeaning, rendering_meaning
@@ -251,6 +252,31 @@ def rights_feedback(content: FinalBriefContent, passages: tuple[str, ...]) -> st
     )
 
 
+def pdf_source_context(
+    input: BriefInput, selection: BriefSelection | None = None
+) -> dict[str, object]:
+    allowed = {o.observation_ref for o in input.observations}
+    if selection is not None:
+        assessments = {a.assessment_ref: a for a in input.assessments}
+        allowed = {
+            assessments[a].observation_ref
+            for f in input.outcome.findings
+            if f.finding_ref in selection.selected_refs
+            for a in f.assessment_refs
+            if assessments[a].support == "SUPPORTED"
+        }
+    pages = {
+        o.observation_ref: o.pdf.model_dump(mode="json")
+        for o in input.observations
+        if o.pdf and o.observation_ref in allowed
+    }
+    return {"pdf_source_extraction": pages} if pages else {}
+
+
+def pdf_guidance(input: BriefInput, selection: BriefSelection | None = None) -> str:
+    return PDF_EVIDENCE_GUIDANCE if pdf_source_context(input, selection) else ""
+
+
 class BriefComposer:
     def __init__(
         self,
@@ -471,10 +497,12 @@ qualification makes communication ineligible, independent fidelity must withhold
                     ModelRequest(
                         operation_ref=ref,
                         instructions=composition_instructions
+                        + pdf_guidance(input, selection)
                         + (world_guidance if package is None else "")
                         + (SOURCE_RIGHTS_GUIDANCE if restricted_source_passages else ""),
                         input_json=json.dumps(
                             {
+                                **pdf_source_context(input, selection),
                                 "rendering_package": composer_rendering_context(package),
                                 "revision_objections": feedback,
                             }
@@ -489,6 +517,7 @@ qualification makes communication ineligible, independent fidelity must withhold
                             }
                         ),
                         prompt_version=compose_prompt
+                        + ("-pdf-evidence-v0.1" if pdf_guidance(input, selection) else "")
                         + ("-source-rights-v0.1" if restricted_source_passages else ""),
                         output_schema_version=schema_version,
                         max_output_tokens=self.max_output_tokens,
@@ -548,6 +577,7 @@ qualification makes communication ineligible, independent fidelity must withhold
                     ModelRequest(
                         operation_ref=f"{operation_ref}:fidelity:{revision}",
                         instructions=FIDELITY_INSTRUCTIONS
+                        + pdf_guidance(input)
                         + (
                             " Independently compare every qualification_renderings entry with "
                             "the original qualification_catalog and FULL evidence. Verify semantic "
@@ -630,7 +660,8 @@ Objections may cite exact qualification_ref identifiers as well as original evid
                                 ),
                             }
                         ),
-                        prompt_version=fidelity_version,
+                        prompt_version=fidelity_version
+                        + ("-pdf-evidence-v0.1" if pdf_guidance(input) else ""),
                         output_schema_version=fidelity_version,
                         max_output_tokens=min(2500, self.max_output_tokens),
                     ),
@@ -749,6 +780,7 @@ Objections may cite exact qualification_ref identifiers as well as original evid
             raise ValueError("semantic rendering package exceeds bound")
         assessments = {a.assessment_ref: a for a in input.assessments}
         context = {
+            **pdf_source_context(input, selection),
             "package_fingerprint": package["package_fingerprint"],
             "reviewed_communication_meaning": rendering_meaning(meaning),
             "publication_sources": package["publication_sources"],
@@ -772,9 +804,10 @@ Objections may cite exact qualification_ref identifiers as well as original evid
             response = await self.composition_model.generate(
                 ModelRequest(
                     operation_ref=ref,
-                    instructions=MEANING_RENDERING_INSTRUCTIONS,
+                    instructions=MEANING_RENDERING_INSTRUCTIONS + pdf_guidance(input, selection),
                     input_json=json.dumps(context),
-                    prompt_version="brief-composition-v0.10",
+                    prompt_version="brief-composition-v0.10"
+                    + ("-pdf-evidence-v0.1" if pdf_guidance(input, selection) else ""),
                     output_schema_version="brief-rendering-response-v0.1",
                     max_output_tokens=self.max_output_tokens,
                 ),
@@ -802,14 +835,15 @@ Objections may cite exact qualification_ref identifiers as well as original evid
                 evaluated = await self.fidelity_model.generate(
                     ModelRequest(
                         operation_ref=operation_ref + ":fidelity:0",
-                        instructions=MEANING_FIDELITY_INSTRUCTIONS,
+                        instructions=MEANING_FIDELITY_INSTRUCTIONS + pdf_guidance(input),
                         input_json=json.dumps(
                             {
                                 "rendering_package": package,
                                 "content": content.model_dump(mode="json"),
                             }
                         ),
-                        prompt_version="brief-fidelity-v0.12",
+                        prompt_version="brief-fidelity-v0.12"
+                        + ("-pdf-evidence-v0.1" if pdf_guidance(input) else ""),
                         output_schema_version="brief-fidelity-v0.12",
                         max_output_tokens=min(3500, self.max_output_tokens),
                     ),

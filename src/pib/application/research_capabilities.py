@@ -23,6 +23,7 @@ def research_capability_snapshot(
     inspection_feedback: bool = True,
     inspection_feedback_version: Literal["v0.1", "v0.2"] = "v0.2",
     html_selection: bool = True,
+    pdf_inspection: bool = True,
 ) -> dict[str, JsonValue]:
     """Supported optional contracts for new admissions; not another enable switch.
 
@@ -32,6 +33,7 @@ def research_capability_snapshot(
     return {
         "version": "research-capabilities-v0.1",
         "versions": {
+            **({"pdf-inspection": "v0.1"} if pdf_inspection else {}),
             **({"html-inspection": "v0.2"} if html_selection else {}),
             **(
                 {"research-inspection-feedback": inspection_feedback_version}
@@ -76,6 +78,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 inspection_feedback=feedback,
                 inspection_feedback_version=feedback_version,
                 html_selection=html_selection,
+                pdf_inspection=pdf_inspection,
             )
             for rendering in (False, True)
             for correction in (False, True)
@@ -83,6 +86,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             for feedback in (False, True)
             for feedback_version in FEEDBACK_VERSIONS
             for html_selection in (False, True)
+            for pdf_inspection in (False, True)
         ):
             raise fail(
                 ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
@@ -94,11 +98,12 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         result.pop("brief-source-rights-correction", None)
         result.pop("research-inspection-feedback", None)
         result.pop("html-inspection", None)
+        result.pop("pdf-inspection", None)
         admitted = CapabilitySettings.model_validate(start.input.get("admin_capabilities", {}))
         for key, value in pinned["versions"].items():
             enabled = (
                 True
-                if key in {"research-inspection-feedback", "html-inspection"}
+                if key in {"research-inspection-feedback", "html-inspection", "pdf-inspection"}
                 else admitted.enable_brief_composition
                 if key == "brief-source-rights-correction"
                 else admitted.enable_attention_intelligence

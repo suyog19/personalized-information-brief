@@ -7,6 +7,7 @@ from pydantic import AwareDatetime, Field, HttpUrl, JsonValue, model_validator
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.conversation import FocusedInvestigationScope
 from pib.core.fulfilment import HistoricalResearchContext
+from pib.core.pdf import PdfPageProvenance
 from pib.core.research import (
     Briefing,
     BriefText,
@@ -27,7 +28,7 @@ from pib.tools.discovery import (
     ProviderOptions,
     RegistryOptions,
 )
-from pib.tools.research import InspectRequest, SourceToolStatus
+from pib.tools.research import InspectionFailureCategory, InspectRequest, SourceToolStatus
 
 ResearchSkill = Literal["strategy", "discovery", "inspection", "evidence", "synthesis", "knowledge"]
 
@@ -52,16 +53,9 @@ class InspectionAttempt(Contract):
         Literal["COMPACTED", "MENU_PARTIAL", "DUPLICATE_MENU", "SOURCE_METADATA_UNAVAILABLE"] | None
     ) = Field(default=None, exclude_if=lambda v: v is None)
     request: InspectRequest | None = Field(default=None, exclude_if=lambda value: value is None)
-    failure_category: (
-        Literal[
-            "SECTION_UNAVAILABLE",
-            "UNSUPPORTED_FORMAT",
-            "TRANSPORT_UNAVAILABLE",
-            "UNAVAILABLE",
-            "DENIED",
-        ]
-        | None
-    ) = Field(default=None, exclude_if=lambda value: value is None)
+    failure_category: InspectionFailureCategory | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     sections: tuple[Annotated[str, Field(min_length=1, max_length=200)], ...] = Field(
         default=(), max_length=50, exclude_if=lambda value: not value
     )
@@ -103,7 +97,8 @@ class ResearchHistoryItem(Contract):
 class ResearchInspectionWindow(Contract):
     """Admitted inspection metadata; section names are locators, never evidence."""
 
-    extraction_version: Literal["v0.2"] | None = Field(
+    pdf: PdfPageProvenance | None = Field(default=None, exclude_if=lambda v: v is None)
+    extraction_version: Literal["v0.2", "pdf-text-v0.1"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     observation_ref: Reference
@@ -117,6 +112,17 @@ class ResearchInspectionWindow(Contract):
     continuation_offset: int | None = Field(
         default=None, ge=0, exclude_if=lambda value: value is None
     )
+
+    @model_validator(mode="after")
+    def pdf_coordinates(self) -> "ResearchInspectionWindow":
+        if self.pdf is not None and (
+            self.offset != self.pdf.text_offset
+            or self.total_characters != self.pdf.page_characters
+            or self.source_type != "application/pdf"
+            or self.extraction_version != "pdf-text-v0.1"
+        ):
+            raise ValueError("PDF window coordinates differ")
+        return self
 
 
 class ResearchDialogueTurn(Contract):
@@ -151,6 +157,9 @@ class HistoricalSourceLead(Contract):
 
 
 class ResearchInput(Contract):
+    pdf_inspection_version: Literal["v0.1"] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     inspection_feedback_version: Literal["v0.1", "v0.2"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )

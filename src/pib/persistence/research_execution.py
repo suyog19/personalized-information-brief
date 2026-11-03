@@ -6,6 +6,7 @@ from typing import Any, Literal, Protocol
 from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 
 from pib.core.conversation import FocusedInvestigationScope
+from pib.core.pdf import PdfPageProvenance
 from pib.core.research_review import ResearchCompletion as ResearchCompletion
 from pib.core.types import Contract
 from pib.identity.models import Principal
@@ -113,7 +114,8 @@ class ResearchEvent(Contract):
 
 
 class SourcePermit(Contract):
-    extraction_version: Literal["v0.2"] | None = Field(
+    pdf: PdfPageProvenance | None = Field(default=None, exclude_if=lambda v: v is None)
+    extraction_version: Literal["v0.2", "pdf-text-v0.1"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     operation_permissions: tuple[SourceOperationPermission, ...] = Field(
@@ -132,6 +134,18 @@ class SourcePermit(Contract):
     acquisition_origin: Literal["INDEPENDENT_ORIGINAL", "CONTROLLED_FIXTURE"] | None = None
     source_lineage: tuple[str, ...] = Field(default=(), max_length=6)
     lineage_rights_refs: tuple[str, ...] = Field(default=(), max_length=6)
+
+    @model_validator(mode="after")
+    def pdf_coordinates(self) -> "SourcePermit":
+        if self.pdf is not None or self.extraction_version == "pdf-text-v0.1":
+            if (
+                self.pdf is None
+                or self.extraction_version != "pdf-text-v0.1"
+                or self.offset != self.pdf.text_offset
+                or self.source_type != "application/pdf"
+            ):
+                raise ValueError("PDF permit coordinates differ")
+        return self
 
 
 class ResearchSessionPort(Protocol):

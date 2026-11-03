@@ -71,6 +71,7 @@ from pib.core.fulfilment import (
     FULFILMENT_VERSION,
     fulfilment_capabilities,
 )
+from pib.core.research import SourceObservation
 from pib.core.research_correction import (
     RESEARCH_CORRECTION_VERSION,
     ResearchCorrectionFeedback,
@@ -159,6 +160,23 @@ def bounded_candidates(
     navigation = [item for item in candidates if item.navigation_locator]
     remaining = 40 - len(leads)
     return leads + (navigation[-remaining:] if remaining else [])
+
+
+def model_inspection_windows(
+    windows: tuple[ResearchInspectionWindow, ...], observations: tuple[SourceObservation, ...]
+) -> tuple[ResearchInspectionWindow, ...]:
+    by_ref = {o.observation_ref: o for o in observations}
+    result = []
+    for window in windows:
+        observation = by_ref.get(window.observation_ref)
+        if window.pdf is not None and observation is not None:
+            if window.pdf != observation.pdf:
+                raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_PDF_CONTEXT_MISMATCH")
+            # Full mandatory provenance/limitations remain once, on the observation.
+            result.append(window.model_copy(update={"pdf": None}))
+        else:
+            result.append(window)
+    return tuple(result)
 
 
 def inspection_feedback(
@@ -1714,7 +1732,14 @@ class ResearchExecution:
                             ErrorCategory.AUTHORIZATION_DENIED,
                             "RESEARCH_LEGACY_FEEDBACK_CONTEXT_UNAVAILABLE",
                         )
+        raw_windows = tuple(
+            ResearchInspectionWindow.model_validate(item)
+            for item in working.get("inspection_windows", [])
+        )
         context = ResearchInput(
+            pdf_inspection_version="v0.1"
+            if optional_versions.get("pdf-inspection") == "v0.1"
+            else None,
             inspection_feedback_version=optional_versions.get("research-inspection-feedback")
             if optional_versions.get("research-inspection-feedback") in {"v0.1", "v0.2"}
             else None,
@@ -1770,10 +1795,7 @@ class ResearchExecution:
             original_dialogue=dialogue,
             dialogue_status=working.get("dialogue_status", "UNAVAILABLE"),
             dialogue_limitations=tuple(working.get("dialogue_limitations", [])),
-            inspection_windows=tuple(
-                ResearchInspectionWindow.model_validate(item)
-                for item in working.get("inspection_windows", [])
-            ),
+            inspection_windows=model_inspection_windows(raw_windows, sources),
             candidates=tuple(
                 ResearchCandidate.model_validate(item) for item in working.get("candidates", [])
             ),
@@ -2516,6 +2538,11 @@ class ResearchExecution:
                     "max_characters": 6000,
                     "section": decision.section,
                     **(
+                        {"pdf_version": "v0.1"}
+                        if optional_versions.get("pdf-inspection") == "v0.1"
+                        else {}
+                    ),
+                    **(
                         {"extraction_version": "v0.2"}
                         if optional_versions.get("html-inspection") == "v0.2"
                         else {}
@@ -2572,6 +2599,7 @@ class ResearchExecution:
                 ):
                     raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_SOURCE_PERMIT_MISSING")
                 permit = SourcePermit(
+                    pdf=result_inspection.pdf,
                     extraction_version=result_inspection.extraction_version,
                     observation_ref=observation.observation_ref,
                     rights_ref=result_inspection.rights_ref,
@@ -2601,8 +2629,9 @@ class ResearchExecution:
                 state["observation_refs"] = list(
                     dict.fromkeys([*allowed_refs, observation.observation_ref])
                 )
-                windows = {item.observation_ref: item for item in context.inspection_windows}
+                windows = {item.observation_ref: item for item in raw_windows}
                 windows[observation.observation_ref] = ResearchInspectionWindow(
+                    pdf=permit.pdf,
                     extraction_version=permit.extraction_version,
                     observation_ref=observation.observation_ref,
                     offset=permit.offset,
@@ -2617,7 +2646,12 @@ class ResearchExecution:
                         result_inspection.total_characters or len(observation.excerpt or ""),
                         permit.offset + len(observation.excerpt or ""),
                     )
-                    if permit.truncated
+                    if (
+                        permit.offset + len(observation.excerpt or "")
+                        < result_inspection.total_characters
+                        if permit.pdf and result_inspection.total_characters is not None
+                        else permit.truncated
+                    )
                     else None,
                 )
                 state["inspection_windows"] = [

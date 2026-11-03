@@ -890,3 +890,8 @@ deployment. [Evidence and limits](../implementation/acquisition-feedback-v0.1.md
 `d3f6c22`, deterministic HTML content/locator priority is under engineering
 verification on `fix/f03-f07-product-improvements`. No individual PR, deployment
 or live product acceptance. [Assessment](../implementation/html-content-selection-v0.2.md).
+
+**Consolidated F03/F07 — Correction 3 candidate:** bounded Linux text-PDF inspection
+on the same feature branch, without OCR, semantic table reconstruction, extra model
+calls or action allowances. No PR/deployment/live acceptance.
+[Security, fidelity and verification](../implementation/bounded-pdf-inspection-v0.1.md).

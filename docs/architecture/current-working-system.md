@@ -691,3 +691,9 @@ escaped JSON bytes total). No new execution stage or recovery loop.
 before locator caps. Extraction version accompanies result/permit/window offsets;
 navigation fills candidate capacity after established leads at both merge sites.
 [Fidelity, legacy continuation and tradeoffs](../implementation/html-content-selection-v0.2.md).
+
+**F03/F07 PDF candidate:** optional `pdf-inspection:v0.1` retains the same inspection
+action and section interface. Linux-only resource-contained pypdf child extracts
+one page; PIB-owned provenance survives observation/permit/window retention and
+independent review. No new research pipeline or recovery allowance.
+[Bounds and trust assessment](../implementation/bounded-pdf-inspection-v0.1.md).

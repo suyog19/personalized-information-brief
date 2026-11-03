@@ -135,3 +135,17 @@ Structured navigation-only candidates fill capacity after established research
 leads and cannot overwrite their attribution. Legacy admissions retain the old
 parser, tool arguments and candidate projection. No new action/recovery allowance.
 See [fidelity and verification](../implementation/html-content-selection-v0.2.md).
+
+## Bounded PDF acquisition v0.1 (optional admission)
+
+New admissions may pin `pdf-inspection:v0.1`. Existing inspection selects one
+text-layer page through `section="Page N"` and page-local offsets. Page count and
+locators are not evidence. Retrieved observations carry PIB-owned page/document/
+extraction provenance and mandatory text-layer limitations; permits and retained
+windows preserve the same identity. Duplicate model-facing window provenance may
+be omitted only when the full identical admitted observation remains present.
+Failed PDF parsing admits no source-derived content or fabricated observation.
+Existing authorization, retention, source rights, independent review/publication
+and financial/idempotency gates remain binding. No OCR, additional action/model
+allowance or recovery pass. Legacy executions do not inherit changed semantics.
+[Capability/security assessment](../implementation/bounded-pdf-inspection-v0.1.md).
