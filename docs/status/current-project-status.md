@@ -895,3 +895,8 @@ or live product acceptance. [Assessment](../implementation/html-content-selectio
 on the same feature branch, without OCR, semantic table reconstruction, extra model
 calls or action allowances. No PR/deployment/live acceptance.
 [Security, fidelity and verification](../implementation/bounded-pdf-inspection-v0.1.md).
+
+**Consolidated F03/F07 — Correction 4 candidate:** `research-finishing-capacity:v0.2`
+reconciles completed specialization selections at gap admission/dispatch and declines
+known-zero acquisition headroom. No increased ceilings, mandatory calls, prompt tuning,
+PR, deployment or live acceptance. [Assessment](../implementation/research-capacity-v0.2.md).

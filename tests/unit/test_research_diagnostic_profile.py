@@ -35,7 +35,7 @@ def test_profile_uses_existing_configuration_without_issuing_authority():
     )
     assert (
         research_versions(candidate.program).capability_versions["research-finishing-capacity"]
-        == "v0.1"
+        == "v0.2"
     )
 
 

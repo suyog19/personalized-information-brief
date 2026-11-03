@@ -79,7 +79,7 @@ class GapModel:
         )
 
 
-async def configured(monkeypatch, mode):
+async def configured(monkeypatch, mode, *, capacity="v0.1"):
     execution, launch, _, _, old_model, sessions, sources = fixture(monkeypatch)
     launch = launch.model_copy(
         update={
@@ -88,6 +88,7 @@ async def configured(monkeypatch, mode):
                     "versions": launch.start.versions.model_copy(
                         update={
                             "capability_versions": {
+                                "research-finishing-capacity": capacity,
                                 "research-evidence-gap-recovery": "v0.1",
                                 "evidence-sufficiency": "v0.1",
                                 "research-revision": "v0.2",
@@ -127,11 +128,14 @@ async def configured(monkeypatch, mode):
 @pytest.mark.parametrize(
     "mode,expected_tools", [("search", 3), ("finish", 0), ("duplicate", 0), ("out_of_scope", 0)]
 )
+@pytest.mark.parametrize("capacity", ["v0.1", "v0.2"])
 def test_single_pass_persists_across_serialized_resumption_and_never_restarts(
-    monkeypatch, mode, expected_tools
+    monkeypatch, mode, expected_tools, capacity
 ):
     async def exercise():
-        execution, record, sessions, model, tools = await configured(monkeypatch, mode)
+        execution, record, sessions, model, tools = await configured(
+            monkeypatch, mode, capacity=capacity
+        )
         if mode == "duplicate":
             record.working_state["investigation_action_keys"] = ["search:same query"]
         result = await execution.step(record)
@@ -187,9 +191,14 @@ def test_allowance_cannot_reset_or_exceed_three():
 
 
 @pytest.mark.parametrize("mode", ["unpaid", "unknown", "new_evidence", "fresh_review"])
-def test_only_unpaid_refusal_before_new_evidence_or_judgment_can_reuse_baseline(monkeypatch, mode):
+@pytest.mark.parametrize("capacity", ["v0.1", "v0.2"])
+def test_only_unpaid_refusal_before_new_evidence_or_judgment_can_reuse_baseline(
+    monkeypatch, mode, capacity
+):
     async def exercise():
-        execution, record, sessions, model, _ = await configured(monkeypatch, "finish")
+        execution, record, sessions, model, _ = await configured(
+            monkeypatch, "finish", capacity=capacity
+        )
         first = await execution.step(record)
         record = record.model_copy(update={"working_state": first.working_state})
         old_count = len(model.calls)

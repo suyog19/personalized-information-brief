@@ -345,7 +345,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
         runtime="pii-runtime-v0.1",
         runtime_configuration=fingerprint(program.model_dump(mode="json")),
         capability_versions={
-            "research-finishing-capacity": "v0.1",
+            "research-finishing-capacity": "v0.2",
             **(
                 {
                     "attention": "v0.1",
@@ -1983,12 +1983,25 @@ class ResearchExecution:
                 }
                 needed = correction_request_headroom(
                     finishing=finishing_calls,
-                    selectors_before=0,
-                    selectors_pending=0,
+                    # v0.2 reconciles live bindings just as retained correction does.
+                    # Legacy admissions retain their original capacity decisions.
+                    selectors_before=selector_calls
+                    if optional_versions.get("research-finishing-capacity") == "v0.2"
+                    else 0,
+                    selectors_pending=finishing_selection_calls(
+                        specialization,
+                        world=world_available,
+                        composition=composition_available,
+                        attention=settings.enable_attention_intelligence
+                        and optional_versions.get("attention") is not None,
+                    )
+                    if optional_versions.get("research-finishing-capacity") == "v0.2"
+                    else 0,
                     synthesis_done=proposed is not None
                     and proposed.status == OperationStatus.SUCCEEDED,
                     primary=primary,
-                    selector=False,
+                    selector=optional_versions.get("research-finishing-capacity") == "v0.2"
+                    and request.operation_ref.startswith("specialization:"),
                     completed_repairs=completed_repairs,
                 )
                 gap_reason = correction_capacity_reason(current, needed, additional_steps=0)
@@ -2978,10 +2991,26 @@ class ResearchExecution:
                     reference_repair=optional_versions.get("research-reference-repair")
                     in {"v0.1", "v0.2"},
                 )
-                + selector_calls
+                + (
+                    finishing_selection_calls(
+                        specialization,
+                        world=world_available,
+                        composition=composition_available,
+                        attention=settings.enable_attention_intelligence
+                        and optional_versions.get("attention") is not None,
+                    )
+                    if optional_versions.get("research-finishing-capacity") == "v0.2"
+                    else selector_calls
+                )
                 + 2
             )  # One decision/tool, then full synthesis and fresh review.
             gap_reason = correction_capacity_reason(current, required, additional_steps=3)
+            # The finish decision also consumes an iteration. Remaining Runtime
+            # steps cannot grant acquisition beyond the inclusive action bound.
+            if optional_versions.get(
+                "research-finishing-capacity"
+            ) == "v0.2" and maximum_actions <= int(state["iteration"]):
+                gap_reason = gap_reason or "ACTION_HEADROOM"
             if current.snapshot.usage.tool_calls >= current.limits.max_tool_calls:
                 gap_reason = gap_reason or "TOOL_HEADROOM"
             if advisory_context is not None:

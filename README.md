@@ -590,3 +590,8 @@ and bounded navigation-candidate selection, with legacy continuation preserved.
 **F03/F07 Correction 3 candidate:** ordinary text-layer PDFs through existing bounded
 inspection, with page provenance, resource containment and honest withholding.
 [Parser/security assessment and limitations](docs/implementation/bounded-pdf-inspection-v0.1.md).
+
+**F03/F07 Correction 4 candidate:** versioned finishing-capacity accounting stops
+reserving completed selections twice and declines recovery with no acquisition
+actions left. Existing ceilings and mandatory finishing safeguards are unchanged.
+[Evidence and compatibility](docs/implementation/research-capacity-v0.2.md).

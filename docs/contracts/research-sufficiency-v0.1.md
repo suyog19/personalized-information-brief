@@ -1,5 +1,21 @@
 # Research sufficiency implementation contract v0.1
 
+## Finishing-capacity accounting v0.2 (Correction 4 candidate)
+
+New launches pin `research-finishing-capacity:v0.2`. Targeted evidence-gap admission
+and unpaid predispatch checks replace step-start specialization-selection reserves
+with currently pending selections. Completed selections already charged in usage are
+not also reserved as future calls; the current selector is counted once. Existing
+operation receipts retain replay/ambiguity authority, and completed synthesis/repair/
+review reconciliation remains unchanged. Admission declines `ACTION_HEADROOM` when
+the post-finish research-action allowance is exhausted, retaining the already reviewed
+partial rather than dispatching a zero-acquisition reassessment. A model-chosen stop
+with positive allowance remains valid. All existing finishing, tool, Runtime-step,
+token, financial, rights and publication limits remain inclusive and binding.
+Absent/v0.1 pins retain legacy behavior, including saved operation request bytes.
+No new recovery pass or research authority is introduced.
+[Evidence and limitations](../implementation/research-capacity-v0.2.md).
+
 ## Owner-authorized bounded evidence recovery candidate — 3 November 2026
 
 New admissions may enable `research-reference-repair:v0.1` and

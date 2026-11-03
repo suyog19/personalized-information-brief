@@ -655,3 +655,8 @@ parsing requires Linux resource enforcement; unsupported platforms fail closed.
 Use [synthetic PDF and isolated SQL tests](../implementation/bounded-pdf-inspection-v0.1.md)
 without provider credentials. Rebuild only owned TEST images for verification;
 this change does not authorize a DEV rebuild or deployment.
+
+Capacity accounting v0.2 needs no configuration, dependency or migration. Use
+[controlled capacity fixtures](../implementation/research-capacity-v0.2.md) and
+disposable PostgreSQL/Runtime checks without provider credentials. Existing launches
+keep their admitted version; do not upgrade checkpoints or retry historical operations.

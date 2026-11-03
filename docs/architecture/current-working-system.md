@@ -697,3 +697,9 @@ action and section interface. Linux-only resource-contained pypdf child extracts
 one page; PIB-owned provenance survives observation/permit/window retention and
 independent review. No new research pipeline or recovery allowance.
 [Bounds and trust assessment](../implementation/bounded-pdf-inspection-v0.1.md).
+
+**F03/F07 capacity candidate:** application-owned `research-finishing-capacity:v0.2`
+uses existing live specialization bindings for unpaid future headroom at targeted-gap
+admission/dispatch. It declines recovery after the inclusive research-action bound.
+Runtime claims, ledgers, independent finishing and the one-pass limit are unchanged.
+[Architecture challenge and compatibility](../implementation/research-capacity-v0.2.md).
