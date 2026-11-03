@@ -69,6 +69,10 @@ class Authentication(Protocol):
 
 
 ERRORS = {
+    "KNOWLEDGE_PRIVACY_DENIED": (
+        422,
+        "This information was not admitted by the privacy review. No knowledge was saved.",
+    ),
     "CREDENTIAL_CHANGE_UNCONFIRMED": (
         503,
         "Credential change unconfirmed. Refresh status before retrying.",
@@ -612,7 +616,17 @@ class ProductAPI:
                 idempotency_key=controls.idempotency_key,
             )
         elif path == "/api/v1/knowledge/corrections":
-            return await product.correct(principal, parse(CorrectionMutation, value)), 202
+            try:
+                return await product.correct(principal, parse(CorrectionMutation, value)), 202
+            except PortError as error:
+                # Only this pre-write, authenticated correction admission veto is
+                # safe to explain. Other authorization denials remain opaque.
+                if (
+                    error.error.category == ErrorCategory.AUTHORIZATION_DENIED
+                    and error.error.code == "CORRECTION_PRIVACY_DENIED"
+                ):
+                    raise ProductError("KNOWLEDGE_PRIVACY_DENIED") from None
+                raise
         elif path == "/api/v1/knowledge/delete":
             delete = parse(DeleteMutation, value)
             result = await product.capability.delete(

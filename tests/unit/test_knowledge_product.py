@@ -9,9 +9,11 @@ from pib.application.knowledge_capability import AuthorizedKnowledgeCapability
 from pib.application.knowledge_product import KnowledgeProduct
 from pib.application.user_understanding import UserUnderstandingService
 from pib.bootstrap.user_understanding import learning_versions
+from pib.core.errors import ErrorCategory
 from pib.identity.models import AuthorizationDecision, Principal
 from pib.memory.user_knowledge import InMemoryUserKnowledgeRepository, KnowledgeConflict
 from pib.runtime.models import ResourceLimits
+from pib.runtime.policy import fail
 
 
 class Authority:
@@ -132,5 +134,58 @@ def test_default_product_reports_unavailable_and_never_enables_learning():
             assert (
                 await client.post("/api/v1/knowledge/clear", headers=headers, json={})
             ).status_code == 503
+
+    asyncio.run(exercise())
+
+
+@pytest.mark.parametrize(
+    ("code", "status"),
+    [
+        ("CORRECTION_PRIVACY_DENIED", 422),
+        ("KNOWLEDGE_MANAGEMENT_DENIED", 404),
+        ("RESTORE_RECONCILIATION_REQUIRED", 404),
+    ],
+)
+def test_only_authenticated_prewrite_correction_privacy_veto_is_explained(code, status):
+    class DenyingRuntime:
+        calls = 0
+
+        async def start(self, request):
+            self.calls += 1
+            assert request.input["mode"] == "CORRECTION"
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, code)
+
+    async def exercise():
+        authority, repo, runtime = Authority(), InMemoryUserKnowledgeRepository(), DenyingRuntime()
+        cap = AuthorizedKnowledgeCapability(
+            UserUnderstandingService(repo), authority, authority, authority
+        )
+        api = ProductAPI(
+            None, authority, KnowledgeProduct(cap, runtime, learning_versions(), ResourceLimits())
+        )
+        command = {
+            "statement": "An unchanged statement.",
+            "expected_generation": 0,
+            "idempotency_key": "fixed",
+        }
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=api), base_url="http://test"
+        ) as client:
+            assert (
+                await client.post("/api/v1/knowledge/corrections", json=command)
+            ).status_code == 401
+            assert runtime.calls == 0
+            result = await client.post(
+                "/api/v1/knowledge/corrections",
+                headers={"Authorization": "Bearer owner"},
+                json=command,
+            )
+            assert result.status_code == status
+            assert result.json()["error"]["code"] == (
+                "KNOWLEDGE_PRIVACY_DENIED" if status == 422 else "NOT_FOUND"
+            )
+            assert runtime.calls == 1
+            assert await repo.generation(Principal(user_id="owner")) == 0
+            assert not (await repo.controls(Principal(user_id="owner"))).learning_enabled
 
     asyncio.run(exercise())
