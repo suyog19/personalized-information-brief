@@ -89,7 +89,7 @@ async def count_call(database, kind, operation_ref, run_ref):
 class ResearchModel(TestModel):
     def __init__(self, database, mode):
         super().__init__(database)
-        self.mode = mode
+        self.mode = "partial" if mode == "partial-gap-v2" else mode
         self.brief_mode = mode.removeprefix("brief-") if mode.startswith("brief-") else None
         if self.brief_mode:
             self.mode = (
@@ -973,6 +973,16 @@ def application(dsn, mode="supported", *, dapr_host=None):
         final_briefs=PostgresFinalBriefs(database) if mode.startswith("brief-") else None,
     )
     execution.research_history = ResearchHistory(research, sessions)
+    if mode == "partial-gap-v2":
+        from pib.application.research_capabilities import research_capability_snapshot
+
+        # Existing synthetic source adapter is intentionally the legacy format
+        # cohort; this case isolates the new recovery pin over the same Runtime.
+        research.research_capabilities = research_capability_snapshot(
+            inspection_feedback=False,
+            html_selection=False,
+            pdf_inspection=False,
+        )
     if "attention-rights" in mode:
         from pib.application.research_capabilities import research_capability_snapshot
 

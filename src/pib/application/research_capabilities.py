@@ -33,6 +33,7 @@ def research_capability_snapshot(
     return {
         "version": "research-capabilities-v0.1",
         "versions": {
+            "research-evidence-gap-recovery": "v0.2",
             **({"pdf-inspection": "v0.1"} if pdf_inspection else {}),
             **({"html-inspection": "v0.2"} if html_selection else {}),
             **(
@@ -70,7 +71,20 @@ def component_versions(start: StartRequest) -> dict[str, str]:
     pinned = start.input.get("research_capabilities")
     result = dict(start.versions.capability_versions)
     if pinned is not None:
-        if pinned not in tuple(
+        # Validate the exact legacy snapshot shape as well as new admissions.
+        # This copy is for membership validation ONLY: dispatch below reads the
+        # original durable pin. Absence must retain the root's v0.1 semantics.
+        candidate = pinned
+        pinned_versions = pinned.get("versions") if isinstance(pinned, dict) else None
+        if isinstance(pinned, dict) and isinstance(pinned_versions, dict):
+            candidate = {
+                **pinned,
+                "versions": {
+                    "research-evidence-gap-recovery": "v0.2",
+                    **pinned_versions,
+                },
+            }
+        if candidate not in tuple(
             research_capability_snapshot(
                 qualified_rendering=rendering,
                 attention_correction=correction,
@@ -103,7 +117,13 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         for key, value in pinned["versions"].items():
             enabled = (
                 True
-                if key in {"research-inspection-feedback", "html-inspection", "pdf-inspection"}
+                if key
+                in {
+                    "research-inspection-feedback",
+                    "html-inspection",
+                    "pdf-inspection",
+                    "research-evidence-gap-recovery",
+                }
                 else admitted.enable_brief_composition
                 if key == "brief-source-rights-correction"
                 else admitted.enable_attention_intelligence

@@ -40,22 +40,8 @@ def test_legacy_paraphrase_reproduces_browser_failure(monkeypatch):
 
 
 async def stable_fixture(monkeypatch, mode="search"):
-    values = await configured(monkeypatch, mode, capacity="v0.2")
+    values = await configured(monkeypatch, mode, capacity="v0.2", gap_version="v0.2")
     execution, record, sessions, model, tools = values
-    versions = sessions.value.start.versions.model_copy(
-        update={
-            "capability_versions": {
-                **sessions.value.start.versions.capability_versions,
-                "research-evidence-gap-recovery": "v0.2",
-            }
-        }
-    )
-    sessions.value = sessions.value.model_copy(
-        update={"start": sessions.value.start.model_copy(update={"versions": versions})}
-    )
-    record = record.model_copy(
-        update={"snapshot": record.snapshot.model_copy(update={"versions": versions})}
-    )
     original = model.generate
 
     async def select(request, output_type):

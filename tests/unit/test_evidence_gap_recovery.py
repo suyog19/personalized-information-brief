@@ -80,6 +80,8 @@ class GapModel:
 
 
 async def configured(monkeypatch, mode, *, capacity="v0.1", gap_version="v0.1"):
+    from pib.application.research_capabilities import research_capability_snapshot
+
     execution, launch, _, _, old_model, sessions, sources = fixture(monkeypatch)
     launch = launch.model_copy(
         update={
@@ -89,7 +91,7 @@ async def configured(monkeypatch, mode, *, capacity="v0.1", gap_version="v0.1"):
                         update={
                             "capability_versions": {
                                 "research-finishing-capacity": capacity,
-                                "research-evidence-gap-recovery": gap_version,
+                                "research-evidence-gap-recovery": "v0.1",
                                 "evidence-sufficiency": "v0.1",
                                 "research-revision": "v0.2",
                             }
@@ -99,6 +101,23 @@ async def configured(monkeypatch, mode, *, capacity="v0.1", gap_version="v0.1"):
             )
         }
     )
+    if gap_version == "v0.2":
+        launch = launch.model_copy(
+            update={
+                "start": launch.start.model_copy(
+                    update={
+                        "input": {
+                            **launch.start.input,
+                            "research_capabilities": research_capability_snapshot(
+                                inspection_feedback=False,
+                                html_selection=False,
+                                pdf_inspection=False,
+                            ),
+                        }
+                    }
+                )
+            }
+        )
     sessions.value = launch
     model = GapModel(old_model.proposal, sources, mode)
     execution.model = model

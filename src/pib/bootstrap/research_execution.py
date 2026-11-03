@@ -387,7 +387,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "research-review-audit-repair": "v0.1",
             "brief-qualification-rendering": "v0.1",
             "research-reference-repair": "v0.2",
-            "research-evidence-gap-recovery": "v0.2",
+            "research-evidence-gap-recovery": "v0.1",
             "platform-iam": "v0.3",
             **(
                 {"research-personalization": "v0.1"} if program.personalization_approval_ref else {}

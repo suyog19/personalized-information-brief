@@ -169,7 +169,8 @@ allowance or recovery pass. Legacy executions do not inherit changed semantics.
 
 ## Evidence-gap references v0.2 (3 November 2026)
 
-New admissions pin `research-evidence-gap-recovery:v0.2`. Application-derived,
+New admissions pin `research-evidence-gap-recovery:v0.2` in the existing durable
+Research capability snapshot; the root Runtime envelope retains v0.1. Application-derived,
 review-bound requirement references select the existing material outstanding audit
 entries; Research descriptions may paraphrase them. This does not change the
 reviewer's judgments, evidence authority, or independent publication veto.
