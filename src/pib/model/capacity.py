@@ -100,7 +100,7 @@ def operation_role(output_type: type[BaseModel]) -> Role:
         "AttentionReview",
     }:
         return "evaluation"
-    if names & {"FinalBriefContent", "RenderingResponse"}:
+    if names & {"FinalBriefContent", "QualifiedBriefContent", "RenderingResponse"}:
         return "composition"
     if names & {
         "FulfilmentProposal",
