@@ -106,12 +106,20 @@ A newly admitted `research-review-audit-repair: v0.1` execution may request one 
 The correction cannot strengthen the verdict, discard prior caveats/issues or material requirements, promote an unsupported claim or previously unestablished requirement, remove a negative faithfulness/summary/qualification judgment, or alter the stopping judgment. Every original provenance, sufficiency, review, privacy, source-rights and publication check still applies. A second invalid response stops; a provider/admission failure is not retried here. The existing explicit settled-failure retest gate recognizes the changed audit-repair component; it grants no replay of uncertain paid operations and no mutation of a terminal predecessor.
 
 This local candidate requires cross-boundary engineering review before promotion. It does not resolve the separate conflict between mandatory exact qualification strings and restricted source wording.
-## Acquisition feedback extension v0.1
+## Acquisition feedback extension v0.2 (optional admission)
 
-New admissions pin `research-inspection-feedback:v0.1`. Failed inspection history
-may retain safe exact request parameters, technical failure category, returned
-section locators and a deterministic prior-attempt reference. These are untrusted
+New admissions pin `research-inspection-feedback:v0.2`. Failed inspection history
+may retain safe exact request parameters, technical failure category, tool receipt
+reference and a deterministic prior-attempt reference. Source-derived locators are
+retained only in existing inspection receipts with full current source-rights,
+operation-permission and retention dependencies, never fabricated observations.
+Existing storage/checkpoint and model-release fences revalidate these dependencies
+across resumption. The optional model-facing projection has a cumulative 12,288
+escaped-JSON-byte budget, deduplicates menus and explains omissions, while keeping
+mandatory requirements/evidence/review context intact. These are untrusted
 acquisition metadata, never inspected factual evidence, authorization or a retry
 grant. Research chooses whether to change tactics, reinspect or stop. Existing
 review, recovery bounds and publication vetoes are unchanged. Legacy admissions
-do not inherit the extension. See [implementation and compatibility](../implementation/acquisition-feedback-v0.1.md).
+do not inherit the extension. Legacy optional v0.1 remains readable but unattributed
+source menus are withheld. No historic record or operation identity is rewritten.
+See [implementation and compatibility](../implementation/acquisition-feedback-v0.1.md).

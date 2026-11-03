@@ -1,4 +1,4 @@
-# Acquisition feedback and attempt tracking v0.1
+# Acquisition feedback and attempt tracking (admission v0.2)
 
 F03/F07 Correction 1, based on main `979a476c139a539d00a6da22d469a6f6beb8add0`.
 No live source/model execution, historical retry, deployment or financial changes.
@@ -11,7 +11,7 @@ record of prior attempts. Correction belongs at the existing inspector/history
 boundary; Research retains semantic next-action selection. No new agent, pipeline,
 recovery allowance, table or dependency is needed.
 
-New optional admission snapshots pin `research-inspection-feedback:v0.1`; the
+New optional admission snapshots pin `research-inspection-feedback:v0.2`; the
 shared Runtime/programme version envelope is unchanged. Only these executions send
 the optional `InspectRequest.feedback_version` and project unsuccessful results
 into `ResearchHistoryItem.inspection`. The adapter classifies section mismatch,
@@ -19,9 +19,10 @@ unsupported format, transport failure, other unavailability and denial. Transpor
 failure is not proof of a transient condition and grants no retry authority.
 No raw HTTP response, exception, private address or credential is exposed.
 
-The history entry reuses its existing status and request fingerprint. It carries
-safe request parameters, at most 50 safe headings of at most 200 characters, and
-an optional `duplicate_ref`. Identity uses Pydantic-normalized URL, offset, exact
+The durable history entry reuses its existing status and request fingerprint. It
+carries safe request parameters, an optional `duplicate_ref`, and a tool operation
+reference. Source-derived headings live only in the existing authority-bearing
+inspection receipt, not a second copy in history. Identity uses normalized URL, offset, exact
 section and window size; only fragment and feedback opt-in are excluded. Query
 order and exact section spelling remain significant. Identity is advisory: no
 dispatch is suppressed, restarted or automatically retried. This avoids wrongly
@@ -37,8 +38,39 @@ Self-challenge: a duplicate flag cannot prove futility; a transport flag cannot
 prove transience; headings may contain sensitive text or hostile instructions.
 Therefore duplicate handling is advisory, headings remain untrusted locators,
 existing privacy screening applies, and failed attempts retain no evidence refs.
-This author self-challenge is not independent review. Cross-boundary Research,
-Evidence and Product/Platform review is recommended before owner acceptance.
+The two independent Major findings on `05c62fc` were reproduced before correction:
+three large Unicode menus produced 361,934 model-facing history bytes and an
+unpaid pre-dispatch context failure; disabling Admin storage after acquisition
+did not revalidate the failed menu. The revised boundary addresses both below.
+
+## Bounded projection and retained-source authority
+
+The deterministic model projection has a cumulative **12,288-byte optional
+feedback budget**, measured using actual default JSON escaping (including
+non-BMP Unicode). It preserves every mandatory history field. Attempt identity
+and safe request details precede whole exact headings; distinct menus share the
+remaining space round-robin, newest first. Identical final-URL/menu pairs appear
+only once. Explicit omission/count notes explain compaction, unavailable authority
+and duplicate menus. Durable attempts and operation fingerprints are not compacted.
+No user requirements, evidence or review context are removed to make room.
+
+Failed menus opt into `InspectionResult.metadata_version:v0.1`, carrying the
+existing full source lineage, operation permissions, rights refs and retention
+deadline, with **no observation**. Existing SQL source-storage fences cover receipt
+admission and later checkpoints/operations. Owner-scoped receipt loading and the
+existing pre/post model-release guard check current rights and retention. Failed
+menus additionally require currently enabled Admin fetch/inspect/store permission
+where their acquisition depended on it. These pure retained-lineage checks do not
+refetch sources or call robots/network at each model decision. Tool replay still
+uses the established full revalidation path. Denial preserves the safe financial
+receipt and charge, without retaining newly rejected source content.
+
+Legacy optional v0.1 admissions remain readable. Their old unattributed menus are
+not projected; new v0.1 inspections return category without a source menu. No old
+record is rewritten or granted fabricated authority. Absent-feedback admissions
+and successful observation/provenance semantics remain unchanged. A revoked or
+expired retained dependency blocks continued content use under existing fences;
+this increment does not introduce another recovery mechanism.
 
 ## Compatibility and overhead
 
@@ -49,11 +81,30 @@ in the existing bounded 40-entry Runtime working state and participates in the
 existing investigation fingerprint. Prompt attribution gains an opt-in suffix.
 Rollback must use a compatible reader for new history, without deleting records.
 
-Added model calls, tool actions, dependencies and tables: zero. The new guidance
-is approximately 120 tokens. Typical fixture feedback is a few hundred characters;
-menus add up to 50 x 200 characters plus a bounded URL/request per failed attempt.
-Actual context/token admission remains authoritative. No paid efficiency or
+Added model calls, tool actions, dependencies and tables: zero. Each model-context
+assembly/release reads the existing owner-scoped receipts and source fence; at
+most 40 receipts enter projection. Receipt envelopes are limited to the existing
+60,000-byte tool result boundary by omitting optional whole headings if needed.
+There is one durable menu copy per inspection receipt; no new persistence store.
+Prompt guidance and optional feedback add bounded input, not a fixed token count:
+12,288 escaped bytes is a conservative token upper bound, usually much less.
+Normal overall context/token/financial admission remains authoritative; mandatory
+context alone or combined near its existing limit can still be rejected. This is
+not a guarantee that arbitrary evidence/history fits. No paid efficiency or
 coverage improvement is claimed.
+
+Measured history bytes (small fixed mandatory test history, JSON ASCII escaping):
+
+| Attempts | Repeated ASCII menu | Repeated Unicode menu | Unicode optional delta |
+| --- | ---: | ---: | ---: |
+| 1 | 10,630 | 12,397 | 12,259 |
+| 3 | 11,638 | 11,023 | 10,609 |
+| 12 | 13,786 | 13,180 | 11,522 |
+| 40 | 17,656 | 17,524 | 11,974 |
+
+Forty distinct Unicode menus: 17,476 total history bytes / 11,926 optional bytes.
+The enforceable 12,288-byte bound covers any valid 40-entry projection, including
+long request fields; these fixture totals are measurements, not global totals.
 
 ## Scenario / test / evidence matrix
 
@@ -76,6 +127,10 @@ the authoritative broader witnesses. The first PostgreSQL pass emitted one test
 fixture enum-serialization warning, corrected by using `RunStatus.RUNNING`.
 
 Commands: `python -m pytest tests/unit/test_inspection_feedback.py -q`;
+`python -m pytest tests/unit/test_inspection_feedback_bounds.py
+tests/unit/test_inspection_metadata_authority.py -q -s`;
+`python -m pytest tests/integration/test_inspection_metadata_storage.py
+tests/integration/test_global_source_storage_postgres.py -q`;
 `python -m pytest tests/integration/test_inspection_feedback_checkpoint.py
 tests/integration/test_postgres_runtime.py tests/integration/test_guarded_model_accounting.py
 tests/integration/test_integrated_research_storage.py tests/integration/test_research_budget_freeze.py -q`;

@@ -579,5 +579,6 @@ calls were made. [Owner-confirmed browser acceptance evidence](docs/implementati
 
 Product Track outcomes and deferred work: [canonical follow-up register](docs/product/product-reliability-and-personalization-followups-2026-11-03.md).
 **Acquisition feedback candidate:** new Research admissions preserve safe failed-inspection
-parameters and section menus in existing history, with advisory duplicate identity.
+parameters and advisory duplicate identity. Source-authorized menus are projected
+from existing receipts within a cumulative 12,288-byte feedback budget.
 [Scope, compatibility and verification](docs/implementation/acquisition-feedback-v0.1.md).

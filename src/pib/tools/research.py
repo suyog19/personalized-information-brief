@@ -85,7 +85,7 @@ class SearchResult(Contract):
 
 
 class InspectRequest(Contract):
-    feedback_version: Literal["v0.1"] | None = Field(
+    feedback_version: Literal["v0.1", "v0.2"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     url: HttpUrl
@@ -108,6 +108,10 @@ class OriginalNavigationLocator(Contract):
 
 
 class InspectionResult(Contract):
+    sections_omitted: int = Field(default=0, ge=0, le=50, exclude_if=lambda v: not v)
+    metadata_version: Literal["v0.1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     failure_category: (
         Literal[
             "SECTION_UNAVAILABLE",

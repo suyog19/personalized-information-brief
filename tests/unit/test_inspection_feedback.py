@@ -22,7 +22,7 @@ def request(**changes):
         {
             "url": "https://source.example/doc",
             "section": "Missing",
-            "feedback_version": "v0.1",
+            "feedback_version": "v0.2",
             **changes,
         }
     )
@@ -37,7 +37,7 @@ def test_optional_admission_snapshot_preserves_legacy_envelope_and_opt_in(monkey
             update={"input": {**launch.start.input, "research_capabilities": snapshot}}
         )
         assert component_versions(start).get("research-inspection-feedback") == (
-            "v0.1" if enabled else None
+            "v0.2" if enabled else None
         )
         assert start.versions.model_dump(mode="json") == before
     # A legacy optional snapshot cannot inherit an envelope flag either.
@@ -136,7 +136,7 @@ def test_denied_metadata_and_sensitive_locators_are_not_projected():
         }
     )
     _, feedback = inspection_feedback(request(), missing, ())
-    assert feedback.sections == ("Evidence",)
+    assert feedback.sections == ()  # Source-derived menus live only in admitted receipts.
     _, feedback = inspection_feedback(
         request(url="https://source.example/?api_key=secret"), missing, ()
     )
@@ -194,13 +194,19 @@ def test_next_decision_receives_failed_attempt_after_checkpoint_and_can_reinspec
 ):
     async def exercise():
         execution, launch, _, _, model, sessions, sources = fixture(monkeypatch)
-        caps = {"research-inspection-feedback": "v0.1"} if enabled else {}
+        caps = {"research-inspection-feedback": "v0.2"} if enabled else {}
         versions = launch.start.versions.model_copy(update={"capability_versions": caps})
         launch = launch.model_copy(
             update={"start": launch.start.model_copy(update={"versions": versions})}
         )
         sessions.value = launch
         inputs, requests = [], []
+        retained_metadata = {}
+
+        async def inspection_metadata(*args):
+            return retained_metadata
+
+        sessions.inspection_metadata = inspection_metadata
 
         async def generate(req, output_type):
             assert issubclass(output_type, ResearchDecision)
@@ -233,6 +239,8 @@ def test_next_decision_receives_failed_attempt_after_checkpoint_and_can_reinspec
                 result = await inspector(page).inspect(
                     InspectRequest.model_validate(req.arguments), req.operation_ref
                 )
+                if result.metadata_version:
+                    retained_metadata[req.operation_ref] = result
                 return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0)
 
         monkeypatch.setattr(module, "RuntimeTool", ControlledTool)

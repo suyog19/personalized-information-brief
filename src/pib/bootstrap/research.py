@@ -19,7 +19,11 @@ from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.final_briefs import PostgresFinalBriefs
 from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
 from pib.adapters.postgres.personal_research import PostgresPersonalResearch
-from pib.adapters.postgres.research_content import STORAGE_DENIED, PostgresResearchRuntimeRepository
+from pib.adapters.postgres.research_content import (
+    STORAGE_DENIED,
+    PostgresResearchRuntimeRepository,
+    SourceDependency,
+)
 from pib.adapters.postgres.research_execution import PostgresResearchSessions
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
 from pib.adapters.postgres.workbench import PostgresConversationHistory
@@ -62,7 +66,7 @@ from pib.memory.personalization import PersonalizationPort
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.model.ports import ModelPort
 from pib.persistence.final_briefs import PublishedBrief
-from pib.persistence.research_execution import ResearchProgram, SourcePermit, utc_now
+from pib.persistence.research_execution import ResearchProgram, utc_now
 from pib.runtime.execution import RuntimeService
 from pib.runtime.policy import fail, fingerprint
 from pib.source_directory import configured_source_directory
@@ -220,12 +224,12 @@ class AuthorizedResearchTools:
             timeout_seconds=min(60, self.configuration.program.limits.operation_timeout_seconds),
         )
 
-    def check_stored_source(self, permit: SourcePermit) -> None:
+    def check_stored_source(self, permit: SourceDependency) -> None:
         if not self.ready():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED)
         try:
             self.provider.check_source_lineage(
-                permit.source_lineage,
+                tuple(str(url) for url in permit.source_lineage),
                 permit.lineage_rights_refs,
                 display=permit.display_excerpt,
                 permissions=permit.operation_permissions,
@@ -290,6 +294,9 @@ class AuthorizedResearchTools:
         if not self.ready():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_RIGHTS_CONFIGURATION_REVOKED")
         await self.sessions.retained_record(principal, run_ref)
+        # This reuses the SQL storage fence plus pure current lineage checks;
+        # it does not refetch sources or create evidence for failed menus.
+        await self.sessions.inspection_metadata(principal, run_ref)
         permits = await self.sessions.permits(principal, run_ref)
         sources = await self.sessions.observations(principal, run_ref)
         try:

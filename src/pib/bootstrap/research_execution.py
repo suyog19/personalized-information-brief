@@ -24,6 +24,7 @@ from pib.agents.research.discovery import (
     historical_source_leads,
 )
 from pib.agents.research.fulfilment import assess_fulfilment
+from pib.agents.research.inspection_feedback import project_history
 from pib.agents.research.models import (
     DirectoryResearchDecision,
     InspectionAttempt,
@@ -150,7 +151,10 @@ RESEARCH_DEFINITION = AGENT_VERSION
 
 
 def inspection_feedback(
-    request: InspectRequest, result: InspectionResult, history: tuple[ResearchHistoryItem, ...]
+    request: InspectRequest,
+    result: InspectionResult,
+    history: tuple[ResearchHistoryItem, ...],
+    operation_ref: str | None = None,
 ) -> tuple[str, InspectionAttempt]:
     """Project unsuccessful attempts without promoting locators to evidence.
 
@@ -170,7 +174,6 @@ def inspection_feedback(
         None,
     )
     safe_request = None
-    sections: tuple[str, ...] = ()
     if result.status != SourceToolStatus.DENIED:
         try:
             admitted_url(str(request.url))
@@ -178,20 +181,13 @@ def inspection_feedback(
                 safe_request = InspectRequest.model_validate(parameters)
         except (SourceDenied, ValueError):
             pass
-        if safe_request is not None and result.failure_category == "SECTION_UNAVAILABLE":
-            sections = tuple(
-                name
-                for name in result.sections
-                if name.strip()
-                and len(name) <= 200
-                and not contains_research_secret_or_payment_data(name)
-            )
     return identity, InspectionAttempt(
+        version="v0.2" if request.feedback_version == "v0.2" else "v0.1",
+        tool_operation_ref=operation_ref if result.metadata_version else None,
         request=safe_request,
         failure_category="DENIED"
         if result.status == SourceToolStatus.DENIED
         else result.failure_category,
-        sections=sections,
         duplicate_ref=previous,
     )
 
@@ -1118,7 +1114,7 @@ class ResearchExecution:
             except BaseException as error:
                 outcomes[request.operation_ref] = error
         candidates = {str(item.url): item for item in context.candidates}
-        history = list(context.history)
+        history = [ResearchHistoryItem.model_validate(h) for h in state.get("history", [])]
         failure: BaseException | None = None
         for request, choice in zip(requests, choices, strict=True):
             capability = next(
@@ -1673,9 +1669,18 @@ class ResearchExecution:
                 data=lookup_data,
             ),
         )
+        metadata_loader = getattr(self.sessions, "inspection_metadata", None)
+        metadata = (
+            await metadata_loader(principal, run_ref)
+            if metadata_loader is not None and any(h.inspection for h in history)
+            else {}
+        )
+        model_history = (
+            project_history(history, metadata) if any(h.inspection for h in history) else history
+        )
         context = ResearchInput(
-            inspection_feedback_version="v0.1"
-            if optional_versions.get("research-inspection-feedback") == "v0.1"
+            inspection_feedback_version=optional_versions.get("research-inspection-feedback")
+            if optional_versions.get("research-inspection-feedback") in {"v0.1", "v0.2"}
             else None,
             gap_recovery=gap_original.review.sufficiency if gap_original else None,
             # Advice is the immutable admitted snapshot, not a mutable lookup result.
@@ -1736,7 +1741,7 @@ class ResearchExecution:
             candidates=tuple(
                 ResearchCandidate.model_validate(item) for item in working.get("candidates", [])
             ),
-            history=history,
+            history=model_history,
             evaluator_objections=tuple(working.get("objections", [])),
             correction_feedback=correction_feedback,
             remaining_actions=remaining,
@@ -2466,7 +2471,11 @@ class ResearchExecution:
                     "offset": decision.offset,
                     "max_characters": 6000,
                     "section": decision.section,
-                    **({"feedback_version": "v0.1"} if context.inspection_feedback_version else {}),
+                    **(
+                        {"feedback_version": context.inspection_feedback_version}
+                        if context.inspection_feedback_version
+                        else {}
+                    ),
                 },
             )
             operation_ref = request.operation_ref
@@ -2616,7 +2625,8 @@ class ResearchExecution:
                 inspection_key, attempt = inspection_feedback(
                     InspectRequest.model_validate(request.arguments),
                     result_inspection,
-                    context.history,
+                    history,
+                    operation_ref,
                 )
             next_history.append(
                 ResearchHistoryItem(
@@ -2644,7 +2654,13 @@ class ResearchExecution:
                 specializations=context.selected_specializations,
             )
         )
-        context = context.model_copy(update={"history": tuple(next_history[-40:])})
+        context = context.model_copy(
+            update={
+                "history": project_history(tuple(next_history[-40:]), metadata)
+                if any(h.inspection for h in next_history)
+                else tuple(next_history[-40:])
+            }
+        )
         proposal = (
             gap_original.proposal
             if working.get("gap_recovery_declined") and gap_original is not None

@@ -53,6 +53,7 @@ from pib.runtime.records import (
 )
 from pib.specialization import SkillCatalogSnapshot, SkillRef, validate_selection
 from pib.specialization.consumption import SkillSelection
+from pib.tools.research import InspectionResult
 
 
 def validate_platform_skill_receipt(
@@ -197,6 +198,36 @@ class PostgresResearchSessions:
                 )
             ).fetchall()
         return tuple(SourcePermit.model_validate(row["body"]) for row in rows)
+
+    async def inspection_metadata(
+        self, principal: Principal, run_ref: str
+    ) -> dict[str, InspectionResult]:
+        """Owner-scoped existing receipts, admitted at the same retained-content fence."""
+        async with self.database.transaction() as cx:
+            await retained_run(cx, owner_scope(principal), run_ref)
+            rows = await (
+                await cx.execute(
+                    "SELECT o.operation_ref,o.record->'result'->'content' AS content "
+                    "FROM pii.operations o JOIN pii.research_runs r ON r.runtime_run_ref=o.run_id "
+                    "WHERE r.owner_scope=%s AND r.run_ref=%s "
+                    "AND o.record->>'kind'='TOOL' AND o.record->>'status'='SUCCEEDED' "
+                    "AND o.record->'attribution'->>'tool'='research.inspect' "
+                    "AND o.record->'result'->'content'->>'metadata_version'='v0.1' "
+                    "ORDER BY o.operation_ref LIMIT 40",
+                    (owner_scope(principal), run_ref),
+                )
+            ).fetchall()
+            if rows:
+                await require_source_storage(
+                    cx,
+                    principal,
+                    run_ref=run_ref,
+                    source_check=self.source_storage_check,
+                    metadata_only=True,
+                )
+        return {
+            row["operation_ref"]: InspectionResult.model_validate(row["content"]) for row in rows
+        }
 
     async def financial_status(self, principal: Principal, run_ref: str) -> ResearchFinancialStatus:
         """Prove settled operation identities without reading model/source content."""

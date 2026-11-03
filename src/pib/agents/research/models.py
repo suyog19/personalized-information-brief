@@ -44,7 +44,12 @@ class ResearchCandidate(Contract):
 class InspectionAttempt(Contract):
     """Bounded acquisition feedback, never evidence or permission to retry."""
 
-    version: Literal["v0.1"] = "v0.1"
+    version: Literal["v0.1", "v0.2"] = "v0.1"
+    tool_operation_ref: Reference | None = Field(default=None, exclude_if=lambda v: v is None)
+    omitted_sections: int = Field(default=0, ge=0, le=50, exclude_if=lambda v: not v)
+    feedback_note: (
+        Literal["COMPACTED", "MENU_PARTIAL", "DUPLICATE_MENU", "SOURCE_METADATA_UNAVAILABLE"] | None
+    ) = Field(default=None, exclude_if=lambda v: v is None)
     request: InspectRequest | None = Field(default=None, exclude_if=lambda value: value is None)
     failure_category: (
         Literal[
@@ -142,7 +147,7 @@ class HistoricalSourceLead(Contract):
 
 
 class ResearchInput(Contract):
-    inspection_feedback_version: Literal["v0.1"] | None = Field(
+    inspection_feedback_version: Literal["v0.1", "v0.2"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     gap_recovery: SufficiencyReview | None = Field(
