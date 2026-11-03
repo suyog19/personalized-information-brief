@@ -308,7 +308,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "brief-qualification-rendering": "v0.1",
             "research-reference-repair": "v0.1",
             "research-evidence-gap-recovery": "v0.1",
-            "platform-iam": "v0.2",
+            "platform-iam": "v0.3",
             **(
                 {"research-personalization": "v0.1"} if program.personalization_approval_ref else {}
             ),
@@ -552,7 +552,8 @@ class ResearchBudgetOperations:
                 operation.operation_ref,
                 float(usage_delta.get("cost_usd", 0)),
             )
-        await self._record_usage(principal, operation, usage_delta or {})
+        if operation.status != OperationStatus.DEFERRED:
+            await self._record_usage(principal, operation, usage_delta or {})
         if storage_error is not None:
             raise storage_error
 

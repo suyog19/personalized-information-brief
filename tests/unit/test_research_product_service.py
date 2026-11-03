@@ -169,7 +169,9 @@ class Orchestrator:
         if not self.no_runtime_ack:
             self.sessions.runtime = SimpleNamespace(
                 working_state={},
-                snapshot=SimpleNamespace(status="RUNNING", usage=ResourceUsage(), error=None),
+                snapshot=SimpleNamespace(
+                    status="RUNNING", usage=ResourceUsage(), error=None, dependency_wait=None
+                ),
                 created_at=datetime.now(UTC),
                 updated_at=datetime.now(UTC),
             )

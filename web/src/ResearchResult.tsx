@@ -96,7 +96,8 @@ export function ResearchSummary({ run }: { run: ResearchView }) {
   return <div className="research-summary">
     <p role="status">{run.status === 'FAILED' && run.publication_stopped_at === 'ATTENTION' ? 'Reviewed research · final brief not published' : run.status === 'FAILED' ? 'Technical failure' : completed && !published ? 'Research completed · publication withheld' : completed && !deliverable ? 'Research completed · briefing unavailable' : completed ?
       run.outcome?.assessment === 'SUFFICIENT' ? 'Supported result' : run.outcome?.assessment === 'PARTIAL' ? 'Partial result' : 'Inconclusive result' :
-      run.status === 'QUEUED' ? 'Research queued' : run.status === 'RUNNING' ? 'Research in progress' : run.status.toLowerCase().replaceAll('_', ' ')}</p>
+      run.waiting_for_authority ? 'Research paused temporarily' : run.status === 'QUEUED' ? 'Research queued' : run.status === 'RUNNING' ? 'Research in progress' : run.status.toLowerCase().replaceAll('_', ' ')}</p>
+    {run.waiting_for_authority && <p>Authorization is temporarily unavailable. Your progress is preserved. PIB will check again within a bounded recovery period; you can cancel this run.</p>}
     {activeResearch(run) && <p>You can leave and return. This run will be retained for the accepted intent.</p>}
     {run.error && <p>{run.error}</p>}
     {run.final_brief_status === 'WITHHELD' && <p role="status">A final brief could not be prepared faithfully. The evaluated research below is retained.</p>}
@@ -145,7 +146,7 @@ export function ResearchResult({ token, id, etag, onExpired }: { token: string; 
         const next = await readResearch(id, token, controller.signal)
         if (controller.signal.aborted) return
         setValue(next)
-        if (activeResearch(next.run)) timer = setTimeout(poll, 1500)
+        if (activeResearch(next.run)) timer = setTimeout(poll, 5000)
       } catch (cause) { if (!controller.signal.aborted) { setValue(null); failure(cause) } }
     }
     void poll()

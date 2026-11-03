@@ -89,8 +89,20 @@ class AuthorizationFailureDiagnostics(Contract):
     attempt: int = Field(ge=0, le=3)
     http_status: int | None = Field(default=None, ge=100, le=599)
     server_request_id: str | None = Field(
-        default=None, pattern=r"^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$"
+        default=None,
+        pattern=r"^(?:[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}|[A-Za-z0-9+/]{10,64}={1,2})$",
     )
+    retry_after_seconds: float | None = Field(default=None, ge=0, le=86400, allow_inf_nan=False)
+    response_kind: Literal["TRANSIENT", "QUOTA", "ACCESS", "UNKNOWN"] = "UNKNOWN"
+    service_error_type: (
+        Literal[
+            "TooManyRequestsException",
+            "ThrottlingException",
+            "LimitExceededException",
+            "QuotaExceededException",
+        ]
+        | None
+    ) = None
 
 
 class ControlError(Contract):

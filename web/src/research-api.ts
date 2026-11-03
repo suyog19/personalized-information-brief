@@ -9,6 +9,7 @@ export type Development = {
   time: { state: string; effective_from?: string | null; effective_until?: string | null; planned_for?: string | null; source_published_at?: string | null; source_corrected_at?: string | null; qualification: string }
 }
 export type ResearchView = {
+  waiting_for_authority?: boolean; retry_at?: string
   developments?: Development[]
   knowledge_commit?: 'COMMITTED' | 'CONFLICT' | 'WITHHELD' | null
   knowledge_proposal?: unknown

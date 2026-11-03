@@ -63,7 +63,7 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
           setValue(null); setError('The requested saved run is unavailable. No other attempt was substituted.'); return
         }
         setValue(result)
-        if (activeResearch(result.research)) timer = setTimeout(poll, 1500)
+        if (activeResearch(result.research)) timer = setTimeout(poll, 5000)
       } })
       .catch(cause => {
         if (controller.signal.aborted) return

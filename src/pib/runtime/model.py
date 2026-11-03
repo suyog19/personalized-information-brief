@@ -21,7 +21,7 @@ from pib.model.wire_schema import accounting_schema_bytes, wire_schema_evidence
 from pib.observability.models import TelemetryEvent
 from pib.observability.ports import TelemetryPort
 from pib.runtime.persistence import RuntimeOperationRepository
-from pib.runtime.policy import fail, fingerprint, retryable
+from pib.runtime.policy import authority_unavailable, fail, fingerprint, retryable
 from pib.runtime.records import OperationKind, OperationStatus, RuntimeOperationRecord
 
 
@@ -300,12 +300,23 @@ class DurableModelGateway:
         failed = RuntimeOperationRecord.model_validate(
             {
                 **operation.model_dump(),
-                "status": OperationStatus.FAILED,
+                "status": OperationStatus.DEFERRED
+                if (
+                    self.versions.capability_versions.get("platform-iam") == "v0.3"
+                    and authority_unavailable(error.error)
+                    and evidence is not None
+                    and evidence.phase == "BEFORE_DISPATCH"
+                )
+                else OperationStatus.FAILED,
                 "error": error.error,
                 "error_code": error.error.code,
                 "attribution": attribution,
             }
         )
+        if failed.status == OperationStatus.DEFERRED:
+            # Keep both reservations. No paid dispatch or financial disposition
+            # occurred; the exact claim may continue after fresh authorization.
+            usage.pop("cost_usd", None)
         await self.repository.finish_operation(self.principal, failed, usage)
         if (
             error.error.diagnostics is not None
