@@ -47,7 +47,29 @@ legacy paid hash refusal, same-budget wiring and per-dispatch single-attempt gua
 A PostgreSQL test reads the diagnostic event and proves raw/owner prose absent.
 Existing knowledge integration and Dapr workflows preserve restore/IAM, consent,
 source/version, independent semantic/Fidelity and atomic persistence boundaries.
-These fixtures are control-path evidence only. One owner-confirmed fresh first-
-person statement will be submitted through the normal UI after independent review;
-the old persona and its veto remain untouched. Successful storage is not claimed
-until visible persisted knowledge is verified after refresh/reauthentication.
+These fixtures are control-path evidence only. Independent boundary review found
+no blocking privacy or authority issues. A fresh owner-confirmed first-person
+professional-interests statement passed live privacy review (PERMIT/PERMITTED),
+existing management review/Fidelity and atomic commit. Its attributed knowledge
+was visible through the normal UI after refresh and owner reauthentication.
+Automatic learning remained disabled; knowledge use remained enabled. The old
+persona and its veto were untouched.
+
+A subsequent normal UI Kubernetes/Ray investigation admitted one explicit
+narrative at generation 7. Content-free reconstruction of the advisory payload
+matched the admitted context fingerprint; five personalized Research calls
+succeeded. The next operation failed BEFORE_DISPATCH after platform IAM returned
+HTTP 429 across its three bounded attempts (PLATFORM_AUTHORIZATION_UNAVAILABLE).
+No Research Review, final Fidelity or publication was reached. All new paid calls
+completed and the failed operation settled at zero; no uncertain operation was
+replayed. Existing terminal-run/rerun fences provide no supported continuation
+for this case. Independent inspection confirmed that limitation. No terminal
+status, version, authorization or financial gate was altered to force recovery.
+
+The A/B comparison remains inconclusive; its stateless leg was not dispatched.
+The smallest next reliability task is safe continuation after temporary platform
+IAM unavailability, preserving completed paid work and fresh authorization.
+Focused IAM/accounting diagnostics added 58 passing existing regression tests.
+Incremental live cost including profile, intent and Research privacy calls was
+USD 0.180910; cumulative campaign exposure USD 13.822852, with historical
+USD 0.524488 reservations separate. No push, merge or shared deployment occurred.
