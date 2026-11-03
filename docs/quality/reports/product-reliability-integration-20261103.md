@@ -133,3 +133,33 @@ concurrent duplicate profiles or FULL. A successful dispatch is engineering CI
 evidence, not a waiver of draft/merge protections. Owner transition to ready and
 latest-head PR checks remain required before merge. No merge or shared deployment
 is authorized by this record.
+
+## Hosted FAST integration correction
+
+Initial INTEGRATION dispatch on `1cae2f4` passed web but found 35 Python failures.
+Thirty-four cascaded from the current QE mapping's stale whole-file digest for
+`tests/unit/test_research_tool_charge.py`; one fulfilment test expected the later
+foreign-citation error instead of the new earlier reference-closure rejection.
+
+The mapped tariff test's AST was independently compared with `04fdd2c` and is
+unchanged; appended source-revalidation regressions changed its file digest.
+Only that current COMPONENT_ONLY mapping digest and the existing derived coverage
+report's registry-input hash are reconciled. Meaning, authority, roles, acceptance
+and all historical execution/cohort/pilot receipts remain unchanged. The fulfilment
+test still requires rejection of historical evidence as current evidence; its
+message assertion now names the earlier precise validator. No production code or
+publication/evaluation rule changes. Independent review found no blocker in this
+narrow correction; 134 affected tests pass. Final hosted result belongs in the PR.
+
+An attempted complete local Linux run using the integration image stopped at
+collection because that image lacks jsonschema; no tests executed in that attempt.
+The existing fully provisioned FAST image is used for the corrected full check.
+
+The fully provisioned Linux image collected/runs the broader suite, but its
+read-only Windows worktree bind has an absolute Windows `.git` pointer, which
+Linux Git cannot resolve. A direct `git -C /workspace rev-parse HEAD` reproduced
+the failure; Git-provenance tests consequently fail. This isolated attempt was
+stopped and is not a full-suite PASS. The 134 affected tests passed in the native
+worktree with valid Git provenance. Hosted CI uses a real checkout and remains
+the complete-suite witness; no production/CI policy change is justified by the
+local mount limitation.
