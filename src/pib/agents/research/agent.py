@@ -249,18 +249,31 @@ def research_input_json(input: ResearchInput, *, directory: bool = False) -> str
 
 
 INSPECTION_FEEDBACK_GUIDANCE = """
-Inspection feedback v0.2: unsuccessful history.inspection entries are acquisition
+Inspection feedback v0.1: unsuccessful history.inspection entries are acquisition
 metadata, never evidence or permission. Use returned sections as exact locators.
 request_fingerprint compares URL/window/section; duplicate_ref identifies an identical
 earlier unsuccessful attempt, not a retry ban. Avoid unchanged failed requests unless
 relevant changed conditions justify reinspection. A transport failure may justify a
 later attempt but does not prove transience or authorize automatic retries. All rights,
 privacy, authorization, resources and existing recovery bounds still apply.
+"""
+
+INSPECTION_FEEDBACK_GUIDANCE_V02 = (
+    INSPECTION_FEEDBACK_GUIDANCE.replace("v0.1:", "v0.2:")
+    + """
 Optional feedback has a cumulative byte budget. COMPACTED or MENU_PARTIAL marks
 omission; DUPLICATE_MENU means the identical menu is represented elsewhere in history.
 SOURCE_METADATA_UNAVAILABLE means headings were not admitted; it is not source silence.
 Only supplied whole section strings are exact locators; never reconstruct omitted text.
 """
+)
+
+
+def inspection_feedback_guidance(input: ResearchInput) -> str:
+    if input.inspection_feedback_version == "v0.2":
+        return INSPECTION_FEEDBACK_GUIDANCE_V02
+    return INSPECTION_FEEDBACK_GUIDANCE if input.inspection_feedback_version else ""
+
 
 GAP_RECOVERY_GUIDANCE = """
 Evidence-gap recovery v0.1: this is the ONE follow-up pass of this investigation,
@@ -418,7 +431,7 @@ class ResearchAgent:
                 instructions=DECISION_INSTRUCTIONS
                 + RESEARCH_GUIDANCE
                 + RESEARCH_CONTRADICTION_GUIDANCE
-                + (INSPECTION_FEEDBACK_GUIDANCE if input.inspection_feedback_version else "")
+                + inspection_feedback_guidance(input)
                 + (DIRECTORY_GUIDANCE if input.curated_sources is not None else "")
                 + (specialization_instructions(input) if self._specialization is None else "")
                 + (GUIDANCE if input.advisory else "")
@@ -427,7 +440,11 @@ class ResearchAgent:
                 # The audit is context for a single bounded pass, never new evidence.
                 input_json=research_input_json(input, directory=True),
                 prompt_version=PROMPT_VERSION
-                + ("-inspection-feedback-v0.2" if input.inspection_feedback_version else "")
+                + (
+                    f"-inspection-feedback-{input.inspection_feedback_version}"
+                    if input.inspection_feedback_version
+                    else ""
+                )
                 + ("-personalization-v0.1" if input.advisory else "")
                 + ("-focused-v0.1" if input.focused_scope else "")
                 + ("-curated-directory-v0.2" if input.curated_sources is not None else "")
@@ -542,7 +559,7 @@ class ResearchAgent:
                     + (GUIDANCE if input.advisory else "")
                     + RESEARCH_GUIDANCE
                     + RESEARCH_CONTRADICTION_GUIDANCE
-                    + (INSPECTION_FEEDBACK_GUIDANCE if input.inspection_feedback_version else "")
+                    + inspection_feedback_guidance(input)
                     + (specialization_instructions(input) if self._specialization is None else "")
                     + (FOCUSED_GUIDANCE if input.focused_scope else "")
                     + (CORRECTION_GUIDANCE if input.correction_feedback is not None else "")
@@ -606,7 +623,11 @@ class ResearchAgent:
                         else ""
                     )
                     + ("-gap-recovery-v0.1" if input.gap_recovery is not None else "")
-                    + ("-inspection-feedback-v0.2" if input.inspection_feedback_version else "")
+                    + (
+                        f"-inspection-feedback-{input.inspection_feedback_version}"
+                        if input.inspection_feedback_version
+                        else ""
+                    )
                 ),
                 output_schema_version="research-world-synthesis-v0.1"
                 if world_synthesis

@@ -72,6 +72,16 @@ and successful observation/provenance semantics remain unchanged. A revoked or
 expired retained dependency blocks continued content use under existing fences;
 this increment does not introduce another recovery mechanism.
 
+Safe bounded v0.1 history and original decision/synthesis prompts remain byte-exact,
+so authorized retained operations preserve their request identities. If a legacy
+step already has a paid operation but its old context would need changing (for
+example unattributed source menus), continuation stops explicitly with
+`RESEARCH_LEGACY_FEEDBACK_CONTEXT_UNAVAILABLE`. The completed or ambiguous receipt
+and its charge are preserved; there is no redispatch, rewritten fingerprint or
+fabricated grant. Without such an operation, fresh decisions can use the safely
+withheld/compacted view. Exact legacy prompt requests and both STARTED/SUCCEEDED
+protected-context cases are covered by `test_inspection_feedback_legacy.py`.
+
 ## Compatibility and overhead
 
 Absent additive fields are omitted during serialization. Legacy admitted runs do

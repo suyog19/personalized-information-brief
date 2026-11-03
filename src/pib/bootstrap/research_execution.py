@@ -1678,6 +1678,28 @@ class ResearchExecution:
         model_history = (
             project_history(history, metadata) if any(h.inspection for h in history) else history
         )
+        if optional_versions.get("research-inspection-feedback") == "v0.1" and (
+            model_history != history
+        ):
+            lookup = getattr(self.operations, "operation", None)
+            if lookup is not None:
+                for suffix in (
+                    ":decide",
+                    ":propose",
+                    ":propose:reference-repair:1",
+                    ":review",
+                    ":review:audit-repair:1",
+                ):
+                    prior = await lookup(
+                        principal, record.snapshot.agent_run_id, action_ref + suffix
+                    )
+                    if prior is not None:
+                        # Never reinterpret a retained/ambiguous paid operation using
+                        # compacted or previously unattributed source context.
+                        raise fail(
+                            ErrorCategory.AUTHORIZATION_DENIED,
+                            "RESEARCH_LEGACY_FEEDBACK_CONTEXT_UNAVAILABLE",
+                        )
         context = ResearchInput(
             inspection_feedback_version=optional_versions.get("research-inspection-feedback")
             if optional_versions.get("research-inspection-feedback") in {"v0.1", "v0.2"}

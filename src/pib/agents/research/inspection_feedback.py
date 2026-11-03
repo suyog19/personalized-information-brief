@@ -30,6 +30,15 @@ def project_history(
     menus without an authority-bearing receipt are never promoted into this view.
     Whole exact headings are selected round-robin, newest distinct menus first.
     """
+    if (
+        all(
+            h.inspection is None or (h.inspection.version == "v0.1" and not h.inspection.sections)
+            for h in history
+        )
+        and feedback_bytes(history) <= FEEDBACK_BYTES
+    ):
+        # Keep authorized legacy request fingerprints byte-for-byte on resumption.
+        return history
     projected = list(history)
     indices = [i for i, h in enumerate(history) if h.inspection is not None]
     for i in indices:

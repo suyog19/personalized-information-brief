@@ -204,7 +204,6 @@ class PostgresResearchSessions:
     ) -> dict[str, InspectionResult]:
         """Owner-scoped existing receipts, admitted at the same retained-content fence."""
         async with self.database.transaction() as cx:
-            await retained_run(cx, owner_scope(principal), run_ref)
             rows = await (
                 await cx.execute(
                     "SELECT o.operation_ref,o.record->'result'->'content' AS content "
@@ -225,6 +224,8 @@ class PostgresResearchSessions:
                     source_check=self.source_storage_check,
                     metadata_only=True,
                 )
+            # Preserve the established source-fence-before-run-lock ordering.
+            await retained_run(cx, owner_scope(principal), run_ref)
         return {
             row["operation_ref"]: InspectionResult.model_validate(row["content"]) for row in rows
         }
