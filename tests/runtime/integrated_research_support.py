@@ -339,12 +339,12 @@ class ResearchModel(TestModel):
             ResearchReviewResponse,
             WorldResearchReviewResponse,
             WorldResearchReviewResponseV06,
-        } and not issubclass(output_type, ResearchReviewResponse):
+        } and not issubclass(output_type, (ResearchReviewResponse, ResearchDecision)):
             return await super().generate(request, output_type)
         value = json.loads(request.input_json)
         run_ref = value.get("run_ref") or value["proposal"]["outcome"]["run_ref"]
         await count_call(self.database, output_type.__name__, request.operation_ref, run_ref)
-        if output_type in {
+        if issubclass(output_type, ResearchDecision) or output_type in {
             ResearchDecision,
             DirectoryResearchDecision,
             ResearchPublication,
@@ -401,7 +401,7 @@ class ResearchModel(TestModel):
                 }
             else:
                 output = {"action": "finish", "skill": "synthesis", "summary": "Stop honestly"}
-            if output_type is DirectoryResearchDecision:
+            if issubclass(output_type, DirectoryResearchDecision):
                 output["curated_source_ids"] = ["synthetic-measurement"]
                 if output["action"] == "search":
                     output["gaps"] = ["Measured result"]

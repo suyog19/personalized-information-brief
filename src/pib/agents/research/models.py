@@ -6,6 +6,7 @@ from pydantic import AwareDatetime, Field, HttpUrl, JsonValue, model_validator
 
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.conversation import FocusedInvestigationScope
+from pib.core.evidence_gap_recovery import GapRecoveryClosure
 from pib.core.fulfilment import HistoricalResearchContext
 from pib.core.pdf import PdfPageProvenance
 from pib.core.research import (
@@ -157,6 +158,25 @@ class HistoricalSourceLead(Contract):
 
 
 class ResearchInput(Contract):
+    @model_validator(mode="after")
+    def gap_reference_alignment(self) -> "ResearchInput":
+        if self.gap_requirement_refs is not None and (
+            self.gap_recovery is None
+            or len(self.gap_requirement_refs) != len(self.gap_recovery.requirements)
+            or len([r for r in self.gap_requirement_refs if r])
+            != len({r for r in self.gap_requirement_refs if r})
+        ):
+            raise ValueError("gap references must align uniquely with the audit")
+        if self.gap_recovery_closure is not None and self.gap_requirement_refs is None:
+            raise ValueError("closure feedback requires recovery v0.2")
+        return self
+
+    gap_requirement_refs: tuple[Reference | None, ...] | None = Field(
+        default=None, max_length=40, exclude_if=lambda v: v is None
+    )
+    gap_recovery_closure: GapRecoveryClosure | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     pdf_inspection_version: Literal["v0.1"] | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
@@ -324,6 +344,16 @@ class DirectoryResearchDecision(ResearchDecision):
 
     curated_source_ids: tuple[Reference, ...] = Field(default=(), max_length=4)
     directory_gap_target: BriefText | None = None
+
+
+class GapResearchDecision(ResearchDecision):
+    """Recovery v0.2 wire; descriptions in gaps are advisory, refs select scope."""
+
+    requirement_refs: tuple[Reference, ...] = Field(default=(), max_length=20)
+
+
+class DirectoryGapResearchDecision(DirectoryResearchDecision):
+    requirement_refs: tuple[Reference, ...] = Field(default=(), max_length=20)
 
 
 class WorldSynthesisUpdates(Contract):

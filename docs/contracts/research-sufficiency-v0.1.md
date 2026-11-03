@@ -165,3 +165,15 @@ Existing authorization, retention, source rights, independent review/publication
 and financial/idempotency gates remain binding. No OCR, additional action/model
 allowance or recovery pass. Legacy executions do not inherit changed semantics.
 [Capability/security assessment](../implementation/bounded-pdf-inspection-v0.1.md).
+
+
+## Evidence-gap references v0.2 (3 November 2026)
+
+New admissions pin `research-evidence-gap-recovery:v0.2`. Application-derived,
+review-bound requirement references select the existing material outstanding audit
+entries; Research descriptions may paraphrase them. This does not change the
+reviewer's judgments, evidence authority, or independent publication veto.
+Zero-acquisition closure retains the original qualified review only behind unchanged
+evidence, no-prior-judgment and current-authority fences. New acquisition requires
+fresh synthesis and independent review. Legacy v0.1 requests remain exact.
+[Contract projection, closure, compatibility and verification](../implementation/evidence-gap-references-v0.2.md).

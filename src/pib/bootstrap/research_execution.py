@@ -59,7 +59,12 @@ from pib.application.workbench import ConversationHistoryPort
 from pib.application.world import WorldKnowledge, WorldResearchTool
 from pib.core.attention import AttentionNeed, AttentionProposalV04, attention_selection
 from pib.core.errors import ErrorCategory, PortError
-from pib.core.evidence_gap_recovery import material_gaps, recovery_remaining
+from pib.core.evidence_gap_recovery import (
+    GapRecoveryClosure,
+    material_gap_references,
+    material_gaps,
+    recovery_remaining,
+)
 from pib.core.final_brief import (
     COMPOSER_VERSION,
     FIDELITY_VERSION,
@@ -382,7 +387,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "research-review-audit-repair": "v0.1",
             "brief-qualification-rendering": "v0.1",
             "research-reference-repair": "v0.2",
-            "research-evidence-gap-recovery": "v0.1",
+            "research-evidence-gap-recovery": "v0.2",
             "platform-iam": "v0.3",
             **(
                 {"research-personalization": "v0.1"} if program.personalization_approval_ref else {}
@@ -1599,7 +1604,7 @@ class ResearchExecution:
         )
         if gap_original is not None:
             if (
-                optional_versions.get("research-evidence-gap-recovery") != "v0.1"
+                optional_versions.get("research-evidence-gap-recovery") not in {"v0.1", "v0.2"}
                 or working.get("gap_recovery_used") is not True
                 or gap_original.proposal.outcome.run_ref != run_ref
                 or not material_gaps(gap_original.review)
@@ -1744,6 +1749,12 @@ class ResearchExecution:
             if optional_versions.get("research-inspection-feedback") in {"v0.1", "v0.2"}
             else None,
             gap_recovery=gap_original.review.sufficiency if gap_original else None,
+            gap_requirement_refs=material_gap_references(gap_original.review)
+            if gap_original and optional_versions.get("research-evidence-gap-recovery") == "v0.2"
+            else None,
+            gap_recovery_closure=GapRecoveryClosure.model_validate(working["gap_recovery_closure"])
+            if working.get("gap_recovery_closure")
+            else None,
             # Advice is the immutable admitted snapshot, not a mutable lookup result.
             # Keep decision/replay inputs stable across optional configuration outages.
             # Current lifecycle and independent rights are checked at tool dispatch.
@@ -2225,7 +2236,74 @@ class ResearchExecution:
             if decision.action == "inspect"
             else []
         )
-        if gap_original is not None and decision.action != "finish":
+        if (
+            gap_original is not None
+            and optional_versions.get("research-evidence-gap-recovery") == "v0.2"
+        ):
+            closure_reason = None
+            if working.get("gap_recovery_declined"):
+                closure_reason = "ADMISSION_REFUSED"
+            elif decision.action == "finish":
+                closure_reason = "ACTION_ALLOWANCE_EXHAUSTED" if remaining == 0 else "MODEL_STOP"
+            elif decision.action not in {"search", "search_parallel", "inspect"}:
+                closure_reason = "UNSUPPORTED_ACTION"
+            else:
+                refs = getattr(decision, "requirement_refs", ())
+                allowed = {ref for ref in material_gap_references(gap_original.review) if ref}
+                if not refs or len(set(refs)) != len(refs) or not set(refs) <= allowed:
+                    closure_reason = "INVALID_REQUIREMENT_REFERENCE"
+                elif len(set(action_keys)) != len(action_keys) or any(
+                    key in working.get("investigation_action_keys", []) for key in action_keys
+                ):
+                    closure_reason = "DUPLICATE_ACTION"
+                elif len(action_keys) > remaining:
+                    closure_reason = "ACTION_ALLOWANCE_EXHAUSTED"
+            if closure_reason is not None:
+                closure = GapRecoveryClosure.model_validate(
+                    {
+                        "reason": closure_reason,
+                        "unused_actions": remaining,
+                        "tool_actions": int(working.get("gap_recovery_actions", 0)),
+                    }
+                )
+                working["gap_recovery_closure"] = closure.model_dump(mode="json")
+                context = context.model_copy(update={"gap_recovery_closure": closure})
+                if not closure.tool_actions and not working.get("gap_recovery_declined"):
+                    # No rollback of acquisition or attempted fresh judgment, including
+                    # a receipt whose paid outcome is ambiguous after an interruption.
+                    actual = await self.sessions.observations(principal, run_ref)
+                    if {o.observation_ref for o in actual} != set(
+                        working["gap_recovery_observation_refs"]
+                    ):
+                        raise fail(ErrorCategory.INVALID_OPERATION, "GAP_BASELINE_EVIDENCE_CHANGED")
+                    lookup = getattr(self.operations, "operation", None)
+                    if lookup is not None:
+                        for suffix in (
+                            ":propose",
+                            ":propose:reference-repair:1",
+                            ":review",
+                            ":review:audit-repair:1",
+                        ):
+                            if (
+                                await lookup(
+                                    principal, record.snapshot.agent_run_id, action_ref + suffix
+                                )
+                                is not None
+                            ):
+                                raise fail(
+                                    ErrorCategory.INVALID_OPERATION, "GAP_BASELINE_JUDGMENT_EXISTS"
+                                )
+                    working["gap_recovery_declined"] = closure_reason
+                decision = ResearchDecision(
+                    action="finish",
+                    skill="synthesis",
+                    summary=f"Targeted recovery closed: {closure_reason}; "
+                    f"{remaining} unused action(s). "
+                    "Retain supported evidence and disclose remaining gaps.",
+                    specializations=context.selected_specializations,
+                )
+                action_keys = []
+        elif gap_original is not None and decision.action != "finish":
             allowed_gaps = set(material_gaps(gap_original.review))
             if (
                 decision.action not in {"search", "search_parallel", "inspect"}
@@ -2302,12 +2380,23 @@ class ResearchExecution:
                         "skill": decision.skill,
                         "specializations": [ref.model_dump(mode="json") for ref in selected],
                         "gaps": list(decision.gaps),
+                        **(
+                            {
+                                "requirement_refs": list(getattr(decision, "requirement_refs", ())),
+                                "recovery_status": working.get("gap_recovery_closure", {}).get(
+                                    "reason", "ACTION_ADMITTED"
+                                ),
+                            }
+                            if gap_original
+                            and optional_versions.get("research-evidence-gap-recovery") == "v0.2"
+                            else {}
+                        ),
                     }
                 ),
             ),
         )
         state: dict[str, Any] = dict(working)
-        if optional_versions.get("research-evidence-gap-recovery") == "v0.1":
+        if optional_versions.get("research-evidence-gap-recovery") in {"v0.1", "v0.2"}:
             state["investigation_action_keys"] = list(
                 dict.fromkeys(
                     [
@@ -2970,7 +3059,7 @@ class ResearchExecution:
                 ),
             )
         if (
-            optional_versions.get("research-evidence-gap-recovery") == "v0.1"
+            optional_versions.get("research-evidence-gap-recovery") in {"v0.1", "v0.2"}
             and not state.get("gap_recovery_used")
             and launch.focused_scope is None
             and correction_feedback is None
@@ -3059,11 +3148,20 @@ class ResearchExecution:
                     actor="application",
                     kind="research.gap-recovery.completed",
                     occurred_at=utc_now(),
-                    summary="Original qualified review retained after unpaid admission refusal."
+                    summary=(
+                        "Original qualified review retained without new acquisition or judgment."
+                        if optional_versions.get("research-evidence-gap-recovery") == "v0.2"
+                        else "Original qualified review retained after unpaid admission refusal."
+                    )
                     if working.get("gap_recovery_declined")
                     else "Bounded follow-up received fresh independent evaluation; "
                     "remaining limitations retained.",
                     data={
+                        **(
+                            {"closure": working["gap_recovery_closure"]}
+                            if working.get("gap_recovery_closure")
+                            else {}
+                        ),
                         "tool_actions": state["gap_recovery_actions"],
                         "review_ref": review.assessment_ref,
                         "disposition": review.publication_disposition,

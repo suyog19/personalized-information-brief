@@ -79,7 +79,7 @@ class GapModel:
         )
 
 
-async def configured(monkeypatch, mode, *, capacity="v0.1"):
+async def configured(monkeypatch, mode, *, capacity="v0.1", gap_version="v0.1"):
     execution, launch, _, _, old_model, sessions, sources = fixture(monkeypatch)
     launch = launch.model_copy(
         update={
@@ -89,7 +89,7 @@ async def configured(monkeypatch, mode, *, capacity="v0.1"):
                         update={
                             "capability_versions": {
                                 "research-finishing-capacity": capacity,
-                                "research-evidence-gap-recovery": "v0.1",
+                                "research-evidence-gap-recovery": gap_version,
                                 "evidence-sufficiency": "v0.1",
                                 "research-revision": "v0.2",
                             }
@@ -192,12 +192,13 @@ def test_allowance_cannot_reset_or_exceed_three():
 
 @pytest.mark.parametrize("mode", ["unpaid", "unknown", "new_evidence", "fresh_review"])
 @pytest.mark.parametrize("capacity", ["v0.1", "v0.2"])
+@pytest.mark.parametrize("gap_version", ["v0.1", "v0.2"])
 def test_only_unpaid_refusal_before_new_evidence_or_judgment_can_reuse_baseline(
-    monkeypatch, mode, capacity
+    monkeypatch, mode, capacity, gap_version
 ):
     async def exercise():
         execution, record, sessions, model, _ = await configured(
-            monkeypatch, "finish", capacity=capacity
+            monkeypatch, "finish", capacity=capacity, gap_version=gap_version
         )
         first = await execution.step(record)
         record = record.model_copy(update={"working_state": first.working_state})

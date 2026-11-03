@@ -1,3 +1,5 @@
+**3 November 2026: F03/F07 stable gap-reference candidate.** Recovery v0.2 selects requirements by review-bound identities and records truthful closure. Legacy requests and independent publication authority remain unchanged. [Scope and verification](../implementation/evidence-gap-references-v0.2.md). Focused browser acceptance remains pending.
+
 **3 November 2026: Product Track consolidation.** The source-matched browser A/B pair
 published both supported briefs with Research Review/Fidelity acceptance and saved
 readback after reauthentication. No demonstrated personalization benefit; unequal

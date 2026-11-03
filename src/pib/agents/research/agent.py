@@ -14,7 +14,9 @@ from pib.agents.research.contradictions import (
 )
 from pib.agents.research.discovery import discovery_requests
 from pib.agents.research.models import (
+    DirectoryGapResearchDecision,
     DirectoryResearchDecision,
+    GapResearchDecision,
     ResearchDecision,
     ResearchDialogueTurn,
     ResearchHistoryItem,
@@ -212,6 +214,16 @@ because it was offered. Summarize actual use/rejection without private reasoning
 
 def research_input_json(input: ResearchInput, *, directory: bool = False) -> str:
     body = input.model_dump(mode="json")
+    if input.gap_requirement_refs is not None:
+        if input.gap_recovery is None or len(input.gap_requirement_refs) != len(
+            input.gap_recovery.requirements
+        ):
+            raise ValueError("gap references must align with the exact audit")
+        body.pop("gap_requirement_refs")
+        for requirement, ref in zip(
+            body["gap_recovery"]["requirements"], input.gap_requirement_refs, strict=True
+        ):
+            requirement["requirement_ref"] = ref
     if not directory:
         body.pop("curated_sources", None)
         body.pop("curated_source_conditions", None)
@@ -307,6 +319,37 @@ certainty or claim complete fulfilment of a partially answered need. No usable e
 requires a truthful inconclusive/withheld result. Fresh independent review is required.
 """
 
+GAP_RECOVERY_GUIDANCE_V02 = (
+    GAP_RECOVERY_GUIDANCE.replace(
+        "Evidence-gap recovery v0.1", "Evidence-gap recovery v0.2"
+    ).replace(
+        "Otherwise gaps\nmust name exact material unresolved requirements from that audit; "
+        "each action must\ntarget them.",
+        "Otherwise requirement_refs must select the offered non-null requirement_ref values\n"
+        "on that audit's requirements. gaps may paraphrase the rationale; wording does not\n"
+        "select scope. A reference identifies a requirement, not action usefulness or authority.\n"
+        "Each action must target the selected requirements.",
+    )
+    + "\nIf gap_recovery_closure is present the pass is closed for its recorded reason. "
+    "Unused actions are not exhausted capacity; preserve the actual reason and limitations.\n"
+)
+
+
+def gap_recovery_guidance(input: ResearchInput) -> str:
+    if input.gap_recovery is None:
+        return ""
+    return (
+        GAP_RECOVERY_GUIDANCE_V02
+        if input.gap_requirement_refs is not None
+        else GAP_RECOVERY_GUIDANCE
+    )
+
+
+def gap_recovery_suffix(input: ResearchInput) -> str:
+    if input.gap_recovery is None:
+        return ""
+    return "-gap-recovery-v0.2" if input.gap_requirement_refs is not None else "-gap-recovery-v0.1"
+
 
 def research_investigation_binding(input: ResearchInput) -> tuple[dict[str, JsonValue], str]:
     """Bind exact trusted context; expose only role metadata to independent review."""
@@ -323,6 +366,12 @@ def research_investigation_binding(input: ResearchInput) -> tuple[dict[str, Json
     authority = world_authority_context(input)
     if input.gap_recovery is not None:
         investigation_body["gap_recovery"] = input.gap_recovery.model_dump(mode="json")
+    if input.gap_requirement_refs is not None:
+        investigation_body["gap_requirement_refs"] = list(input.gap_requirement_refs)
+    if input.gap_recovery_closure is not None:
+        investigation_body["gap_recovery_closure"] = input.gap_recovery_closure.model_dump(
+            mode="json"
+        )
     if input.inspection_feedback_version is not None:
         investigation_body["inspection_feedback_version"] = input.inspection_feedback_version
     if input.pdf_inspection_version is not None:
@@ -419,6 +468,17 @@ class ResearchAgent:
 
     async def decide(self, input: ResearchInput, *, operation_ref: str) -> ResearchDecision:
         input = ResearchInput.model_validate_json(input.model_dump_json())
+        decision_type = (
+            (
+                DirectoryGapResearchDecision
+                if input.curated_sources is not None
+                else GapResearchDecision
+            )
+            if input.gap_requirement_refs is not None
+            else (
+                DirectoryResearchDecision if input.curated_sources is not None else ResearchDecision
+            )
+        )
         if input.remaining_actions == 0:
             selected = input.selected_specializations
             if self._specialization is not None:
@@ -454,7 +514,7 @@ class ResearchAgent:
                 + (specialization_instructions(input) if self._specialization is None else "")
                 + (GUIDANCE if input.advisory else "")
                 + (FOCUSED_GUIDANCE if input.focused_scope else "")
-                + (GAP_RECOVERY_GUIDANCE if input.gap_recovery is not None else ""),
+                + gap_recovery_guidance(input),
                 # The audit is context for a single bounded pass, never new evidence.
                 input_json=research_input_json(input, directory=True),
                 prompt_version=PROMPT_VERSION
@@ -467,19 +527,23 @@ class ResearchAgent:
                 + ("-personalization-v0.1" if input.advisory else "")
                 + ("-focused-v0.1" if input.focused_scope else "")
                 + ("-curated-directory-v0.2" if input.curated_sources is not None else "")
-                + ("-gap-recovery-v0.1" if input.gap_recovery is not None else ""),
+                + gap_recovery_suffix(input),
                 output_schema_version=(
+                    "research-decision-directory-gap-v0.3"
+                    if input.curated_sources is not None
+                    else "research-decision-gap-v0.8"
+                )
+                if input.gap_requirement_refs is not None
+                else (
                     "research-decision-directory-v0.2"
                     if input.curated_sources is not None
                     else SCHEMA_VERSION
                 ),
                 max_output_tokens=self._max_output_tokens,
             ),
-            DirectoryResearchDecision if input.curated_sources is not None else ResearchDecision,
+            decision_type,
         )
-        decision = (
-            DirectoryResearchDecision if input.curated_sources is not None else ResearchDecision
-        ).model_validate(response.output)
+        decision = decision_type.model_validate(response.output)
         if isinstance(decision, DirectoryResearchDecision):
             assert input.curated_sources is not None
             offered = {s.source_id for s in input.curated_sources.sources}
@@ -584,7 +648,7 @@ class ResearchAgent:
                     + (FOCUSED_GUIDANCE if input.focused_scope else "")
                     + (CORRECTION_GUIDANCE if input.correction_feedback is not None else "")
                     + (WORLD_AUTHORITY_GUIDANCE if authority is not None else "")
-                    + (GAP_RECOVERY_GUIDANCE if input.gap_recovery is not None else "")
+                    + gap_recovery_guidance(input)
                     + (
                         (
                             " Reference correction v0.2: correct the cited invalid identifiers or "
@@ -642,7 +706,7 @@ class ResearchAgent:
                         if reference_correction is not None
                         else ""
                     )
-                    + ("-gap-recovery-v0.1" if input.gap_recovery is not None else "")
+                    + gap_recovery_suffix(input)
                     + ("-pdf-inspection-v0.1" if pdf_inspection_guidance(input) else "")
                     + (
                         f"-inspection-feedback-{input.inspection_feedback_version}"

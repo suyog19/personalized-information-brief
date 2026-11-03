@@ -1,3 +1,5 @@
+**3 November 2026: F03/F07 stable gap-reference candidate.** Recovery v0.2 selects requirements by review-bound identities and records truthful closure. Legacy requests and independent publication authority remain unchanged. [Scope and verification](docs/implementation/evidence-gap-references-v0.2.md). Focused browser acceptance remains pending.
+
 Local IAM-continuation candidate: [bounded waits and preserved operations](docs/implementation/iam-checkpoint-continuation-20261103.md). Existing failed runs remain terminal; generic 429s require diagnosis.
 
 **3 November 2026: User Knowledge privacy diagnostics candidate.** Opt-in fixed reason categories preserve the existing privacy rules and active-ledger no-replay fence. [Scope and verification](docs/implementation/knowledge-privacy-diagnostics-20261103.md).

@@ -14,8 +14,12 @@ from tests.unit.test_evidence_gap_recovery import configured
 from tests.unit.test_specialization_consumption import authorized
 
 
-async def capacity_fixture(monkeypatch, *, version="v0.2", max_calls=7, selectors=True):
-    execution, record, sessions, semantic, tools = await configured(monkeypatch, "finish")
+async def capacity_fixture(
+    monkeypatch, *, version="v0.2", max_calls=7, selectors=True, gap_version="v0.1"
+):
+    execution, record, sessions, semantic, tools = await configured(
+        monkeypatch, "finish", gap_version=gap_version
+    )
     versions = record.snapshot.versions.model_copy(
         update={
             "capability_versions": {
@@ -276,10 +280,14 @@ def test_fully_supported_result_does_not_consume_recovery(monkeypatch):
         ("acoustic panel trials", "The comparison sample's measured reduction was 37 dB at 1 kHz."),
     ],
 )
+@pytest.mark.parametrize("gap_version", ["v0.1", "v0.2"])
+@pytest.mark.parametrize("review_veto", [False, True])
 def test_authorized_acquisition_can_change_reviewed_coverage_after_resumption(
     monkeypatch,
     subject,
     claim,
+    gap_version,
+    review_veto,
 ):
     import hashlib
 
@@ -297,6 +305,7 @@ def test_authorized_acquisition_can_change_reviewed_coverage_after_resumption(
         execution, record, sessions, model, current, _ = await capacity_fixture(
             monkeypatch,
             max_calls=9,
+            gap_version=gap_version,
         )
         execution.canonical.intent = execution.canonical.intent.model_copy(
             update={
@@ -322,7 +331,22 @@ def test_authorized_acquisition_can_change_reviewed_coverage_after_resumption(
                         "summary": "Inspect the comparison sample's authorized results section.",
                         "url": "https://source.example/report",
                         "section": "Results",
-                        "gaps": ["Missing comparison"],
+                        "gaps": ["An independently worded comparison rationale"]
+                        if gap_version == "v0.2"
+                        else ["Missing comparison"],
+                        **(
+                            {
+                                "requirement_refs": [
+                                    next(
+                                        r["requirement_ref"]
+                                        for r in payload["gap_recovery"]["requirements"]
+                                        if r["requirement_ref"]
+                                    )
+                                ]
+                            }
+                            if gap_version == "v0.2"
+                            else {}
+                        ),
                     },
                 )
             response = await original_generate(request, output_type)
@@ -367,7 +391,7 @@ def test_authorized_acquisition_can_change_reviewed_coverage_after_resumption(
                     }
                 )
                 output["sufficiency"]["stopping"] = "JUSTIFIED"
-                output["verdict"] = "ACCEPT"
+                output["verdict"] = "REJECT" if review_veto else "ACCEPT"
             return response
 
         model.generate = generate
@@ -426,10 +450,43 @@ def test_authorized_acquisition_can_change_reviewed_coverage_after_resumption(
                 break
         assert result.result_ref and len(inspection_calls) == 1
         assert result.working_state["gap_recovery_actions"] == 1
-        assert sessions.finished.disposition == "SUPPORTED"
+        assert sessions.finished.disposition == ("WITHHELD" if review_veto else "SUPPORTED")
         assert not sessions.finished.proposal.outcome.unmet_requirements
         assert current[0].snapshot.usage.model_calls == 9
         assert model.reviews == 2
+        # Continue the approved Research result through real Composer/Fidelity gates.
+        from pib.agents.brief_composer import BriefComposer
+        from pib.core.final_brief import FinalBriefContent, composition_input
+        from tests.unit.test_final_brief import ScriptedModel
+
+        if review_veto:
+            with pytest.raises(ValueError):
+                composition_input(execution.canonical.intent, sessions.finished, sessions.sources)
+            return
+        approved = composition_input(
+            execution.canonical.intent, sessions.finished, sessions.sources
+        )
+        brief = FinalBriefContent(
+            title="Controlled comparison",
+            summary={
+                "text": sessions.finished.proposal.briefing.summary,
+                "finding_refs": [
+                    f.finding_ref for f in sessions.finished.proposal.outcome.findings
+                ],
+            },
+            findings=sessions.finished.proposal.briefing.findings,
+            limitations=sessions.finished.proposal.briefing.limitations,
+        )
+        composer_model = ScriptedModel(
+            [
+                brief.model_dump(mode="json"),
+                {"verdict": "ACCEPT", "summary": "Controlled independent Fidelity"},
+            ]
+        )
+        composed = await BriefComposer(composer_model, max_attempts=1).compose(
+            approved, operation_ref="controlled:compose", now=lambda: approved.outcome.evaluated_at
+        )
+        assert composed.disposition == "PUBLISHED" and len(composer_model.requests) == 2
         print(
             subject,
             "model_calls=9 tool_actions=1 input_byte_bound=",
