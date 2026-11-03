@@ -576,3 +576,5 @@ use the selected backend; encrypted mode never falls back to environment keys.
 Local deployment of 96e2f2f was owner approved and verified with real ADMIN/USER
 sessions. All providers remain disabled and no credential is configured; no paid
 calls were made. [Owner-confirmed browser acceptance evidence](docs/implementation/provider-credential-management-local-dev-acceptance.md).
+
+Product Track outcomes and deferred work: [canonical follow-up register](docs/product/product-reliability-and-personalization-followups-2026-11-03.md).

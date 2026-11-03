@@ -1,3 +1,11 @@
+**3 November 2026: Product Track consolidation.** The source-matched browser A/B pair
+published both supported briefs with Research Review/Fidelity acceptance and saved
+readback after reauthentication. No demonstrated personalization benefit; unequal
+correction paths prevent causal attribution. The canonical
+[product follow-up register](../product/product-reliability-and-personalization-followups-2026-11-03.md)
+records F01-F07 as post-merge work, with evidence, limits and acceptance criteria.
+Integration review and current-head CI remain separate gates; no merge is claimed.
+
 3 November 2026 local acceptance: bounded IAM recovery verified; two qualified partial A/B publications survived reauthentication. Personalization benefit remains inconclusive because Ray evidence was unavailable and execution paths differed. See [implementation evidence](../implementation/iam-checkpoint-continuation-20261103.md).
 
 Local IAM-continuation candidate: [bounded waits and preserved operations](../implementation/iam-checkpoint-continuation-20261103.md). Existing failed runs remain terminal; generic 429s require diagnosis.
