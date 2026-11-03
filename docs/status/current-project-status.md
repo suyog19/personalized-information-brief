@@ -881,3 +881,6 @@ restarts, atomic stale-batch denial and truthful mixed-save failure. Baseline
 settings are restored, all providers disabled and all credentials unconfigured.
 Owner confirmed functional acceptance of the real browser checks and documented limitation; no paid call, push, PR, CI or merge.
 [Acceptance record](../implementation/provider-credential-management-local-dev-acceptance.md).
+**F03/F07 Correction 1 candidate:** versioned failed-inspection feedback and advisory
+attempt tracking implemented for engineering verification; no live acceptance or
+deployment. [Evidence and limits](../implementation/acquisition-feedback-v0.1.md).

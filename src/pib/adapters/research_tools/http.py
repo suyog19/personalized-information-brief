@@ -62,6 +62,10 @@ class SourceUnavailable(Exception):
     pass
 
 
+class UnsupportedSourceFormat(SourceUnavailable):
+    pass
+
+
 def admitted_url(url: str) -> tuple[str, str]:
     parts = urlsplit(url)
     if (
@@ -446,11 +450,28 @@ class PublicSourceInspector:
             async with asyncio.timeout(self.timeout_seconds):
                 return await self._inspect(request, operation_ref)
         except (SourceDenied, ValueError) as exc:
-            return InspectionResult(status=SourceToolStatus.DENIED, reason=str(exc)[:500])
-        except (SourceUnavailable, httpx.HTTPError, OSError, TimeoutError):
+            return InspectionResult(
+                status=SourceToolStatus.DENIED,
+                reason=str(exc)[:500],
+                failure_category="DENIED" if request.feedback_version else None,
+            )
+        except UnsupportedSourceFormat:
             return InspectionResult(
                 status=SourceToolStatus.UNAVAILABLE,
                 reason="Original-source acquisition unavailable; no evidence admitted",
+                failure_category="UNSUPPORTED_FORMAT" if request.feedback_version else None,
+            )
+        except (httpx.TransportError, OSError, TimeoutError):
+            return InspectionResult(
+                status=SourceToolStatus.UNAVAILABLE,
+                reason="Original-source acquisition unavailable; no evidence admitted",
+                failure_category="TRANSPORT_UNAVAILABLE" if request.feedback_version else None,
+            )
+        except (SourceUnavailable, httpx.HTTPError):
+            return InspectionResult(
+                status=SourceToolStatus.UNAVAILABLE,
+                reason="Original-source acquisition unavailable; no evidence admitted",
+                failure_category="UNAVAILABLE" if request.feedback_version else None,
             )
 
     async def _inspect(self, request: InspectRequest, operation_ref: str) -> InspectionResult:
@@ -507,7 +528,7 @@ class PublicSourceInspector:
         elif source_type in {"text/plain", "text/markdown"}:
             text = body.decode("utf-8", errors="replace")
         else:
-            raise SourceUnavailable("Unsupported source type; no passage admitted")
+            raise UnsupportedSourceFormat("Unsupported source type; no passage admitted")
         offset = request.offset
         if request.section:
             match = next((pos for name, pos in sections if name == request.section), None)
@@ -515,7 +536,13 @@ class PublicSourceInspector:
                 return InspectionResult(
                     status=SourceToolStatus.UNAVAILABLE,
                     reason="Requested section unavailable",
-                    sections=tuple(name for name, _ in sections),
+                    failure_category="SECTION_UNAVAILABLE" if request.feedback_version else None,
+                    sections=tuple(
+                        name
+                        for name, _ in sections
+                        if not request.feedback_version
+                        or not contains_research_secret_or_payment_data(name)
+                    ),
                 )
             offset += match
         excerpt = text[offset : offset + request.max_characters]

@@ -248,6 +248,16 @@ def research_input_json(input: ResearchInput, *, directory: bool = False) -> str
     return json.dumps(body)
 
 
+INSPECTION_FEEDBACK_GUIDANCE = """
+Inspection feedback v0.1: unsuccessful history.inspection entries are acquisition
+metadata, never evidence or permission. Use returned sections as exact locators.
+request_fingerprint compares URL/window/section; duplicate_ref identifies an identical
+earlier unsuccessful attempt, not a retry ban. Avoid unchanged failed requests unless
+relevant changed conditions justify reinspection. A transport failure may justify a
+later attempt but does not prove transience or authorize automatic retries. All rights,
+privacy, authorization, resources and existing recovery bounds still apply.
+"""
+
 GAP_RECOVERY_GUIDANCE = """
 Evidence-gap recovery v0.1: this is the ONE follow-up pass of this investigation,
 not a restart. gap_recovery is the prior independent sufficiency audit, not evidence.
@@ -281,6 +291,8 @@ def research_investigation_binding(input: ResearchInput) -> tuple[dict[str, Json
     authority = world_authority_context(input)
     if input.gap_recovery is not None:
         investigation_body["gap_recovery"] = input.gap_recovery.model_dump(mode="json")
+    if input.inspection_feedback_version is not None:
+        investigation_body["inspection_feedback_version"] = input.inspection_feedback_version
     if authority is not None:
         investigation_body["world_authorization"] = authority
     if input.correction_feedback is not None:
@@ -402,6 +414,7 @@ class ResearchAgent:
                 instructions=DECISION_INSTRUCTIONS
                 + RESEARCH_GUIDANCE
                 + RESEARCH_CONTRADICTION_GUIDANCE
+                + (INSPECTION_FEEDBACK_GUIDANCE if input.inspection_feedback_version else "")
                 + (DIRECTORY_GUIDANCE if input.curated_sources is not None else "")
                 + (specialization_instructions(input) if self._specialization is None else "")
                 + (GUIDANCE if input.advisory else "")
@@ -410,6 +423,7 @@ class ResearchAgent:
                 # The audit is context for a single bounded pass, never new evidence.
                 input_json=research_input_json(input, directory=True),
                 prompt_version=PROMPT_VERSION
+                + ("-inspection-feedback-v0.1" if input.inspection_feedback_version else "")
                 + ("-personalization-v0.1" if input.advisory else "")
                 + ("-focused-v0.1" if input.focused_scope else "")
                 + ("-curated-directory-v0.2" if input.curated_sources is not None else "")
@@ -524,6 +538,7 @@ class ResearchAgent:
                     + (GUIDANCE if input.advisory else "")
                     + RESEARCH_GUIDANCE
                     + RESEARCH_CONTRADICTION_GUIDANCE
+                    + (INSPECTION_FEEDBACK_GUIDANCE if input.inspection_feedback_version else "")
                     + (specialization_instructions(input) if self._specialization is None else "")
                     + (FOCUSED_GUIDANCE if input.focused_scope else "")
                     + (CORRECTION_GUIDANCE if input.correction_feedback is not None else "")
@@ -587,6 +602,7 @@ class ResearchAgent:
                         else ""
                     )
                     + ("-gap-recovery-v0.1" if input.gap_recovery is not None else "")
+                    + ("-inspection-feedback-v0.1" if input.inspection_feedback_version else "")
                 ),
                 output_schema_version="research-world-synthesis-v0.1"
                 if world_synthesis

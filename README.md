@@ -578,3 +578,6 @@ sessions. All providers remain disabled and no credential is configured; no paid
 calls were made. [Owner-confirmed browser acceptance evidence](docs/implementation/provider-credential-management-local-dev-acceptance.md).
 
 Product Track outcomes and deferred work: [canonical follow-up register](docs/product/product-reliability-and-personalization-followups-2026-11-03.md).
+**Acquisition feedback candidate:** new Research admissions preserve safe failed-inspection
+parameters and section menus in existing history, with advisory duplicate identity.
+[Scope, compatibility and verification](docs/implementation/acquisition-feedback-v0.1.md).

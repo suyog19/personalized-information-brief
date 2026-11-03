@@ -3,11 +3,13 @@
 import json
 from collections.abc import Awaitable, Callable
 from typing import Any, Literal, Protocol, cast
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ValidationError
 
 from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
 from pib.adapters.research_tools.discovery_metadata import optional_metadata
+from pib.adapters.research_tools.http import SourceDenied, admitted_url
 from pib.agents.brief_composer import BriefComposer
 from pib.agents.research.agent import (
     ResearchAgent,
@@ -24,6 +26,7 @@ from pib.agents.research.discovery import (
 from pib.agents.research.fulfilment import assess_fulfilment
 from pib.agents.research.models import (
     DirectoryResearchDecision,
+    InspectionAttempt,
     ResearchCandidate,
     ResearchDecision,
     ResearchDialogueTurn,
@@ -141,9 +144,56 @@ from pib.specialization.consumption import SpecializationSession, selection_priv
 from pib.tools.discovery import DISCOVERY_CATALOG_VERSION, DiscoveryCapability, DiscoveryChoice
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.ports import ToolProvider
-from pib.tools.research import InspectionResult, SearchResult, SourceToolStatus
+from pib.tools.research import InspectionResult, InspectRequest, SearchResult, SourceToolStatus
 
 RESEARCH_DEFINITION = AGENT_VERSION
+
+
+def inspection_feedback(
+    request: InspectRequest, result: InspectionResult, history: tuple[ResearchHistoryItem, ...]
+) -> tuple[str, InspectionAttempt]:
+    """Project unsuccessful attempts without promoting locators to evidence.
+
+    Identity ignores only the HTTP fragment and feedback opt-in. Query ordering,
+    exact section text and window size remain meaningful acquisition parameters.
+    A duplicate is advisory; current authorization and ordinary dispatch still bind.
+    """
+    parameters = request.model_dump(mode="json", exclude={"feedback_version"})
+    parameters["url"] = urlsplit(str(request.url))._replace(fragment="").geturl()
+    identity = fingerprint(parameters)
+    previous = next(
+        (
+            h.action_ref
+            for h in reversed(history)
+            if h.inspection and h.request_fingerprint == identity
+        ),
+        None,
+    )
+    safe_request = None
+    sections: tuple[str, ...] = ()
+    if result.status != SourceToolStatus.DENIED:
+        try:
+            admitted_url(str(request.url))
+            if not contains_research_secret_or_payment_data(parameters):
+                safe_request = InspectRequest.model_validate(parameters)
+        except (SourceDenied, ValueError):
+            pass
+        if safe_request is not None and result.failure_category == "SECTION_UNAVAILABLE":
+            sections = tuple(
+                name
+                for name in result.sections
+                if name.strip()
+                and len(name) <= 200
+                and not contains_research_secret_or_payment_data(name)
+            )
+    return identity, InspectionAttempt(
+        request=safe_request,
+        failure_category="DENIED"
+        if result.status == SourceToolStatus.DENIED
+        else result.failure_category,
+        sections=sections,
+        duplicate_ref=previous,
+    )
 
 
 def finishing_model_calls(
@@ -299,6 +349,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "discovery-portfolio": "v0.1",
             "tool-batch": "v0.1",
             "inspection": "v0.1",
+            "research-inspection-feedback": "v0.1",
             "research-storage": "v0.1",
             "research-revision": RESEARCH_CORRECTION_VERSION,
             "research-contradiction": "v0.1",
@@ -1624,6 +1675,9 @@ class ResearchExecution:
             ),
         )
         context = ResearchInput(
+            inspection_feedback_version="v0.1"
+            if optional_versions.get("research-inspection-feedback") == "v0.1"
+            else None,
             gap_recovery=gap_original.review.sufficiency if gap_original else None,
             # Advice is the immutable admitted snapshot, not a mutable lookup result.
             # Keep decision/replay inputs stable across optional configuration outages.
@@ -2413,6 +2467,7 @@ class ResearchExecution:
                     "offset": decision.offset,
                     "max_characters": 6000,
                     "section": decision.section,
+                    **({"feedback_version": "v0.1"} if context.inspection_feedback_version else {}),
                 },
             )
             operation_ref = request.operation_ref
@@ -2557,12 +2612,21 @@ class ResearchExecution:
                     data=timeline_data(data),
                 ),
             )
+            inspection_key, attempt = None, None
+            if context.inspection_feedback_version and result.status != SourceToolStatus.OK:
+                inspection_key, attempt = inspection_feedback(
+                    InspectRequest.model_validate(request.arguments),
+                    result_inspection,
+                    context.history,
+                )
             next_history.append(
                 ResearchHistoryItem(
                     action_ref=action_ref,
                     action=decision.action,
                     specializations=context.selected_specializations,
                     summary=timeline_summary(decision.summary) + " Tool outcome: " + result.reason,
+                    request_fingerprint=inspection_key,
+                    inspection=attempt,
                     tool_status=result.status,
                     curated_source_attribution=curated.attribution() if curated else None,
                     discovery_capability_ref=data["discovery_capability_ref"],
