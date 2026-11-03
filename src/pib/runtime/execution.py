@@ -20,7 +20,7 @@ from pib.runtime.models import (
     RunStatus,
     StartRequest,
 )
-from pib.runtime.policy import compatible, fail
+from pib.runtime.policy import authority_pause, authority_unavailable, compatible, fail
 from pib.runtime.records import AgentRunRecord
 
 
@@ -163,10 +163,21 @@ class RuntimeService:
         if record.snapshot.status in {RunStatus.COMPLETED, RunStatus.CANCELLED, RunStatus.FAILED}:
             return {"status": record.snapshot.status}
         try:
-            await self._authorize(record.principal, "pii.runtime.recover", run_id)
             resolver = getattr(self.repository, "current_versions", None)
             current = await resolver() if resolver else self.repository.deployed_versions
             compatible(record.snapshot.versions, current)
+            if (
+                record.snapshot.dependency_wait
+                and record.snapshot.authority_wait_deadline
+                and record.snapshot.authority_wait_deadline <= datetime.now(UTC)
+            ):
+                raise fail(ErrorCategory.TIMEOUT, "AUTHORITY_WAIT_EXHAUSTED")
+            if (
+                record.snapshot.dependency_wait
+                and record.snapshot.dependency_wait.not_before > datetime.now(UTC)
+            ):
+                return {"status": "RECOVER"}
+            await self._authorize(record.principal, "pii.runtime.recover", run_id)
             if record.snapshot.status == RunStatus.WAITING_FOR_USER:
                 assert record.snapshot.pending_input is not None
                 return {
@@ -224,6 +235,7 @@ class RuntimeService:
                         **current.snapshot.model_dump(),
                         "revision": current.snapshot.revision + 1,
                         "status": status,
+                        "dependency_wait": None,
                         "usage": usage,
                         "pending_input": result.pending_input,
                         "result_ref": result.result_ref,
@@ -260,6 +272,35 @@ class RuntimeService:
                 "STALE_OPERATION",
             }:
                 return {"status": "RECOVER"}
+            check_wait = getattr(self.repository, "authority_wait_safe", None)
+            eligible = (
+                current.snapshot.versions.capability_versions.get("platform-iam") == "v0.3"
+                and authority_unavailable(error.error)
+                and check_wait is not None
+                and await check_wait(record.principal, run_id)
+            )
+            if (
+                eligible
+                and current.snapshot.dependency_wait
+                and current.snapshot.dependency_wait.not_before > datetime.now(UTC)
+            ):
+                # DEFERRED receipt and wait allowance committed atomically.
+                return {"status": "RECOVER"}
+            paused = authority_pause(current.snapshot, error.error) if eligible else None
+            if paused is not None:
+                waiting = current.model_copy(
+                    update={
+                        "snapshot": paused.model_copy(
+                            update={
+                                "revision": current.snapshot.revision + 1,
+                            }
+                        ),
+                        "updated_at": datetime.now(UTC),
+                    }
+                )
+                await self.repository.checkpoint(waiting, current.snapshot.revision)
+                self.event("run.dependency_wait", waiting, code=error.error.code)
+                return {"status": "RECOVER"}
             failed = AgentRunRecord.model_validate(
                 {
                     **current.model_dump(),
@@ -268,6 +309,7 @@ class RuntimeService:
                         **current.snapshot.model_dump(),
                         "revision": current.snapshot.revision + 1,
                         "status": RunStatus.FAILED,
+                        "dependency_wait": None,
                         "pending_input": None,
                         "error": error.error,
                     },

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 import httpx
 from botocore.auth import SigV4Auth  # type: ignore[import-untyped]
@@ -34,6 +34,9 @@ class _AuthorizationAttempt:
     attempt: int = 0
     http_status: int | None = None
     server_request_id: str | None = None
+    retry_after_seconds: float | None = None
+    response_kind: str = "UNKNOWN"
+    service_error_type: str | None = None
 
     def diagnostics(self) -> AuthorizationFailureDiagnostics:
         return AuthorizationFailureDiagnostics.model_validate(vars(self))
@@ -55,25 +58,24 @@ class PlatformIAM:
         self.timeout_seconds = timeout_seconds
 
     @staticmethod
-    def _retry_delay(attempt: int, response: httpx.Response | None) -> float:
-        delay = float(2**attempt)
-        if response is not None and (value := response.headers.get("retry-after")):
+    def _server_wait(response: httpx.Response | None) -> float:
+        value = response.headers.get("retry-after", "") if response is not None else ""
+        try:
+            requested = float(value)
+        except ValueError:
             try:
-                requested = float(value)
-            except ValueError:
-                try:
-                    when = parsedate_to_datetime(value)
-                    requested = (when - datetime.now(UTC)).total_seconds()
-                except (ValueError, TypeError):
-                    requested = 0
-            if not math.isfinite(requested):
-                requested = 0
-            if requested > 30:
-                # Do not send another request before the server's minimum wait.
-                # A wait beyond our total deadline is an unavailable outcome.
-                raise _IAMUnavailable
-            delay = max(delay, requested)
-        return delay
+                requested = (parsedate_to_datetime(value) - datetime.now(UTC)).total_seconds()
+            except (ValueError, TypeError):
+                return 0
+        return max(0, requested) if math.isfinite(requested) else 0
+
+    @staticmethod
+    def _retry_delay(attempt: int, response: httpx.Response | None) -> float:
+        requested = PlatformIAM._server_wait(response)
+        if requested > 30:
+            # Never query before the server minimum; defer to bounded Runtime.
+            raise _IAMUnavailable
+        return max(float(2**attempt), requested)
 
     async def _request(
         self, *, request: AuthorizationRequest | None = None, bearer_token: str | None = None
@@ -88,6 +90,9 @@ class PlatformIAM:
                     diagnostic.attempt = attempt + 1
                     diagnostic.http_status = None
                     diagnostic.server_request_id = None
+                    diagnostic.retry_after_seconds = None
+                    diagnostic.response_kind = "UNKNOWN"
+                    diagnostic.service_error_type = None
                 try:
                     async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
                         if request is not None:
@@ -108,19 +113,48 @@ class PlatformIAM:
                                 headers={"Authorization": "Bearer " + str(bearer_token)},
                             )
                 except (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError):
+                    if diagnostic is not None:
+                        diagnostic.response_kind = "TRANSIENT"
                     if attempt == 2:
                         raise _IAMUnavailable from None
                 else:
                     if diagnostic is not None:
                         diagnostic.stage = "http"
                         diagnostic.http_status = response.status_code
-                        try:
-                            diagnostic.server_request_id = str(
-                                UUID(response.headers.get("x-amzn-requestid", ""))
-                            )
-                        except ValueError:
-                            pass  # Never persist arbitrary header values.
+                        request_id = response.headers.get(
+                            "x-amzn-requestid", response.headers.get("apigw-requestid", "")
+                        )
+                        if re.fullmatch(
+                            r"(?:[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}|[A-Za-z0-9+/]{10,64}={1,2})",
+                            request_id,
+                        ):
+                            diagnostic.server_request_id = request_id
+                        retry_after = self._server_wait(response)
+                        if retry_after <= 86400:
+                            diagnostic.retry_after_seconds = retry_after
+                        # Only transport classification, never an authorization grant.
+                        kind = response.headers.get("x-amzn-errortype", "").split(":")[0]
+                        if kind in {
+                            "TooManyRequestsException",
+                            "ThrottlingException",
+                            "LimitExceededException",
+                            "QuotaExceededException",
+                        }:
+                            diagnostic.service_error_type = kind
+                        if kind in {"LimitExceededException", "QuotaExceededException"}:
+                            diagnostic.response_kind = "QUOTA"
+                        elif response.status_code in {401, 403}:
+                            diagnostic.response_kind = "ACCESS"
+                        elif response.status_code in {500, 502, 503, 504} or (
+                            response.status_code == 429
+                            and kind in {"TooManyRequestsException", "ThrottlingException"}
+                        ):
+                            diagnostic.response_kind = "TRANSIENT"
+                        if retry_after > 86400:
+                            diagnostic.response_kind = "UNKNOWN"
                     if response.status_code not in {429, 500, 502, 503, 504}:
+                        return response
+                    if diagnostic is not None and diagnostic.response_kind == "QUOTA":
                         return response
                     if request is not None:
                         try:
@@ -134,6 +168,8 @@ class PlatformIAM:
                                 not decision.allowed
                                 or decision.policy_version != "pii-authorization-v0.1"
                             ):
+                                if diagnostic is not None:
+                                    diagnostic.response_kind = "ACCESS"
                                 return response
                     if attempt == 2:
                         raise _IAMUnavailable

@@ -525,6 +525,7 @@ class PostgresRuntimeRepository:
                 {
                     **snapshot.model_dump(),
                     "status": RunStatus.CANCELLED,
+                    "dependency_wait": None,
                     "revision": snapshot.revision + 1,
                     "pending_input": None,
                 }
@@ -640,6 +641,37 @@ class PostgresRuntimeRepository:
             await _save(cx, updated, record.snapshot.revision)
             return denied
 
+    async def authority_wait_safe(self, principal: Principal, run_id: str) -> bool:
+        """Control-only proof, never inference from a missing model receipt."""
+        from pib.runtime.policy import deferred_authority
+
+        async with self.database.transaction() as cx:
+            record = await _load(cx, run_id, True)
+            _owner(record, principal)
+            pending = await (
+                await cx.execute(
+                    "SELECT record FROM pii.operations WHERE run_id=%s AND "
+                    "(record->>'status' IN ('STARTED','DEFERRED') OR "
+                    "record->'attribution'->>'financial_outcome'='UNRESOLVED')",
+                    (run_id,),
+                )
+            ).fetchall()
+            records = [RuntimeOperationRecord.model_validate(row["record"]) for row in pending]
+            return (
+                record.snapshot.status in {RunStatus.CREATED, RunStatus.RUNNING}
+                and all(
+                    op.status == OperationStatus.DEFERRED and deferred_authority(op)
+                    for op in records
+                )
+                and sum(int(_amount(op, "token_reservation")) for op in records)
+                == record.snapshot.usage.reserved_tokens
+                and abs(
+                    sum(_amount(op, "cost_reservation") for op in records)
+                    - record.snapshot.usage.reserved_cost_usd
+                )
+                < 1e-9
+            )
+
     async def begin_operation(
         self,
         principal: Principal,
@@ -691,7 +723,7 @@ class PostgresRuntimeRepository:
                     and previous.kind != OperationKind.CANONICALIZE
                 ):
                     raise fail(ErrorCategory.INVALID_OPERATION, "AMBIGUOUS_OPERATION")
-                if previous.error is not None:
+                if previous.error is not None and previous.status != OperationStatus.DEFERRED:
                     from pib.runtime.policy import retryable
 
                     if not retryable(previous.error):
@@ -709,7 +741,7 @@ class PostgresRuntimeRepository:
             unresolved = await (
                 await connection.execute(
                     "SELECT record FROM pii.operations WHERE run_id=%s "
-                    "AND operation_ref<>%s AND (record->>'status'='STARTED' OR "
+                    "AND operation_ref<>%s AND (record->>'status' IN ('STARTED','DEFERRED') OR "
                     "(record->>'status'='FAILED' AND "
                     "record->'attribution'->>'financial_outcome'='UNRESOLVED')) "
                     "AND record->>'kind' IN ('MODEL','TOOL')",
@@ -748,6 +780,58 @@ class PostgresRuntimeRepository:
                     for r in batch_rows
                 ):
                     raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "TOOL_BATCH_CONFLICT")
+            if previous and previous.status == OperationStatus.DEFERRED:
+                from pib.runtime.policy import authority_unavailable, deferred_authority
+
+                wait = record.snapshot.dependency_wait
+                if (
+                    record.snapshot.versions.capability_versions.get("platform-iam") != "v0.3"
+                    or not deferred_authority(previous)
+                    or wait is None
+                    or wait.not_before > datetime.now(UTC)
+                    or not authority_unavailable(wait.reason)
+                    or (
+                        wait.reason.model_execution is not None
+                        and wait.reason.model_execution.operation_ref != operation.operation_ref
+                    )
+                    or record.snapshot.authority_wait_deadline is None
+                    or record.snapshot.authority_wait_deadline <= datetime.now(UTC)
+                ):
+                    raise fail(ErrorCategory.INVALID_OPERATION, "INVALID_DEFERRED_OPERATION")
+                resumed = previous.model_copy(
+                    update={
+                        "status": OperationStatus.STARTED,
+                        "error": None,
+                        "error_code": None,
+                        "usage": {},
+                        "attribution": {
+                            k: v
+                            for k, v in previous.attribution.items()
+                            if k not in {"financial_outcome", "model_execution_phase"}
+                        },
+                    }
+                )
+                await connection.execute(
+                    "UPDATE pii.operations SET record=%s WHERE run_id=%s AND operation_ref=%s",
+                    (
+                        Jsonb(resumed.model_dump(mode="json")),
+                        operation.agent_run_id,
+                        operation.operation_ref,
+                    ),
+                )
+                cleared = record.model_copy(
+                    update={
+                        "snapshot": record.snapshot.model_copy(
+                            update={
+                                "dependency_wait": None,
+                                "revision": record.snapshot.revision + 1,
+                            }
+                        ),
+                        "updated_at": datetime.now(UTC),
+                    }
+                )
+                await _save(connection, cleared, record.snapshot.revision)
+                return resumed
             attempt = (previous.attempt_count if previous else 0) + 1
             limits = record.limits
             usage = record.snapshot.usage.model_dump()
@@ -922,7 +1006,15 @@ class PostgresRuntimeRepository:
                 and operation.error_code
                 in {"MODEL_TIMEOUT", "provider_timeout", "provider_connection"}
             )
-            if not unresolved:
+            if operation.status == OperationStatus.DEFERRED:
+                from pib.runtime.policy import deferred_authority
+
+                if (
+                    not deferred_authority(operation)
+                    or (usage_delta or {}).get("cost_usd") is not None
+                ):
+                    raise fail(ErrorCategory.INVALID_OPERATION, "INVALID_DEFERRED_OPERATION")
+            if not unresolved and operation.status != OperationStatus.DEFERRED:
                 usage["reserved_tokens"] -= int(_amount(previous, "token_reservation"))
                 usage["reserved_cost_usd"] = max(
                     0,
@@ -949,6 +1041,12 @@ class PostgresRuntimeRepository:
                     "usage": usage,
                 }
             )
+            if operation.status == OperationStatus.DEFERRED:
+                from pib.runtime.policy import authority_pause
+
+                assert operation.error is not None
+                paused = authority_pause(next_snapshot, operation.error)
+                next_snapshot = paused or next_snapshot.model_copy(update={"dependency_wait": None})
             await _save(
                 connection,
                 AgentRunRecord.model_validate(

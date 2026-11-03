@@ -1,3 +1,29 @@
+**3 November 2026: Product Track consolidation.** The source-matched browser A/B pair
+published both supported briefs with Research Review/Fidelity acceptance and saved
+readback after reauthentication. No demonstrated personalization benefit; unequal
+correction paths prevent causal attribution. The canonical
+[product follow-up register](../product/product-reliability-and-personalization-followups-2026-11-03.md)
+records F01-F07 as post-merge work, with evidence, limits and acceptance criteria.
+Integration review and current-head CI remain separate gates; no merge is claimed.
+
+3 November 2026 local acceptance: bounded IAM recovery verified; two qualified partial A/B publications survived reauthentication. Personalization benefit remains inconclusive because Ray evidence was unavailable and execution paths differed. See [implementation evidence](../implementation/iam-checkpoint-continuation-20261103.md).
+
+Local IAM-continuation candidate: [bounded waits and preserved operations](../implementation/iam-checkpoint-continuation-20261103.md). Existing failed runs remain terminal; generic 429s require diagnosis.
+
+**3 November 2026: User Knowledge privacy diagnostics candidate.** Opt-in fixed reason categories preserve the existing privacy rules and active-ledger no-replay fence. [Scope and verification](../implementation/knowledge-privacy-diagnostics-20261103.md).
+
+**3 November 2026: browser-first knowledge entry candidate.** Add information reuses reviewed owner correction without enabling learning/use. Pre-write privacy vetoes are explicit; all authority and review gates remain binding. [Boundary note](../implementation/browser-first-knowledge-entry-20261103.md).
+
+**3 November 2026: qualified-delivery local candidate.** Explicit qualification renderings retain independent Fidelity and source-wording vetoes; one producer reference correction and one durable evidence-gap follow-up reuse existing admission and publication controls. Legacy schemas remain pinned. [Implementation, review and precise limits](../implementation/research-reliability-qualified-delivery-20261103.md).
+
+**2 November 2026: Round 2 audit-recovery candidate.** One versioned independent audit correction can repair missing inspected-evidence bindings while preserving prior negative judgments and all publication gates. Finishing capacity includes the extra call; uncertain paid operations remain ineligible for retest. Local verification and remaining contract conflict are recorded in the [implementation note](../implementation/product-reliability-round2-20261102.md).
+
+**2 November 2026: Source-response diagnostic correction (offline).** Runtime retains explicit validation denials, timeouts and unknown failures separately; no unvalidated content or automatic redispatch is permitted. Existing denial code and known-charge settlement remain intact.
+
+**2 November 2026: Product recovery continuation candidate.** Existing frozen-prefix budget continuation can be configured explicitly for new operations without releasing uncertain charges. Typed HTTP diagnostics identify provider recovery conditions; automatic paid replay and provider switching remain prohibited. [Scope and verification](../implementation/product-recovery-provider-continuation-20261102.md).
+
+**2 November 2026: Product Track capability-save correction (local candidate).** A Strict Mode regression reproduced the capability form remaining disabled without sending its save. Request controllers now belong to each effect setup; session changes still abort outstanding saves and ignore late responses. The focused regression and a Chrome/Vite development-browser witness pass. Integrated live brief delivery and independent code review remain unverified; no remote promotion is claimed.
+
 **27 October 2026: LLM provider selection (#129) implemented and verified locally.** Reviewed runtime `7a4d5ef` is installed at schema revision 51. Independent Gate A PASS; 3,141 Python tests pass, with relevant PostgreSQL/Dapr/UI/browser evidence recorded. Real authenticated Admin switching and the approved three-model comparison are complete: 26 attempts, USD 0.787890 completed-call settled + USD 0.354310 held. OpenAI and Opus passed 7/7 controls; Sonnet passed 5/7, with two production-reference failures withheld. A further USD 0.071262 usage-implied failed fee is nested within the holds, pending reconciliation. OpenAI is restored; all prior reservations remain held. Formal owner acceptance, latest-head hosted CI and merge are separate and unclaimed. [Acceptance matrix, revisions, costs and limits](../implementation/issue-129-llm-routing.md).
 
 **26 October 2026: capstone integration candidate.** Consolidate completed, validated

@@ -1,5 +1,22 @@
 # Research sufficiency implementation contract v0.1
 
+## Owner-authorized bounded evidence recovery candidate — 3 November 2026
+
+New admissions may enable `research-reference-repair:v0.1` and
+`research-evidence-gap-recovery:v0.1`. Exact authorized observation/assessment closure
+is checked before projection; one schema-valid reference correction per synthesis
+requires a new producer operation and fresh independent evaluation. No identifier
+is fabricated or substituted by code; unsuccessful correction remains rejected.
+
+An eligible useful partial result may receive one justified follow-up targeting
+material unresolved requirements in the existing independent sufficiency audit.
+The durable pass flag and at most three ordinary tool actions cannot reset on retry
+or resume. Established requirements and repeated actions are excluded. New evidence
+requires complete independent reassessment, followed by normal Fidelity and publication
+controls. Unsupported/no-useful-evidence outcomes remain truthfully withheld or
+inconclusive. Recovery never overrides a veto or expands a financial/source grant.
+See [implementation, precise bounds and remaining limitations](../implementation/research-reliability-qualified-delivery-20261103.md).
+
 [20 October final Validation](../quality/reports/res05-final-validation.md): researcher v0.10 and reviewer supplement v0.5
 improve complete supporting citations. Fresh component controls meet their oracles;
 the real DEV journey reached synthesis but stopped at its 30-call ceiling before
@@ -80,3 +97,12 @@ reviewer instructions are unchanged. This clarifies bounded passage verification
 not sufficiency, canonical semantics or owner acceptance. The earlier uncommitted
 v0.1 all-ASCII-whitespace candidate was narrowed after independent review.
 [Closure and independent findings](../quality/reports/e2e-resilience-closure-20261026.md).
+
+
+## Candidate audit recovery v0.1 (2 November 2026)
+
+A newly admitted `research-review-audit-repair: v0.1` execution may request one additional independent review response when an otherwise schema-valid audit claims established coverage or claim support without inspected evidence references. This is correction of the existing audit contract, not new evaluation criteria or authority. A valid REJECT or material/critical issue never receives this correction. The original complete context, criteria and review output remain retained; the new operation has a distinct identity and versioned prompt. Normal financial/token/call admission applies.
+
+The correction cannot strengthen the verdict, discard prior caveats/issues or material requirements, promote an unsupported claim or previously unestablished requirement, remove a negative faithfulness/summary/qualification judgment, or alter the stopping judgment. Every original provenance, sufficiency, review, privacy, source-rights and publication check still applies. A second invalid response stops; a provider/admission failure is not retried here. The existing explicit settled-failure retest gate recognizes the changed audit-repair component; it grants no replay of uncertain paid operations and no mutation of a terminal predecessor.
+
+This local candidate requires cross-boundary engineering review before promotion. It does not resolve the separate conflict between mandatory exact qualification strings and restricted source wording.

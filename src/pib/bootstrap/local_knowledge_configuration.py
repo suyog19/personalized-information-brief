@@ -59,6 +59,28 @@ def load_local_knowledge_configuration(
         privacy = None
     if not callable(getattr(sanitizer, "sanitize", None)):
         sanitizer = None
+    diagnostics = os.environ.get("PIB_NARRATIVE_PRIVACY_DIAGNOSTICS", "")
+    if diagnostics:
+        from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
+        from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy
+        from pib.adapters.postgres.telemetry import PostgresTelemetry
+
+        if (
+            diagnostics != "v0.1"
+            or not isinstance(privacy, LocalKnowledgePrivacy)
+            or not isinstance(model, LocalAcceptanceBudget)
+            or privacy.model is not model
+        ):
+            raise ValueError("Narrative diagnostics require the explicit local funded policy")
+        try:
+            ledger = json.loads(model.path.read_text(encoding="utf-8-sig"))
+            if ledger.get("single_attempt_per_operation") is not True:
+                raise ValueError("Single-attempt ledger required")
+        except (OSError, ValueError, AttributeError):
+            raise ValueError(
+                "Narrative diagnostics require the retained single-attempt ledger"
+            ) from None
+        privacy.enable_narrative_diagnostics(PostgresTelemetry(database.dsn))
     epoch = os.environ.get("PIB_KNOWLEDGE_RESTORE_EPOCH", "").strip()
     authority_path = os.environ.get("PIB_LOCAL_KNOWLEDGE_AUTHORITY")
     if authority_path:

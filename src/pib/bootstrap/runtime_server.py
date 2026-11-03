@@ -532,6 +532,11 @@ def main(*, local_developer: bool = False) -> None:
             except (OSError, ValueError):
                 pass  # Existing invalid research configuration remains disabled.
         budget_path = os.environ.get("PIB_LOCAL_ACCEPTANCE_LEDGER")
+        from pib.bootstrap.local_budget import load_budget_continuation
+
+        continuation = load_budget_continuation(
+            os.environ.get("PIB_LOCAL_BUDGET_CONTINUATION"), budget_path
+        )
         if feedback_configuration or personal_research or conversation_binding:
             if not budget_path:
                 raise ValueError("C5 requires an explicit inclusive persistent allowance")
@@ -548,6 +553,7 @@ def main(*, local_developer: bool = False) -> None:
                 Path(budget_path),
                 input_price,
                 output_price,
+                continuation=continuation,
                 output_capacity_policy=output_capacity_policy,
                 lock_timeout_seconds=float(os.environ.get("PIB_MODEL_LOCK_TIMEOUT_SECONDS", "300")),
             )

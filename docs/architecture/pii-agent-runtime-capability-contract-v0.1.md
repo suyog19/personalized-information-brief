@@ -841,3 +841,22 @@ context, then rethrows the original error; no rejected output is released. Unkno
 failed outcomes retain Runtime and programme reservations and cannot be bypassed
 by another operation identity. Historical receipts and rerun/publication gates
 are unchanged. See the [verification report](../implementation/iam-model-receipt-integrity-v0.1.json).
+
+
+### Local implementation extension: bounded authority wait (3 November 2026)
+
+New admissions opting into platform-iam v0.3 may use the existing RECOVER timer
+for positively classified temporary authority-service failures. Runtime retains
+its checkpoint, a monotonic run-wide wait allowance (three), an absolute five-minute
+deadline and the condition for continuation. This is an active technical wait,
+not accepted semantic output or a new workflow engine. Fresh authorization and
+all current owner/version/source/consent/publication gates remain required.
+
+DEFERRED is permitted only for a typed exact-operation BEFORE_DISPATCH model
+receipt. It holds its original financial/token reservation and attempt identity;
+it cannot settle money or publish output. Reclaim requires the exact fingerprint,
+due bounded wait and current authority fences. Ambiguous STARTED, historical FAILED,
+paid DISPATCH/AFTER_RESPONSE and explicit denials are not reopened. Deferral proof
+and wait allowance persist atomically; cancellation/exhaustion remain terminal
+and never silently release holds. See the linked implementation evidence above
+for diagnostic and generic-429 limitations.

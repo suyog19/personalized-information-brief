@@ -1,3 +1,12 @@
+**3 November 2026: owner-authorized qualified-delivery candidate.** One-shot
+composition v0.12 may propose explicit renderings of existing qualification catalog
+entries. Every mapped text must appear in its corresponding visible array; original
+meaning, negation, material caveats and attribution require independent Fidelity
+v0.14 against full evidence and catalog. The exact mapping is fingerprint-bound.
+Unmapped qualifications/unmet requirements, quotation provenance and final source
+wording veto remain binding. Legacy and selected rendering contracts are unchanged.
+See [implementation and limits](../implementation/research-reliability-qualified-delivery-20261103.md).
+
 **24 October 2026: owner-approved Story #118 retention/display correction.**
 Internal bounded evidence retention is distinct from source-passage display.
 A valid retained `SourcePermit` with `display_excerpt=false` may support independent

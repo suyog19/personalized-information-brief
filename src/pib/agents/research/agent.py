@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import JsonValue
 
+from pib.agents.research.audit_repair import repair_audit
 from pib.agents.research.contradictions import (
     RESEARCH_CONTRADICTION_GUIDANCE,
     REVIEW_CONTRADICTION_GUIDANCE,
@@ -57,7 +58,7 @@ from pib.core.brief_qualifications import MECHANICAL_COVERAGE_GUIDANCE
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.conversation import FocusedInvestigationScope
 from pib.core.fulfilment import HistoricalResearchContext
-from pib.core.research import SourceObservation, SupportStatus
+from pib.core.research import SourceObservation, SupportStatus, supporting_excerpt_present
 from pib.core.research_review import (
     IndependentResearchReview,
     ResearchReviewIssue,
@@ -247,6 +248,24 @@ def research_input_json(input: ResearchInput, *, directory: bool = False) -> str
     return json.dumps(body)
 
 
+GAP_RECOVERY_GUIDANCE = """
+Evidence-gap recovery v0.1: this is the ONE follow-up pass of this investigation,
+not a restart. gap_recovery is the prior independent sufficiency audit, not evidence.
+Only material requirements not ESTABLISHED or REPORTING_OMISSION_ESTABLISHED may be
+investigated. Before acting, decide whether authorized sources can reasonably resolve
+the gap, whether equivalent work already failed, and whether the remaining allowance
+can meaningfully improve the answer. Explain that judgment concisely in summary.
+Use finish immediately if further investigation is unlikely to help. Otherwise gaps
+must name exact material unresolved requirements from that audit; each action must
+target them. At most three ordinary tool actions are available for this whole pass,
+including inspection. Do not repeat prior searches or reinvestigate supported aspects.
+Reuse authorized observations. Stop when bounded capacity expires. Synthesize useful
+supported findings with honest unmet requirements and contradictions; never invent
+certainty or claim complete fulfilment of a partially answered need. No usable evidence
+requires a truthful inconclusive/withheld result. Fresh independent review is required.
+"""
+
+
 def research_investigation_binding(input: ResearchInput) -> tuple[dict[str, JsonValue], str]:
     """Bind exact trusted context; expose only role metadata to independent review."""
     investigation_body = {
@@ -260,6 +279,8 @@ def research_investigation_binding(input: ResearchInput) -> tuple[dict[str, Json
         )
     }
     authority = world_authority_context(input)
+    if input.gap_recovery is not None:
+        investigation_body["gap_recovery"] = input.gap_recovery.model_dump(mode="json")
     if authority is not None:
         investigation_body["world_authorization"] = authority
     if input.correction_feedback is not None:
@@ -321,6 +342,8 @@ class ResearchAgent:
         world_synthesis_version: Literal["v0.2", "v0.3"] = WORLD_SYNTHESIS_VERSION,
         world_attention_boundary: bool = False,
         qualification_provenance: bool = False,
+        reference_repair: bool = False,
+        quote_reference_repair: bool = False,
         qualification_provenance_version: Literal["v0.1", "v0.2", "v0.3"] = "v0.1",
         specialization: SpecializationSession | None = None,
     ) -> None:
@@ -332,6 +355,8 @@ class ResearchAgent:
         self._world_synthesis_version = world_synthesis_version
         self._world_attention_boundary = world_attention_boundary
         self._qualification_provenance = qualification_provenance
+        self._reference_repair = reference_repair
+        self._quote_reference_repair = quote_reference_repair
         self._qualification_provenance_version = qualification_provenance_version
 
     def _scoped_model(self, input: ResearchInput, *, synthesis: bool = False) -> ModelPort:
@@ -380,12 +405,15 @@ class ResearchAgent:
                 + (DIRECTORY_GUIDANCE if input.curated_sources is not None else "")
                 + (specialization_instructions(input) if self._specialization is None else "")
                 + (GUIDANCE if input.advisory else "")
-                + (FOCUSED_GUIDANCE if input.focused_scope else ""),
+                + (FOCUSED_GUIDANCE if input.focused_scope else "")
+                + (GAP_RECOVERY_GUIDANCE if input.gap_recovery is not None else ""),
+                # The audit is context for a single bounded pass, never new evidence.
                 input_json=research_input_json(input, directory=True),
                 prompt_version=PROMPT_VERSION
                 + ("-personalization-v0.1" if input.advisory else "")
                 + ("-focused-v0.1" if input.focused_scope else "")
-                + ("-curated-directory-v0.2" if input.curated_sources is not None else ""),
+                + ("-curated-directory-v0.2" if input.curated_sources is not None else "")
+                + ("-gap-recovery-v0.1" if input.gap_recovery is not None else ""),
                 output_schema_version=(
                     "research-decision-directory-v0.2"
                     if input.curated_sources is not None
@@ -454,7 +482,13 @@ class ResearchAgent:
             raise ValueError("decision exceeds action limit")
         return decision
 
-    async def propose(self, input: ResearchInput, *, operation_ref: str) -> ResearchPublication:
+    async def propose(
+        self,
+        input: ResearchInput,
+        *,
+        operation_ref: str,
+        reference_correction: dict[str, JsonValue] | None = None,
+    ) -> ResearchPublication:
         input = ResearchInput.model_validate_json(input.model_dump_json())
         authority = world_authority_context(input)
         world_synthesis = input.world_knowledge_available
@@ -494,8 +528,37 @@ class ResearchAgent:
                     + (FOCUSED_GUIDANCE if input.focused_scope else "")
                     + (CORRECTION_GUIDANCE if input.correction_feedback is not None else "")
                     + (WORLD_AUTHORITY_GUIDANCE if authority is not None else "")
+                    + (GAP_RECOVERY_GUIDANCE if input.gap_recovery is not None else "")
+                    + (
+                        (
+                            " Reference correction v0.2: correct the cited invalid identifiers or "
+                            "supporting-excerpt provenance objections in "
+                            if self._quote_reference_repair
+                            else (
+                                " Reference correction v0.1: correct the cited invalid "
+                                "identifiers in "
+                            )
+                        )
+                        + "the prior proposal using ONLY exact admitted observations and evidence "
+                        "relationships. Never guess IDs, substitute similar sources, invent "
+                        "support or suppress negative evidence. Preserve valid work and all "
+                        "material qualifications. Exclude an unsupported claim or report an "
+                        "honest partial/inconclusive outcome when no valid support exists. "
+                        "The entire corrected proposal requires fresh independent evaluation."
+                        if reference_correction is not None
+                        else ""
+                    )
                 ),
-                input_json=research_input_json(input),
+                input_json=(
+                    json.dumps(
+                        {
+                            **json.loads(research_input_json(input)),
+                            "reference_correction": reference_correction,
+                        }
+                    )
+                    if reference_correction is not None
+                    else research_input_json(input)
+                ),
                 prompt_version=(
                     (
                         (
@@ -514,6 +577,16 @@ class ResearchAgent:
                     + ("-focused-v0.1" if input.focused_scope else "")
                     + ("-retained-correction-v0.1" if input.correction_feedback is not None else "")
                     + ("-world-authority-v0.1" if authority is not None else "")
+                    + (
+                        (
+                            "-reference-correction-v0.2"
+                            if self._quote_reference_repair
+                            else "-reference-correction-v0.1"
+                        )
+                        if reference_correction is not None
+                        else ""
+                    )
+                    + ("-gap-recovery-v0.1" if input.gap_recovery is not None else "")
                 ),
                 output_schema_version="research-world-synthesis-v0.1"
                 if world_synthesis
@@ -539,6 +612,27 @@ class ResearchAgent:
             )
         else:
             proposal = ResearchPublication.model_validate(response.output)
+        if reference_correction is not None:
+            quote_bindings: dict[str, str] = {}
+            quote_objections = reference_correction.get("supporting_excerpt_objections", [])
+            if not isinstance(quote_objections, list):
+                raise ValueError("invalid quote correction objections")
+            for item in quote_objections:
+                if not isinstance(item, dict):
+                    raise ValueError("invalid quote correction objection")
+                assessment_ref, observation_ref = (
+                    item.get("assessment_ref"),
+                    item.get("observation_ref"),
+                )
+                if not isinstance(assessment_ref, str) or not isinstance(observation_ref, str):
+                    raise ValueError("invalid quote correction binding")
+                quote_bindings[assessment_ref] = observation_ref
+            if any(
+                a.assessment_ref in quote_bindings
+                and a.observation_ref != quote_bindings[a.assessment_ref]
+                for a in proposal.assessments
+            ):
+                raise ValueError("quote correction cannot change its admitted observation binding")
         if proposal.outcome.run_ref != input.run_ref:
             raise ValueError("proposal run mismatch")
         if (
@@ -561,6 +655,74 @@ class ResearchAgent:
                 raise ValueError("world knowledge promotion is not admitted")
             if proposal.world_knowledge.context != input.world_context:
                 raise ValueError("knowledge proposal must preserve exact retrieved context")
+        # Reject foreign references before projection; projection cannot confer authority.
+        known = {o.observation_ref for o in input.observations}
+        assessment_refs = {a.assessment_ref for a in proposal.assessments}
+        invalid = sorted(
+            {
+                ref
+                for a in proposal.assessments
+                for ref in (a.observation_ref, *a.competing_observation_refs)
+                if ref not in known
+            }
+            | {
+                ref
+                for f in proposal.outcome.findings
+                for ref in f.assessment_refs
+                if ref not in assessment_refs
+            }
+            | {
+                ref
+                for f in proposal.briefing.findings
+                for ref in f.citation_observation_refs
+                if ref not in known
+            }
+        )
+        by_ref = {o.observation_ref: o for o in input.observations}
+        invalid_quotes = (
+            sorted(
+                a.assessment_ref
+                for a in proposal.assessments
+                if a.observation_ref in by_ref
+                and not supporting_excerpt_present(
+                    by_ref[a.observation_ref].excerpt, a.supporting_excerpt
+                )
+            )
+            if self._quote_reference_repair
+            else []
+        )
+        quote_refs: list[JsonValue] = [ref for ref in invalid_quotes]
+        if invalid or invalid_quotes:
+            if not self._reference_repair or reference_correction is not None:
+                raise ValueError(
+                    "proposal contains unauthorized evidence references "
+                    "or absent supporting excerpts"
+                )
+            return await self.propose(
+                input,
+                operation_ref=operation_ref + ":reference-repair:1",
+                reference_correction={
+                    "invalid_refs": [str(ref) for ref in invalid],
+                    **(
+                        {
+                            "invalid_supporting_excerpt_assessment_refs": quote_refs,
+                            "objection_code": "SUPPORTING_EXCERPT_NOT_IN_OBSERVATION",
+                            "supporting_excerpt_objections": [
+                                {
+                                    "assessment_ref": a.assessment_ref,
+                                    "observation_ref": a.observation_ref,
+                                }
+                                for a in proposal.assessments
+                                if a.assessment_ref in invalid_quotes
+                            ],
+                        }
+                        if invalid_quotes
+                        else {}
+                    ),
+                    "authorized_observation_refs": [str(ref) for ref in sorted(known)],
+                    "prior_proposal": proposal.model_dump(mode="json"),
+                },
+            )
         proposal = project_declared_publication(proposal, input.observations)
         validate_research_proposal(input.intent, proposal, input.observations)
         return proposal
@@ -589,6 +751,7 @@ class ResearchReviewer:
         sufficiency_review: bool = False,
         repair_categories: bool = False,
         quote_layout: bool = False,
+        audit_repair: bool = False,
         specialization: SpecializationSession | None = None,
     ) -> None:
         if max_output_tokens < 1:
@@ -598,6 +761,7 @@ class ResearchReviewer:
         self._sufficiency_review = sufficiency_review
         self._repair_categories = repair_categories
         self._quote_layout = quote_layout
+        self._audit_repair = audit_repair
         self._model = (
             specialization.model(model, "understand-world", "research-evaluation", evaluator=True)
             if specialization
@@ -709,7 +873,7 @@ class ResearchReviewer:
                 else SufficiencyResearchReviewResponse
             )
         response = await self._model.generate(
-            ModelRequest(
+            request := ModelRequest(
                 operation_ref=operation_ref,
                 instructions=REVIEW_INSTRUCTIONS
                 + (REPAIR_CATEGORY_GUIDANCE if self._repair_categories else "")
@@ -833,6 +997,15 @@ class ResearchReviewer:
             response_type,
         )
         output = response_type.model_validate(response.output)
+        if self._audit_repair:
+            output = await repair_audit(
+                model=self._model,
+                request=request,
+                response_type=response_type,
+                output=output,
+                proposal=proposal,
+                observations=observations,
+            )
         audit = getattr(output, "sufficiency", None)
         if audit is not None and sufficiency_concerns(audit, proposal) and len(output.issues) < 30:
             output = output.model_copy(

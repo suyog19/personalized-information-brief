@@ -185,6 +185,15 @@ class ResearchPublication(Contract):
     assessments: tuple[EvidenceAssessment, ...] = Field(max_length=600)
 
 
+def supporting_excerpt_present(source: str | None, excerpt: str | None) -> bool:
+    """Existing passage-membership rule; not paraphrase or semantic equivalence."""
+    return excerpt is None or (
+        source is not None
+        and re.sub(r"\n{3,}", "\n\n", excerpt.replace("\r\n", "\n"))
+        in re.sub(r"\n{3,}", "\n\n", source.replace("\r\n", "\n"))
+    )
+
+
 def validate_briefing_references(
     briefing: Briefing,
     outcome: ResearchOutcome,
@@ -213,11 +222,7 @@ def validate_briefing_references(
         # Compare only line-ending/excess-blank-line layout; retain both originals.
         # Preserve indentation, horizontal whitespace and single/paragraph boundaries.
         # Membership is provenance, never semantic equivalence: review the originals.
-        if item.supporting_excerpt is not None and (
-            source.excerpt is None
-            or re.sub(r"\n{3,}", "\n\n", item.supporting_excerpt.replace("\r\n", "\n"))
-            not in re.sub(r"\n{3,}", "\n\n", source.excerpt.replace("\r\n", "\n"))
-        ):
+        if not supporting_excerpt_present(source.excerpt, item.supporting_excerpt):
             raise ValueError("assessment excerpt absent from source observation")
     outcome_findings = {finding.finding_ref: finding for finding in outcome.findings}
     if len(outcome_findings) != len(outcome.findings):

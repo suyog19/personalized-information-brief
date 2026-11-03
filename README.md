@@ -1,3 +1,19 @@
+Local IAM-continuation candidate: [bounded waits and preserved operations](docs/implementation/iam-checkpoint-continuation-20261103.md). Existing failed runs remain terminal; generic 429s require diagnosis.
+
+**3 November 2026: User Knowledge privacy diagnostics candidate.** Opt-in fixed reason categories preserve the existing privacy rules and active-ledger no-replay fence. [Scope and verification](docs/implementation/knowledge-privacy-diagnostics-20261103.md).
+
+**3 November 2026: browser-first knowledge entry candidate.** Add information reuses reviewed owner correction without enabling learning/use. Pre-write privacy vetoes are explicit; all authority and review gates remain binding. [Boundary note](docs/implementation/browser-first-knowledge-entry-20261103.md).
+
+**3 November 2026: qualified-delivery local candidate.** Explicit qualification renderings retain independent Fidelity and source-wording vetoes; one producer reference correction and one durable evidence-gap follow-up reuse existing admission and publication controls. Legacy schemas remain pinned. [Implementation, review and precise limits](docs/implementation/research-reliability-qualified-delivery-20261103.md).
+
+**2 November 2026: Round 2 audit-recovery candidate.** One versioned independent audit correction can repair missing inspected-evidence bindings while preserving prior negative judgments and all publication gates. Finishing capacity includes the extra call; uncertain paid operations remain ineligible for retest. Local verification and remaining contract conflict are recorded in the [implementation note](docs/implementation/product-reliability-round2-20261102.md).
+
+**2 November 2026: Source-response diagnostic correction (offline).** Runtime retains explicit validation denials, timeouts and unknown failures separately; no unvalidated content or automatic redispatch is permitted. Existing denial code and known-charge settlement remain intact.
+
+**2 November 2026: Provider recovery candidate.** Existing frozen-prefix budget continuation can be configured explicitly for new operations without releasing uncertain charges. Typed HTTP diagnostics identify provider recovery conditions; automatic paid replay and provider switching remain prohibited. [Scope and verification](docs/implementation/product-recovery-provider-continuation-20261102.md).
+
+**2 November 2026: capability-save recovery candidate.** The development UI now creates a fresh request controller after React Strict Mode effect replay, allowing capability Save and Refresh to complete while retaining session cancellation. This local candidate does not change authorization, financial admission or publication authority.
+
 **27 October 2026: issue #129 implemented and verified locally.** Reviewed runtime `7a4d5ef` is installed at schema revision 51. Admin selection routes OpenAI and Anthropic without restart, with strict wire-v2/local validation and unchanged financial/publication gates. Independent Gate A review passes; 3,141 Python tests pass. The approved 26-attempt comparison retains USD 0.787890 completed-call settled plus USD 0.354310 held: OpenAI and Opus passed 7/7 controls, Sonnet 5/7 with two contract-invalid outputs withheld. The held truncation includes USD 0.071262 in usage-implied failed fees, pending reconciliation. OpenAI is restored. No equivalence, formal owner acceptance, hosted CI or merge is claimed. [Implementation, costs, acceptance matrix and limits](docs/implementation/issue-129-llm-routing.md).
 
 **Capstone baseline consolidation, 26 October 2026.** Current work targets `main`
@@ -560,3 +576,5 @@ use the selected backend; encrypted mode never falls back to environment keys.
 Local deployment of 96e2f2f was owner approved and verified with real ADMIN/USER
 sessions. All providers remain disabled and no credential is configured; no paid
 calls were made. [Owner-confirmed browser acceptance evidence](docs/implementation/provider-credential-management-local-dev-acceptance.md).
+
+Product Track outcomes and deferred work: [canonical follow-up register](docs/product/product-reliability-and-personalization-followups-2026-11-03.md).

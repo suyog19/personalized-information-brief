@@ -145,6 +145,7 @@ class LocalAcceptanceBudget:
         lock_timeout_seconds: float = 300,
     ):
         self.provider, self.path = provider, path
+        self.require_single_attempt = False
         self.input_price, self.output_price = input_price, output_price
         self.continuation = continuation
         self.output_capacity_policy = output_capacity_policy
@@ -204,6 +205,11 @@ class LocalAcceptanceBudget:
         # persist before provider dispatch; restart retains used/ambiguous slots.
         async with self._lock:
             ledger = json.loads(self.path.read_text(encoding="utf-8-sig"))
+            if (
+                self.require_single_attempt
+                and ledger.get("single_attempt_per_operation") is not True
+            ):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_SINGLE_ATTEMPT_REQUIRED")
             if ledger.get("conversation_binding_fingerprint"):
                 activity = self._conversation_activity.get()
                 admitted = ledger.get("conversation_activities", {}).get(activity)

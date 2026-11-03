@@ -300,3 +300,61 @@ def test_arbitrary_response_header_is_not_retained_as_a_correlation_identifier(m
         asyncio.run(adapter.authorize(REQUEST))
     assert captured.value.error.authorization.server_request_id is None
     assert "synthetic-secret" not in captured.value.error.model_dump_json()
+
+
+@pytest.mark.parametrize(
+    ("status", "kind", "expected"),
+    [
+        (429, "ThrottlingException", "TRANSIENT"),
+        (429, "TooManyRequestsException", "TRANSIENT"),
+        (429, "QuotaExceededException", "QUOTA"),
+        (429, "LimitExceededException", "QUOTA"),
+        (429, "", "UNKNOWN"),
+        (503, "", "TRANSIENT"),
+    ],
+)
+def test_bounded_transport_classification_never_equates_generic_429_with_throttling(
+    monkeypatch, status, kind, expected
+):
+    adapter, _, _ = adapter_fixture(
+        monkeypatch,
+        [
+            httpx.Response(
+                status,
+                json={},
+                headers={
+                    "x-amzn-errortype": kind,
+                    "retry-after": "7",
+                    "apigw-requestid": "GQDdKidihcwEMEg=",
+                },
+            )
+        ],
+    )
+    with pytest.raises(PortError) as caught:
+        asyncio.run(adapter.authorize(REQUEST))
+    diagnostic = caught.value.error.authorization
+    assert diagnostic.response_kind == expected
+    assert diagnostic.retry_after_seconds == 7
+    assert diagnostic.server_request_id == "GQDdKidihcwEMEg="
+
+
+@pytest.mark.parametrize("header", ["400", "100000", "http-date"])
+def test_server_minimum_wait_is_retained_or_recovery_refused(monkeypatch, header):
+    value = (
+        format_datetime(datetime.now(UTC) + timedelta(seconds=120))
+        if header == "http-date"
+        else header
+    )
+    adapter, _, _ = adapter_fixture(
+        monkeypatch, [httpx.Response(503, json={}, headers={"retry-after": value})]
+    )
+    with pytest.raises(PortError) as caught:
+        asyncio.run(adapter.authorize(REQUEST))
+    diagnostic = caught.value.error.authorization
+    if header == "100000":
+        assert diagnostic.response_kind == "UNKNOWN"
+        assert diagnostic.retry_after_seconds is None
+    elif header == "400":
+        assert diagnostic.retry_after_seconds == 400
+    else:
+        assert 100 <= diagnostic.retry_after_seconds <= 120

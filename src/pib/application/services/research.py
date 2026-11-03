@@ -145,9 +145,14 @@ class ResearchApplicationService:
         if any(
             after.capability_versions.get(key)
             and before.capability_versions.get(key) != after.capability_versions.get(key)
-            for key in ("discovery-metadata", "supporting-quote-whitespace")
+            for key in (
+                "discovery-metadata",
+                "supporting-quote-whitespace",
+                "research-review-audit-repair",
+                "research-reference-repair",
+            )
         ):
-            # An explicit owner rerun may test a corrected input boundary.
+            # An explicit owner rerun may test a corrected validation/review boundary.
             # Financial settlement and allowed failure class were checked above;
             # the normal start path still checks current owner/version/rights.
             return True
@@ -402,6 +407,9 @@ class ResearchApplicationService:
             view["runtime_error"] = (
                 runtime.snapshot.error.model_dump(mode="json") if runtime.snapshot.error else None
             )
+        if runtime and runtime.snapshot.dependency_wait:
+            view["waiting_for_authority"] = True
+            view["retry_at"] = runtime.snapshot.dependency_wait.not_before.isoformat()
         if (
             record.canonical_ref != launch.admission.intent.canonical_ref
             or record.canonical_version != launch.admission.intent.canonical_version

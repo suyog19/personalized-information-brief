@@ -41,6 +41,7 @@ from pib.bootstrap.research_execution import ResearchExecution, research_version
 from pib.core.final_brief import (  # noqa: E402
     FidelityResponse,
     FinalBriefContent,
+    QualifiedBriefContent,
     RenderingResponse,
 )
 from pib.core.fulfilment import FulfilmentProposal
@@ -96,8 +97,22 @@ class ResearchModel(TestModel):
             )
             if self.brief_mode == "research-veto":
                 self.mode = "veto"
+            if self.brief_mode == "gap-baseline":
+                self.mode = "partial"
 
     async def generate(self, request, output_type):
+        from pib.specialization.consumption import SkillSelection
+
+        if output_type is SkillSelection:
+            return ModelResponse(
+                output={
+                    "references": [],
+                    "rationale": "No specialized expertise needed for this synthetic measurement.",
+                },
+                provider="test",
+                model="test",
+                usage=ModelUsage(),
+            )
         from pib.core.attention import AttentionProposal, AttentionReview
 
         if issubclass(output_type, (AttentionProposal, AttentionReview)):
@@ -184,7 +199,12 @@ class ResearchModel(TestModel):
                 model="test",
                 usage=ModelUsage(input_tokens=10, output_tokens=10, cost_usd=0.0001),
             )
-        if output_type in {FinalBriefContent, FidelityResponse, RenderingResponse}:
+        if output_type in {
+            FinalBriefContent,
+            QualifiedBriefContent,
+            FidelityResponse,
+            RenderingResponse,
+        }:
             value = json.loads(request.input_json)
             package = value.get("rendering_package")
             if package is not None:
@@ -228,7 +248,7 @@ class ResearchModel(TestModel):
                 request.operation_ref,
                 input["outcome"]["run_ref"],
             )
-            if output_type in {FinalBriefContent, RenderingResponse}:
+            if output_type in {FinalBriefContent, QualifiedBriefContent, RenderingResponse}:
                 findings = input["outcome"]["findings"]
                 assessments = {item["assessment_ref"]: item for item in input["assessments"]}
                 output = (
@@ -303,6 +323,8 @@ class ResearchModel(TestModel):
                         "content": output,
                     }
                 }
+            if output_type is QualifiedBriefContent:
+                output = {"content": output, "qualification_renderings": []}
             return ModelResponse(
                 output=output,
                 provider="test",
@@ -865,7 +887,44 @@ def application(dsn, mode="supported", *, dapr_host=None):
         program = program.model_copy(
             update={"limits": program.limits.model_copy(update={"max_steps": 4})}
         )
+    if mode == "brief-gap-baseline":
+        from pib.agents.research.specializations import default_specialization_catalog
+        from pib.bootstrap import research_execution as gap_module
+
+        original_input_bytes = gap_module.input_bytes
+
+        def controlled_gap_capacity(request, output_type):
+            value = json.loads(request.input_json)
+            if value.get("gap_recovery") is not None and request.operation_ref.endswith(":decide"):
+                return 240001  # Synthetic unpaid admission refusal, never a provider failure.
+            return original_input_bytes(request, output_type)
+
+        gap_module.input_bytes = controlled_gap_capacity
+        catalog = default_specialization_catalog()
+        grants = catalog.registered_skill_ids(
+            responsibility="understand-world", task_scope="investigation"
+        )
+        program = program.model_copy(
+            update={
+                "specialization_skill_ids": tuple(grants),
+                "limits": program.limits.model_copy(
+                    update={"max_model_calls": 32, "max_steps": 24}
+                ),
+            }
+        )
     versions = research_versions(program)
+    if mode == "brief-attention-correction-resource":
+        # Retain the legacy 12-call resource witness. Current audit/reference
+        # repair envelopes reserve more finishing calls before investigation.
+        versions = versions.model_copy(
+            update={
+                "capability_versions": {
+                    key: value
+                    for key, value in versions.capability_versions.items()
+                    if key not in {"research-review-audit-repair", "research-reference-repair"}
+                }
+            }
+        )
     sessions = PostgresResearchSessions(database)
     # Test and worker processes share current persisted Admin state, default OFF.
     capabilities = PostgresCapabilities(database)
