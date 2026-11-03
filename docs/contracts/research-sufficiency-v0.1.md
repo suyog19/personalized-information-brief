@@ -2,7 +2,9 @@
 
 ## Finishing-capacity accounting v0.2 (Correction 4 candidate)
 
-New launches pin `research-finishing-capacity:v0.2`. Targeted evidence-gap admission
+New launches pin `research-finishing-capacity:v0.2` in the immutable optional
+Research capability snapshot. The root Runtime envelope remains at v0.1, matching
+merged main. Targeted evidence-gap admission
 and unpaid predispatch checks replace step-start specialization-selection reserves
 with currently pending selections. Completed selections already charged in usage are
 not also reserved as future calls; the current selector is counted once. Existing

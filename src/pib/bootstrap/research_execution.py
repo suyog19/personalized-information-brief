@@ -350,7 +350,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
         runtime="pii-runtime-v0.1",
         runtime_configuration=fingerprint(program.model_dump(mode="json")),
         capability_versions={
-            "research-finishing-capacity": "v0.2",
+            "research-finishing-capacity": "v0.1",
             **(
                 {
                     "attention": "v0.1",

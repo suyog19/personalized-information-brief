@@ -81,3 +81,13 @@ in this small fixture. Dynamic timestamps can vary these measurements slightly.
 No general per-journey token/cost savings are inferred from fixture size.
 
 Verification and exact final review results are reported with the delivery revision.
+
+## Final admission-boundary correction
+
+The initial Correction 4 root-v0.2 pin prevented merged-main Runtime continuation,
+even though the Research reader retained the v0.1 accounting branch. The root pin
+is now v0.1; newly admitted optional snapshots explicitly carry capacity v0.2.
+Absent optional capacity retains the recorded root behavior, independently of the
+optional evidence-gap reference pin. No Runtime compatibility policy changes.
+Historical root-v0.2 records are not migrated or relabeled. See the
+[local inventory and support boundary](runtime-admission-compatibility-v0.2.md).

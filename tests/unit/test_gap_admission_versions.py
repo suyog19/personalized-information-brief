@@ -14,6 +14,7 @@ from tests.unit.test_research_product_service import service_fixture
 def legacy_snapshot():
     value = research_capability_snapshot()
     value["versions"].pop("research-evidence-gap-recovery")
+    value["versions"].pop("research-finishing-capacity")
     return value
 
 
@@ -23,6 +24,7 @@ def test_real_application_admission_pins_new_contract_without_changing_root(pin,
         service, record, _, _, sessions, _, _, _ = service_fixture()
         root = research_versions(service.program)
         assert root.capability_versions["research-evidence-gap-recovery"] == "v0.1"
+        assert root.capability_versions["research-finishing-capacity"] == "v0.1"
         service.versions = root
         service.research_capabilities = (
             None
@@ -37,6 +39,7 @@ def test_real_application_admission_pins_new_contract_without_changing_root(pin,
         assert (
             component_versions(sessions.value.start)["research-evidence-gap-recovery"] == expected
         )
+        assert component_versions(sessions.value.start)["research-finishing-capacity"] == expected
         # Current defaults cannot rebind an existing accepted launch on re-entry.
         service.research_capabilities = research_capability_snapshot()
         await service.start(OWNER, record.id, record.edit_token)
@@ -71,4 +74,28 @@ def test_old_snapshot_retains_prior_inspection_versions_and_root_capacity():
     assert effective["research-inspection-feedback"] == "v0.1"
     assert effective["html-inspection"] == "v0.2"
     assert effective["pdf-inspection"] == "v0.1"
-    assert effective["research-finishing-capacity"] == "v0.2"
+    assert effective["research-finishing-capacity"] == "v0.1"
+
+
+@pytest.mark.parametrize("version", ["v0.1", "v0.3", "fabricated", None])
+def test_unsupported_explicit_snapshot_capacity_pin_is_rejected(version):
+    _, record, _, _, _, _, _, _ = service_fixture()
+    snapshot = research_capability_snapshot()
+    snapshot["versions"]["research-finishing-capacity"] = version
+    start = record.start.model_copy(update={"input": {"research_capabilities": snapshot}})
+    with pytest.raises(PortError, match="RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"):
+        component_versions(start)
+
+
+def test_pre_capacity_optional_snapshot_keeps_independent_gap_reference_pin():
+    service, record, _, _, _, _, _, _ = service_fixture()
+    snapshot = research_capability_snapshot()
+    snapshot["versions"].pop("research-finishing-capacity")
+    start = record.start.model_copy(
+        update={
+            "versions": research_versions(service.program),
+            "input": {"research_capabilities": snapshot},
+        }
+    )
+    assert component_versions(start)["research-finishing-capacity"] == "v0.1"
+    assert component_versions(start)["research-evidence-gap-recovery"] == "v0.2"

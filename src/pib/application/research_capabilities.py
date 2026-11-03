@@ -34,6 +34,7 @@ def research_capability_snapshot(
         "version": "research-capabilities-v0.1",
         "versions": {
             "research-evidence-gap-recovery": "v0.2",
+            "research-finishing-capacity": "v0.2",
             **({"pdf-inspection": "v0.1"} if pdf_inspection else {}),
             **({"html-inspection": "v0.2"} if html_selection else {}),
             **(
@@ -81,6 +82,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 **pinned,
                 "versions": {
                     "research-evidence-gap-recovery": "v0.2",
+                    "research-finishing-capacity": "v0.2",
                     **pinned_versions,
                 },
             }
@@ -123,6 +125,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                     "html-inspection",
                     "pdf-inspection",
                     "research-evidence-gap-recovery",
+                    "research-finishing-capacity",
                 }
                 else admitted.enable_brief_composition
                 if key == "brief-source-rights-correction"

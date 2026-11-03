@@ -132,3 +132,8 @@ Verification bookkeeping: manually reconciled only the current whole-file digest
 `MAP-RES05-CP1-022` after adding the optional-v0.2 Runtime case:
 `d21a36ec3e234dba270e52961cc2460d06b0753c01dd38083d229aab75f16720` ? `41f52358cedb2a2e2846a73d2a74401dca3d4da3095cc2e9baa80335ce7c9dba`. Regenerated current static coverage reports; historical receipts, original hashes, selectors,
 scenario expectations, acceptance states and frozen datasets are unchanged.
+
+The subsequent [finishing-capacity admission correction](runtime-admission-compatibility-v0.2.md)
+restores the complete root envelope to merged main, superseding the earlier
+b4e923f root-baseline statement above. New snapshots pin capacity and references
+independently; existing request bytes and receipts remain unchanged.

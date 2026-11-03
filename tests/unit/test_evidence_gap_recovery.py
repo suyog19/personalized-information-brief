@@ -102,17 +102,17 @@ async def configured(monkeypatch, mode, *, capacity="v0.1", gap_version="v0.1"):
         }
     )
     if gap_version == "v0.2":
+        snapshot = research_capability_snapshot(
+            inspection_feedback=False, html_selection=False, pdf_inspection=False
+        )
+        snapshot["versions"].pop("research-finishing-capacity")
         launch = launch.model_copy(
             update={
                 "start": launch.start.model_copy(
                     update={
                         "input": {
                             **launch.start.input,
-                            "research_capabilities": research_capability_snapshot(
-                                inspection_feedback=False,
-                                html_selection=False,
-                                pdf_inspection=False,
-                            ),
+                            "research_capabilities": snapshot,
                         }
                     }
                 )

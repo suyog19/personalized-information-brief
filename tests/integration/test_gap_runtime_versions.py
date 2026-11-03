@@ -23,6 +23,7 @@ def test_old_and_new_pins_continue_in_one_deployed_runtime(database, monkeypatch
         approved = program()
         old_snapshot = research_capability_snapshot()
         old_snapshot["versions"].pop("research-evidence-gap-recovery")
+        old_snapshot["versions"].pop("research-finishing-capacity", None)
         cases = [
             await persisted_research(database, monkeypatch, approved, optional=snapshot)
             for snapshot in (old_snapshot, research_capability_snapshot())
@@ -71,13 +72,14 @@ def test_old_and_new_pins_continue_in_one_deployed_runtime(database, monkeypatch
 
 async def persisted_research(database, monkeypatch, approved, *, optional=None, mode="finish"):
     execution, _, sessions, model, tools = await configured(monkeypatch, mode, capacity="v0.2")
-    # This is the actual pre-Correction-5 root. It is admitted once, never rewritten.
+    # Merged-main root: this admission is persisted once, never rewritten.
     root = research_versions(approved)
     legacy = root.model_copy(
         update={
             "capability_versions": {
                 **root.capability_versions,
                 "research-evidence-gap-recovery": "v0.1",
+                "research-finishing-capacity": "v0.1",
             }
         }
     )
@@ -138,6 +140,7 @@ def test_pre_correction_checkpoint_advances_under_current_deployment(
         snapshot = None if style == "absent" else research_capability_snapshot()
         if style == "legacy":
             snapshot["versions"].pop("research-evidence-gap-recovery")
+            snapshot["versions"].pop("research-finishing-capacity", None)
         execution, sessions, model, tools, start = await persisted_research(
             database,
             monkeypatch,
@@ -247,7 +250,10 @@ def test_pre_correction_checkpoint_advances_under_current_deployment(
     run(exercise())
 
 
-def test_broken_root_v02_is_still_rejected_by_actual_runtime(database, monkeypatch):
+@pytest.mark.parametrize(
+    "capability", ["research-evidence-gap-recovery", "research-finishing-capacity"]
+)
+def test_broken_root_v02_is_still_rejected_by_actual_runtime(database, monkeypatch, capability):
     async def exercise():
         approved = program()
         execution, _, model, _, start = await persisted_research(database, monkeypatch, approved)
@@ -256,7 +262,7 @@ def test_broken_root_v02_is_still_rejected_by_actual_runtime(database, monkeypat
             update={
                 "capability_versions": {
                     **root.capability_versions,
-                    "research-evidence-gap-recovery": "v0.2",
+                    capability: "v0.2",
                 }
             }
         )
