@@ -1,5 +1,22 @@
 # Research sufficiency implementation contract v0.1
 
+## Owner-authorized bounded evidence recovery candidate — 3 November 2026
+
+New admissions may enable `research-reference-repair:v0.1` and
+`research-evidence-gap-recovery:v0.1`. Exact authorized observation/assessment closure
+is checked before projection; one schema-valid reference correction per synthesis
+requires a new producer operation and fresh independent evaluation. No identifier
+is fabricated or substituted by code; unsuccessful correction remains rejected.
+
+An eligible useful partial result may receive one justified follow-up targeting
+material unresolved requirements in the existing independent sufficiency audit.
+The durable pass flag and at most three ordinary tool actions cannot reset on retry
+or resume. Established requirements and repeated actions are excluded. New evidence
+requires complete independent reassessment, followed by normal Fidelity and publication
+controls. Unsupported/no-useful-evidence outcomes remain truthfully withheld or
+inconclusive. Recovery never overrides a veto or expands a financial/source grant.
+See [implementation, precise bounds and remaining limitations](../implementation/research-reliability-qualified-delivery-20261103.md).
+
 [20 October final Validation](../quality/reports/res05-final-validation.md): researcher v0.10 and reviewer supplement v0.5
 improve complete supporting citations. Fresh component controls meet their oracles;
 the real DEV journey reached synthesis but stopped at its 30-call ceiling before

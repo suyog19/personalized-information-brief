@@ -27,6 +27,7 @@ pytestmark = pytest.mark.skipif(
     [
         "supported",
         "partial",
+        "gap-baseline",
         "inconclusive",
         "reject",
         "revision",
@@ -329,13 +330,36 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
             briefs = listing.json()["briefs"]
             assert len(briefs) == 1
             brief_id = briefs[0]["brief_id"]
-            expected = {"partial": "PARTIAL", "inconclusive": "INCONCLUSIVE"}.get(
-                mode, "SUFFICIENT"
-            )
+            expected = {
+                "partial": "PARTIAL",
+                "gap-baseline": "PARTIAL",
+                "inconclusive": "INCONCLUSIVE",
+            }.get(mode, "SUFFICIENT")
             assert briefs[0]["assessment"] == expected
             assert len(diagnostics["composition"]["attempts"]) == (2 if mode == "revision" else 1)
             route = path + "/briefs/" + brief_id
             detail = (await client.get(route, headers=headers)).json()
+            if mode == "gap-baseline":
+                runtime = await research.sessions.runtime_record(principal, ref)
+                assert program.specialization_skill_ids
+                assert runtime.working_state["gap_recovery_declined"] == "GAP_CAPACITY_INPUT_BOUND"
+                assert runtime.working_state["gap_recovery_actions"] == 0
+                completion = await research.sessions.completion(principal, ref)
+                latest = [e for e in diagnostics["events"] if e["kind"] == "research.decision"][-1]
+                assert (
+                    latest["event_ref"]
+                    == completion.review.assessment_ref.removesuffix(":review") + ":decision"
+                )
+                assert (
+                    len(
+                        [
+                            e
+                            for e in diagnostics["events"]
+                            if e["kind"] == "research.gap-recovery.baseline-retained"
+                        ]
+                    )
+                    == 1
+                )
             if mode == "attention":
                 searches = [e for e in diagnostics["events"] if e["kind"] == "research.search"]
                 assert searches[0]["data"]["missing_optional_titles"] == 1

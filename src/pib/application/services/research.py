@@ -149,6 +149,7 @@ class ResearchApplicationService:
                 "discovery-metadata",
                 "supporting-quote-whitespace",
                 "research-review-audit-repair",
+                "research-reference-repair",
             )
         ):
             # An explicit owner rerun may test a corrected validation/review boundary.

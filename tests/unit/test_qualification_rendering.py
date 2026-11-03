@@ -118,8 +118,8 @@ def test_legacy_and_material_fidelity_veto_remain_binding():
 
 
 def test_existing_legacy_compose_receipt_replays_without_provider_dispatch():
-    from tests.unit.test_guarded_model_accounting import build
     from pib.model.models import ModelResponse, ModelUsage
+    from tests.unit.test_guarded_model_accounting import build
 
     async def exercise():
         gateway, request, provider, operations, _ = build()

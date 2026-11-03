@@ -15,6 +15,7 @@ from pib.core.research import (
     SourceObservation,
 )
 from pib.core.research_correction import ResearchCorrectionFeedback
+from pib.core.research_sufficiency import SufficiencyReview
 from pib.core.types import Contract, Reference
 from pib.core.world import WorldIdentity, WorldQuery, WorldRevision, WorldUpdate
 from pib.source_directory import DirectorySnapshot
@@ -117,6 +118,9 @@ class HistoricalSourceLead(Contract):
 
 
 class ResearchInput(Contract):
+    gap_recovery: SufficiencyReview | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     world_authority_version: Literal["v0.1"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
