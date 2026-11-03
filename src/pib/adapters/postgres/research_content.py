@@ -15,7 +15,13 @@ from pib.tools.research import InspectionResult
 
 STORAGE_DENIED = "RESEARCH_CONTENT_STORAGE_DENIED"
 CAPABILITY_DENIED = "RESEARCH_CAPABILITY_DISABLED"
-SourceCheck = Callable[[SourcePermit], None]
+SourceDependency = SourcePermit | InspectionResult
+SourceCheck = Callable[[SourceDependency], None]
+
+
+def metadata_dependency(result: InspectionResult) -> bool:
+    """Only an explicit authority-bearing failed menu opts into retained-content checks."""
+    return result.metadata_version is not None
 
 
 async def require_source_storage(
@@ -24,9 +30,10 @@ async def require_source_storage(
     *,
     run_ref: str | None = None,
     runtime_run_ref: str | None = None,
-    incoming: tuple[SourcePermit, ...] = (),
+    incoming: tuple[SourceDependency, ...] = (),
     source_check: SourceCheck | None = None,
     historical: bool = False,
+    metadata_only: bool = False,
 ) -> None:
     """Short fence before run locks; only internal configuration/SQL checks."""
     try:
@@ -70,15 +77,19 @@ async def require_source_storage(
             ).fetchone()
             if not admitted or not admitted["live"]:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, CAPABILITY_DENIED)
-    incoming = tuple(SourcePermit.model_validate_json(p.model_dump_json()) for p in incoming)
-    rows = await (
-        await cx.execute(
-            "SELECT p.body FROM pii.research_source_permits p JOIN pii.research_runs r "
-            "USING(owner_scope,run_ref) WHERE r.owner_scope=%s "
-            "AND (r.run_ref=%s OR r.runtime_run_ref=%s)",
-            (owner_scope(principal), run_ref, runtime_run_ref),
-        )
-    ).fetchall()
+    incoming = tuple(type(p).model_validate_json(p.model_dump_json()) for p in incoming)
+    rows = (
+        ()
+        if metadata_only
+        else await (
+            await cx.execute(
+                "SELECT p.body FROM pii.research_source_permits p JOIN pii.research_runs r "
+                "USING(owner_scope,run_ref) WHERE r.owner_scope=%s "
+                "AND (r.run_ref=%s OR r.runtime_run_ref=%s)",
+                (owner_scope(principal), run_ref, runtime_run_ref),
+            )
+        ).fetchall()
+    )
     receipts = await (
         await cx.execute(
             "SELECT o.record->'result'->'content' AS content FROM pii.operations o "
@@ -91,23 +102,42 @@ async def require_source_storage(
     ).fetchall()
     # A successful inspection receipt precedes SourcePermit persistence. It is
     # already an authoritative content dependency for later prompts/checkpoints.
-    receipt_permits = []
+    receipt_permits: list[SourceDependency] = []
     for row in receipts:
         inspected = InspectionResult.model_validate(row["content"])
-        if inspected.status == "OK":
+        if inspected.status == "OK" and not metadata_only:
             receipt_permits.append(inspection_permit(inspected))
+        elif metadata_dependency(inspected):
+            receipt_permits.append(inspected)
     permits = (
         tuple(SourcePermit.model_validate(row["body"]) for row in rows)
         + tuple(receipt_permits)
         + incoming
     )
     for permit in permits:
-        if permit.expires_at <= utc_now():
+        metadata = isinstance(permit, InspectionResult)
+        deadline = (
+            permit.retention_until if isinstance(permit, InspectionResult) else permit.expires_at
+        )
+        if deadline is None or deadline <= utc_now():
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED)
+        if isinstance(permit, InspectionResult) and (
+            permit.status != "UNAVAILABLE"
+            or permit.failure_category != "SECTION_UNAVAILABLE"
+            or permit.observation is not None
+            or not permit.sections
+            or not permit.source_lineage
+            or len(permit.source_lineage) != len(permit.lineage_rights_refs)
+            or permit.final_url != permit.source_lineage[-1]
+            or permit.rights_ref != permit.lineage_rights_refs[-1]
+            or source_check is None
+        ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED)
         if source_check is not None:
             source_check(permit)
+        lineage = tuple(str(url) for url in permit.source_lineage)
         stores = tuple(p for p in permit.operation_permissions if p.operation == "store")
-        if permit in incoming:
+        if permit in incoming or metadata:
             for permission in permit.operation_permissions:
                 if permission.basis == "ADMIN_PUBLIC" and not getattr(
                     settings,
@@ -122,17 +152,17 @@ async def require_source_storage(
             if (
                 source_check is None
                 or not permit.source_lineage
-                or len(stores) != len(permit.source_lineage)
-                or len(permit.operation_permissions) != 3 * len(permit.source_lineage)
+                or len(stores) != len(lineage)
+                or len(permit.operation_permissions) != 3 * len(lineage)
                 or {(str(p.source_url), p.operation) for p in permit.operation_permissions}
                 != {
                     (url, operation)
-                    for url in permit.source_lineage
+                    for url in lineage
                     for operation in ("fetch", "inspect", "store")
                 }
                 or len(set(str(p.source_url) for p in stores)) != len(stores)
                 or {(str(p.source_url), p.authorization_ref) for p in stores}
-                != set(zip(permit.source_lineage, permit.lineage_rights_refs, strict=True))
+                != set(zip(lineage, permit.lineage_rights_refs, strict=True))
             ):
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED)
             for permission in stores:
@@ -202,11 +232,13 @@ class PostgresResearchRuntimeRepository(PostgresRuntimeRepository):
         # admitted snapshots/fingerprints and genuine charges even after disable.
         if finishing and operation.result is None:
             return
-        incoming: tuple[SourcePermit, ...] = ()
+        incoming: tuple[SourceDependency, ...] = ()
         if operation.attribution.get("tool") == "research.inspect" and operation.result is not None:
             result = InspectionResult.model_validate(operation.result.get("content"))
             if result.status == "OK":
                 incoming = (inspection_permit(result),)
+            elif metadata_dependency(result):
+                incoming = (result,)
         await require_source_storage(
             connection,
             principal,

@@ -62,6 +62,10 @@ class SourceUnavailable(Exception):
     pass
 
 
+class UnsupportedSourceFormat(SourceUnavailable):
+    pass
+
+
 def admitted_url(url: str) -> tuple[str, str]:
     parts = urlsplit(url)
     if (
@@ -446,11 +450,28 @@ class PublicSourceInspector:
             async with asyncio.timeout(self.timeout_seconds):
                 return await self._inspect(request, operation_ref)
         except (SourceDenied, ValueError) as exc:
-            return InspectionResult(status=SourceToolStatus.DENIED, reason=str(exc)[:500])
-        except (SourceUnavailable, httpx.HTTPError, OSError, TimeoutError):
+            return InspectionResult(
+                status=SourceToolStatus.DENIED,
+                reason=str(exc)[:500],
+                failure_category="DENIED" if request.feedback_version else None,
+            )
+        except UnsupportedSourceFormat:
             return InspectionResult(
                 status=SourceToolStatus.UNAVAILABLE,
                 reason="Original-source acquisition unavailable; no evidence admitted",
+                failure_category="UNSUPPORTED_FORMAT" if request.feedback_version else None,
+            )
+        except (httpx.TransportError, OSError, TimeoutError):
+            return InspectionResult(
+                status=SourceToolStatus.UNAVAILABLE,
+                reason="Original-source acquisition unavailable; no evidence admitted",
+                failure_category="TRANSPORT_UNAVAILABLE" if request.feedback_version else None,
+            )
+        except (SourceUnavailable, httpx.HTTPError):
+            return InspectionResult(
+                status=SourceToolStatus.UNAVAILABLE,
+                reason="Original-source acquisition unavailable; no evidence admitted",
+                failure_category="UNAVAILABLE" if request.feedback_version else None,
             )
 
     async def _inspect(self, request: InspectRequest, operation_ref: str) -> InspectionResult:
@@ -507,16 +528,65 @@ class PublicSourceInspector:
         elif source_type in {"text/plain", "text/markdown"}:
             text = body.decode("utf-8", errors="replace")
         else:
-            raise SourceUnavailable("Unsupported source type; no passage admitted")
+            raise UnsupportedSourceFormat("Unsupported source type; no passage admitted")
         offset = request.offset
         if request.section:
             match = next((pos for name, pos in sections if name == request.section), None)
             if match is None:
-                return InspectionResult(
+                # Failed menus are retained source content, not observations. Legacy
+                # opt-ins without a dependency envelope must not release new menus.
+                menu = (
+                    tuple(
+                        name
+                        for name, _ in sections
+                        if not contains_research_secret_or_payment_data(name)
+                    )
+                    if request.feedback_version == "v0.2"
+                    else ()
+                )
+                failed = InspectionResult(
                     status=SourceToolStatus.UNAVAILABLE,
                     reason="Requested section unavailable",
-                    sections=tuple(name for name, _ in sections),
+                    failure_category="SECTION_UNAVAILABLE" if request.feedback_version else None,
+                    sections=menu,
+                    **(
+                        {
+                            "metadata_version": "v0.1",
+                            "display_excerpt": all(
+                                self.display_allowed(item) for item in lineage_urls
+                            ),
+                            "original_url": original,
+                            "final_url": url,
+                            "source_lineage": tuple(lineage_urls),
+                            "lineage_rights_refs": tuple(
+                                item.rights_ref for item in lineage_grants
+                            ),
+                            "rights_ref": access.rights_ref,
+                            "retention_until": min(item.retention_until for item in lineage_grants),
+                            "operation_permissions": tuple(
+                                p for item in lineage_grants for p in item.permissions
+                            ),
+                        }
+                        if menu
+                        else {}
+                    ),
                 )
+                if failed.metadata_version:
+                    while failed.sections and len(failed.model_dump_json().encode()) > 60000:
+                        failed = failed.model_copy(
+                            update={
+                                "sections": failed.sections[:-1],
+                                "sections_omitted": failed.sections_omitted + 1,
+                            }
+                        )
+                    if not failed.sections:
+                        return InspectionResult(
+                            status=SourceToolStatus.UNAVAILABLE,
+                            reason="Requested section unavailable",
+                            failure_category="SECTION_UNAVAILABLE",
+                            sections_omitted=len(menu),
+                        )
+                return failed
             offset += match
         excerpt = text[offset : offset + request.max_characters]
         if not excerpt.strip():
@@ -864,7 +934,7 @@ class ResearchToolProvider:
                             raise SourceDenied("Cached candidate source rights revoked")
         elif request.tool_name == "research.inspect":
             result_inspect = InspectionResult.model_validate(response.content)
-            if result_inspect.status == SourceToolStatus.OK:
+            if result_inspect.status == SourceToolStatus.OK or result_inspect.metadata_version:
                 if (
                     not result_inspect.source_lineage
                     or len(result_inspect.source_lineage) != len(result_inspect.lineage_rights_refs)

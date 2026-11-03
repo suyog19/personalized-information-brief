@@ -679,3 +679,9 @@ The credential extension also routes terminal model bootstrap, research prefligh
 and local DEV readiness through selected-backend metadata. Actual attempts still
 resolve credentials dynamically. The infrastructure verifier guards against losing
 the encrypted overlay. [Correction evidence](../implementation/provider-credential-management-blocker-resolution.md).
+**F03/F07 acquisition feedback candidate:** existing Research history retains safe
+unsuccessful inspection parameters and advisory duplicate identity. Source-derived
+menus stay in authority-bearing tool receipts and pass existing owner, retention,
+rights and capability fences before bounded model projection (12,288 optional
+escaped JSON bytes total). No new execution stage or recovery loop.
+[Boundary and compatibility](../implementation/acquisition-feedback-v0.1.md).

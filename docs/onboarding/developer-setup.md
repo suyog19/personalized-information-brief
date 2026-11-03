@@ -637,3 +637,10 @@ Encrypted credential CLI/readiness checks must run in the approved Linux contain
 with the existing store/key mounts; never export saved keys to host Python.
 Use `-ProviderCredentials` for the infrastructure verifier as well as the launcher.
 See [terminal access and metadata-only diagnostics](../development/provider-credentials-local-dev.md#bootstrap-diagnostics-and-terminal-cli-access).
+Research acquisition feedback requires no new configuration or dependency. New
+admissions pin the opt-in contract; historical executions retain their versions.
+The v0.2 projection withholds legacy menus without source authority and caps
+optional feedback across history. Revoked/expired failed-menu dependencies block
+continued content use; do not bypass those fences to resume a test.
+Use controlled fixtures for [Correction 1 verification](../implementation/acquisition-feedback-v0.1.md);
+do not retry historical operations or use provider credentials for these tests.

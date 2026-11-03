@@ -27,7 +27,7 @@ from pib.tools.discovery import (
     ProviderOptions,
     RegistryOptions,
 )
-from pib.tools.research import SourceToolStatus
+from pib.tools.research import InspectRequest, SourceToolStatus
 
 ResearchSkill = Literal["strategy", "discovery", "inspection", "evidence", "synthesis", "knowledge"]
 
@@ -41,7 +41,36 @@ class ResearchCandidate(Contract):
     reason: BriefText | None = None
 
 
+class InspectionAttempt(Contract):
+    """Bounded acquisition feedback, never evidence or permission to retry."""
+
+    version: Literal["v0.1", "v0.2"] = "v0.1"
+    tool_operation_ref: Reference | None = Field(default=None, exclude_if=lambda v: v is None)
+    omitted_sections: int = Field(default=0, ge=0, le=50, exclude_if=lambda v: not v)
+    feedback_note: (
+        Literal["COMPACTED", "MENU_PARTIAL", "DUPLICATE_MENU", "SOURCE_METADATA_UNAVAILABLE"] | None
+    ) = Field(default=None, exclude_if=lambda v: v is None)
+    request: InspectRequest | None = Field(default=None, exclude_if=lambda value: value is None)
+    failure_category: (
+        Literal[
+            "SECTION_UNAVAILABLE",
+            "UNSUPPORTED_FORMAT",
+            "TRANSPORT_UNAVAILABLE",
+            "UNAVAILABLE",
+            "DENIED",
+        ]
+        | None
+    ) = Field(default=None, exclude_if=lambda value: value is None)
+    sections: tuple[Annotated[str, Field(min_length=1, max_length=200)], ...] = Field(
+        default=(), max_length=50, exclude_if=lambda value: not value
+    )
+    duplicate_ref: Reference | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
 class ResearchHistoryItem(Contract):
+    inspection: InspectionAttempt | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     curated_source_attribution: dict[str, str] | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
@@ -118,6 +147,9 @@ class HistoricalSourceLead(Contract):
 
 
 class ResearchInput(Contract):
+    inspection_feedback_version: Literal["v0.1", "v0.2"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     gap_recovery: SufficiencyReview | None = Field(
         default=None, exclude_if=lambda value: value is None
     )

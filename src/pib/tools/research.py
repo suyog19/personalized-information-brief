@@ -85,6 +85,9 @@ class SearchResult(Contract):
 
 
 class InspectRequest(Contract):
+    feedback_version: Literal["v0.1", "v0.2"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     url: HttpUrl
     offset: int = Field(default=0, ge=0, le=2_000_000, strict=True)
     max_characters: int = Field(default=6000, ge=100, le=12000, strict=True)
@@ -105,6 +108,20 @@ class OriginalNavigationLocator(Contract):
 
 
 class InspectionResult(Contract):
+    sections_omitted: int = Field(default=0, ge=0, le=50, exclude_if=lambda v: not v)
+    metadata_version: Literal["v0.1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    failure_category: (
+        Literal[
+            "SECTION_UNAVAILABLE",
+            "UNSUPPORTED_FORMAT",
+            "TRANSPORT_UNAVAILABLE",
+            "UNAVAILABLE",
+            "DENIED",
+        ]
+        | None
+    ) = Field(default=None, exclude_if=lambda value: value is None)
     operation_permissions: tuple[SourceOperationPermission, ...] = Field(
         default=(), max_length=18, exclude_if=lambda value: not value
     )
