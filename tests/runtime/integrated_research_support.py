@@ -913,6 +913,18 @@ def application(dsn, mode="supported", *, dapr_host=None):
             }
         )
     versions = research_versions(program)
+    if mode == "brief-attention-correction-resource":
+        # Retain the legacy 12-call resource witness. Current audit/reference
+        # repair envelopes reserve more finishing calls before investigation.
+        versions = versions.model_copy(
+            update={
+                "capability_versions": {
+                    key: value
+                    for key, value in versions.capability_versions.items()
+                    if key not in {"research-review-audit-repair", "research-reference-repair"}
+                }
+            }
+        )
     sessions = PostgresResearchSessions(database)
     # Test and worker processes share current persisted Admin state, default OFF.
     capabilities = PostgresCapabilities(database)

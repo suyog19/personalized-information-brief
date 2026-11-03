@@ -202,6 +202,15 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                     == 2
                 )
             if mode == "attention-correction-resource":
+                # Explicit legacy-version witness: preserve the original low-call
+                # Attention refusal without weakening current finishing reservations.
+                launch = await research.sessions.launch(principal, ref)
+                assert launch is not None
+                assert launch.start.limits.max_model_calls == program.limits.max_model_calls == 12
+                assert not {
+                    "research-review-audit-repair",
+                    "research-reference-repair",
+                }.intersection(launch.start.versions.capability_versions)
                 # Earlier bounded research repair uses the available correction headroom.
                 evaluations = [
                     e for e in diagnostics["events"] if e["kind"] == "evaluation.completed"

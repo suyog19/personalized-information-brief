@@ -163,3 +163,30 @@ stopped and is not a full-suite PASS. The 134 affected tests passed in the nativ
 worktree with valid Git provenance. Hosted CI uses a real checkout and remains
 the complete-suite witness; no production/CI policy change is justified by the
 local mount limitation.
+
+## Runtime fixture-version reconciliation
+
+Hosted dispatch on `bd0d3f6` passed FAST (3,314 Python tests; 10 environment-gated
+skips), web, PostgreSQL (504 passed; one explicit launcher-smoke skip), recurring
+(5 passed), and the cohort (8 journeys, 64 sessions, 1 restart, 2 browser checks;
+zero skips). Runtime passed 164 cases but failed the existing
+`attention-correction-resource` fixture before its intended Attention boundary.
+The fixture allowed 12 model calls, while newly admitted audit/reference repair
+capabilities conservatively reserve 14 finishing calls before source acquisition.
+The current production resource check correctly prevented that investigation.
+
+The fixture is now explicitly a legacy capability-envelope witness: only this
+12-call mode omits the two optional audit/reference-repair versions. The test
+reads the persisted launch and asserts its limit and absent repair flags. All
+original Research REJECT-to-fresh-ACCEPT, exact Attention headroom refusal, empty
+briefs, stop-at-Attention, resource error and no-Composer assertions remain.
+Current-version Attention acceptance/rejection fixtures remain unchanged. This
+is not evidence that a current 14-call finishing envelope fits in a 12-call run.
+No production bound, usage counter, authority or publication gate changes.
+
+Independent semantic and Runtime reviews cleared the actual two-file fixture
+delta. Three real disposable Dapr/PostgreSQL cases passed in 74.82 seconds:
+`test_durable_final_composition_history_and_withholding` modes
+`attention-correction-resource` (explicit legacy), `attention-correction-world`
+and `attention-correction-reject` (current versions). Ruff and diff formatting
+pass. Final exact-head hosted CI remains required and will be linked in the PR.
