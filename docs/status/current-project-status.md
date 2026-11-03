@@ -1,3 +1,5 @@
+3 November 2026 local acceptance: bounded IAM recovery verified; two qualified partial A/B publications survived reauthentication. Personalization benefit remains inconclusive because Ray evidence was unavailable and execution paths differed. See [implementation evidence](../implementation/iam-checkpoint-continuation-20261103.md).
+
 Local IAM-continuation candidate: [bounded waits and preserved operations](../implementation/iam-checkpoint-continuation-20261103.md). Existing failed runs remain terminal; generic 429s require diagnosis.
 
 **3 November 2026: User Knowledge privacy diagnostics candidate.** Opt-in fixed reason categories preserve the existing privacy rules and active-ledger no-replay fence. [Scope and verification](../implementation/knowledge-privacy-diagnostics-20261103.md).

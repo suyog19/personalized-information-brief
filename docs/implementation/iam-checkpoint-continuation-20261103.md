@@ -95,3 +95,32 @@ ID/quote allowance and fresh independent acceptance/veto. A normal linked rerun
 may be admitted only after the genuine version change and exact prior settlement;
 the failed historical run is never reopened. Any A/B comparison discloses this
 engineering-retest version and the personalized privacy-wrapper recovery limit.
+
+
+## Final live acceptance result
+
+Two eligible qualified partial briefs published with six supported findings each,
+independent Research QUALIFY and final Fidelity ACCEPT. Both passed saved Inbox
+readback after refresh and owner reauthentication. The personalized brief covered
+Jobs and GPU setup constraints; the stateless linked retest covered Jobs reliability
+and narrowly scoped alpha integration. Both disclosed that Ray evidence was not
+acquired under robots/source controls, so neither completed the platform comparison.
+The original stateless failure and its settled charges were retained.
+
+Personalization assessment is INCONCLUSIVE, with no demonstrated benefit attributable
+to knowledge. The single pair is confounded by different inspected windows, the
+stateless engineering retest and unequal gap-recovery admission: personalized
+follow-up was declined because privacy-wrapper capacity could not be certified;
+stateless follow-up was admitted, made zero new tool acquisitions and received
+fresh reassessment. No gap was closed and no second follow-up occurred.
+
+No live IAM wait or quote-repair operation was needed in the successful trials;
+those recovery mechanics were verified by controlled unpaid fixtures/Dapr execution,
+not by fault injection into paid work. Both mechanisms passed independent boundary
+review. IAM verification:147 focused unit,43 PostgreSQL,1 actual Dapr recovery and70 UI
+checks. Quote verification:86 focused unit (overlapping prior groups) and3 actual
+Dapr/PostgreSQL publication/veto checks. Relevant type, formatting and build checks
+passed. Additional real exposure including the failed trial was USD1.313820 across
+53 completed provider calls; cumulative USD15.136672. Historical USD0.524488 holds
+remain separate and unchanged. No new uncertain charge or outstanding reservation
+remains for these trials. All work is local; no push, merge or shared deployment.
