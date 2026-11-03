@@ -349,7 +349,6 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "discovery-portfolio": "v0.1",
             "tool-batch": "v0.1",
             "inspection": "v0.1",
-            "research-inspection-feedback": "v0.1",
             "research-storage": "v0.1",
             "research-revision": RESEARCH_CORRECTION_VERSION,
             "research-contradiction": "v0.1",

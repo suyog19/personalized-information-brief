@@ -6,6 +6,7 @@ import httpx
 import pytest
 
 from pib.agents.research.models import ResearchDecision, ResearchHistoryItem
+from pib.application.research_capabilities import component_versions, research_capability_snapshot
 from pib.bootstrap import research_execution as module
 from pib.bootstrap.research_execution import inspection_feedback
 from pib.runtime.records import AgentRunRecord
@@ -25,6 +26,38 @@ def request(**changes):
             **changes,
         }
     )
+
+
+def test_optional_admission_snapshot_preserves_legacy_envelope_and_opt_in(monkeypatch):
+    _, launch, *_ = fixture(monkeypatch)
+    before = launch.start.versions.model_dump(mode="json")
+    for enabled in (False, True):
+        snapshot = research_capability_snapshot(inspection_feedback=enabled)
+        start = launch.start.model_copy(
+            update={"input": {**launch.start.input, "research_capabilities": snapshot}}
+        )
+        assert component_versions(start).get("research-inspection-feedback") == (
+            "v0.1" if enabled else None
+        )
+        assert start.versions.model_dump(mode="json") == before
+    # A legacy optional snapshot cannot inherit an envelope flag either.
+    start = launch.start.model_copy(
+        update={
+            "input": {
+                **launch.start.input,
+                "research_capabilities": research_capability_snapshot(inspection_feedback=False),
+            },
+            "versions": launch.start.versions.model_copy(
+                update={
+                    "capability_versions": {
+                        **launch.start.versions.capability_versions,
+                        "research-inspection-feedback": "v0.1",
+                    }
+                }
+            ),
+        }
+    )
+    assert "research-inspection-feedback" not in component_versions(start)
 
 
 def test_missing_section_returns_safe_menu_and_legacy_receipt_shape():

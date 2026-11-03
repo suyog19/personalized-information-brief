@@ -16,6 +16,7 @@ def research_capability_snapshot(
     qualified_rendering: bool = True,
     attention_correction: bool = True,
     source_rights_correction: bool = True,
+    inspection_feedback: bool = True,
 ) -> dict[str, JsonValue]:
     """Supported optional contracts for new admissions; not another enable switch.
 
@@ -25,6 +26,7 @@ def research_capability_snapshot(
     return {
         "version": "research-capabilities-v0.1",
         "versions": {
+            **({"research-inspection-feedback": "v0.1"} if inspection_feedback else {}),
             **({"brief-source-rights-correction": "v0.1"} if source_rights_correction else {}),
             "attention": "v0.1",
             "brief-rendering": "v0.2",
@@ -60,10 +62,12 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 qualified_rendering=rendering,
                 attention_correction=correction,
                 source_rights_correction=rights,
+                inspection_feedback=feedback,
             )
             for rendering in (False, True)
             for correction in (False, True)
             for rights in (False, True)
+            for feedback in (False, True)
         ):
             raise fail(
                 ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
@@ -73,10 +77,13 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         result.pop("brief-qualified-rendering", None)
         result.pop("attention-correction", None)
         result.pop("brief-source-rights-correction", None)
+        result.pop("research-inspection-feedback", None)
         admitted = CapabilitySettings.model_validate(start.input.get("admin_capabilities", {}))
         for key, value in pinned["versions"].items():
             enabled = (
-                admitted.enable_brief_composition
+                True
+                if key == "research-inspection-feedback"
+                else admitted.enable_brief_composition
                 if key == "brief-source-rights-correction"
                 else admitted.enable_attention_intelligence
                 if key.startswith("attention")

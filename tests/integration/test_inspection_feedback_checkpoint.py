@@ -7,6 +7,7 @@ from pib.agents.research.models import ResearchHistoryItem
 from pib.bootstrap.research_execution import inspection_feedback
 from pib.core.errors import PortError
 from pib.identity.models import Principal
+from pib.runtime.models import RunStatus
 from pib.runtime.records import OperationKind, OperationStatus, RuntimeOperationRecord
 from pib.tools.research import InspectionResult, InspectRequest
 from tests.integration.test_postgres_runtime import DSN, admitted, run, versions
@@ -39,7 +40,9 @@ def test_attempt_checkpoint_restart_and_ambiguous_operation_fence(database, prin
         await repo.checkpoint(
             record.model_copy(
                 update={
-                    "snapshot": snapshot.model_copy(update={"revision": 1, "status": "RUNNING"}),
+                    "snapshot": snapshot.model_copy(
+                        update={"revision": 1, "status": RunStatus.RUNNING}
+                    ),
                     "working_state": {"history": [item.model_dump(mode="json")]},
                 }
             ),

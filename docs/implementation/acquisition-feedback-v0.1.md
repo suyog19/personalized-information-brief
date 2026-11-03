@@ -11,7 +11,8 @@ record of prior attempts. Correction belongs at the existing inspector/history
 boundary; Research retains semantic next-action selection. No new agent, pipeline,
 recovery allowance, table or dependency is needed.
 
-New admissions pin `research-inspection-feedback:v0.1`. Only these executions send
+New optional admission snapshots pin `research-inspection-feedback:v0.1`; the
+shared Runtime/programme version envelope is unchanged. Only these executions send
 the optional `InspectRequest.feedback_version` and project unsuccessful results
 into `ResearchHistoryItem.inspection`. The adapter classifies section mismatch,
 unsupported format, transport failure, other unavailability and denial. Transport
@@ -66,6 +67,20 @@ coverage improvement is claimed.
 | Successful inspection | Opt-in and legacy results have identical passage/provenance/receipt content | `test_successful_inspection_is_unchanged` |
 | Legacy continuation | Absent opt-in leaves new history/request fields absent | parameterized next-decision test |
 
-Verification results and exact revision are recorded in the PR. Fixtures establish
+Local verification: 15 focused tests, 221 existing focused Research/source/privacy
+regressions and 59 disposable PostgreSQL checkpoint/accounting/storage tests passed
+(groups overlap broader checks). Linux-targeted mypy and repository Ruff/format
+passed. The native Windows FAST wrapper stopped at 14 POSIX-only typing errors in
+two unchanged secret-storage modules; Linux FAST and hosted exact-head checks are
+the authoritative broader witnesses. The first PostgreSQL pass emitted one test
+fixture enum-serialization warning, corrected by using `RunStatus.RUNNING`.
+
+Commands: `python -m pytest tests/unit/test_inspection_feedback.py -q`;
+`python -m pytest tests/integration/test_inspection_feedback_checkpoint.py
+tests/integration/test_postgres_runtime.py tests/integration/test_guarded_model_accounting.py
+tests/integration/test_integrated_research_storage.py tests/integration/test_research_budget_freeze.py -q`;
+`python scripts/verify.py fast --part python` on a fresh Linux clone.
+
+Final verification results and exact revision are recorded in the PR. Fixtures establish
 mechanism correctness, not semantic quality. Real browser-first coverage benefit,
 latency and inclusive cost require separate authorized validation.
