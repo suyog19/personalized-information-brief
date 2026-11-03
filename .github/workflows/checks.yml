@@ -329,7 +329,7 @@ jobs:
           node ../scripts/ci_chromium_smoke.cjs
       - name: Require 8 journeys, 64 sessions, 1 restart and 2 browser tests
         id: cohort
-        timeout-minutes: 7
+        timeout-minutes: 10
         run: python -m scripts.ci_cohort
       - uses: actions/upload-artifact@v4
         if: always() && steps.cohort.outputs.directory != ''

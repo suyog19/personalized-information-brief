@@ -32,7 +32,8 @@ Runtime contract documentation is included in architecture. No migrations, froze
 corpus, dependency, infrastructure, IAM-policy or CI-workflow changes. All thirteen
 commits belong to the product recovery lineage; no unrelated historical changes
 were selected. This consolidation adds the canonical follow-up register and links,
-plus this evidence record. No credentials, personal profiles, private ledgers,
+plus this evidence record; subsequent narrow test-attribution, legacy-fixture
+and aggregate CI-step corrections are documented below. No credentials, personal profiles, private ledgers,
 execution databases or restricted source exports are included.
 
 ## Candidate-local verification
@@ -190,3 +191,27 @@ delta. Three real disposable Dapr/PostgreSQL cases passed in 74.82 seconds:
 `attention-correction-resource` (explicit legacy), `attention-correction-world`
 and `attention-correction-reject` (current versions). Ruff and diff formatting
 pass. Final exact-head hosted CI remains required and will be linked in the PR.
+
+## Cohort aggregate-step timing correction
+
+On exact head `564eb27`, all FAST, PostgreSQL, Runtime/browser and recurring jobs
+passed. Cohort attempt 1 reached all 64 initial sessions and restart initialization
+but hit the 7-minute aggregate step deadline; one unchanged-head targeted retry
+also hit that deadline, after 63 sessions and seven completed journeys. Neither
+artifact records a failed functional assertion; neither proves restart/browser
+completion. Both are retained as incomplete failures, never counted as passes.
+
+The actual workflow already caps the cohort job at 15 minutes (the policy's
+eight-minute description was stale). Only the aggregate cohort step changes
+from 7 to 10 minutes within that unchanged job ceiling. Its work includes stack
+startup, initial journeys, restart and browser verification. Existing child test
+420-second limits, readiness/browser bounds, exact 8/64/1/2 counts, zero-skip checks
+and Foundation dependencies are unchanged. This is a measured CI configuration
+correction, not a production optimization or new financial grant. Focused wiring
+assertions bind both outer caps; independent reviews require exact-head full
+cohort and Foundation success before readiness. No further unchanged retries.
+
+Focused timing/gate wiring verification: 56 native Linux tests passed (7.47
+seconds), including ACL and Foundation Bash cases. Native Windows ran 39 passes
+with 17 explicit POSIX-only skips; these overlap the Linux group. No test is
+skipped to admit this candidate. Ruff, formatting and diff checks pass.

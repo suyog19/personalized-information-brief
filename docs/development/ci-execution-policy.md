@@ -109,7 +109,7 @@ observations, projections, local evidence and the initial paid-run approval plan
 
 ## Required eight-user cohort witness
 
-Issue #99 adds a separate 8-minute `cohort` job whenever INTEGRATION is selected.
+Issue #99 uses a separate 15-minute `cohort` job whenever INTEGRATION is selected.
 It uses `python -m scripts.ci_cohort`, the existing isolated TEST launcher, Linux
 ACL prerequisites, pinned Dapr TEST images and the cohort Playwright configuration
 with bundled Chromium. Foundation requires its success alongside existing jobs.
@@ -139,3 +139,11 @@ Independent and cross-capability review remain recommended, rather than a mandat
 merge gate. `.github/CODEOWNERS` requests all five collaborators for ready PRs;
 GitHub excludes the PR author. This supersedes the earlier unprotected-state
 observation and mandatory independent-review policy above.
+
+The aggregate cohort test step has a 10-minute bound inside the unchanged
+15-minute job ceiling. It includes owned stack startup, eight journeys, restart
+and browser checks; the existing child test-run (420 seconds), browser and
+readiness deadlines remain unchanged. Two 3 November integration attempts made
+normal assertion-passing progress but exhausted the former 7-minute aggregate
+step before full restart/browser evidence. This timing correction does not reduce
+required selectors, permit skips, waive Foundation or authorize provider calls.
