@@ -306,7 +306,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "evidence-sufficiency": SUFFICIENCY_VERSION,
             "research-review-audit-repair": "v0.1",
             "brief-qualification-rendering": "v0.1",
-            "research-reference-repair": "v0.1",
+            "research-reference-repair": "v0.2",
             "research-evidence-gap-recovery": "v0.1",
             "platform-iam": "v0.3",
             **(
@@ -1481,7 +1481,7 @@ class ResearchExecution:
             and settings.enable_brief_composition
         )
         finishing_calls = finishing_model_calls(
-            reference_repair=optional_versions.get("research-reference-repair") == "v0.1",
+            reference_repair=optional_versions.get("research-reference-repair") in {"v0.1", "v0.2"},
             audit_repair=optional_versions.get("research-review-audit-repair") == "v0.1",
             composition=composition_available,
             attention=settings.enable_attention_intelligence
@@ -2048,7 +2048,8 @@ class ResearchExecution:
             )
             return StepResult(working_state=working, result_ref="fulfilment-result:" + run_ref)
         agent = ResearchAgent(
-            reference_repair=optional_versions.get("research-reference-repair") == "v0.1",
+            quote_reference_repair=optional_versions.get("research-reference-repair") == "v0.2",
+            reference_repair=optional_versions.get("research-reference-repair") in {"v0.1", "v0.2"},
             specialization=specialization,
             qualification_provenance_version="v0.3"
             if optional_versions.get("attention-qualifications") == "v0.9"
@@ -2799,7 +2800,8 @@ class ResearchExecution:
                     and optional_versions.get("attention") is not None,
                     composition_attempts=self.composition_attempts,
                     audit_repair=optional_versions.get("research-review-audit-repair") == "v0.1",
-                    reference_repair=optional_versions.get("research-reference-repair") == "v0.1",
+                    reference_repair=optional_versions.get("research-reference-repair")
+                    in {"v0.1", "v0.2"},
                 )
                 + selector_calls
                 + 2
@@ -2889,7 +2891,8 @@ class ResearchExecution:
                 if getter is not None:
                     current = await getter(principal, record.snapshot.agent_run_id)
                 required = finishing_model_calls(
-                    reference_repair=optional_versions.get("research-reference-repair") == "v0.1",
+                    reference_repair=optional_versions.get("research-reference-repair")
+                    in {"v0.1", "v0.2"},
                     audit_repair=optional_versions.get("research-review-audit-repair") == "v0.1",
                     composition=composition_available,
                     attention=settings.enable_attention_intelligence

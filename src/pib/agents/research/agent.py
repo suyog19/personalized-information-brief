@@ -58,7 +58,7 @@ from pib.core.brief_qualifications import MECHANICAL_COVERAGE_GUIDANCE
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.conversation import FocusedInvestigationScope
 from pib.core.fulfilment import HistoricalResearchContext
-from pib.core.research import SourceObservation, SupportStatus
+from pib.core.research import SourceObservation, SupportStatus, supporting_excerpt_present
 from pib.core.research_review import (
     IndependentResearchReview,
     ResearchReviewIssue,
@@ -343,6 +343,7 @@ class ResearchAgent:
         world_attention_boundary: bool = False,
         qualification_provenance: bool = False,
         reference_repair: bool = False,
+        quote_reference_repair: bool = False,
         qualification_provenance_version: Literal["v0.1", "v0.2", "v0.3"] = "v0.1",
         specialization: SpecializationSession | None = None,
     ) -> None:
@@ -355,6 +356,7 @@ class ResearchAgent:
         self._world_attention_boundary = world_attention_boundary
         self._qualification_provenance = qualification_provenance
         self._reference_repair = reference_repair
+        self._quote_reference_repair = quote_reference_repair
         self._qualification_provenance_version = qualification_provenance_version
 
     def _scoped_model(self, input: ResearchInput, *, synthesis: bool = False) -> ModelPort:
@@ -528,8 +530,16 @@ class ResearchAgent:
                     + (WORLD_AUTHORITY_GUIDANCE if authority is not None else "")
                     + (GAP_RECOVERY_GUIDANCE if input.gap_recovery is not None else "")
                     + (
-                        " Reference correction v0.1: correct the cited invalid identifiers in "
-                        "the prior proposal using ONLY exact admitted observations and evidence "
+                        (
+                            " Reference correction v0.2: correct the cited invalid identifiers or "
+                            "supporting-excerpt provenance objections in "
+                            if self._quote_reference_repair
+                            else (
+                                " Reference correction v0.1: correct the cited invalid "
+                                "identifiers in "
+                            )
+                        )
+                        + "the prior proposal using ONLY exact admitted observations and evidence "
                         "relationships. Never guess IDs, substitute similar sources, invent "
                         "support or suppress negative evidence. Preserve valid work and all "
                         "material qualifications. Exclude an unsupported claim or report an "
@@ -567,7 +577,15 @@ class ResearchAgent:
                     + ("-focused-v0.1" if input.focused_scope else "")
                     + ("-retained-correction-v0.1" if input.correction_feedback is not None else "")
                     + ("-world-authority-v0.1" if authority is not None else "")
-                    + ("-reference-correction-v0.1" if reference_correction is not None else "")
+                    + (
+                        (
+                            "-reference-correction-v0.2"
+                            if self._quote_reference_repair
+                            else "-reference-correction-v0.1"
+                        )
+                        if reference_correction is not None
+                        else ""
+                    )
                     + ("-gap-recovery-v0.1" if input.gap_recovery is not None else "")
                 ),
                 output_schema_version="research-world-synthesis-v0.1"
@@ -594,6 +612,27 @@ class ResearchAgent:
             )
         else:
             proposal = ResearchPublication.model_validate(response.output)
+        if reference_correction is not None:
+            quote_bindings: dict[str, str] = {}
+            quote_objections = reference_correction.get("supporting_excerpt_objections", [])
+            if not isinstance(quote_objections, list):
+                raise ValueError("invalid quote correction objections")
+            for item in quote_objections:
+                if not isinstance(item, dict):
+                    raise ValueError("invalid quote correction objection")
+                assessment_ref, observation_ref = (
+                    item.get("assessment_ref"),
+                    item.get("observation_ref"),
+                )
+                if not isinstance(assessment_ref, str) or not isinstance(observation_ref, str):
+                    raise ValueError("invalid quote correction binding")
+                quote_bindings[assessment_ref] = observation_ref
+            if any(
+                a.assessment_ref in quote_bindings
+                and a.observation_ref != quote_bindings[a.assessment_ref]
+                for a in proposal.assessments
+            ):
+                raise ValueError("quote correction cannot change its admitted observation binding")
         if proposal.outcome.run_ref != input.run_ref:
             raise ValueError("proposal run mismatch")
         if (
@@ -639,14 +678,47 @@ class ResearchAgent:
                 if ref not in known
             }
         )
-        if invalid:
+        by_ref = {o.observation_ref: o for o in input.observations}
+        invalid_quotes = (
+            sorted(
+                a.assessment_ref
+                for a in proposal.assessments
+                if a.observation_ref in by_ref
+                and not supporting_excerpt_present(
+                    by_ref[a.observation_ref].excerpt, a.supporting_excerpt
+                )
+            )
+            if self._quote_reference_repair
+            else []
+        )
+        quote_refs: list[JsonValue] = [ref for ref in invalid_quotes]
+        if invalid or invalid_quotes:
             if not self._reference_repair or reference_correction is not None:
-                raise ValueError("proposal contains unauthorized evidence references")
+                raise ValueError(
+                    "proposal contains unauthorized evidence references "
+                    "or absent supporting excerpts"
+                )
             return await self.propose(
                 input,
                 operation_ref=operation_ref + ":reference-repair:1",
                 reference_correction={
                     "invalid_refs": [str(ref) for ref in invalid],
+                    **(
+                        {
+                            "invalid_supporting_excerpt_assessment_refs": quote_refs,
+                            "objection_code": "SUPPORTING_EXCERPT_NOT_IN_OBSERVATION",
+                            "supporting_excerpt_objections": [
+                                {
+                                    "assessment_ref": a.assessment_ref,
+                                    "observation_ref": a.observation_ref,
+                                }
+                                for a in proposal.assessments
+                                if a.assessment_ref in invalid_quotes
+                            ],
+                        }
+                        if invalid_quotes
+                        else {}
+                    ),
                     "authorized_observation_refs": [str(ref) for ref in sorted(known)],
                     "prior_proposal": proposal.model_dump(mode="json"),
                 },

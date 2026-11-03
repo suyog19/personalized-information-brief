@@ -65,3 +65,33 @@ control, not live Research or publication quality. Independent boundary review a
 browser A/B acceptance results are retained separately. No historical run is
 mutated, no permissions or publication authority are weakened, and nothing is
 pushed or merged.
+
+
+## Live acceptance correction: quote provenance v0.2
+
+The new stateless A investigation reached a schema-valid paid proposal, then the
+unchanged source-membership validator rejected a supporting excerpt absent from
+its cited observation. All paid receipts were successful/settled; no independent
+review or publication occurred. This is a producer defect correctly stopped by
+provenance enforcement, separate from IAM availability.
+
+New admissions pin research-reference-repair v0.2. Its existing single producer
+repair allowance covers invalid identifiers OR supporting-excerpt provenance
+objections; the two classes never receive separate retries. The shared passage
+membership helper preserves the original CRLF/excess-blank-line rule exactly.
+No source, quote, factual claim or semantic qualification is automatically edited.
+The objection names the offending assessment and its admitted observation. A
+retained affected assessment cannot switch observations to make its quote match.
+The producer must supply a complete revised proposal, which undergoes the original
+validators and a fresh independent Research review, followed by normal Composer,
+Fidelity and publication gates. A second defect still rejects. Legacy v0.1 quote
+mismatches remain fail-closed without this correction. Existing finishing-call
+headroom covers the same one repair call; no financial ceiling is enlarged.
+
+Independent review found no blocking semantic/privacy/source issue. Focused unpaid
+coverage includes exact valid quotes, malformed/spliced/horizontal-space defects,
+one successful repair, second-defect rejection, source-binding integrity, shared
+ID/quote allowance and fresh independent acceptance/veto. A normal linked rerun
+may be admitted only after the genuine version change and exact prior settlement;
+the failed historical run is never reopened. Any A/B comparison discloses this
+engineering-retest version and the personalized privacy-wrapper recovery limit.
