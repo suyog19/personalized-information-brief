@@ -12,6 +12,7 @@ from pib.application.provider_credentials import SecretStore
 from pib.core.errors import ErrorCategory
 from pib.model.binding import current_binding
 from pib.model.execution import execution_failure
+from pib.model.execution_trace import model_call_context, trace
 from pib.model.models import ModelRequest, ModelResponse
 from pib.runtime.policy import fail
 
@@ -50,6 +51,10 @@ class DatabaseControlledModel:
         self.last_response_metadata: dict[str, object] = {}
 
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
+        with model_call_context(request):
+            return await self._generate(request, output_type)
+
+    async def _generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
         try:
             row = await self.controls.active()
             name = row["provider"]
@@ -86,9 +91,12 @@ class DatabaseControlledModel:
             provider = self.adapter(name, model, credential.get_secret_value())
             await self.controls.require_active(row)
         except Exception as error:
+            await trace("BEFORE_DISPATCH_REFUSED", financial_exposure="NOT_DISPATCHED")
             raise execution_failure(error, request, "BEFORE_DISPATCH") from None
         try:
-            return await provider.generate(request, output_type)
+            result = await provider.generate(request, output_type)
+            await trace("PROVIDER_RETURNED", usage=result.usage.model_dump(mode="json"))
+            return result
         finally:
             self.last_response_metadata = dict(provider.last_response_metadata)
             provider.api_key = ""

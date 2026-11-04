@@ -7,6 +7,7 @@ from contextvars import ContextVar
 from pydantic import BaseModel
 
 from pib.model.execution import guarded_model_call
+from pib.model.execution_trace import trace_buffer_position, veto_trace_response
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 
@@ -28,6 +29,8 @@ class RevalidatingModel:
         self.preserve_receipt = preserve_receipt
 
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
+        since = trace_buffer_position()
+
         async def after(result: ModelResponse) -> None:
             await self.check()
             if self.screen:
@@ -38,11 +41,31 @@ class RevalidatingModel:
                 await self.check()
 
         if self.preserve_receipt:
-            return await guarded_model_call(self.delegate, request, output_type, self.check, after)
+            try:
+                return await guarded_model_call(
+                    self.delegate, request, output_type, self.check, after
+                )
+            except BaseException:
+                if self.screen or self.typed_screen:
+                    veto_trace_response(
+                        request.operation_ref, reason="OUTPUT_REVIEW_UNAVAILABLE", since=since
+                    )
+                raise
         # Preserve other capabilities' existing exception/consent contracts.
         await self.check()
-        result = await self.delegate.generate(request, output_type)
-        await after(result)
+        try:
+            result = await self.delegate.generate(request, output_type)
+        except BaseException:
+            if self.screen or self.typed_screen:
+                veto_trace_response(
+                    request.operation_ref, reason="OUTPUT_REVIEW_UNAVAILABLE", since=since
+                )
+            raise
+        try:
+            await after(result)
+        except BaseException:
+            veto_trace_response(request.operation_ref, since=since)
+            raise
         return result
 
 

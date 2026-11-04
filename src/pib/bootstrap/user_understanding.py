@@ -12,6 +12,7 @@ from pib.agents.knowledge_learning.agent import (
 from pib.application.knowledge_capability import RestoreFence
 from pib.application.user_knowledge_learning import SemanticLearningPort
 from pib.application.user_understanding import PrivacyReview
+from pib.bootstrap.execution_trace import execution_trace_service
 from pib.bootstrap.knowledge_execution import KnowledgeLearningExecution
 from pib.core.types import VersionEnvelope
 from pib.identity.ports import AuthorizationPort
@@ -53,6 +54,7 @@ def compose_learning_runtime(
 ) -> DaprAgentRuntimeAdapter:
     repository = PostgresFeedbackRuntimeRepository(database, versions)
     service = RuntimeService(
+        trace_service=execution_trace_service(database),
         repository=repository,
         execution=KnowledgeLearningExecution(
             database,

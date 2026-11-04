@@ -1,3 +1,5 @@
+**4 November 2026: issue #134 DEV execution-trace candidate.** Centralized full-artifact diagnostics add an owner-scoped Admin viewer, persisted switch and whole-artifact privacy/lifecycle withholding. No paid calls or deployment are authorized. [Contract](docs/contracts/dev-llm-execution-trace-v0.1.md) and [verification, review and limits](docs/implementation/issue-134-execution-trace.md).
+
 **4 November 2026: F03/F07 Correction 6 candidate.** New optional Research admissions receive a bounded view of prior claim, qualification and independent-review relationships during retained-evidence correction. Root Runtime versions and legacy requests remain unchanged. [Contract and verification](docs/implementation/research-correction-context-v0.1.md). Live semantic acceptance remains pending.
 
 **3 November 2026: F03/F07 stable gap-reference candidate.** Recovery v0.2 selects requirements by review-bound identities and records truthful closure. Legacy requests and independent publication authority remain unchanged. [Scope and verification](docs/implementation/evidence-gap-references-v0.2.md). Focused browser acceptance remains pending.

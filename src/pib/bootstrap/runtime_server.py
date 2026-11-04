@@ -76,6 +76,11 @@ def product_api(
     *,
     conversation_funded: bool = False,
 ) -> ProductAPI:
+    from pib.bootstrap.execution_trace import configure_execution_trace, execution_trace_service
+
+    execution_trace = configure_execution_trace(application.database)
+    if execution_trace is not None and knowledge is not None:
+        execution_trace.restore_check = knowledge.capability.restore_fence.verify
     canonical = PostgresCanonicalIntentRepository(application.database)
     from pib.application.personalization import AuthorizedPersonalization
 
@@ -113,6 +118,7 @@ def product_api(
             output_token_price_usd=application.output_token_price_usd,
         ),
         application.telemetry,
+        trace_service=execution_trace_service(application.database),
     )
     orchestrator = ApplicationOrchestrator(
         application.runtime, application.repository.deployed_versions
@@ -160,6 +166,8 @@ def product_api(
         if research and research.briefs and knowledge
         else None,
         administration=PostgresOperatorProviderControls(application.database),
+        execution_trace=execution_trace,
+        trace_service=execution_trace_service(application.database),
         capabilities=PostgresCapabilities(application.database),
         credentials=ProviderCredentials(
             configured_secret_store(), PostgresCredentialAudit(application.database)

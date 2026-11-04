@@ -23,6 +23,7 @@ from pib.application.user_understanding import (
 from pib.bootstrap.conversation_budget import ConversationFinancialBinding
 from pib.bootstrap.conversation_learning import ConversationLearningDispatcher, LearningSanitizer
 from pib.bootstrap.durable_runtime import compose_durable, deployed_versions
+from pib.bootstrap.execution_trace import execution_trace_service
 from pib.bootstrap.feedback_execution import (
     FeedbackConfiguration,
     FeedbackDispatcher,
@@ -148,6 +149,7 @@ def compose_product_runtime(
         ),
     )
     learning = RuntimeService(
+        trace_service=execution_trace_service(database),
         repository=learning_repository,
         execution=execution,
         authorization=authorization,
@@ -214,6 +216,7 @@ def compose_product_runtime(
 
             feedback_repository.version_resolver = feedback_selection
         feedback_runtime = RuntimeService(
+            trace_service=execution_trace_service(database),
             repository=feedback_repository,
             execution=FeedbackExecution(
                 sources,

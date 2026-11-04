@@ -19,6 +19,7 @@ from pib.bootstrap.conversation_execution import (
     conversation_versions,
 )
 from pib.bootstrap.conversation_feedback import ConversationFeedback
+from pib.bootstrap.execution_trace import execution_trace_service
 from pib.bootstrap.focused_investigations import FocusedInvestigations, focused_versions
 from pib.bootstrap.research import AuthorizedResearchTools
 from pib.bootstrap.research_execution import ResearchExecution, research_versions
@@ -229,6 +230,7 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
     app.runtime.register_execution_service(
         child_versions.agent_definition,
         RuntimeService(
+            trace_service=execution_trace_service(app.database),
             repository=child_operations,
             execution=child_execution,
             authorization=app.service.authorization,
@@ -261,6 +263,7 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
     app.runtime.register_execution_service(
         versions.agent_definition,
         RuntimeService(
+            trace_service=execution_trace_service(app.database),
             repository=operations,
             execution=execution,
             authorization=app.service.authorization,

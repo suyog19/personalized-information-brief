@@ -20,6 +20,7 @@ from pib.application.provider_credentials import contains_credential
 from pib.core.errors import ControlError, ErrorCategory, ModelFailureDiagnostics, PortError
 from pib.model.capacity import check_capacity
 from pib.model.execution import execution_failure
+from pib.model.execution_trace import trace
 from pib.model.models import ModelRequest, ModelResponse, ModelUsage
 from pib.model.schema import structured_schema
 
@@ -95,29 +96,49 @@ class AnthropicModelAdapter:
                 follow_redirects=False,
                 transport=httpx.AsyncHTTPTransport(retries=0),
             ) as client:
+                payload = {
+                    "model": self.model,
+                    "system": request.instructions,
+                    "messages": [{"role": "user", "content": request.input_json}],
+                    "max_tokens": request.max_output_tokens,
+                    "output_config": {
+                        "effort": self.effort,
+                        "format": {"type": "json_schema", "schema": schema},
+                    },
+                }
+                await trace(
+                    "REQUEST",
+                    artifact=payload,
+                    credential=self._credential.get_secret_value(),
+                    provider="anthropic",
+                    model=self.model,
+                    api_family="messages",
+                    representation="submitted-json-object",
+                )
                 response = await client.post(
                     "https://api.anthropic.com/v1/messages",
                     headers={
                         "x-api-key": self._credential.get_secret_value(),
                         "anthropic-version": "2023-06-01",
                     },
-                    json={
-                        "model": self.model,
-                        "system": request.instructions,
-                        "messages": [{"role": "user", "content": request.input_json}],
-                        "max_tokens": request.max_output_tokens,
-                        "output_config": {
-                            "effort": self.effort,
-                            "format": {"type": "json_schema", "schema": schema},
-                        },
-                    },
+                    json=payload,
                 )
         except httpx.TimeoutException:
+            await trace("NO_RESPONSE_RECEIVED", financial_exposure="UNKNOWN")
             raise failure(ErrorCategory.TIMEOUT, "provider_timeout") from None
         except httpx.HTTPError:
+            await trace("NO_RESPONSE_RECEIVED", financial_exposure="UNKNOWN")
             raise failure(ErrorCategory.MODEL_UNAVAILABLE, "provider_connection") from None
         except Exception:
+            await trace("NO_RESPONSE_RECEIVED", financial_exposure="UNKNOWN")
             raise failure(ErrorCategory.MODEL_UNAVAILABLE, "provider_transport_error") from None
+        await trace(
+            "RESPONSE",
+            artifact=response.content,
+            credential=self._credential.get_secret_value(),
+            http_status=response.status_code,
+            representation="http-response-body",
+        )
         if response.status_code != 200:
             status = response.status_code
             self.last_response_metadata = self.http_failure_metadata(response)

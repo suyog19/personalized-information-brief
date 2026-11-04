@@ -1,6 +1,7 @@
 import hashlib
 import json
 import time
+from typing import Any
 
 from openai import (
     APIConnectionError,
@@ -19,6 +20,7 @@ from pib.application.provider_credentials import contains_credential
 from pib.core.errors import ControlError, ErrorCategory, ModelFailureDiagnostics, PortError
 from pib.model.capacity import check_capacity
 from pib.model.execution import execution_failure
+from pib.model.execution_trace import trace
 from pib.model.models import ModelRequest, ModelResponse, ModelUsage
 from pib.model.schema import structured_schema
 
@@ -95,7 +97,7 @@ class OpenAIModelAdapter:
         try:
             # No SDK parse helper: that helper may rewrite schemas. Submit the
             # exact Pydantic-produced schema and validate locally with the type.
-            response = await self._client.responses.create(
+            payload: dict[str, Any] = dict(
                 model=self._model,
                 instructions=request.instructions,
                 input=request.input_json,
@@ -116,13 +118,46 @@ class OpenAIModelAdapter:
                 if self._disable_cache_writes
                 else None,
             )
+            await trace(
+                "REQUEST",
+                artifact=payload,
+                credential=self._credential.get_secret_value(),
+                provider="openai",
+                model=self._model,
+                api_family="responses",
+                representation="submitted-sdk-arguments",
+            )
+            raw_response = await self._client.responses.with_raw_response.create(**payload)
+            await trace(
+                "RESPONSE",
+                artifact=raw_response.content,
+                credential=self._credential.get_secret_value(),
+                representation="http-response-body",
+            )
+            response = raw_response.parse()
         except APITimeoutError:
+            await trace("NO_RESPONSE_RECEIVED", financial_exposure="UNKNOWN")
             raise fail(ErrorCategory.TIMEOUT, "provider_timeout") from None
         except APIConnectionError:
+            await trace("NO_RESPONSE_RECEIVED", financial_exposure="UNKNOWN")
             raise fail(ErrorCategory.MODEL_UNAVAILABLE, "provider_connection") from None
-        except (AuthenticationError, PermissionDeniedError):
+        except (AuthenticationError, PermissionDeniedError) as error:
+            await trace(
+                "RESPONSE",
+                artifact=error.response.content,
+                credential=self._credential.get_secret_value(),
+                http_status=error.status_code,
+                representation="http-response-body",
+            )
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "provider_access_denied") from None
         except BadRequestError as error:
+            await trace(
+                "RESPONSE",
+                artifact=error.response.content,
+                credential=self._credential.get_secret_value(),
+                http_status=error.status_code,
+                representation="http-response-body",
+            )
             code = (
                 "provider_schema_rejected"
                 if error.code == "invalid_json_schema"
@@ -130,6 +165,13 @@ class OpenAIModelAdapter:
             )
             raise fail(ErrorCategory.INVALID_OPERATION, code) from None
         except APIStatusError as error:
+            await trace(
+                "RESPONSE",
+                artifact=error.response.content,
+                credential=self._credential.get_secret_value(),
+                http_status=error.status_code,
+                representation="http-response-body",
+            )
             self.last_response_metadata = {
                 "http_failure": http_failure(
                     error.status_code,
@@ -145,6 +187,7 @@ class OpenAIModelAdapter:
             )
             raise fail(category, f"provider_http_{error.status_code}") from None
         except APIError:
+            await trace("NO_RESPONSE_RECEIVED", financial_exposure="UNKNOWN")
             raise fail(ErrorCategory.MODEL_UNAVAILABLE, "provider_api_error") from None
 
         self.last_response_metadata = {

@@ -18,6 +18,7 @@ from pib.core.errors import ErrorCategory, ModelFailureDiagnostics, PortError
 from pib.core.types import Contract, PositiveInt, Text
 from pib.model.binding import current_binding
 from pib.model.capacity import OutputCapacityPolicy, check_capacity, input_bytes
+from pib.model.execution_trace import model_call_context, trace
 from pib.model.guarded import has_model_dispatch_scope, revalidate_model_dispatch_scope
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
@@ -190,6 +191,10 @@ class LocalAcceptanceBudget:
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CONVERSATION_CALL_BOUND")
 
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
+        with model_call_context(request):
+            return await self._generate(request, output_type)
+
+    async def _generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
         if self._conversation_pre_dispatch is not None and not has_model_dispatch_scope():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "CONVERSATION_ACTIVITY_REQUIRED")
         await revalidate_model_dispatch_scope()
@@ -357,6 +362,12 @@ class LocalAcceptanceBudget:
                     call["provider_schema"] = evidence
             self._save(ledger)
             started = time.monotonic()
+            await trace(
+                "LOCAL_LEDGER_RESERVED",
+                reservation_ceiling_usd=reservation,
+                operation_hash=call["operation_hash"],
+                accounting_source="LOCAL_LEDGER",
+            )
             try:
                 response = await self.provider.generate(request, output_type)
             except BaseException as error:
@@ -411,6 +422,14 @@ class LocalAcceptanceBudget:
                 if ledger.get("conversation_continuation"):
                     ledger["conversation_campaign_stopped"] = "PROVIDER_AMBIGUOUS_OR_FAILED"
                 self._save(ledger)
+                await trace(
+                    "LOCAL_LEDGER_OUTCOME",
+                    accounting_source="LOCAL_LEDGER",
+                    financial_outcome="UNRESOLVED",
+                    settled_accounting_usd=None,
+                    held_reservation_ceiling_usd=reservation,
+                    operation_hash=call["operation_hash"],
+                )
                 raise
             if response.usage.input_tokens is not None and response.usage.output_tokens is not None:
                 call.update(
@@ -436,6 +455,18 @@ class LocalAcceptanceBudget:
                 if value is not None:
                     call[key] = value
             self._save(ledger)
+            await trace(
+                "LOCAL_LEDGER_OUTCOME",
+                accounting_source="LOCAL_LEDGER",
+                financial_outcome="SETTLED",
+                settled_accounting_usd=call["charged_usd"],
+                held_reservation_ceiling_usd=0.0,
+                operation_hash=call["operation_hash"],
+                cost_basis="USAGE_TARIFF"
+                if response.usage.input_tokens is not None
+                and response.usage.output_tokens is not None
+                else "CONSERVATIVE_CEILING",
+            )
             if self._conversation_output_check:
                 # Charge/usage is already durably recorded. Reject oversize
                 # semantics before privacy loops, critic calls or owner effects.

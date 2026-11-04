@@ -14,6 +14,15 @@ from pib.identity.models import Principal
 from pib.model.binding import ModelBinding, model_binding
 from pib.model.capacity import OutputCapacityPolicy, check_capacity
 from pib.model.execution import execution_failure
+from pib.model.execution_trace import (
+    Invocation,
+    current_invocation,
+    flush_trace,
+    generations,
+    invocation_context,
+    prepare_trace,
+    trace,
+)
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 from pib.model.schema import structured_schema
@@ -72,6 +81,42 @@ class DurableModelGateway:
         )
 
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
+        parent = current_invocation()
+        owns_buffer = parent is None or not parent.defer_io
+        with invocation_context(
+            Invocation(
+                principal=self.principal,
+                run_id=self.agent_run_id,
+                conversation_id=self.conversation_id,
+                operation_ref=request.operation_ref,
+                prompt_version=request.prompt_version,
+                schema_version=request.output_schema_version,
+                versions=self.versions.model_dump(mode="json"),
+                defer_io=True,
+                pending=parent.pending if parent is not None and parent.defer_io else [],
+            )
+        ):
+            if owns_buffer:
+                await prepare_trace()
+            try:
+                result = await self._generate(request, output_type)
+                await trace("RETURNED", usage=result.usage.model_dump(mode="json"))
+                return result
+            except PortError as error:
+                await trace(
+                    "OPERATION_FAILED",
+                    error_code=error.error.code,
+                    category=error.error.category.value,
+                )
+                raise
+            except Exception:
+                await trace("OPERATION_FAILED", category="UNKNOWN")
+                raise
+            finally:
+                if owns_buffer:
+                    await flush_trace()
+
+    async def _generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
         if self.output_capacity_policy:
             request = self.output_capacity_policy.prepare(request, output_type)
         check_capacity(request, output_type)
@@ -82,6 +127,11 @@ class DurableModelGateway:
             input_value = json.loads(request.input_json)
         except ValueError:
             raise fail(ErrorCategory.INVALID_OPERATION, "MODEL_INPUT_JSON") from None
+        invocation = current_invocation()
+        if invocation is not None:
+            invocation.expected_generations = tuple(
+                sorted(set(invocation.expected_generations + generations(input_value)))
+            )
         provider_schema = wire_schema_evidence(output_type, self.versions.model_provider)
         operation = RuntimeOperationRecord(
             agent_run_id=self.agent_run_id,
@@ -139,12 +189,16 @@ class DurableModelGateway:
             },
         )
         while True:
+            context = current_invocation()
+            if context is not None:
+                context.fingerprint = operation.request_fingerprint
             try:
                 claimed = await self.repository.begin_operation(self.principal, operation)
             except PortError as error:
                 self._event("failed", request.operation_ref, 0)
                 raise error
             if claimed.status == OperationStatus.SUCCEEDED:
+                await trace("REPLAYED", receipt_attempt=claimed.attempt_count)
                 try:
                     recorded_response = ModelResponse.model_validate(claimed.result)
                     output_type.model_validate(recorded_response.output)
@@ -155,11 +209,16 @@ class DurableModelGateway:
                 self._event("replayed", request.operation_ref, claimed.attempt_count)
                 return recorded_response
             if claimed.status == OperationStatus.FAILED:
+                await trace("RETAINED_FAILURE", receipt_attempt=claimed.attempt_count)
                 # Return only the retained error after accounting reconciliation,
                 # never the rejected output and never another provider attempt.
                 assert claimed.error is not None
                 raise PortError(claimed.error)
             self._event("requested", request.operation_ref, claimed.attempt_count)
+            if context is not None:
+                context.attempt = claimed.attempt_count
+                context.response_received = False
+            await trace("ATTEMPT_STARTED", reserved_usd=claimed.attribution.get("cost_reservation"))
             started = time.monotonic()
             response = None
             try:
@@ -175,6 +234,12 @@ class DurableModelGateway:
                         response = await self.provider.generate(request, output_type)
                 output_type.model_validate(response.output)
             except (TimeoutError, ValidationError) as error:
+                if (
+                    isinstance(error, TimeoutError)
+                    and context is not None
+                    and not context.response_received
+                ):
+                    await trace("NO_RESPONSE_RECEIVED", financial_exposure="UNKNOWN")
                 category = (
                     ErrorCategory.TIMEOUT
                     if isinstance(error, TimeoutError)
@@ -197,6 +262,7 @@ class DurableModelGateway:
                 await self._failure(claimed, error, round((time.monotonic() - started) * 1000))
                 if not retryable(error.error):
                     raise
+                await trace("RETRY_SCHEDULED")
                 self._event("retried", request.operation_ref, claimed.attempt_count)
                 await asyncio.sleep(min(self.backoff_seconds * 2 ** (claimed.attempt_count - 1), 5))
                 continue
@@ -246,6 +312,13 @@ class DurableModelGateway:
                     "latency_ms": response.usage.latency_ms
                     or round((time.monotonic() - started) * 1000),
                 },
+            )
+            await trace(
+                "ACCOUNTED",
+                settled_accounting_usd=cost,
+                provider_usage=response.usage.model_dump(mode="json"),
+                financial_outcome="SETTLED",
+                status="SUCCEEDED",
             )
             self._event("succeeded", request.operation_ref, claimed.attempt_count)
             return response
@@ -318,6 +391,14 @@ class DurableModelGateway:
             # occurred; the exact claim may continue after fresh authorization.
             usage.pop("cost_usd", None)
         await self.repository.finish_operation(self.principal, failed, usage)
+        await trace(
+            "ACCOUNTED",
+            settled_accounting_usd=usage.get("cost_usd"),
+            financial_outcome=attribution.get("financial_outcome", "UNKNOWN"),
+            status=failed.status.value,
+            error_code=error.error.code,
+            execution_phase=evidence.phase if evidence else "UNKNOWN",
+        )
         if (
             error.error.diagnostics is not None
             or error.error.model_execution is not None

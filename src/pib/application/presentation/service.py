@@ -20,6 +20,14 @@ from pib.application.presentation.ports import (
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import PortError
 from pib.identity.models import Principal
+from pib.model.execution_trace import (
+    ExecutionTraceService,
+    Invocation,
+    current_invocation,
+    flush_trace,
+    invocation_context,
+    prepare_trace,
+)
 from pib.model.models import ModelUsage
 from pib.observability.models import TelemetryEvent
 from pib.observability.ports import TelemetryPort
@@ -81,12 +89,14 @@ class IntentPresentationService:
         renderer: IntentPresentationRendererPort,
         fidelity: IntentPresentationFidelityPort,
         telemetry: TelemetryPort,
+        trace_service: ExecutionTraceService | None = None,
     ) -> None:
         self.canonical = canonical
         self.repository = repository
         self.renderer = renderer
         self.fidelity = fidelity
         self.telemetry = telemetry
+        self.trace_service = trace_service
 
     def key(self, ref: str, version: int, context: PresentationContext) -> PresentationKey:
         return PresentationKey(
@@ -191,6 +201,37 @@ class IntentPresentationService:
         ref: str,
         version: int,
         context: PresentationContext = DEFAULT_CONTEXT,
+    ) -> UserFacingIntentRepresentation:
+        parent = current_invocation()
+        owns_buffer = parent is None or not parent.defer_io
+        with invocation_context(
+            Invocation(
+                principal=principal,
+                run_id="presentation:" + ref,
+                conversation_id=conversation,
+                operation_ref="presentation:" + ref,
+                prompt_version="presentation",
+                schema_version="intent-presentation-v0.1",
+                recorder=self.trace_service,
+                defer_io=True,
+                pending=parent.pending if parent is not None and parent.defer_io else [],
+            )
+        ):
+            if owns_buffer:
+                await prepare_trace()
+            try:
+                return await self._ensure(principal, conversation, ref, version, context)
+            finally:
+                if owns_buffer:
+                    await flush_trace()
+
+    async def _ensure(
+        self,
+        principal: Principal,
+        conversation: str,
+        ref: str,
+        version: int,
+        context: PresentationContext,
     ) -> UserFacingIntentRepresentation:
         """Background/application generation only. Never called by GET/list."""
         canonical = await self.resolve(principal, conversation, ref, version)
