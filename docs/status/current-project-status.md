@@ -1,3 +1,9 @@
+**4 November 2026: #134 persistence correction pending review.** Fresh DEV acceptance
+published three briefs but captured no raw trace bytes under the serving login.
+The targeted 0059 lock-only correction preserves restore authority and adds actual
+app-role coverage. [Evidence and limits](../implementation/issue-134-trace-persistence-privileges.md).
+No rollout or paid retest has occurred; #134 live acceptance remains HOLD.
+
 **4 November 2026: owner-corrected DEV full-fidelity trace candidate.** Raw HTTP model bodies survive PIB privacy/validation/evaluation rejection. Transport credentials stay excluded; owner access and explicit retention remain enforced. Additive migrations 0055-0058 are uninstalled. [Impact, verification and limits](../implementation/issue-134-dev-full-fidelity.md). Production policy remains separate.
 
 PR #136 targeted follow-up corrects shared-conversation financial fanout, non-durable capture eligibility and payload CPU timeout coupling. Diagnostic faults remain isolated from PIB execution. [Findings, deterministic evidence and limits](../implementation/issue-136-targeted-followup.md). No deployment or owner acceptance.

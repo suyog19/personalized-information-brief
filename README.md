@@ -1,3 +1,9 @@
+**4 November 2026: #134 persistence correction pending review.** Fresh DEV acceptance
+found that the restricted app login could not take the trace restore-gate row lock.
+Additive 0059 supplies a lock-only capability without app restore-write authority.
+[Root cause, authentic-role tests and rollout boundary](docs/implementation/issue-134-trace-persistence-privileges.md).
+Existing DEV remains at schema 58; this correction is not deployed.
+
 **4 November 2026: owner-corrected DEV full-fidelity trace candidate.** Raw HTTP model bodies survive PIB privacy/validation/evaluation rejection. Transport credentials stay excluded; owner access and explicit retention remain enforced. Additive migrations 0055-0058 are uninstalled. [Impact, verification and limits](docs/implementation/issue-134-dev-full-fidelity.md). Production policy remains separate.
 
 PR #136 targeted follow-up: [correlation, application capture and diagnostic failure isolation](docs/implementation/issue-136-targeted-followup.md). Candidate only; no deployment.

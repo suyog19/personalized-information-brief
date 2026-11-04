@@ -1,3 +1,10 @@
+**4 November 2026: #134 serving-role lock correction candidate.** Trace persistence
+and artifact reads use a narrow lifecycle-owned restore-lock function in additive
+0059. App gate DML remains denied; lock order, retention, central error containment
+and all execution/financial boundaries remain unchanged.
+[Analysis and actual-role witnesses](../implementation/issue-134-trace-persistence-privileges.md).
+This candidate is not deployed.
+
 **4 November 2026: owner-corrected DEV full-fidelity trace candidate.** Raw HTTP model bodies survive PIB privacy/validation/evaluation rejection. Transport credentials stay excluded; owner access and explicit retention remain enforced. Additive migrations 0055-0058 are uninstalled. [Impact, verification and limits](../implementation/issue-134-dev-full-fidelity.md). Production policy remains separate.
 
 PR #136 follow-up retains the trace architecture: exact persisted relationships replace conversation-based ownership, APPLICATION identifies non-durable calls, and full-payload processing moves to outer-flush worker execution. [Targeted evidence and limits](../implementation/issue-136-targeted-followup.md).

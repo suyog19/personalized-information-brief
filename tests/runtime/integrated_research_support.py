@@ -37,6 +37,7 @@ from pib.application.services.briefs import BriefApplicationService  # noqa: E40
 from pib.application.services.research import ResearchApplicationService  # noqa: E402
 from pib.application.world import WorldKnowledge
 from pib.bootstrap.durable_runtime import compose_durable, deployed_versions  # noqa: E402
+from pib.bootstrap.execution_trace import execution_trace_service
 from pib.bootstrap.research_execution import ResearchExecution, research_versions  # noqa: E402
 from pib.core.final_brief import (  # noqa: E402
     FidelityResponse,
@@ -76,10 +77,11 @@ class Authorization(TestAuthorization):
 
 async def count_call(database, kind, operation_ref, run_ref):
     async with database.transaction() as cx:
-        await cx.execute(
-            "CREATE TABLE IF NOT EXISTS pii.test_integrated_research_calls "
-            "(kind text, operation_ref text, run_ref text)"
-        )
+        if not getattr(database, "test_tables_precreated", False):
+            await cx.execute(
+                "CREATE TABLE IF NOT EXISTS pii.test_integrated_research_calls "
+                "(kind text, operation_ref text, run_ref text)"
+            )
         await cx.execute(
             "INSERT INTO pii.test_integrated_research_calls VALUES(%s,%s,%s)",
             (kind, operation_ref, run_ref),
@@ -817,17 +819,31 @@ def fixture_source_directory(mode):
     return SyntheticDirectory()
 
 
-def application(dsn, mode="supported", *, dapr_host=None):
+def application(
+    dsn,
+    mode="supported",
+    *,
+    dapr_host=None,
+    model_factory=None,
+    provider_name="test",
+    model_name="test",
+    input_token_price_usd=0,
+    output_token_price_usd=0,
+    precreated_tables=False,
+):
     database = Database(dsn)
+    database.test_tables_precreated = precreated_tables
     authorization = Authorization()
-    model = ResearchModel(database, mode)
+    model = (model_factory or ResearchModel)(database, mode)
     app = compose_durable(
         database=database,
         dapr_host=dapr_host or os.environ.get("PIB_TEST_DAPR_HOST", "127.0.0.1"),
         model=model,
         authorization=authorization,
-        versions=deployed_versions("test", "test"),
+        versions=deployed_versions(provider_name, model_name),
         telemetry=PostgresTelemetry(dsn),
+        input_token_price_usd=input_token_price_usd,
+        output_token_price_usd=output_token_price_usd,
     )
     program = ResearchProgram(
         program_ref="synthetic-integrated-" + mode,
@@ -835,8 +851,8 @@ def application(dsn, mode="supported", *, dapr_host=None):
         approved_budget_usd=30,
         uat_reserve_usd=6,
         expires_at=datetime(2030, 1, 1, tzinfo=UTC),
-        model_provider="test",
-        model="test",
+        model_provider=provider_name,
+        model=model_name,
         input_token_price_usd=0.000002,
         output_token_price_usd=0.00001,
         tariff_ref="synthetic-tariff",
@@ -936,6 +952,7 @@ def application(dsn, mode="supported", *, dapr_host=None):
     operations = PostgresRuntimeRepository(database, versions)
     tools = RightsTools(database, sessions, mode)
     service = RuntimeService(
+        trace_service=execution_trace_service(database),
         repository=operations,
         execution=(
             execution := ResearchExecution(

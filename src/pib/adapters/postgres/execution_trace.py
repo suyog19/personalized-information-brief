@@ -199,7 +199,7 @@ class PostgresExecutionTrace:
             await cx.execute(
                 "SELECT pg_advisory_xact_lock(hashtextextended(%s||':retention',0))", (scope,)
             )
-            await cx.execute("SELECT 1 FROM pii.knowledge_restore_gate FOR SHARE")
+            await cx.execute("SELECT pii.lock_llm_trace_restore()")
             await self._lock_lifecycle(cx, row)
             metadata = {k: v for k, v in event.items() if k != "artifact"}
             raw = event.get("artifact")
@@ -485,7 +485,7 @@ class PostgresExecutionTrace:
                 "SELECT pg_advisory_xact_lock(hashtextextended(%s||':retention',0))",
                 (owner_scope(principal),),
             )
-            await cx.execute("SELECT 1 FROM pii.knowledge_restore_gate FOR SHARE")
+            await cx.execute("SELECT pii.lock_llm_trace_restore()")
             row = await (
                 await cx.execute(
                     "SELECT t.*,e.event FROM pii.llm_trace_events e "
