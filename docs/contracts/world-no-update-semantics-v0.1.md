@@ -269,3 +269,13 @@ without evidence. The versioned synthesis/review guidance preserves source tempo
 precision: a date-only anchor must explicitly retain unknown time/timezone and must
 not be presented as an established UTC-midnight publication/effective event instant.
 [Implementation and verification](../implementation/world-review-authority-v0.1.md).
+
+
+## Optional retained correction context v0.1, 4 November 2026
+
+New optional Research admissions pin `research-correction-context:v0.1` without
+changing the root envelope. The complete bounded prior-work projection, exact audit,
+legacy omission, authority and refusal rules are specified in the
+[correction context contract](../implementation/research-correction-context-v0.1.md).
+It is advisory prior work, never evidence or approval. Independent review remains
+mandatory; removal and narrowing are permitted. No extra call or pass is admitted.

@@ -1,3 +1,9 @@
+**4 November 2026: F03/F07 Correction 6 candidate.** New optional Research admissions receive a bounded view of prior claim, qualification and independent-review relationships during retained-evidence correction. Root Runtime versions and legacy requests remain unchanged. [Contract and verification](../implementation/research-correction-context-v0.1.md). Live semantic acceptance remains pending.
+
+**3 November 2026: F03/F07 Runtime admission correction.** Root versions match merged main; new capacity and stable-reference behavior use existing immutable optional Research pins. Historical root-v0.2 fixtures retain an isolated compatible reader. [Support boundary and verification](../implementation/runtime-admission-compatibility-v0.2.md). No deployment or browser acceptance is claimed.
+
+**3 November 2026: F03/F07 stable gap-reference candidate.** Recovery v0.2 selects requirements by review-bound identities and records truthful closure. Legacy requests and independent publication authority remain unchanged. [Scope and verification](../implementation/evidence-gap-references-v0.2.md). Focused browser acceptance remains pending.
+
 Local IAM-continuation candidate: [bounded waits and preserved operations](../implementation/iam-checkpoint-continuation-20261103.md). Existing failed runs remain terminal; generic 429s require diagnosis.
 
 **3 November 2026: User Knowledge privacy diagnostics candidate.** Opt-in fixed reason categories preserve the existing privacy rules and active-ledger no-replay fence. [Scope and verification](../implementation/knowledge-privacy-diagnostics-20261103.md).
@@ -685,3 +691,21 @@ menus stay in authority-bearing tool receipts and pass existing owner, retention
 rights and capability fences before bounded model projection (12,288 optional
 escaped JSON bytes total). No new execution stage or recovery loop.
 [Boundary and compatibility](../implementation/acquisition-feedback-v0.1.md).
+
+**F03/F07 HTML inspection candidate:** existing inspection uses optional pinned
+`html-inspection:v0.2` for conservative retained-content priority and selection
+before locator caps. Extraction version accompanies result/permit/window offsets;
+navigation fills candidate capacity after established leads at both merge sites.
+[Fidelity, legacy continuation and tradeoffs](../implementation/html-content-selection-v0.2.md).
+
+**F03/F07 PDF candidate:** optional `pdf-inspection:v0.1` retains the same inspection
+action and section interface. Linux-only resource-contained pypdf child extracts
+one page; PIB-owned provenance survives observation/permit/window retention and
+independent review. No new research pipeline or recovery allowance.
+[Bounds and trust assessment](../implementation/bounded-pdf-inspection-v0.1.md).
+
+**F03/F07 capacity candidate:** application-owned `research-finishing-capacity:v0.2`
+uses existing live specialization bindings for unpaid future headroom at targeted-gap
+admission/dispatch. It declines recovery after the inclusive research-action bound.
+Runtime claims, ledgers, independent finishing and the one-pass limit are unchanged.
+[Architecture challenge and compatibility](../implementation/research-capacity-v0.2.md).

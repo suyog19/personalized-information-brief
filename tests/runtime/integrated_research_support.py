@@ -89,7 +89,7 @@ async def count_call(database, kind, operation_ref, run_ref):
 class ResearchModel(TestModel):
     def __init__(self, database, mode):
         super().__init__(database)
-        self.mode = mode
+        self.mode = "partial" if mode == "partial-gap-v2" else mode
         self.brief_mode = mode.removeprefix("brief-") if mode.startswith("brief-") else None
         if self.brief_mode:
             self.mode = (
@@ -339,12 +339,12 @@ class ResearchModel(TestModel):
             ResearchReviewResponse,
             WorldResearchReviewResponse,
             WorldResearchReviewResponseV06,
-        } and not issubclass(output_type, ResearchReviewResponse):
+        } and not issubclass(output_type, (ResearchReviewResponse, ResearchDecision)):
             return await super().generate(request, output_type)
         value = json.loads(request.input_json)
         run_ref = value.get("run_ref") or value["proposal"]["outcome"]["run_ref"]
         await count_call(self.database, output_type.__name__, request.operation_ref, run_ref)
-        if output_type in {
+        if issubclass(output_type, ResearchDecision) or output_type in {
             ResearchDecision,
             DirectoryResearchDecision,
             ResearchPublication,
@@ -401,7 +401,7 @@ class ResearchModel(TestModel):
                 }
             else:
                 output = {"action": "finish", "skill": "synthesis", "summary": "Stop honestly"}
-            if output_type is DirectoryResearchDecision:
+            if issubclass(output_type, DirectoryResearchDecision):
                 output["curated_source_ids"] = ["synthetic-measurement"]
                 if output["action"] == "search":
                     output["gaps"] = ["Measured result"]
@@ -411,6 +411,11 @@ class ResearchModel(TestModel):
             if value.get("correction_feedback"):
                 assert value["remaining_actions"] == 0
                 assert value["correction_feedback"]["issues"][0]["observation_refs"]
+                if self.brief_mode == "correction-context":
+                    prior = value["correction_context"]
+                    assert prior["findings"] and prior["assessments"]
+                    assert prior["sufficiency"]["requirements"]
+                    assert prior["review_ref"] == value["correction_feedback"]["assessment_ref"]
                 note = "Synthetic retained-source qualification preserved during correction."
                 output["outcome"]["limitations"] = [*output["outcome"]["limitations"], note]
                 output["briefing"]["limitations"] = [*output["briefing"]["limitations"], note]
@@ -973,6 +978,16 @@ def application(dsn, mode="supported", *, dapr_host=None):
         final_briefs=PostgresFinalBriefs(database) if mode.startswith("brief-") else None,
     )
     execution.research_history = ResearchHistory(research, sessions)
+    if mode in {"partial-gap-v2", "brief-correction-context"}:
+        from pib.application.research_capabilities import research_capability_snapshot
+
+        # Existing synthetic source adapter is intentionally the legacy format
+        # cohort; this case isolates the new recovery pin over the same Runtime.
+        research.research_capabilities = research_capability_snapshot(
+            inspection_feedback=False,
+            html_selection=False,
+            pdf_inspection=False,
+        )
     if "attention-rights" in mode:
         from pib.application.research_capabilities import research_capability_snapshot
 

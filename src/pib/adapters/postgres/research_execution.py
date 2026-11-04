@@ -526,8 +526,14 @@ class PostgresResearchSessions:
         observation: SourceObservation,
         permit: SourcePermit,
     ) -> None:
-        if permit.observation_ref != observation.observation_ref or permit.expires_at <= utc_now():
+        if (
+            permit.observation_ref != observation.observation_ref
+            or permit.expires_at <= utc_now()
+            or permit.pdf != observation.pdf
+        ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SOURCE_PERMIT_INVALID")
+        if observation.pdf is not None:
+            observation = SourceObservation.model_validate_json(observation.model_dump_json())
         if (
             not permit.source_lineage
             or len(permit.source_lineage) != len(permit.lineage_rights_refs)

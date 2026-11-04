@@ -1,5 +1,23 @@
 # Research sufficiency implementation contract v0.1
 
+## Finishing-capacity accounting v0.2 (Correction 4 candidate)
+
+New launches pin `research-finishing-capacity:v0.2` in the immutable optional
+Research capability snapshot. The root Runtime envelope remains at v0.1, matching
+merged main. Targeted evidence-gap admission
+and unpaid predispatch checks replace step-start specialization-selection reserves
+with currently pending selections. Completed selections already charged in usage are
+not also reserved as future calls; the current selector is counted once. Existing
+operation receipts retain replay/ambiguity authority, and completed synthesis/repair/
+review reconciliation remains unchanged. Admission declines `ACTION_HEADROOM` when
+the post-finish research-action allowance is exhausted, retaining the already reviewed
+partial rather than dispatching a zero-acquisition reassessment. A model-chosen stop
+with positive allowance remains valid. All existing finishing, tool, Runtime-step,
+token, financial, rights and publication limits remain inclusive and binding.
+Absent/v0.1 pins retain legacy behavior, including saved operation request bytes.
+No new recovery pass or research authority is introduced.
+[Evidence and limitations](../implementation/research-capacity-v0.2.md).
+
 ## Owner-authorized bounded evidence recovery candidate — 3 November 2026
 
 New admissions may enable `research-reference-repair:v0.1` and
@@ -123,3 +141,42 @@ review, recovery bounds and publication vetoes are unchanged. Legacy admissions
 do not inherit the extension. Legacy optional v0.1 remains readable but unattributed
 source menus are withheld. No historic record or operation identity is rewritten.
 See [implementation and compatibility](../implementation/acquisition-feedback-v0.1.md).
+
+## HTML acquisition selection v0.2 (optional admission)
+
+New admissions additionally pin `html-inspection:v0.2`. The inspector may
+structurally prioritize retained visible content and locators before bounded
+selection; it does not decide factual relevance or weaken provenance/rights.
+Result, permit and window identify versioned extracted-text coordinates. Failed
+section menus retain all acquisition-feedback authority/budget constraints.
+Structured navigation-only candidates fill capacity after established research
+leads and cannot overwrite their attribution. Legacy admissions retain the old
+parser, tool arguments and candidate projection. No new action/recovery allowance.
+See [fidelity and verification](../implementation/html-content-selection-v0.2.md).
+
+## Bounded PDF acquisition v0.1 (optional admission)
+
+New admissions may pin `pdf-inspection:v0.1`. Existing inspection selects one
+text-layer page through `section="Page N"` and page-local offsets. Page count and
+locators are not evidence. Retrieved observations carry PIB-owned page/document/
+extraction provenance and mandatory text-layer limitations; permits and retained
+windows preserve the same identity. Duplicate model-facing window provenance may
+be omitted only when the full identical admitted observation remains present.
+Failed PDF parsing admits no source-derived content or fabricated observation.
+Existing authorization, retention, source rights, independent review/publication
+and financial/idempotency gates remain binding. No OCR, additional action/model
+allowance or recovery pass. Legacy executions do not inherit changed semantics.
+[Capability/security assessment](../implementation/bounded-pdf-inspection-v0.1.md).
+
+
+## Evidence-gap references v0.2 (3 November 2026)
+
+New admissions pin `research-evidence-gap-recovery:v0.2` in the existing durable
+Research capability snapshot; the root Runtime envelope retains v0.1. Application-derived,
+review-bound requirement references select the existing material outstanding audit
+entries; Research descriptions may paraphrase them. This does not change the
+reviewer's judgments, evidence authority, or independent publication veto.
+Zero-acquisition closure retains the original qualified review only behind unchanged
+evidence, no-prior-judgment and current-authority fences. New acquisition requires
+fresh synthesis and independent review. Legacy v0.1 requests remain exact.
+[Contract projection, closure, compatibility and verification](../implementation/evidence-gap-references-v0.2.md).

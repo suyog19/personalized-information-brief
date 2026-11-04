@@ -22,12 +22,15 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-async def failed_fixture():
+async def failed_fixture(extraction_version=None):
     values, sessions, launch, operations, _, _ = await fixture()
     db, owner = values[:2]
     inspector, _, _, _ = prepared(handler=menu)
     inspector.capabilities = PostgresCapabilities(db)
-    result = await inspector.inspect(request(url="https://unlisted.example/doc"), "menu:failed")
+    result = await inspector.inspect(
+        request(url="https://unlisted.example/doc", extraction_version=extraction_version),
+        "menu:failed",
+    )
     assert result.metadata_version == "v0.1" and result.observation is None
     wrapper = ResearchBudgetOperations(
         operations, sessions, launch, SimpleNamespace(check=AsyncMock())
@@ -50,9 +53,12 @@ async def failed_fixture():
     return values, sessions, launch, operations, wrapper, completed, result
 
 
-def test_failed_menu_permission_disabled_race_preserves_charge_without_content():
+@pytest.mark.parametrize("extraction_version", [None, "v0.2"])
+def test_failed_menu_permission_disabled_race_preserves_charge_without_content(extraction_version):
     async def exercise():
-        values, sessions, launch, operations, wrapper, completed, _ = await failed_fixture()
+        values, sessions, launch, operations, wrapper, completed, _ = await failed_fixture(
+            extraction_version
+        )
         db, owner = values[:2]
         await settings(db, False)
         with pytest.raises(PortError, match="RESEARCH_CONTENT_STORAGE_DENIED"):
@@ -71,9 +77,14 @@ def test_failed_menu_permission_disabled_race_preserves_charge_without_content()
 
 
 @pytest.mark.parametrize("change", ["disable", "expiry", "revoke"])
-def test_retained_failed_menu_revalidated_on_context_model_and_checkpoint(monkeypatch, change):
+@pytest.mark.parametrize("extraction_version", [None, "v0.2"])
+def test_retained_failed_menu_revalidated_on_context_model_and_checkpoint(
+    monkeypatch, change, extraction_version
+):
     async def exercise():
-        values, sessions, launch, operations, wrapper, completed, result = await failed_fixture()
+        values, sessions, launch, operations, wrapper, completed, result = await failed_fixture(
+            extraction_version
+        )
         db, owner = values[:2]
         await wrapper.finish_operation(owner, completed, {"cost_usd": 0.006})
         retained = await operations.operation(

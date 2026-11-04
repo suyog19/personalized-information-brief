@@ -1,3 +1,5 @@
+**3 November 2026: F03/F07 stable gap-reference candidate.** Recovery v0.2 selects requirements by review-bound identities and records truthful closure. Legacy requests and independent publication authority remain unchanged. [Scope and verification](../implementation/evidence-gap-references-v0.2.md). Focused browser acceptance remains pending.
+
 Local IAM-continuation candidate: [bounded waits and preserved operations](../implementation/iam-checkpoint-continuation-20261103.md). Existing failed runs remain terminal; generic 429s require diagnosis.
 
 **3 November 2026: User Knowledge privacy diagnostics candidate.** Opt-in fixed reason categories preserve the existing privacy rules and active-ledger no-replay fence. [Scope and verification](../implementation/knowledge-privacy-diagnostics-20261103.md).
@@ -644,3 +646,19 @@ optional feedback across history. Revoked/expired failed-menu dependencies block
 continued content use; do not bypass those fences to resume a test.
 Use controlled fixtures for [Correction 1 verification](../implementation/acquisition-feedback-v0.1.md);
 do not retry historical operations or use provider credentials for these tests.
+
+HTML selection adds no dependency/configuration. New admissions pin the optional
+extraction version; use [controlled HTML fixtures](../implementation/html-content-selection-v0.2.md).
+Offsets refer to the pinned extracted text, not raw HTML. Keep compatible readers
+for new permits/windows during rollback; never reinterpret historic evidence.
+
+PDF support adds pinned `pypdf==6.21.4` to the existing runtime extra/lock. Actual
+parsing requires Linux resource enforcement; unsupported platforms fail closed.
+Use [synthetic PDF and isolated SQL tests](../implementation/bounded-pdf-inspection-v0.1.md)
+without provider credentials. Rebuild only owned TEST images for verification;
+this change does not authorize a DEV rebuild or deployment.
+
+Capacity accounting v0.2 needs no configuration, dependency or migration. Use
+[controlled capacity fixtures](../implementation/research-capacity-v0.2.md) and
+disposable PostgreSQL/Runtime checks without provider credentials. Existing launches
+keep their admitted version; do not upgrade checkpoints or retry historical operations.

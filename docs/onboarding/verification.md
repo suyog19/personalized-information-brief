@@ -20,3 +20,10 @@
 RES-05 final Validation evidence is recorded [separately](../quality/reports/res05-final-validation.md).
 Its exhausted private campaign must not be replayed; ordinary unpaid checks do not
 require model credentials. A new real-model run requires its own owner allowance.
+
+For the F03/F07 correction-context increment, run the focused
+`tests/unit/test_research_correction_context.py` and isolated PostgreSQL
+`tests/integration/test_correction_context_checkpoint.py` plus the
+`correction-context` Dapr final-brief case. [Scope and limits](../implementation/research-correction-context-v0.1.md).
+Use fresh test storage; preserve historical root-v0.2 stores/readers. No paid model
+calls are needed for these mechanism checks.

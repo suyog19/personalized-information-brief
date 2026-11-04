@@ -79,7 +79,7 @@ def test_api_research_supported_replay_restart_owner_version_delete_fences(resea
     run(exercise(mode, worker=worker, restart=lambda: research_worker(mode), lifecycle=True))
 
 
-@pytest.mark.parametrize("mode", ["partial", "inconclusive", "veto"])
+@pytest.mark.parametrize("mode", ["partial", "partial-gap-v2", "inconclusive", "veto"])
 def test_api_research_qualified_and_material_review_veto(research_worker, mode):
     research_worker(mode)
     run(exercise(mode))
@@ -155,6 +155,24 @@ async def exercise(mode, *, worker=None, restart=None, lifecycle=False):
                     await asyncio.sleep(0.2)
 
         ordinary = await completed()
+        if mode == "partial-gap-v2":
+            from pib.application.research_capabilities import component_versions
+
+            retained = await research.sessions.launch(principal, run_id)
+            assert (
+                retained.start.versions.capability_versions["research-evidence-gap-recovery"]
+                == "v0.1"
+            )
+            assert component_versions(retained.start)["research-evidence-gap-recovery"] == "v0.2"
+            async with app.database.transaction() as cx:
+                row = await (
+                    await cx.execute(
+                        "SELECT count(*) AS n FROM pii.operations WHERE run_id=%s "
+                        "AND record->'attribution'->>'schema_version'='research-decision-gap-v0.8'",
+                        (retained.start.agent_run_id,),
+                    )
+                ).fetchone()
+            assert row["n"] == 1
         diagnostic = await client.get(path + "/workbench", headers=edit_headers)
         assert diagnostic.status_code == 200, diagnostic.json()
         details = diagnostic.json()
@@ -199,6 +217,7 @@ async def exercise(mode, *, worker=None, restart=None, lifecycle=False):
             expected = {
                 "supported": "SUFFICIENT",
                 "partial": "PARTIAL",
+                "partial-gap-v2": "PARTIAL",
                 "inconclusive": "INCONCLUSIVE",
             }.get(mode, "SUFFICIENT")
             assert ordinary["outcome"]["assessment"] == expected

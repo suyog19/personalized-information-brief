@@ -1,3 +1,9 @@
+**4 November 2026: F03/F07 Correction 6 candidate.** New optional Research admissions receive a bounded view of prior claim, qualification and independent-review relationships during retained-evidence correction. Root Runtime versions and legacy requests remain unchanged. [Contract and verification](../implementation/research-correction-context-v0.1.md). Live semantic acceptance remains pending.
+
+**3 November 2026: F03/F07 Runtime admission correction.** Root versions match merged main; new capacity and stable-reference behavior use existing immutable optional Research pins. Historical root-v0.2 fixtures retain an isolated compatible reader. [Support boundary and verification](../implementation/runtime-admission-compatibility-v0.2.md). No deployment or browser acceptance is claimed.
+
+**3 November 2026: F03/F07 stable gap-reference candidate.** Recovery v0.2 selects requirements by review-bound identities and records truthful closure. Legacy requests and independent publication authority remain unchanged. [Scope and verification](../implementation/evidence-gap-references-v0.2.md). Focused browser acceptance remains pending.
+
 **3 November 2026: Product Track consolidation.** The source-matched browser A/B pair
 published both supported briefs with Research Review/Fidelity acceptance and saved
 readback after reauthentication. No demonstrated personalization benefit; unequal
@@ -885,3 +891,18 @@ Owner confirmed functional acceptance of the real browser checks and documented 
 attempt tracking, cumulatively bounded model projection and failed-menu
 source-authority fences implemented for engineering verification; no live acceptance or
 deployment. [Evidence and limits](../implementation/acquisition-feedback-v0.1.md).
+
+**Consolidated F03/F07 — Correction 2 candidate:** based on PR #133 merge
+`d3f6c22`, deterministic HTML content/locator priority is under engineering
+verification on `fix/f03-f07-product-improvements`. No individual PR, deployment
+or live product acceptance. [Assessment](../implementation/html-content-selection-v0.2.md).
+
+**Consolidated F03/F07 — Correction 3 candidate:** bounded Linux text-PDF inspection
+on the same feature branch, without OCR, semantic table reconstruction, extra model
+calls or action allowances. No PR/deployment/live acceptance.
+[Security, fidelity and verification](../implementation/bounded-pdf-inspection-v0.1.md).
+
+**Consolidated F03/F07 — Correction 4 candidate:** `research-finishing-capacity:v0.2`
+reconciles completed specialization selections at gap admission/dispatch and declines
+known-zero acquisition headroom. No increased ceilings, mandatory calls, prompt tuning,
+PR, deployment or live acceptance. [Assessment](../implementation/research-capacity-v0.2.md).

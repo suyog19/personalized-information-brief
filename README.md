@@ -1,3 +1,7 @@
+**4 November 2026: F03/F07 Correction 6 candidate.** New optional Research admissions receive a bounded view of prior claim, qualification and independent-review relationships during retained-evidence correction. Root Runtime versions and legacy requests remain unchanged. [Contract and verification](docs/implementation/research-correction-context-v0.1.md). Live semantic acceptance remains pending.
+
+**3 November 2026: F03/F07 stable gap-reference candidate.** Recovery v0.2 selects requirements by review-bound identities and records truthful closure. Legacy requests and independent publication authority remain unchanged. [Scope and verification](docs/implementation/evidence-gap-references-v0.2.md). Focused browser acceptance remains pending.
+
 Local IAM-continuation candidate: [bounded waits and preserved operations](docs/implementation/iam-checkpoint-continuation-20261103.md). Existing failed runs remain terminal; generic 429s require diagnosis.
 
 **3 November 2026: User Knowledge privacy diagnostics candidate.** Opt-in fixed reason categories preserve the existing privacy rules and active-ledger no-replay fence. [Scope and verification](docs/implementation/knowledge-privacy-diagnostics-20261103.md).
@@ -582,3 +586,16 @@ Product Track outcomes and deferred work: [canonical follow-up register](docs/pr
 parameters and advisory duplicate identity. Source-authorized menus are projected
 from existing receipts within a cumulative 12,288-byte feedback budget.
 [Scope, compatibility and verification](docs/implementation/acquisition-feedback-v0.1.md).
+
+**F03/F07 Correction 2 candidate:** version-pinned HTML content/locator priority
+and bounded navigation-candidate selection, with legacy continuation preserved.
+[Engineering scope and limitations](docs/implementation/html-content-selection-v0.2.md).
+
+**F03/F07 Correction 3 candidate:** ordinary text-layer PDFs through existing bounded
+inspection, with page provenance, resource containment and honest withholding.
+[Parser/security assessment and limitations](docs/implementation/bounded-pdf-inspection-v0.1.md).
+
+**F03/F07 Correction 4 candidate:** versioned finishing-capacity accounting stops
+reserving completed selections twice and declines recovery with no acquisition
+actions left. Existing ceilings and mandatory finishing safeguards are unchanged.
+[Evidence and compatibility](docs/implementation/research-capacity-v0.2.md).
