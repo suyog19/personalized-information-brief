@@ -103,3 +103,7 @@ decreasing those counters is denied. Schema and API/worker upgrades must be
 coordinated so owner mutations write the new authoritative counters. Mixed old
 application writers are not an accepted deployment mode for this candidate.
 No public sharing or production-policy approval follows from this DEV correction.
+
+## Final hosted readiness follow-up
+
+See [migration correction and stopped-writer deployment procedure](issue-136-merge-readiness.md). Append-only0057 preserves historical denial after failed cleanup on populated legacy schemas. Final hosted results and exact-HEAD independent review are recorded in PR #136. No deployment was performed.

@@ -1,4 +1,4 @@
-**4 November 2026: owner-corrected DEV full-fidelity trace candidate.** Raw HTTP model bodies survive PIB privacy/validation/evaluation rejection. Transport credentials stay excluded; owner access and explicit retention remain enforced. Additive migrations 0055-0056 are uninstalled. [Impact, verification and limits](docs/implementation/issue-134-dev-full-fidelity.md). Production policy remains separate.
+**4 November 2026: owner-corrected DEV full-fidelity trace candidate.** Raw HTTP model bodies survive PIB privacy/validation/evaluation rejection. Transport credentials stay excluded; owner access and explicit retention remain enforced. Additive migrations 0055-0057 are uninstalled. [Impact, verification and limits](docs/implementation/issue-134-dev-full-fidelity.md). Production policy remains separate.
 
 PR #136 targeted follow-up: [correlation, application capture and diagnostic failure isolation](docs/implementation/issue-136-targeted-followup.md). Candidate only; no deployment.
 

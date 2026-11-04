@@ -1,4 +1,4 @@
-**4 November 2026: owner-corrected DEV full-fidelity trace candidate.** Raw HTTP model bodies survive PIB privacy/validation/evaluation rejection. Transport credentials stay excluded; owner access and explicit retention remain enforced. Additive migrations 0055-0056 are uninstalled. [Impact, verification and limits](../implementation/issue-134-dev-full-fidelity.md). Production policy remains separate.
+**4 November 2026: owner-corrected DEV full-fidelity trace candidate.** Raw HTTP model bodies survive PIB privacy/validation/evaluation rejection. Transport credentials stay excluded; owner access and explicit retention remain enforced. Additive migrations 0055-0057 are uninstalled. [Impact, verification and limits](../implementation/issue-134-dev-full-fidelity.md). Production policy remains separate.
 
 PR #136 follow-up retains the trace architecture: exact persisted relationships replace conversation-based ownership, APPLICATION identifies non-durable calls, and full-payload processing moves to outer-flush worker execution. [Targeted evidence and limits](../implementation/issue-136-targeted-followup.md).
 
