@@ -14,6 +14,7 @@ from psycopg.types.json import Jsonb
 
 from pib.adapters.postgres.capabilities import require_feedback_learning
 from pib.adapters.postgres.database import Database, owner_scope
+from pib.adapters.postgres.trace_erasure import erase_owner_traces
 from pib.identity.models import Principal
 from pib.memory.knowledge_changes import KnowledgeChange, apply_changes
 from pib.memory.user_knowledge import (
@@ -145,6 +146,12 @@ class PostgresUserKnowledgeRepository:
                     "ON CONFLICT (tenant_scope,owner_scope) DO UPDATE SET "
                     "learning_enabled=EXCLUDED.learning_enabled,"
                     "personalization_enabled=EXCLUDED.personalization_enabled,"
+                    "trace_withdrawal_epoch=pii.user_knowledge_controls.trace_withdrawal_epoch+"
+                    "CASE WHEN (pii.user_knowledge_controls.learning_enabled AND NOT "
+                    "EXCLUDED.learning_enabled) "
+                    "OR (pii.user_knowledge_controls.personalization_enabled AND NOT "
+                    "EXCLUDED.personalization_enabled) "
+                    "THEN 1 ELSE 0 END,"
                     "revision=pii.user_knowledge_controls.revision+1,updated_at=now() "
                     "RETURNING revision",
                     (*scope, learning, personalization),
@@ -350,6 +357,7 @@ class PostgresUserKnowledgeRepository:
                 ["delete", narrative_id],
             ):
                 return False
+            await erase_owner_traces(cx, scope[1])
             await cx.execute(
                 "UPDATE pii.user_knowledge_generations SET evidence_cutoff=now() "
                 "WHERE tenant_scope=%s AND owner_scope=%s",
@@ -386,7 +394,8 @@ class PostgresUserKnowledgeRepository:
                 (*scope, narrative_id),
             )
             await cx.execute(
-                "UPDATE pii.user_knowledge_generations SET generation=%s "
+                "UPDATE pii.user_knowledge_generations SET generation=%s,"
+                "trace_erasure_generation=trace_erasure_generation+1 "
                 "WHERE tenant_scope=%s AND owner_scope=%s",
                 (generation + 1, *scope),
             )
@@ -406,6 +415,7 @@ class PostgresUserKnowledgeRepository:
                 cx, scope, generation, expected_generation, idempotency_key, ["clear"]
             ):
                 return
+            await erase_owner_traces(cx, scope[1])
             await cx.execute(
                 "UPDATE pii.user_knowledge_generations SET evidence_cutoff=now() "
                 "WHERE tenant_scope=%s AND owner_scope=%s",
@@ -448,7 +458,8 @@ class PostgresUserKnowledgeRepository:
                 scope,
             )
             await cx.execute(
-                "UPDATE pii.user_knowledge_generations SET generation=%s "
+                "UPDATE pii.user_knowledge_generations SET generation=%s,"
+                "trace_erasure_generation=trace_erasure_generation+1 "
                 "WHERE tenant_scope=%s AND owner_scope=%s",
                 (generation + 1, *scope),
             )

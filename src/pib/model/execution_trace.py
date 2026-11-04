@@ -7,33 +7,20 @@ never carried in ModelRequest or durable operation fingerprints.
 import asyncio
 import hashlib
 import json
-import re
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Coroutine, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
-from typing import Any, Protocol
+from functools import wraps
+from typing import Any, ParamSpec, Protocol, TypeVar, cast
 from uuid import uuid4
 
 from pib.identity.models import Principal
-from pib.memory.technical_privacy import (
-    contains_obvious_credential_data,
-    contains_obvious_secret_or_payment_data,
-)
 from pib.model.models import ModelRequest
 
-TRACE_VERSION = "llm-execution-trace:v0.1"
-# These admission contracts inspect material that has no positive retention
-# decision yet. Their adapter explicitly forbids a raw-text disk cache.
-UNREVIEWED_PRIVACY_SCHEMAS = frozenset(
-    {
-        "local-knowledge-privacy-decision-v0.1",
-        "narrative-privacy-decision-v0.1",
-        "typed-task-privacy-decision-v0.2",
-    }
-)
+TRACE_VERSION = "llm-execution-trace:v0.2"
 USAGE_COUNTS = frozenset(
     {
         "input_tokens",
@@ -59,7 +46,9 @@ class Invocation:
     recorder: "ExecutionTraceService | None" = None
     execution_kind: str = "RUNTIME"
     tracking_ref: str | None = None
-    request_input: str | None = field(default=None, repr=False)
+    retention_epoch: int | None = None
+    owner_erasure_generation: int | None = None
+    consent_erasure_epoch: int | None = None
     expected_generations: tuple[int, ...] = ()
     versions: dict[str, Any] = field(default_factory=dict)
     capture_enabled: bool | None = None
@@ -85,6 +74,55 @@ _service: ContextVar["ExecutionTraceService | None"] = ContextVar(
     "llm_trace_test_service", default=None
 )
 
+T = TypeVar("T")
+P = ParamSpec("P")
+
+
+def owner_trace(
+    function: Callable[P, Coroutine[Any, Any, T]],
+) -> Callable[P, Coroutine[Any, Any, T]]:
+    """Root a trusted owner capability when it is called outside Runtime/HTTP.
+
+    Flush after the capability has released its own locks and execution deadlines.
+    Nested capabilities reuse the prepared root instead of adding sinks or policy.
+    """
+
+    target: Callable[..., Coroutine[Any, Any, T]] = function
+
+    @wraps(function)
+    async def call(capability: Any, principal: Principal, *args: Any, **kwargs: Any) -> T:
+        recorder = getattr(capability, "trace_service", None)
+        if recorder is None or current_invocation() is not None:
+            return await target(capability, principal, *args, **kwargs)
+        conversation = next(
+            (
+                arg.conversation_id
+                for arg in (*args, *kwargs.values())
+                if hasattr(arg, "conversation_id")
+            ),
+            "",
+        )
+        with invocation_context(
+            Invocation(
+                principal,
+                "application:" + uuid4().hex,
+                conversation,
+                function.__qualname__,
+                "application",
+                "application",
+                recorder=recorder,
+                execution_kind="APPLICATION",
+                defer_io=True,
+            )
+        ):
+            await prepare_trace()
+            try:
+                return await target(capability, principal, *args, **kwargs)
+            finally:
+                await flush_trace()
+
+    return cast(Callable[P, Coroutine[Any, Any, T]], call)
+
 
 def install(service: "ExecutionTraceService | None") -> None:
     """Task-scoped test override; production composition supplies Invocation.recorder."""
@@ -99,6 +137,9 @@ def invocation_context(value: Invocation) -> Iterator[None]:
     if parent is not None:
         value.capture_enabled = parent.capture_enabled
         value.capture_unavailable = parent.capture_unavailable
+        value.retention_epoch = parent.retention_epoch
+        value.owner_erasure_generation = parent.owner_erasure_generation
+        value.consent_erasure_epoch = parent.consent_erasure_epoch
         value.expected_generations = tuple(
             sorted(set(value.expected_generations + parent.expected_generations))
         )
@@ -151,59 +192,9 @@ def model_call_context(request: ModelRequest) -> Iterator[None]:
             started=time.monotonic(),
             attempt=1,
             response_received=False,
-            request_input=request.input_json,
         )
     ):
         yield
-
-
-def prohibited(value: Any, credential: str = "") -> bool:
-    """Reject whole artifacts, before persistence, including unvalidated bodies."""
-    if isinstance(value, bytes):
-        try:
-            text = value.decode("utf-8")
-        except UnicodeError:
-            return True
-        if credential and credential in text:
-            return True
-        try:
-            return prohibited(json.loads(text), credential)
-        except RecursionError:
-            return True
-        except ValueError:
-            return prohibited(text, credential)
-    if isinstance(value, str):
-        if (credential and credential in value) or contains_obvious_secret_or_payment_data(value):
-            return True
-        if re.search(r'"type"\s*:\s*"(?:redacted_)?thinking"', value):
-            return True
-        if value.lstrip().startswith(("{", "[")):
-            try:
-                return prohibited(json.loads(value), credential)
-            except RecursionError:
-                return True
-            except ValueError:
-                pass
-        return False
-    if isinstance(value, dict):
-        if value.get("type") == "thinking" or value.get("type") == "redacted_thinking":
-            return True
-        return any(
-            prohibited(k, credential)
-            or prohibited(v, credential)
-            or (
-                isinstance(k, str)
-                and isinstance(v, (str, int))
-                and bool(v)
-                and contains_obvious_credential_data(f"{k}=x")
-            )
-            for k, v in value.items()
-        )
-    if isinstance(value, (list, tuple)):
-        return any(prohibited(v, credential) for v in value)
-    if type(value) is int:
-        return contains_obvious_secret_or_payment_data(str(value))
-    return False
 
 
 class ExecutionTraceService:
@@ -244,7 +235,9 @@ class ExecutionTraceService:
         try:
             async with asyncio.timeout(self.timeout_seconds):
                 enabled = (
-                    self.enabled_override
+                    False
+                    if invocation.defer_io and invocation.capture_unavailable
+                    else self.enabled_override
                     if self.enabled_override is not None
                     else invocation.capture_enabled
                     if invocation.defer_io
@@ -267,7 +260,6 @@ class ExecutionTraceService:
                         # and immutable response bytes. No full-payload work here.
                         event.update(
                             _unprocessed_artifact=artifact,
-                            _credential=credential,
                             _capture_enabled=True,
                             capture_status="PENDING",
                         )
@@ -314,17 +306,8 @@ class ExecutionTraceService:
     def _prepare_artifact(self, invocation: Invocation, event: dict[str, Any]) -> dict[str, Any]:
         event = dict(event)
         artifact = event.pop("_unprocessed_artifact", None)
-        credential = event.pop("_credential", "")
         enabled = event.pop("_capture_enabled", False)
         kind = event["event"]
-        if artifact is not None and invocation.request_input is not None:
-            try:
-                expected = generations(json.loads(invocation.request_input))
-            except (ValueError, RecursionError):
-                expected = ()
-            invocation.expected_generations = tuple(
-                sorted(set(invocation.expected_generations + expected))
-            )
         if artifact is not None:
             if enabled and hasattr(artifact, "model_dump"):
                 artifact = artifact.model_dump(mode="json")
@@ -352,18 +335,12 @@ class ExecutionTraceService:
                                         if k in USAGE_COUNTS and type(v) is int and 0 <= v < 2**31
                                     }
                                 )
-                except (ValueError, TypeError):
+                except (ValueError, TypeError, UnicodeError, RecursionError):
                     pass
             if not enabled:
                 event["capture_status"] = (
                     "CAPTURE_FAILED" if invocation.capture_unavailable else "DISABLED"
                 )
-            elif prohibited(artifact, credential):
-                event["capture_status"] = "WITHHELD_BY_POLICY"
-                event["capture_reason"] = "PROTECTED_CONTENT"
-            elif invocation.schema_version in UNREVIEWED_PRIVACY_SCHEMAS:
-                event["capture_status"] = "WITHHELD_BY_POLICY"
-                event["capture_reason"] = "UNREVIEWED_PRIVACY_ARTIFACT"
             else:
                 raw = (
                     artifact
@@ -380,34 +357,15 @@ class ExecutionTraceService:
                 )
         return event
 
-    def withhold_response(
-        self, context: Invocation, operation_ref: str, reason: str, since: int
-    ) -> None:
-        for position in range(len(context.pending) - 1, since - 1, -1):
-            attribution, event = context.pending[position]
-            if (
-                attribution.run_id == context.run_id
-                and attribution.operation_ref == operation_ref
-                and event["event"] == "RESPONSE"
-            ):
-                if event.get("capture_status") in {"COMPLETE", "PENDING"}:
-                    for key in (
-                        "artifact",
-                        "sha256",
-                        "byte_length",
-                        "_unprocessed_artifact",
-                        "_credential",
-                        "_capture_enabled",
-                    ):
-                        event.pop(key, None)
-                    event["capture_status"] = "WITHHELD_BY_POLICY"
-                    event["capture_reason"] = reason
-                return
-
     async def prepare(self, invocation: Invocation) -> None:
         try:
             async with asyncio.timeout(self.timeout_seconds):
-                invocation.capture_enabled = await self.sink.enabled()
+                prepare_context = getattr(self.sink, "prepare_context", None)
+                invocation.capture_enabled = (
+                    await prepare_context(invocation)
+                    if prepare_context
+                    else await self.sink.enabled()
+                )
                 invocation.capture_unavailable = False
         except Exception:
             invocation.capture_enabled = False
@@ -464,26 +422,6 @@ async def flush_trace() -> None:
         except Exception:
             context.recorder.capture_failures += 1
             context.pending.clear()
-
-
-def trace_buffer_position() -> int:
-    context = current_invocation()
-    return len(context.pending) if context is not None else 0
-
-
-def veto_trace_response(
-    operation_ref: str, *, reason: str = "POST_RESPONSE_POLICY_VETO", since: int = 0
-) -> None:
-    """Forward an existing policy decision; never change its exception/receipt."""
-    context = current_invocation()
-    if context is not None and context.recorder is not None:
-        try:
-            context.recorder.withhold_response(context, operation_ref, reason, since)
-        except Exception:
-            # A diagnostic fault must neither replace the existing policy error
-            # nor allow pending private bytes to be persisted.
-            context.pending.clear()
-            context.recorder.capture_failures += 1
 
 
 async def trace(kind: str, *, artifact: Any = None, credential: str = "", **metadata: Any) -> None:

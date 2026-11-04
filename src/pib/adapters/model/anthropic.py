@@ -15,6 +15,7 @@ import httpx
 from pydantic import BaseModel, SecretStr, ValidationError
 
 from pib.adapters.model.anthropic_schema import WIRE_SCHEMA_VERSION, AnthropicSchema, digest
+from pib.adapters.model.trace_http import capture_request, capture_response
 from pib.application.model_catalog import STANDARD_TOKEN_PRICES, supported_model
 from pib.application.provider_credentials import contains_credential
 from pib.core.errors import ControlError, ErrorCategory, ModelFailureDiagnostics, PortError
@@ -106,16 +107,8 @@ class AnthropicModelAdapter:
                         "format": {"type": "json_schema", "schema": schema},
                     },
                 }
-                await trace(
-                    "REQUEST",
-                    artifact=payload,
-                    credential=self._credential.get_secret_value(),
-                    provider="anthropic",
-                    model=self.model,
-                    api_family="messages",
-                    representation="submitted-json-object",
-                )
-                response = await client.post(
+                outbound = client.build_request(
+                    "POST",
                     "https://api.anthropic.com/v1/messages",
                     headers={
                         "x-api-key": self._credential.get_secret_value(),
@@ -123,6 +116,10 @@ class AnthropicModelAdapter:
                     },
                     json=payload,
                 )
+                await capture_request(
+                    outbound, provider="anthropic", model=self.model, api_family="messages"
+                )
+                response = await client.send(outbound)
         except httpx.TimeoutException:
             await trace("NO_RESPONSE_RECEIVED", financial_exposure="UNKNOWN")
             raise failure(ErrorCategory.TIMEOUT, "provider_timeout") from None
@@ -132,13 +129,7 @@ class AnthropicModelAdapter:
         except Exception:
             await trace("NO_RESPONSE_RECEIVED", financial_exposure="UNKNOWN")
             raise failure(ErrorCategory.MODEL_UNAVAILABLE, "provider_transport_error") from None
-        await trace(
-            "RESPONSE",
-            artifact=response.content,
-            credential=self._credential.get_secret_value(),
-            http_status=response.status_code,
-            representation="http-response-body",
-        )
+        await capture_response(response)
         if response.status_code != 200:
             status = response.status_code
             self.last_response_metadata = self.http_failure_metadata(response)

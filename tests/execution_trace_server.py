@@ -58,7 +58,7 @@ async def main():
                 owner,
                 snapshot.agent_run_id,
                 record.conversation_id,
-                "synthetic:withheld",
+                "synthetic:thinking-response",
                 "synthetic:prompt:v1",
                 "synthetic:schema:v1",
                 recorder=service,

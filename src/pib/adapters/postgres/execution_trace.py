@@ -1,7 +1,6 @@
 """Private DEV diagnostic sink. Never participates in model accounting transactions."""
 
 import base64
-import json
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -10,27 +9,15 @@ from typing import Any
 from psycopg.types.json import Jsonb
 
 from pib.adapters.postgres.database import Database, owner_scope
-from pib.adapters.postgres.research_content import (
-    SourceCheck,
-    inspection_permit,
-    require_source_storage,
-)
 from pib.application.models import ProductError
 from pib.application.provider_administration import is_admin
-from pib.core.errors import PortError
-from pib.core.research import SourceObservation
 from pib.identity.models import Principal
-from pib.memory.source_passages import contains_source_passage, restricted_passages
 from pib.model.execution_trace import Invocation
-from pib.persistence.research_execution import SourcePermit
-from pib.tools.research import InspectionResult
 
 
 class PostgresExecutionTrace:
     def __init__(self, database: Database) -> None:
         self.database = database
-        self.source_check: SourceCheck | None = None
-        self.private_check: Callable[[Principal, str], Awaitable[None]] | None = None
         self.restore_check: Callable[[], Awaitable[bool]] | None = None
         self.on_toggle: Callable[[bool], None] | None = None
 
@@ -78,75 +65,34 @@ class PostgresExecutionTrace:
         if not is_admin(principal):
             raise ProductError("NOT_FOUND")
 
-    async def _private_preflight(self, row: dict[str, Any]) -> set[str]:
-        # Platform authorization may perform network I/O. Never hold lifecycle
-        # locks while waiting; the locked fence below rechecks the dependency set.
+    async def prepare_context(self, invocation: Invocation) -> bool:
         async with self.database.transaction() as cx:
-            bindings = await (
+            row = await (
                 await cx.execute(
-                    "SELECT b.run_ref FROM pii.personal_research_bindings b "
-                    "JOIN pii.llm_trace_dependencies(%s) d USING(run_ref) "
-                    "WHERE b.owner_scope=%s",
-                    (row["trace_id"], row["owner_scope"]),
+                    "SELECT s.enabled,COALESCE(e.epoch,0) AS epoch,"
+                    "COALESCE(g.trace_erasure_generation,0) AS owner_epoch,"
+                    "COALESCE(c.trace_withdrawal_epoch,0) AS consent_epoch "
+                    "FROM pii.llm_trace_settings s "
+                    "LEFT JOIN pii.llm_trace_erasure e ON e.owner_scope=%s "
+                    "LEFT JOIN pii.user_knowledge_generations g ON g.owner_scope=%s "
+                    "LEFT JOIN pii.user_knowledge_controls c ON c.owner_scope=%s",
+                    (owner_scope(invocation.principal),) * 3,
                 )
-            ).fetchall()
-        authorized: set[str] = set()
-        if self.private_check is not None:
-            for binding in bindings:
-                try:
-                    await self.private_check(
-                        Principal.model_validate(row["principal"]), binding["run_ref"]
-                    )
-                    authorized.add(binding["run_ref"])
-                except PortError:
-                    pass
-        return authorized
+            ).fetchone()
+            if row is None:
+                raise ProductError("UNAVAILABLE")
+            invocation.retention_epoch = row["epoch"]
+            invocation.owner_erasure_generation = row["owner_epoch"]
+            invocation.consent_erasure_epoch = row["consent_epoch"]
+            return bool(row["enabled"])
 
-    async def _allowed(
-        self,
-        cx: Any,
-        row: dict[str, Any],
-        *,
-        historical: bool,
-        private_refs: set[str],
-        restored: bool,
-    ) -> bool:
+    async def _allowed(self, cx: Any, row: dict[str, Any], *, restored: bool) -> bool:
         if not restored:
             return False
         live = await (
             await cx.execute("SELECT pii.llm_trace_live(%s) AS live", (row["trace_id"],))
         ).fetchone()
-        if not live or not live["live"]:
-            return False
-        dependencies = await (
-            await cx.execute(
-                "SELECT run_ref FROM pii.llm_trace_dependencies(%s)", (row["trace_id"],)
-            )
-        ).fetchall()
-        for dependency in dependencies:
-            run_ref = dependency["run_ref"]
-            principal = Principal.model_validate(row["principal"])
-            try:
-                await require_source_storage(
-                    cx,
-                    principal,
-                    run_ref=run_ref,
-                    source_check=self.source_check,
-                    historical=historical,
-                )
-                personal = await (
-                    await cx.execute(
-                        "SELECT EXISTS(SELECT 1 FROM pii.personal_research_bindings "
-                        "WHERE owner_scope=%s AND run_ref=%s) AS present",
-                        (row["owner_scope"], run_ref),
-                    )
-                ).fetchone()
-                if personal and personal["present"]:
-                    if run_ref not in private_refs:
-                        return False
-            except PortError:
-                return False
-        return True
+        return bool(live and live["live"])
 
     async def _lock_lifecycle(self, cx: Any, row: dict[str, Any]) -> None:
         scope, identity = row["owner_scope"], row["trace_id"]
@@ -187,10 +133,13 @@ class PostgresExecutionTrace:
                 "INSERT INTO pii.llm_trace_invocations(trace_id,owner_scope,principal,"
                 "runtime_run_ref,conversation_id,tracking_ref,research_run_ref,operation_ref,"
                 "prompt_version,schema_version,request_fingerprint,generation,controls_revision,"
-                "restore_epoch,versions,execution_kind) "
+                "restore_epoch,versions,execution_kind,retention_epoch,"
+                "owner_erasure_generation,consent_erasure_epoch) "
                 "SELECT %s,%s,%s,%s,%s,COALESCE(r.tracking_ref,"
                 "pii.llm_trace_tracking(%s,%s),k.id),r.run_ref,%s,%s,%s,%s,"
-                "g.generation,c.revision,(SELECT epoch FROM pii.knowledge_restore_gate),%s,%s "
+                "g.generation,c.revision,(SELECT epoch FROM pii.knowledge_restore_gate),%s,%s,"
+                "COALESCE(%s,(SELECT epoch FROM pii.llm_trace_erasure WHERE owner_scope=%s),0),"
+                "COALESCE(%s,g.trace_erasure_generation,0),COALESCE(%s,c.trace_withdrawal_epoch,0) "
                 "FROM (SELECT 1) seed "
                 "LEFT JOIN pii.research_runs r ON r.owner_scope=%s AND r.runtime_run_ref=%s "
                 "LEFT JOIN pii.tracking k ON k.owner_scope=%s AND "
@@ -212,6 +161,10 @@ class PostgresExecutionTrace:
                     invocation.fingerprint,
                     Jsonb(invocation.versions),
                     invocation.execution_kind,
+                    invocation.retention_epoch,
+                    scope,
+                    invocation.owner_erasure_generation,
+                    invocation.consent_erasure_epoch,
                     scope,
                     invocation.run_id,
                     scope,
@@ -238,7 +191,6 @@ class PostgresExecutionTrace:
                 "ON CONFLICT DO NOTHING",
                 (invocation.trace_id, invocation.trace_id),
             )
-        private_refs = await self._private_preflight(row) if event.get("artifact") else set()
         restored = row["generation"] is None or (
             self.restore_check is not None and await self.restore_check()
         )
@@ -256,15 +208,7 @@ class PostgresExecutionTrace:
                 and invocation.tracking_ref is not None
                 and invocation.tracking_ref != row["tracking_ref"]
             ):
-                metadata["capture_status"] = "WITHHELD_BY_POLICY"
-                metadata["capture_reason"] = "CORRELATION_DENIED"
-                raw = None
-            if raw is not None and any(
-                expected != row["generation"] for expected in invocation.expected_generations
-            ):
-                metadata["capture_status"] = "WITHHELD_BY_POLICY"
-                metadata["capture_reason"] = "STALE_GENERATION"
-                raw = None
+                metadata["correlation_status"] = "CONFLICT"
             if raw is not None:
                 setting = await (
                     await cx.execute("SELECT enabled FROM pii.llm_trace_settings FOR SHARE")
@@ -272,11 +216,9 @@ class PostgresExecutionTrace:
                 if not setting or not setting["enabled"]:
                     metadata["capture_status"] = "DISABLED"
                     raw = None
-            if raw is not None and not await self._allowed(
-                cx, row, historical=False, private_refs=private_refs, restored=restored
-            ):
+            if raw is not None and not await self._allowed(cx, row, restored=restored):
                 metadata["capture_status"] = "WITHHELD_BY_POLICY"
-                metadata["capture_reason"] = "RETENTION_AUTHORITY_UNAVAILABLE"
+                metadata["capture_reason"] = "RETENTION_OR_RESTORE_DENIED"
                 raw = None
             inserted = await (
                 await cx.execute(
@@ -535,7 +477,6 @@ class PostgresExecutionTrace:
             ).fetchone()
         if initial is None:
             raise ProductError("NOT_FOUND")
-        private_refs = await self._private_preflight(initial)
         restored = initial["generation"] is None or (
             self.restore_check is not None and await self.restore_check()
         )
@@ -575,10 +516,11 @@ class PostgresExecutionTrace:
                     "capture_status": status,
                     "capture_reason": row["event"].get("capture_reason"),
                 }
-            if not await self._allowed(
-                cx, row, historical=True, private_refs=private_refs, restored=restored
-            ):
-                return {"capture_status": "WITHHELD_BY_POLICY"}
+            if not await self._allowed(cx, row, restored=restored):
+                return {
+                    "capture_status": "WITHHELD_BY_POLICY",
+                    "capture_reason": "RETENTION_OR_RESTORE_DENIED",
+                }
             payload = await (
                 await cx.execute(
                     "SELECT body FROM pii.llm_trace_payloads WHERE event_id=%s", (event_id,)
@@ -586,11 +528,6 @@ class PostgresExecutionTrace:
             ).fetchone()
             if payload is None:
                 return {"capture_status": "PURGED_OR_MISSING"}
-            if not await self._passage_release_allowed(cx, row, payload["body"]):
-                return {
-                    "capture_status": "WITHHELD_BY_POLICY",
-                    "capture_reason": "SOURCE_PASSAGE_RELEASE_DENIED",
-                }
             return {
                 "capture_status": "COMPLETE",
                 "base64": base64.b64encode(payload["body"]).decode(),
@@ -598,70 +535,3 @@ class PostgresExecutionTrace:
                 "sha256": row["event"].get("sha256"),
                 "byte_length": len(payload["body"]),
             }
-
-    async def _passage_release_allowed(self, cx: Any, row: dict[str, Any], raw: bytes) -> bool:
-        """Storage rights do not grant diagnostic passage display/copy/download."""
-        observations = await (
-            await cx.execute(
-                "SELECT o.body FROM pii.research_observations o "
-                "JOIN pii.llm_trace_dependencies(%s) d USING(run_ref) WHERE o.owner_scope=%s",
-                (row["trace_id"], row["owner_scope"]),
-            )
-        ).fetchall()
-        permits = await (
-            await cx.execute(
-                "SELECT p.body FROM pii.research_source_permits p "
-                "JOIN pii.llm_trace_dependencies(%s) d USING(run_ref) WHERE p.owner_scope=%s",
-                (row["trace_id"], row["owner_scope"]),
-            )
-        ).fetchall()
-        receipts = await (
-            await cx.execute(
-                "SELECT o.record->'result'->'content' AS content FROM pii.operations o "
-                "JOIN pii.research_runs r ON r.runtime_run_ref=o.run_id "
-                "JOIN pii.llm_trace_dependencies(%s) d USING(run_ref) WHERE r.owner_scope=%s "
-                "AND o.record->>'kind'='TOOL' AND o.record->>'status'='SUCCEEDED' "
-                "AND o.record->'attribution'->>'tool'='research.inspect'",
-                (row["trace_id"], row["owner_scope"]),
-            )
-        ).fetchall()
-        originals = [SourceObservation.model_validate(item["body"]) for item in observations]
-        rights = [SourcePermit.model_validate(item["body"]) for item in permits]
-        for receipt in receipts:
-            inspected = InspectionResult.model_validate(receipt["content"])
-            if inspected.observation is not None:
-                originals.append(inspected.observation)
-                rights.append(inspection_permit(inspected))
-        if any(p.observation_ref not in {o.observation_ref for o in originals} for p in rights):
-            return False
-        passages = restricted_passages(originals, rights)
-        if not passages:
-            return True
-        try:
-            try:
-                value = json.loads(raw)
-            except ValueError:
-                value = raw.decode("utf-8")
-            leaves: list[str] = []
-            keys: list[str] = []
-            pending = [value]
-            while pending:
-                item = pending.pop()
-                if isinstance(item, str):
-                    if item.lstrip().startswith(("{", "[")):
-                        try:
-                            pending.append(json.loads(item))
-                            continue
-                        except ValueError:
-                            pass
-                    leaves.append(item)
-                elif isinstance(item, dict):
-                    keys.extend(str(k) for k in item)
-                    pending.extend(reversed(list(item.values())))
-                elif isinstance(item, (list, tuple)):
-                    pending.extend(reversed(item))
-            return not contains_source_passage(leaves, passages) and not any(
-                contains_source_passage(key, passages) for key in keys
-            )
-        except (UnicodeError, RecursionError):
-            return False

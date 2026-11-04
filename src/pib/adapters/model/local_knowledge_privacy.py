@@ -2,7 +2,8 @@
 
 Implements the existing two policy ports, not a new Learning Agent or critic.
 Only a minimized permitted excerpt is admitted; narrative review never rewrites
-the candidate. Missing/ambiguous review fails closed. No raw-text disk cache.
+the candidate. Missing/ambiguous review fails closed. No raw-text knowledge cache.
+Owner-authorized isolated DEV transport diagnostics are governed separately.
 """
 
 import json
@@ -19,6 +20,7 @@ from pib.identity.models import Principal
 from pib.memory.task_privacy import TaskPrivacyDocument
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 from pib.memory.user_knowledge import KnowledgeDenied
+from pib.model.execution_trace import ExecutionTraceService, owner_trace
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 from pib.model.schema import structured_schema
@@ -170,6 +172,7 @@ class LocalKnowledgePrivacy:
         self, model: ModelPort, *, narrative_telemetry: TelemetryPort | None = None
     ) -> None:
         self.model = model
+        self.trace_service: ExecutionTraceService | None = None
         self.narrative_telemetry = narrative_telemetry
         if narrative_telemetry is not None and isinstance(model, LocalAcceptanceBudget):
             model.require_single_attempt = True
@@ -332,6 +335,7 @@ class LocalKnowledgePrivacy:
             narrative_diagnostic(decision.decision, decision.reason, request)
         return decision
 
+    @owner_trace
     async def permit_task_context(
         self, principal: Principal, document: TaskPrivacyDocument
     ) -> bool:
@@ -438,6 +442,7 @@ requires DENY/UNCERTAIN.
                 await self.model.stop_campaign("PRIVACY_VETO")
             return permitted
 
+    @owner_trace
     async def permit_narrative(self, principal: Principal, prose: str) -> bool:
         key = fingerprint(
             [
@@ -460,6 +465,7 @@ requires DENY/UNCERTAIN.
                 self._narrative_decisions[key] = review.decision == "PERMIT"
             return self._narrative_decisions[key]
 
+    @owner_trace
     async def sanitize(self, principal: Principal, evidence: ConversationEvidence) -> str | None:
         if evidence.role != "user":
             return None
@@ -479,6 +485,7 @@ requires DENY/UNCERTAIN.
         self._excerpts[key] = excerpt
         return excerpt
 
+    @owner_trace
     async def permit_task_output(self, principal: Principal, text: str) -> bool:
         key = fingerprint([principal.model_dump(), TASK_POLICY_VERSION, text])
         async with self._lock:
@@ -494,6 +501,7 @@ requires DENY/UNCERTAIN.
                 await self.model.stop_campaign("PRIVACY_VETO")
             return permitted
 
+    @owner_trace
     async def sanitize_feedback(
         self,
         principal: Principal,

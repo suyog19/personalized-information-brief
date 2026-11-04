@@ -13,7 +13,7 @@ from tests.unit.test_execution_trace import Sink
 from tests.unit.test_guarded_model_accounting import Answer, build
 
 
-@pytest.mark.parametrize("stage", ["screen", "serialize", "hash"])
+@pytest.mark.parametrize("stage", ["serialize", "hash"])
 def test_full_payload_work_is_after_execution_deadlines_and_preserves_receipts(stage):
     gateway, request, provider, operations, finance = build()
     gateway.timeout_seconds = 0.15
@@ -45,7 +45,6 @@ def test_full_payload_work_is_after_execution_deadlines_and_preserves_receipts(s
 
     provider.generate.side_effect = generate
     target = {
-        "screen": (tracing, "prohibited"),
         "serialize": (tracing.json, "dumps"),
         "hash": (tracing.hashlib, "sha256"),
     }[stage]
@@ -171,7 +170,10 @@ def test_processing_timeout_never_persists_pending_content_or_credentials(monkey
     asyncio.run(exercise())
 
 
-@pytest.mark.parametrize("fault", ["settings", "prepare", "record", "process", "persist", "flush"])
+@pytest.mark.parametrize(
+    "fault",
+    ["settings", "settings_with_override", "prepare", "record", "process", "persist", "flush"],
+)
 def test_diagnostic_faults_cannot_change_result_replay_attempts_or_finance(monkeypatch, fault):
     async def broken(*args, **kwargs):
         raise RuntimeError("synthetic sensitive diagnostic failure")
@@ -193,8 +195,10 @@ def test_diagnostic_faults_cannot_change_result_replay_attempts_or_finance(monke
         provider.generate.side_effect = generate
         sink = Sink()
         service = tracing.ExecutionTraceService(sink)
-        if fault == "settings":
+        if fault in {"settings", "settings_with_override"}:
             monkeypatch.setattr(sink, "enabled", broken)
+            if fault == "settings_with_override":
+                service.setting_changed(True)
         elif fault == "persist":
             monkeypatch.setattr(sink, "record", broken)
         elif fault == "process":
@@ -229,7 +233,7 @@ def test_diagnostic_faults_cannot_change_result_replay_attempts_or_finance(monke
     asyncio.run(exercise())
 
 
-def test_trace_veto_fault_preserves_existing_policy_error_and_discards_pending_bytes(monkeypatch):
+def test_privacy_failure_keeps_raw_response_and_preserves_existing_error_and_fee():
     async def exercise():
         gateway, request, provider, operations, finance = build(privacy=True)
         response = provider.generate.return_value
@@ -241,11 +245,7 @@ def test_trace_veto_fault_preserves_existing_policy_error_and_discards_pending_b
             await tracing.trace("RESPONSE", artifact=b'{"synthetic":"policy-rejected"}')
             return response
 
-        def broken(*args, **kwargs):
-            raise RuntimeError("synthetic diagnostic veto fault")
-
         provider.generate.side_effect = generate
-        monkeypatch.setattr(service, "withhold_response", broken)
         root = tracing.Invocation(
             gateway.principal,
             gateway.agent_run_id,
@@ -264,6 +264,8 @@ def test_trace_veto_fault_preserves_existing_policy_error_and_discards_pending_b
         assert rejected.value.error.model_execution.cost_usd == response.usage.cost_usd
         assert operations.record.status == "FAILED" and provider.generate.await_count == 1
         assert list(finance.settlements.values()) == [response.usage.cost_usd]
-        assert service.capture_failures > 0 and not any("artifact" in e for _, e in sink.events)
+        raw = [e["artifact"] for _, e in sink.events if "artifact" in e]
+        assert raw == [b'{"synthetic":"request"}', b'{"synthetic":"policy-rejected"}']
+        assert service.capture_failures == 0
 
     asyncio.run(exercise())

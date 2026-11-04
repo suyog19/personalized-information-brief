@@ -36,6 +36,7 @@ export function ExecutionTraceAdmin({ token, onExpired, onNavigationState }: { t
   const [artifact, setArtifact] = useState<Artifact | null>(null)
   const [bytes, setBytes] = useState<Uint8Array | null>(null)
   const [text, setText] = useState('')
+  const [copyable, setCopyable] = useState(false)
   const [page, setPage] = useState(0)
   const controller = useRef<AbortController | null>(null)
   const detailController = useRef<AbortController | null>(null)
@@ -100,14 +101,17 @@ export function ExecutionTraceAdmin({ token, onExpired, onNavigationState }: { t
     detailController.current?.abort()
     const active = new AbortController()
     detailController.current = active
-    setSelected(item); setArtifact(null); setText(''); setBytes(null); setPage(0); setError('')
+    setSelected(item); setArtifact(null); setText(''); setBytes(null); setPage(0); setError(''); setCopyable(false)
     try {
       const value = await request<Artifact>(`${root}/artifacts/${item.id}`, token, undefined, active.signal)
       if (active.signal.aborted) return
       setArtifact(value)
-      if (value.base64) {
+      if (value.base64 !== undefined) {
         const decoded = Uint8Array.from(atob(value.base64), c => c.charCodeAt(0))
-        setBytes(decoded); setText(new TextDecoder('utf-8', { ignoreBOM: true }).decode(decoded))
+        setBytes(decoded)
+        try {
+          setText(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(decoded)); setCopyable(true)
+        } catch { setText('Non-UTF-8 body. Download original bytes for the exact artifact.') }
       }
     } catch (cause) { if (!active.signal.aborted) failure(cause) }
   }
@@ -121,7 +125,7 @@ export function ExecutionTraceAdmin({ token, onExpired, onNavigationState }: { t
   if (!settings && !error) return null
   return <section id="llm-traces" aria-label="LLM Execution Trace">
     <h2>LLM Execution Trace (DEV)</h2>
-    <p>Private diagnostic records. Only authorized original artifacts are retained. Policy withholding, disabled capture and failures are shown separately.</p>
+    <p>Private DEV originals, including content rejected by PIB. Owner ADMIN access and retention still apply. Disabled capture and failures are shown separately.</p>
     {error && <p role="alert">{error}</p>}
     {settings && <>
       <p>Saved capture: <strong>{settings.enabled ? 'ON' : 'OFF'}</strong></p>
@@ -168,7 +172,7 @@ export function ExecutionTraceAdmin({ token, onExpired, onNavigationState }: { t
       {selected.versions && <details><summary>Runtime and capability versions</summary><pre>{JSON.stringify(selected.versions, null, 2)}</pre></details>}
       {bytes && <>
         <p>Original artifact: {bytes.length} bytes. SHA-256: {artifact?.sha256}. Viewing characters {page * chunkSize + 1}–{Math.min((page + 1) * chunkSize, text.length)} of {text.length}.</p>
-        <button onClick={() => void navigator.clipboard.writeText(text).catch(() => setError('Clipboard unavailable. Download the original artifact.'))}>Copy complete artifact</button>
+        {copyable && <button onClick={() => void navigator.clipboard.writeText(text).catch(() => setError('Clipboard unavailable. Download the original artifact.'))}>Copy complete artifact</button>}
         <button onClick={download}>Download original bytes</button>
         <button disabled={page === 0} onClick={() => setPage(page - 1)}>Previous segment</button>
         <button disabled={(page + 1) * chunkSize >= text.length} onClick={() => setPage(page + 1)}>Next segment</button>

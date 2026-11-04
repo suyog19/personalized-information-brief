@@ -1,3 +1,5 @@
+Superseded for DEV content/retention decisions by the owner-corrected [v0.2 full-fidelity policy](../contracts/dev-llm-execution-trace-v0.2.md). Historical verification below applies to its stated revision.
+
 # PR #136 targeted follow-up
 
 Review baseline: `86203806f30f65c550f61d626da710ef0b29d025`.

@@ -133,7 +133,8 @@ def test_restore_preflight_holds_no_retention_lock_and_cleanup_failure_cannot_bl
         try:
             async with db.transaction() as cx:
                 await cx.execute(
-                    "UPDATE pii.user_knowledge_generations SET generation=generation+1 "
+                    "SELECT pii.erase_llm_trace_owner(owner_scope) FROM "
+                    "pii.user_knowledge_generations "
                     "WHERE owner_scope=%s",
                     (scope,),
                 )
@@ -153,7 +154,7 @@ def test_restore_preflight_holds_no_retention_lock_and_cleanup_failure_cannot_bl
     run(exercise())
 
 
-def test_checkpoint_generation_prevents_reinsertion_after_buffered_learning_commit():
+def test_checkpoint_generation_does_not_suppress_buffered_learning_call():
     async def exercise():
         db, owner, sink, invocation = await fixture()
         scope = owner_scope(owner)
@@ -193,7 +194,7 @@ def test_checkpoint_generation_prevents_reinsertion_after_buffered_learning_comm
             await flush_trace()
         listing = await sink.index(owner, {"run": invocation.run_id})
         assert len(listing["items"]) == 2
-        assert all(e["event"]["capture_status"] == "WITHHELD_BY_POLICY" for e in listing["items"])
+        assert all(e["event"]["capture_status"] == "COMPLETE" for e in listing["items"])
         async with db.transaction() as cx:
             retained = await (
                 await cx.execute(
@@ -204,12 +205,12 @@ def test_checkpoint_generation_prevents_reinsertion_after_buffered_learning_comm
                     (scope,),
                 )
             ).fetchone()
-        assert retained["n"] == 0
+        assert retained["n"] == 2
 
     run(exercise())
 
 
-def test_admin_passage_release_withholds_whole_artifact_but_preserves_original_storage():
+def test_private_dev_passage_diagnostics_preserve_original_storage_and_access():
     async def exercise():
         values, sessions, launch, _, result, permit = await sources()
         db, owner = values[:2]
@@ -238,10 +239,7 @@ def test_admin_passage_release_withholds_whole_artifact_but_preserves_original_s
         event = listing["items"][0]
         assert event["event"]["capture_status"] == "COMPLETE"
         artifact = await sink.artifact(owner, event["id"])
-        assert artifact == {
-            "capture_status": "WITHHELD_BY_POLICY",
-            "capture_reason": "SOURCE_PASSAGE_RELEASE_DENIED",
-        }
+        assert artifact["capture_status"] == "COMPLETE"
         async with db.transaction() as cx:
             original = await (
                 await cx.execute(

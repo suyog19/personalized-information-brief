@@ -94,7 +94,7 @@ def test_off_wins_between_preparation_and_flush_without_affecting_old_artifacts(
     run(exercise())
 
 
-def test_generation_revocation_physically_deletes_copies_and_restore_fences_reads():
+def test_explicit_erasure_physically_deletes_copies_and_restore_fences_reads():
     async def exercise():
         db, owner, sink, invocation = await fixture()
         scope = owner_scope(owner)
@@ -124,7 +124,7 @@ def test_generation_revocation_physically_deletes_copies_and_restore_fences_read
         restored = True
         async with db.transaction() as cx:
             await cx.execute(
-                "UPDATE pii.user_knowledge_generations SET generation=generation+1 "
+                "SELECT pii.erase_llm_trace_owner(owner_scope) FROM pii.user_knowledge_generations "
                 "WHERE owner_scope=%s",
                 (scope,),
             )

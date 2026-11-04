@@ -567,12 +567,6 @@ def compose_research(
     if specialization is not None:
         versions = specialization.versions(versions)
     sessions.source_storage_check = tools.check_stored_source
-    from pib.bootstrap.execution_trace import configure_execution_trace
-
-    trace_store = configure_execution_trace(application.database)
-    if trace_store is not None:
-        trace_store.source_check = tools.check_stored_source
-        trace_store.private_check = personal_state.authorized_check
     operations = PostgresResearchRuntimeRepository(application.database, versions)
     operations.source_check = tools.check_stored_source
     runtime = RuntimeService(

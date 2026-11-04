@@ -3,6 +3,7 @@ import json
 import time
 from typing import Any
 
+import httpx
 from openai import (
     APIConnectionError,
     APIError,
@@ -15,6 +16,7 @@ from openai import (
 )
 from pydantic import BaseModel, SecretStr, ValidationError
 
+from pib.adapters.model.trace_http import capture_request, capture_response
 from pib.adapters.openai.http_failure import http_failure
 from pib.application.provider_credentials import contains_credential
 from pib.core.errors import ControlError, ErrorCategory, ModelFailureDiagnostics, PortError
@@ -47,6 +49,20 @@ class OpenAIModelAdapter:
         self._disable_cache_writes = disable_cache_writes
         self.last_response_metadata: dict[str, object] = {}
         self._client = AsyncOpenAI(api_key=api_key, max_retries=0, timeout=timeout_seconds)
+
+        async def observe_request(request: httpx.Request) -> None:
+            await capture_request(
+                request, provider="openai", model=self._model, api_family="responses"
+            )
+
+        # The pinned SDK uses this HTTP client. Hooks observe the actual encoded
+        # body without changing SDK defaults, credentials, pooling or retries.
+        self._trace_hook_installed = False
+        try:
+            self._client._client.event_hooks["request"].append(observe_request)
+            self._trace_hook_installed = True
+        except Exception:
+            pass  # Diagnostic installation must not prevent provider construction.
 
     async def aclose(self) -> None:
         await self._client.close()
@@ -118,22 +134,16 @@ class OpenAIModelAdapter:
                 if self._disable_cache_writes
                 else None,
             )
-            await trace(
-                "REQUEST",
-                artifact=payload,
-                credential=self._credential.get_secret_value(),
-                provider="openai",
-                model=self._model,
-                api_family="responses",
-                representation="submitted-sdk-arguments",
-            )
+            if not self._trace_hook_installed:
+                await trace(
+                    "REQUEST",
+                    provider="openai",
+                    model=self._model,
+                    capture_status="CAPTURE_FAILED",
+                    capture_reason="TRANSPORT_HOOK_UNAVAILABLE",
+                )
             raw_response = await self._client.responses.with_raw_response.create(**payload)
-            await trace(
-                "RESPONSE",
-                artifact=raw_response.content,
-                credential=self._credential.get_secret_value(),
-                representation="http-response-body",
-            )
+            await capture_response(raw_response)
             response = raw_response.parse()
         except APITimeoutError:
             await trace("NO_RESPONSE_RECEIVED", financial_exposure="UNKNOWN")
@@ -142,22 +152,10 @@ class OpenAIModelAdapter:
             await trace("NO_RESPONSE_RECEIVED", financial_exposure="UNKNOWN")
             raise fail(ErrorCategory.MODEL_UNAVAILABLE, "provider_connection") from None
         except (AuthenticationError, PermissionDeniedError) as error:
-            await trace(
-                "RESPONSE",
-                artifact=error.response.content,
-                credential=self._credential.get_secret_value(),
-                http_status=error.status_code,
-                representation="http-response-body",
-            )
+            await capture_response(error.response)
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "provider_access_denied") from None
         except BadRequestError as error:
-            await trace(
-                "RESPONSE",
-                artifact=error.response.content,
-                credential=self._credential.get_secret_value(),
-                http_status=error.status_code,
-                representation="http-response-body",
-            )
+            await capture_response(error.response)
             code = (
                 "provider_schema_rejected"
                 if error.code == "invalid_json_schema"
@@ -165,13 +163,7 @@ class OpenAIModelAdapter:
             )
             raise fail(ErrorCategory.INVALID_OPERATION, code) from None
         except APIStatusError as error:
-            await trace(
-                "RESPONSE",
-                artifact=error.response.content,
-                credential=self._credential.get_secret_value(),
-                http_status=error.status_code,
-                representation="http-response-body",
-            )
+            await capture_response(error.response)
             self.last_response_metadata = {
                 "http_failure": http_failure(
                     error.status_code,

@@ -1,3 +1,5 @@
+Superseded for DEV content/retention decisions by the owner-corrected [v0.2 full-fidelity policy](../contracts/dev-llm-execution-trace-v0.2.md). Historical verification below applies to its stated revision.
+
 Follow-up: [PR136 targeted review](issue-136-targeted-followup.md) reproduces and
 corrects correlation cardinality, non-durable eligibility and payload CPU deadline
 issues missed by the initial coverage below. Its final-HEAD evidence supersedes

@@ -59,6 +59,12 @@ def load_local_knowledge_configuration(
         privacy = None
     if not callable(getattr(sanitizer, "sanitize", None)):
         sanitizer = None
+    from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy
+    from pib.bootstrap.execution_trace import execution_trace_service
+
+    for capability in (privacy, sanitizer):
+        if isinstance(capability, LocalKnowledgePrivacy):
+            capability.trace_service = execution_trace_service(database)
     diagnostics = os.environ.get("PIB_NARRATIVE_PRIVACY_DIAGNOSTICS", "")
     if diagnostics:
         from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget

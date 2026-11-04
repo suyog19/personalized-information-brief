@@ -207,7 +207,7 @@ def test_application_calls_keep_explicit_tracking_privacy_and_revocation_fences(
             await trace("REQUEST", artifact={"synthetic": "unreviewed"})
         assert (await sink.index(owner, {"run": app.run_id}))["items"][-1]["event"][
             "capture_status"
-        ] == "WITHHELD_BY_POLICY"
+        ] == "COMPLETE"
         async with db.transaction() as cx:
             await cx.execute("UPDATE pii.tracking SET removed_at=now() WHERE id=%s", (exact.id,))
         assert (await sink.artifact(owner, row["id"]))["capture_status"] == "WITHHELD_BY_POLICY"
@@ -271,7 +271,7 @@ def test_exact_derived_runtime_relationships_keep_their_tracking_filter(origin):
     run(exercise())
 
 
-def test_application_identity_retains_generation_and_restore_revocation():
+def test_application_identity_retains_explicit_erasure_and_restore_revocation():
     async def exercise():
         db, owner, sink, invocation = await fixture()
         async with db.transaction() as cx:
@@ -301,7 +301,8 @@ def test_application_identity_retains_generation_and_restore_revocation():
         restored = True
         async with db.transaction() as cx:
             await cx.execute(
-                "UPDATE pii.user_knowledge_generations SET generation=1 WHERE owner_scope=%s",
+                "SELECT pii.erase_llm_trace_owner(owner_scope) FROM "
+                "pii.user_knowledge_generations WHERE owner_scope=%s",
                 (owner_scope(owner),),
             )
             copies = await (

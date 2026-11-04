@@ -126,9 +126,6 @@ class DurableModelGateway:
             input_value = json.loads(request.input_json)
         except ValueError:
             raise fail(ErrorCategory.INVALID_OPERATION, "MODEL_INPUT_JSON") from None
-        invocation = current_invocation()
-        if invocation is not None:
-            invocation.request_input = request.input_json
         provider_schema = wire_schema_evidence(output_type, self.versions.model_provider)
         operation = RuntimeOperationRecord(
             agent_run_id=self.agent_run_id,

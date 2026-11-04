@@ -190,6 +190,9 @@ async def migrate_database(
         trace_privileges = migrations_directory / "0053_llm_trace_privileges.sql"
         if trace_privileges.exists():
             await connection.execute(trace_privileges.read_text(encoding="utf-8"))
+        fidelity_privileges = migrations_directory / "0056_dev_trace_privileges.sql"
+        if fidelity_privileges.exists():
+            await connection.execute(fidelity_privileges.read_text(encoding="utf-8"))
 
 
 def main() -> None:

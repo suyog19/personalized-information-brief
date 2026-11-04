@@ -16,7 +16,6 @@ from pib.model.execution_trace import (
     install,
     invocation_context,
     prepare_trace,
-    prohibited,
     trace,
 )
 from tests.unit.test_anthropic_model import Output, adapter, payload, transport
@@ -74,7 +73,7 @@ def test_anthropic_capture_matches_independent_transport_after_projection(monkey
 
     asyncio.run(exercise())
     outbound, inbound = [e for _, e in sink.events]
-    assert json.loads(outbound["artifact"]) == json.loads(calls[0].content)
+    assert outbound["artifact"] == calls[0].content
     assert inbound["artifact"] == response.content
     assert outbound["capture_status"] == inbound["capture_status"] == "COMPLETE"
     assert b"synthetic-credential" not in outbound["artifact"]
@@ -82,7 +81,7 @@ def test_anthropic_capture_matches_independent_transport_after_projection(monkey
 
 @pytest.mark.parametrize("block", ["thinking", "redacted_thinking"])
 @pytest.mark.parametrize("deferred", [False, True])
-def test_protected_unvalidated_response_withheld_whole_independently(monkeypatch, block, deferred):
+def test_thinking_and_redacted_thinking_retained_exactly(monkeypatch, block, deferred):
     sink = Sink()
     install(ExecutionTraceService(sink))
     data = payload(
@@ -103,8 +102,8 @@ def test_protected_unvalidated_response_withheld_whole_independently(monkeypatch
     asyncio.run(exercise())
     outbound, inbound = [e for _, e in sink.events]
     assert outbound["capture_status"] == "COMPLETE"
-    assert inbound["capture_status"] == "WITHHELD_BY_POLICY"
-    assert "artifact" not in inbound and "sha256" not in inbound
+    assert inbound["capture_status"] == "COMPLETE"
+    assert json.loads(inbound["artifact"]) == data
 
 
 def test_disabled_policy_failure_and_no_response_are_distinct_and_nonblocking():
@@ -124,7 +123,7 @@ def test_disabled_policy_failure_and_no_response_are_distinct_and_nonblocking():
 
     asyncio.run(exercise())
     assert [e.get("capture_status") for _, e in sink.events] == [
-        "WITHHELD_BY_POLICY",
+        "COMPLETE",
         "DISABLED",
         None,
     ]
@@ -135,7 +134,7 @@ def test_disabled_policy_failure_and_no_response_are_distinct_and_nonblocking():
 def test_large_payloads_and_concurrent_calls_are_complete_and_task_local():
     sink = Sink()
     install(ExecutionTraceService(sink, timeout_seconds=10))
-    text = "long synthetic input Î»\n" * 100000
+    text = "long synthetic input ÃƒÆ’Ã…Â½Ãƒâ€šÃ‚Â»\n" * 100000
 
     async def one(index):
         with context():
@@ -209,7 +208,19 @@ def test_supported_production_model_transports_cannot_bypass_trace_hooks():
                 and node.args
                 and isinstance(node.args[0], ast.Constant)
             }
-            assert {"REQUEST", "RESPONSE", "NO_RESPONSE_RECEIVED"} <= events
+            assert {"NO_RESPONSE_RECEIVED"} <= events
+            assert any(
+                isinstance(n, ast.Call)
+                and isinstance(n.func, ast.Name)
+                and n.func.id == "capture_request"
+                for n in ast.walk(tree)
+            )
+            assert any(
+                isinstance(n, ast.Call)
+                and isinstance(n.func, ast.Name)
+                and n.func.id == "capture_response"
+                for n in ast.walk(tree)
+            )
         for node in ast.walk(tree):
             if (
                 isinstance(node, ast.Call)
@@ -248,8 +259,7 @@ def test_openai_capture_matches_submitted_sdk_arguments_and_envelope(monkeypatch
     outbound, inbound = [e for _, e in sink.events]
     submitted = json.loads(calls[0].content)
     arguments = json.loads(outbound["artifact"])
-    # extra_body=None is an SDK argument, omitted from its serialized HTTP body.
-    assert arguments.pop("extra_body") is None
+    assert outbound["artifact"] == calls[0].content
     assert arguments == submitted
     received = json.loads(inbound["artifact"])
     assert all(received[k] == v for k, v in body.items())
@@ -287,7 +297,7 @@ def test_new_capability_call_through_common_gateway_needs_no_call_site_logging(m
 
 
 @pytest.mark.parametrize("preserve_receipt", [False, True])
-def test_existing_semantic_policy_veto_withholds_only_the_response(preserve_receipt):
+def test_existing_semantic_policy_veto_retains_diagnostic_originals(preserve_receipt):
     from types import SimpleNamespace
     from unittest.mock import AsyncMock
 
@@ -345,8 +355,8 @@ def test_existing_semantic_policy_veto_withholds_only_the_response(preserve_rece
     asyncio.run(exercise())
     outbound, inbound = [event for _, event in sink.events]
     assert outbound["capture_status"] == "COMPLETE" and "artifact" in outbound
-    assert inbound["capture_status"] == "WITHHELD_BY_POLICY" and "artifact" not in inbound
-    assert inbound["capture_reason"] == "POST_RESPONSE_POLICY_VETO"
+    assert inbound["capture_status"] == "COMPLETE"
+    assert json.loads(inbound["artifact"]) == {"output": "Unapproved sensitive narrative"}
 
 
 @pytest.mark.parametrize(
@@ -358,8 +368,17 @@ def test_existing_semantic_policy_veto_withholds_only_the_response(preserve_rece
         {"extra": [{"type": "redacted_thinking", "data": "protected"}]},
     ],
 )
-def test_complete_unvalidated_envelope_is_screened_before_storage(value):
-    assert prohibited(value)
+def test_complete_unvalidated_payload_is_retained_even_if_business_privacy_rejects(value):
+    sink = Sink()
+    install(ExecutionTraceService(sink))
+
+    async def exercise():
+        with context():
+            await trace("RESPONSE", artifact=value)
+
+    asyncio.run(exercise())
+    assert sink.events[0][1]["capture_status"] == "COMPLETE"
+    assert json.loads(sink.events[0][1]["artifact"]) == value
 
 
 def test_outer_capability_deadline_sink_failure_replay_and_accounting_are_unchanged():

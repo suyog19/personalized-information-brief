@@ -6,7 +6,6 @@ from collections.abc import Awaitable, Callable
 from pydantic import BaseModel
 
 from pib.core.errors import ControlError, ErrorCategory, ModelExecutionEvidence, PortError
-from pib.model.execution_trace import trace_buffer_position, veto_trace_response
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 
@@ -68,7 +67,6 @@ async def guarded_model_call(
     before: Callable[[], Awaitable[None]],
     after: Callable[[ModelResponse], Awaitable[None]],
 ) -> ModelResponse:
-    since = trace_buffer_position()
     try:
         await before()
     except Exception as error:
@@ -80,7 +78,6 @@ async def guarded_model_call(
     try:
         await after(response)
     except (Exception, asyncio.CancelledError) as error:
-        veto_trace_response(request.operation_ref, since=since)
         # Cancellation/timeout after a response also must retain its financial receipt.
         raise execution_failure(error, request, "AFTER_RESPONSE", response) from None
     return response

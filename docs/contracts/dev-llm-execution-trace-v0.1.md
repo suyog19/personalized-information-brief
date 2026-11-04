@@ -1,3 +1,5 @@
+Superseded for DEV content/retention decisions by the owner-corrected [v0.2 full-fidelity policy](dev-llm-execution-trace-v0.2.md). Historical verification below applies to its stated revision.
+
 # DEV LLM execution trace v0.1
 
 Owner-approved implementation scope: issue #134, 4 November 2026. This is a
