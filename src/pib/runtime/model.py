@@ -18,7 +18,6 @@ from pib.model.execution_trace import (
     Invocation,
     current_invocation,
     flush_trace,
-    generations,
     invocation_context,
     prepare_trace,
     trace,
@@ -129,9 +128,7 @@ class DurableModelGateway:
             raise fail(ErrorCategory.INVALID_OPERATION, "MODEL_INPUT_JSON") from None
         invocation = current_invocation()
         if invocation is not None:
-            invocation.expected_generations = tuple(
-                sorted(set(invocation.expected_generations + generations(input_value)))
-            )
+            invocation.request_input = request.input_json
         provider_schema = wire_schema_evidence(output_type, self.versions.model_provider)
         operation = RuntimeOperationRecord(
             agent_run_id=self.agent_run_id,

@@ -187,31 +187,35 @@ class PostgresExecutionTrace:
                 "INSERT INTO pii.llm_trace_invocations(trace_id,owner_scope,principal,"
                 "runtime_run_ref,conversation_id,tracking_ref,research_run_ref,operation_ref,"
                 "prompt_version,schema_version,request_fingerprint,generation,controls_revision,"
-                "restore_epoch,versions) "
-                "SELECT %s,%s,%s,%s,%s,COALESCE(r.tracking_ref,k.id),r.run_ref,%s,%s,%s,%s,"
-                "g.generation,c.revision,(SELECT epoch FROM pii.knowledge_restore_gate),%s "
+                "restore_epoch,versions,execution_kind) "
+                "SELECT %s,%s,%s,%s,%s,COALESCE(r.tracking_ref,"
+                "pii.llm_trace_tracking(%s,%s),k.id),r.run_ref,%s,%s,%s,%s,"
+                "g.generation,c.revision,(SELECT epoch FROM pii.knowledge_restore_gate),%s,%s "
                 "FROM (SELECT 1) seed "
                 "LEFT JOIN pii.research_runs r ON r.owner_scope=%s AND r.runtime_run_ref=%s "
                 "LEFT JOIN pii.tracking k ON k.owner_scope=%s AND "
-                "k.record->'start'->'input'->>'conversation_id'=%s "
+                "k.id=%s "
                 "LEFT JOIN pii.user_knowledge_generations g ON g.owner_scope=%s "
                 "LEFT JOIN pii.user_knowledge_controls c ON c.owner_scope=%s "
-                "LIMIT 1 ON CONFLICT DO NOTHING",
+                "ON CONFLICT DO NOTHING",
                 (
                     invocation.trace_id,
                     scope,
                     Jsonb(invocation.principal.model_dump(mode="json")),
                     invocation.run_id,
                     invocation.conversation_id,
+                    scope,
+                    invocation.run_id,
                     invocation.operation_ref,
                     invocation.prompt_version,
                     invocation.schema_version,
                     invocation.fingerprint,
                     Jsonb(invocation.versions),
+                    invocation.execution_kind,
                     scope,
                     invocation.run_id,
                     scope,
-                    invocation.conversation_id,
+                    invocation.tracking_ref,
                     scope,
                     scope,
                 ),
@@ -247,6 +251,14 @@ class PostgresExecutionTrace:
             await self._lock_lifecycle(cx, row)
             metadata = {k: v for k, v in event.items() if k != "artifact"}
             raw = event.get("artifact")
+            if (
+                raw is not None
+                and invocation.tracking_ref is not None
+                and invocation.tracking_ref != row["tracking_ref"]
+            ):
+                metadata["capture_status"] = "WITHHELD_BY_POLICY"
+                metadata["capture_reason"] = "CORRELATION_DENIED"
+                raw = None
             if raw is not None and any(
                 expected != row["generation"] for expected in invocation.expected_generations
             ):
@@ -304,11 +316,10 @@ class PostgresExecutionTrace:
             "LEFT JOIN pii.research_budget_operations b ON b.owner_scope=s.owner_scope "
             "AND b.run_ref=s.run_ref AND b.operation_ref=o.operation_ref AND "
             "b.program_ref=l.program_ref "
-            "LEFT JOIN pii.tracking k ON k.owner_scope=r.owner_scope "
-            "AND k.record->'start'->'input'->>'conversation_id'=r.conversation_id "
             "WHERE r.owner_scope=%s AND o.record->>'kind'='MODEL' "
             "AND (%s='' OR r.run_id=%s OR s.run_ref=%s) "
-            "AND (%s='' OR COALESCE(s.tracking_ref,k.id)=%s)), financial AS (SELECT *,"
+            "AND (%s='' OR COALESCE(s.tracking_ref,"
+            "pii.llm_trace_tracking(r.owner_scope,r.run_id))=%s)), financial AS (SELECT *,"
             "CASE WHEN research_funding_expected AND (NOT has_research_ledger "
             "OR funding_receipt_matches IS NOT TRUE) THEN NULL "
             "WHEN has_research_ledger AND funding_receipt_matches THEN "
@@ -404,7 +415,8 @@ class PostgresExecutionTrace:
                 await cx.execute(
                     "SELECT e.id,e.attempt,e.event,t.trace_id,t.runtime_run_ref,t.research_run_ref,"
                     "t.tracking_ref,t.operation_ref,t.prompt_version,t.schema_version,"
-                    "t.request_fingerprint,t.versions FROM pii.llm_trace_events e "
+                    "t.request_fingerprint,t.versions,t.execution_kind,t.conversation_id "
+                    "FROM pii.llm_trace_events e "
                     "JOIN pii.llm_trace_invocations t USING(trace_id) "
                     "WHERE t.owner_scope=%s AND (e.occurred_at,e.id)>(%s,%s) "
                     "AND (%s='' OR t.runtime_run_ref=%s OR t.research_run_ref=%s) "
@@ -468,11 +480,10 @@ class PostgresExecutionTrace:
                     "JOIN pii.runs r ON r.run_id=o.run_id "
                     "LEFT JOIN pii.research_runs s ON s.runtime_run_ref=r.run_id "
                     "AND s.owner_scope=r.owner_scope "
-                    "LEFT JOIN pii.tracking k ON k.owner_scope=r.owner_scope "
-                    "AND k.record->'start'->'input'->>'conversation_id'=r.conversation_id "
                     "WHERE r.owner_scope=%s AND o.record->>'kind'='MODEL' "
                     "AND (%s='' OR r.run_id=%s OR s.run_ref=%s) "
-                    "AND (%s='' OR COALESCE(s.tracking_ref,k.id)=%s) "
+                    "AND (%s='' OR COALESCE(s.tracking_ref,"
+                    "pii.llm_trace_tracking(r.owner_scope,r.run_id))=%s) "
                     "AND NOT EXISTS(SELECT 1 FROM pii.llm_trace_invocations t "
                     "WHERE t.owner_scope=r.owner_scope AND t.runtime_run_ref=r.run_id "
                     "AND t.operation_ref=o.operation_ref AND (EXISTS("

@@ -1,3 +1,5 @@
+PR #136 targeted follow-up: [correlation, application capture and diagnostic failure isolation](docs/implementation/issue-136-targeted-followup.md). Candidate only; no deployment.
+
 **4 November 2026: issue #134 DEV execution-trace candidate.** Centralized full-artifact diagnostics add an owner-scoped Admin viewer, persisted switch and whole-artifact privacy/lifecycle withholding. No paid calls or deployment are authorized. [Contract](docs/contracts/dev-llm-execution-trace-v0.1.md) and [verification, review and limits](docs/implementation/issue-134-execution-trace.md).
 
 **4 November 2026: F03/F07 Correction 6 candidate.** New optional Research admissions receive a bounded view of prior claim, qualification and independent-review relationships during retained-evidence correction. Root Runtime versions and legacy requests remain unchanged. [Contract and verification](docs/implementation/research-correction-context-v0.1.md). Live semantic acceptance remains pending.

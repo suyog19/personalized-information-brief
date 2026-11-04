@@ -201,6 +201,8 @@ class IntentPresentationService:
         ref: str,
         version: int,
         context: PresentationContext = DEFAULT_CONTEXT,
+        *,
+        tracking_ref: str | None = None,
     ) -> UserFacingIntentRepresentation:
         parent = current_invocation()
         owns_buffer = parent is None or not parent.defer_io
@@ -213,6 +215,8 @@ class IntentPresentationService:
                 prompt_version="presentation",
                 schema_version="intent-presentation-v0.1",
                 recorder=self.trace_service,
+                execution_kind="APPLICATION",
+                tracking_ref=tracking_ref,
                 defer_io=True,
                 pending=parent.pending if parent is not None and parent.defer_io else [],
             )

@@ -1,3 +1,5 @@
+PR #136 targeted follow-up corrects shared-conversation financial fanout, non-durable capture eligibility and payload CPU timeout coupling. Diagnostic faults remain isolated from PIB execution. [Findings, deterministic evidence and limits](../implementation/issue-136-targeted-followup.md). No deployment or owner acceptance.
+
 **4 November 2026: issue #134 engineering candidate.** DEV execution tracing captures final provider arguments and original response bytes under centralized whole-artifact privacy and retention controls. Dedicated Admin views expose chronology, gaps and authoritative financial projections. Deployment, real-IAM/provider acceptance and merge remain unrun. [Evidence and limitations](../implementation/issue-134-execution-trace.md).
 
 **4 November 2026: F03/F07 Correction 6 candidate.** New optional Research admissions receive a bounded view of prior claim, qualification and independent-review relationships during retained-evidence correction. Root Runtime versions and legacy requests remain unchanged. [Contract and verification](../implementation/research-correction-context-v0.1.md). Live semantic acceptance remains pending.

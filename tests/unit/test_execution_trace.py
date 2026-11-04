@@ -38,7 +38,7 @@ class Sink:
         self.events.append((invocation.trace_id, dict(event)))
 
 
-def context():
+def context(*, deferred=False):
     return invocation_context(
         Invocation(
             Principal(user_id="synthetic-trace-owner"),
@@ -47,6 +47,7 @@ def context():
             "operation:synthetic",
             "prompt:v1",
             "schema:v1",
+            defer_io=deferred,
         )
     )
 
@@ -58,15 +59,18 @@ def reset():
     install(None)
 
 
-def test_anthropic_capture_matches_independent_transport_after_projection(monkeypatch):
+@pytest.mark.parametrize("deferred", [False, True])
+def test_anthropic_capture_matches_independent_transport_after_projection(monkeypatch, deferred):
     sink = Sink()
     install(ExecutionTraceService(sink))
     response = httpx.Response(200, json=payload())
     calls = transport(monkeypatch, response)
 
     async def exercise():
-        with context():
+        with context(deferred=deferred):
+            await prepare_trace()
             await adapter().generate(request(), Output)
+            await flush_trace()
 
     asyncio.run(exercise())
     outbound, inbound = [e for _, e in sink.events]
@@ -77,7 +81,8 @@ def test_anthropic_capture_matches_independent_transport_after_projection(monkey
 
 
 @pytest.mark.parametrize("block", ["thinking", "redacted_thinking"])
-def test_protected_unvalidated_response_withheld_whole_independently(monkeypatch, block):
+@pytest.mark.parametrize("deferred", [False, True])
+def test_protected_unvalidated_response_withheld_whole_independently(monkeypatch, block, deferred):
     sink = Sink()
     install(ExecutionTraceService(sink))
     data = payload(
@@ -89,9 +94,11 @@ def test_protected_unvalidated_response_withheld_whole_independently(monkeypatch
     transport(monkeypatch, httpx.Response(200, json=data))
 
     async def exercise():
-        with context():
+        with context(deferred=deferred):
+            await prepare_trace()
             result = await adapter().generate(request(), Output)
             assert result.output == {"answer": "ok"}
+            await flush_trace()
 
     asyncio.run(exercise())
     outbound, inbound = [e for _, e in sink.events]
@@ -127,8 +134,8 @@ def test_disabled_policy_failure_and_no_response_are_distinct_and_nonblocking():
 
 def test_large_payloads_and_concurrent_calls_are_complete_and_task_local():
     sink = Sink()
-    install(ExecutionTraceService(sink))
-    text = "long synthetic input λ\n" * 100000
+    install(ExecutionTraceService(sink, timeout_seconds=10))
+    text = "long synthetic input Î»\n" * 100000
 
     async def one(index):
         with context():
@@ -212,7 +219,8 @@ def test_supported_production_model_transports_cannot_bypass_trace_hooks():
                 assert any(k.arg == "trace_service" for k in node.keywords), relative
 
 
-def test_openai_capture_matches_submitted_sdk_arguments_and_envelope(monkeypatch):
+@pytest.mark.parametrize("deferred", [False, True])
+def test_openai_capture_matches_submitted_sdk_arguments_and_envelope(monkeypatch, deferred):
     from tests.integration.test_openai_adapter import (
         FixtureOutput,
         make_adapter,
@@ -229,8 +237,10 @@ def test_openai_capture_matches_submitted_sdk_arguments_and_envelope(monkeypatch
 
     async def exercise():
         try:
-            with context():
+            with context(deferred=deferred):
+                await prepare_trace()
                 await model.generate(openai_request(), FixtureOutput)
+                await flush_trace()
         finally:
             await model.aclose()
 

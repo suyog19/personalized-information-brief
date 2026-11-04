@@ -5,6 +5,7 @@ type Settings = { enabled: boolean; version: number }
 type Event = { id: number; attempt: number; trace_id: string; runtime_run_ref: string;
   research_run_ref: string | null; tracking_ref: string | null; operation_ref: string;
   prompt_version: string; schema_version: string; request_fingerprint: string | null; versions?: Record<string, unknown>;
+  execution_kind?: string; conversation_id?: string;
   event: { event: string; at: string; capture_status?: string; provider?: string; model?: string;
     latency_ms?: number; financial_exposure?: string; settled_accounting_usd?: number | null;
     capture_reason?: string; usage?: Record<string, unknown>; provider_usage?: Record<string, unknown>;
@@ -162,6 +163,7 @@ export function ExecutionTraceAdmin({ token, onExpired, onNavigationState }: { t
       <h3>{selected.event.event} — {selected.operation_ref}</h3>
       <p>Display/access: <span>{artifact?.capture_status ?? 'Loading…'}</span> {artifact?.representation} {artifact?.capture_reason}</p>
       <p>Schema: {selected.schema_version}. Request fingerprint: {selected.request_fingerprint ?? 'Unavailable'}.</p>
+      <p>Execution scope: {selected.execution_kind ?? 'RUNTIME'}. Conversation: {selected.conversation_id || 'Not bound'}.</p>
       <details><summary>Outcome, usage and receipt metadata</summary><pre>{JSON.stringify(selected.event, null, 2)}</pre></details>
       {selected.versions && <details><summary>Runtime and capability versions</summary><pre>{JSON.stringify(selected.versions, null, 2)}</pre></details>}
       {bytes && <>

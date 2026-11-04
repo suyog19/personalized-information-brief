@@ -165,3 +165,26 @@ ADMIN does not waive existing source-passage display rules. The raw read/copy/do
 If a diagnostic deletion trigger fails, it emits a fixed content-free warning and lets authoritative revocation commit. Liveness immediately denies the bytes; the existing owner expiry operation retries physical cleanup. Database/operator failure can therefore delay physical deletion and requires operational follow-up. Cancellation still propagates.
 
 The current financial projection reads logical Runtime operations and the matching research funding ledger, including unresolved reservations. It is separate from historical token/event totals. Non-durable local-ledger signals copy existing reservation/outcome receipts; they do not create a second ledger or settle charges. Missing or mismatched funding remains unknown.
+
+## PR136 follow-up corrections
+
+Migration 0054 adds explicit APPLICATION diagnostic scope and scalar exact-run
+tracking correlation. Shared conversation identity is never tracking ownership.
+Research admission, start-run, conversation execution, feedback and Attention
+references resolve at most one distinct tracking identity; genuine ambiguity is
+unassociated. Authenticated application calls need no fabricated Runtime row.
+All other liveness/privacy fences remain binding. Presentation binds its owned
+tracking record explicitly. Diagnostic application identities do not create money
+receipts or enter Runtime financial projections.
+
+Full-payload screening, serialization, hashing, raw usage extraction and extra
+request-generation parsing occur at outer flush on the standard Python executor.
+Hooks retain borrowed final argument objects and immutable response bytes only;
+providers must not mutate captured argument objects. Pending privacy veto drops
+the whole artifact before processing. A processing worker has no persistence
+capability; late completion after timeout cannot write raw data. All public trace
+boundaries contain diagnostic exceptions so PIB results, accounting and replay
+remain authoritative. Caller cancellation continues to propagate. Host resource
+exhaustion and GIL contention are not hard realtime isolated by threads.
+
+See [targeted findings and deterministic control evidence](../implementation/issue-136-targeted-followup.md).

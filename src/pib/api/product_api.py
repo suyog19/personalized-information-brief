@@ -177,6 +177,7 @@ class ProductAPI:
                             "application",
                             "application",
                             recorder=self.trace_service,
+                            execution_kind="APPLICATION",
                             defer_io=True,
                         )
                     )

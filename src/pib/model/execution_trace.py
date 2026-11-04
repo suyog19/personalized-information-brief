@@ -57,6 +57,9 @@ class Invocation:
     prompt_version: str
     schema_version: str
     recorder: "ExecutionTraceService | None" = None
+    execution_kind: str = "RUNTIME"
+    tracking_ref: str | None = None
+    request_input: str | None = field(default=None, repr=False)
     expected_generations: tuple[int, ...] = ()
     versions: dict[str, Any] = field(default_factory=dict)
     capture_enabled: bool | None = None
@@ -137,10 +140,6 @@ def model_call_context(request: ModelRequest) -> Iterator[None]:
     if parent is None or parent.operation_ref == request.operation_ref:
         yield
         return
-    try:
-        expected = generations(json.loads(request.input_json))
-    except (ValueError, RecursionError):
-        expected = ()
     with invocation_context(
         replace(
             parent,
@@ -152,7 +151,7 @@ def model_call_context(request: ModelRequest) -> Iterator[None]:
             started=time.monotonic(),
             attempt=1,
             response_received=False,
-            expected_generations=tuple(sorted(set(parent.expected_generations + expected))),
+            request_input=request.input_json,
         )
     ):
         yield
@@ -252,65 +251,28 @@ class ExecutionTraceService:
                     else None
                 )
                 if enabled is None:
-                    enabled = await self.sink.enabled()
-                    invocation.capture_enabled = enabled
+                    if invocation.defer_io:
+                        invocation.capture_unavailable = True
+                        enabled = False
+                    else:
+                        enabled = await self.sink.enabled()
+                        invocation.capture_enabled = enabled
                 if artifact is not None:
-                    if enabled and hasattr(artifact, "model_dump"):
-                        artifact = artifact.model_dump(mode="json")
-                    if kind == "RESPONSE":
-                        try:
-                            envelope = (
-                                json.loads(artifact) if isinstance(artifact, bytes) else artifact
-                            )
-                            usage = envelope.get("usage", {}) if isinstance(envelope, dict) else {}
-                            event["provider_usage"] = (
-                                {
-                                    k: v
-                                    for k, v in usage.items()
-                                    if k in USAGE_COUNTS and type(v) is int and 0 <= v < 2**31
-                                }
-                                if isinstance(usage, dict)
-                                else {}
-                            )
-                            if isinstance(usage, dict):
-                                for container in ("input_tokens_details", "output_tokens_details"):
-                                    details = usage.get(container)
-                                    if isinstance(details, dict):
-                                        event["provider_usage"].update(
-                                            {
-                                                k: v
-                                                for k, v in details.items()
-                                                if k in USAGE_COUNTS
-                                                and type(v) is int
-                                                and 0 <= v < 2**31
-                                            }
-                                        )
-                        except (ValueError, TypeError):
-                            pass
                     if not enabled:
                         event["capture_status"] = (
                             "CAPTURE_FAILED" if invocation.capture_unavailable else "DISABLED"
                         )
-                    elif prohibited(artifact, credential):
-                        event["capture_status"] = "WITHHELD_BY_POLICY"
-                        event["capture_reason"] = "PROTECTED_CONTENT"
-                    elif invocation.schema_version in UNREVIEWED_PRIVACY_SCHEMAS:
-                        event["capture_status"] = "WITHHELD_BY_POLICY"
-                        event["capture_reason"] = "UNREVIEWED_PRIVACY_ARTIFACT"
                     else:
-                        raw = (
-                            artifact
-                            if isinstance(artifact, bytes)
-                            else json.dumps(
-                                artifact, ensure_ascii=False, separators=(",", ":"), allow_nan=False
-                            ).encode("utf-8")
-                        )
+                        # Borrow final adapter arguments (never mutated after capture)
+                        # and immutable response bytes. No full-payload work here.
                         event.update(
-                            capture_status="COMPLETE",
-                            artifact=raw,
-                            sha256=hashlib.sha256(raw).hexdigest(),
-                            byte_length=len(raw),
+                            _unprocessed_artifact=artifact,
+                            _credential=credential,
+                            _capture_enabled=True,
+                            capture_status="PENDING",
                         )
+                if not invocation.defer_io and "_unprocessed_artifact" in event:
+                    event = await asyncio.to_thread(self._prepare_artifact, invocation, event)
                 if invocation.defer_io:
                     invocation.pending.append((replace(invocation, pending=[]), event))
                 else:
@@ -323,7 +285,11 @@ class ExecutionTraceService:
                     (
                         replace(invocation, pending=[]),
                         {
-                            **{k: v for k, v in event.items() if k != "artifact"},
+                            **{
+                                k: v
+                                for k, v in event.items()
+                                if k != "artifact" and not k.startswith("_")
+                            },
                             "capture_status": "CAPTURE_FAILED",
                         },
                     )
@@ -334,12 +300,85 @@ class ExecutionTraceService:
                     await self.sink.record(
                         invocation,
                         {
-                            **{k: v for k, v in event.items() if k != "artifact"},
+                            **{
+                                k: v
+                                for k, v in event.items()
+                                if k != "artifact" and not k.startswith("_")
+                            },
                             "capture_status": "CAPTURE_FAILED",
                         },
                     )
             except Exception:
                 pass
+
+    def _prepare_artifact(self, invocation: Invocation, event: dict[str, Any]) -> dict[str, Any]:
+        event = dict(event)
+        artifact = event.pop("_unprocessed_artifact", None)
+        credential = event.pop("_credential", "")
+        enabled = event.pop("_capture_enabled", False)
+        kind = event["event"]
+        if artifact is not None and invocation.request_input is not None:
+            try:
+                expected = generations(json.loads(invocation.request_input))
+            except (ValueError, RecursionError):
+                expected = ()
+            invocation.expected_generations = tuple(
+                sorted(set(invocation.expected_generations + expected))
+            )
+        if artifact is not None:
+            if enabled and hasattr(artifact, "model_dump"):
+                artifact = artifact.model_dump(mode="json")
+            if kind == "RESPONSE":
+                try:
+                    envelope = json.loads(artifact) if isinstance(artifact, bytes) else artifact
+                    usage = envelope.get("usage", {}) if isinstance(envelope, dict) else {}
+                    event["provider_usage"] = (
+                        {
+                            k: v
+                            for k, v in usage.items()
+                            if k in USAGE_COUNTS and type(v) is int and 0 <= v < 2**31
+                        }
+                        if isinstance(usage, dict)
+                        else {}
+                    )
+                    if isinstance(usage, dict):
+                        for container in ("input_tokens_details", "output_tokens_details"):
+                            details = usage.get(container)
+                            if isinstance(details, dict):
+                                event["provider_usage"].update(
+                                    {
+                                        k: v
+                                        for k, v in details.items()
+                                        if k in USAGE_COUNTS and type(v) is int and 0 <= v < 2**31
+                                    }
+                                )
+                except (ValueError, TypeError):
+                    pass
+            if not enabled:
+                event["capture_status"] = (
+                    "CAPTURE_FAILED" if invocation.capture_unavailable else "DISABLED"
+                )
+            elif prohibited(artifact, credential):
+                event["capture_status"] = "WITHHELD_BY_POLICY"
+                event["capture_reason"] = "PROTECTED_CONTENT"
+            elif invocation.schema_version in UNREVIEWED_PRIVACY_SCHEMAS:
+                event["capture_status"] = "WITHHELD_BY_POLICY"
+                event["capture_reason"] = "UNREVIEWED_PRIVACY_ARTIFACT"
+            else:
+                raw = (
+                    artifact
+                    if isinstance(artifact, bytes)
+                    else json.dumps(
+                        artifact, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+                    ).encode("utf-8")
+                )
+                event.update(
+                    capture_status="COMPLETE",
+                    artifact=raw,
+                    sha256=hashlib.sha256(raw).hexdigest(),
+                    byte_length=len(raw),
+                )
+        return event
 
     def withhold_response(
         self, context: Invocation, operation_ref: str, reason: str, since: int
@@ -351,8 +390,15 @@ class ExecutionTraceService:
                 and attribution.operation_ref == operation_ref
                 and event["event"] == "RESPONSE"
             ):
-                if event.get("capture_status") == "COMPLETE":
-                    for key in ("artifact", "sha256", "byte_length"):
+                if event.get("capture_status") in {"COMPLETE", "PENDING"}:
+                    for key in (
+                        "artifact",
+                        "sha256",
+                        "byte_length",
+                        "_unprocessed_artifact",
+                        "_credential",
+                        "_capture_enabled",
+                    ):
                         event.pop(key, None)
                     event["capture_status"] = "WITHHELD_BY_POLICY"
                     event["capture_reason"] = reason
@@ -373,6 +419,8 @@ class ExecutionTraceService:
         for position, (attribution, event) in enumerate(pending):
             try:
                 async with asyncio.timeout(self.timeout_seconds):
+                    if "_unprocessed_artifact" in event:
+                        event = await asyncio.to_thread(self._prepare_artifact, attribution, event)
                     await self.sink.record(attribution, event)
             except asyncio.CancelledError:
                 self.capture_failures += len(pending) - position
@@ -384,7 +432,11 @@ class ExecutionTraceService:
                         await self.sink.record(
                             attribution,
                             {
-                                **{k: v for k, v in event.items() if k != "artifact"},
+                                **{
+                                    k: v
+                                    for k, v in event.items()
+                                    if k != "artifact" and not k.startswith("_")
+                                },
                                 "capture_status": "CAPTURE_FAILED",
                             },
                         )
@@ -396,13 +448,22 @@ class ExecutionTraceService:
 async def prepare_trace() -> None:
     context = current_invocation()
     if context is not None and context.recorder is not None:
-        await context.recorder.prepare(context)
+        try:
+            await context.recorder.prepare(context)
+        except Exception:
+            context.capture_enabled = False
+            context.capture_unavailable = True
+            context.recorder.capture_failures += 1
 
 
 async def flush_trace() -> None:
     context = current_invocation()
     if context is not None and context.recorder is not None:
-        await context.recorder.flush(context)
+        try:
+            await context.recorder.flush(context)
+        except Exception:
+            context.recorder.capture_failures += 1
+            context.pending.clear()
 
 
 def trace_buffer_position() -> int:
@@ -416,11 +477,22 @@ def veto_trace_response(
     """Forward an existing policy decision; never change its exception/receipt."""
     context = current_invocation()
     if context is not None and context.recorder is not None:
-        context.recorder.withhold_response(context, operation_ref, reason, since)
+        try:
+            context.recorder.withhold_response(context, operation_ref, reason, since)
+        except Exception:
+            # A diagnostic fault must neither replace the existing policy error
+            # nor allow pending private bytes to be persisted.
+            context.pending.clear()
+            context.recorder.capture_failures += 1
 
 
 async def trace(kind: str, *, artifact: Any = None, credential: str = "", **metadata: Any) -> None:
     context = current_invocation()
     recorder = context.recorder if context is not None else _service.get()
     if recorder is not None:
-        await recorder.record(kind, artifact=artifact, credential=credential, **metadata)
+        try:
+            await recorder.record(kind, artifact=artifact, credential=credential, **metadata)
+        except Exception:
+            if context is not None:
+                context.pending.clear()
+            recorder.capture_failures += 1

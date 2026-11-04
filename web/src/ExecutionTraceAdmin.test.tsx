@@ -23,6 +23,7 @@ beforeEach(() => {
     return new Response(JSON.stringify({ settings, next: null, totals: { provider_attempts: 1, actual_provider_billed_usd: null }, items: [{
       id: 1, attempt: 1, trace_id: 'synthetic', runtime_run_ref: 'runtime:synthetic', tracking_ref: 'trk_synthetic',
       operation_ref: 'operation:synthetic', prompt_version: 'prompt:v1', schema_version: 'schema:v1',
+      execution_kind: 'APPLICATION', conversation_id: '',
       event: { event: 'RESPONSE', at: '2026-11-04T00:00:00Z', capture_status: status },
     }] }))
   }))
@@ -45,6 +46,7 @@ it('renders bounded segments while copying the entire original artifact', async 
   await user.click(await screen.findByRole('button', { name: 'Search LLM calls' }))
   await user.click(await screen.findByRole('button', { name: 'Inspect 1' }))
   await screen.findByRole('button', { name: 'Copy complete artifact' })
+  expect(screen.getByText('Execution scope: APPLICATION. Conversation: Not bound.')).toBeInTheDocument()
   expect(screen.getByLabelText('Original artifact segment').textContent!.length).toBe(65536)
   await user.click(screen.getByRole('button', { name: 'Next segment' }))
   expect(screen.getByLabelText('Original artifact segment').textContent).toBe('complete-original-tail')

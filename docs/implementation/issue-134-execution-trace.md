@@ -1,3 +1,8 @@
+Follow-up: [PR136 targeted review](issue-136-targeted-followup.md) reproduces and
+corrects correlation cardinality, non-durable eligibility and payload CPU deadline
+issues missed by the initial coverage below. Its final-HEAD evidence supersedes
+those specific initial conclusions; the historical results remain intact.
+
 # Issue #134 implementation and verification
 
 Baseline: main `4ae4eae789f342626faac76e2e49c12d53ed4f3d`.
