@@ -105,6 +105,20 @@ Signal. No further acquisition is available. If the evidence cannot resolve a de
 report that limitation honestly. The complete revision requires independent re-review.
 """
 
+CORRECTION_CONTEXT_GUIDANCE = """
+Correction context v0.1: correction_context is prior work and its independent audit,
+not established truth, new evidence or approval. Finding.assessment_refs link to prior
+assessments; an omitted assessment claim inherits its linked finding's exact claim. Observation
+references resolve ONLY to the admitted observations already supplied. Preserve valid
+coverage, material qualifications, uncertainty and contradictions while addressing the
+complete objections and sufficiency judgments. Correct, narrow or remove unsupported
+work responsibly; no original claim is required to survive unchanged. Any new or
+composite conditional claim needs support for EVERY material component, not just an
+exact quote for one component. Repair its evidence bindings or narrow the claim.
+The complete revision still requires fresh independent review; prior IDs and SUPPORTED
+labels confer no semantic authority. No additional acquisition or correction pass exists.
+"""
+
 FOCUSED_GUIDANCE = """\nFocused investigation v0.1: focused_scope is the admitted
 evaluator target. Preserve exact_question, objective, time_scope/as_of and all
 inherited binding constraints. The unchanged parent CanonicalIntent supplies
@@ -382,6 +396,8 @@ def research_investigation_binding(input: ResearchInput) -> tuple[dict[str, Json
         investigation_body["correction_feedback"] = input.correction_feedback.model_dump(
             mode="json"
         )
+    if input.correction_context is not None:
+        investigation_body["correction_context"] = input.correction_context.model_dump(mode="json")
     if input.curated_sources is not None:
         investigation_body["curated_sources"] = input.curated_sources.model_dump(mode="json")
         investigation_body["curated_source_conditions"] = dict(input.curated_source_conditions)
@@ -407,6 +423,13 @@ def research_investigation_binding(input: ResearchInput) -> tuple[dict[str, Json
             "dialogue_limitations": input.dialogue_limitations,
         }
     )
+    if input.correction_context is not None:
+        # Bind the exact correcting input without anchoring the independent reviewer
+        # to the prior proposal/audit or retransmitting it in another model call.
+        investigation_body.pop("correction_context")
+        investigation_body["correction_context_fingerprint"] = fingerprint(
+            input.correction_context.model_dump(mode="json")
+        )
     if input.curated_sources is not None:
         # Reviewer receives selected metadata only; digest above retains the exact full pin.
         investigation_body["curated_sources"] = input.curated_sources.model_copy(
@@ -647,6 +670,7 @@ class ResearchAgent:
                     + (specialization_instructions(input) if self._specialization is None else "")
                     + (FOCUSED_GUIDANCE if input.focused_scope else "")
                     + (CORRECTION_GUIDANCE if input.correction_feedback is not None else "")
+                    + (CORRECTION_CONTEXT_GUIDANCE if input.correction_context is not None else "")
                     + (WORLD_AUTHORITY_GUIDANCE if authority is not None else "")
                     + gap_recovery_guidance(input)
                     + (
@@ -696,6 +720,7 @@ class ResearchAgent:
                     + ("-personalization-v0.1" if input.advisory else "")
                     + ("-focused-v0.1" if input.focused_scope else "")
                     + ("-retained-correction-v0.1" if input.correction_feedback is not None else "")
+                    + ("-correction-context-v0.1" if input.correction_context is not None else "")
                     + ("-world-authority-v0.1" if authority is not None else "")
                     + (
                         (

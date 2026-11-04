@@ -43,6 +43,7 @@ pytestmark = pytest.mark.skipif(
         "attention-rights",
         "attention-rights-repeat",
         "correction",
+        "correction-context",
         "correction-attention-world",
         "correction-persistent",
         "correction-overflow",

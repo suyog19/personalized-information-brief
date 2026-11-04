@@ -56,5 +56,7 @@ def test_new_optional_contracts_survive_real_dapr_admission_and_readback(
         effective = component_versions(start)
         assert effective["research-finishing-capacity"] == "v0.2"
         assert effective["research-evidence-gap-recovery"] == "v0.2"
+        assert effective["research-correction-context"] == "v0.1"
+        assert "research-correction-context" not in root
 
     journey.run(check())

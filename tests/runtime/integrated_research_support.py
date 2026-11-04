@@ -411,6 +411,11 @@ class ResearchModel(TestModel):
             if value.get("correction_feedback"):
                 assert value["remaining_actions"] == 0
                 assert value["correction_feedback"]["issues"][0]["observation_refs"]
+                if self.brief_mode == "correction-context":
+                    prior = value["correction_context"]
+                    assert prior["findings"] and prior["assessments"]
+                    assert prior["sufficiency"]["requirements"]
+                    assert prior["review_ref"] == value["correction_feedback"]["assessment_ref"]
                 note = "Synthetic retained-source qualification preserved during correction."
                 output["outcome"]["limitations"] = [*output["outcome"]["limitations"], note]
                 output["briefing"]["limitations"] = [*output["briefing"]["limitations"], note]
@@ -973,7 +978,7 @@ def application(dsn, mode="supported", *, dapr_host=None):
         final_briefs=PostgresFinalBriefs(database) if mode.startswith("brief-") else None,
     )
     execution.research_history = ResearchHistory(research, sessions)
-    if mode == "partial-gap-v2":
+    if mode in {"partial-gap-v2", "brief-correction-context"}:
         from pib.application.research_capabilities import research_capability_snapshot
 
         # Existing synthetic source adapter is intentionally the legacy format

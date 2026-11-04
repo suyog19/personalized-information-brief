@@ -33,6 +33,7 @@ def research_capability_snapshot(
     return {
         "version": "research-capabilities-v0.1",
         "versions": {
+            "research-correction-context": "v0.1",
             "research-evidence-gap-recovery": "v0.2",
             "research-finishing-capacity": "v0.2",
             **({"pdf-inspection": "v0.1"} if pdf_inspection else {}),
@@ -81,6 +82,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             candidate = {
                 **pinned,
                 "versions": {
+                    "research-correction-context": "v0.1",
                     "research-evidence-gap-recovery": "v0.2",
                     "research-finishing-capacity": "v0.2",
                     **pinned_versions,
@@ -115,6 +117,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         result.pop("research-inspection-feedback", None)
         result.pop("html-inspection", None)
         result.pop("pdf-inspection", None)
+        result.pop("research-correction-context", None)
         admitted = CapabilitySettings.model_validate(start.input.get("admin_capabilities", {}))
         for key, value in pinned["versions"].items():
             enabled = (
@@ -126,6 +129,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                     "pdf-inspection",
                     "research-evidence-gap-recovery",
                     "research-finishing-capacity",
+                    "research-correction-context",
                 }
                 else admitted.enable_brief_composition
                 if key == "brief-source-rights-correction"

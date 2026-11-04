@@ -17,6 +17,7 @@ from pib.core.research import (
     SourceObservation,
 )
 from pib.core.research_correction import ResearchCorrectionFeedback
+from pib.core.research_correction_context import ResearchCorrectionContext
 from pib.core.research_sufficiency import SufficiencyReview
 from pib.core.types import Contract, Reference
 from pib.core.world import WorldIdentity, WorldQuery, WorldRevision, WorldUpdate
@@ -158,6 +159,53 @@ class HistoricalSourceLead(Contract):
 
 
 class ResearchInput(Contract):
+    correction_context: ResearchCorrectionContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+
+    @model_validator(mode="after")
+    def correction_context_binding(self) -> "ResearchInput":
+        prior = self.correction_context
+        if prior is None:
+            return self
+        feedback = self.correction_feedback
+        if (
+            feedback is None
+            or prior.review_ref != feedback.assessment_ref
+            or prior.review_fingerprint != feedback.assessment_fingerprint
+        ):
+            raise ValueError("Correction context differs from retained feedback")
+        known = {o.observation_ref for o in self.observations}
+        findings = {f.finding_ref for f in prior.findings}
+        refs = {
+            ref
+            for a in prior.assessments
+            for ref in (a.observation_ref, *a.competing_observation_refs)
+        }
+        for rendered in prior.rendered_findings:
+            if rendered.finding_ref not in findings:
+                raise ValueError("Correction rendering has unknown prior finding")
+            refs.update(rendered.citation_observation_refs)
+        for update in prior.world_updates or ():
+            refs.update(update.evidence_refs)
+        for issue in feedback.issues:
+            if not set(issue.finding_refs).issubset(findings):
+                raise ValueError("Correction objection has unknown prior finding")
+            refs.update(issue.observation_refs)
+        if prior.sufficiency is not None:
+            if {c.finding_ref for c in prior.sufficiency.claims} != findings:
+                raise ValueError("Correction audit differs from prior findings")
+            for group in (
+                prior.sufficiency.requirements,
+                prior.sufficiency.claims,
+                prior.sufficiency.source_origins,
+            ):
+                for item in group:
+                    refs.update(item.observation_refs)
+        if not refs.issubset(known):
+            raise ValueError("Correction context has unauthorized observation references")
+        return self
+
     @model_validator(mode="after")
     def gap_reference_alignment(self) -> "ResearchInput":
         if self.gap_requirement_refs is not None and (

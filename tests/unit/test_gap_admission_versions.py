@@ -15,6 +15,7 @@ def legacy_snapshot():
     value = research_capability_snapshot()
     value["versions"].pop("research-evidence-gap-recovery")
     value["versions"].pop("research-finishing-capacity")
+    value["versions"].pop("research-correction-context")
     return value
 
 

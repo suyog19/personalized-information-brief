@@ -82,6 +82,7 @@ from pib.core.research_correction import (
     ResearchCorrectionFeedback,
     research_correction_eligible,
 )
+from pib.core.research_correction_context import CorrectionContextOverflow, correction_context
 from pib.core.research_review import (
     research_revision_allowed,
 )
@@ -673,6 +674,36 @@ class _AuthorizedResearchModel:
             await check()
 
         return await guarded_model_call(self.provider, request, output_type, check, after)
+
+
+class _OptionalCorrectionModel:
+    """Only an unclaimed input-limit refusal can decline optional correction."""
+
+    def __init__(
+        self,
+        model: ModelPort,
+        operations: RuntimeOperationRepository,
+        principal: Principal,
+        agent_run_id: str,
+    ) -> None:
+        self.model, self.operations = model, operations
+        self.principal, self.agent_run_id = principal, agent_run_id
+
+    async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
+        try:
+            return await self.model.generate(request, output_type)
+        except PortError as error:
+            if error.error.code == "MODEL_INPUT_CAPACITY" and error.error.model_execution is None:
+                lookup = getattr(self.operations, "operation", None)
+                if (
+                    lookup is not None
+                    and await lookup(self.principal, self.agent_run_id, request.operation_ref)
+                    is None
+                ):
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_CAPACITY_INPUT_BOUND"
+                    ) from None
+            raise
 
 
 class ResearchExecution:
@@ -1813,6 +1844,16 @@ class ResearchExecution:
             history=model_history,
             evaluator_objections=tuple(working.get("objections", [])),
             correction_feedback=correction_feedback,
+            correction_context=(
+                correction_context(
+                    intent,
+                    ResearchCompletion.model_validate(working["correction_original"]),
+                    sources,
+                )
+                if correction_feedback is not None
+                and optional_versions.get("research-correction-context") == "v0.1"
+                else None
+            ),
             remaining_actions=remaining,
             observed_at=started.occurred_at,
         )
@@ -2119,7 +2160,7 @@ class ResearchExecution:
             if reason is not None:
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_CAPACITY_" + reason)
 
-        model = DurableModelGateway(
+        model: ModelPort = DurableModelGateway(
             provider=personal_model,
             repository=operations,
             principal=principal,
@@ -2135,6 +2176,10 @@ class ResearchExecution:
             input_token_price_usd=launch.program.input_token_price_usd,
             output_token_price_usd=launch.program.output_token_price_usd,
         )
+        if context.correction_context is not None:
+            model = _OptionalCorrectionModel(
+                model, self.operations, principal, record.snapshot.agent_run_id
+            )
         if launch.start.input.get("purpose") == "fulfilment":
             current_capabilities = await self.capabilities.current()
             if not current_capabilities.enable_recurring_monitoring:
@@ -3188,6 +3233,22 @@ class ResearchExecution:
                     )
                 except ValueError:
                     correction_reason = "FEEDBACK_OVERFLOW"
+                if (
+                    correction_reason is None
+                    and optional_versions.get("research-correction-context") == "v0.1"
+                ):
+                    try:
+                        correction_context(
+                            intent,
+                            ResearchCompletion(
+                                proposal=proposal,
+                                review=review,
+                                disposition=review.publication_disposition,
+                            ),
+                            sources,
+                        )
+                    except CorrectionContextOverflow:
+                        correction_reason = "CONTEXT_BOUND"
                 current = record
                 getter = getattr(self.operations, "get", None)
                 if getter is not None:

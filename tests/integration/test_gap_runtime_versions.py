@@ -24,6 +24,7 @@ def test_old_and_new_pins_continue_in_one_deployed_runtime(database, monkeypatch
         old_snapshot = research_capability_snapshot()
         old_snapshot["versions"].pop("research-evidence-gap-recovery")
         old_snapshot["versions"].pop("research-finishing-capacity", None)
+        old_snapshot["versions"].pop("research-correction-context")
         cases = [
             await persisted_research(database, monkeypatch, approved, optional=snapshot)
             for snapshot in (old_snapshot, research_capability_snapshot())
@@ -141,6 +142,7 @@ def test_pre_correction_checkpoint_advances_under_current_deployment(
         if style == "legacy":
             snapshot["versions"].pop("research-evidence-gap-recovery")
             snapshot["versions"].pop("research-finishing-capacity", None)
+            snapshot["versions"].pop("research-correction-context")
         execution, sessions, model, tools, start = await persisted_research(
             database,
             monkeypatch,
