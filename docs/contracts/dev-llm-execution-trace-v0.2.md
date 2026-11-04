@@ -23,6 +23,12 @@ rejections, evaluator objections, failed publication, and returned `thinking` or
 is still payload; matching a secret/payment pattern is not a diagnostic veto.
 No selectively redacted artifact is described as an exact original.
 
+The 0059 serving-role correction supplies a no-argument lifecycle-owned restore
+row-lock helper for persistence and artifact reads. This changes no retention or
+restore semantics: the application cannot update the gate or certify a restore.
+The lock remains in the caller's transaction and post-lock eligibility checks
+still apply. [Permission and regression evidence](../implementation/issue-134-trace-persistence-privileges.md).
+
 Raw bytes are separate from parsed results, business dispositions, durable
 receipts, evidence, canonical intent and user knowledge. Rejected originals never
 become accepted business data merely because a diagnostic copy exists. No agent

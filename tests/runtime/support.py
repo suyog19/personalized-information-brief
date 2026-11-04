@@ -57,10 +57,12 @@ class TestModel:
         value = json.loads(request.input_json)
         run_id = request.operation_ref.split(":turn:")[0]
         async with self.database.transaction() as connection:
-            await connection.execute(
-                "CREATE TABLE IF NOT EXISTS pii.test_provider_calls "
-                "(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, operation_ref text NOT NULL)"
-            )
+            if not getattr(self.database, "test_tables_precreated", False):
+                await connection.execute(
+                    "CREATE TABLE IF NOT EXISTS pii.test_provider_calls "
+                    "(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, "
+                    "operation_ref text NOT NULL)"
+                )
             await connection.execute(
                 "INSERT INTO pii.test_provider_calls(operation_ref) VALUES (%s)",
                 (request.operation_ref,),
