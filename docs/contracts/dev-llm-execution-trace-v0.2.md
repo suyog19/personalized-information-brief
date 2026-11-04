@@ -42,7 +42,7 @@ and restore invalidation. These controls are independent of business acceptance.
 Ordinary generation/revision changes, edits, supersession, closed/stale/failed
 workflows and product capability flags are not diagnostic erasure instructions.
 
-Migrations 0055-0057 introduce explicit erasure state and narrow privileges. The
+Migrations 0055-0058 introduce explicit erasure state and narrow privileges. The
 existing owner delete/clear and consent mutation statements atomically advance
 authoritative counters; explicit conversation removal records an erasure marker.
 The recorder binds counters before execution and rechecks them before persistence

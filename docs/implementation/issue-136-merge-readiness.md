@@ -50,20 +50,21 @@ and hosted evidence are recorded on the PR.
    reads during migration. Preserve PostgreSQL/Dapr named volumes/configuration;
    do not reset or initialize an existing database.
 5. Run the packaged migration/bootstrap service with authorized migrator identity.
-   From51 apply52,53,54,55,56,57; from54 apply55,56,57; from56 apply57. The ordered
+   From51 apply52,53,54,55,56,57,58; from54 apply55,56,57,58; from56 apply57,58;
+   from57 apply58. The ordered
    runner skips recorded versions and holds its advisory migration lock. Each
    migration commits transactionally. Failure rolls back that step, not already
    committed predecessors: keep services stopped, investigate and resume the
    same runner. Never manually mark missing migrations applied.
 6. Complete bootstrap grants, including reapplication of0053/0056 after broad
-   grants. Verify registry through57, authoritative erasure columns, monotonic
+   grants. Verify registry through58, authoritative erasure columns, monotonic
    guards, owner/Admin scope, trace INSERT/SELECT, narrow settings UPDATE, denied
    raw UPDATE/DELETE and erasure-cache UPDATE, and restore reconciliation.
 7. Start only matching API/workers and frontend, verify process/image revisions,
    then expose ingress. `restart-app` uses `--no-deps` and is not a migration
    procedure. Old/new writer overlap is unsafe even with capture OFF. Old
    delete/clear writers omit new counters; new mutation SQL requires0055 columns.
-   Readers must remain stopped through0057 so no intermediate legacy exposure
+   Readers must remain stopped through0058 so no intermediate legacy exposure
    occurs between55 and57.
 8. Run unpaid readiness/synthetic checks: persisted switch, exact raw download,
    owner/Admin denial, explicit gaps, erasure/expiry/restore and unchanged
@@ -74,7 +75,7 @@ and hosted evidence are recorded on the PR.
 
 ## Rollback and remaining risk
 
-Prefer stopping writes and fixing forward on schema57. OFF contains new collection
+Prefer stopping writes and fixing forward on schema58. OFF contains new collection
 but cannot make old writers safe. Do not reverse historic SQL, delete migration
 records/counters or restart an old API/worker against the new schema. Any fallback
 must preserve authoritative deletion/consent writes and receive separate review.
@@ -97,3 +98,44 @@ The legacy audit runs in the existing bounded migration transaction; a large
 legacy population can exceed its statement timeout and roll back that step.
 Keep services stopped and plan an authorized migration window rather than
 weakening retention or marking the step applied.
+
+## Hosted failures and targeted corrections after0057
+
+The first complete hosted PostgreSQL attempt at00572c1 reported561 passed,
+three failed and one explicit launcher-only skip. Runtime/Dapr passed168 tests,
+but its browser stage reported28 passed, four prerequisite-gated skips and one
+trace fixture failure. These are historical failures, not acceptance evidence.
+
+- The trace purge wrapper introduced in0052 used a different SECURITY DEFINER
+  search path than the established lifecycle contract. Append-only0058 restores
+  `pg_catalog,pii` for all five trace lifecycle functions. Owner, privileges,
+  original data and ordinary purge semantics remain unchanged. The existing ACL
+  upgrade test and new upgrade witness assert the hardened namespace.
+- The initialization fixture deleted consent identity rows to simulate an empty
+  installation. That now correctly fails the retained-erasure-identity guard.
+  It asserts that deletion is denied and uses a genuinely separate virgin
+  database for successful first initialization. Production initialization and
+  privacy safeguards are unchanged.
+- The new trace browser fixture selected a Windows-only `.venv-ci` Python path.
+  It now follows the existing provider-admin platform-sensitive `.venv` path,
+  explicit `PIB_TEST_PYTHON` override and system Python fallback. No CI workflow
+  was changed. Local exact-download/Admin-owner denial browser check passed.
+- One bounded feedback fixture ended asFAILED rather thanCOMPLETED. Its tracing
+  service is not configured, so logging hooks delegate without a sink. All four
+  cases passed on the first local module rerun (124.72s). The old hosted failure
+  did not include its Runtime error code; the assertion now emits that safe code
+  if it recurs. Its precise hosted cause remains unproven; no production privacy,
+  retry, receipt or financial behavior was changed to obtain a pass.
+
+Independent inspection also reproduced a pre-existing typed-versus-untyped
+privacy mismatch for payment-shaped digit runs inside valid review SHA digests.
+This is a possible explanation for random feedback failure, not proof of the
+hosted cause. No UUID/hash was re-rolled, review fingerprint fabricated, privacy
+policy weakened, test selector dropped or expected outcome relaxed. This
+separate privacy-boundary risk remains explicit for owner review.
+
+Second correction verification: eight PostgreSQL cases passed in186.73s (ACL,
+initialization, legacy54/56 upgrades and all four feedback cases);43 focused trace
+unit tests passed in6.92s. Ruff/format, mypy and TypeScript/Vite passed. Local
+Chrome/PostgreSQL exact artifact/Admin denial fixture passed in8.1s. Hosted
+results at the ensuing committed HEAD remain mandatory and are recorded on PR136.

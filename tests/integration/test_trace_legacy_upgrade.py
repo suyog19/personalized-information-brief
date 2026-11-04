@@ -96,6 +96,23 @@ def test_upgrade_keeps_legacy_denial_without_reinterpreting_v2_business_changes(
         await migrate_database(db, migrations_directory=Path("migrations"))
         await migrate_database(db, migrations_directory=Path("migrations"))
         async with db.transaction() as cx:
+            functions = await (
+                await cx.execute(
+                    "SELECT p.proconfig FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace "
+                    "WHERE n.nspname='pii' AND p.proname=ANY(%s)",
+                    (
+                        [
+                            "purge_expired_evidence",
+                            "purge_llm_trace_payloads",
+                            "invalidate_llm_trace_private_copies",
+                            "invalidate_llm_trace_restore",
+                            "erase_llm_trace_owner",
+                        ],
+                    ),
+                )
+            ).fetchall()
+            assert len(functions) == 5
+            assert all(f["proconfig"] == ["search_path=pg_catalog, pii"] for f in functions)
             states = await (
                 await cx.execute(
                     "SELECT trace_id,legacy_retention_denied,pii.llm_trace_live(trace_id) AS live "

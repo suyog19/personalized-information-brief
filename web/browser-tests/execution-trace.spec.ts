@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { spawn, type ChildProcess } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
@@ -7,10 +8,12 @@ const base = 'http://127.0.0.1:18158'
 let server: ChildProcess
 test.skip(!process.env.PIB_TEST_POSTGRES_DSN, 'Disposable PostgreSQL required; no real providers or IAM')
 test.beforeAll(async () => {
+  const root = resolve('..')
+  const venv = resolve(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
   const env = { ...process.env }
   for (const key of Object.keys(env)) if (/^AWS_|_API_KEY$|_SECRET$|_TOKEN$/.test(key)) delete env[key]
-  server = spawn(process.env.PIB_TEST_PYTHON || resolve('../.venv-ci/Scripts/python.exe'), ['-m', 'tests.execution_trace_server'], {
-    cwd: resolve('..'), env, windowsHide: true, stdio: 'pipe',
+  server = spawn(process.env.PIB_TEST_PYTHON || (existsSync(venv) ? venv : 'python'), ['-m', 'tests.execution_trace_server'], {
+    cwd: root, env, windowsHide: true, stdio: 'pipe',
   })
   server.stdout?.resume(); server.stderr?.resume()
   await expect.poll(async () => { try { return (await fetch(base)).status } catch { return 0 } }, { timeout: 30000 }).toBe(200)
