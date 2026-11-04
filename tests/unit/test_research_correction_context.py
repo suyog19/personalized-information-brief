@@ -370,3 +370,98 @@ def test_context_does_not_force_claim_preservation_or_bypass_review():
     assert not result.outcome.findings
     assert len(model.calls) == 1
     assert "narrow or remove" in model.calls[0][0].instructions
+
+
+@pytest.mark.parametrize("new_pin", [False, True], ids=["legacy", "context-v1"])
+def test_correction_after_evaluated_gap_owns_its_optional_refusal(monkeypatch, new_pin):
+    from pib.agents.research.models import ResearchDecision
+    from pib.core.research import ResearchPublication
+    from pib.model.capacity import input_bytes as actual_bytes
+    from tests.unit.test_evidence_gap_recovery import configured
+
+    async def exercise():
+        execution, record, sessions, model, tools = await configured(
+            monkeypatch, "search", capacity="v0.2", gap_version="v0.2"
+        )
+        if not new_pin:
+            sessions.value.start.input["research_capabilities"]["versions"].pop(
+                "research-correction-context"
+            )
+
+        def gateway(**kwargs):
+            class Checked:
+                async def generate(self, request, output_type):
+                    if kwargs.get("admission_check"):
+                        await kwargs["admission_check"](request, output_type)
+                    return await kwargs["provider"].generate(request, output_type)
+
+            return Checked()
+
+        monkeypatch.setattr("pib.bootstrap.research_execution.DurableModelGateway", gateway)
+        original = model.generate
+
+        async def generate(request, output_type):
+            response = await original(request, output_type)
+            body = json.loads(request.input_json)
+            if issubclass(output_type, ResearchDecision) and body.get("gap_recovery"):
+                if model.decisions > 2:
+                    response.output.clear()
+                    response.output.update(
+                        action="finish", skill="synthesis", summary="Stop after targeted search."
+                    )
+                else:
+                    response.output["requirement_refs"] = [
+                        next(
+                            r["requirement_ref"]
+                            for r in body["gap_recovery"]["requirements"]
+                            if r["requirement_ref"]
+                        )
+                    ]
+            elif output_type is not ResearchPublication and model.reviews == 2:
+                response.output.update(
+                    verdict="REJECT",
+                    issues=[
+                        {
+                            "severity": "MATERIAL",
+                            "category": "support",
+                            "summary": "Narrow the material conclusion to retained evidence.",
+                            "finding_refs": [
+                                body["proposal"]["outcome"]["findings"][0]["finding_ref"]
+                            ],
+                            "observation_refs": [body["observations"][0]["observation_ref"]],
+                        }
+                    ],
+                )
+            return response
+
+        model.generate = generate
+        for _ in range(4):
+            step = await execution.step(record)
+            record = record.model_copy(
+                update={"working_state": json.loads(json.dumps(step.working_state))}
+            )
+            if record.working_state.get("correction_original"):
+                break
+        assert record.working_state["gap_recovery_evaluated"] is True
+        assert len(tools) == 1 and model.reviews == 2
+        latest_reviewed = deepcopy(record.working_state["correction_original"])
+        calls = len(model.calls)
+
+        # Both routes receive an unpaid whole-request refusal, not a provider error.
+        def bound(request, output_type):
+            if json.loads(request.input_json).get("correction_feedback"):
+                return 240001
+            return actual_bytes(request, output_type)
+
+        monkeypatch.setattr("pib.bootstrap.research_execution.input_bytes", bound)
+        if new_pin:
+            result = await execution.step(record)
+            assert result.result_ref
+            assert sessions.finished.model_dump(mode="json") == latest_reviewed
+            assert result.working_state["correction_declined"] == "CORRECTION_CAPACITY_INPUT_BOUND"
+        else:
+            with pytest.raises(PortError, match="GAP_CAPACITY_INPUT_BOUND"):
+                await execution.step(record)
+        assert len(model.calls) == calls and len(tools) == 1  # no paid retry or extra pass
+
+    run(exercise())

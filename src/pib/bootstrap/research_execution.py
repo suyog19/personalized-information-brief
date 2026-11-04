@@ -1996,6 +1996,13 @@ class ResearchExecution:
                 gap_original is not None
                 and not working.get("gap_recovery_declined")
                 and correction_review_pending
+                # A retained correction after the gap's fresh review owns its own
+                # optional refusal. Do not roll back acquired evidence/judgments.
+                # Already admitted legacy runs retain their original routing.
+                and not (
+                    correction_feedback is not None
+                    and optional_versions.get("research-correction-context") == "v0.1"
+                )
             ):
                 lookup = getattr(self.operations, "operation", None)
                 prior = (

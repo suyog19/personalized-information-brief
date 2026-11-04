@@ -48,6 +48,12 @@ can follow the existing optional-refusal route only if there is no model executi
 evidence and the exact operation has **no durable receipt**. Existing/ambiguous
 operations and missing receipt readers fail closed; no receipt is rewritten or
 reservation released. Actual provider failures retain normal failure handling.
+For new C6 admissions, retained correction after a completed gap review uses the
+existing correction-specific capacity/refusal branch. A retained gap checkpoint
+must not send that correction into the older gap-refusal route. Refusal preserves
+the latest independently reviewed `correction_original`, not the pre-gap proposal.
+Legacy routing remains unchanged. Independent review identified this interaction;
+a production-step regression reproduced it before the correction.
 
 The historical originals project to 15,624 bytes (10 findings, replication) and
 13,781 bytes (8 findings, composting), each including seven requirement judgments.
