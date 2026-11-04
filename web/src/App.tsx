@@ -58,6 +58,7 @@ export function App() {
   const [workbenchOpen, setWorkbenchOpen] = useState(location.pathname.endsWith('/research'))
   const [workbenchAllowed, setWorkbenchAllowed] = useState(false)
   const [adminAllowed, setAdminAllowed] = useState(false)
+  const [traceAllowed, setTraceAllowed] = useState(false)
   const [adminOpen, setAdminOpen] = useState(location.pathname === '/admin/providers')
   const [knowledgeOpen, setKnowledgeOpen] = useState(location.pathname === '/knowledge')
   const [consentReload, setConsentReload] = useState(0)
@@ -106,10 +107,11 @@ export function App() {
   useEffect(() => {
     setWorkbenchAllowed(false)
     setAdminAllowed(false)
+    setTraceAllowed(false)
     if (!session) return
     const controller = new AbortController()
-    void request<{ research_workbench: boolean; provider_administration?: boolean }>('/api/v1/capabilities', session.accessToken, undefined, controller.signal)
-      .then(value => { if (!controller.signal.aborted) { setWorkbenchAllowed(value.research_workbench === true); setAdminAllowed(value.provider_administration === true) } })
+    void request<{ research_workbench: boolean; provider_administration?: boolean; llm_execution_trace?: boolean }>('/api/v1/capabilities', session.accessToken, undefined, controller.signal)
+      .then(value => { if (!controller.signal.aborted) { setWorkbenchAllowed(value.research_workbench === true); setAdminAllowed(value.provider_administration === true); setTraceAllowed(value.llm_execution_trace === true) } })
       .catch(() => { /* Optional diagnostics stays hidden if policy is unavailable. */ })
     return () => controller.abort()
   }, [session])
@@ -294,6 +296,7 @@ export function App() {
       {session && adminOpen && adminAllowed && <ProviderAdmin
         key={`providers-${sessionViewKey}`}
         token={session.accessToken} onBack={another}
+        traceAllowed={traceAllowed}
         onNavigationState={state => { providerNavigation.current = state }}
         onExpired={() => handleError(new ApiError(401))} />}
       {session && adminOpen && !adminAllowed && <p role="status">Provider administration is unavailable.</p>}
@@ -332,6 +335,7 @@ export function App() {
         question={tracking.question} busy={busy} onAnswer={value => void answer(value)} />}
       {session && !adminOpen && !knowledgeOpen && !missing && tracking?.state === 'saved' && !editing && !removing && workbenchOpen && <ResearchWorkbench
         key={`${sessionViewKey}-${tracking.id}-${tracking.etag}`} token={session.accessToken} id={tracking.id} etag={tracking.etag}
+        traceAdmin={traceAllowed}
         onExpired={() => handleError(new ApiError(401))} onBack={() => navigate(tracking.id)} />}
       {session && !adminOpen && !knowledgeOpen && !missing && tracking?.state === 'saved' && !editing && !removing && !workbenchOpen && <section>
         <p className="eyebrow">Captured for you</p><h1 tabIndex={-1}>Saved.</h1><p>I’ve captured what you’d like to follow.</p>

@@ -1,3 +1,11 @@
+**4 November 2026: owner-corrected DEV full-fidelity trace candidate.** Raw HTTP model bodies survive PIB privacy/validation/evaluation rejection. Transport credentials stay excluded; owner access and explicit retention remain enforced. Additive migrations 0055-0058 are uninstalled. [Impact, verification and limits](../implementation/issue-134-dev-full-fidelity.md). Production policy remains separate.
+
+PR #136 follow-up adds append-only migration 0054 for trace execution-kind and exact correlation; apply only through separately approved setup. No DEV migration was executed during review. [Scope, evidence and remaining risks](../implementation/issue-136-targeted-followup.md).
+
+## DEV execution tracing candidate (#134)
+
+After the reviewed additive migrations 0052-0053 are applied through existing setup, `PIB_DEPLOYMENT_ENVIRONMENT=DEV` enables the owner-scoped LLM Execution Trace section in Provider Administration for authenticated ADMIN users. Capture defaults ON; Save changes the persisted switch with version checking. OFF stops future full-content writes and preserves existing evidence. Inspect distinguishes whole-artifact policy withholding, disabled capture, failures, purged bytes and absent responses. Copy/download returns complete authorized originals; source display rights still apply. Traces never grant authorization to call providers. This candidate has not been deployed. See the [contract](../contracts/dev-llm-execution-trace-v0.1.md) and [verification report](../implementation/issue-134-execution-trace.md) before installing it.
+
 **3 November 2026: F03/F07 stable gap-reference candidate.** Recovery v0.2 selects requirements by review-bound identities and records truthful closure. Legacy requests and independent publication authority remain unchanged. [Scope and verification](../implementation/evidence-gap-references-v0.2.md). Focused browser acceptance remains pending.
 
 Local IAM-continuation candidate: [bounded waits and preserved operations](../implementation/iam-checkpoint-continuation-20261103.md). Existing failed runs remain terminal; generic 429s require diagnosis.

@@ -205,6 +205,7 @@ class TrackingService:
                         str(latest.start.input["conversation_id"]),
                         latest.canonical_ref,
                         latest.canonical_version,
+                        tracking_ref=latest.id,
                     )
             except (PortError, ProductError, ValueError):
                 # Acceptance survives presentation outages/removal/edit races.

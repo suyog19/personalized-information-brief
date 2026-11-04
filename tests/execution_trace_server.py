@@ -1,0 +1,87 @@
+"""Disposable loopback-only trace UI fixture; synthetic identity and content only."""
+
+import asyncio
+import json
+import os
+from pathlib import Path
+
+import uvicorn
+
+from pib.adapters.postgres.database import Database
+from pib.adapters.postgres.execution_trace import PostgresExecutionTrace
+from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
+from pib.api.product_api import ProductAPI
+from pib.bootstrap.local_dev import migrate_database
+from pib.identity.models import Principal
+from pib.model.execution_trace import ExecutionTraceService, Invocation, invocation_context, trace
+from tests.integration.test_postgres_runtime import admitted
+from tests.provider_admin_server import Surface, SyntheticAuthentication
+
+
+async def main():
+    dsn = os.environ["PIB_TEST_POSTGRES_DSN"]
+    if "tests" not in dsn:
+        raise ValueError("Explicit disposable tests database required")
+    db = Database(dsn)
+    await migrate_database(db, migrations_directory=Path("migrations"))
+    owner = Principal(user_id="synthetic-admin", roles=("ADMIN",))
+    repository, _, snapshot = await admitted(db, owner)
+    record = await repository.get(owner, snapshot.agent_run_id)
+    sink = PostgresExecutionTrace(db)
+    service = ExecutionTraceService(sink)
+    current = await sink.settings(owner)
+    if current["enabled"]:
+        with invocation_context(
+            Invocation(
+                owner,
+                snapshot.agent_run_id,
+                record.conversation_id,
+                "synthetic:large-response",
+                "synthetic:prompt:v1",
+                "synthetic:schema:v1",
+                recorder=service,
+                attempt=1,
+            )
+        ):
+            await trace(
+                "REQUEST",
+                artifact={"instructions": "Synthetic browser request"},
+                provider="openai",
+                model="synthetic-not-dispatched",
+            )
+            await trace(
+                "RESPONSE",
+                artifact=json.dumps({"synthetic": "x" * 131072, "tail": "original-tail"}).encode(),
+            )
+        with invocation_context(
+            Invocation(
+                owner,
+                snapshot.agent_run_id,
+                record.conversation_id,
+                "synthetic:thinking-response",
+                "synthetic:prompt:v1",
+                "synthetic:schema:v1",
+                recorder=service,
+                attempt=1,
+            )
+        ):
+            await trace(
+                "RESPONSE", artifact={"content": [{"type": "thinking", "thinking": "blocked"}]}
+            )
+    api = ProductAPI(
+        None,
+        SyntheticAuthentication(),
+        administration=PostgresOperatorProviderControls(db),
+        execution_trace=sink,
+        trace_service=service,
+    )
+    surface = Surface(api)
+    config = uvicorn.Config(
+        surface, host="127.0.0.1", port=18158, log_level="warning", loop="asyncio"
+    )
+    await uvicorn.Server(config).serve()
+
+
+if __name__ == "__main__":
+    with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+        runner.run(main())

@@ -1,3 +1,9 @@
+**4 November 2026: owner-corrected DEV full-fidelity trace candidate.** Raw HTTP model bodies survive PIB privacy/validation/evaluation rejection. Transport credentials stay excluded; owner access and explicit retention remain enforced. Additive migrations 0055-0058 are uninstalled. [Impact, verification and limits](../implementation/issue-134-dev-full-fidelity.md). Production policy remains separate.
+
+PR #136 targeted follow-up corrects shared-conversation financial fanout, non-durable capture eligibility and payload CPU timeout coupling. Diagnostic faults remain isolated from PIB execution. [Findings, deterministic evidence and limits](../implementation/issue-136-targeted-followup.md). No deployment or owner acceptance.
+
+**4 November 2026: issue #134 engineering candidate.** DEV execution tracing captures final provider arguments and original response bytes under centralized whole-artifact privacy and retention controls. Dedicated Admin views expose chronology, gaps and authoritative financial projections. Deployment, real-IAM/provider acceptance and merge remain unrun. [Evidence and limitations](../implementation/issue-134-execution-trace.md).
+
 **4 November 2026: F03/F07 Correction 6 candidate.** New optional Research admissions receive a bounded view of prior claim, qualification and independent-review relationships during retained-evidence correction. Root Runtime versions and legacy requests remain unchanged. [Contract and verification](../implementation/research-correction-context-v0.1.md). Live semantic acceptance remains pending.
 
 **3 November 2026: F03/F07 Runtime admission correction.** Root versions match merged main; new capacity and stable-reference behavior use existing immutable optional Research pins. Historical root-v0.2 fixtures retain an isolated compatible reader. [Support boundary and verification](../implementation/runtime-admission-compatibility-v0.2.md). No deployment or browser acceptance is claimed.

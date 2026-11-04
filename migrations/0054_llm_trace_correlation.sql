@@ -1,0 +1,83 @@
+-- Explicit diagnostic application identities; no Runtime or finance authority.
+ALTER TABLE pii.llm_trace_invocations ADD COLUMN execution_kind text NOT NULL
+    DEFAULT 'RUNTIME' CHECK(execution_kind IN ('RUNTIME','APPLICATION'));
+-- Conversation IDs are not information-need identities. Ambiguous run ownership
+-- remains unassociated rather than choosing an arbitrary tracking row.
+CREATE FUNCTION pii.llm_trace_tracking(p_owner text,p_run text) RETURNS text
+LANGUAGE sql STABLE AS $$
+    WITH candidates AS (
+        SELECT id FROM pii.tracking
+        WHERE owner_scope=p_owner AND record->'start'->>'agent_run_id'=p_run
+        UNION
+        SELECT c.tracking_ref FROM pii.conversation_executions e
+        JOIN pii.conversation_threads c USING(owner_scope,thread_ref)
+        WHERE e.owner_scope=p_owner AND e.run_ref=p_run
+        UNION
+        SELECT o.tracking_ref FROM pii.feedback_private_dependencies d
+        JOIN pii.feedback_learning_origins o USING(owner_scope,feedback_ref)
+        WHERE d.owner_scope=p_owner AND d.run_id=p_run
+        UNION
+        SELECT d.tracking_ref FROM pii.attention_admissions a
+        JOIN pii.attention_dependencies d USING(owner_scope,decision_ref)
+        WHERE a.owner_scope=p_owner AND a.runtime_run_ref=p_run
+    ) SELECT CASE WHEN count(*)=1 THEN min(id) END FROM candidates
+$$;
+CREATE OR REPLACE FUNCTION pii.llm_trace_live(p_trace text) RETURNS boolean
+LANGUAGE sql VOLATILE AS $$
+    SELECT EXISTS(SELECT 1 FROM pii.llm_trace_invocations t
+        LEFT JOIN pii.user_knowledge_generations g ON g.owner_scope=t.owner_scope
+        LEFT JOIN pii.user_knowledge_controls c ON c.owner_scope=t.owner_scope
+        WHERE t.trace_id=p_trace AND t.expires_at>clock_timestamp()
+        AND t.generation IS NOT DISTINCT FROM g.generation
+        AND t.controls_revision IS NOT DISTINCT FROM c.revision
+        AND t.restore_epoch IS NOT DISTINCT FROM (SELECT epoch FROM pii.knowledge_restore_gate)
+        AND NOT EXISTS(SELECT 1 FROM pii.retention_run_revocations v
+            WHERE v.owner_scope=t.owner_scope AND v.run_id=t.runtime_run_ref)
+        AND (EXISTS(SELECT 1 FROM pii.runs r WHERE r.owner_scope=t.owner_scope
+            AND r.run_id=t.runtime_run_ref
+            AND (r.record->>'created_at')::timestamptz>clock_timestamp()-interval '30 days')
+            OR t.runtime_run_ref LIKE 'presentation:%' OR t.execution_kind='APPLICATION')
+        AND NOT EXISTS(SELECT 1 FROM pii.llm_trace_evidence_refs d
+            WHERE d.trace_id=t.trace_id AND NOT CASE d.kind
+            WHEN 'conversation' THEN EXISTS(SELECT 1 FROM pii.evidence e
+                WHERE e.owner_scope=t.owner_scope AND e.evidence_ref=d.evidence_ref
+                AND e.created_at>clock_timestamp()-interval '30 days')
+            WHEN 'context' THEN EXISTS(SELECT 1 FROM pii.context_evidence e
+                WHERE e.owner_scope=t.owner_scope AND e.evidence_ref=d.evidence_ref
+                AND e.created_at>clock_timestamp()-interval '30 days')
+            WHEN 'learning' THEN EXISTS(SELECT 1 FROM pii.learning_evidence e
+                JOIN pii.learning_evidence_admission a USING(owner_scope,evidence_ref)
+                WHERE e.owner_scope=t.owner_scope AND e.evidence_ref=d.evidence_ref
+                AND e.expires_at>clock_timestamp() AND NOT a.revoked
+                AND pii.learning_origin_live(e.owner_scope,e.evidence_ref))
+            ELSE false END)
+        AND (t.tracking_ref IS NULL OR EXISTS(SELECT 1 FROM pii.tracking k
+            WHERE k.owner_scope=t.owner_scope AND k.id=t.tracking_ref AND k.removed_at IS NULL))
+        AND (t.research_run_ref IS NULL OR EXISTS(SELECT 1 FROM pii.research_runs r
+            WHERE r.owner_scope=t.owner_scope AND r.run_ref=t.research_run_ref
+            AND r.revoked_at IS NULL AND r.expires_at>clock_timestamp()
+            AND pii.world_context_live(r.owner_scope,r.run_ref)
+            AND pii.personal_research_live(r.owner_scope,r.run_ref)))
+        AND NOT EXISTS(SELECT 1 FROM pii.llm_trace_dependencies(t.trace_id) d
+            LEFT JOIN pii.research_runs r ON r.owner_scope=t.owner_scope AND r.run_ref=d.run_ref
+            WHERE r.run_ref IS NULL OR r.revoked_at IS NOT NULL OR r.expires_at<=clock_timestamp()
+            OR NOT pii.personal_research_live(r.owner_scope,r.run_ref)
+            OR NOT pii.world_context_live(r.owner_scope,r.run_ref))
+        AND NOT EXISTS(SELECT 1 FROM pii.research_source_permits p
+            JOIN pii.llm_trace_dependencies(t.trace_id) d ON d.run_ref=p.run_ref
+            WHERE p.owner_scope=t.owner_scope
+            AND (p.body->>'expires_at')::timestamptz<=clock_timestamp())
+        AND NOT EXISTS(SELECT 1 FROM pii.operations o
+            JOIN pii.research_runs r ON r.runtime_run_ref=o.run_id AND r.owner_scope=t.owner_scope
+            JOIN pii.llm_trace_dependencies(t.trace_id) d ON d.run_ref=r.run_ref
+            WHERE o.record->'attribution'->>'tool'='research.inspect'
+            AND (o.record->'result'->'content'->>'retention_until')::timestamptz<=clock_timestamp())
+        AND NOT EXISTS(SELECT 1 FROM pii.attention_admissions a
+            WHERE a.owner_scope=t.owner_scope AND a.runtime_run_ref=t.runtime_run_ref
+            AND NOT pii.attention_live(a.owner_scope,a.decision_ref))
+        AND pii.feedback_private_live(t.owner_scope,t.runtime_run_ref)
+        AND (NOT EXISTS(SELECT 1 FROM pii.conversation_executions e
+            WHERE e.owner_scope=t.owner_scope AND e.run_ref=t.runtime_run_ref)
+            OR pii.conversation_execution_live(t.owner_scope,t.runtime_run_ref)))
+$$;
+INSERT INTO pii.schema_migrations(version) VALUES(54);

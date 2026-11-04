@@ -53,6 +53,7 @@ from pib.application.services.research import ResearchApplicationService
 from pib.application.user_understanding import PrivacyReview
 from pib.application.world import WorldKnowledge
 from pib.bootstrap.durable_runtime import DurableApplication
+from pib.bootstrap.execution_trace import execution_trace_service
 from pib.bootstrap.personalization_budget import require_personalization_budget
 from pib.bootstrap.research_execution import (
     ResearchExecution,
@@ -569,6 +570,7 @@ def compose_research(
     operations = PostgresResearchRuntimeRepository(application.database, versions)
     operations.source_check = tools.check_stored_source
     runtime = RuntimeService(
+        trace_service=execution_trace_service(application.database),
         repository=operations,
         execution=(
             execution := ResearchExecution(
