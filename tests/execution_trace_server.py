@@ -4,6 +4,7 @@ import asyncio
 import json
 import os
 from pathlib import Path
+from uuid import uuid4
 
 import uvicorn
 
@@ -25,7 +26,9 @@ async def main():
     db = Database(dsn)
     await migrate_database(db, migrations_directory=Path("migrations"))
     owner = Principal(user_id="synthetic-admin", roles=("ADMIN",))
-    repository, _, snapshot = await admitted(db, owner)
+    # Each fixture launch seeds a new operation. Legacy and independent-admin
+    # suites share this disposable database; never replay a key with a new run ID.
+    repository, _, snapshot = await admitted(db, owner, idempotency_key="trace-ui:" + uuid4().hex)
     record = await repository.get(owner, snapshot.agent_run_id)
     sink = PostgresExecutionTrace(db)
     service = ExecutionTraceService(sink)
