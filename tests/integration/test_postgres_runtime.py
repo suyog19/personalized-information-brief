@@ -153,19 +153,35 @@ def command(principal, key="key:1", expected=None, text="Understand a subject"):
     )
 
 
-async def admitted(database, principal, limits=None):
+async def admitted(database, principal, limits=None, *, idempotency_key="start:1"):
     repository = PostgresRuntimeRepository(database, versions())
     request = StartRequest(
         agent_run_id="run:" + uuid4().hex,
         principal=principal,
         agent_definition="semantic-v0.4",
-        idempotency_key="start:1",
+        idempotency_key=idempotency_key,
         input={"text": "Hello"},
         versions=versions(),
         limits=limits or ResourceLimits(),
     )
     snapshot = await repository.create(request, "conversation:1", evidence(), {"input": "Hello"})
     return repository, request, snapshot
+
+
+def test_fixture_admissions_use_distinct_keys_without_erasing_prior_runs(database, principal):
+    from tests.execution_trace_server import admit_fixture_run
+
+    async def scenario():
+        repository, first_request, first = await admit_fixture_run(database, principal)
+        _, second_request, second = await admit_fixture_run(database, principal)
+        assert first_request.idempotency_key != second_request.idempotency_key
+        assert first.agent_run_id != second.agent_run_id
+        assert (await repository.get(principal, first.agent_run_id)).snapshot == first
+        assert (await repository.get(principal, second.agent_run_id)).snapshot == second
+        with pytest.raises(PortError, match="IDEMPOTENCY_CONFLICT"):
+            await admitted(database, principal, idempotency_key=first_request.idempotency_key)
+
+    run(scenario())
 
 
 async def waiting(database, principal):
