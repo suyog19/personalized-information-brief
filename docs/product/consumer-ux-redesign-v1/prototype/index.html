@@ -63,7 +63,7 @@
 (function(){
 "use strict";
 const main=document.getElementById("main");
-const state={signedIn:false,route:"landing",draft:"",example:"",email:"",topic:"loan",monitorPaused:false,monitorFinished:false,off:false,needsInput:false,feedback:"",info:"",learn:false,use:false,following:[
+const state={signedIn:false,route:"landing",draft:"",example:"",email:"",topic:"loan",monitorPaused:false,monitorFinished:false,off:false,needsInput:false,researchState:"available",feedback:"",info:"",learn:false,use:false,following:[
   {id:"loan",title:"Home loan interest rates",summary:"Changes in borrowing rates that could affect repayments.",status:"Monitoring",when:"Every week"},
   {id:"garden",title:"Growing vegetables in containers",summary:"Practical, well-supported advice for small spaces.",status:"Saved",when:"One-time"},
   {id:"events",title:"Cultural events near me",summary:"Upcoming events in my area and how to attend.",status:"Needs your input",when:"As available"}
@@ -107,7 +107,7 @@ function topic(){const t=state.following.find(x=>x.id===state.topic)||state.foll
    '<div class="between">'+(!state.monitorFinished?btn(state.monitorPaused?"Resume":"Pause",state.monitorPaused?"resume":"pause","secondary"):"")+
    btn(state.monitorFinished?"Reassess":"Finish following",state.monitorFinished?"reassess":"finish","secondary")+'</div>'+
    '<p class="small muted">These controls change demonstration state only; no schedules run.</p></section>':"")+
-  '<section class="card section"><h2>Updates</h2><p class="muted">Example published brief with readable sources and uncertainty.</p>'+
+  '<section class="card section"><h2>Findings and updates</h2><p class="muted">Review example progress or read a published brief.</p><p>'+btn("See research status","research","secondary")+'</p>'+
    btn("Read latest example",t.id==="garden"?"brief:garden":"brief:rates")+'</section>'+
   '<section class="section">'+btn("Remove from Following","remove-confirm","ghost")+'</section>';}
 function updates(){return header("Updates","What we've found","Example articles arranged to make their current understanding and limitations easy to read.")+
@@ -128,6 +128,37 @@ function brief(){const garden=state.brief==="garden";
   '<details><summary>More explanation</summary><p>Relevant background can be expanded without overwhelming the main answer. Critical qualifications remain visible above.</p></details>'+
   '<div class="rule"></div><h2>Explore further</h2><label class="field" for="followup">Ask about this brief</label><textarea id="followup" class="textbox" placeholder="What would you like to understand better?"></textarea><div class="between">'+btn("Ask a question","question")+' '+btn("Look into this further","investigate","secondary")+'</div>'+
   '<div class="rule"></div><h3>Share feedback</h3><div class="between">'+btn("This was useful","feedback-useful","secondary")+btn("Report a problem","feedback-problem","secondary")+'</div>'+note()+'</article>';}
+function research(){
+  const kind=state.researchState;
+  const messages={
+    available:["Not researched yet","This request is saved. An investigation can start only when the required capabilities are available."],
+    queued:["Looking into this","An investigation is in progress in this demonstration. No completion time is promised."],
+    complete:["An update is ready","A published example result is available to read."],
+    partial:["Some questions remain","A partial published result includes meaningful limitations."],
+    unknown:["We couldn't reach a conclusion","There was insufficient evidence to support a reliable answer. This does not mean nothing changed."],
+    withheld:["No publishable update is available","The result did not meet publication requirements. This is not evidence of no change."],
+    blocked:["Research isn't available right now","Access or operating constraints prevent starting. Your request is still saved."],
+    failed:["We couldn't complete the investigation","No result was published from this attempt. A retry needs explicit eligibility."],
+    cancelled:["Investigation stopped","The work was stopped. Existing authorized briefs are independent."]
+  };
+  const m=messages[kind]||messages.available;
+  const action=kind==="available"?btn("Look into it (demo)","research-start"):
+    kind==="queued"?btn("Stop investigation (demo)","research-cancel","secondary"):
+    kind==="complete"?btn("Read latest result","brief:rates"):
+    kind==="partial"?btn("Read partial result","brief:garden"):
+    kind==="failed"?btn("Check retry eligibility","research-retry","secondary"):"";
+  return btn("← Back to topic","topic","ghost")+header("Request status",m[0],m[1])+note()+
+    '<div class="card"><h2>Next step</h2><p>What you can do depends on the current status and your permissions.</p>'+action+'</div>';
+}
+function reviewerControls(){
+  const options=[["available","Not researched"],["queued","In progress"],["complete","Published"],["partial","Partial"],["unknown","Inconclusive"],["withheld","Withheld"],["blocked","Unavailable"],["failed","Failed"],["cancelled","Cancelled"]];
+  return '<details class="card section"><summary>Design-review scenario switcher (not part of the consumer app)</summary>'+
+    '<p class="small muted">These prototype-only controls let a reviewer inspect honest states. No backend operations occur.</p>'+
+    '<label class="field" for="scenario">Research outcome</label><select class="textbox" id="scenario">'+
+     options.map(x=>'<option value="'+x[0]+'" '+(state.researchState===x[0]?"selected":"")+'>'+x[1]+'</option>').join("")+
+     '</select><label class="check" style="margin-top:12px"><input type="checkbox" id="operatoroff" '+(state.off?"checked":"")+'> Recurring monitoring globally disabled (scenario)</label>'+
+    '<p class="small muted">Open Following → topic → See research status to inspect the chosen state. Use the home-loan topic to inspect monitoring disabled.</p></details>';
+}
 function privacy(){return header("Account & privacy","Your information, your choice","Choose how much PIB should remember and use, and review what you've shared.")+note()+
  '<section class="stack"><div class="card"><h2>Personalization</h2><p class="muted">Both options are independent and off unless you enable them.</p>'+
  '<label class="check"><input type="checkbox" id="learn" '+(state.learn?"checked":"")+'><span><strong>Remember useful context</strong><br><span class="small muted">Allow eligible interactions to contribute to what the product remembers.</span></span></label>'+
@@ -152,8 +183,8 @@ function knowledge(){return header("What PIB remembers","Review your information
 function modalConfirm(){return header("Confirm removal","Remove this request?","This will remove it from the things you follow. It does not promise immediate deletion of all retained records.")+
  '<div class="between">'+btn("Keep it","topic","secondary")+btn("Remove (demo)","remove","danger")+'</div>';}
 function render(){if(!state.signedIn&&!["landing","login","otp"].includes(state.route))state.route="landing";
-let content=({landing,login,otp,home,following,topic,updates,brief,privacy,saved,clarification,edit,knowledge,"remove-confirm":modalConfirm})[state.route];
-main.innerHTML=content?content():"";
+let content=({landing,login,otp,home,following,topic,updates,brief,research,privacy,saved,clarification,edit,knowledge,"remove-confirm":modalConfirm})[state.route];
+main.innerHTML=(content?content():"")+(state.signedIn?reviewerControls():"");
 main.className="main"+(["brief","privacy","edit","knowledge"].includes(state.route)?" narrow":"");
 nav();document.title=(state.route[0].toUpperCase()+state.route.slice(1))+" — PIB synthetic UX prototype";window.scrollTo(0,0);main.focus({preventScroll:true});
 }
@@ -163,6 +194,10 @@ function handle(action){
  if(action.startsWith("fill:")){state.draft=examples[Number(action.split(":")[1])][1];return render();}
  if(action.startsWith("open:")){state.topic=action.split(":")[1];return go("topic");}
  if(action.startsWith("brief:")){state.brief=action.split(":")[1];return go("brief");}
+ if(action==="research")return go("research");
+ if(action==="research-start"){state.researchState="queued";state.info="Demo state only: no research was started.";return render();}
+ if(action==="research-cancel"){state.researchState="cancelled";state.info="Stopped in the demo. No external work was performed.";return render();}
+ if(action==="research-retry"){state.info="Retry requires explicit eligibility in the real application; none was started.";return render();}
  if(action==="login")return go("login");
  if(action==="otp"){const email=document.getElementById("email");if(email&&!email.checkValidity()){email.reportValidity();return;}state.email=email?email.value:"";return go("otp");}
  if(action==="sign-in"){state.signedIn=true;return go("home");}
@@ -194,7 +229,7 @@ function handle(action){
 document.addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(b){e.preventDefault();handle(b.dataset.action);}});
 document.getElementById("accountTop").addEventListener("click",()=>go(state.signedIn?"privacy":"login"));
 document.getElementById("brand").addEventListener("click",e=>{e.preventDefault();go(state.signedIn?"home":"landing");});
-document.addEventListener("change",e=>{if(e.target.id==="learn")state.learn=e.target.checked;if(e.target.id==="use")state.use=e.target.checked;});
+document.addEventListener("change",e=>{if(e.target.id==="learn")state.learn=e.target.checked;if(e.target.id==="use")state.use=e.target.checked;if(e.target.id==="scenario")state.researchState=e.target.value;if(e.target.id==="operatoroff")state.off=e.target.checked;});
 document.addEventListener("submit",e=>{if(e.target.id==="ask"){e.preventDefault();const x=document.getElementById("asktext");if(x&&!x.value.trim()){x.focus();return;}state.draft=x.value;go("clarification");}});
 window.addEventListener("popstate",()=>{const route=location.hash.slice(1);state.route=route|| (state.signedIn?"home":"landing");render();});
 const initial=location.hash.slice(1);state.route=["landing","login"].includes(initial)?initial:"landing";render();
