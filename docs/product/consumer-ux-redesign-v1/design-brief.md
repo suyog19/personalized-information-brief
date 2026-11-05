@@ -1,8 +1,10 @@
 # PIB Consumer Experience — UX Engineer Design Brief (Draft v0.1)
 
-Current correction candidate: **DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.** See [R02/R08/R09 corrections](correction-cycle-v0.4.md). Product direction, backend and IAM boundaries are unchanged.
+**Current milestone: Issue #144, interactive example-led onboarding (candidate v0.6).** [Owner visual/product review pack, walkthrough, acceptance matrix and open decisions](onboarding-v0.6.md). Approved concept, design-only prototype; no production implementation or new broad review cycle.
 
-Status: **discovery/design proposal only**, not approved or implemented. Prepared 2026-11-05 against `main` at `137a302642fbdaa46518010b4f8c26eed14524c0`.
+Current onboarding candidate: **DESIGN CANDIDATE — PENDING OWNER VISUAL/PRODUCT REVIEW.** See [R02/R08/R09 corrections](correction-cycle-v0.4.md). Product direction, backend and IAM boundaries are unchanged.
+
+Status: **design proposal only**; Issue #144 approves the interactive onboarding concept. Screen acceptance and production implementation remain pending. Prepared 2026-11-05 against `main` at `137a302642fbdaa46518010b4f8c26eed14524c0`.
 Owner decision: proceed with design/discovery; no authority to merge, deploy, run paid research, or change existing product behavior.
 
 ## 1. Product idea and intended audience
@@ -21,7 +23,7 @@ Design for an ordinary person, irrespective of age, gender, ethnicity, technical
 ## 2. Non-negotiables
 
 - Think **from scratch**; do not port the current `web/src/App.tsx` layout or use `suyogjoshi.com` as a template.
-- User-facing language must hide **PIB, PII, agents, canonical intent, run, workflows, models, providers, tokens, cost, internal IDs, tracing**, and admin concepts. Show truthful actionable statuses rather than hiding failures.
+- User-facing language must hide **PII, agents, canonical intent, run, workflows, models, providers, tokens, cost, internal IDs, tracing**, and admin concepts. Show truthful actionable statuses rather than hiding failures.
 - Natural language is the default input. Do not force a category/frequency/source wizard. Ask a clarifying question only when the product backend supplies one; present supplied choices and typed answers without inventing meaning.
 - Keep consumer app source, routing, build, tests, dependencies, CSS, deployments and release management separate from admin app.
 - Browser-to-application connectivity must work with frontend and backend on different machines/domains. The current Product API remains the domain boundary; no direct Agent/Runtime calls from browser.
@@ -47,13 +49,12 @@ Avoid dedicated “Research”, “Agents”, “Workbench”, or “Admin” na
 
 ## 4. Main screens and interaction sketches
 
-### A. Landing (anonymous)
-- Plain headline: **“Stay informed about what matters to you.”**
-- Plain explanation: “Ask a question, explore reliable information, or tell us something you'd like to follow.”
-- One conspicuous primary action: **Get started**. Show “Sign in” as clear secondary navigation if appropriate.
-- Three curated, understandable, diverse **example prompts**, each clearly showing the type of thing PIB can help with. Examples: “Keep me updated on important home loan rate changes”; “What cultural events are coming up near me?”; “Find reliable guidance for growing tomatoes in containers.” The examples are suggestions, **not previews of live results**.
-- Selecting an example populates a pre-sign-in draft (no server-side create) and starts login; restore the exact draft after login, with user confirmation before spending/starting work.
-- Explain availability honestly: “We may ask one or two questions to understand your request.” Avoid claims of instant results, alert delivery, external notifications, or live monitoring where disabled.
+### A. Landing and guest sample (anonymous)
+- Three distinct entry choices: **Help me understand something**, **Help me stay informed**, **Give me some ideas**. Skip to own request is above the cards, and sign-in is always accessible.
+- Six finite preauthored samples across everyday domains, clearly sample content, no account required. Four steps: Tell request, plain interpretation with optional prepared focus, Discover a partial brief with visible uncertainty/source placeholder, Explore a prepared follow-up. Following explanation is optional and never starts checks.
+- Source cards are illustrative, not fabricated citations. No current numbers, real sources, evidence timestamps, alert promises or live-model claim.
+- Try with my own interest opens a blank editable composer. Exact user-entered text stays in the open tab through OTP and returns to Home for explicit review/Continue. Refresh clears it; no persistent anonymous draft or session bridge is added.
+- Back, another example, own interest and exit stay available. Actual unsupported/unavailable/inconclusive outcomes and separate research/monitoring activation are explained honestly.
 
 ### B. Signed-in Home
 - Composer with concise label: **“What would you like to know or follow?”** Example placeholder and clear submit.

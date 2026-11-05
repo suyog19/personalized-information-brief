@@ -1,4 +1,4 @@
-/* Design fixture v0.5. Bounded R10 admission correction; no API or persistent storage. */
+/* Design fixture v0.6. Example-led onboarding; no API or persistent storage. */
 (() => {
   'use strict';
   const main = document.querySelector('main');
@@ -37,6 +37,18 @@
     draft: '', email: '', correction: '', notice:'',operator:true,
     learn:false,use:false,knowledge:'available',review:'none',error:'offline',returnTo:'home',
     confirm:'',confirmContext:null,confirmSubmission:null,returnContext:null,routeInvalid:false,authError:'',wire:false,expanded:false };
+  const sampleFixtures = {
+    car:{area:'Everyday technology',title:'Is an electric car worth considering?',intent:'Understand the trade-offs before deciding what to investigate next.',choices:['Everyday convenience','What affects the cost'],findings:['Charging access can shape how convenient an electric car would be.','Purchase price alone would not explain the total cost.'],gap:'This sample cannot tell whether a car fits your circumstances. It has no local prices, charging data or personal details.',question:'What would I need to check first?',answer:'Start with charging access and typical journeys, then compare costs using sources relevant to you. This prepared answer does not recommend a purchase.',recurring:false},
+    loan:{area:'Money & everyday decisions',title:'Keep me updated about home loan interest rates.',intent:'Follow meaningful changes in home loan rates and understand what they could mean.',choices:['Understand rate changes','Understand repayment effects'],findings:['A headline rate change may affect different loan agreements differently.','A reset clause would matter when checking when a change could apply.'],gap:'There are no current rates or lender sources in this sample. It cannot establish any repayment or provide financial advice.',question:'Would a rate change affect every loan?',answer:'Not necessarily. Agreement type and reset terms would need checking. This prepared answer does not predict a repayment.',recurring:true},
+    garden:{area:'Nature & growing',title:'How could I grow plants in a small space?',intent:'Find practical starting points for growing plants where space is limited.',choices:['Choosing a container','Choosing a location'],findings:['Available light would help narrow the choice of plants.','Container size and drainage would need checking for the chosen plant.'],gap:'We have not assessed your space, climate or plant. A useful real brief would need evidence relevant to those conditions.',question:'What if I have very little light?',answer:'The next step would be to check which plants suit the available light. This prepared example cannot identify the right plant for an unassessed space.',recurring:false},
+    food:{area:'Food & daily life',title:'How can I plan meals with less waste?',intent:'Understand practical ways to use ingredients before they go unused.',choices:['Planning a few meals','Using what is already available'],findings:['Knowing what is available can help with planning.','Storage and food safety advice would need reliable sources.'],gap:'This is not a food-safety assessment or a diet plan. No allergies, facilities or dietary preferences are assumed.',question:'Where could I start?',answer:'A small inventory could be a starting point. For storage and safety, a real brief would need appropriate, up-to-date sources.',recurring:false},
+    space:{area:'Science & discovery',title:'Help me follow discoveries about space.',intent:'Follow significant space discoveries and understand what the evidence supports.',choices:['Planetary discoveries','How discoveries are checked'],findings:['An early observation and a confirmed finding are different.','The source and limitations would help explain what a discovery means.'],gap:'No real discovery or current mission update is reported here. The source cards below are placeholders only.',question:'How would I know what is established?',answer:'A real brief should identify the observations, supporting sources and remaining uncertainty. This is a prepared explanation, not a current research result.',recurring:true},
+    stories:{area:'Arts & culture',title:'Help me explore short stories.',intent:'Discover ways to explore short stories without assuming a language, budget or prior knowledge.',choices:['Try a new theme','Find a starting point'],findings:['A theme can provide a starting point for exploration.','Availability, language and source rights would need checking before recommending a specific text.'],gap:'No books, availability, prices or access rights have been checked. This sample does not promise access to a particular work.',question:'Do I need to know what I like already?',answer:'You could begin with a theme that interests you and refine the request later. This response is prewritten; it is not a personal recommendation.',recurring:false}
+  };
+  Object.assign(state,{sampleId:'car',sampleProgress:{},entryReturn:'landing',homeFixture:'returning'});
+  const guestRoutes=['landing','ideas','sample','interpret','samplebrief','samplefollow','samplechecks','start'];
+  const sample = () => sampleFixtures[state.sampleId];
+  const sampleProgress = () => state.sampleProgress[state.sampleId] ||= {choice:'',answer:false};
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const button = (text, action, secondary = false, disabled = false) => `<button class="button${secondary ? ' secondary' : ''}" data-action="${h(action)}"${disabled ? ' disabled' : ''}>${h(text)}</button>`;
   const head = (eyebrow, title, text = '') => `<p class="eyebrow">${h(eyebrow)}</p><h1>${h(title)}</h1>${text ? `<p class="lead">${h(text)}</p>` : ''}`;
@@ -62,6 +74,8 @@
       if(selectedBrief() && c.thread) selectedBrief().selectedThread=c.thread; }
   }
   function routeHash(route) {
+    if(['sample','interpret','samplebrief','samplefollow','samplechecks'].includes(route))return '#'+route+'/'+state.sampleId;
+    if(guestRoutes.includes(route))return '#'+route;
     const c=routeContext();
     return '#'+[route,c.topic,c.brief||'',c.version??'',c.thread||''].map(x=>encodeURIComponent(x)).join('/');
   }
@@ -104,29 +118,71 @@
   const captureLabel = t => ({working:'Understanding your request',needs_input:'One more detail needed',saved:'Request saved',error:'Request needs attention'}[t.state]);
   const topicCard = t => `<button class="item" data-action="open:${t.id}"><strong>${h(t.title)}</strong><span class="pill">${captureLabel(t)}</span><span>${h(t.text)}</span></button>`;
   function landing() {
-    return head('Tell → Discover → Explore', 'Make space for what matters.', 'Ask a question. Follow an interest. Understand what we found and what is still uncertain.') +
-      actions(button('Get started', 'go:login') + '<span class="muted">Sign in with an email code</span>') +
-      '<h2>A little inspiration</h2><p>Example requests, not live results.</p><div class="grid triple">' + examples.map((e,i) => `<button class="card example" data-action="example:${i}"><span class="eyebrow">${['Stay informed','Explore nearby','Understand more'][i]}</span><strong>${h(e)}</strong><span>Try this example →</span></button>`).join('') + '</div>' +
-      card('<h2>More than an answer</h2><p>Read a clear brief, see the evidence and ask a follow-up. Availability depends on your request and access. Updates appear here when published.</p>');
+    return head('Tell → Discover → Explore','Make space for what matters.','Turn an interest into a clearer picture. Try a short example, then decide what you want to explore.')+
+      '<p class="sample-label">Free to explore here · prepared samples · no sign-in needed</p>'+actions(button('Skip examples · start my own request','own-start',true))+'<div class="grid triple entry-grid">'+
+      entryCard('01','Help me understand something','Try: Is an electric car worth considering?','A question to explore once.','sample-pick:car')+
+      entryCard('02','Help me stay informed','Try: Keep me updated about home loan interest rates.','See how following a topic differs.','sample-pick:loan')+
+      entryCard('03','Give me some ideas','Food, nature, science, stories and everyday decisions.','Find something that interests you.','go:ideas')+'</div>'+
+      actions(button('Start with my own request','own-start')+button('Sign in','go:login',true))+'<p class="small muted">The examples are prewritten, not live answers. No research or ongoing checks will start.</p>';
+  }
+  function entryCard(number,title,text,note,action) {
+    return `<button class="card example" data-action="${action}"><span class="entry-number" aria-hidden="true">${number}</span><strong>${title}</strong><span>${text}</span><span class="small muted">${note} →</span></button>`;
+  }
+  function sampleLinks(previous='landing',includeOwn=true) {
+    return '<div class="sample-exits">'+button('Back','go:'+previous,true)+button('Try another example','go:ideas',true)+(includeOwn?button('Try with my own interest','own-start'):'')+button(state.signed?'Exit sample to Home':'Exit sample','go:'+(state.signed?'home':'landing'),true)+'</div>';
+  }
+  function sampleHeader(step,title,description) {
+    return '<p class="sample-label">Sample content · prewritten, not live research</p>'+head(step,title,description);
+  }
+  function ideas() {
+    return sampleHeader('Choose an example','What catches your interest?','No right starting point. Pick a prepared example or use your own words.')+'<div class="grid">'+Object.entries(sampleFixtures).map(([id,f])=>`<button class="card example" data-action="sample-pick:${id}"><span class="eyebrow">${h(f.area)}</span><strong>${h(f.title)}</strong><span class="small">${f.recurring?'Following over time':'Exploring once'} · Try sample →</span></button>`).join('')+'</div>'+sampleLinks();
+  }
+  function sampleRequest() {
+    return sampleHeader('Tell · 1 of 4','Start with what matters to you.','In this example, someone begins with a simple request.')+card('<p class="eyebrow">Sample request</p><blockquote>'+h(sample().title)+'</blockquote><p>You would use your own words. This tour uses prepared requests so you can explore without an account.</p>'+button('See what PIB understood','go:interpret'))+sampleLinks('ideas');
+  }
+  function sampleInterpret() {
+    const f=sample();
+    return sampleHeader('Tell · 2 of 4','Is this the right direction?','Before anything starts, see how the request has been understood.')+card('<h2>What we understood</h2><p>'+h(f.intent)+'</p><p class="pill">'+(f.recurring?'Following over time':'A one-off exploration')+'</p><p>Saving this request would not start research or ongoing checks.</p>')+
+      card('<fieldset><legend>Want to narrow this example? <span class="muted">Optional</span></legend><p id="sample-choice-help">Prepared choices for this sample only. In actual use, questions depend on what needs clarifying.</p>'+['Keep it broad',...f.choices].map((v,i)=>`<label class="radio"><input type="radio" name="sampleChoice" value="${i}" aria-describedby="sample-choice-help"${sampleProgress().choice===String(i)?' checked':''}>${h(v)}</label>`).join('')+'</fieldset>')+button('See the sample brief','go:samplebrief')+sampleLinks('sample');
+  }
+  function sampleBrief() {
+    const f=sample(),focus=sampleProgress().choice&&sampleProgress().choice!=='0'?f.choices[Number(sampleProgress().choice)-1]:'A broad starting point';
+    return sampleHeader('Discover · 3 of 4',f.title,'An illustrative partial brief. Nothing has been researched for you.')+card('<p class="pill">Sample · partial</p><p class="small muted">Illustrative publication time and evidence date: not applicable. No current evidence was collected.</p><h2>A starting point</h2><p>Example focus: '+h(focus)+'.</p><ul>'+f.findings.map(x=>'<li>'+h(x)+'</li>').join('')+'</ul><div class="warning"><h3>What we cannot establish</h3><p>'+h(f.gap)+'</p></div>')+
+      card('<h2>Where supporting information would appear</h2><div class="source"><h3>Illustrative source card — not a citation</h3><p>In a real published brief, this card would identify the source, what it supports, when it was observed and any access limits.</p><p class="small">Sample placeholder only. No real source, link, author or date is asserted.</p></div>')+button('Explore a sample follow-up','go:samplefollow')+'<p class="small muted">A real request may be unsupported. A brief may be partial, unavailable or unable to reach a conclusion. Saving an interest does not guarantee a published brief.</p>'+sampleLinks('interpret');
+  }
+  function sampleFollow() {
+    const f=sample();
+    return sampleHeader('Explore · 4 of 4','There is room for another question.','Try a prepared follow-up about this sample brief. It is not a live chat.')+card('<h2>One example question</h2>'+button(f.question,'sample-answer',true)+(sampleProgress().answer?'<div role="status" class="sample-answer"><h3>Prepared sample answer</h3><p>'+h(f.answer)+'</p></div>':'<p>Choose the question to reveal its prewritten answer.</p>'))+actions(button(f.recurring?'See how following could work':'What if I wanted to follow this?','go:samplechecks'))+sampleLinks('samplebrief');
+  }
+  function sampleChecks() {
+    return sampleHeader('Following over time','Saved does not mean switched on.','Some supported interests can be checked again. Others work better as a one-off question.')+card('<p class="pill">Sample only · no checks active</p><h2>You stay in control</h2><p>First save and review a real request. If ongoing checks are supported and available, the topic page shows its status and permitted controls.</p><p>New information appears in a brief only when one is published. There may be no new brief after a check.</p><p>No alerts, email or push notifications are promised. This sample has not scheduled anything.</p>')+sampleLinks('samplefollow');
+  }
+  function start() {
+    return head('Your own interest','What would you like to explore?','You are leaving the prepared example. Use your own words; nothing is sent from this screen.')+`<form class="composer" data-form="start-auth">${field('draft','Your request',state.draft,8000)}<p id="draft-scope" class="small muted">Kept only in this open tab while you explore or sign in. Refresh closes this temporary draft; copy it first if you need it.</p>${button(state.signed?'Review on Home':'Continue to sign in','start-auth')}</form>`+card('<h2>Why sign in?</h2><p>A real account lets the application keep a request associated with you. Here, the email-code step is a simulation. You will review your draft again before saving; research and ongoing checks do not start automatically.</p>')+sampleLinks(state.entryReturn,false);
   }
   function login() {
-    return back('landing', 'Back') + head('Sign in', 'Your interests, in one place.', 'Demo only. Use an invented email address; no email is sent.') +
+    return back('start', 'Back to your draft') + head('Sign in', 'Your interests, in one place.', 'Demo only. Use an invented email address; no email is sent. Your unsent request stays in this open tab; refresh resets it.') +
       card(`<form data-form="email"><label class="field" for="email">Email address</label><input class="textbox" id="email" type="email" required autocomplete="email" value="${h(state.email)}"><p>After signing in, review your draft before submitting it.</p>${button('Continue to email code','email')}</form>`) +
-      (state.authError ? warning(h(state.authError)) : '') + authScenarios();
+      button('Return to examples','go:ideas',true)+(state.authError ? warning(h(state.authError)) : '') + authScenarios();
   }
   function otp() {
     return back('login','Change email') + head('Sign in','Check your email', `Simulated code step for ${state.email}. Nothing was sent.`) +
-      card(`<form data-form="otp"><label class="field" for="code">Six-digit email code</label><input class="textbox" id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required aria-describedby="codehelp"><p id="codehelp">Enter any six digits to explore this demo. Paste is supported.</p>${button('Simulate sign-in','verify')}${button('Resend code','resend',true)}</form>`) + (state.authError ? warning(h(state.authError)) : '') + authScenarios();
+      card(`<form data-form="otp"><label class="field" for="code">Six-digit email code</label><input class="textbox" id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required aria-describedby="codehelp"><p id="codehelp">Enter any six digits to explore this demo. Paste is supported. Refresh resets this simulation and its draft.</p>${button('Simulate sign-in','verify')}${button('Resend code','resend',true)}</form>`)+button('Return to examples','go:ideas',true) + (state.authError ? warning(h(state.authError)) : '') + authScenarios();
   }
   function authScenarios() {
     return `<details class="review"><summary>Design review: sign-in scenarios</summary>${select('authScenario','Simulated outcome',[['','Ready'],['invalid','Invalid code'],['expired','Expired code'],['limited','Too many requests'],['unknown','Account unavailable'],['outage','Sign-in unavailable']],'')}${button('Show sign-in outcome','auth-outcome',true)}</details>`;
   }
   function home() {
-    const needs = state.topics.find(t => t.grant === 'available' && t.state === 'needs_input' && t.question);
-    return head('Home','What matters to you?', 'Start with your own words. You can review our understanding before choosing what happens next.') +
-      (needs ? card(`<h2>One more detail needed</h2><p>${h(needs.title)}</p>${button('Continue this request',`open:${needs.id}`)}`) : '') +
-      `<form class="composer" data-form="create">${field('draft','What would you like to know or follow?',state.draft,8000)}<p class="small muted">Submitting saves a request for understanding. It does not turn on ongoing updates.</p>${button('Continue','create')}</form>` +
-      '<h2 class="section">Things you follow</h2><div class="stack">' + (state.topics.some(t=>t.grant==='available') ? state.topics.filter(t=>t.grant==='available').slice(0,2).map(topicCard).join('') : '<p>You have no saved requests. Start with a question above.</p>') + '</div>';
+    const authorized=state.topics.filter(t=>t.grant==='available'),empty=state.topics.length===0;
+    const needs=authorized.filter(t=>t.state==='needs_input'&&t.question);
+    const available=authorized.map(t=>({t,b:t.briefs.find(b=>b.grant==='available')})).filter(x=>x.b);
+    const composer=`<form class="composer" data-form="create">${field('draft','What would you like to know or follow?',state.draft,8000)}<p class="small muted">Submitting saves a request for understanding. It does not turn on research or ongoing updates.</p>${button('Continue','create')}</form>`;
+    return head('Home',empty?'Start with something that matters to you.':'What matters to you?',empty?'Ask once, or tell us about an interest you may want to follow. You can review our understanding before choosing what happens next.':'Pick up a request, read an available brief, or start something new.')+
+      (empty?card('<h2>Your first step</h2><p>Use the box below to describe one thing you would like to understand. No special wording needed.</p>')+composer+card('<h2>Need a starting point?</h2>'+button('Browse sample ideas','go:ideas',true)+'<p>Examples are separate from your saved requests.</p>'):
+      button('Start a new request','focus-draft',true)+
+      needs.map(t=>card(`<h2>One more detail needed</h2><p>${h(t.title)}</p>${button('Continue this request',`open:${t.id}`)}`)).join('')+
+      '<section class="stack" aria-labelledby="home-briefs"><h2 id="home-briefs">Available briefs from your topics</h2><p class="small muted">A starting point from each topic. Open a topic to see its history.</p>'+ (available.length?available.map(({t,b})=>card('<p class="eyebrow">'+h(t.title)+'</p><h3>'+h(b.title)+'</h3><p class="pill">'+h({sufficient:'What we found',partial:'Some questions remain',inconclusive:'No conclusion'}[b.assessment])+' · '+(b.needVersion===t.needVersion?'Current request':'Earlier request version')+'</p>'+button('Read this brief','home-read:'+t.id+'~'+b.id,true))).join(''):'<p>No available briefs to show. A saved interest does not guarantee a new brief. Check a topic for its current status.</p>')+'</section>'+ '<h2 class="section">Start a new request</h2>'+composer)+
+      button('How PIB works · revisit the sample','go:ideas',true)+'<h2 class="section">Things you follow</h2><div class="stack">'+(authorized.length?authorized.slice(0,2).map(topicCard).join(''):empty?'<p>You have no saved requests yet.</p>':'<p>No topics are available in this view. Access may have changed.</p>')+'</div>';
   }
   function following() {
     return head('Following','Your interests, at a glance.', 'One-time questions and ongoing interests live here. Open a topic to check its actual update status.') +
@@ -337,13 +393,15 @@
       select('questionState','Simulate supplied question',[['single','Single choice or text'],['multiple','Multiple choice or text'],['text','Text only'],['choices','Choices only; no text'],['optional','Skip permitted']],t.question?.kind||'single')+
       (b ? select('resourceState','Selected published brief viewing grant',[['available','Available'],['revoked','Revoked access'],['expired','Retention/access ended']],b.grant) : '')+
       (thread ? select('threadState','Selected conversation state/grant',[['active','Active'],['unavailable','Execution unavailable'],['running','In progress'],['expired','Viewing permission expired'],['revoked','Viewing permission revoked'],['closed','Closed'],['removed','Removed']],thread.state) : '') : '';
-    return `<details class="review"${state.expanded ? ' open' : ''}><summary>Design review scenarios · outside consumer navigation</summary><p>All events are invented. Attempt status, published-brief access and conversation grants are separate. Controls apply only to the selected topic/brief/thread; global ongoing-check availability is labelled separately.</p><div class="grid">${resourceControls}${select('knowledgeState','Information availability',[['available','Available'],['empty','Empty'],['unavailable','Unavailable']],state.knowledge)}${select('correctionState','Correction outcome',[['none','No review'],['pending','Pending'],['accepted','Applied'],['unchanged','No change'],['failed','Failed'],['denied','Privacy refused']],state.review)}${select('errorState','Interruption',Object.entries(errors).map(([k,v])=>[k,v[0]+' ('+k+')']),state.error)}</div><label class="check"><input id="operator" type="checkbox"${state.operator ? ' checked' : ''}> Ongoing checks enabled globally</label>${t ? '<label class="check"><input id="eligible" type="checkbox"'+(t.eligible ? ' checked' : '')+'> Service confirms this topic’s new attempt is eligible</label>' : ''}${actions(button('Show interruption','show-error',true)+button('Empty Following','empty',true)+button('Low-fidelity layout','wire',true)+button('RTL layout fixture','rtl',true)+button('Expand text fixture','expand-text',true)+(t?.state==='saved'&&t.briefs.length&&t.grant==='available' ? button('Simulate a current published brief','publish-current',true) : ''))}<p>Reload resets the demo. Persistent sessions, actual authority, retention, financial gates and network recovery remain implementation dependencies.</p></details>`;
+    return `<details class="review"${state.expanded ? ' open' : ''}><summary>Design review scenarios · outside consumer navigation</summary><p>All events are invented. Attempt status, published-brief access and conversation grants are separate. Controls apply only to the selected topic/brief/thread; global ongoing-check availability is labelled separately.</p><div class="grid">${state.route==='home'?select('homeFixture','Synthetic account contents (resets example topics)',[['returning','Returning: sample saved topics'],['empty','First request: no saved topics'],['no-briefs','Returning: no available briefs'] ],state.homeFixture):''}${resourceControls}${select('knowledgeState','Information availability',[['available','Available'],['empty','Empty'],['unavailable','Unavailable']],state.knowledge)}${select('correctionState','Correction outcome',[['none','No review'],['pending','Pending'],['accepted','Applied'],['unchanged','No change'],['failed','Failed'],['denied','Privacy refused']],state.review)}${select('errorState','Interruption',Object.entries(errors).map(([k,v])=>[k,v[0]+' ('+k+')']),state.error)}</div><label class="check"><input id="operator" type="checkbox"${state.operator ? ' checked' : ''}> Ongoing checks enabled globally</label>${t ? '<label class="check"><input id="eligible" type="checkbox"'+(t.eligible ? ' checked' : '')+'> Service confirms this topic’s new attempt is eligible</label>' : ''}${actions(button('Show interruption','show-error',true)+button('Empty Following','empty',true)+button('Low-fidelity layout','wire',true)+button('RTL layout fixture','rtl',true)+button('Expand text fixture','expand-text',true)+(t?.state==='saved'&&t.briefs.length&&t.grant==='available' ? button('Simulate a current published brief','publish-current',true) : ''))}<p>Reload resets the demo. Persistent sessions, actual authority, retention, financial gates and network recovery remain implementation dependencies.</p></details>`;
   }
-  const screens={landing,login,otp,home,following,topic:detail,clarify,capture,saved,edit,research,briefs,brief,sources,conversation,feedback,monitor,privacy,knowledge,correction,error:errorView,confirm};
+  const screens={landing,ideas,sample:sampleRequest,interpret:sampleInterpret,samplebrief:sampleBrief,samplefollow:sampleFollow,samplechecks:sampleChecks,start,login,otp,home,following,topic:detail,clarify,capture,saved,edit,research,briefs,brief,sources,conversation,feedback,monitor,privacy,knowledge,correction,error:errorView,confirm};
   function render() {
-    if(!state.signed && !['landing','login','otp','error'].includes(state.route)) state.route='login';
+    if(!state.signed && ![...guestRoutes,'login','otp','error'].includes(state.route)) state.route='login';
     if(!screens[state.route]&&!state.routeInvalid) state.route=state.signed ? 'home' : 'landing';
-    main.innerHTML=(state.notice ? `<div class="banner">${h(state.notice)}</div>` : '')+(routeAllowed() ? screens[state.route]() : unavailable())+(state.signed ? reviewControls() : '');
+    main.innerHTML=(state.notice ? `<div class="banner">${h(state.notice)}</div>` : '')+(routeAllowed() ? screens[state.route]() : unavailable())+(state.signed&&!guestRoutes.includes(state.route) ? reviewControls() : '');
+    document.body.classList.toggle('guest',guestRoutes.includes(state.route)||['login','otp'].includes(state.route));
+    document.body.classList.toggle('entry',['landing','ideas'].includes(state.route));
     document.body.classList.toggle('wire',state.wire); nav();
     document.title=`${main.querySelector('h1')?.textContent||'Your brief'} — Synthetic design demo`;
     document.querySelector('#announcer').textContent=state.notice;
@@ -366,7 +424,7 @@
     document.querySelector('#answer-group')?.removeAttribute('aria-invalid');
   }
   function clearProtected() {
-    Object.assign(state,{signed:false,topics:initialTopics(),topic:'loan',draft:'',email:'',correction:'',learn:false,use:false,review:'none',knowledge:'available',confirm:'',confirmContext:null,confirmSubmission:null,returnContext:null,routeInvalid:false});
+    Object.assign(state,{signed:false,topics:initialTopics(),topic:'loan',draft:'',email:'',correction:'',learn:false,use:false,review:'none',knowledge:'available',confirm:'',confirmContext:null,confirmSubmission:null,returnContext:null,routeInvalid:false,sampleId:'car',sampleProgress:{},entryReturn:'landing',homeFixture:'returning'});
   }
   function setConfirmation(value) {
     state.confirm=value;state.returnTo=state.route;state.confirmContext=routeContext();
@@ -375,6 +433,7 @@
   }
   function submit(kind) {
     if(!routeAllowed()) return;
+    if(kind==='start-auth'){if(!valid('draft'))return;state.draft=document.querySelector('#draft').value;return go(state.signed?'home':'login','Your request is still a draft. Nothing has been submitted.');}
     if(kind==='email') {if(!valid('email'))return;state.email=document.querySelector('#email').value;state.authError='';return go('otp');}
     if(kind==='otp') {if(!valid('code'))return;state.signed=true;state.authError='';return go('home','Demo sign-in complete. Review your draft before continuing.');}
     if(!state.signed) return;
@@ -415,9 +474,14 @@
   }
   function handle(action) {
     if(action==='skip-content') {main.focus();return;}
+    if(action==='focus-draft'){const el=document.querySelector('#draft');el?.scrollIntoView({block:'center'});el?.focus();return;}
     const [kind,value]=action.split(':');
     if(kind==='go')return go(value);
-    if(kind==='example') {state.draft=examples[Number(value)];return go(state.signed ? 'home' : 'login');}
+    if(kind==='sample-pick'&&sampleFixtures[value]) {state.sampleId=value;return go('sample');}
+    if(action==='sample-answer'){sampleProgress().answer=true;return render();}
+    if(action==='own-start'){if(state.route!=='start')state.entryReturn=state.route;return go('start');}
+    if(action==='start-auth')return submit('start-auth');
+    if(kind==='home-read') {const [topicId,briefId]=value.split('~'),t=state.topics.find(t=>t.id===topicId&&t.grant==='available'),b=t?.briefs.find(b=>b.id===briefId&&b.grant==='available');if(!state.signed||!b)return;state.topic=t.id;selectBrief(b.id);return go('brief');}
     if(kind==='open') {state.topic=value;return go('topic');}
     if(kind==='read') {
       if(!topic()||topic().grant!=='available')return render();
@@ -499,6 +563,8 @@
   });
   document.addEventListener('change',event=>{
     const el=event.target,t=topic(),b=selectedBrief(),thread=selectedThread();
+    if(el.name==='sampleChoice'){sampleProgress().choice=el.value;return;}
+    if(el.id==='homeFixture'){state.homeFixture=el.value;state.topics=el.value==='empty'?[]:initialTopics();state.topic='loan';if(el.value==='no-briefs')state.topics.forEach(t=>t.briefs=[]);return render();}
     if(el.name==='answerChoice'&&questionDraft()) {
       const d=questionDraft();d.choices=[...document.querySelectorAll('[name=answerChoice]:checked')].map(e=>e.value);clearAnswerError();return;
     }
@@ -529,6 +595,7 @@
     try{parts=hash.replace(/^#/,'').split('/').map(decodeURIComponent);}catch{return {valid:false};}
     const [route,id,briefId,version,threadId]=parts;
     if(parts.length>5||!Object.hasOwn(screens,route))return {valid:false,route,id};
+    if(['sample','interpret','samplebrief','samplefollow','samplechecks'].includes(route))return {valid:parts.length===2&&Object.hasOwn(sampleFixtures,id),route,sampleId:id};
     const effective=route==='confirm' ? state.returnTo : route;
     const topicRoutes=['topic','clarify','capture','saved','edit','research','briefs','monitor','brief','sources','conversation','feedback'];
     const briefRoutes=['brief','sources','conversation','feedback'];
@@ -549,6 +616,7 @@
     state.route=parsed.route||'unavailable';state.notice='';state.routeInvalid=!parsed.valid;
     // Validate before touching saved selections. A missing segment is never a selection instruction.
     if(!parsed.valid){state.topic=parsed.id||'';return render();}
+    if(parsed.sampleId)state.sampleId=parsed.sampleId;
     if(parsed.id)state.topic=parsed.id;
     if(parsed.brief){topic().selectedBrief=parsed.briefId;topic().selectedVersion=Number(parsed.version);if(parsed.threadId)selectedBrief().selectedThread=parsed.threadId;}
     render();

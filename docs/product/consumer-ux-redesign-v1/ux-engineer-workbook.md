@@ -1,10 +1,12 @@
-# UX Engineer workbook — candidate v0.5
+# UX Engineer workbook — candidate v0.6
 
-**DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.**
+**Current milestone: Issue #144, interactive example-led onboarding (candidate v0.6).** [Owner visual/product review pack, walkthrough, acceptance matrix and open decisions](onboarding-v0.6.md). Approved concept, design-only prototype; no production implementation or new broad review cycle.
 
-The [independent v0.4 review](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6655577347) closes R01–R09 within prototype scope. This final bounded correction targets R10 only; see [owner-aligned assignment](https://github.com/suyog19/personalized-information-brief/issues/140#issuecomment-6655679891) and [R10 evidence](correction-r10-v0.5.md). No owner acceptance or implementation authority is inferred.
+**DESIGN CANDIDATE — PENDING OWNER VISUAL/PRODUCT REVIEW.**
 
-Prepared 5 November 2026 for #140 and Draft PR #142. Design only. Includes prior corrections and the bounded R10 correction after independent v0.4 REVISE; this candidate is not independently re-reviewed, owner-accepted, usability-tested or implementation-ready.
+The [independent v0.4 review](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6655577347) closes R01–R09 within prototype scope. The prior bounded correction targeted R10 only; see [owner-aligned assignment](https://github.com/suyog19/personalized-information-brief/issues/140#issuecomment-6655679891) and [R10 evidence](correction-r10-v0.5.md). No owner acceptance or implementation authority is inferred.
+
+Prepared 5 November 2026 for #144, following #140, and Draft PR #142. Design only. Includes prior corrections and the bounded R10 correction after independent v0.4 REVISE; this candidate is not independently re-reviewed, owner-accepted, usability-tested or implementation-ready.
 
 ## Review pack
 
@@ -19,7 +21,7 @@ Prepared 5 November 2026 for #140 and Draft PR #142. Design only. Includes prior
 
 ## Task model and candidate decisions
 
-Tell: landing example or Home request → simulated OTP if needed → original draft → capture → supplied clarification → saved understanding → topic. No frequency wizard or automatic execution after example selection. Capture, investigation and monitoring remain distinct.
+Tell: guest prepared example without sign-in, or own-interest composer. The prepared sample goes through interpretation, partial brief and deterministic follow-up; optional following explanation starts no checks. Own user-entered draft goes through simulated OTP to editable Home, then explicit Continue to capture, clarification, saved understanding and topic. No example becomes a real request automatically. Capture, investigation and monitoring remain distinct.
 
 Discover: Following → topic → investigation status or topic brief history → sufficient/partial/inconclusive published brief → visible qualifications and source context. Withheld, failed, cancelled, inaccessible and no published result are separate states. Older request context remains visible.
 
@@ -31,7 +33,7 @@ Confirmations use full-page routes, ordinary keyboard focus and Back/cancel. Dra
 
 ## Walkthrough
 
-Use invented input only. Choose an example, enter `reader@example.test`, then any six digits. No email is sent; only format is checked. Home holds the exact chosen draft. Continue begins a local capture simulation. Capture outcome buttons explicitly simulate supplied questions, delays, failure and accepted results. A working item stays working when reopened; these are design-review controls, not consumer actions.
+Use invented input only. Samples require no login. For a personal draft choose Try with my own interest, enter invented text, Continue to sign in, use `reader@example.test` and any six digits. No email is sent. Home holds the exact user-entered draft; explicit Continue begins capture. For first/returning/no-brief Home comparisons use the labelled synthetic account-content selector on Home. See the current review pack for the full click path.
 
 Following → Home loan interest rates → Check investigation shows no work on read. Expand Design review scenarios to select research, monitoring, question, conversation, information, correction and error states. These controls are not future user settings. A new manual research attempt requires the separate eligible fixture setting. Brief and conversation grant controls are independent of research-attempt status; use the explicit resource controls for revoked/expired access.
 

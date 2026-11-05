@@ -1,15 +1,22 @@
-# Copy and behavior catalogue — candidate v0.4
+# Copy and behavior catalogue — candidate v0.6
 
-**DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.**
+**Current milestone: Issue #144, interactive example-led onboarding (candidate v0.6).** [Owner visual/product review pack, walkthrough, acceptance matrix and open decisions](onboarding-v0.6.md). Approved concept, design-only prototype; no production implementation or new broad review cycle.
 
-The [independent v0.3 review](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654967243) closed R01 and R03–R07 within prototype scope and requested REVISE for remaining R02, new R08 and R09. See the [v0.4 correction record](correction-cycle-v0.4.md). This author does not claim independent acceptance of these corrections.
+**DESIGN CANDIDATE — PENDING OWNER VISUAL/PRODUCT REVIEW.**
+
+Prior correction history: [v0.4 record](correction-cycle-v0.4.md), [R10 record](correction-r10-v0.5.md) and [bounded R10 behavioral verification with provenance limitation](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6656112171). R01–R09 closures are preserved. No independent acceptance is newly claimed for this onboarding design.
 
 Use approved human-facing fields unchanged for questions, request descriptions, findings and qualifications. These strings describe presentation behavior, not a new semantic interpretation layer. Prototype scenarios are invented; no model writes UI copy on reads.
 
 | Context | Heading / message | Action / interaction rule |
 |---|---|---|
-| Landing | Make space for what matters. | Get started; examples labelled as requests, never sample live results |
-| Anonymous example | Review your draft after signing in. | Preserve exact text in the open tab; explicit submit after authentication |
+| Landing | Make space for what matters. | Understand something / stay informed / ideas; skip to own request above cards; prepared samples before sign-in |
+| Anonymous sample | Sample content - prewritten, not live research | Six prepared requests and answers, optional focus; no real submission or invented citation |
+| Own-interest handoff | What would you like to explore? | Blank editable composer; exact entered draft kept in open tab through OTP; sign-in then deliberate review/submit |
+| Following sample | Saved does not mean switched on. | No active checks; no notification promise; actual support and permissions gate controls |
+| Home returning | Available briefs from your topics | Needs-input first, authorized per-topic preview, top Start a new request shortcut; no read/unread or global latest claim |
+| Home no briefs | No available briefs to show. | No phantom updates; topic status/history fallback |
+| Home first request | Start with something that matters to you. | Loaded empty collection only; guidance, composer and How PIB works revisit |
 | Email | Sign in with an email code. | Email address; Continue; enter/paste allowed; required valid format |
 | Code invalid / expired | That code did not work. / That code has expired. | Check or request new code; no raw IAM details |
 | Account unavailable | We could not complete sign-in for this account. | Check address or use approved account support path; do not promise account provisioning |

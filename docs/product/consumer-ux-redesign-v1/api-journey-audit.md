@@ -1,8 +1,10 @@
-# Product feasibility and journey coverage — candidate v0.5
+# Product feasibility and journey coverage — candidate v0.6
 
-**DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.**
+**Current milestone: Issue #144, interactive example-led onboarding (candidate v0.6).** [Owner visual/product review pack, walkthrough, acceptance matrix and open decisions](onboarding-v0.6.md). Approved concept, design-only prototype; no production implementation or new broad review cycle.
 
-The [independent v0.4 review](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6655577347) closes R01–R09 within prototype scope. This bounded v0.5 correction targets R10 only; see the [R10 record](correction-r10-v0.5.md). No independent R10 closure or design acceptance is claimed.
+**DESIGN CANDIDATE — PENDING OWNER VISUAL/PRODUCT REVIEW.**
+
+The [independent v0.4 review](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6655577347) closes R01–R09 within prototype scope. The prior bounded v0.5 correction targeted R10 only; see the [R10 record](correction-r10-v0.5.md). No independent R10 closure or design acceptance is claimed.
 
 Designer audit, 5 November 2026. Not an independent review or proof of deployed availability.
 Baseline: `137a302642fbdaa46518010b4f8c26eed14524c0` (the branch's application code and fetched `origin/main` match). All 46 original IDs are retained. No frozen evaluations, private records or live services were read.
@@ -29,11 +31,11 @@ Every supported P0 has an inspectable design state. **S** = supported interface,
 
 | ID | Evidence / capability | Screen and reproducible state | Coverage / remaining dependency |
 |---|---|---|---|
-| J01 | B / S | landing → example; invented label before selection | Covered; working brand needs owner decision |
+| J01 | B / S + synthetic onboarding | landing → example; invented label before selection | Covered; working brand needs owner decision; v0.6 O01-O03 guest sample before sign-in |
 | J02 | B,I / S | login → otp; invalid/expired/limited/unavailable scenarios | Covered visually; real IAM and resend timing untested |
-| J03 | B / P | landing example → sign-in → exact Home draft → explicit Continue | Covered within tab; anonymous handoff across reload needs privacy/storage decision; no automatic create |
+| J03 | B / P | guest own-interest draft → sign-in → exact Home draft → explicit Continue | Covered within tab; v0.6 O04-O05 explicit own composer and OTP handoff; across reload needs privacy/storage decision; no automatic create |
 | J04 | I / P | privacy session explanation; interruption 401; anonymous reload | Blocked for implementation by #143; 30 days never claimed live |
-| J05 | A,B / S | home with pending detail; empty Following → Home | Covered; no aggregated latest-result promises |
+| J05 | A,B / S | home with pending detail; empty Following → Home | Covered; v0.6 O06 needs-input + authorized per-topic previews; no aggregated latest-result or newness promises |
 | J06 | A / S | Home → Continue → capture; one local item | Covered; original text kept; request maximum must match 8,000-character contract; uncertain create reconciliation before repeat remains an integration requirement |
 | J07 | A,B / S | supplied clarify; single/multiple/choices-only/text/skip; per-question drafts, error group and focus | Covered; question identity, exact supplied choices and constraints must be transported unchanged; no invented semantic options in application |
 | J08 | A,B / S | capture → Request saved → saved understanding → topic | Covered; intentionally no automatic research/monitor activation |

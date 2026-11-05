@@ -1,8 +1,10 @@
-# Consumer design system — candidate v0.4
+# Consumer design system — candidate v0.6
 
-**DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.**
+**Current milestone: Issue #144, interactive example-led onboarding (candidate v0.6).** [Owner visual/product review pack, walkthrough, acceptance matrix and open decisions](onboarding-v0.6.md). Approved concept, design-only prototype; no production implementation or new broad review cycle.
 
-The [independent v0.3 review](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654967243) closed R01 and R03–R07 within prototype scope and requested REVISE for remaining R02, new R08 and R09. See the [v0.4 correction record](correction-cycle-v0.4.md). This author does not claim independent acceptance of these corrections.
+**DESIGN CANDIDATE — PENDING OWNER VISUAL/PRODUCT REVIEW.**
+
+Prior correction history: [v0.4 record](correction-cycle-v0.4.md), [R10 record](correction-r10-v0.5.md) and [bounded R10 behavioral verification with provenance limitation](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6656112171). R01–R09 closures are preserved. No independent acceptance is newly claimed for this onboarding design.
 
 Design intent: a calm reading experience organized around Tell → Discover → Explore. A visible next action takes priority over counts or diagnostics. “Your brief” remains a working name. This is a proposed consumer system, not a change to `web/` or the admin UI.
 
@@ -24,6 +26,8 @@ Design intent: a calm reading experience organized around Tell → Discover → 
 | Space | 4/8/12/16/24/32/48px intent; 14px grid gaps; 16px mobile shell; 24px desktop shell |
 | Shape | 18px panels, 12px controls, thin dividers, subtle panel shadow |
 | Measure | Shell 1,220px max; content 850px, reading roughly 65–75 characters per line; no full-width paragraphs on large monitors |
+
+Guest onboarding exceptions: landing/ideas use a three-card desktop entry composition, stacked below 560px; sample reading is bounded to 760px. Guest screens hide the rail/bottom bar even when revisited signed-in; Exit sample returns to Home. Native radio choices and prepared-answer buttons retain per-sample state; do not connect them to conversation submission. See O01-O08 in the review pack.
 
 Mobile is the primary composition. Up to 560px, all content stacks; controls wrap without truncation; confirmations can occupy full width. Between 561–840px, shell stays one column, example grid may have two columns. Above 840px, a 204px side navigation and 30px gap appear. No separate semantic model at desktop widths. On mobile, bottom navigation exposes Home, Following and Account & privacy. Reserve 96px bottom space and safe-area inset; actions stay in flow so the software keyboard does not cover a sticky submit bar. The header's demo badge moves to its own row on narrow screens.
 

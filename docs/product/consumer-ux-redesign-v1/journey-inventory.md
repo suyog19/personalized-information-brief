@@ -1,8 +1,10 @@
-# Consumer UX Journey Inventory & Acceptance Matrix (Candidate v0.4)
+# Consumer UX Journey Inventory & Acceptance Matrix (Candidate v0.6)
 
-**DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.**
+**Current milestone: Issue #144, interactive example-led onboarding (candidate v0.6).** [Owner visual/product review pack, walkthrough, acceptance matrix and open decisions](onboarding-v0.6.md). Approved concept, design-only prototype; no production implementation or new broad review cycle.
 
-The [independent v0.3 review](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654967243) closed R01 and R03–R07 within prototype scope and requested REVISE for remaining R02, new R08 and R09. See the [v0.4 correction record](correction-cycle-v0.4.md). This author does not claim independent acceptance of these corrections.
+**DESIGN CANDIDATE — PENDING OWNER VISUAL/PRODUCT REVIEW.**
+
+Prior correction history: [v0.4 record](correction-cycle-v0.4.md), [R10 record](correction-r10-v0.5.md) and [bounded R10 behavioral verification with provenance limitation](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6656112171). R01–R09 closures are preserved. No independent acceptance is newly claimed for this onboarding design.
 
 The original 46-journey discovery inventory below is preserved for traceability. Its “redesign/new” dispositions describe the original assignment, not current completion. The authoritative updated screen/state mapping and capability audit for every J01–J46 is [candidate coverage](api-journey-audit.md). Read that table for designed coverage, remaining gaps and implementation dependencies. No independent acceptance is inferred.
 

@@ -1,40 +1,41 @@
-# Designer verification — bounded R10 candidate v0.5
+# Author verification — example-led onboarding v0.6
 
-**DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.**
+**DESIGN CANDIDATE — PENDING OWNER VISUAL/PRODUCT REVIEW.** Issue #144 approves the onboarding concept, not these final screens or production implementation. No new broad independent review is requested. [Visual pack, walkthrough, O01–O08 matrix and four owner decisions](onboarding-v0.6.md).
 
-5 November 2026. Author QA for [owner assignment](https://github.com/suyog19/personalized-information-brief/issues/140#issuecomment-6655679891), addressing only R10 from [independent v0.4 review](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6655577347). R01–R09 remain closed within that review's synthetic prototype scope. No independent verdict or owner acceptance is claimed here. The immutable new SHA is recorded in PR #142 and the #140/#141 handoff.
+## Commands and results
 
-## Reproduction and commands
-
-With the existing `web/node_modules`, local Chrome and original Git object, from repository root:
+From repository root, using existing `web/node_modules` and local Chrome:
 
 ```powershell
 node --check docs/product/consumer-ux-redesign-v1/prototype/prototype.js
 node --check docs/product/consumer-ux-redesign-v1/prototype/check-prototype.cjs
-node --check docs/product/consumer-ux-redesign-v1/prototype/r10-regressions.cjs
-node docs/product/consumer-ux-redesign-v1/prototype/r10-regressions.cjs --record
+node --check docs/product/consumer-ux-redesign-v1/prototype/onboarding-regressions.cjs
 node docs/product/consumer-ux-redesign-v1/prototype/check-prototype.cjs
 git diff --check
 ```
 
-The standalone R10 script extracts immutable v0.4 Git bytes at `9773ed1f0fa0d54e80de4058160bf700de43c8ae` into a checked OS temp directory, reproduces all three stale-state failures at all three widths, and removes only that temporary directory. No installs or service calls. [Before report](evidence/v0.5/r10-before.json): nine traces of one finding, 11 assertions, zero external requests/page errors.
+**PASS: 1,717 browser assertions = 185 baseline + 605 correction + 548 v0.4 + 194 R10 + 185 onboarding**, Chrome **156.0.8078.81**, at **1440/360/320px**. **Zero external HTTP requests and JavaScript page errors.** [Actual combined results](evidence/v0.6/browser-results.json); [source/evidence SHA-256 manifest](evidence/v0.6/sha256.json).
 
-## Corrected-candidate results
+The existing R01–R07, v0.4 R02/R08/R09 and R10 modules are unchanged. The original runner's initial example→immediate-login sequence is intentionally replaced by a user-entered own-interest draft→sign-in sequence: the approved concept now allows samples before authentication, and forbids blindly making an example a real request. Its exact draft-preservation assertion remains. The atlas count intentionally rises from 22 to 30 compositions. No state/privacy/admission expectation was weakened. All prior verification/evidence files remain historical and unchanged; [v0.5 verification archived byte-identically](verification-v0.5.md).
 
-- **1,532 browser assertions PASS = 185 original + 605 correction + 548 targeted v0.4 + 194 focused R10**, Chrome **156.0.8078.81**, widths **1440, 360, 320**. All previous 1,338 assertions and their expectations retained. [Combined results](evidence/v0.5/browser-results.json).
-- R10 group verifies Closed / Execution unavailable / In progress after confirmation, immediate removal of stale eligibility, redelivery of the old DOM action, no new turn/receipt or state overwrite, safe draft recovery, restoration to Active still requiring fresh review, and exactly one valid renewed request.
-- Direct negatives preserve Removed / Expired / Revoked / brief loss / topic loss clearing. Positive historical investigation still requires explicit consent; repeated confirmation cannot create another turn. Existing suites retain exact cross-resource identity, text/mode limits, navigation, input preservation and monitoring history checks.
-- Syntax, whitespace, all 46 journey IDs exactly once, local Markdown targets, no network/persistent-storage APIs, all 22 wireframe compositions, reflow/single-heading/RTL/expanded-text checks pass. Static checks are separate from the assertion count.
-- **Zero external HTTP requests and zero JavaScript page errors.** Source/evidence SHA-256 manifest: [hashes](evidence/v0.5/sha256.json). New evidence is isolated to v0.5; prior evidence remains unchanged. [Prior verification](verification-v0.4.md) is archived unchanged.
+New acceptance scenarios in [onboarding-regressions.cjs](prototype/onboarding-regressions.cjs):
 
-The [R10 correction record](correction-r10-v0.5.md) maps root cause, correction, tests and limitations. The first mobile reproduction probe was intercepted by fixed navigation; it now redelivers the stale DOM event without pointer-layout dependence. An initial after-run probe incorrectly searched page text for a textarea value; it now checks the actual input value. Neither test-tool issue was treated as a candidate defect. The complete suite was rerun after corrections.
+- Guest can finish all six finite prepared examples without authentication, with optional focus, visible partial/uncertainty/source-placeholder labels and deterministic follow-up. No real citations or external source links. Prepared radio/answer controls work with Space/Enter; one h1 and narrow reflow checks apply.
+- Exact sample selection survives browser Back/Forward and remains isolated from other examples. Own-interest composer starts blank and preserves the user's full draft across leaving email/code, trying another sample, sign-in and How PIB works revisit.
+- Only explicit Continue on signed-in Home creates capture. Sign-in starts no research or monitoring. Recurring explanation states no active checks and no alerts/email/push promise. Signing out and Back do not reveal a protected request; reload restores neither draft nor session.
+- Returning Home opens the exact authorized topic/brief, suppresses revoked briefs and unavailable topics, supplies a same-topic available alternative, and shows a truthful no-brief state. The start-new shortcut focuses the composer without navigation. Empty-account Home shows first-task guidance and sample revisit; no telemetry-based new-user inference.
+- Existing bounded state/resource/draft/monitor-history and R10 stale-admission regressions run as compatibility checks, not a new review/discovery campaign.
 
-## Visual inspection and limits
+The suite also validates local Markdown targets, all 46 original journey IDs exactly once, no network/persistent-storage APIs, original reflow/RTL/expanded-text checks and the 30-pair atlas. Static checks are separate from browser assertion counts. All new captures/results are isolated to `evidence/v0.6/`.
 
-Author inspected blocked-confirmation captures at [1440](evidence/v0.5/r10-blocked-1440.png) and [320](evidence/v0.5/r10-blocked-320.png): truthful closed-state explanation, safe question text, no confirmation action, readable wrapping and a return control. A [360 capture](evidence/v0.5/r10-blocked-360.png) is also recorded. Full-page mobile screenshots place fixed navigation at the viewport boundary; they do not establish physical-device or keyboard usability.
+## Author visual check and limitations
 
-This is an in-memory synthetic fixture, not proof of server authorization, actual concurrency, durable idempotency, revision conflict handling, retention, real API/IAM, financial admission or provider behavior. No paid/provider operation, production data, backend/admin/IAM change, deployment or merge. Real #143 session integration and security gates remain separate. No participant usability study, screen-reader speech, switch input, high-contrast/zoom, touch keyboard, Safari/Firefox or translation validation is claimed. Application Ruff/mypy/pytest/Vitest/TypeScript, PostgreSQL/Dapr, Foundation and fresh-clone readiness suites were not run for this prototype-only correction.
+Author inspected new landing, sample brief and both Home layouts at desktop/mobile sizes. Three entry cards become a single stack; a skip action precedes them. Samples have a bounded reading column and no signed-in navigation. Safe own-draft copy and sample/real boundaries remain visible. The full [visual pack](onboarding-v0.6.md) includes request/interpretation, follow-up, following, ideas, draft, sign-in/code, empty, returning and no-brief Home captures at all three widths. Screenshots blur the active element for visual co-review; keyboard operation is separately tested. Fixed mobile navigation in full-page captures appears at the original viewport boundary. This is not a physical-device or virtual-keyboard test.
 
-## Bounded handoff
+No participant study or proof ordinary users understand PIB is claimed. No AT speech/switch input, high contrast, browser zoom, native translation, Safari/Firefox or complete WCAG conformance evidence. Those require actual testing. No live API/IAM/provider/model/paid operation, production data, source rights verification or financial admission. Synthetic fixtures do not prove durable idempotency, actual authorization/revocation/concurrency, retention or real interruption recovery.
 
-Ready to request separate **R10 verification and directly impacted regressions only**, under #141. Preserve R01–R09 closure unless contrary evidence appears. Critical new evidence must be visible; noncritical polish belongs in the product/implementation backlog. After that check, stop prototype iteration and move to owner-led hands-on product/visual UX review of first-time understanding, navigation, trust, readability, clarity and mobile use. Keep #142 draft/unmerged. This is not acceptance or production implementation approval.
+Home previews are a proposed client composition of topic-scoped interfaces, not a new global feed. Real pagination/loading/error/latency behavior, draft recovery across reload, #143 existing Platform IAM sessions/security, separate consumer/admin frontend artifacts and runtime integration remain engineering dependencies. No production application, backend, IAM, admin, configuration, migration, dependency, merge or deployment changed. Application Ruff/mypy/pytest/Vitest/TypeScript, PostgreSQL/Dapr, Foundation and fresh-clone suites were not run for this design-only change.
+
+R01–R09 prior closures are preserved. The bounded R10 behavioral PASS and its same-agent reviewer-provenance limitation remain recorded in [Issue #141](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6656112171); no separate-person acceptance is invented here.
+
+Stop at owner hands-on visual/product review. No implementation or new unrestricted prototype review cycle.

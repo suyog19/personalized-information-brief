@@ -8,7 +8,7 @@ const {createHash} = require('node:crypto');
 const { chromium } = createRequire(path.resolve('web/package.json'))('@playwright/test');
 const root = __dirname;
 const url = pathToFileURL(path.join(root,'index.html')).href;
-const evidence = path.join(root,'..','evidence','v0.5');
+const evidence = path.join(root,'..','evidence','v0.6');
 const failures = [];
 let assertions = 0;
 function check(value,message) { assertions++; assert.ok(value,message); }
@@ -40,11 +40,11 @@ function check(value,message) { assertions++; assert.ok(value,message); }
   };
   try {
     await page.goto(url);
-    await action('example:2'); await page.locator('#email').fill('reader@example.test');
+    await action('own-start'); await page.locator('#draft').fill('Find reliable guidance for growing tomatoes in containers.'); await action('start-auth'); await page.locator('#email').fill('reader@example.test');
     await action('email'); await page.locator('#code').fill('12'); await action('verify');
     check(await page.locator('#code').count() === 1,'Invalid OTP format stays on form');
     await page.locator('#code').fill('123456'); await action('verify');
-    check(await page.locator('#draft').inputValue() === 'Find reliable guidance for growing tomatoes in containers.','Example preserved through simulated sign-in');
+    check(await page.locator('#draft').inputValue() === 'Find reliable guidance for growing tomatoes in containers.','User-entered draft preserved through simulated sign-in');
     check(!(await page.locator('#side').innerText()).includes('Updates'),'No unsupported global Updates navigation');
     await action('create'); check((await text()).includes('Understanding your request'),'Capture is separate from research');
     await action('capture-question'); await scenario('questionState','multiple');
@@ -148,7 +148,7 @@ function check(value,message) { assertions++; assert.ok(value,message); }
     check(await page.locator('[data-action=message]').isDisabled(),'Execution unavailable prevents sending');
     const atlas = await context.newPage();
     await atlas.goto(pathToFileURL(path.join(root,'wireframes.html')).href);
-    check(await atlas.locator('#atlas section').count() === 22,'All 22 wireframe compositions rendered');
+    check(await atlas.locator('#atlas section').count() === 30,'All 30 wireframe compositions rendered');
     await atlas.setViewportSize({width:1440,height:1000});
     await atlas.screenshot({path:path.join(evidence,'wireframes-1440.png')});
     await atlas.close();
@@ -157,6 +157,7 @@ function check(value,message) { assertions++; assert.ok(value,message); }
     const corrections=await require('./correction-regressions.cjs')(browser,root,evidence);
     const targeted=await require('./targeted-regressions-v0.4.cjs')(browser,root,evidence);
     const r10=await require('./r10-regressions.cjs')(browser,root,evidence);
+    const onboarding=await require('./onboarding-regressions.cjs')(browser,root,evidence);
     const pack=path.join(root,'..');let localLinks=0;
     for(const name of fs.readdirSync(pack).filter(n=>n.endsWith('.md'))) {
       const content=fs.readFileSync(path.join(pack,name),'utf8');
@@ -168,7 +169,7 @@ function check(value,message) { assertions++; assert.ok(value,message); }
     const ids=[...fs.readFileSync(path.join(pack,'api-journey-audit.md'),'utf8').matchAll(/^\| (J\d\d) \|/gm)].map(m=>m[1]);
     assert.deepEqual(ids,Array.from({length:46},(_,i)=>'J'+String(i+1).padStart(2,'0')),'All journey IDs preserved once');
     assert.ok(!/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|localStorage|sessionStorage)\s*[.(]/.test(fs.readFileSync(path.join(root,'prototype.js'),'utf8')),'No network or persistent browser-storage APIs in prototype');
-    const result={result:'PASS',existingAssertions:assertions,correctionAssertions:corrections.assertions,targetedAssertions:targeted.assertions,r10Assertions:r10.assertions,totalAssertions:assertions+corrections.assertions+targeted.assertions+r10.assertions,correctionGroups:corrections.groups,targetedGroups:targeted.groups,r10Groups:r10.groups,staticChecks:{localMarkdownTargets:localLinks,journeyIds:46,noNetworkOrPersistentStorageAPIs:true},browser:await browser.version(),viewports:[1440,360,320],externalRequests:external.length+corrections.externalRequests+targeted.externalRequests+r10.externalRequests,pageErrors:failures.length+corrections.pageErrors.length+targeted.pageErrors.length+r10.pageErrors.length};
+    const result={result:'PASS',existingAssertions:assertions,correctionAssertions:corrections.assertions,targetedAssertions:targeted.assertions,r10Assertions:r10.assertions,onboardingAssertions:onboarding.assertions,totalAssertions:assertions+corrections.assertions+targeted.assertions+r10.assertions+onboarding.assertions,correctionGroups:corrections.groups,targetedGroups:targeted.groups,r10Groups:r10.groups,onboardingGroups:onboarding.groups,staticChecks:{localMarkdownTargets:localLinks,journeyIds:46,noNetworkOrPersistentStorageAPIs:true},browser:await browser.version(),viewports:[1440,360,320],externalRequests:external.length+corrections.externalRequests+targeted.externalRequests+r10.externalRequests+onboarding.externalRequests,pageErrors:failures.length+corrections.pageErrors.length+targeted.pageErrors.length+r10.pageErrors.length+onboarding.pageErrors.length};
     fs.writeFileSync(path.join(evidence,'browser-results.json'),JSON.stringify(result,null,2)+'\n');
     const digest=filename=>createHash('sha256').update(fs.readFileSync(filename)).digest('hex');
     const sourceDigests=Object.fromEntries(fs.readdirSync(root).sort().filter(n=>fs.statSync(path.join(root,n)).isFile()).map(n=>[n,digest(path.join(root,n))]));
