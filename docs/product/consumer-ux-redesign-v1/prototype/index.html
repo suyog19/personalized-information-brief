@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>PIB — Consumer experience prototype</title>
+  <style>
+    :root { --ink:#1e3433;--sub:#5b6c68;--soft:#edf2ed;--paper:#f7f8f5;--white:#fff;--accent:#245f58;--line:#d7e0d9;--focus:#f0a647;--red:#8c3d38;--radius:18px;--shadow:0 12px 34px rgba(34,60,52,.07); }
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}a{color:var(--accent);text-underline-offset:3px}
+    :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+    .skip{position:absolute;left:-999px;top:5px}.skip:focus{left:8px;z-index:10;background:white;padding:10px}
+    .top{display:flex;align-items:center;justify-content:space-between;padding:17px 24px;max-width:1220px;margin:auto;gap:16px}
+    .brand{font-weight:750;letter-spacing:-.04em;font-size:1.2rem;text-decoration:none;color:var(--ink)}
+    .brand .mark{display:inline-grid;place-items:center;border-radius:12px;width:35px;height:35px;margin-right:8px;background:var(--ink);color:white;letter-spacing:0}
+    .eyebrow{font-size:.77rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}
+    .shell{max-width:1220px;margin:0 auto;padding:0 24px 96px;display:grid;grid-template-columns:204px minmax(0,1fr);gap:30px}
+    .nav{align-self:start;position:sticky;top:18px;display:grid;gap:6px;padding-top:27px}
+    .nav button{display:flex;align-items:center;gap:12px;text-align:left;background:transparent;color:var(--ink);border:0;border-radius:12px;padding:12px 14px}
+    .nav button[aria-current=page]{background:#e4efe9;font-weight:700}
+    .nav .quiet{margin-top:12px}
+    .main{max-width:850px;width:100%;padding-top:25px;min-width:0}.main.narrow{max-width:670px}
+    h1{font-size:clamp(2rem,4.1vw,3.1rem);line-height:1.14;letter-spacing:-.045em;margin:8px 0 18px}h2{font-size:1.5rem;line-height:1.25;letter-spacing:-.03em;margin:0 0 12px}h3{font-size:1.12rem;margin:0 0 8px}.lead{font-size:1.18rem;color:var(--sub);max-width:630px;margin:0 0 25px}
+    p{margin:8px 0 14px}.muted{color:var(--sub)}.small{font-size:.88rem}.card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.triple{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .stack{display:grid;gap:14px}.between{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.section{margin:27px 0}
+    .button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 17px;min-height:46px;border:1px solid var(--accent);border-radius:12px;color:white;background:var(--accent);font-weight:650;text-decoration:none}
+    .button.secondary{background:white;color:var(--ink);border-color:var(--line)}.button.ghost{border-color:transparent;background:transparent;color:var(--accent)}.button.danger{background:var(--red);border-color:var(--red)}
+    .pill{display:inline-block;padding:4px 11px;font-size:.81rem;border:1px solid var(--line);border-radius:100px;background:var(--soft);color:var(--ink)}
+    .field{display:block;margin:14px 0 8px;font-weight:700}.textbox{width:100%;border:1px solid #91a69c;border-radius:12px;padding:14px;background:white;color:var(--ink)}
+    textarea.textbox{resize:vertical;min-height:112px}.composer{padding:17px;background:white;border:1px solid #c8d8ce;border-radius:18px;box-shadow:var(--shadow)}
+    .composer textarea{border:0;outline-offset:5px;min-height:108px;padding:8px;width:100%;resize:vertical}
+    .item{width:100%;text-align:left;background:white;border:1px solid var(--line);border-radius:15px;padding:16px 18px;display:grid;gap:5px;color:var(--ink)}
+    .item:hover,.example:hover{border-color:var(--accent)}.example{cursor:pointer;min-height:155px;display:grid;align-content:space-between;gap:14px;text-align:left}
+    .article p{line-height:1.7}.article h2{margin-top:25px}.article li{margin:8px 0}.article summary{cursor:pointer;font-weight:650;padding:9px 0}
+    .banner{border:1px solid #abc9b7;background:#edf7ed;padding:12px 16px;border-radius:12px;margin-bottom:20px}
+    .warning{border:1px solid #e5cd99;background:#fff8e7;padding:12px 16px;border-radius:12px;margin:16px 0}
+    .rule{height:1px;background:var(--line);margin:22px 0}.radio{display:block;margin:9px 0;border:1px solid var(--line);padding:13px;border-radius:12px;background:white}
+    .check{display:flex;align-items:flex-start;gap:12px;padding:16px;background:white;border:1px solid var(--line);border-radius:12px}.check input{width:20px;height:20px;flex-shrink:0}
+    .footer{max-width:1220px;margin:auto;padding:20px 24px;font-size:.82rem;color:var(--sub)}
+    .demo{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fdf2dc;border:1px solid #ecd4a8;border-radius:100px;font-size:.76rem;font-weight:650}
+    .bottom{display:none}.hidden{display:none!important}
+    @media(max-width:840px){.shell{grid-template-columns:1fr}.nav{display:none}.main{max-width:100%;padding-top:12px}.grid.triple{grid-template-columns:1fr 1fr}.bottom{display:flex;justify-content:space-evenly;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);z-index:8;padding:6px 0 max(6px,env(safe-area-inset-bottom))}.bottom button{min-height:48px;border:0;background:transparent;color:var(--ink);padding:8px 10px;font-size:.86rem}.bottom button[aria-current=page]{font-weight:750;color:var(--accent)}}
+    @media(max-width:560px){.top,.shell{padding-left:16px;padding-right:16px}.grid,.grid.triple{grid-template-columns:1fr}.top{gap:8px}.demo{font-size:.65rem;padding:5px 8px}.card{padding:18px}h1{font-size:2.1rem}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a href="#landing" class="brand" id="brand"><span class="mark" aria-hidden="true">✳</span> Your brief</a>
+  <span class="demo">SYNTHETIC UX PROTOTYPE</span>
+  <button id="accountTop" class="button secondary">Account</button>
+</header>
+<div class="shell">
+  <nav id="side" class="nav" aria-label="Primary"></nav>
+  <main id="main" class="main" tabindex="-1"><noscript>Enable JavaScript to explore this prototype. No account or server is connected.</noscript></main>
+</div>
+<nav id="bottom" class="bottom" aria-label="Mobile navigation"></nav>
+<footer class="footer">This prototype uses invented examples and temporary in-memory state. Nothing is researched, saved, transmitted, or authenticated.</footer>
+<script>
+(function(){
+"use strict";
+const main=document.getElementById("main");
+const state={signedIn:false,route:"landing",draft:"",example:"",email:"",topic:"loan",monitorPaused:false,monitorFinished:false,off:false,needsInput:false,feedback:"",info:"",learn:false,use:false,following:[
+  {id:"loan",title:"Home loan interest rates",summary:"Changes in borrowing rates that could affect repayments.",status:"Monitoring",when:"Every week"},
+  {id:"garden",title:"Growing vegetables in containers",summary:"Practical, well-supported advice for small spaces.",status:"Saved",when:"One-time"},
+  {id:"events",title:"Cultural events near me",summary:"Upcoming events in my area and how to attend.",status:"Needs your input",when:"As available"}
+],brief:"rates"};
+const examples=[
+  ["Stay informed","Keep me updated about important home loan interest rate changes.","♢"],
+  ["Follow an interest","Tell me about upcoming cultural events near me.","☼"],
+  ["Understand something","Find reliable guidance for growing tomatoes in containers.","✿"]
+];
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function h(s){return esc(s);}
+function go(page){state.route=page;state.info="";if(location.hash!=="#"+page)history.pushState(null,"","#"+page);render();}
+function btn(label,action,cls){return '<button class="button '+(cls||'')+'" data-action="'+action+'">'+h(label)+'</button>';}
+function header(ey,title,description){return '<p class="eyebrow">'+h(ey)+'</p><h1>'+h(title)+'</h1>'+(description?'<p class="lead">'+h(description)+'</p>':"");}
+function note(){return state.info?'<div class="banner" role="status">'+h(state.info)+'</div>':"";}
+function itemCard(t){const status=t.id==="loan"?(state.off?"Updates unavailable":state.monitorFinished?"Finished":state.monitorPaused?"Paused":"Monitoring"):t.status;return '<button class="item" data-action="open:'+t.id+'"><span class="between"><strong>'+h(t.title)+'</strong><span class="pill">'+h(status)+'</span></span><span class="muted small">'+h(t.summary)+'</span><span class="small muted">'+h(t.when)+'</span></button>';}
+function nav(){const name=[["home","Home","⌂"],["following","Following","▣"],["updates","Updates","▤"],["privacy","Account & privacy","◎"]];const tab=(x)=>'<button data-action="navigate:'+x[0]+'" '+(state.route===x[0]?'aria-current="page"':'')+'><span aria-hidden="true">'+x[2]+'</span> '+x[1]+'</button>';document.getElementById("side").innerHTML=state.signedIn?name.map(tab).join(""):"";document.getElementById("bottom").innerHTML=state.signedIn?name.slice(0,3).map(tab).join(""):"";document.getElementById("accountTop").textContent=state.signedIn?"Account":"Sign in";}
+function landing(){return header("Make room for what matters","Stay informed. Understand more.","Tell us what you care about. Explore a question now or follow something over time.")+
+  '<div class="between section">'+btn("Get started","login")+'<span class="small muted">Easy sign-in with an email code</span></div>'+
+  '<section class="section" aria-label="Examples"><h2>What could you explore?</h2><div class="grid triple">'+examples.map((e,i)=>'<button class="card example" data-action="example:'+i+'"><span class="eyebrow">'+h(e[0])+'</span><strong>'+h(e[1])+'</strong><span class="small muted">Try this example →</span></button>').join("")+'</div></section>'+
+  '<div class="card"><h3>A useful result, not a wall of information</h3><p>Read clear summaries, check sources, see what is uncertain, and ask questions. Some requests may need more detail or may not be available.</p></div>';}
+function login(){return header("Sign in","Good to see you","This prototype demonstrates the steps without sending any email or contacting a server.")+
+  '<div class="card stack"><label class="field" for="email">Email address</label><input class="textbox" id="email" type="email" autocomplete="email" placeholder="you@example.com" value="'+h(state.email)+'">'+
+  btn("Continue to email code","otp")+'<p class="small muted">Demo only. No message will be sent and no account will be created.</p></div>';}
+function otp(){return header("Sign in","Check your email","A real account would receive a one-time code. The button below simulates successful verification.")+
+  '<div class="card stack"><label class="field" for="otp">Email code (example)</label><input class="textbox" id="otp" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code">'+btn("Simulate successful sign-in","sign-in")+'<p class="small muted">No code verification occurs in this prototype.</p></div>';}
+function composer(){return '<form id="ask" class="composer"><label class="field" for="asktext">What would you like to know or follow?</label><textarea class="textbox" id="asktext" placeholder="Describe it in your own words…">'+h(state.draft)+'</textarea><div class="between"><span class="small muted">You can ask a question or follow a topic.</span><button type="submit" class="button">Continue →</button></div></form>';}
+function home(){return header("Home","What would you like to know?","Ask about something that matters to you, or keep up with an interest.")+note()+composer()+
+  '<section class="section"><h2>A few ideas</h2><div class="grid triple">'+examples.map((e,i)=>'<button class="item" data-action="fill:'+i+'"><strong>'+h(e[0])+'</strong><span class="muted small">'+h(e[1])+'</span></button>').join("")+'</div></section>'+
+  '<section class="section"><div class="between"><h2>Your next useful update</h2>'+btn("View all updates","navigate:updates","secondary")+'</div><div class="card"><span class="pill">Example result</span><h3 style="margin-top:12px">Home loan rates: a sample brief</h3><p class="muted">This invented example shows how a summary can be read with evidence and limitations.</p>'+btn("Read sample brief","brief:rates")+'</div></section>'+
+  '<section class="section"><div class="between"><h2>Things you follow</h2>'+btn("See all","navigate:following","secondary")+'</div><div class="stack">'+state.following.slice(0,2).map(itemCard).join("")+'</div></section>';}
+function following(){return header("Following","Things that matter to you","Open a topic to read updates or change what you want to follow.")+
+  '<div class="stack">'+state.following.map(itemCard).join("")+'</div><div class="section">'+btn("Follow something new","navigate:home")+'</div>';}
+function topic(){const t=state.following.find(x=>x.id===state.topic)||state.following[0];
+  const status=t.id==="loan"?(state.off?"Temporarily unavailable":state.monitorFinished?"Finished":state.monitorPaused?"Paused":"Keeping an eye on this"):t.id==="events"?"Needs another detail":"Saved request";
+  return btn("← Back to Following","navigate:following","ghost")+header("What you're following",t.title,t.summary)+note()+
+  '<div class="card stack"><div class="between"><span class="pill">'+h(status)+'</span><span class="small muted">'+h(t.when)+'</span></div><h3>What we understood</h3><p>'+h(t.summary)+'</p>'+btn("Change this request","edit")+'</div>'+
+  (t.id==="events"?'<section class="card section"><h2>One more detail</h2><p>Which area would you like to hear about?</p><label class="field" for="area">Your location or area</label><input class="textbox" id="area" placeholder="City, region or area">'+btn("Save answer","answer-location")+'</section>':
+  t.id==="loan"?'<section class="card section"><h2>Keeping up with this</h2><p>Example: review developments every week, when monitoring is available.</p>'+ 
+   (state.off?'<div class="warning">Updates are temporarily unavailable. Your request is still saved.</div>':'')+
+   '<div class="between">'+(!state.monitorFinished?btn(state.monitorPaused?"Resume":"Pause",state.monitorPaused?"resume":"pause","secondary"):"")+
+   btn(state.monitorFinished?"Reassess":"Finish following",state.monitorFinished?"reassess":"finish","secondary")+'</div>'+
+   '<p class="small muted">These controls change demonstration state only; no schedules run.</p></section>':"")+
+  '<section class="card section"><h2>Updates</h2><p class="muted">Example published brief with readable sources and uncertainty.</p>'+
+   btn("Read latest example",t.id==="garden"?"brief:garden":"brief:rates")+'</section>'+
+  '<section class="section">'+btn("Remove from Following","remove-confirm","ghost")+'</section>';}
+function updates(){return header("Updates","What we've found","Example articles arranged to make their current understanding and limitations easy to read.")+
+ '<div class="stack"><button class="item" data-action="brief:rates"><span class="pill">Illustrative · clear findings</span><strong>Home loan rates: how changes can affect repayments</strong><span class="muted">Summary, evidence dates and sources available in the reading view.</span></button>'+
+ '<button class="item" data-action="brief:garden"><span class="pill">Illustrative · some questions remain</span><strong>Container gardening: watering and soil basics</strong><span class="muted">An example of a partial answer with visible limitations.</span></button></div>'+
+ '<p class="small muted section">An actual cross-topic Updates feed needs an authorized aggregate Product API; this prototype contains only invented sample briefs.</p>';}
+function brief(){const garden=state.brief==="garden";
+ const title=garden?"Container gardening: what helps most?":"Home loan interest rates: understanding the impact";
+ return btn("← Back to Updates","navigate:updates","ghost")+header("Your updates",title,garden?"Sample partial answer":"Sample evidence-backed answer")+
+  '<article class="card article"><div class="between"><span class="pill">'+(garden?"Some questions remain":"What we found")+'</span><span class="small muted">Illustrative · 5 Nov 2026</span></div>'+
+  '<p class="small muted">Evidence checked through: 4 Nov 2026 (sample date, not real research)</p><h2>In brief</h2>'+
+  (garden?'<p>Watering needs vary by container size, temperature, plant type and soil. There is no universal daily amount.</p>':
+  '<p>Changes in lending rates can change monthly repayments, depending on the loan type, lender terms and reset schedule.</p>')+
+  '<h2>What matters</h2><ul>'+(garden?'<li>Drainage and consistent moisture are important practical factors.</li><li>Observe the soil rather than following a rigid daily watering rule.</li>':
+   '<li>Fixed and floating-rate loans can respond differently.</li><li>Check your actual loan agreement before estimating an impact.</li>')+'</ul>'+
+  '<div class="warning"><strong>What is still uncertain</strong><p>'+(garden?"This sample has no site-specific climate or plant details.":"This sample does not know your lender, loan balance or contract. It makes no claim about live interest rates.")+'</p></div>'+
+  '<details><summary>Sources and how to check them</summary><p>Illustrative references only. No web sources were retrieved for this demo. A real brief would contain validated source links, attribution and dates.</p></details>'+
+  '<details><summary>More explanation</summary><p>Relevant background can be expanded without overwhelming the main answer. Critical qualifications remain visible above.</p></details>'+
+  '<div class="rule"></div><h2>Explore further</h2><label class="field" for="followup">Ask about this brief</label><textarea id="followup" class="textbox" placeholder="What would you like to understand better?"></textarea><div class="between">'+btn("Ask a question","question")+' '+btn("Look into this further","investigate","secondary")+'</div>'+
+  '<div class="rule"></div><h3>Share feedback</h3><div class="between">'+btn("This was useful","feedback-useful","secondary")+btn("Report a problem","feedback-problem","secondary")+'</div>'+note()+'</article>';}
+function privacy(){return header("Account & privacy","Your information, your choice","Choose how much PIB should remember and use, and review what you've shared.")+note()+
+ '<section class="stack"><div class="card"><h2>Personalization</h2><p class="muted">Both options are independent and off unless you enable them.</p>'+
+ '<label class="check"><input type="checkbox" id="learn" '+(state.learn?"checked":"")+'><span><strong>Remember useful context</strong><br><span class="small muted">Allow eligible interactions to contribute to what the product remembers.</span></span></label>'+
+ '<label class="check" style="margin-top:10px"><input type="checkbox" id="use" '+(state.use?"checked":"")+'><span><strong>Use remembered context</strong><br><span class="small muted">Use saved context to make future answers more relevant.</span></span></label></div>'+
+ '<div class="card"><h2>What is remembered</h2><p class="muted">No real personal knowledge is stored in this demo.</p>'+btn("See a correction example","knowledge","secondary")+'</div>'+
+ '<div class="card"><h2>Account</h2><p class="muted">Signed in with a simulated demo session. Your real account is not connected.</p>'+btn("Sign out of demo","signout","secondary")+'</div></section>';}
+function saved(){return header("Request saved","We understood what you asked","The next step depends on whether research or ongoing updates are available.")+note()+
+ '<div class="card"><h2>'+h(state.draft||"Your request")+'</h2><p class="muted">Sample capture only. This prototype does not create an actual PIB request.</p>'+
+ '<div class="between">'+btn("Go to Following","navigate:following")+btn("Ask something else","navigate:home","secondary")+'</div></div>';}
+function clarification(){return header("One more detail","How would you like to hear about this?","A real question would come from PIB's understanding of your request.")+
+ '<div class="card"><fieldset style="border:0;margin:0;padding:0"><legend class="field">Choose one</legend>'+
+ '<label class="radio"><input type="radio" name="mode" value="once" checked> Just look into it once</label>'+
+ '<label class="radio"><input type="radio" name="mode" value="weekly"> Keep an eye on it weekly (when available)</label></fieldset>'+
+ '<div class="between section">'+btn("Continue","save")+btn("Back to question","navigate:home","secondary")+'</div></div>';}
+function edit(){return header("Edit your request","What would you like to change?","Describe the change in your own words.")+
+ '<div class="card"><p class="muted">Changes may affect future updates. Earlier briefs remain labeled as historical when available.</p>'+
+ '<label class="field" for="change">Your change</label><textarea class="textbox" id="change" placeholder="For example, focus only on major changes…"></textarea>'+
+ '<div class="between section">'+btn("Save change (demo)","save-edit")+btn("Cancel","topic","secondary")+'</div></div>';}
+function knowledge(){return header("What PIB remembers","Review your information","The example below is invented for the prototype.")+
+ '<div class="card"><span class="pill">Example · based on what you said</span><h3 style="margin-top:10px">Interested in gardening</h3><p>This interpretation may be incomplete. You can correct or remove it.</p>'+
+ '<div class="between">'+btn("Correct","knowledge-correct","secondary")+btn("Remove","knowledge-remove","secondary")+'</div></div>';}
+function modalConfirm(){return header("Confirm removal","Remove this request?","This will remove it from the things you follow. It does not promise immediate deletion of all retained records.")+
+ '<div class="between">'+btn("Keep it","topic","secondary")+btn("Remove (demo)","remove","danger")+'</div>';}
+function render(){if(!state.signedIn&&!["landing","login","otp"].includes(state.route))state.route="landing";
+let content=({landing,login,otp,home,following,topic,updates,brief,privacy,saved,clarification,edit,knowledge,"remove-confirm":modalConfirm})[state.route];
+main.innerHTML=content?content():"";
+main.className="main"+(["brief","privacy","edit","knowledge"].includes(state.route)?" narrow":"");
+nav();document.title=(state.route[0].toUpperCase()+state.route.slice(1))+" — PIB synthetic UX prototype";window.scrollTo(0,0);main.focus({preventScroll:true});
+}
+function handle(action){
+ if(action.startsWith("navigate:"))return go(action.split(":")[1]);
+ if(action.startsWith("example:")){const i=Number(action.split(":")[1]);state.draft=examples[i][1];state.example=String(i);return go(state.signedIn?"home":"login");}
+ if(action.startsWith("fill:")){state.draft=examples[Number(action.split(":")[1])][1];return render();}
+ if(action.startsWith("open:")){state.topic=action.split(":")[1];return go("topic");}
+ if(action.startsWith("brief:")){state.brief=action.split(":")[1];return go("brief");}
+ if(action==="login")return go("login");
+ if(action==="otp"){const email=document.getElementById("email");if(email&&!email.checkValidity()){email.reportValidity();return;}state.email=email?email.value:"";return go("otp");}
+ if(action==="sign-in"){state.signedIn=true;return go("home");}
+ if(action==="signout"){state.signedIn=false;state.draft="";state.email="";return go("landing");}
+ if(action==="save")return go("saved");
+ if(action==="edit")return go("edit");
+ if(action==="save-edit"){const change=document.getElementById("change");if(!change||!change.value.trim()){change&&change.focus();return;}state.info="Your requested change was saved in the demo.";return go("topic");}
+ if(action==="topic")return go("topic");
+ if(action==="answer-location"){const x=document.getElementById("area");if(!x||!x.value.trim()){x&&x.focus();return;}state.following.find(x=>x.id==="events").status="Saved";state.info="Location preference recorded for this demo.";return go("topic");}
+ if(action==="pause"){state.monitorPaused=true;state.info="Monitoring paused in the demo.";return render();}
+ if(action==="resume"){state.monitorPaused=false;state.info="Monitoring resumed in the demo.";return render();}
+ if(action==="finish"){state.monitorFinished=true;state.info="Monitoring finished in the demo.";return render();}
+ if(action==="reassess"){state.monitorFinished=false;state.monitorPaused=false;state.info="Reassessment requested in the demo; no research started.";return render();}
+ if(action==="remove-confirm")return go("remove-confirm");
+ if(action==="remove"){state.following=state.following.filter(x=>x.id!==state.topic);state.info="Request removed from this temporary demo.";return go("following");}
+ if(action==="knowledge")return go("knowledge");
+ if(action==="knowledge-correct"){state.info="Correction would be reviewed before changing stored information.";return render();}
+ if(action==="knowledge-remove"){state.info="Removal would be confirmed and processed under the data-retention policy.";return render();}
+ if(action==="question"||action==="investigate"){const x=document.getElementById("followup");if(!x||!x.value.trim()){x&&x.focus();return;}state.info=action==="investigate"?"Further investigation requested in this demo; no real work or cost occurred.":"Question recorded in this demo; no answer was generated.";return render();}
+ if(action==="feedback-useful"||action==="feedback-problem"){state.info="Example feedback received locally. Nothing was submitted.";return render();}
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(b){e.preventDefault();handle(b.dataset.action);}});
+document.getElementById("accountTop").addEventListener("click",()=>go(state.signedIn?"privacy":"login"));
+document.getElementById("brand").addEventListener("click",e=>{e.preventDefault();go(state.signedIn?"home":"landing");});
+document.addEventListener("change",e=>{if(e.target.id==="learn")state.learn=e.target.checked;if(e.target.id==="use")state.use=e.target.checked;});
+document.addEventListener("submit",e=>{if(e.target.id==="ask"){e.preventDefault();const x=document.getElementById("asktext");if(x&&!x.value.trim()){x.focus();return;}state.draft=x.value;go("clarification");}});
+window.addEventListener("popstate",()=>{const route=location.hash.slice(1);state.route=route|| (state.signedIn?"home":"landing");render();});
+const initial=location.hash.slice(1);state.route=["landing","login"].includes(initial)?initial:"landing";render();
+})();
+</script>
+</body>
+</html>
