@@ -27,7 +27,7 @@ export function Admin({ token, traceAllowed, path, navigate, onBack, onExpired, 
       <nav aria-label="Administration">{['Monitoring', 'Configuration'].map(group => <div className="admin-nav-group" key={group}>
         {pages.some(p => p.group === group) && <h2>{group}</h2>}
         {pages.filter(p => p.group === group).map(item => <a href={item.path} key={item.path} aria-current={pathname === item.path ? 'page' : undefined}
-          onClick={e => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) { e.preventDefault(); if (pathname !== item.path) navigate(item.path) } }}>{item.title}</a>)}
+          onClick={e => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) { e.preventDefault(); if (path !== item.path) navigate(item.path) } }}>{item.title}</a>)}
       </div>)}</nav>
       <button className="quiet" onClick={onBack}>‹ Back to following</button>
     </aside>

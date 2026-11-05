@@ -93,6 +93,9 @@ test('owner walkthrough: needs, journey, retries, inspector, exact originals and
  await page.screenshot({path:resolve(evidence,'call-inspector-raw.png'),fullPage:true})
  const deep=page.url(); await page.reload(); await loginAfterReload(page)
  await expect(page.getByRole('heading',{name:'LLM Call Inspector',exact:true})).toBeVisible(); expect(page.url()).toBe(deep)
+ await page.getByRole('navigation',{name:'Administration',exact:true}).getByRole('link',{name:'LLM Execution Explorer',exact:true}).click()
+ await expect(page).toHaveURL(/\/admin\/executions$/)
+ await expect(page.getByRole('heading',{name:'LLM Execution Explorer',exact:true})).toBeVisible()
  expect(unexpected).toEqual([])
 })
 async function loginAfterReload(page:Page) {

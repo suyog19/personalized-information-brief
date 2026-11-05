@@ -168,3 +168,21 @@ remain required.
   artifacts may help larger histories, but are outside this frontend increment.
 
 No merge or deployment is authorized by this report. Owner review is pending.
+# Real-data navigation follow-up (5 November 2026)
+
+Browser inspection found that selecting the Explorer sidebar entry from a journey
+or call inspector retained the current query route. The handler compared only the
+pathname, even though both details and the overview share that pathname. Compare
+the full current path with the destination so the sidebar returns to the overview.
+Active-page styling still uses the pathname, and existing navigation guards apply.
+
+The browser regression returns from a refreshed deep link through the sidebar and
+checks both the exact overview URL and heading. Verification: 187 frontend tests,
+10 focused Chrome browser tests, TypeScript/Vite build and `git diff --check` pass.
+Independent UX and cross-boundary engineering agent reviews found no blockers in
+this correction. No backend, authorization, financial or dependency changes.
+
+Real-data screenshots, payload downloads and the detailed owner acceptance report
+remain local and are excluded from Git. This note does not claim completed owner
+acceptance or permission to merge.
+
