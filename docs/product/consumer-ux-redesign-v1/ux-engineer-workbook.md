@@ -3,7 +3,7 @@
 **Status:** UX Engineer first design candidate; **not owner-approved, not independently reviewed, not usability-tested, and not implementation-ready**.
 **Date:** 2026-11-05.
 **Prototype:** [Open HTML source](./prototype/index.html) — save/open locally in a browser. No network/API calls and no actual login or investigation. Invented examples only.
-**Branch:** \`design/consumer-ux-v1-discovery\`.
+**Branch:** `design/consumer-ux-v1-discovery`.
 **Candidate identity:** use the branch's current commit SHA when requesting review; update here when frozen.
 
 ## Intended experience in one sentence
@@ -30,7 +30,7 @@ Avoid chatbot-first chat transcripts or dashboard-first metrics. The user cares 
 
 ### Anonymous landing
 
-\`\`\`text
+```text
 ┌────────────────────────────────────────────────────┐
 │ ✳ Your brief                                 Sign in│
 ├────────────────────────────────────────────────────┤
@@ -45,13 +45,13 @@ Avoid chatbot-first chat transcripts or dashboard-first metrics. The user cares 
 │ └──────────────┘ └─────────────┘ └─────────────┘   │
 │ Summary · sources · uncertainties · follow-ups     │
 └────────────────────────────────────────────────────┘
-\`\`\`
+```
 
 On mobile: cards stack; one clear Get started; no active composer for anonymous unauthenticated work. Example selection should carry a draft into sign-in without starting paid execution.
 
 ### Home / returning
 
-\`\`\`text
+```text
 ┌───────────────────────────────────────────────────┐
 │ Home · Following · Updates · Account               │
 │ What would you like to know?                      │
@@ -68,13 +68,13 @@ On mobile: cards stack; one clear Get started; no active composer for anonymous 
 │ └───────────────────────────────────────────────┘ │
 │ Things you follow →                                │
 └───────────────────────────────────────────────────┘
-\`\`\`
+```
 
 If a clarification is pending, elevate that above older updates. Do not show fabricated “recent” data: initial prototype explicitly labels its cards synthetic.
 
 ### Topic detail + reading
 
-\`\`\`text
+```text
 ┌───────────────────────────────────────────────────┐
 │ ← Following                                       │
 │ Topic title                            [Status]    │
@@ -102,13 +102,13 @@ If a clarification is pending, elevate that above older updates. Do not show fab
 │                                                   │
 │ Ask about this / Look further / Give feedback     │
 └───────────────────────────────────────────────────┘
-\`\`\`
+```
 
 On phone: same sections stack; controls remain large and labelled.
 
 ### Account
 
-\`\`\`text
+```text
 ┌───────────────────────────────────────────────────┐
 │ Account & privacy                                 │
 │ Personalization                                   │
@@ -119,7 +119,7 @@ On phone: same sections stack; controls remain large and labelled.
 │ Account                                           │
 │ Sign out                                          │
 └───────────────────────────────────────────────────┘
-\`\`\`
+```
 
 ## Visual/interaction system (candidate, not final brand)
 
@@ -171,7 +171,7 @@ Measure task completion, confusion points, first-click location, time only where
 
 D1. Proposed cross-topic Updates feed: approve server-side authorized aggregate read or defer global nav.
 D2. 30-day retention: **reuse existing Platform IAM 30-day default server session**, with narrowly scoped secure browser cookie bridge, verify actual deployed TTL, cookie and CSRF design; do not copy website sessionStorage.
-D3. Separate user/admin UI builds: target \`apps/user-web\` + \`apps/admin-web\`, shared pure transport contracts only.
+D3. Separate user/admin UI builds: target `apps/user-web` + `apps/admin-web`, shared pure transport contracts only.
 D4. Brand: working UI text “Your brief” is a placeholder. Product-facing brand must be approved separately; avoid premature rebranding.
 D5. Decide whether the global Home requires an aggregated lightweight read, or whether existing owner-scoped list plus conditional latest-brief read is sufficient; avoid N+1 and extra model calls.
 D6. Clarify copy/notification expectations: in-app published briefs supported; no blanket promise of emails/push/predictive monitoring.
