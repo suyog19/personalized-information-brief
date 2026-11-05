@@ -1,4 +1,8 @@
-# Consumer design system — candidate v0.2
+# Consumer design system — candidate v0.3
+
+**DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.**
+
+The original v0.2 received independent **REVISE** under [#141](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654286279). See the [v0.3 correction record](correction-cycle-v0.3.md) for R01–R07 before/after traces, scoped state rules and regression evidence. This author does not claim independent closure.
 
 Design intent: a calm reading experience organized around Tell → Discover → Explore. A visible next action takes priority over counts or diagnostics. “Your brief” remains a working name. This is a proposed consumer system, not a change to `web/` or the admin UI.
 
@@ -40,6 +44,16 @@ Mobile is the primary composition. Up to 560px, all content stacks; controls wra
 | Confirmation | Full-page route, heading and consequence before primary action; neutral cancel first; Back behaves like cancel; previous form draft preserved where safe; no modal focus trap needed |
 | Notice / error | Polite live announcement for receipt; interruption heading and specific recovery; no stack traces or raw error identifiers in consumer heading; errors should use alert semantics at actual validation boundary |
 | Source link | Descriptive title + “opens in new tab”; validate HTTP(S), `noopener noreferrer`; rights/attribution/license/original mapping where allowed; unavailable mapping remains explicit |
+
+## Correction-cycle interaction rules
+
+Skip to content is a focus-only button; it does not change the hash route, resource selection, history or draft. Clarification errors name the missing answer, use an alert inside the labelled fieldset, associate via `aria-describedby`, set invalid state and focus the group. Choice IDs and typed drafts are separate per tracking/question identity; a visible answer-path selector chooses which is submitted. No default answer or old-question selection is applied to a new question.
+
+Topic cards show the actual synthetic capture state, not a boolean approximation. Working, delayed, needs-input and error reopen the same item; a question exists only after a simulated supplied-question event. Brief, source and conversation context show the selected brief title and topic. Brief/thread selection and current-versus-historical need context persist in routes and Back/Forward. Each accepted change makes all prior versions historical; a new current publication is a different synthetic record.
+
+Resource availability is hierarchical and specific: unavailable topic or selected brief blocks its child screens and actions; a conversation viewing grant can end while its parent brief remains available. Attempt revocation is independent of retained published history. Removal clears local active child views without claiming server erasure or a retained-history feature. No source/context/draft is rendered from an unavailable resource. The re-review must challenge direct URLs and stale history, not only visible navigation.
+
+Each topic owns cadence, monitoring status and check history. History reading actions require the exact corresponding available brief/version. New and one-shot topics have no inherited recurring history. Feedback kind and expression are one draft belonging to the exact brief; receipts name that category and brief. See the correction record for acceptance checks and remaining real integration limits.
 
 ## Accessibility and locale design
 

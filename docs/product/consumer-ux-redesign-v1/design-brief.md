@@ -1,5 +1,7 @@
 # PIB Consumer Experience — UX Engineer Design Brief (Draft v0.1)
 
+Current correction candidate: **DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.** See [R01–R07 corrections](correction-cycle-v0.3.md). Product direction, backend and IAM boundaries are unchanged.
+
 Status: **discovery/design proposal only**, not approved or implemented. Prepared 2026-11-05 against `main` at `137a302642fbdaa46518010b4f8c26eed14524c0`.
 Owner decision: proceed with design/discovery; no authority to merge, deploy, run paid research, or change existing product behavior.
 
@@ -138,7 +140,7 @@ Avoid empty promises such as “we'll notify you,” “always up to date,” �
 
 ## 8. UX Engineer deliverables
 
-Candidate v0.2 artifacts and completion limits are indexed in the [workbook](ux-engineer-workbook.md), with [all 46 journeys audited](api-journey-audit.md) and [recorded deterministic checks](verification.md). Acceptance, real IAM integration and empirical validation remain pending.
+Candidate v0.3 artifacts and completion limits are indexed in the [workbook](ux-engineer-workbook.md), with [all 46 journeys audited](api-journey-audit.md) and [recorded deterministic checks](verification.md). Acceptance, real IAM integration and empirical validation remain pending.
 
 - Short design rationale, primary navigation and complete task maps.
 - Low-fidelity mobile and desktop wireframes of every top-level screen and high-risk edge state.

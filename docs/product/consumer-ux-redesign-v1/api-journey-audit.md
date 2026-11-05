@@ -1,4 +1,8 @@
-# Product feasibility and journey coverage — candidate v0.2
+# Product feasibility and journey coverage — candidate v0.3
+
+**DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.**
+
+The original v0.2 received independent **REVISE** under [#141](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654286279). See the [v0.3 correction record](correction-cycle-v0.3.md) for R01–R07 before/after traces, scoped state rules and regression evidence. This author does not claim independent closure.
 
 Designer audit, 5 November 2026. Not an independent review or proof of deployed availability.
 Baseline: `137a302642fbdaa46518010b4f8c26eed14524c0` (the branch's application code and fetched `origin/main` match). All 46 original IDs are retained. No frozen evaluations, private records or live services were read.
@@ -31,11 +35,11 @@ Every supported P0 has an inspectable design state. **S** = supported interface,
 | J04 | I / P | privacy session explanation; interruption 401; anonymous reload | Blocked for implementation by #143; 30 days never claimed live |
 | J05 | A,B / S | home with pending detail; empty Following → Home | Covered; no aggregated latest-result promises |
 | J06 | A / S | Home → Continue → capture; one local item | Covered; original text kept; request maximum must match 8,000-character contract; uncertain create reconciliation before repeat remains an integration requirement |
-| J07 | A,B / S | clarify; single/multiple/text/skip-permitted scenarios | Covered; question identity, exact supplied choices and constraints must be transported unchanged; no invented semantic options in application |
+| J07 | A,B / S | supplied clarify; single/multiple/choices-only/text/skip; per-question drafts, error group and focus | Covered; question identity, exact supplied choices and constraints must be transported unchanged; no invented semantic options in application |
 | J08 | A,B / S | capture → Request saved → saved understanding → topic | Covered; intentionally no automatic research/monitor activation |
 | J09 | A,B / S | capture running → Following, cannot-complete scenario | Covered; actual durable polling/recovery untested |
 | J10 | A,B / S | Following cards; empty scenario; needs-input item | Covered; no search/filter API invented |
-| J11 | A,B / S | topic hash with opaque fixture ID; Back/Forward | Covered in-tab; reload is anonymous in fixture; production deep-link restore gated by #143 |
+| J11 | A,B / S | topic/brief/need-version/thread hash identity; Back/Forward | Covered in-tab; reload is anonymous in fixture; production deep-link restore gated by #143 |
 | J12 | A,B / S | topic → edit → capture → saved; 409 retained change | Covered; real CAS and original-expression/version persistence untested |
 | J13 | A,B / S | remove confirmation → cancel or remove | Covered; non-erasure caveat; no undo API promised |
 | J14 | A,C / S | research available → confirm → queued; unavailable | Covered; current ETag, availability, source/financial gates authoritative |
@@ -46,7 +50,7 @@ Every supported P0 has an inspectable design state. **S** = supported interface,
 | J19 | D / S | topic → Briefs & history → older → brief | Covered; cursor pages synthetic; inaccessible/empty scenarios |
 | J20 | D / S | sufficient brief | Covered; invented readable content, no empirical source-quality claim |
 | J21 | D / S | partial and inconclusive briefs with visible evidence gaps | Covered; no conclusion is distinct from no publication |
-| J22 | C,D / S | withheld/empty/revoked; no result body/link | Covered; conservative published-only reading surface. Existing authorized research summary is not republished as a final brief |
+| J22 | C,D / S | attempt withheld/empty/revoked versus separate brief/thread grant scenarios | Covered; conservative published-only reading surface. A current attempt outcome never revokes an independently authorized published brief; selected brief-grant revocation blocks every child surface. Existing authorized research summary is not republished as a final brief |
 | J23 | D / S | Show older briefs → earlier request warning | Covered; earlier evidence context preserved; historical follow-up confirmation |
 | J24 | C,D / S | brief → source context → unavailable source | Covered visually; no real source opens. URL safety, rights, external new-tab and provenance mappings require integration tests |
 | J25 | D / P | Global feed removed from default navigation | No current API. Proposed aggregate deferred for owner/API decision; topic history is supported alternative, not claimed equivalent |

@@ -1,4 +1,8 @@
-# Copy and behavior catalogue — candidate v0.2
+# Copy and behavior catalogue — candidate v0.3
+
+**DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.**
+
+The original v0.2 received independent **REVISE** under [#141](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654286279). See the [v0.3 correction record](correction-cycle-v0.3.md) for R01–R07 before/after traces, scoped state rules and regression evidence. This author does not claim independent closure.
 
 Use approved human-facing fields unchanged for questions, request descriptions, findings and qualifications. These strings describe presentation behavior, not a new semantic interpretation layer. Prototype scenarios are invented; no model writes UI copy on reads.
 
@@ -17,6 +21,10 @@ Use approved human-facing fields unchanged for questions, request descriptions, 
 | Capture failed | We could not understand this request right now. | Return to Following; recover exact item; never claim successful interpretation |
 | Question | One more detail | Exact supplied question, choices and constraints; no default answer; skip only if supplied |
 | Stale question | This question changed. Review the latest question before answering. | Keep unsent answer only in safe open-tab state; never apply to a new question silently |
+| Simulated replacement question | A new question was supplied in this scenario. Previous-question selections are not applied. | New question identity; do not reuse earlier option IDs |
+| Empty choice / text | Choose an answer. / Choose at least one answer. / Enter your answer. | Visible alert associated with focused fieldset; preserve same-question draft |
+| Answer path | How would you like to answer? | Choose an answer / Use my own words; inactive draft stays separate and is not submitted |
+| Skip navigation | Skip to content | Focus existing main without changing route, selection, history or draft |
 | Saved | Here is what we understood. | Title/description/details/unresolved information from approved presentation; Open this request |
 | Edit | What would you like to change? | Natural language, 8,000-character cap, re-review changed understanding; no direct canonical fields |
 | Edit conflict | This changed while you were editing. | Preserve unsent change, load latest, explicitly review before reapplying; never overwrite |
@@ -36,6 +44,8 @@ Use approved human-facing fields unchanged for questions, request descriptions, 
 | Inconclusive | We could not reach a conclusion | Explicit inability to answer; no supported estimate; distinct from withheld |
 | Superseded brief | Earlier request | Preserved original dates/context; current need link; no re-date as current |
 | Revoked / inaccessible / expired retention | This item is not available | Clear protected content; Following; do not distinguish another owner's resource from absence |
+| Revoked research attempt | This investigation is not available | Do not show that attempt's result; separately authorized published history retains its own access rules |
+| Unavailable history target | Linked brief is not available. | Keep permitted check-history facts; no reading action unless exact brief/version is accessible |
 | Source missing / unsafe URL | Source unavailable | No substituted search result; show limitation; retry read only if safe |
 | Source external | [Descriptive source title] — opens in new tab | Safe URL, attribution, checked date, rights/license/mapping where authorized; no link in this offline fixture |
 | Ask | Ask about this brief | Existing evidence; readable thread; response qualifications next to claims |
@@ -46,6 +56,7 @@ Use approved human-facing fields unchanged for questions, request descriptions, 
 | Conversation viewing grant ended | Check access to continue | Clear messages and draft; refresh authority, never retain stale protected thread |
 | Conversation closed / removed | This conversation is closed. / Conversation removed. | Closed history readable only while authorized; removal is not retained-record erasure |
 | Structured feedback | How could this brief be better? | Relevance / usefulness / correctness + explicit expression; stable operation receipt; no “we learned” claim |
+| Scoped synthetic feedback receipt | Correctness / Usefulness / Relevance feedback received for “[brief title]” in this demo. | Match retained kind and exact brief; no real submission or learning occurred |
 | Monitoring active | Keeping an eye on this | Show next investigation time only when returned and operator enabled; no delivery promise |
 | Monitoring assessing | Checking whether we can follow this | Not active yet; eligible pause only |
 | Monitoring paused | Paused | Future work paused; resume only when current authority permits |

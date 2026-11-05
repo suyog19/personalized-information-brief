@@ -1,0 +1,51 @@
+{
+  "candidate": "fee8b622ca7846fea6bbc822caedd155212d8e4a",
+  "browser": "156.0.8078.81",
+  "width": 360,
+  "results": [
+    {
+      "finding": "UX-R01",
+      "reproduced": true
+    },
+    {
+      "finding": "UX-R02",
+      "reproduced": true,
+      "variants": {
+        "crossBrief": true,
+        "missingHistorical": true
+      }
+    },
+    {
+      "finding": "UX-R03",
+      "reproduced": true
+    },
+    {
+      "finding": "UX-R04",
+      "reproduced": true,
+      "variants": {
+        "staleSource": true,
+        "childSend": true,
+        "removedChild": true
+      },
+      "qualification": "Original fixture conflates attempt and brief access; corrected scenarios separate them, not revoke independently authorized history."
+    },
+    {
+      "finding": "UX-R05",
+      "reproduced": true,
+      "variants": {
+        "silentEmpty": true,
+        "lostSelection": true
+      }
+    },
+    {
+      "finding": "UX-R06",
+      "reproduced": true
+    },
+    {
+      "finding": "UX-R07",
+      "reproduced": true
+    }
+  ],
+  "externalRequests": 0,
+  "pageErrors": []
+}

@@ -1,6 +1,10 @@
-# UX Engineer workbook — candidate v0.2
+# UX Engineer workbook — candidate v0.3
 
-Prepared 5 November 2026 for #140 and Draft PR #142. Design only. Not accepted, independently reviewed, usability-tested or implementation-ready.
+**DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.**
+
+The original v0.2 received independent **REVISE** under [#141](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654286279). See the [v0.3 correction record](correction-cycle-v0.3.md) for R01–R07 before/after traces, scoped state rules and regression evidence. This author does not claim independent closure.
+
+Prepared 5 November 2026 for #140 and Draft PR #142. Design only. Corrected after the original independent REVISE; this candidate is not independently re-reviewed, owner-accepted, usability-tested or implementation-ready.
 
 ## Review pack
 
@@ -27,13 +31,13 @@ Confirmations use full-page routes, ordinary keyboard focus and Back/cancel. Dra
 
 ## Walkthrough
 
-Use invented input only. Choose an example, enter `reader@example.test`, then any six digits. No email is sent; only format is checked. Home holds the exact chosen draft. Continue begins a local capture simulation. Capture outcome buttons are explicitly design-review controls, not consumer actions.
+Use invented input only. Choose an example, enter `reader@example.test`, then any six digits. No email is sent; only format is checked. Home holds the exact chosen draft. Continue begins a local capture simulation. Capture outcome buttons explicitly simulate supplied questions, delays, failure and accepted results. A working item stays working when reopened; these are design-review controls, not consumer actions.
 
-Following → Home loan interest rates → Check investigation shows no work on read. Expand Design review scenarios to select research, monitoring, question, conversation, information, correction and error states. These controls are not future user settings. A new manual research attempt requires the separate eligible fixture setting.
+Following → Home loan interest rates → Check investigation shows no work on read. Expand Design review scenarios to select research, monitoring, question, conversation, information, correction and error states. These controls are not future user settings. A new manual research attempt requires the separate eligible fixture setting. Brief and conversation grant controls are independent of research-attempt status; use the explicit resource controls for revoked/expired access.
 
-Briefs & history contains readable sufficient, partial and inconclusive examples. Show older briefs exposes an earlier-request brief. Ask and Look further are different modes; historical investigation asks for explicit context confirmation. Focused investigation stays pending until cancellation or reviewer selection; there is no artificial completion timer.
+Briefs & history contains readable sufficient, partial and inconclusive examples. Show older briefs exposes an earlier-request brief. Accepted request edits mark all pre-edit briefs historical. Reviewer-only Simulate a current published brief adds a separate current-version record; it never retags older evidence. Exact topic/brief/version/thread identity is retained in URLs and Back/Forward. Each thread keeps its own draft, turns and historical consent; feedback category and expression are scoped to the brief. Ask and Look further are different modes; historical investigation asks for explicit context confirmation. Focused investigation stays pending until cancellation or reviewer selection; there is no artificial completion timer.
 
-Manage ongoing updates demonstrates nine statuses and global OFF. OFF preserves history while disabling resume/reassess and suppressing next check. Account demonstrates inferred context, reviewed correction, privacy refusal, remove/clear confirmation and session-loss copy. Sign-out clears protected demo state. Reload resets rather than pretending browser session persistence exists.
+Manage ongoing updates demonstrates nine statuses and global OFF on topic-specific projections: the loan example has a recurring history, gardening is one-shot, events unsupported, new requests have no schedule. A history link requires its exact authorized brief. OFF preserves history while disabling resume/reassess and suppressing next check. Account demonstrates inferred context, reviewed correction, privacy refusal, remove/clear confirmation and session-loss copy. Sign-out clears protected demo state. Reload resets rather than pretending browser session persistence exists.
 
 ## Remaining decisions
 

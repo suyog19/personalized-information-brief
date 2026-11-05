@@ -4,18 +4,19 @@ const { pathToFileURL } = require('node:url');
 const path = require('node:path');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const {createHash} = require('node:crypto');
 const { chromium } = createRequire(path.resolve('web/package.json'))('@playwright/test');
 const root = __dirname;
 const url = pathToFileURL(path.join(root,'index.html')).href;
-const evidence = path.join(root,'..','evidence');
+const evidence = path.join(root,'..','evidence','v0.3');
 const failures = [];
 let assertions = 0;
 function check(value,message) { assertions++; assert.ok(value,message); }
 (async () => {
   const browser = await chromium.launch({channel:'chrome',headless:true});
   const context = await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+  context.on('page',p=>p.on('pageerror',e=>failures.push(e.message)));
   const page = await context.newPage();
-  page.on('pageerror',e => failures.push(e.message));
   const external = [];
   await context.route('**/*', async route => {
     if (/^https?:/.test(route.request().url())) { external.push(route.request().url()); await route.abort(); }
@@ -24,7 +25,7 @@ function check(value,message) { assertions++; assert.ok(value,message); }
   const action = async name => {
     const el = page.locator(`[data-action="${name}"]:visible`).first();
     if (name.startsWith('go:') && await el.count() === 0) {
-      await page.evaluate(route => { const id = location.hash.split('/')[1] || 'loan'; history.pushState(null,'',`#${route}/${id}`); dispatchEvent(new PopStateEvent('popstate')); },name.slice(3));
+      await page.evaluate(route => { const parts=location.hash.slice(1).split('/');parts[0]=route;history.pushState(null,'','#'+parts.join('/'));dispatchEvent(new PopStateEvent('popstate')); },name.slice(3));
     } else await el.click();
   };
   const text = async () => page.locator('main').innerText();
@@ -46,7 +47,7 @@ function check(value,message) { assertions++; assert.ok(value,message); }
     check(await page.locator('#draft').inputValue() === 'Find reliable guidance for growing tomatoes in containers.','Example preserved through simulated sign-in');
     check(!(await page.locator('#side').innerText()).includes('Updates'),'No unsupported global Updates navigation');
     await action('create'); check((await text()).includes('Understanding your request'),'Capture is separate from research');
-    await action('go:clarify'); await scenario('questionState','multiple');
+    await action('capture-question'); await scenario('questionState','multiple');
     await page.locator('input[name=answerChoice]').first().check(); await action('answer'); await action('capture-saved');
     check((await text()).includes('Ongoing updates have not been activated'),'Capture does not activate monitoring');
     await action('go:topic'); await action('go:edit'); await page.locator('#change').fill('Only evidence about tomatoes.');
@@ -57,7 +58,7 @@ function check(value,message) { assertions++; assert.ok(value,message); }
     check((await text()).includes('Only evidence about tomatoes.'),'Edited understanding reviewed');
     await action('go:briefs');
     check((await text()).includes('No published briefs in this example'),'No unrelated topic result is fabricated');
-    await action('open:loan');
+    await action('go:following'); await action('open:loan');
     await action('go:research'); await action('confirm:research'); await action('confirm-cancel');
     check((await text()).includes('Not investigated yet'),'Cancel confirmation does not start work');
     await action('confirm:research'); await action('confirm-apply');
@@ -75,7 +76,7 @@ function check(value,message) { assertions++; assert.ok(value,message); }
     check(await page.locator('[data-action="confirm:rerun"]').count() === 1,'Eligible rerun offered');
     await scenario('researchState','published'); await action('go:briefs'); await action('read:inconclusive');
     check((await text()).includes('no supported numerical estimate'),'Inconclusive caveat visible');
-    await action('go:briefs'); await action('older'); await action('historical');
+    await action('go:briefs'); await action('older'); await action('read:earlier');
     check((await text()).includes('Earlier request'),'Historical warning');
     await action('conversation:INVESTIGATE'); await page.locator('#followup').fill('What else was known at the time?');
     await action('message'); check((await text()).includes('Confirm the earlier-brief context'),'Historical investigation requires explicit confirmation');
@@ -153,6 +154,24 @@ function check(value,message) { assertions++; assert.ok(value,message); }
     await atlas.close();
     check(external.length === 0,'Zero external HTTP requests');
     check(failures.length === 0,`No page errors: ${failures.join(', ')}`);
-    console.log(JSON.stringify({result:'PASS',assertions,browser:await browser.version(),viewports:[1440,360,320],externalRequests:external.length,pageErrors:failures.length},null,2));
+    const corrections=await require('./correction-regressions.cjs')(browser,root,evidence);
+    const pack=path.join(root,'..');let localLinks=0;
+    for(const name of fs.readdirSync(pack).filter(n=>n.endsWith('.md'))) {
+      const content=fs.readFileSync(path.join(pack,name),'utf8');
+      for(const [,link] of content.matchAll(/\]\(([^)]+)\)/g)) {
+        if(/^(https?:|#)/.test(link)) continue;
+        assert.ok(fs.existsSync(path.resolve(pack,link.split('#')[0])),`${name}: missing local target ${link}`);localLinks++;
+      }
+    }
+    const ids=[...fs.readFileSync(path.join(pack,'api-journey-audit.md'),'utf8').matchAll(/^\| (J\d\d) \|/gm)].map(m=>m[1]);
+    assert.deepEqual(ids,Array.from({length:46},(_,i)=>'J'+String(i+1).padStart(2,'0')),'All journey IDs preserved once');
+    assert.ok(!/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|localStorage|sessionStorage)\s*[.(]/.test(fs.readFileSync(path.join(root,'prototype.js'),'utf8')),'No network or persistent browser-storage APIs in prototype');
+    const result={result:'PASS',existingAssertions:assertions,correctionAssertions:corrections.assertions,totalAssertions:assertions+corrections.assertions,correctionGroups:corrections.groups,staticChecks:{localMarkdownTargets:localLinks,journeyIds:46,noNetworkOrPersistentStorageAPIs:true},browser:await browser.version(),viewports:[1440,360,320],externalRequests:external.length+corrections.externalRequests,pageErrors:failures.length+corrections.pageErrors.length};
+    fs.writeFileSync(path.join(evidence,'browser-results.json'),JSON.stringify(result,null,2)+'\n');
+    const digest=filename=>createHash('sha256').update(fs.readFileSync(filename)).digest('hex');
+    const sourceDigests=Object.fromEntries(fs.readdirSync(root).sort().filter(n=>fs.statSync(path.join(root,n)).isFile()).map(n=>[n,digest(path.join(root,n))]));
+    const evidenceDigests=Object.fromEntries(fs.readdirSync(evidence).sort().filter(n=>n!=='sha256.json'&&fs.statSync(path.join(evidence,n)).isFile()).map(n=>[n,digest(path.join(evidence,n))]));
+    fs.writeFileSync(path.join(evidence,'sha256.json'),JSON.stringify({algorithm:'sha256',prototype_sources:sourceDigests,evidence:evidenceDigests},null,2)+'\n');
+    console.log(JSON.stringify(result,null,2));
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

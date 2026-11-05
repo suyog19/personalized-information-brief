@@ -1,6 +1,6 @@
 # Senior UX Engineer — Independent Design Review Charter (Draft v0.1)
 
-Status: review procedure established; **independent review not yet performed or approved**. Candidate remains DRAFT. This charter separates the designer and reviewer responsibilities.
+Status: the original frozen v0.2 received independent **REVISE** in [review 6654286279](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654286279). The corrected v0.3 remains **DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL**. This charter separates the designer and reviewer responsibilities; no acceptance is recorded here.
 
 ## Review authority and independence
 - Senior UX Engineer must be a separate reviewer (person or independently run agent with separate context/process) who **did not author the candidate**. A critique made by the same assistant that wrote a document does not count as independent review.
