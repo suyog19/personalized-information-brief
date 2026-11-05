@@ -699,3 +699,10 @@ the legacy compatibility app. Consumer requires authorized email OTP after refre
 never test real capture without an approved model/provider budget. Build and
 hosting instructions, topology gaps and rollback are in the
 [Increment A record](../implementation/consumer-increment-a.md).
+
+Consumer Research and Brief reading now use the existing DEV Product routes.
+`npm run check:dev --prefix consumer` checks live reachability/unauthenticated
+boundaries without credentials, interception or response-body exports. Use
+`$env:PIB_CONSUMER_TEST_PORT='5176'` before consumer Playwright to keep fixture
+tests separate from a real signed-in 5174 browser. Do not start paid capture or
+research without explicit scope/ceiling. [Live acceptance limits](../implementation/consumer-research-brief.md).

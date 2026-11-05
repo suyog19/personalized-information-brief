@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "test": "vitest run",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "check:dev": "node scripts/check-dev.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",

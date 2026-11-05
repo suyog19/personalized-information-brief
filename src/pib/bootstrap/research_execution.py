@@ -2997,6 +2997,8 @@ class ResearchExecution:
             gap_original.review
             if working.get("gap_recovery_declined") and gap_original
             else await ResearchReviewer(
+                checkpoint_references=optional_versions.get("research-checkpoint-references")
+                == "v0.1",
                 audit_repair=optional_versions.get("research-review-audit-repair") == "v0.1",
                 model=model,
                 quote_layout=optional_versions.get("supporting-quote-whitespace") == "v0.2",

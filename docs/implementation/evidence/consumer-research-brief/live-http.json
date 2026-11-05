@@ -1,0 +1,64 @@
+{
+  "observed_at": "2026-11-05T12:40:42.005Z",
+  "kind": "LIVE_HTTP_NO_INTERCEPTION_NO_CREDENTIALS",
+  "results": [
+    {
+      "origin": "http://127.0.0.1:8123",
+      "path": "/healthz",
+      "status": 200,
+      "expected": 200,
+      "result": "PASS",
+      "cache_control": null
+    },
+    {
+      "origin": "http://127.0.0.1:8123",
+      "path": "/api/v1/tracking",
+      "status": 401,
+      "expected": 401,
+      "result": "PASS",
+      "cache_control": "private, no-store"
+    },
+    {
+      "origin": "http://127.0.0.1:5174",
+      "path": "/",
+      "status": 200,
+      "expected": 200,
+      "result": "PASS",
+      "cache_control": "no-cache"
+    },
+    {
+      "origin": "http://127.0.0.1:5174",
+      "path": "/me",
+      "status": 401,
+      "expected": 401,
+      "result": "PASS",
+      "cache_control": null
+    },
+    {
+      "origin": "http://127.0.0.1:5174",
+      "path": "/api/v1/tracking",
+      "status": 401,
+      "expected": 401,
+      "result": "PASS",
+      "cache_control": "private, no-store"
+    },
+    {
+      "origin": "http://127.0.0.1:5174",
+      "path": "/api/v1/tracking/trk_00000000000000000000000000000000/research",
+      "status": 401,
+      "expected": 401,
+      "result": "PASS",
+      "cache_control": "private, no-store"
+    },
+    {
+      "origin": "http://127.0.0.1:5174",
+      "path": "/api/v1/tracking/trk_00000000000000000000000000000000/briefs",
+      "status": 401,
+      "expected": 401,
+      "result": "PASS",
+      "cache_control": "private, no-store"
+    }
+  ],
+  "authenticated_browser_acceptance": "NOT_ESTABLISHED_BY_THIS_SCRIPT",
+  "source_sha": "33b539bcc33b634b4a9a5e24430aaeb72c7beb7e"
+}
