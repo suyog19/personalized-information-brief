@@ -1,3 +1,4 @@
+import { openBuiltFixture } from './fixture-artifact'
 import { test, expect } from '@playwright/test'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -6,6 +7,7 @@ import { resolve } from 'node:path'
 
 const base = 'http://127.0.0.1:18158'
 let server: ChildProcess
+let fixtureRun: string
 test.skip(!process.env.PIB_TEST_POSTGRES_DSN, 'Disposable PostgreSQL required; no real providers or IAM')
 test.beforeAll(async () => {
   const root = resolve('..')
@@ -16,7 +18,15 @@ test.beforeAll(async () => {
     cwd: root, env, windowsHide: true, stdio: 'pipe',
   })
   server.stdout?.resume(); server.stderr?.resume()
-  await expect.poll(async () => { try { return (await fetch(base)).status } catch { return 0 } }, { timeout: 30000 }).toBe(200)
+  await expect.poll(async () => {
+    if (server.exitCode !== null || server.signalCode !== null) {
+      throw new Error(`Trace fixture exited before readiness (code=${server.exitCode}, signal=${server.signalCode})`)
+    }
+    try { return (await fetch(base)).status } catch { return 0 }
+  }, { timeout: 30000 }).toBe(200)
+  const identity = await (await fetch(base + '/__test/trace-identity')).json()
+  expect(identity.run_id).toEqual(expect.stringMatching(/^run:/))
+  fixtureRun = identity.run_id
 })
 test.afterAll(async () => {
   if (!server || server.exitCode !== null) return
@@ -28,16 +38,17 @@ test.afterAll(async () => {
 })
 
 test('Admin inspects and downloads exact PostgreSQL artifacts; User is denied', async ({ page }) => {
-  await page.goto(`${base}/admin/executions`)
+  await openBuiltFixture(page, `${base}/admin/executions`)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await page.getByLabel('Email', { exact: true }).fill('admin@example.test')
   await page.getByRole('button', { name: 'Send code', exact: true }).click()
   await page.getByLabel('Email code').fill('123456')
   await page.getByRole('button', { name: 'Verify code', exact: true }).click()
   const section = page.getByRole('region', { name: 'LLM Execution Explorer' })
-  const index = await (await page.request.get(`${base}/api/v1/admin/llm-traces`, { headers: { Authorization: 'Bearer synthetic-admin' } })).json()
+  const index = await (await page.request.get(`${base}/api/v1/admin/llm-traces?run=${encodeURIComponent(fixtureRun)}`, { headers: { Authorization: 'Bearer synthetic-admin' } })).json()
   async function inspect(operation: string) {
-    const item = index.items.find((e: any) => e.operation_ref === operation && e.event.event === 'RESPONSE')
+    const item = index.items.find((e: any) => e.runtime_run_ref === fixtureRun && e.operation_ref === operation && e.event.event === 'RESPONSE')
+    expect(item, `Current fixture run must contain ${operation}`).toBeDefined()
     const params = new URLSearchParams({ run: item.runtime_run_ref,
       call: JSON.stringify([item.execution_kind || 'RUNTIME', item.runtime_run_ref, item.operation_ref]),
       attempt: JSON.stringify([item.trace_id, item.attempt]) })
