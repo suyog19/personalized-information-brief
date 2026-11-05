@@ -66,19 +66,21 @@ Compatibility: version the Product API; define change policy and contract tests.
 
 **User outcome:** After a successful OTP sign-in, the same browser profile on the same device ordinarily stays authenticated across refreshes, tabs and browser restarts for **30 consecutive days**, unless the person explicitly signs out. This is not a cross-device login promise.
 
-**Current gap:** Access token is held only in React state; reload loses it. Extending `localStorage` token lifetime is not acceptable.
+**Verified reuse opportunity (5 November 2026):** `suyog19/suyogjoshi-platform` already implements opaque high-entropy 30-day **default** bearer sessions in its Identity service (not a short-lived access token requiring a new refresh-token authority). `services/identity/src/auth.py` sets `SESSION_TTL_SECONDS = int(os.environ.get("IDENTITY_SESSION_TTL_SECONDS", str(30 * 24 * 60 * 60)))`, persists session identity and salted token hash in DynamoDB, validates expiry and current user status/roles, and revokes the exact session on logout. The default is confirmed in code; the effective deployed environment TTL has **not** been independently inspected. PIB's `PlatformIAM.authenticate` already calls the existing `/me` with that bearer, so backend identity verification is reused today.
 
-**Recommended implementation:**
-1. Keep the established Platform IAM as identity authority; do **not** invent a new password store or duplicate user database.
-2. On successful verification, issue an **opaque, high-entropy, server-managed application session** using a Secure + HttpOnly + appropriate SameSite cookie; use a host-only cookie where possible. Browser JavaScript never reads the session credential.
-3. Persist session authority on a server-side store with subject, tenant, current IAM membership/role status, issue time, expiry, revocation, rotation and audit metadata. Store hashed selectors/tokens as appropriate; never log raw cookies.
-4. Set absolute expiry to 30 days from login; require new authentication on expiry. This is simpler and more predictable than silently extending beyond the requested month. Revisit idle timeout only with explicit owner/security decision and revised UX promise.
-5. If the upstream IAM token expires earlier, renew/validate upstream authority server-side using an approved credential/refresh mechanism. If the Platform IAM cannot support this securely, treat the month-long persistence requirement as **blocked** rather than pretending the SPA can fix it.
-6. Protected Product API calls authenticate through a server-validated session, enforce current principal/tenant/authorization and respect existing privacy/deletion/programme gates. Reads and mutations may have stricter freshness/re-auth rules for sensitive actions after risk assessment.
-7. Use CSRF protection for cookie-authenticated mutations, strict origin checks and modern browser protections. Disable cross-origin leakage, enforce TLS, appropriate cache-control, and resource-access checks. Avoid wildcard credentialed CORS.
-8. Sign out must revoke server session, clear cookie and broadcast a local logout state to open same-origin tabs. It must remain effective after page reload and server restarts. Privilege revocation/compromise/account disablement may terminate earlier than day 30; explain in UI rather than promising impossible unconditional persistence.
-9. Browser history may hold routes but must not retain protected cached views after sign-out; private API responses are `no-store` and client query cache is cleared. Offline storage of sensitive briefs is not authorized by this proposal.
-10. An in-progress pre-login example draft is **not a session credential**; preserving it briefly in client memory or session-only draft storage should follow privacy minimization and explicit UX behavior.
+**Actual browser gap:** PIB currently holds bearer only in React memory and loses it on refresh. The website's `suyog19.github.io/js/learner-auth.js` and `js/admin.js` instead persist the platform bearer in `sessionStorage`, restoring it through `/me` — this works for tab refresh but does **not** guarantee browser/device persistence for 30 days (session storage is tab-scoped and can disappear on close). Do **not** copy that storage pattern just to meet PIB's month-long persistence requirement. Reuse the **Platform IAM session validation and lifecycle**, not the website's sessionStorage mechanism.
+
+**Recommended minimal implementation (reuse, not reinvention):**
+1. Retain the existing Platform IAM OTP identity flow, session ID, DynamoDB hashed-token record, fixed default 30-day absolute expiry, `/me` validation, current-role checks and `/auth/logout` revocation. **No new session table, session token format, second login backend, user store or automatic refresh-token issuer.**
+2. Add a **thin, security-reviewed browser cookie bridge** at PIB's own HTTPS origin or gateway. After OTP verification, the trusted server adapter receives the existing Platform IAM bearer and issues a Secure, HttpOnly, host-only, appropriately SameSite cookie carrying the existing platform session secret (or a narrowly scoped protected reference if required by policy). The frontend never receives or persists the raw token. Do not expose it through localStorage, sessionStorage, URLs or client logs.
+3. On protected user-origin `/api/v1/` requests, the trusted adapter validates anti-CSRF/origin policy and forwards the existing Platform IAM bearer to the existing PIB Product API, whose `PlatformIAM.authenticate` already validates it by `/me`. Fail closed on denied, unavailable, revoked or expired sessions; **do not** cache authorization grants.
+4. Route user `/auth/*`, `/me` and `/api/v1/*` through a consistent same-origin proxy, even when UI and backend run on different hosts. Preserve platform IAM boundaries; do not let arbitrary user input supply a backend origin.
+5. An effective 30-day lifetime must be **confirmed from deployed Platform IAM configuration**, not inferred solely from source defaults. Existing server expiry is authoritative. Do not silently extend or reset expiry on UI activity.
+6. Sign out calls existing `/auth/logout` through the trusted bridge (same session), clears the cookie even on recoverable failure, and clears protected UI state across tabs; if revocation cannot be confirmed, show an honest message rather than claiming server-side revocation. A legitimate server-side disable/revocation must override the remaining 30-day window.
+7. Prevent CSRF and credential forwarding from unintended origins; enforce strict cookie path/domain, TLS, `no-store`, host/origin validation, rate limits and state-changing request protections. Do **not** assume setting `SameSite` alone makes CSRF safe.
+8. Reuse existing API/client contract and authentication infrastructure; implement only the necessary adapter/proxy and cookie transport. If a separate gateway is unavoidable, prefer augmenting existing ingress over adding a stateful service. Any security-sensitive change needs a dedicated review and tests.
+
+**Do not claim the cookie bridge exists today**: it is a design proposal, not an inspected deployment feature. PIB's current frontend API helper explicitly sends an Authorization Bearer token; its transport must be adjusted, not simply assigned a longer retention interval.
 
 **Absolute vs rolling:** user asked “one month.” Default **30-day absolute** expiry unless they explicitly prefer a different semantics later. If date-specific calendar month is required, confirm it in product decisions before implementation; avoid presenting an unverified exact behavior as already live.
 
@@ -124,8 +126,8 @@ Before merging consumer UI code:
 
 ## 7. Architecture open decisions (must be resolved before implementation)
 
-- What session refresh/validated-login mechanics are supported by Platform IAM today?
-- Where will existing HTTPS ingress implement same-origin proxying and cookie issuance (without unnecessarily adding a standalone BFF service)?
+- **Reuse confirmed:** Platform IAM issues long-lived (30-day default) opaque bearer sessions, with `/me` validation and `/auth/logout` revocation; confirm actual PROD/DEV deployment TTL and whether a narrowly scoped same-origin HttpOnly cookie bridge is permitted. No refresh-token subsystem is needed to extend an already-valid platform session.
+- Where can existing HTTPS ingress or PIB's Product API safely implement same-origin cookie issuance, cookie-to-bearer forwarding and CSRF checks (without unnecessarily adding a standalone BFF service)?
 - Do user and admin surfaces require separate cookie scopes/session audiences and conditional re-auth for admin-sensitive actions?
 - Are there existing backend collection reads that can support Home/Updates efficiently without new endpoints?
 - Does a consumer-facing status projection need to be tightened to prevent UI-visible internals or misleading status conflation?
@@ -136,3 +138,12 @@ Before merging consumer UI code:
 This is a design-only document. No API/schema, IAM changes, new persistent session, deployment, branch promotion, user data access or spending is performed by writing it.
 
 Source baseline: `web/src/App.tsx`, `web/src/api.ts`, `web/package.json`, `docs/implementation/local-web-experience-v0.1.md`, `docs/contracts/product-api-v0.1.md`, `docs/contracts/recurring-fulfilment-v0.1.md`.
+
+## 9. Evidence of existing session reuse (5 November 2026)
+
+- [Platform IAM session service](https://github.com/suyog19/suyogjoshi-platform/blob/main/services/identity/src/auth.py) — default `SESSION_TTL_SECONDS` 30 days, salted token hash, expiry/status checks, revocation.
+- [Platform IAM public contract](https://github.com/suyog19/suyogjoshi-platform/blob/main/docs/api-contracts/platform-iam.md) — bearer token from OTP, `/me`, `/auth/logout`.
+- [Website learner auth](https://github.com/suyog19/suyog19.github.io/blob/main/js/learner-auth.js) and [admin auth](https://github.com/suyog19/suyog19.github.io/blob/main/js/admin.js) — browser `sessionStorage` persistence, not an HttpOnly month-long cookie.
+- [PIB PlatformIAM adapter](../../../src/pib/adapters/platform_iam/authorization.py) and [current React App](../../../web/src/App.tsx) — `/me` bearer validation and memory-only session respectively.
+
+Security/architecture validation is still required: deployment config, cookie domain/proxy, CSRF, secure logout and cross-host integration are unverified.
