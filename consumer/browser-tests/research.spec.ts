@@ -208,6 +208,30 @@ async function signIn(page: Page, path = `/following/${id}`) {
   await page.getByLabel('Email code').fill('123456')
   await page.getByRole('button', { name: 'Verify code', exact: true }).click()
 }
+test('Home preserves a saved request after research fails without claiming a research state or restarting it', async ({
+  page
+}) => {
+  const f = await fixture(page, { run: run('FAILED') })
+  await signIn(page)
+  await expect(page.getByText('Research failed', { exact: true })).toBeVisible()
+  const researchReads = () => f.reads.filter((path) => path.includes('/research'))
+  const beforeHome = researchReads().length
+  await page.getByRole('link', { name: 'Home', exact: true }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Home', exact: true })
+  ).toBeVisible()
+  const savedRequest = page.getByRole('link', {
+    name: /^Synthetic topic/
+  })
+  await expect(
+    savedRequest.getByText('Saved request', { exact: true })
+  ).toBeVisible()
+  expect(researchReads()).toHaveLength(beforeHome)
+  await savedRequest.click()
+  await expect(page.getByText('Research failed', { exact: true })).toBeVisible()
+  expect(f.writes.filter((write) => write.path.startsWith('/api'))).toEqual([])
+  expect(f.unexpected).toEqual([])
+})
 test('opening research never starts it; deliberate duplicate click preserves If-Match and queued resource', async ({
   page
 }) => {
