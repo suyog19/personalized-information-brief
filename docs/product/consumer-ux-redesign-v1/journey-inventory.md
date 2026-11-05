@@ -1,4 +1,6 @@
-# Consumer UX Journey Inventory & Acceptance Matrix (Draft v0.1)
+# Consumer UX Journey Inventory & Acceptance Matrix (Candidate v0.2)
+
+The original 46-journey discovery inventory below is preserved for traceability. Its “redesign/new” dispositions describe the original assignment, not current completion. The authoritative updated screen/state mapping and capability audit for every J01–J46 is [candidate coverage](api-journey-audit.md). Read that table for designed coverage, remaining gaps and implementation dependencies. No independent acceptance is inferred.
 
 Prepared 2026-11-05 against PIB `main` `137a302642fbdaa46518010b4f8c26eed14524c0`.
 **Purpose:** inventory observed product contracts/components and identify UX coverage. Code paths establish **implemented interfaces**, not live availability, independent semantic quality, or production readiness. Different authorization/capability switches can hide controls; API acceptance remains authoritative.

@@ -2,6 +2,8 @@
 
 Prepared 2026-11-05; proposal only — do not implement or promote without architecture/security review. Read with [design brief](./design-brief.md) and [journey inventory](./journey-inventory.md).
 
+Candidate v0.2 uses topic-scoped brief history and omits global Updates from default navigation. Aggregation below remains a proposal. See the [actual interface audit](api-journey-audit.md); #143 remains the session-reuse assignment. No runtime, ingress or authentication change is made here.
+
 ## 1. Observed current state (not a proposed architecture)
 
 - React/TypeScript/Vite UI lives in `web/`, with App.tsx handling both consumer and /admin navigation. The User, Admin and privileged Workbench code are in the same frontend project/bundle.

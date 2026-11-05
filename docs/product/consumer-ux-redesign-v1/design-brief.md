@@ -136,7 +136,9 @@ Avoid empty promises such as “we'll notify you,” “always up to date,” �
 10. Offline/intermittent network, denial/404, stale edit token/409, pending work, revoked resource, results withheld, unexpected partial outage.
 11. Keyboard-only/mobile with low vision or screen reader; changed language/timezone; long translation.
 
-## 8. UX Engineer deliverables (not yet complete)
+## 8. UX Engineer deliverables
+
+Candidate v0.2 artifacts and completion limits are indexed in the [workbook](ux-engineer-workbook.md), with [all 46 journeys audited](api-journey-audit.md) and [recorded deterministic checks](verification.md). Acceptance, real IAM integration and empirical validation remain pending.
 
 - Short design rationale, primary navigation and complete task maps.
 - Low-fidelity mobile and desktop wireframes of every top-level screen and high-risk edge state.

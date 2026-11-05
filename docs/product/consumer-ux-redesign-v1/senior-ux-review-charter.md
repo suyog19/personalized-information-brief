@@ -12,7 +12,7 @@ Status: review procedure established; **independent review not yet performed or 
 1. [UX design brief](./design-brief.md) — intent, IA, screen behavior and language.
 2. [Journey inventory](./journey-inventory.md) — each user path and failure state.
 3. [Architecture and sessions](./architecture-and-session.md).
-4. UX Engineer's **yet-to-be-authored** wireframes/prototype, design system, copy and accessibility test plan.
+4. UX Engineer's [candidate workbook](ux-engineer-workbook.md), including wireframes/prototype, design system, copy, 46-row audit and verification. Review the exact frozen revision linked by PR #142, not merely its moving branch.
 5. Current Product API and actual frontend code for feasibility checks, not as a style template.
 
 ## Mandatory adversarial walkthroughs
