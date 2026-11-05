@@ -736,3 +736,8 @@ admin entry/artifact over the unchanged admin screens; the legacy entry remains
 for compatibility. Both call the existing monolith; consumer uses only IAM and
 Product capture routes. No Runtime/agent/backend boundary changes.
 [Topology, isolation, verification and rollback](../implementation/consumer-increment-a.md).
+
+**#145 owner-directed Research/Brief follow-up:** consumer Research, paginated
+brief history and exact publication deep links use the existing monolith routes.
+ETag/admission, run identity, source/retention and publication authority remain
+server-owned. No backend or admin changes. [Live versus fixture evidence](../implementation/consumer-research-brief.md).

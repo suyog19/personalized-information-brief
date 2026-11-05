@@ -931,3 +931,9 @@ Consumer Home, capture, exact-resource clarification/review and navigation are
 implemented with deterministic/browser fixtures. Live IAM, paid semantic capture,
 separate-host ingress and persistent sessions remain unverified/gated. No deployment,
 merge or Increment B/C is included. [Assessment and evidence](../implementation/consumer-increment-a.md).
+
+**5 November 2026 — #145 owner-directed vertical slice:** a stacked consumer
+candidate adds existing Research and exact published-Brief journeys immediately.
+Nonintercepted endpoint checks pass; the owner reports real OTP sign-in reaching
+empty Home. No paid capture/research or publication was attempted without a cap.
+Live end-to-end acceptance is BLOCKED; [evidence and limits](../implementation/consumer-research-brief.md).

@@ -625,3 +625,8 @@ The consumer uses existing Platform DEV IAM and the Product API; refresh require
 sign-in again. Run `npm run build:admin --prefix web` for the independent admin
 artifact. The existing `web` default entry remains available for compatibility.
 See [boundaries, setup, verification and limitations](docs/implementation/consumer-increment-a.md).
+
+The [Research/Brief follow-up](docs/implementation/consumer-research-brief.md) adds
+conditional real Product API research and exact published-brief reading. Live
+end-to-end acceptance remains blocked by the empty signed-in account and absence
+of an approved funded capture/research journey; fixture tests are reported separately.

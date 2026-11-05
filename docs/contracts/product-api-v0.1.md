@@ -563,3 +563,12 @@ carry `question_id` plus exactly the selected option(s), explicit text or permit
 skip. Create has no browser-supplied idempotency key. An uncertain acknowledgement
 must not cause an automatic repeated POST; check owned saved resources and resume
 the exact acknowledged resource instead. [Implementation/topology limits](../implementation/consumer-increment-a.md).
+
+## Independent consumer Research/Brief adapter (5 November 2026)
+
+The consumer now uses the existing per-tracking Research and published-Brief
+routes. Saved-resource ETag is carried unchanged in research start/rerun If-Match;
+reruns bind the backend-approved predecessor. Cancel addresses the current run.
+Brief history uses the existing `before` cursor, and exact publication reads remain
+the sole source of displayed final content. No API or authority contract changes.
+[Route mapping and live acceptance status](../implementation/consumer-research-brief.md).
