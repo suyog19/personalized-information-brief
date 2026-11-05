@@ -24,6 +24,10 @@ from pib.agents.research.models import (
     WorldResearchSynthesis,
 )
 from pib.agents.research.personalization import GUIDANCE, REVIEW_GUIDANCE
+from pib.agents.research.review_references import (
+    REFERENCE_CONSTRAINT_VERSION,
+    constrain_checkpoint_references,
+)
 from pib.agents.research.skills import (
     ATTENTION_RESEARCH_REVIEW_GUIDANCE,
     DECISION_INSTRUCTIONS,
@@ -903,6 +907,7 @@ class ResearchReviewer:
         repair_categories: bool = False,
         quote_layout: bool = False,
         audit_repair: bool = False,
+        checkpoint_references: bool = False,
         specialization: SpecializationSession | None = None,
     ) -> None:
         if max_output_tokens < 1:
@@ -913,6 +918,7 @@ class ResearchReviewer:
         self._repair_categories = repair_categories
         self._quote_layout = quote_layout
         self._audit_repair = audit_repair
+        self._checkpoint_references = checkpoint_references
         self._model = (
             specialization.model(model, "understand-world", "research-evaluation", evaluator=True)
             if specialization
@@ -1023,6 +1029,15 @@ class ResearchReviewer:
                 if response_type is WorldResearchReviewResponse
                 else SufficiencyResearchReviewResponse
             )
+        if self._checkpoint_references:
+            response_type = constrain_checkpoint_references(
+                response_type, tuple(item.action_ref for item in history)
+            )
+        reference_version = (
+            "-checkpoint-references-" + REFERENCE_CONSTRAINT_VERSION
+            if self._checkpoint_references
+            else ""
+        )
         response = await self._model.generate(
             request := ModelRequest(
                 operation_ref=operation_ref,
@@ -1119,6 +1134,7 @@ class ResearchReviewer:
                     }
                 ),
                 prompt_version=criteria
+                + reference_version
                 + ("-pdf-evidence-v0.1" if any(o.pdf for o in observations) else "")
                 + ("-quote-layout-v0.2" if self._quote_layout else "")
                 + ("-repair-categories-v0.2" if self._repair_categories else "")
@@ -1144,6 +1160,7 @@ class ResearchReviewer:
                     else ""
                 ),
                 output_schema_version=criteria
+                + reference_version
                 + ("-sufficiency-" + SUFFICIENCY_VERSION if self._sufficiency_review else ""),
                 max_output_tokens=self._max_output_tokens,
             ),

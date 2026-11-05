@@ -24,6 +24,7 @@ def research_capability_snapshot(
     inspection_feedback_version: Literal["v0.1", "v0.2"] = "v0.2",
     html_selection: bool = True,
     pdf_inspection: bool = True,
+    checkpoint_references: bool = True,
 ) -> dict[str, JsonValue]:
     """Supported optional contracts for new admissions; not another enable switch.
 
@@ -33,6 +34,7 @@ def research_capability_snapshot(
     return {
         "version": "research-capabilities-v0.1",
         "versions": {
+            **({"research-checkpoint-references": "v0.1"} if checkpoint_references else {}),
             "research-correction-context": "v0.1",
             "research-evidence-gap-recovery": "v0.2",
             "research-finishing-capacity": "v0.2",
@@ -97,6 +99,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 inspection_feedback_version=feedback_version,
                 html_selection=html_selection,
                 pdf_inspection=pdf_inspection,
+                checkpoint_references=checkpoint_references,
             )
             for rendering in (False, True)
             for correction in (False, True)
@@ -105,6 +108,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             for feedback_version in FEEDBACK_VERSIONS
             for html_selection in (False, True)
             for pdf_inspection in (False, True)
+            for checkpoint_references in (False, True)
         ):
             raise fail(
                 ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
@@ -117,6 +121,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         result.pop("research-inspection-feedback", None)
         result.pop("html-inspection", None)
         result.pop("pdf-inspection", None)
+        result.pop("research-checkpoint-references", None)
         result.pop("research-correction-context", None)
         admitted = CapabilitySettings.model_validate(start.input.get("admin_capabilities", {}))
         for key, value in pinned["versions"].items():
@@ -125,6 +130,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 if key
                 in {
                     "research-inspection-feedback",
+                    "research-checkpoint-references",
                     "html-inspection",
                     "pdf-inspection",
                     "research-evidence-gap-recovery",
