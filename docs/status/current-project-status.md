@@ -925,3 +925,9 @@ calls or action allowances. No PR/deployment/live acceptance.
 reconciles completed specialization selections at gap admission/dispatch and declines
 known-zero acquisition headroom. No increased ceilings, mandatory calls, prompt tuning,
 PR, deployment or live acceptance. [Assessment](../implementation/research-capacity-v0.2.md).
+**5 November 2026 — #145 Increment A candidate:** independent consumer source/build
+and admin entry preserve the existing monolith/Product API and Platform OTP flow.
+Consumer Home, capture, exact-resource clarification/review and navigation are
+implemented with deterministic/browser fixtures. Live IAM, paid semantic capture,
+separate-host ingress and persistent sessions remain unverified/gated. No deployment,
+merge or Increment B/C is included. [Assessment and evidence](../implementation/consumer-increment-a.md).

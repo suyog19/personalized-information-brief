@@ -730,3 +730,9 @@ uses existing live specialization bindings for unpaid future headroom at targete
 admission/dispatch. It declines recovery after the inclusive research-action bound.
 Runtime claims, ledgers, independent finishing and the one-pass limit are unchanged.
 [Architecture challenge and compatibility](../implementation/research-capacity-v0.2.md).
+**5 November 2026 — independent frontend candidate (#145 A):** `consumer/` owns
+its React/TypeScript shell, CSS, routing, transport and build. `web` adds a separate
+admin entry/artifact over the unchanged admin screens; the legacy entry remains
+for compatibility. Both call the existing monolith; consumer uses only IAM and
+Product capture routes. No Runtime/agent/backend boundary changes.
+[Topology, isolation, verification and rollback](../implementation/consumer-increment-a.md).

@@ -46,6 +46,9 @@ def main() -> None:
         if args.part in {"all", "web"}:
             execute("npm", "test", web=True)
             execute("npm", "run", "build", web=True)
+            execute("npm", "run", "build:admin", web=True)
+            execute("npm", "--prefix", "consumer", "test")
+            execute("npm", "--prefix", "consumer", "run", "build")
     else:
         if not os.environ.get("PIB_TEST_POSTGRES_DSN") or os.environ.get("PIB_TEST_DAPR") != "1":
             parser.error(
@@ -67,6 +70,7 @@ def main() -> None:
         os.environ["PIB_CONSENT_LOCAL_URL"] = "http://127.0.0.1:18145"
         if args.profile != "full":
             execute("npm", "run", "build", web=True)
+            execute("npm", "run", "build:admin", web=True)
         (ROOT / "web/test-results").mkdir(parents=True, exist_ok=True)
         with (ROOT / "web/test-results/consent-server.log").open("w", encoding="utf-8") as log:
             server = subprocess.Popen(
@@ -90,6 +94,8 @@ def main() -> None:
                         "Synthetic consent server did not become ready; inspect its log"
                     )
                 execute("npm", "run", "test:browser", web=True)
+                execute("npm", "run", "test:browser:admin", web=True)
+                execute("npm", "--prefix", "consumer", "run", "test:browser")
             finally:
                 server.terminate()
                 server.wait(timeout=10)
