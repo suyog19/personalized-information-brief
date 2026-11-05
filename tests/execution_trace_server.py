@@ -4,6 +4,7 @@ import asyncio
 import json
 import os
 from pathlib import Path
+from uuid import uuid4
 
 import uvicorn
 
@@ -18,6 +19,34 @@ from tests.integration.test_postgres_runtime import admitted
 from tests.provider_admin_server import Surface, SyntheticAuthentication
 
 
+async def admit_fixture_run(db, owner):
+    # A fresh fixture launch is a new operation, not replay of an earlier run.
+    return await admitted(db, owner, idempotency_key="trace-ui:" + uuid4().hex)
+
+
+class TraceSurface(Surface):
+    def __init__(self, api, run_id):
+        super().__init__(api)
+        self.run_id = run_id
+
+    async def __call__(self, scope, receive, send):
+        if scope["path"] != "/__test/trace-identity":
+            return await super().__call__(scope, receive, send)
+        await send(
+            {
+                "type": "http.response.start",
+                "status": 200,
+                "headers": [
+                    (b"content-type", b"application/json"),
+                    (b"cache-control", b"no-store"),
+                ],
+            }
+        )
+        await send(
+            {"type": "http.response.body", "body": json.dumps({"run_id": self.run_id}).encode()}
+        )
+
+
 async def main():
     dsn = os.environ["PIB_TEST_POSTGRES_DSN"]
     if "tests" not in dsn:
@@ -25,7 +54,9 @@ async def main():
     db = Database(dsn)
     await migrate_database(db, migrations_directory=Path("migrations"))
     owner = Principal(user_id="synthetic-admin", roles=("ADMIN",))
-    repository, _, snapshot = await admitted(db, owner)
+    # Each fixture launch seeds a new operation. Legacy and independent-admin
+    # suites share this disposable database; never replay a key with a new run ID.
+    repository, _, snapshot = await admit_fixture_run(db, owner)
     record = await repository.get(owner, snapshot.agent_run_id)
     sink = PostgresExecutionTrace(db)
     service = ExecutionTraceService(sink)
@@ -75,7 +106,7 @@ async def main():
         execution_trace=sink,
         trace_service=service,
     )
-    surface = Surface(api)
+    surface = TraceSurface(api, snapshot.agent_run_id)
     config = uvicorn.Config(
         surface, host="127.0.0.1", port=18158, log_level="warning", loop="asyncio"
     )
