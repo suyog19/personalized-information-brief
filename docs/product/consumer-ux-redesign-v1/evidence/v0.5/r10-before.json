@@ -1,0 +1,71 @@
+{
+  "candidate": "9773ed1f0fa0d54e80de4058160bf700de43c8ae",
+  "browser": "156.0.8078.81",
+  "assertions": 11,
+  "groups": [
+    {
+      "finding": "UX-R10",
+      "width": 1440,
+      "result": "REPRODUCED"
+    },
+    {
+      "finding": "UX-R10",
+      "width": 360,
+      "result": "REPRODUCED"
+    },
+    {
+      "finding": "UX-R10",
+      "width": 320,
+      "result": "REPRODUCED"
+    }
+  ],
+  "traces": [
+    {
+      "width": 1440,
+      "state": "closed",
+      "staleAdmitted": true
+    },
+    {
+      "width": 1440,
+      "state": "unavailable",
+      "staleAdmitted": true
+    },
+    {
+      "width": 1440,
+      "state": "running",
+      "staleAdmitted": true
+    },
+    {
+      "width": 360,
+      "state": "closed",
+      "staleAdmitted": true
+    },
+    {
+      "width": 360,
+      "state": "unavailable",
+      "staleAdmitted": true
+    },
+    {
+      "width": 360,
+      "state": "running",
+      "staleAdmitted": true
+    },
+    {
+      "width": 320,
+      "state": "closed",
+      "staleAdmitted": true
+    },
+    {
+      "width": 320,
+      "state": "unavailable",
+      "staleAdmitted": true
+    },
+    {
+      "width": 320,
+      "state": "running",
+      "staleAdmitted": true
+    }
+  ],
+  "externalRequests": 0,
+  "pageErrors": []
+}

@@ -1,10 +1,10 @@
-# UX Engineer workbook — candidate v0.4
+# UX Engineer workbook — candidate v0.5
 
 **DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.**
 
-The [independent v0.3 review](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654967243) closed R01 and R03–R07 within prototype scope and requested REVISE for remaining R02, new R08 and R09. See the [v0.4 correction record](correction-cycle-v0.4.md). This author does not claim independent acceptance of these corrections.
+The [independent v0.4 review](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6655577347) closes R01–R09 within prototype scope. This final bounded correction targets R10 only; see [owner-aligned assignment](https://github.com/suyog19/personalized-information-brief/issues/140#issuecomment-6655679891) and [R10 evidence](correction-r10-v0.5.md). No owner acceptance or implementation authority is inferred.
 
-Prepared 5 November 2026 for #140 and Draft PR #142. Design only. Corrected after independent targeted REVISE on v0.3; this candidate is not independently re-reviewed, owner-accepted, usability-tested or implementation-ready.
+Prepared 5 November 2026 for #140 and Draft PR #142. Design only. Includes prior corrections and the bounded R10 correction after independent v0.4 REVISE; this candidate is not independently re-reviewed, owner-accepted, usability-tested or implementation-ready.
 
 ## Review pack
 
@@ -53,6 +53,8 @@ Manage ongoing updates demonstrates nine statuses and global OFF on topic-specif
 Reuse Platform IAM OTP, existing session records, `/me`, logout and revocation. The 30-day default reported by #143 does not prove browser restart persistence or deployed TTL. No new issuer, user/session database or refresh subsystem is proposed. Integration stays separately reviewed.
 
 ## Freeze and independent handoff
+
+Final bounded R10 cycle: [correction/evidence](correction-r10-v0.5.md). The owner-aligned next step is a separate R10 check and directly impacted regressions, then owner-led hands-on visual/product review. Do not start another broad prototype redesign/review loop. Critical new evidence must remain visible; noncritical polish goes to the backlog. Earlier v0.4 correction details below remain historical context, not the current review scope.
 
 For v0.4, use the [targeted correction record](correction-cycle-v0.4.md): incomplete child URLs are unavailable, mode-specific text limits are explicit and preserve full drafts, and closed/removed-thread entry preserves Ask/Look further in a new thread. All 790 previous assertions remain alongside targeted R02/R08/R09 tests. The independent v0.3 closure of R01/R03–R07 is preserved; this author does not declare the remaining findings independently closed.
 

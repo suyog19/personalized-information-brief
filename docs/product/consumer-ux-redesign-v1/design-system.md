@@ -65,6 +65,8 @@ Ask/Look further selected on a closed/removed thread carries only its explicit a
 
 ## Accessibility and locale design
 
+Bounded R10 addition: final investigation confirmation rechecks Active/execution availability, exact identity/revision, viewing grant, text/mode and historical consent. A changed thread state/revision removes the action and explains that nothing was sent; keep safe unsent text only while viewing is authorized. Restoring eligibility requires a fresh deliberate review, not replay of the old confirmation. Existing loss/removal clearing is unchanged. See [R10 record](correction-r10-v0.5.md); no broader redesign is introduced.
+
 Target WCAG 2.2 AA, not a conformance claim. Semantic header/nav/main/footer, one h1 per screen, Skip to content, labelled forms and native choices. Focus moves to main on route changes; contextual notices are announced politely. In a production implementation preserve control focus during inline status updates instead of rerendering the full page. Expandable context uses native details/summary; critical caveats remain expanded. Targets are at least 44px in intended controls; spacing separates adjacent choices. Reduced motion removes smooth scrolling. DOM order matches mobile reading order.
 
 All essential text must stay selectable and resizeable. Reflow target includes 320 CSS pixels and 200%/400% browser zoom without horizontal document scroll. Zoom, screen-reader speech, switch input, high contrast and touch targets need actual manual verification. Automated assertions and screenshots cannot establish those outcomes.

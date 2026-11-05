@@ -1,8 +1,8 @@
-# Product feasibility and journey coverage — candidate v0.4
+# Product feasibility and journey coverage — candidate v0.5
 
 **DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.**
 
-The [independent v0.3 review](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654967243) closed R01 and R03–R07 within prototype scope and requested REVISE for remaining R02, new R08 and R09. See the [v0.4 correction record](correction-cycle-v0.4.md). This author does not claim independent acceptance of these corrections.
+The [independent v0.4 review](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6655577347) closes R01–R09 within prototype scope. This bounded v0.5 correction targets R10 only; see the [R10 record](correction-r10-v0.5.md). No independent R10 closure or design acceptance is claimed.
 
 Designer audit, 5 November 2026. Not an independent review or proof of deployed availability.
 Baseline: `137a302642fbdaa46518010b4f8c26eed14524c0` (the branch's application code and fetched `origin/main` match). All 46 original IDs are retained. No frozen evaluations, private records or live services were read.
@@ -55,7 +55,7 @@ Every supported P0 has an inspectable design state. **S** = supported interface,
 | J24 | C,D / S | brief → source context → unavailable source | Covered visually; no real source opens. URL safety, rights, external new-tab and provenance mappings require integration tests |
 | J25 | D / P | Global feed removed from default navigation | No current API. Proposed aggregate deferred for owner/API decision; topic history is supported alternative, not claimed equivalent |
 | J26 | E / S | brief → Ask → example thread; expired lease scenario | Covered; real citations and time-bound grants untested |
-| J27 | E / S | Look further → review → confirmation → in progress; historical consent | Covered; deliberate separate investigation and allowance notice; no billing UI |
+| J27 | E / S | Look further → review → confirmation → in progress; historical consent | Covered; deliberate separate investigation and allowance notice; v0.5 R10 rechecks Active state/revision at final admission, keeps safe drafts and requires fresh review after restoration; no billing UI |
 | J28 | E / S | conversation feedback; explicit 2,000-character validation on mode switch/submit, retained text/error focus | Covered by v0.4 boundary/restore tests; no false receipt or implied learning; real server admission untested |
 | J29 | E / S | cancel/close/remove; selected Ask/Look further carried into fresh thread with new consent/draft | Closed v0.3 scope preserved; v0.4 entry/action and stale-confirmation guards tested; real admission remains backend authority |
 | J30 | F / S | brief feedback type + expression → receipt | Covered; eligibility comes from `feedback_available`; fixture assumes true; no adaptation claim |

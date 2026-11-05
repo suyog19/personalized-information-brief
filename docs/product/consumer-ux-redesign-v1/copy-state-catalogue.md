@@ -57,6 +57,9 @@ Use approved human-facing fields unchanged for questions, request descriptions, 
 | Required message | Enter your message. | Associated error and focus, no submission |
 | Closed/removed entry action | Ask about this brief / Look further | Carry chosen action to new thread; no inherited consent or automatic investigation |
 | Changed pending confirmation | Your message or action changed. Review it before requesting investigation. | Keep current draft/mode, require renewed review; no stale submission |
+| R10 stale state | Review the current conversation | Explain Closed / unavailable / already working; no new investigation requested; safe unsent question retained in authorized open tab |
+| R10 changed revision | This conversation changed. Review your question again before requesting investigation. | Active restoration cannot revive old confirmation; Return to conversation and explicitly review again |
+| R10 closed unsent question | Your unsent question | Kept in this open tab; may be copied before a new conversation; do not reopen or transfer consent automatically |
 | Conversation running | Working on this message | Disable another message; Cancel remaining work |
 | Conversation execution unavailable | Answers and investigations are unavailable right now. | Do not enable send; available history may remain readable while viewing grant is valid |
 | Conversation viewing grant ended | Check access to continue | Clear messages and draft; refresh authority, never retain stale protected thread |

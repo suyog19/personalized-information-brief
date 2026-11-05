@@ -8,7 +8,7 @@ const {createHash} = require('node:crypto');
 const { chromium } = createRequire(path.resolve('web/package.json'))('@playwright/test');
 const root = __dirname;
 const url = pathToFileURL(path.join(root,'index.html')).href;
-const evidence = path.join(root,'..','evidence','v0.4');
+const evidence = path.join(root,'..','evidence','v0.5');
 const failures = [];
 let assertions = 0;
 function check(value,message) { assertions++; assert.ok(value,message); }
@@ -156,6 +156,7 @@ function check(value,message) { assertions++; assert.ok(value,message); }
     check(failures.length === 0,`No page errors: ${failures.join(', ')}`);
     const corrections=await require('./correction-regressions.cjs')(browser,root,evidence);
     const targeted=await require('./targeted-regressions-v0.4.cjs')(browser,root,evidence);
+    const r10=await require('./r10-regressions.cjs')(browser,root,evidence);
     const pack=path.join(root,'..');let localLinks=0;
     for(const name of fs.readdirSync(pack).filter(n=>n.endsWith('.md'))) {
       const content=fs.readFileSync(path.join(pack,name),'utf8');
@@ -167,7 +168,7 @@ function check(value,message) { assertions++; assert.ok(value,message); }
     const ids=[...fs.readFileSync(path.join(pack,'api-journey-audit.md'),'utf8').matchAll(/^\| (J\d\d) \|/gm)].map(m=>m[1]);
     assert.deepEqual(ids,Array.from({length:46},(_,i)=>'J'+String(i+1).padStart(2,'0')),'All journey IDs preserved once');
     assert.ok(!/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|localStorage|sessionStorage)\s*[.(]/.test(fs.readFileSync(path.join(root,'prototype.js'),'utf8')),'No network or persistent browser-storage APIs in prototype');
-    const result={result:'PASS',existingAssertions:assertions,correctionAssertions:corrections.assertions,targetedAssertions:targeted.assertions,totalAssertions:assertions+corrections.assertions+targeted.assertions,correctionGroups:corrections.groups,targetedGroups:targeted.groups,staticChecks:{localMarkdownTargets:localLinks,journeyIds:46,noNetworkOrPersistentStorageAPIs:true},browser:await browser.version(),viewports:[1440,360,320],externalRequests:external.length+corrections.externalRequests+targeted.externalRequests,pageErrors:failures.length+corrections.pageErrors.length+targeted.pageErrors.length};
+    const result={result:'PASS',existingAssertions:assertions,correctionAssertions:corrections.assertions,targetedAssertions:targeted.assertions,r10Assertions:r10.assertions,totalAssertions:assertions+corrections.assertions+targeted.assertions+r10.assertions,correctionGroups:corrections.groups,targetedGroups:targeted.groups,r10Groups:r10.groups,staticChecks:{localMarkdownTargets:localLinks,journeyIds:46,noNetworkOrPersistentStorageAPIs:true},browser:await browser.version(),viewports:[1440,360,320],externalRequests:external.length+corrections.externalRequests+targeted.externalRequests+r10.externalRequests,pageErrors:failures.length+corrections.pageErrors.length+targeted.pageErrors.length+r10.pageErrors.length};
     fs.writeFileSync(path.join(evidence,'browser-results.json'),JSON.stringify(result,null,2)+'\n');
     const digest=filename=>createHash('sha256').update(fs.readFileSync(filename)).digest('hex');
     const sourceDigests=Object.fromEntries(fs.readdirSync(root).sort().filter(n=>fs.statSync(path.join(root,n)).isFile()).map(n=>[n,digest(path.join(root,n))]));

@@ -1,4 +1,4 @@
-/* Design fixture v0.4. Resource-scoped synthetic projections, no API or persistent storage. */
+/* Design fixture v0.5. Bounded R10 admission correction; no API or persistent storage. */
 (() => {
   'use strict';
   const main = document.querySelector('main');
@@ -8,7 +8,7 @@
     'Find reliable guidance for growing tomatoes in containers.'
   ];
   let sequence = 0;
-  const newThread = (mode='QUESTION') => ({ id:`thread-${++sequence}`, state:'active', grant:'available', turns:[], draft:'', mode, messageError:'',historicalConsent:false });
+  const newThread = (mode='QUESTION') => ({ id:`thread-${++sequence}`, revision:0,state:'active', grant:'available', turns:[], draft:'', mode, messageError:'',historicalConsent:false });
   function makeBrief(id,title,assessment,needVersion) {
     const thread = newThread();
     return {id,title,assessment,needVersion,grant:'available',entryMode:null,feedback:{kind:'RELEVANCE',expression:'',receipt:''},threads:[thread],selectedThread:thread.id};
@@ -221,6 +221,22 @@
     if(input){if(thread.messageError)input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');if(focus&&thread.messageError)input.focus();}
     return !!thread.messageError;
   }
+  function conversationAdmissionIssue() {
+    const t=selectedThread();
+    if(!routeAllowed()||!briefAllowed(selectedBrief())||!t||t.grant!=='available')return 'This conversation is not available. No message was sent.';
+    return {closed:'This conversation is closed. No new investigation was requested.',unavailable:'Answers and investigations are unavailable right now. Your question has not been sent.',running:'This conversation is already working on a message. No additional investigation was requested.'}[t.state]||(t.state!=='active' ? 'This conversation cannot receive a new message. No investigation was requested.' : '');
+  }
+  function confirmationStateIssue() {
+    return conversationAdmissionIssue()||(!state.confirmSubmission||state.confirmSubmission.revision!==selectedThread().revision ? 'This conversation changed. Review your question again before requesting investigation.' : '');
+  }
+  function investigationAdmissionIssue() {
+    const issue=confirmationStateIssue();if(issue)return issue;
+    const t=selectedThread(),s=state.confirmSubmission;
+    if(!state.confirmContext||JSON.stringify(routeContext())!==JSON.stringify(state.confirmContext))return 'This conversation is not available. No investigation was requested.';
+    if(t.mode!=='INVESTIGATE'||t.mode!==s.mode||t.draft!==s.draft||messageIssue(t,true))return 'Your message or action changed. Review it before requesting investigation.';
+    if(isHistorical()&&!t.historicalConsent)return 'Confirm the earlier-brief context before requesting an investigation.';
+    return '';
+  }
   function conversation() {
     if(!selectedThread()) return unavailable();
     if (selectedThread().state === 'expired') return back('brief','Brief') + head('Conversation','Check access to continue', 'The viewing permission ended. Previous messages and drafts have been cleared from this view.') + button('Refresh access','thread-refresh');
@@ -229,7 +245,7 @@
     const executionUnavailable = selectedThread().state === 'unavailable';
     return back('brief','Brief') + head('Explore','A conversation about this brief',selectedBrief().title+' · '+topic().title) + '<p>Earlier answers are conversation history. They do not update the original brief.</p>' +
       select('threadSelection','Conversation',selectedBrief().threads.map((t,i)=>[t.id,`Conversation ${i+1}${t.state === 'closed' ? ' (closed)' : ''}`]),selectedThread().id)+button('New conversation','thread-new',true,active) +
-      (isHistorical() ? warning('You are discussing an earlier version of the request. Its evidence describes that earlier context.') : '') + card(`<h2>Messages</h2>${selectedThread().turns.length ? '<ol>' + selectedThread().turns.map(t => `<li><strong>You</strong><p>${h(t.text)}</p><strong>Example response</strong><p>${h(t.reply)}</p></li>`).join('') + '</ol>' : '<p>No messages yet.</p>'}${active ? '<p role="status">Working on this message. No other message can be sent yet.</p>' + button('Cancel remaining work','turn-cancel',true) : ''}${executionUnavailable ? warning('Answers and investigations are unavailable right now. Available history can still be read while access is valid.') : ''}${selectedThread().state === 'closed' ? '<p>This conversation is closed. Available history can still be read.</p>' + button('New conversation','thread-new') : `<form data-form="message" novalidate>${select('mode','What would you like to do?',[['QUESTION','Ask about this brief'],['INVESTIGATE','Investigate a focused question'],['FEEDBACK','Give conversational feedback']],selectedThread().mode)}${messageField(selectedThread())}${selectedThread().mode === 'INVESTIGATE' ? warning('This requests new investigation within approved permissions. It may use the available investigation allowance; it is not just a question about existing evidence.') : ''}${isHistorical() && selectedThread().mode === 'INVESTIGATE' ? '<label class="check"><input id="historicalConsent" type="checkbox"' + (selectedThread().historicalConsent ? ' checked' : '') + '> Investigate in the context of this earlier brief</label>' : ''}${actions(button(selectedThread().mode === 'INVESTIGATE' ? 'Review investigation request' : 'Send message','message',false,active || executionUnavailable) + button('Close conversation','confirm:close',true,active))}</form>`}${button('Remove conversation','confirm:thread-remove',true)}`);
+      (isHistorical() ? warning('You are discussing an earlier version of the request. Its evidence describes that earlier context.') : '') + card(`<h2>Messages</h2>${selectedThread().turns.length ? '<ol>' + selectedThread().turns.map(t => `<li><strong>You</strong><p>${h(t.text)}</p><strong>Example response</strong><p>${h(t.reply)}</p></li>`).join('') + '</ol>' : '<p>No messages yet.</p>'}${active ? '<p role="status">Working on this message. No other message can be sent yet.</p>' + button('Cancel remaining work','turn-cancel',true) : ''}${executionUnavailable ? warning('Answers and investigations are unavailable right now. Available history can still be read while access is valid.') : ''}${selectedThread().state === 'closed' && selectedThread().draft ? warning('<strong>Your unsent question</strong><p>'+h(selectedThread().draft)+'</p><p>Kept in this open tab. You can copy it before starting another conversation.</p>') : ''}${selectedThread().state === 'closed' ? '<p>This conversation is closed. Available history can still be read.</p>' + button('New conversation','thread-new') : `<form data-form="message" novalidate>${select('mode','What would you like to do?',[['QUESTION','Ask about this brief'],['INVESTIGATE','Investigate a focused question'],['FEEDBACK','Give conversational feedback']],selectedThread().mode)}${messageField(selectedThread())}${selectedThread().mode === 'INVESTIGATE' ? warning('This requests new investigation within approved permissions. It may use the available investigation allowance; it is not just a question about existing evidence.') : ''}${isHistorical() && selectedThread().mode === 'INVESTIGATE' ? '<label class="check"><input id="historicalConsent" type="checkbox"' + (selectedThread().historicalConsent ? ' checked' : '') + '> Investigate in the context of this earlier brief</label>' : ''}${actions(button(selectedThread().mode === 'INVESTIGATE' ? 'Review investigation request' : 'Send message','message',false,active || executionUnavailable) + button('Close conversation','confirm:close',true,active))}</form>`}${button('Remove conversation','confirm:thread-remove',true)}`);
   }
   function feedback() {
     return back('brief','Brief') + head('Feedback','How could this brief be better?',selectedBrief().title+' · '+topic().title) + '<p>Feedback is separate from questions and investigation. It does not automatically enable learning.</p>' + card(`<form data-form="feedback">${select('feedbackKind','What is your feedback about?',[['RELEVANCE','Relevance to my request'],['USEFULNESS','How useful it was'],['CORRECTNESS','Something may be inaccurate']],selectedBrief().feedback.kind)}${field('feedback','Tell us more',selectedBrief().feedback.expression,2000)}${button('Send feedback','feedback')}</form>${selectedBrief().feedback.receipt ? '<p role="status">'+h(selectedBrief().feedback.receipt)+'</p>' : ''}`);
@@ -306,6 +322,10 @@
   };
   function confirm() {
     if(!confirmations[state.confirm] || !state.confirmContext || JSON.stringify(routeContext()) !== JSON.stringify(state.confirmContext)) return unavailable();
+    if(state.confirm==='investigate'){
+      const issue=confirmationStateIssue();
+      if(issue)return head('Request not sent','Review the current conversation',issue)+(selectedThread()?.grant==='available'&&selectedThread().draft ? card('<h2>Your unsent question</h2><p>'+h(selectedThread().draft)+'</p><p>Kept in this open tab. Return to the conversation to review its current state.</p>') : '')+button('Return to conversation','confirm-cancel',true);
+    }
     const [title,text,label] = confirmations[state.confirm];
     return head('Please confirm',title,text) + (state.confirm === 'investigate' ? card('<h2>Your question</h2><p>' + h(selectedThread().draft) + '</p>') : '') + actions(button('Keep as is','confirm-cancel',true) + button(label,'confirm-apply'));
   }
@@ -350,7 +370,7 @@
   }
   function setConfirmation(value) {
     state.confirm=value;state.returnTo=state.route;state.confirmContext=routeContext();
-    state.confirmSubmission=value==='investigate' ? {mode:selectedThread()?.mode,draft:selectedThread()?.draft} : null;
+    state.confirmSubmission=value==='investigate' ? {revision:selectedThread()?.revision,mode:selectedThread()?.mode,draft:selectedThread()?.draft} : null;
     return go('confirm');
   }
   function submit(kind) {
@@ -377,13 +397,13 @@
     if(kind==='edit') {if(topic()?.state!=='saved'||!valid('change'))return;topic().pendingChange=topic().change;topic().state='working';topic().question=null;return go('capture','Your change is being reviewed in this example.');}
     if(kind==='message') {
       const thread=selectedThread();
-      if(!briefAllowed(selectedBrief())||!thread||thread.grant!=='available'||thread.state!=='active'||!document.querySelector('#followup'))return;
+      if(conversationAdmissionIssue()||!document.querySelector('#followup'))return;
       thread.draft=document.querySelector('#followup').value;
       if(showMessageIssue(thread,true))return;
       if(isHistorical()&&thread.mode==='INVESTIGATE'&&!thread.historicalConsent)return go('conversation','Confirm the earlier-brief context before requesting an investigation.');
       if(thread.mode==='INVESTIGATE')return setConfirmation('investigate');
       thread.turns.push({text:thread.draft,reply:thread.mode==='FEEDBACK' ? 'Feedback received in the demo. No learning or adaptation is implied.' : 'Example answer: check the reset clause in your agreement. The sample source describes rate types, not your next repayment.'});
-      thread.draft='';return go('conversation','Example message recorded. No answer was generated.');
+      thread.revision++;thread.draft='';return go('conversation','Example message recorded. No answer was generated.');
     }
     if(kind==='feedback') {
       if(!briefAllowed(selectedBrief())||!valid('feedback'))return;
@@ -442,9 +462,9 @@
     if(action==='older') {topic().historyMore=true;return render();}
     if(action==='monitor-older') {topic().monitoring.more=true;return render();}
     if(action==='source-missing')return go('sources','Source unavailable. You can still read the brief with this limitation.');
-    if(action==='turn-cancel') {if(selectedThread()?.grant!=='available')return;selectedThread().state='active';return go('conversation','Remaining work cancelled in the demo. Prior usage is not undone.');}
+    if(action==='turn-cancel') {if(selectedThread()?.grant!=='available')return;selectedThread().revision++;selectedThread().state='active';return go('conversation','Remaining work cancelled in the demo. Prior usage is not undone.');}
     if(action==='thread-new') {const b=selectedBrief(),t=newThread(b.entryMode||'QUESTION');b.entryMode=null;b.threads.push(t);b.selectedThread=t.id;return go('conversation');}
-    if(action==='thread-refresh') {if(!selectedThread()||selectedThread().grant==='revoked')return;selectedThread().state='active';selectedThread().grant='available';return go('conversation','Access renewal simulated. No previous messages restored.');}
+    if(action==='thread-refresh') {if(!selectedThread()||selectedThread().grant==='revoked')return;selectedThread().revision++;selectedThread().state='active';selectedThread().grant='available';return go('conversation','Access renewal simulated. No previous messages restored.');}
     if(action==='add-knowledge') {state.correction='';return go('correction');}
     if(action==='confirm-cancel') {restoreContext(state.confirmContext);return go(state.returnTo);}
     if(action==='confirm-apply') {
@@ -455,14 +475,13 @@
       if(c==='cancel') {topic().research='cancelled';return go('research');}
       if(c==='finish') {topic().monitoring.status='COMPLETED';return go('monitor');}
       if(['close','thread-remove','investigate'].includes(c) && (!selectedThread()||selectedThread().grant!=='available'))return;
-      if(c==='close') {selectedThread().state='closed';return go('conversation');}
-      if(c==='thread-remove') {selectedThread().state='removed';selectedThread().turns=[];selectedThread().draft='';selectedThread().messageError='';selectedThread().historicalConsent=false;return go('conversation');}
+      if(c==='close') {selectedThread().revision++;selectedThread().state='closed';return go('conversation');}
+      if(c==='thread-remove') {selectedThread().revision++;selectedThread().state='removed';selectedThread().turns=[];selectedThread().draft='';selectedThread().messageError='';selectedThread().historicalConsent=false;return go('conversation');}
       if(['knowledge','clear'].includes(c)) {state.knowledge='empty';return go('knowledge','Active example information removed. Retained copies are not represented here.');}
       if(c==='investigate') {
         const t=selectedThread();
-        if(!state.confirmSubmission||t.mode!=='INVESTIGATE'||t.mode!==state.confirmSubmission.mode||t.draft!==state.confirmSubmission.draft||messageIssue(t,true))return go('conversation','Your message or action changed. Review it before requesting investigation.');
-        if(isHistorical()&&!t.historicalConsent)return;
-        t.state='running';t.turns.push({text:t.draft,reply:'Focused investigation requested in this demo. No findings are available yet.'});t.draft='';return go('conversation');
+        const issue=investigationAdmissionIssue();if(issue)return go('conversation',issue);
+        t.revision++;t.state='running';t.turns.push({text:t.draft,reply:'Focused investigation requested in this demo. No findings are available yet.'});t.draft='';return go('conversation');
       }
     }
     if(action==='resend')return go('otp','Nothing was sent. A confirmed real resend follows IAM expiry and throttling rules.');
@@ -494,7 +513,7 @@
     else if(el.id==='questionState'&&t){t.question=suppliedQuestion(el.value);t.state='needs_input';state.notice='A new question was supplied in this scenario. Previous-question selections are not applied.';}
     else if(el.id==='resourceState'&&b){b.grant=el.value;if(b.grant!=='available'){clearBriefView(b);state.notice='';}}
     else if(el.id==='topicGrant'&&t){t.grant=el.value;if(t.grant!=='available'){t.briefs.forEach(clearBriefView);t.questionDrafts={};t.change='';state.notice='';}}
-    else if(el.id==='threadState'&&thread){thread.state=el.value;thread.grant=['expired','revoked'].includes(el.value)?el.value:'available';if(['expired','revoked','removed'].includes(el.value)){thread.turns=[];thread.draft='';thread.messageError='';thread.historicalConsent=false;state.notice='';}}
+    else if(el.id==='threadState'&&thread){thread.revision++;thread.state=el.value;thread.grant=['expired','revoked'].includes(el.value)?el.value:'available';if(['expired','revoked','removed'].includes(el.value)){thread.turns=[];thread.draft='';thread.messageError='';thread.historicalConsent=false;state.notice='';}}
     else if(el.id==='threadSelection'&&b){b.selectedThread=el.value;return go('conversation');}
     else if(el.id==='knowledgeState')state.knowledge=el.value;
     else if(el.id==='correctionState')state.review=el.value;
