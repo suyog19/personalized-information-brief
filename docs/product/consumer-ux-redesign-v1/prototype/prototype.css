@@ -58,4 +58,3 @@
     .wire{filter:grayscale(1);background:white}.wire .card,.wire .composer,.wire .item{box-shadow:none;border:1px solid #555;border-radius:2px}.wire h1{font-family:system-ui,sans-serif;font-size:2rem;letter-spacing:0}.wire .button{border-radius:2px}
     [dir=rtl] .nav button,[dir=rtl] .item,[dir=rtl] .example{text-align:right}
     @media(max-width:560px){.top .demo{order:3;width:100%;text-align:center;justify-content:center}.top .brand{margin-inline-end:auto}.main{gap:16px}.between>.button{flex:1 1 145px}.grid{grid-template-columns:minmax(0,1fr)}.bottom button{font-size:.82rem}.top{padding-block:12px}}
-  
