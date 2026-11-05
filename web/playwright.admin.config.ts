@@ -1,5 +1,6 @@
 import { defineConfig } from '@playwright/test'
 process.env.PIB_ADMIN_EVIDENCE_DIR = './test-results/admin-independent'
+process.env.PIB_TEST_WEB_ARTIFACT = 'admin'
 export default defineConfig({
   testDir: './browser-tests',
   testMatch: [

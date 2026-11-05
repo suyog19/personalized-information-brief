@@ -1,13 +1,15 @@
+import { openBuiltFixture, openAdministration } from './fixture-artifact'
 import { test, expect, type Page } from '@playwright/test'
 
-async function journey(page: Page, base: string) {
-  await page.goto(base)
+async function journey(page: Page, base: string, built = false) {
+  if (built) await openBuiltFixture(page, base)
+  else await page.goto(base)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await page.getByLabel('Email', { exact: true }).fill('admin@example.test')
   await page.getByRole('button', { name: 'Send code' }).click()
   await page.getByLabel('Email code').fill('123456')
   await page.getByRole('button', { name: 'Verify code' }).click()
-  await page.getByRole('button', { name: 'Administration' }).click()
+  await openAdministration(page)
   await expect(page.getByRole('heading', { name: 'LLM Configuration' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Provider Configuration' })).toBeVisible()
   await expect(page.getByRole('columnheader', { name: 'Model', exact: true })).toHaveCount(0)
@@ -88,7 +90,7 @@ test('staged page workflow with controlled responses', async ({ page }) => {
 test('complete page with actual encrypted store and PostgreSQL in isolated TEST', async ({ page, request }) => {
   const base = process.env.PIB_TEST_CREDENTIAL_BROWSER_URL
   test.skip(!base, 'Explicit isolated encrypted-store TEST server required')
-  await journey(page, base!)
+  await journey(page, base!, true)
   await page.screenshot({ path: 'test-results/provider-credentials-combined.png', fullPage: true })
   for (const method of ['GET', 'PUT', 'DELETE']) {
     const response = await request.fetch(base! + '/api/v1/admin/providers/openai/credential', {
