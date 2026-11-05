@@ -111,8 +111,21 @@ selected synthetic captures and hashes are retained beside this report. Existing
 admin historical evidence is preserved: the independent admin test config redirects
 new screenshots to `web/test-results/admin-independent/`.
 
-Commands and detailed results are recorded in the PR and accompanying evidence
-record. The focused backend contract tests exercise actual ProductAPI/TrackingService
+Commands, counts, artifact hashes and exact source SHA are recorded in
+[results.json](evidence/consumer-increment-a/results.json). The existing web suite
+passes 187 Vitest tests; consumer passes 15. Consumer browser passes 20 scenarios;
+independent admin browser passes 10 with four isolated-service prerequisite skips.
+Python 3.11 deterministic unit/evaluation suites pass 3,467 with 83 Linux-only skips
+and two existing Pydantic warnings. Focused Product/privacy contracts pass 47.
+Ruff lint/format passes. Native Windows mypy reports 24 existing POSIX API errors
+in three unchanged files; `mypy --platform linux` passes all 302 source files.
+Fresh `git archive` exports with only consumer or only web source each pass their
+own `npm ci` and build; artifact hashes match the workspace builds. This is
+fresh-source build evidence, not fresh-machine or live-service readiness.
+
+Synthetic walkthrough captures: [landing at 360px](evidence/consumer-increment-a/landing-360.png)
+and [saved review at 360px](evidence/consumer-increment-a/saved-360.png).
+The focused backend contract tests exercise actual ProductAPI/TrackingService
 with deterministic ports; browser tests exercise real frontend rendering with
 intercepted synthetic HTTP responses. These prove control paths, not live IAM,
 real-model semantics, a published brief or production readiness.

@@ -1,0 +1,117 @@
+{
+  "date": "2026-11-05",
+  "source_sha": "a17a18af358e954d0a629cd1beb1ddd240bcfa8e",
+  "base_sha": "137a302642fbdaa46518010b4f8c26eed14524c0",
+  "design_reference_sha": "b937365c13cdaf05d6d72344193996fb8f8c0384",
+  "acceptance": {
+    "fixture_capture_journey": "PASS",
+    "live_platform_iam": "NOT_RUN: no authorized email/OTP supplied",
+    "real_capture": "NOT_RUN: no approved model/provider budget",
+    "publication": "OUT_OF_SCOPE: Increment B",
+    "persistent_signin": "OUT_OF_SCOPE: Increment C / #143",
+    "separate_host_cors_auth": "NOT_RUN: existing reviewed HTTPS ingress required"
+  },
+  "checks": [
+    {
+      "command": ".venv-ci/Scripts/python.exe scripts/verify.py fast --part web",
+      "result": "PASS",
+      "web_vitest": 187,
+      "consumer_vitest": 15,
+      "builds": [
+        "legacy",
+        "admin",
+        "consumer"
+      ]
+    },
+    {
+      "command": "npm --prefix consumer run test:browser",
+      "result": "PASS",
+      "passed": 20,
+      "widths": [
+        320,
+        360,
+        1440
+      ],
+      "unexpected_http_destinations": 0
+    },
+    {
+      "command": "npm --prefix web run test:browser:admin",
+      "result": "PASS with prerequisite skips",
+      "passed": 10,
+      "skipped": 4,
+      "reason": "isolated PostgreSQL/real-boundary fixture services not enabled"
+    },
+    {
+      "command": ".venv-ci/Scripts/python.exe -m pytest tests/unit/test_product_tracking.py tests/unit/test_privacy_product_ingress.py -q",
+      "result": "PASS",
+      "passed": 47
+    },
+    {
+      "command": ".venv-ci/Scripts/python.exe -m pytest tests/unit tests/evaluation -q",
+      "result": "PASS with platform skips",
+      "passed": 3467,
+      "skipped": 83,
+      "warnings": 2,
+      "reason": "Linux-only filesystem/ACL/PDF tests skipped on Windows; existing Pydantic fixture serialization warnings"
+    },
+    {
+      "command": ".venv-ci/Scripts/python.exe -m ruff check .",
+      "result": "PASS"
+    },
+    {
+      "command": ".venv-ci/Scripts/python.exe -m ruff format --check .",
+      "result": "PASS",
+      "files": 1570
+    },
+    {
+      "command": ".venv-ci/Scripts/python.exe -m mypy",
+      "result": "FAIL on native Windows",
+      "errors": 24,
+      "files": [
+        "src/pib/bootstrap/provision_secrets.py",
+        "src/pib/adapters/research_tools/pdf_worker.py",
+        "src/pib/adapters/secrets/encrypted_file.py"
+      ],
+      "reason": "existing POSIX-only os/resource/fcntl APIs"
+    },
+    {
+      "command": ".venv-ci/Scripts/python.exe -m mypy --platform linux",
+      "result": "PASS",
+      "source_files": 302
+    },
+    {
+      "command": "node scripts/check_frontend_builds.mjs",
+      "result": "PASS",
+      "witness": "consumer frozen while admin rebuilds; admin frozen while consumer rebuilds; consumer reproducible"
+    },
+    {
+      "command": "git archive HEAD consumer / web into separate source directories; npm ci then npm run build / build:admin",
+      "result": "PASS",
+      "no_sibling_frontend": true,
+      "fresh_artifacts_match_workspace": true
+    }
+  ],
+  "unrun": [
+    "PostgreSQL/Dapr integration/runtime suites",
+    "full legacy browser suite (dedicated admin subset and existing legacy Vitest/build run)",
+    "live IAM and paid semantic acceptance",
+    "deployed cross-origin/TLS/CSRF verification",
+    "independent AT/locale/usability review"
+  ],
+  "artifacts": {
+    "consumer": {
+      "assets/index-CXBATk5G.js": "8dd18a686f8c80e7e826389a3888d2c695bb2cf5fb60eaa5f9288a974d6fc049",
+      "assets/index-tCLruM3z.css": "52b6e4d3209a6f96d7609d286f73c8d2c7d5f2ae2746e952e0b786c82c1d2b4f",
+      "index.html": "1b554cb09e173bb42a55f54624844e158dfc684534f8f61d525a0d20a9ae8b01"
+    },
+    "admin": {
+      "assets/index-Dph7aLc9.js": "78584436639fb84ca95d6f8531089a7d4cafbed6a0a35db1dce862922fe3bce5",
+      "assets/index-DXAx8C_h.css": "5d489212ed375a8e72bbc78219c290395ae1d2da583d559f6c067216236d4d97",
+      "index.html": "0e44d20330ed9d7d480244064cbe0387f3e0a31e592cf7e426a91a506daf0c9a"
+    }
+  },
+  "screenshots": {
+    "landing-360.png": "3509ffd219f9e1397ea691237f3d2ab96a614efe644acb292cf4acecd6ddacf7",
+    "saved-360.png": "6ee8a53da7498486da21decfe02bf62c09aeff812da45600b8cb8a943733e376"
+  }
+}
