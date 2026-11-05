@@ -608,7 +608,7 @@ export function App() {
                       {item.summary && <p>{item.summary}</p>}
                       <small>
                         {item.state === 'saved'
-                          ? 'Captured · research has not been started here'
+                          ? 'Saved request'
                           : item.state.replace('_', ' ')}
                       </small>
                     </a>
