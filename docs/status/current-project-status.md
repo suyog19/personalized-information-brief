@@ -1,4 +1,4 @@
-**Private cloud-dev candidate (5 November 2026):** Explicit private-only local identity with live OpenAI/Exa uses fixed $8 model / $2 research allocations. Not deployed or live accepted. [Scope and safeguards](../implementation/private-cloud-dev-live.md).
+**Private cloud-dev candidate (5 November 2026):** Explicit private-only local identity with live OpenAI/Exa uses immutable model/research allocations totaling at most $10. Not deployed or live accepted. [Scope and safeguards](../implementation/private-cloud-dev-live.md).
 
 **5 November 2026: Admin UX modernization Increment 1 candidate.** The frontend
 separates LLM Providers, Capabilities and Trace Settings from the execution explorer.

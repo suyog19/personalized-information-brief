@@ -751,6 +751,9 @@ class PublicSourceInspector:
         return result
 
 
+EXA_AUTO_METADATA_MAX_COST_USD = 0.007  # Published auto-search rate, <=10 results, no extras.
+
+
 class ExaSearchAdapter:
     """Discovery only: no snippets, highlights, text, summaries or provider agents."""
 
@@ -761,7 +764,7 @@ class ExaSearchAdapter:
         *,
         transport: httpx.AsyncBaseTransport | None = None,
         clock: Clock = lambda: datetime.now(UTC),
-        max_cost_usd: float = 0.007,
+        max_cost_usd: float = EXA_AUTO_METADATA_MAX_COST_USD,
     ) -> None:
         self.api_key = api_key
         self.grant = grant
@@ -784,7 +787,12 @@ class ExaSearchAdapter:
 
     def capability(self) -> DiscoveryCapability | None:
         grant = self._grant()
-        if not self.api_key or grant is None:
+        if (
+            not self.api_key
+            or grant is None
+            or not math.isfinite(self.max_cost_usd)
+            or self.max_cost_usd < EXA_AUTO_METADATA_MAX_COST_USD
+        ):
             return None
         return DiscoveryCapability(
             capability_ref=EXA_CAPABILITY,
@@ -828,6 +836,13 @@ class ExaSearchAdapter:
             )
         if not self.api_key:
             return self._result(SourceToolStatus.UNAVAILABLE, "Discovery credential unavailable")
+        # Refuse an under-reserved advertised tariff before any external attempt.
+        if (
+            not math.isfinite(self.max_cost_usd)
+            or self.max_cost_usd < EXA_AUTO_METADATA_MAX_COST_USD
+            or not 1 <= request.max_results <= 10
+        ):
+            return self._result(SourceToolStatus.DENIED, "Discovery tariff bound unavailable")
         # Dispatch exceptions intentionally escape: Runtime must fence uncertain charge.
         async with httpx.AsyncClient(
             transport=self.transport,

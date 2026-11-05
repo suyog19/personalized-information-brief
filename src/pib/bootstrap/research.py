@@ -372,13 +372,20 @@ def compose_research(
     privacy: PrivacyReview | None = None,
     funded_model: ModelPort | None = None,
 ) -> ResearchApplicationService | None:
-    from pib.bootstrap.private_cloud import private_cloud_live, validate_campaign
+    from pib.bootstrap.private_cloud import (
+        private_cloud_live,
+        require_private_composition,
+        validate_campaign,
+    )
 
     if os.environ.get("PIB_DEV_LAUNCHER") == "1" and (
         os.environ.get("PIB_DEV_PROVIDERS") != "live"
         or (os.environ.get("PIB_DEV_AUTH") != "platform" and not private_cloud_live())
     ):
         return None
+    if private_cloud_live():
+        require_private_composition(funded_model)
+        require_private_composition(application.model, application.service.authorization)
     specialization = getattr(application, "specialization", None)
     path_value = os.environ.get("PIB_RESEARCH_CONFIGURATION")
     if not path_value or os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") != "DEV":

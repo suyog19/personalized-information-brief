@@ -78,6 +78,9 @@ def campaign(tmp_path, monkeypatch):
     binding = allowance.binding.model_copy(
         update={
             "provider": "openai",
+            "model": "gpt-6-sol",
+            "input_price_usd": 0.000006,
+            "output_price_usd": 0.000017,
             "owner": PrivateCloudIdentity("a" * 32).personas["user"],
         }
     )
@@ -90,6 +93,8 @@ def campaign(tmp_path, monkeypatch):
                     "approval_ref": binding.approval_ref,
                     "model_provider": "openai",
                     "model": binding.model,
+                    "input_token_price_usd": binding.input_price_usd,
+                    "output_token_price_usd": binding.output_price_usd,
                     "approved_budget_usd": 2.0,
                     "uat_reserve_usd": 0.0,
                 }
@@ -97,8 +102,10 @@ def campaign(tmp_path, monkeypatch):
         }
     )
     ledger = json.loads(ledger_path.read_text())
+    ledger["input_token_price_ceiling_usd"] = binding.input_price_usd
+    ledger["output_token_price_ceiling_usd"] = binding.output_price_usd
     ledger["private_cloud_campaign"] = {
-        "version": "private-cloud-campaign-v0.1",
+        "version": "private-cloud-campaign-v0.2",
         "instance": "a" * 32,
         "research_fingerprint": fingerprint(config.model_dump(mode="json")),
         "binding_fingerprint": fingerprint(binding.model_dump(mode="json")),
@@ -170,7 +177,7 @@ def test_campaign_guard_precedes_provider_and_preserves_history(tmp_path, monkey
 
 
 @pytest.mark.parametrize("field,value", [("max_usd", 8.01), ("max_usd", float("nan"))])
-def test_model_allocation_cannot_exceed_fixed_ceiling(tmp_path, monkeypatch, field, value):
+def test_model_allocation_cannot_break_combined_ceiling(tmp_path, monkeypatch, field, value):
     ledger_path, _ = campaign(tmp_path, monkeypatch)
     ledger = json.loads(ledger_path.read_text())
     ledger[field] = value
@@ -179,7 +186,7 @@ def test_model_allocation_cannot_exceed_fixed_ceiling(tmp_path, monkeypatch, fie
         validate_campaign()
 
 
-def test_research_allocation_cannot_exceed_two_even_with_updated_pin(tmp_path, monkeypatch):
+def test_combined_allocation_cannot_exceed_ten_even_with_updated_pin(tmp_path, monkeypatch):
     from pib.bootstrap.research import load_research_configuration
 
     ledger_path, research_path = campaign(tmp_path, monkeypatch)

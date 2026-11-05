@@ -483,7 +483,11 @@ def main(*, local_developer: bool = False) -> None:
         selection = runner.run(PostgresOperatorProviderControls(database).active())
     provider_name = selection["provider"]
     model = selection["model_id"] or MODELS_BY_PROVIDER[provider_name][0]
-    from pib.bootstrap.private_cloud import private_cloud_live, validate_campaign
+    from pib.bootstrap.private_cloud import (
+        private_cloud_live,
+        private_composition,
+        validate_campaign,
+    )
 
     authentication: Any
     if local_developer and os.environ["PIB_DEV_AUTH"] == "synthetic":
@@ -592,28 +596,33 @@ def main(*, local_developer: bool = False) -> None:
             validate_campaign()
         # Pass the exact funded provider to both independent policy and consumers.
         knowledge_configuration = load_local_knowledge_configuration(database, provider)
-        api = compose_local_runtime(
-            database=database,
-            model=provider,
-            authentication=authentication,
-            authorization=authentication,
-            telemetry=PostgresTelemetry(database.dsn),
-            provider_name="local-unavailable-v0.1"
-            if local_developer and os.environ["PIB_DEV_PROVIDERS"] == "simulated"
-            else provider_name,
-            model_name="unavailable"
-            if local_developer and os.environ["PIB_DEV_PROVIDERS"] == "simulated"
-            else model,
-            input_token_price_usd=input_price,
-            output_token_price_usd=output_price,
-            feedback_configuration=feedback_configuration,
-            conversation_binding=conversation_binding,
-            privacy=knowledge_configuration.privacy,
-            sanitizer=knowledge_configuration.sanitizer,
-            restore_fence=knowledge_configuration.restore_fence,
-            dapr_host=os.environ.get("PIB_DAPR_HOST", "127.0.0.1"),
-            dapr_port=os.environ.get("PIB_DAPR_PORT", "50001"),
-        )
+        with (
+            private_composition(provider, authentication)
+            if local_developer and private_cloud_live()
+            else contextlib.nullcontext()
+        ):
+            api = compose_local_runtime(
+                database=database,
+                model=provider,
+                authentication=authentication,
+                authorization=authentication,
+                telemetry=PostgresTelemetry(database.dsn),
+                provider_name="local-unavailable-v0.1"
+                if local_developer and os.environ["PIB_DEV_PROVIDERS"] == "simulated"
+                else provider_name,
+                model_name="unavailable"
+                if local_developer and os.environ["PIB_DEV_PROVIDERS"] == "simulated"
+                else model,
+                input_token_price_usd=input_price,
+                output_token_price_usd=output_price,
+                feedback_configuration=feedback_configuration,
+                conversation_binding=conversation_binding,
+                privacy=knowledge_configuration.privacy,
+                sanitizer=knowledge_configuration.sanitizer,
+                restore_fence=knowledge_configuration.restore_fence,
+                dapr_host=os.environ.get("PIB_DAPR_HOST", "127.0.0.1"),
+                dapr_port=os.environ.get("PIB_DAPR_PORT", "50001"),
+            )
     else:
         app = production_application(
             dsn=database.dsn,

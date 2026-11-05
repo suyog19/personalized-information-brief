@@ -1,3 +1,5 @@
+Historical verification of candidate `3ab2c53`. See [review corrections and newer verification](private-cloud-dev-review-fixes.md) for the current design; the original $8/$2 split is no longer required.
+
 # Private cloud-dev candidate verification
 
 Base: `3a6a9c952140c9e0ff95644523fdc006954bb6bc`, main with #145 increment A
