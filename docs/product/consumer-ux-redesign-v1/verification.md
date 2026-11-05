@@ -1,62 +1,65 @@
-# Designer verification — correction candidate v0.3
+# Designer verification — targeted correction candidate v0.4
 
 **DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.**
 
-5 November 2026. Author remediation/QA following the independent REVISE for `fee8b622ca7846fea6bbc822caedd155212d8e4a`; this is not independent re-review or owner acceptance. Exact new candidate is linked immutably in PR #142 and Issues #140/#141. Application audit baseline remains `137a302642fbdaa46518010b4f8c26eed14524c0` and no application files changed.
+5 November 2026. Author QA responding to [independent targeted REVISE](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654967243) for `6bda8a12e0acd1b3c4d36668c07bb28195c1e513`; not an independent verdict. That reviewer closed R01/R03–R07 within prototype scope. This cycle preserves those dispositions and targets R02/R08/R09. New immutable SHA is linked in PR #142 and #140/#141; no self-approval or implementation authority is granted.
 
-## Reproduce
+## Commands and environment
 
-From repository root, using the existing `web/node_modules` Playwright installation and local Chrome:
+From repository root with existing `web/node_modules`, local Chrome and the original Git object available:
 
 ```powershell
 node --check docs/product/consumer-ux-redesign-v1/prototype/prototype.js
 node --check docs/product/consumer-ux-redesign-v1/prototype/check-prototype.cjs
 node --check docs/product/consumer-ux-redesign-v1/prototype/correction-regressions.cjs
-node --check docs/product/consumer-ux-redesign-v1/prototype/reproduce-original.cjs
-node docs/product/consumer-ux-redesign-v1/prototype/reproduce-original.cjs --record
+node --check docs/product/consumer-ux-redesign-v1/prototype/targeted-regressions-v0.4.cjs
+node --check docs/product/consumer-ux-redesign-v1/prototype/reproduce-v0.3.cjs
+node docs/product/consumer-ux-redesign-v1/prototype/reproduce-v0.3.cjs --record
 node docs/product/consumer-ux-redesign-v1/prototype/check-prototype.cjs
 git diff --check
 ```
 
-No install, new dependency, real service or server is required. Reproduction extracts the original three prototype assets by exact Git SHA into a checked temporary directory, runs local synthetic interactions and removes that temporary directory. `--record` saves the before report under `evidence/v0.3/`. The combined suite regenerates only new v0.3 screenshots and its result JSON. Prototype assets themselves require no test library and open locally as HTML/CSS/JS. No paid, model/provider, live API or IAM operation occurs.
+No package install or external service is needed. The before script extracts exact original Git bytes into a checked OS temp directory, runs browser fixtures and removes only that directory. `--record` writes the new v0.4 before JSON. The complete runner retains the original and v0.3 suites, adds the targeted suite and writes only `evidence/v0.4/` results/screenshots/digests. Original v0.2/v0.3 evidence is preserved. The prototype itself remains local HTML/CSS/JS without test dependencies, API calls or persistent browser storage.
 
 ## Results
 
-- Original reviewed bytes: **all seven defects reproduced** at 360px; additional before variants cover cross-brief/version, access/removal and empty-choice/selection failures. [Before JSON](evidence/v0.3/original-reproduction.json).
-- Complete prototype suite: **790 browser assertions PASS** = **185 retained existing + 605 correction assertions**, Chrome **156.0.8078.81**. New regressions run seven finding groups independently at each of **1440/360/320 CSS pixels** (21 groups), with zero external HTTP requests and zero JavaScript page errors. [After JSON](evidence/v0.3/browser-results.json).
-- Syntax and diff whitespace checks pass. Static checks validate local Markdown targets, J01–J46 exactly once and no network/persistent-storage API calls in prototype JavaScript. These static checks are recorded separately from the 790 browser assertions.
-- All 22 desktop/mobile wireframe compositions render. Existing reflow/one-h1 checks and RTL/expanded-text fixture checks are retained. The new groups also check reflow after each adverse sequence.
+- Before: **R02/R08/R09 reproduced at 1440/360/320**, nine finding/width groups. Five adverse observations repeat across three widths; these remain three findings. Zero external HTTP requests and page errors. [Original v0.3 reproduction](evidence/v0.4/v0.3-reproduction.json).
+- After: **1,338 browser assertions PASS = 185 original + 605 v0.3 + 548 v0.4**, Chrome **156.0.8078.81**, 1440/360/320 CSS-pixel widths. All **790 prior assertions retained**, with no new changed expectations. Original seven groups run at all widths plus three new groups at all widths. Zero external HTTP requests and JavaScript page errors. [Combined results](evidence/v0.4/browser-results.json).
+- New named groups: `UX-R02-strict-routes`, `UX-R08-mode-length`, `UX-R09-entry-action` in [targeted-regressions-v0.4.cjs](prototype/targeted-regressions-v0.4.cjs). Each uses user-visible input/navigation and separate browser contexts, not test-only state mutation.
+- Syntax and whitespace pass. Static checks validate all 46 journey IDs exactly once, local Markdown targets and no network/persistent-storage API calls in prototype JS. Source/evidence SHA-256 digests recorded in [manifest](evidence/v0.4/sha256.json); static checks are separate from the browser assertion count.
+- All 22 desktop/mobile wireframe compositions render; original single-h1/reflow/RTL/expanded-text checks and new adverse-sequence reflow checks remain.
 
-The assertions establish deterministic fixture behavior, not semantic quality, real authority or 790 independent user tasks. Some routes are entered synthetically to challenge direct/history access; these are not naturalistic participant walkthroughs.
+The first targeted test run exposed a previous success banner remaining after an invalid mode switch; the implementation clears that stale receipt when input/action changes or validation fails, then the complete suite was rerun. This is designer correction history, not a fabricated independent acceptance.
 
-## What changed in the original suite
+## What the new checks establish
 
-No original assertion was removed; its count stays 185. Three navigation steps changed to reflect corrected behavior: use an explicit Supply a question event instead of inventing Needs input by routing; select exact `read:earlier` instead of changing a global historical flag; use Following to switch topics instead of a cross-topic empty-state fallback. Test route helpers preserve the full identity suffix. New assertions additionally check the failure class missed by the old Skip test: unchanged task/resource/history as well as focus.
+R02 tests the same missing-identity URL after selecting different briefs/threads, 33 malformed/missing/wrong-context variants, exact valid resource routes, drafts and Back/Forward. Required resource identities are explicit and validated before restoring selection; no inferred version or last-thread fallback. Non-thread reading screens can omit only their optional thread suffix when topic/brief/version are explicit; a provided wrong thread is rejected.
 
-The [correction record](correction-cycle-v0.3.md) maps every finding to root cause, before/after trace, correction, named regression group, result and remaining limit. The independent [original review](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654286279) is retained unchanged. [Original designer verification](verification-v0.2.md) and the old `evidence/*.png` remain historical records, not current proof or a superseded independent verdict.
+R08 exercises feedback at 2,000/2,001/2,500, Question↔Feedback, inline associated error/focus, complete text/mode retention, keyboard/form submission, Back/offline restore, isolated briefs/threads, explicit 8,000 limits for Question/Investigate and Unicode code-point counting. Invalid submission creates no new turn, receipt or success. Text is never silently truncated.
 
-## Screenshot inspection
+R09 exercises closed/removed × Ask/Look further × current/historical context. New thread retains the explicit action, carries no old draft/turns/consent, and still requires historical permission and investigation confirmation. Neutral creation may default Question. Changing text/action invalidates an old confirmation; resource revocation prevents its action.
 
-Author inspected current desktop/mobile Home, historical brief, monitoring/global OFF, privacy, wireframe atlas and choice-error captures, checking labels, readable wrapping, visible caveats and error feedback. New image paths are separate from v0.2 evidence.
+The [correction record](correction-cycle-v0.4.md) contains root causes, before/after traces, route policy, exact test mapping and remaining limits. [Archived v0.3 verification](verification-v0.3.md), prior correction records, independent reports and all old screenshots/results/digests remain historical evidence unchanged. They are not retroactively labelled accepted.
 
-| View | Desktop | Mobile |
-|---|---|---|
-| Home | [1440](evidence/v0.3/home-1440.png) | [360](evidence/v0.3/home-360.png) |
-| Exact historical brief | [1440](evidence/v0.3/brief-1440.png) | [360](evidence/v0.3/brief-360.png) |
-| Topic monitoring, global OFF | [1440](evidence/v0.3/monitor-1440.png) | [360](evidence/v0.3/monitor-360.png) |
-| Privacy | [1440](evidence/v0.3/privacy-1440.png) | [360](evidence/v0.3/privacy-360.png) |
-| Choice error | [1440](evidence/v0.3/choice-error-1440.png) | [360](evidence/v0.3/choice-error-360.png), [320](evidence/v0.3/choice-error-320.png) |
+## Visual inspection
 
-[Atlas capture](evidence/v0.3/wireframes-1440.png). Full-page mobile captures place fixed navigation at the original 1,000px viewport edge; the rest is scrollable. These captures do not prove physical-device/virtual-keyboard usability. The evidence [SHA-256 manifest](evidence/v0.3/sha256.json) records new file digests; original tracked evidence is preserved.
+Author inspected current feedback-limit captures at desktop and mobile widths, with complete text retained in the scrollable textarea, visible limit/alert and readable wrapping. Existing Home, historical brief, monitoring/global OFF, privacy, choice-error and atlas captures are generated under v0.4; semantic content and navigation direction remain Tell → Discover → Explore. These are designer visual checks, not participant usability research or AT certification.
 
-## Remaining limits and gates
+| View | Evidence |
+|---|---|
+| Feedback length error | [1440](evidence/v0.4/feedback-limit-1440.png), [360](evidence/v0.4/feedback-limit-360.png), [320](evidence/v0.4/feedback-limit-320.png) |
+| Historical brief | [1440](evidence/v0.4/brief-1440.png), [360](evidence/v0.4/brief-360.png) |
+| Choice error | [1440](evidence/v0.4/choice-error-1440.png), [320](evidence/v0.4/choice-error-320.png) |
+| Atlas | [22-pair HTML](prototype/wireframes.html), [capture](evidence/v0.4/wireframes-1440.png) |
 
-- This is author QA only. Independent targeted re-review of R01–R07 against the new SHA and separate owner approval remain pending; no self-issued ACCEPT/REVISE/BLOCK verdict.
-- #143: existing Platform IAM bridge, deployed TTL, absolute expiry, same-origin cookie/CSRF/TLS, restart/day 1/29/30, multi-tab logout/revocation/cache and real identity/ownership tests. No new issuer/session database/refresh service, credential handling or implementation.
-- Owner/API decision on aggregate Updates (default remains topic-only), safe anonymous reload-draft policy, uncertain-create reconciliation, independent user/admin builds and version skew. No new capability or API was added.
-- No actual HTTP latency/drop/retry/race, durable acknowledgement/idempotency, cursor paging, financial admission, retention expiry or server-side access enforcement. Grant/outcome events are explicit simulations. An attempt's revocation and a brief's grant are different fixtures; no production leak is inferred.
-- No real OTP, backend/model/provider/semantic evaluation, source fetch or license verification, deployment or production data changes.
-- No actual screen-reader speech/switch input/high-contrast/200% or 400% browser zoom/touch keyboard/Safari/Firefox/translation/native-speaker or participant usability study. Focus/error semantics, 320px reflow and enlarged/RTL fixtures are partial checks only. Full accessibility and usability acceptance remain open.
-- Application Ruff/format/mypy/pytest/Vitest/TypeScript build, PostgreSQL/Dapr/full application browser suites and fresh-clone/Foundation were not run or claimed. Only design docs/static prototype/test tooling changed. Latest-head Foundation remains a separate repository gate.
+Full-page mobile captures place fixed bottom navigation at the original 1,000px viewport boundary; content remains scrollable. They do not establish physical-device or virtual-keyboard usability.
 
-Ready to request independent re-review, not ready to begin production implementation. Keep PR #142 draft and unmerged.
+## Remaining limits
+
+No live API/IAM, provider/model/semantic evaluation, real OTP/source/license/rights/financial admission or production data was used. Route and grant fixtures do not prove server ownership, retention, revocation, durable idempotency or real interrupted-write recovery. No paid operation, deployment, migration, application/admin/backend/IAM change or merge.
+
+#143 existing-session secure browser bridge/deployed TTL/CSRF/TLS/restart/day 1/29/30/cross-tab logout remains separate. So do aggregate Updates decision, unknown-create/reload draft policy, separate user/admin builds and version skew. No new session issuer/store or product capability is proposed here.
+
+Actual screen-reader speech/switch/high-contrast/200% or 400% browser zoom/touch keyboards/Safari/Firefox/translations/native-speaker or participant studies remain unvalidated. Focus/error semantics and layout fixtures are partial checks only. No application Ruff/mypy/pytest/Vitest/TypeScript/PostgreSQL/Dapr/full application browser/Foundation or fresh-clone readiness evidence is claimed; design/prototype files only changed.
+
+Ready to request independent targeted re-review of R02/R08/R09 and preservation of previously closed findings against the new immutable commit. Keep #141 open and #142 draft/unmerged. Owner design approval remains separate; do not begin implementation.

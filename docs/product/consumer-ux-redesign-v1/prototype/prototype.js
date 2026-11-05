@@ -1,4 +1,4 @@
-/* Design fixture v0.3. Resource-scoped synthetic projections, no API or persistent storage. */
+/* Design fixture v0.4. Resource-scoped synthetic projections, no API or persistent storage. */
 (() => {
   'use strict';
   const main = document.querySelector('main');
@@ -8,10 +8,10 @@
     'Find reliable guidance for growing tomatoes in containers.'
   ];
   let sequence = 0;
-  const newThread = () => ({ id:`thread-${++sequence}`, state:'active', grant:'available', turns:[], draft:'', mode:'QUESTION', historicalConsent:false });
+  const newThread = (mode='QUESTION') => ({ id:`thread-${++sequence}`, state:'active', grant:'available', turns:[], draft:'', mode, messageError:'',historicalConsent:false });
   function makeBrief(id,title,assessment,needVersion) {
     const thread = newThread();
-    return {id,title,assessment,needVersion,grant:'available',feedback:{kind:'RELEVANCE',expression:'',receipt:''},threads:[thread],selectedThread:thread.id};
+    return {id,title,assessment,needVersion,grant:'available',entryMode:null,feedback:{kind:'RELEVANCE',expression:'',receipt:''},threads:[thread],selectedThread:thread.id};
   }
   const suppliedQuestion = (kind='single') => ({id:`question-${++sequence}`,kind,
     text:kind === 'text' ? 'Which area would you like to hear about?' : 'Which information would help you most?',
@@ -36,7 +36,7 @@
   const state = { signed: false, route: 'landing', topic: 'loan', topics: initialTopics(),
     draft: '', email: '', correction: '', notice:'',operator:true,
     learn:false,use:false,knowledge:'available',review:'none',error:'offline',returnTo:'home',
-    confirm:'',confirmContext:null,returnContext:null,authError:'',wire:false,expanded:false };
+    confirm:'',confirmContext:null,confirmSubmission:null,returnContext:null,routeInvalid:false,authError:'',wire:false,expanded:false };
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const button = (text, action, secondary = false, disabled = false) => `<button class="button${secondary ? ' secondary' : ''}" data-action="${h(action)}"${disabled ? ' disabled' : ''}>${h(text)}</button>`;
   const head = (eyebrow, title, text = '') => `<p class="eyebrow">${h(eyebrow)}</p><h1>${h(title)}</h1>${text ? `<p class="lead">${h(text)}</p>` : ''}`;
@@ -73,9 +73,11 @@
   function clearBriefView(b) {
     if(!b) return;
     b.feedback={kind:'RELEVANCE',expression:'',receipt:''};
-    b.threads.forEach(t=>{t.turns=[];t.draft='';t.historicalConsent=false;});
+    b.entryMode=null;
+    b.threads.forEach(t=>{t.turns=[];t.draft='';t.messageError='';t.historicalConsent=false;});
   }
   function routeAllowed() {
+    if(state.routeInvalid)return false;
     const route=state.route === 'confirm' ? state.returnTo : state.route;
     if(['topic','clarify','capture','saved','edit','research','briefs','monitor','brief','sources','conversation','feedback'].includes(route) && (!topic() || topic().grant!=='available')) return false;
     if(['brief','sources','conversation','feedback'].includes(route) && !briefAllowed(selectedBrief())) return false;
@@ -86,6 +88,7 @@
   function go(route, notice = '') {
     state.route = route; state.notice = notice;
     const hash = routeHash(route);
+    state.routeInvalid=!parseRoute(hash).valid;
     if (location.hash !== hash) history.pushState(null, '', hash);
     render();
   }
@@ -199,6 +202,25 @@
   function sources() {
     return back('brief','Brief') + head('Evidence','Check the source context',selectedBrief().title+' · '+topic().title) + card('<h2>Example loan agreement guide</h2><p>Invented title · checked 4 Nov 2026 · supports the rate-type finding.</p><p>Attribution: Synthetic editorial fixture. No external content was fetched or licensed.</p><p>In the application, only permitted, validated HTTP(S) links may open. External destinations open in a new tab and are labelled.</p>' + button('Simulate unavailable source','source-missing',true)) + (state.notice ? '' : warning('Missing source mappings must read “Source unavailable”. Never substitute a search candidate or invent a citation.'));
   }
+  const messageLimit=mode=>mode==='FEEDBACK' ? 2000 : 8000;
+  function messageIssue(thread,requireText=false) {
+    if(!['QUESTION','INVESTIGATE','FEEDBACK'].includes(thread.mode))return 'Choose what you would like to do.';
+    if(requireText&&!thread.draft.trim())return 'Enter your message.';
+    const count=Array.from(thread.draft).length,limit=messageLimit(thread.mode);
+    return count>limit ? `This ${thread.mode==='FEEDBACK' ? 'feedback' : 'message'} has ${count.toLocaleString('en')} characters. Use ${limit.toLocaleString('en')} or fewer. Your full text is kept.` : '';
+  }
+  function messageField(thread) {
+    const error=thread.messageError||messageIssue(thread);
+    return `<label class="field" for="followup">Your message</label><textarea class="textbox" id="followup" required aria-describedby="message-help message-error"${error ? ' aria-invalid="true"' : ''}>${h(thread.draft)}</textarea><p id="message-help">${messageLimit(thread.mode).toLocaleString('en')} characters maximum for this action. Text is not shortened automatically.</p><p id="message-error" role="alert">${h(error)}</p>`;
+  }
+  function showMessageIssue(thread,focus=false) {
+    state.notice='';document.querySelector('main>.banner')?.remove();document.querySelector('#announcer').textContent='';
+    thread.messageError=messageIssue(thread,true);
+    const input=document.querySelector('#followup'),error=document.querySelector('#message-error');
+    if(error)error.textContent=thread.messageError;
+    if(input){if(thread.messageError)input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');if(focus&&thread.messageError)input.focus();}
+    return !!thread.messageError;
+  }
   function conversation() {
     if(!selectedThread()) return unavailable();
     if (selectedThread().state === 'expired') return back('brief','Brief') + head('Conversation','Check access to continue', 'The viewing permission ended. Previous messages and drafts have been cleared from this view.') + button('Refresh access','thread-refresh');
@@ -207,7 +229,7 @@
     const executionUnavailable = selectedThread().state === 'unavailable';
     return back('brief','Brief') + head('Explore','A conversation about this brief',selectedBrief().title+' · '+topic().title) + '<p>Earlier answers are conversation history. They do not update the original brief.</p>' +
       select('threadSelection','Conversation',selectedBrief().threads.map((t,i)=>[t.id,`Conversation ${i+1}${t.state === 'closed' ? ' (closed)' : ''}`]),selectedThread().id)+button('New conversation','thread-new',true,active) +
-      (isHistorical() ? warning('You are discussing an earlier version of the request. Its evidence describes that earlier context.') : '') + card(`<h2>Messages</h2>${selectedThread().turns.length ? '<ol>' + selectedThread().turns.map(t => `<li><strong>You</strong><p>${h(t.text)}</p><strong>Example response</strong><p>${h(t.reply)}</p></li>`).join('') + '</ol>' : '<p>No messages yet.</p>'}${active ? '<p role="status">Working on this message. No other message can be sent yet.</p>' + button('Cancel remaining work','turn-cancel',true) : ''}${executionUnavailable ? warning('Answers and investigations are unavailable right now. Available history can still be read while access is valid.') : ''}${selectedThread().state === 'closed' ? '<p>This conversation is closed. Available history can still be read.</p>' + button('New conversation','thread-new') : `<form data-form="message">${select('mode','What would you like to do?',[['QUESTION','Ask about this brief'],['INVESTIGATE','Investigate a focused question'],['FEEDBACK','Give conversational feedback']],selectedThread().mode)}${field('followup','Your message',selectedThread().draft,selectedThread().mode === 'FEEDBACK' ? 2000 : 8000)}${selectedThread().mode === 'INVESTIGATE' ? warning('This requests new investigation within approved permissions. It may use the available investigation allowance; it is not just a question about existing evidence.') : ''}${isHistorical() && selectedThread().mode === 'INVESTIGATE' ? '<label class="check"><input id="historicalConsent" type="checkbox"' + (selectedThread().historicalConsent ? ' checked' : '') + '> Investigate in the context of this earlier brief</label>' : ''}${actions(button(selectedThread().mode === 'INVESTIGATE' ? 'Review investigation request' : 'Send message','message',false,active || executionUnavailable) + button('Close conversation','confirm:close',true,active))}</form>`}${button('Remove conversation','confirm:thread-remove',true)}`);
+      (isHistorical() ? warning('You are discussing an earlier version of the request. Its evidence describes that earlier context.') : '') + card(`<h2>Messages</h2>${selectedThread().turns.length ? '<ol>' + selectedThread().turns.map(t => `<li><strong>You</strong><p>${h(t.text)}</p><strong>Example response</strong><p>${h(t.reply)}</p></li>`).join('') + '</ol>' : '<p>No messages yet.</p>'}${active ? '<p role="status">Working on this message. No other message can be sent yet.</p>' + button('Cancel remaining work','turn-cancel',true) : ''}${executionUnavailable ? warning('Answers and investigations are unavailable right now. Available history can still be read while access is valid.') : ''}${selectedThread().state === 'closed' ? '<p>This conversation is closed. Available history can still be read.</p>' + button('New conversation','thread-new') : `<form data-form="message" novalidate>${select('mode','What would you like to do?',[['QUESTION','Ask about this brief'],['INVESTIGATE','Investigate a focused question'],['FEEDBACK','Give conversational feedback']],selectedThread().mode)}${messageField(selectedThread())}${selectedThread().mode === 'INVESTIGATE' ? warning('This requests new investigation within approved permissions. It may use the available investigation allowance; it is not just a question about existing evidence.') : ''}${isHistorical() && selectedThread().mode === 'INVESTIGATE' ? '<label class="check"><input id="historicalConsent" type="checkbox"' + (selectedThread().historicalConsent ? ' checked' : '') + '> Investigate in the context of this earlier brief</label>' : ''}${actions(button(selectedThread().mode === 'INVESTIGATE' ? 'Review investigation request' : 'Send message','message',false,active || executionUnavailable) + button('Close conversation','confirm:close',true,active))}</form>`}${button('Remove conversation','confirm:thread-remove',true)}`);
   }
   function feedback() {
     return back('brief','Brief') + head('Feedback','How could this brief be better?',selectedBrief().title+' · '+topic().title) + '<p>Feedback is separate from questions and investigation. It does not automatically enable learning.</p>' + card(`<form data-form="feedback">${select('feedbackKind','What is your feedback about?',[['RELEVANCE','Relevance to my request'],['USEFULNESS','How useful it was'],['CORRECTNESS','Something may be inaccurate']],selectedBrief().feedback.kind)}${field('feedback','Tell us more',selectedBrief().feedback.expression,2000)}${button('Send feedback','feedback')}</form>${selectedBrief().feedback.receipt ? '<p role="status">'+h(selectedBrief().feedback.receipt)+'</p>' : ''}`);
@@ -288,7 +310,7 @@
     return head('Please confirm',title,text) + (state.confirm === 'investigate' ? card('<h2>Your question</h2><p>' + h(selectedThread().draft) + '</p>') : '') + actions(button('Keep as is','confirm-cancel',true) + button(label,'confirm-apply'));
   }
   function reviewControls() {
-    const t=topic(),b=selectedBrief(),thread=selectedThread();
+    const t=topic(),b=state.routeInvalid ? null : selectedBrief(),thread=b ? selectedThread() : null;
     const resourceControls=t ? select('topicGrant','Topic viewing projection',[['available','Available'],['unavailable','Unavailable to this viewer']],t.grant)+
       select('researchState','Research attempt only',Object.entries(researchStates).map(([k,v])=>[k,v[0]]),t.research)+
       select('monitorState','This topic’s monitoring',Object.entries(monitorCopy).map(([k,v])=>[k,v[0]]),t.monitoring.status)+
@@ -300,7 +322,7 @@
   const screens={landing,login,otp,home,following,topic:detail,clarify,capture,saved,edit,research,briefs,brief,sources,conversation,feedback,monitor,privacy,knowledge,correction,error:errorView,confirm};
   function render() {
     if(!state.signed && !['landing','login','otp','error'].includes(state.route)) state.route='login';
-    if(!screens[state.route]) state.route=state.signed ? 'home' : 'landing';
+    if(!screens[state.route]&&!state.routeInvalid) state.route=state.signed ? 'home' : 'landing';
     main.innerHTML=(state.notice ? `<div class="banner">${h(state.notice)}</div>` : '')+(routeAllowed() ? screens[state.route]() : unavailable())+(state.signed ? reviewControls() : '');
     document.body.classList.toggle('wire',state.wire); nav();
     document.title=`${main.querySelector('h1')?.textContent||'Your brief'} — Synthetic design demo`;
@@ -324,10 +346,12 @@
     document.querySelector('#answer-group')?.removeAttribute('aria-invalid');
   }
   function clearProtected() {
-    Object.assign(state,{signed:false,topics:initialTopics(),topic:'loan',draft:'',email:'',correction:'',learn:false,use:false,review:'none',knowledge:'available',confirm:'',confirmContext:null,returnContext:null});
+    Object.assign(state,{signed:false,topics:initialTopics(),topic:'loan',draft:'',email:'',correction:'',learn:false,use:false,review:'none',knowledge:'available',confirm:'',confirmContext:null,confirmSubmission:null,returnContext:null,routeInvalid:false});
   }
   function setConfirmation(value) {
-    state.confirm=value;state.returnTo=state.route;state.confirmContext=routeContext();return go('confirm');
+    state.confirm=value;state.returnTo=state.route;state.confirmContext=routeContext();
+    state.confirmSubmission=value==='investigate' ? {mode:selectedThread()?.mode,draft:selectedThread()?.draft} : null;
+    return go('confirm');
   }
   function submit(kind) {
     if(!routeAllowed()) return;
@@ -353,7 +377,9 @@
     if(kind==='edit') {if(topic()?.state!=='saved'||!valid('change'))return;topic().pendingChange=topic().change;topic().state='working';topic().question=null;return go('capture','Your change is being reviewed in this example.');}
     if(kind==='message') {
       const thread=selectedThread();
-      if(!briefAllowed(selectedBrief())||!thread||thread.grant!=='available'||thread.state!=='active'||!valid('followup'))return;
+      if(!briefAllowed(selectedBrief())||!thread||thread.grant!=='available'||thread.state!=='active'||!document.querySelector('#followup'))return;
+      thread.draft=document.querySelector('#followup').value;
+      if(showMessageIssue(thread,true))return;
       if(isHistorical()&&thread.mode==='INVESTIGATE'&&!thread.historicalConsent)return go('conversation','Confirm the earlier-brief context before requesting an investigation.');
       if(thread.mode==='INVESTIGATE')return setConfirmation('investigate');
       thread.turns.push({text:thread.draft,reply:thread.mode==='FEEDBACK' ? 'Feedback received in the demo. No learning or adaptation is implied.' : 'Example answer: check the reset clause in your agreement. The sample source describes rate types, not your next repayment.'});
@@ -392,7 +418,12 @@
       const b=makeBrief(`published-${++sequence}`,`Updated example: ${topic().title}`,'sufficient',topic().needVersion);
       topic().briefs.unshift(b);selectBrief(b.id);return go('brief','A current-version publication event was simulated. This is invented content, not an actual result.');
     }
-    if(kind==='conversation') {if(!selectedThread())return;selectedThread().mode=value;return go('conversation');}
+    if(kind==='conversation') {
+      const t=selectedThread(),b=selectedBrief();if(!t||!['QUESTION','INVESTIGATE','FEEDBACK'].includes(value))return;
+      b.entryMode=['closed','removed'].includes(t.state) ? value : null;
+      if(!b.entryMode){t.mode=value;t.messageError=messageIssue(t);}
+      return go('conversation');
+    }
     if(kind==='monitor') {if(!topic()||(['ACTIVE','ASSESSING'].includes(value)&&!state.operator))return;topic().monitoring.status=value;return go('monitor','This topic’s ongoing update status changed in the demo.');}
     if(kind==='confirm')return setConfirmation(value);
     const forms={email:'email',verify:'otp',create:'create',answer:'answer',edit:'edit',message:'message',feedback:'feedback',correction:'correction'};
@@ -412,7 +443,7 @@
     if(action==='monitor-older') {topic().monitoring.more=true;return render();}
     if(action==='source-missing')return go('sources','Source unavailable. You can still read the brief with this limitation.');
     if(action==='turn-cancel') {if(selectedThread()?.grant!=='available')return;selectedThread().state='active';return go('conversation','Remaining work cancelled in the demo. Prior usage is not undone.');}
-    if(action==='thread-new') {const t=newThread();selectedBrief().threads.push(t);selectedBrief().selectedThread=t.id;return go('conversation');}
+    if(action==='thread-new') {const b=selectedBrief(),t=newThread(b.entryMode||'QUESTION');b.entryMode=null;b.threads.push(t);b.selectedThread=t.id;return go('conversation');}
     if(action==='thread-refresh') {if(!selectedThread()||selectedThread().grant==='revoked')return;selectedThread().state='active';selectedThread().grant='available';return go('conversation','Access renewal simulated. No previous messages restored.');}
     if(action==='add-knowledge') {state.correction='';return go('correction');}
     if(action==='confirm-cancel') {restoreContext(state.confirmContext);return go(state.returnTo);}
@@ -425,9 +456,14 @@
       if(c==='finish') {topic().monitoring.status='COMPLETED';return go('monitor');}
       if(['close','thread-remove','investigate'].includes(c) && (!selectedThread()||selectedThread().grant!=='available'))return;
       if(c==='close') {selectedThread().state='closed';return go('conversation');}
-      if(c==='thread-remove') {selectedThread().state='removed';selectedThread().turns=[];selectedThread().draft='';selectedThread().historicalConsent=false;return go('conversation');}
+      if(c==='thread-remove') {selectedThread().state='removed';selectedThread().turns=[];selectedThread().draft='';selectedThread().messageError='';selectedThread().historicalConsent=false;return go('conversation');}
       if(['knowledge','clear'].includes(c)) {state.knowledge='empty';return go('knowledge','Active example information removed. Retained copies are not represented here.');}
-      if(c==='investigate') {if(isHistorical()&&!selectedThread().historicalConsent)return;selectedThread().state='running';selectedThread().turns.push({text:selectedThread().draft,reply:'Focused investigation requested in this demo. No findings are available yet.'});selectedThread().draft='';return go('conversation');}
+      if(c==='investigate') {
+        const t=selectedThread();
+        if(!state.confirmSubmission||t.mode!=='INVESTIGATE'||t.mode!==state.confirmSubmission.mode||t.draft!==state.confirmSubmission.draft||messageIssue(t,true))return go('conversation','Your message or action changed. Review it before requesting investigation.');
+        if(isHistorical()&&!t.historicalConsent)return;
+        t.state='running';t.turns.push({text:t.draft,reply:'Focused investigation requested in this demo. No findings are available yet.'});t.draft='';return go('conversation');
+      }
     }
     if(action==='resend')return go('otp','Nothing was sent. A confirmed real resend follows IAM expiry and throttling rules.');
     if(action==='auth-outcome') {const v=document.querySelector('#authScenario').value;state.authError={invalid:'That code did not work. Check the code or request another.',expired:'That code has expired. Request a new code.',limited:'Please wait before requesting another code.',unknown:'We could not complete sign-in for this account. Check the address or use the account support path.',outage:'Sign-in is unavailable right now. Please try later.'}[v]||'';return render();}
@@ -439,7 +475,7 @@
     if(['draft','email','correction'].includes(id))state[id]=value;
     if(id==='change'&&topic())topic().change=value;
     if(id==='answer'&&questionDraft()){questionDraft().text=value;clearAnswerError();}
-    if(id==='followup'&&selectedThread()?.grant==='available')selectedThread().draft=value;
+    if(id==='followup'&&selectedThread()?.grant==='available'){const t=selectedThread();t.draft=value;state.notice='';document.querySelector('main>.banner')?.remove();if(t.messageError||messageIssue(t))showMessageIssue(t);}
     if(id==='feedback'&&briefAllowed(selectedBrief()))selectedBrief().feedback.expression=value;
   });
   document.addEventListener('change',event=>{
@@ -449,7 +485,7 @@
     }
     if(el.id==='answerPath'&&questionDraft()) {questionDraft().path=el.value;questionDraft().error='';render();document.querySelector('#answerPath')?.focus();return;}
     if(el.id==='feedbackKind'&&briefAllowed(b)) {b.feedback.kind=el.value;return;}
-    if(el.id==='mode'&&thread) {thread.mode=el.value;render();document.querySelector('#mode')?.focus();return;}
+    if(el.id==='mode'&&thread) {thread.mode=el.value;thread.messageError=messageIssue(thread);state.notice='';render();document.querySelector(thread.messageError ? '#followup' : '#mode')?.focus();return;}
     if(['learn','use','operator'].includes(el.id)) {state[el.id]=el.checked;document.querySelector('#announcer').textContent='Choice updated in this demo.';if(el.id==='operator')render();return;}
     if(el.id==='eligible'&&t){t.eligible=el.checked;render();return;}
     if(el.id==='historicalConsent'&&thread){thread.historicalConsent=el.checked;return;}
@@ -458,7 +494,7 @@
     else if(el.id==='questionState'&&t){t.question=suppliedQuestion(el.value);t.state='needs_input';state.notice='A new question was supplied in this scenario. Previous-question selections are not applied.';}
     else if(el.id==='resourceState'&&b){b.grant=el.value;if(b.grant!=='available'){clearBriefView(b);state.notice='';}}
     else if(el.id==='topicGrant'&&t){t.grant=el.value;if(t.grant!=='available'){t.briefs.forEach(clearBriefView);t.questionDrafts={};t.change='';state.notice='';}}
-    else if(el.id==='threadState'&&thread){thread.state=el.value;thread.grant=['expired','revoked'].includes(el.value)?el.value:'available';if(['expired','revoked','removed'].includes(el.value)){thread.turns=[];thread.draft='';thread.historicalConsent=false;state.notice='';}}
+    else if(el.id==='threadState'&&thread){thread.state=el.value;thread.grant=['expired','revoked'].includes(el.value)?el.value:'available';if(['expired','revoked','removed'].includes(el.value)){thread.turns=[];thread.draft='';thread.messageError='';thread.historicalConsent=false;state.notice='';}}
     else if(el.id==='threadSelection'&&b){b.selectedThread=el.value;return go('conversation');}
     else if(el.id==='knowledgeState')state.knowledge=el.value;
     else if(el.id==='correctionState')state.review=el.value;
@@ -468,11 +504,34 @@
   });
   document.querySelector('#accountTop').addEventListener('click',()=>go(state.signed?'privacy':'login'));
   document.querySelector('#brand').addEventListener('click',e=>{e.preventDefault();go(state.signed?'home':'landing');});
+  function parseRoute(hash) {
+    if(hash===''||hash==='#')return {valid:true,route:state.signed?'home':'landing'};
+    let parts;
+    try{parts=hash.replace(/^#/,'').split('/').map(decodeURIComponent);}catch{return {valid:false};}
+    const [route,id,briefId,version,threadId]=parts;
+    if(parts.length>5||!Object.hasOwn(screens,route))return {valid:false,route,id};
+    const effective=route==='confirm' ? state.returnTo : route;
+    const topicRoutes=['topic','clarify','capture','saved','edit','research','briefs','monitor','brief','sources','conversation','feedback'];
+    const briefRoutes=['brief','sources','conversation','feedback'];
+    const identifier=x=>typeof x==='string'&&/^[A-Za-z0-9_-]+$/.test(x);
+    const t=state.topics.find(t=>t.id===id);
+    if(topicRoutes.includes(effective)&&(!identifier(id)||!t))return {valid:false,route,id};
+    let b;
+    if(briefRoutes.includes(effective)){
+      if(!identifier(briefId)||!(/^[1-9][0-9]*$/.test(version||''))||!Number.isSafeInteger(Number(version)))return {valid:false,route,id};
+      b=t.briefs.find(b=>b.id===briefId&&b.needVersion===Number(version));
+      if(!b)return {valid:false,route,id};
+      if((effective==='conversation'&&!identifier(threadId))||(threadId&&!b.threads.some(t=>t.id===threadId)))return {valid:false,route,id};
+    }
+    return {valid:true,route,id,briefId,version,threadId,brief:b};
+  }
   function readRoute() {
-    const [route,id,briefId,version,threadId]=location.hash.slice(1).split('/').map(x=>{try{return decodeURIComponent(x);}catch{return '';}});
-    state.route=route||(state.signed?'home':'landing');state.notice='';
-    if(id)state.topic=id;
-    if(topic()&&briefId){topic().selectedBrief=briefId;topic().selectedVersion=version ? Number(version) : topic().briefs.find(b=>b.id===briefId)?.needVersion;if(selectedBrief()&&threadId)selectedBrief().selectedThread=threadId;}
+    const parsed=parseRoute(location.hash);
+    state.route=parsed.route||'unavailable';state.notice='';state.routeInvalid=!parsed.valid;
+    // Validate before touching saved selections. A missing segment is never a selection instruction.
+    if(!parsed.valid){state.topic=parsed.id||'';return render();}
+    if(parsed.id)state.topic=parsed.id;
+    if(parsed.brief){topic().selectedBrief=parsed.briefId;topic().selectedVersion=Number(parsed.version);if(parsed.threadId)selectedBrief().selectedThread=parsed.threadId;}
     render();
   }
   window.addEventListener('popstate',readRoute);

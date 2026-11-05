@@ -1,8 +1,10 @@
 # Senior UX Engineer — Independent Design Review Charter (Draft v0.1)
 
-Status: the original frozen v0.2 received independent **REVISE** in [review 6654286279](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654286279). The corrected v0.3 remains **DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL**. This charter separates the designer and reviewer responsibilities; no acceptance is recorded here.
+Status: the original frozen v0.2 received independent **REVISE** in [review 6654286279](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654286279). The corrected v0.4 remains **DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL**. This charter separates the designer and reviewer responsibilities; no acceptance is recorded here.
 
 ## Review authority and independence
+
+Latest prior verdict: [v0.3 targeted REVISE](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654967243), closing R01/R03–R07 only within prototype scope and retaining R02 plus new R08/R09. The v0.4 author correction record requests independent assessment of those remaining findings and preservation of closed regressions; it does not amend this charter's acceptance gate.
 - Senior UX Engineer must be a separate reviewer (person or independently run agent with separate context/process) who **did not author the candidate**. A critique made by the same assistant that wrote a document does not count as independent review.
 - Reviewer receives the frozen designer artifact, journey matrix, product API/current-system context, accessibility standards and project constraints. Reviewer may inspect code/read contracts but has **read-only** authority for the review.
 - Reviewer must not implement, approve a merge, relax safety/privacy/evidence gates, run paid providers, or assert user-study results without actual observations.

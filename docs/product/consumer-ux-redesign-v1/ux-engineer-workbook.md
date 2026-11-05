@@ -1,10 +1,10 @@
-# UX Engineer workbook — candidate v0.3
+# UX Engineer workbook — candidate v0.4
 
 **DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.**
 
-The original v0.2 received independent **REVISE** under [#141](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654286279). See the [v0.3 correction record](correction-cycle-v0.3.md) for R01–R07 before/after traces, scoped state rules and regression evidence. This author does not claim independent closure.
+The [independent v0.3 review](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654967243) closed R01 and R03–R07 within prototype scope and requested REVISE for remaining R02, new R08 and R09. See the [v0.4 correction record](correction-cycle-v0.4.md). This author does not claim independent acceptance of these corrections.
 
-Prepared 5 November 2026 for #140 and Draft PR #142. Design only. Corrected after the original independent REVISE; this candidate is not independently re-reviewed, owner-accepted, usability-tested or implementation-ready.
+Prepared 5 November 2026 for #140 and Draft PR #142. Design only. Corrected after independent targeted REVISE on v0.3; this candidate is not independently re-reviewed, owner-accepted, usability-tested or implementation-ready.
 
 ## Review pack
 
@@ -53,6 +53,8 @@ Manage ongoing updates demonstrates nine statuses and global OFF on topic-specif
 Reuse Platform IAM OTP, existing session records, `/me`, logout and revocation. The 30-day default reported by #143 does not prove browser restart persistence or deployed TTL. No new issuer, user/session database or refresh subsystem is proposed. Integration stays separately reviewed.
 
 ## Freeze and independent handoff
+
+For v0.4, use the [targeted correction record](correction-cycle-v0.4.md): incomplete child URLs are unavailable, mode-specific text limits are explicit and preserve full drafts, and closed/removed-thread entry preserves Ask/Look further in a new thread. All 790 previous assertions remain alongside targeted R02/R08/R09 tests. The independent v0.3 closure of R01/R03–R07 is preserved; this author does not declare the remaining findings independently closed.
 
 The exact candidate is the immutable commit linked in PR #142's updated description. That commit contains this pack and its validation evidence; its own SHA cannot be embedded self-referentially in its tree. Material revisions require another freeze and targeted re-review.
 

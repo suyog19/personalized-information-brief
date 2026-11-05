@@ -1,8 +1,8 @@
-# Product feasibility and journey coverage — candidate v0.3
+# Product feasibility and journey coverage — candidate v0.4
 
 **DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.**
 
-The original v0.2 received independent **REVISE** under [#141](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654286279). See the [v0.3 correction record](correction-cycle-v0.3.md) for R01–R07 before/after traces, scoped state rules and regression evidence. This author does not claim independent closure.
+The [independent v0.3 review](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654967243) closed R01 and R03–R07 within prototype scope and requested REVISE for remaining R02, new R08 and R09. See the [v0.4 correction record](correction-cycle-v0.4.md). This author does not claim independent acceptance of these corrections.
 
 Designer audit, 5 November 2026. Not an independent review or proof of deployed availability.
 Baseline: `137a302642fbdaa46518010b4f8c26eed14524c0` (the branch's application code and fetched `origin/main` match). All 46 original IDs are retained. No frozen evaluations, private records or live services were read.
@@ -39,7 +39,7 @@ Every supported P0 has an inspectable design state. **S** = supported interface,
 | J08 | A,B / S | capture → Request saved → saved understanding → topic | Covered; intentionally no automatic research/monitor activation |
 | J09 | A,B / S | capture running → Following, cannot-complete scenario | Covered; actual durable polling/recovery untested |
 | J10 | A,B / S | Following cards; empty scenario; needs-input item | Covered; no search/filter API invented |
-| J11 | A,B / S | topic/brief/need-version/thread hash identity; Back/Forward | Covered in-tab; reload is anonymous in fixture; production deep-link restore gated by #143 |
+| J11 | A,B / S | strict required topic/brief/version/thread identities by screen; incomplete/mismatched URL unavailable; Back/Forward | Covered by v0.4 adverse-route regressions; reload anonymous; real session/deep-link restore gated by #143 |
 | J12 | A,B / S | topic → edit → capture → saved; 409 retained change | Covered; real CAS and original-expression/version persistence untested |
 | J13 | A,B / S | remove confirmation → cancel or remove | Covered; non-erasure caveat; no undo API promised |
 | J14 | A,C / S | research available → confirm → queued; unavailable | Covered; current ETag, availability, source/financial gates authoritative |
@@ -56,8 +56,8 @@ Every supported P0 has an inspectable design state. **S** = supported interface,
 | J25 | D / P | Global feed removed from default navigation | No current API. Proposed aggregate deferred for owner/API decision; topic history is supported alternative, not claimed equivalent |
 | J26 | E / S | brief → Ask → example thread; expired lease scenario | Covered; real citations and time-bound grants untested |
 | J27 | E / S | Look further → review → confirmation → in progress; historical consent | Covered; deliberate separate investigation and allowance notice; no billing UI |
-| J28 | E / S | conversation mode Give conversational feedback → receipt | Covered; not an answer and no implied learning |
-| J29 | E / S | in-progress cancel; close confirm; remove confirm | Covered; close retains readable available history; remove non-erasure |
+| J28 | E / S | conversation feedback; explicit 2,000-character validation on mode switch/submit, retained text/error focus | Covered by v0.4 boundary/restore tests; no false receipt or implied learning; real server admission untested |
+| J29 | E / S | cancel/close/remove; selected Ask/Look further carried into fresh thread with new consent/draft | Closed v0.3 scope preserved; v0.4 entry/action and stale-confirmation guards tested; real admission remains backend authority |
 | J30 | F / S | brief feedback type + expression → receipt | Covered; eligibility comes from `feedback_available`; fixture assumes true; no adaptation claim |
 | J31 | G / S | monitor: all nine statuses + global OFF | Covered; planned check only active + operator enabled |
 | J32 | G / S | active/assessing/blocked → Pause | Covered; real control may conflict; 409 recovery applies |

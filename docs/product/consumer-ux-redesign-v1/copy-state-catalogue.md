@@ -1,8 +1,8 @@
-# Copy and behavior catalogue — candidate v0.3
+# Copy and behavior catalogue — candidate v0.4
 
 **DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.**
 
-The original v0.2 received independent **REVISE** under [#141](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654286279). See the [v0.3 correction record](correction-cycle-v0.3.md) for R01–R07 before/after traces, scoped state rules and regression evidence. This author does not claim independent closure.
+The [independent v0.3 review](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654967243) closed R01 and R03–R07 within prototype scope and requested REVISE for remaining R02, new R08 and R09. See the [v0.4 correction record](correction-cycle-v0.4.md). This author does not claim independent acceptance of these corrections.
 
 Use approved human-facing fields unchanged for questions, request descriptions, findings and qualifications. These strings describe presentation behavior, not a new semantic interpretation layer. Prototype scenarios are invented; no model writes UI copy on reads.
 
@@ -44,6 +44,7 @@ Use approved human-facing fields unchanged for questions, request descriptions, 
 | Inconclusive | We could not reach a conclusion | Explicit inability to answer; no supported estimate; distinct from withheld |
 | Superseded brief | Earlier request | Preserved original dates/context; current need link; no re-date as current |
 | Revoked / inaccessible / expired retention | This item is not available | Clear protected content; Following; do not distinguish another owner's resource from absence |
+| Incomplete or mismatched private URL | This item is not available | Do not guess prior brief/version/thread; same safe outcome regardless of prior navigation |
 | Revoked research attempt | This investigation is not available | Do not show that attempt's result; separately authorized published history retains its own access rules |
 | Unavailable history target | Linked brief is not available. | Keep permitted check-history facts; no reading action unless exact brief/version is accessible |
 | Source missing / unsafe URL | Source unavailable | No substituted search result; show limitation; retry read only if safe |
@@ -51,6 +52,11 @@ Use approved human-facing fields unchanged for questions, request descriptions, 
 | Ask | Ask about this brief | Existing evidence; readable thread; response qualifications next to claims |
 | Investigate | Investigate a focused question | Separate action and confirmation; explicit earlier-brief context when historical; new work subject to permission |
 | Conversation feedback | Give conversational feedback | A receipt is not an answer or learning result |
+| Conversation input limit | 2,000 characters maximum for this action. Text is not shortened automatically. | Feedback limit is 2,000; Question/Investigate 8,000; explicit code-point validation, complete text and mode retained |
+| Overlength message | This feedback has 2,500 characters. Use 2,000 or fewer. Your full text is kept. | Counts and mode label vary; associated visible alert, invalid field and focus; no turn/receipt/success |
+| Required message | Enter your message. | Associated error and focus, no submission |
+| Closed/removed entry action | Ask about this brief / Look further | Carry chosen action to new thread; no inherited consent or automatic investigation |
+| Changed pending confirmation | Your message or action changed. Review it before requesting investigation. | Keep current draft/mode, require renewed review; no stale submission |
 | Conversation running | Working on this message | Disable another message; Cancel remaining work |
 | Conversation execution unavailable | Answers and investigations are unavailable right now. | Do not enable send; available history may remain readable while viewing grant is valid |
 | Conversation viewing grant ended | Check access to continue | Clear messages and draft; refresh authority, never retain stale protected thread |

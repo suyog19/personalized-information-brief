@@ -1,8 +1,8 @@
-# Consumer design system — candidate v0.3
+# Consumer design system — candidate v0.4
 
 **DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.**
 
-The original v0.2 received independent **REVISE** under [#141](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654286279). See the [v0.3 correction record](correction-cycle-v0.3.md) for R01–R07 before/after traces, scoped state rules and regression evidence. This author does not claim independent closure.
+The [independent v0.3 review](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654967243) closed R01 and R03–R07 within prototype scope and requested REVISE for remaining R02, new R08 and R09. See the [v0.4 correction record](correction-cycle-v0.4.md). This author does not claim independent acceptance of these corrections.
 
 Design intent: a calm reading experience organized around Tell → Discover → Explore. A visible next action takes priority over counts or diagnostics. “Your brief” remains a working name. This is a proposed consumer system, not a change to `web/` or the admin UI.
 
@@ -54,6 +54,14 @@ Topic cards show the actual synthetic capture state, not a boolean approximation
 Resource availability is hierarchical and specific: unavailable topic or selected brief blocks its child screens and actions; a conversation viewing grant can end while its parent brief remains available. Attempt revocation is independent of retained published history. Removal clears local active child views without claiming server erasure or a retained-history feature. No source/context/draft is rendered from an unavailable resource. The re-review must challenge direct URLs and stale history, not only visible navigation.
 
 Each topic owns cadence, monitoring status and check history. History reading actions require the exact corresponding available brief/version. New and one-shot topics have no inherited recurring history. Feedback kind and expression are one draft belonging to the exact brief; receipts name that category and brief. See the correction record for acceptance checks and remaining real integration limits.
+
+## Targeted v0.4 interaction rules
+
+Private reading routes require topic/brief/need version; conversation additionally requires thread. Topic-only `#brief/loan` and missing-thread URLs are unavailable, never a request to restore last selection. A non-thread reading route may omit its optional thread suffix only when its topic/brief/version are explicit; a supplied wrong thread is rejected. See the [route policy table](correction-cycle-v0.4.md) for all screen families and malformed input handling.
+
+Conversation validation counts Unicode code points to match the existing application service: feedback 2,000, other modes 8,000. The textarea preserves full input instead of silently truncating it. Visible limit help and an alert are associated with the field; invalid mode switch/submit focuses it. Revalidate on mode switch, safe restore and every submit; native `maxlength` alone is insufficient for prefilled content. Invalid input must not create a turn, success banner or receipt. Editing an invalid draft updates the error without route changes.
+
+Ask/Look further selected on a closed/removed thread carries only its explicit action into the fresh thread for that exact brief. No old draft/turn/consent/grant transfers. Neutral New conversation may default Question. An investigation still requires explicit confirmation and historical context permission where applicable. If text/action changes after opening confirmation, it cannot submit the old request.
 
 ## Accessibility and locale design
 

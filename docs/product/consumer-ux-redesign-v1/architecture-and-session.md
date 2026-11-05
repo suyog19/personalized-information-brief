@@ -1,10 +1,10 @@
 # Consumer Frontend Boundary & Session Design (Draft v0.1)
 
-Current correction candidate: **DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.** See [R01–R07 corrections](correction-cycle-v0.3.md). Product direction, backend and IAM boundaries are unchanged.
+Current correction candidate: **DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.** See [R02/R08/R09 corrections](correction-cycle-v0.4.md). Product direction, backend and IAM boundaries are unchanged.
 
 Prepared 2026-11-05; proposal only — do not implement or promote without architecture/security review. Read with [design brief](./design-brief.md) and [journey inventory](./journey-inventory.md).
 
-Candidate v0.3 uses topic-scoped brief history and omits global Updates from default navigation. Aggregation below remains a proposal. See the [actual interface audit](api-journey-audit.md); #143 remains the session-reuse assignment. No runtime, ingress or authentication change is made here.
+Candidate v0.4 uses topic-scoped brief history and omits global Updates from default navigation. Aggregation below remains a proposal. See the [actual interface audit](api-journey-audit.md); #143 remains the session-reuse assignment. No runtime, ingress or authentication change is made here.
 
 ## 1. Observed current state (not a proposed architecture)
 

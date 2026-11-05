@@ -1,8 +1,8 @@
-# Consumer UX Journey Inventory & Acceptance Matrix (Candidate v0.3)
+# Consumer UX Journey Inventory & Acceptance Matrix (Candidate v0.4)
 
 **DESIGN CANDIDATE — PENDING INDEPENDENT RE-REVIEW AND OWNER APPROVAL.**
 
-The original v0.2 received independent **REVISE** under [#141](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654286279). See the [v0.3 correction record](correction-cycle-v0.3.md) for R01–R07 before/after traces, scoped state rules and regression evidence. This author does not claim independent closure.
+The [independent v0.3 review](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6654967243) closed R01 and R03–R07 within prototype scope and requested REVISE for remaining R02, new R08 and R09. See the [v0.4 correction record](correction-cycle-v0.4.md). This author does not claim independent acceptance of these corrections.
 
 The original 46-journey discovery inventory below is preserved for traceability. Its “redesign/new” dispositions describe the original assignment, not current completion. The authoritative updated screen/state mapping and capability audit for every J01–J46 is [candidate coverage](api-journey-audit.md). Read that table for designed coverage, remaining gaps and implementation dependencies. No independent acceptance is inferred.
 

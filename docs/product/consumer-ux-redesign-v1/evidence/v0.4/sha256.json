@@ -1,0 +1,33 @@
+{
+  "algorithm": "sha256",
+  "prototype_sources": {
+    "check-prototype.cjs": "7adc4e6fdac6e71c39cc1791561ea76bfbbbdbe601e69a2b82e3844796109b01",
+    "correction-regressions.cjs": "bd9f7e2cbb53b0a3f410b6e0f0b5dc4844344bc9b9fee40c45c2e006e7207521",
+    "index.html": "9b49e35f9dc6b150b621e04b54b1b34dddc4dbedfc3d5c8d9a44da74d301029a",
+    "prototype.css": "828e2650cac22c84edf31f512a9cd0375b52a970a5df46c80f94f189558e4c03",
+    "prototype.js": "d50edd5d9b51d404ae75a45f12478ce22dbf750ee2d5149843e8e42866636ba8",
+    "reproduce-original.cjs": "df0e4c7dbc2e4e8f9a8e749875162faec07f7cf19c48ad2c1c7bb764a5d37310",
+    "reproduce-v0.3.cjs": "e287e3765130e84c8b45df4b03e08482aa83fdc420470b4ff0037dbfaa5b547d",
+    "targeted-regressions-v0.4.cjs": "4d982733a940d713103fdceaeeb32e3965ad989ba2e1c379416b79290d7c2e0f",
+    "wireframes.html": "9c3219022e546a9b89ffdf1a7c479c490f6ea62c76802cfa9fe6ba1877bdc46a"
+  },
+  "evidence": {
+    "brief-1440.png": "f7a3094c81d404568146704113a209582e881aeff944c4751d2e81e8a52d8481",
+    "brief-360.png": "875463e7f890532c3e19add22c2c332a9f4576cdcde1a0ebaf76925b248e2e68",
+    "browser-results.json": "48121f9c2dff1c87f1dac3380870ffc4d0f6ff1ac2087f29e20dc1a38d012a94",
+    "choice-error-1440.png": "388b03ded39c6d8b0c0616750d0c3f4304d54f2590b32ae23666424bb50b2b4a",
+    "choice-error-320.png": "8d8a44d6fc2e4322500d4ecbd898cac59357469191e55f3976e386a023e056d9",
+    "choice-error-360.png": "9d5eac5b6be5f4b58e1b3fbe70a94e2fdbc17406c15c49fc7e0a2ddae9de5255",
+    "feedback-limit-1440.png": "06b54d6ae876cf5bbbeda67e9c0eb7aee057a9241a8cd5ceae9d11d28c17b055",
+    "feedback-limit-320.png": "1e53cc2865d8a9a58c6fcef41cfb67c3e0cb582870edfe7b3efb6a5edcbc4165",
+    "feedback-limit-360.png": "36f60656586fe91c2b6a82385868a93135c81d47b221e16e02010cf72410ae6f",
+    "home-1440.png": "6800b4e7ca02489b7da78d60cc2f5b665e80a292dc8ed0d8de965fb3142565fc",
+    "home-360.png": "c4219d7b5a3fa194e6c6ce260c3607c19fb0d11512f14d4429cd01fcceb45a40",
+    "monitor-1440.png": "25ade6799927f59b5b1d508512ea5602097a0e2df12ef41ea684c4eea1ee5162",
+    "monitor-360.png": "ad814d1ef32465228ad9c846f3986804c597dc68c5228ff5d41488054f5bb5e8",
+    "privacy-1440.png": "0d0e21547a382801f05f26d31eb14e9cf74c265c3c5f5a67f67872b4cac23b73",
+    "privacy-360.png": "6abf4a8567977d93446dbd120f6d21b467779c3714d6e180ecf1633ea4511854",
+    "v0.3-reproduction.json": "2d6f802f0b54e231d9645c4008635d4314ef86ee7092f1d5b7147125a190e72e",
+    "wireframes-1440.png": "0d5f4eeaf3f5fcbae314d042dc81503e73c1825ae09a5d8934fe97bd53740856"
+  }
+}
