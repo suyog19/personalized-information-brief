@@ -7,7 +7,7 @@ async function journey(page: Page, base: string) {
   await page.getByRole('button', { name: 'Send code' }).click()
   await page.getByLabel('Email code').fill('123456')
   await page.getByRole('button', { name: 'Verify code' }).click()
-  await page.getByRole('button', { name: 'Manage providers' }).click()
+  await page.getByRole('button', { name: 'Administration' }).click()
   await expect(page.getByRole('heading', { name: 'LLM Configuration' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Provider Configuration' })).toBeVisible()
   await expect(page.getByRole('columnheader', { name: 'Model', exact: true })).toHaveCount(0)

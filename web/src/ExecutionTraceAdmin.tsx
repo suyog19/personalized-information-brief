@@ -1,183 +1,230 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ApiError, request } from './api'
+import type { Tracking } from './api'
+import { TraceArtifactPanel } from './TraceArtifactPanel'
+import { actualCalls, attemptDuration, attemptUsage, captureLabel, humanize, latestOutcome,
+  mergeEvents, money, projectCalls, settlement, settlementLabel, traceRoot } from './trace-model'
+import type { TraceCall, TraceListing } from './trace-model'
 
-type Settings = { enabled: boolean; version: number }
-type Event = { id: number; attempt: number; trace_id: string; runtime_run_ref: string;
-  research_run_ref: string | null; tracking_ref: string | null; operation_ref: string;
-  prompt_version: string; schema_version: string; request_fingerprint: string | null; versions?: Record<string, unknown>;
-  execution_kind?: string; conversation_id?: string;
-  event: { event: string; at: string; capture_status?: string; provider?: string; model?: string;
-    latency_ms?: number; financial_exposure?: string; settled_accounting_usd?: number | null;
-    capture_reason?: string; usage?: Record<string, unknown>; provider_usage?: Record<string, unknown>;
-    status?: string; financial_outcome?: string } }
-type Listing = { items: Event[]; next: string | null; settings: Settings;
-  gaps?: { runtime_run_ref: string; operation_ref: string; status: string }[];
-  totals?: Record<string, number | null>; more_gaps?: boolean; completeness?: string; capture_failure_count?: number;
-  financial?: { summary: Record<string, number | null>; more_operations: boolean;
-    operations: { run_id: string; operation_ref: string; status: string; attempts: number;
-      financial_outcome: string | null; currently_reserved_usd: number | null;
-      latest_attempt_settled_accounting_usd: number | null; research_settled_accounting_usd: number | null;
-      unresolved_reservation_ceiling_usd: number | null }[];
-    research_run_ledger_including_tools: Record<string, number | null> } }
-type Artifact = { capture_status: string; capture_reason?: string; base64?: string; representation?: string; sha256?: string }
-const root = '/api/v1/admin/llm-traces'
-const chunkSize = 65536
-
-export function ExecutionTraceAdmin({ token, onExpired, onNavigationState }: { token: string; onExpired: () => void;
-  onNavigationState?: (state: 'clean' | 'dirty' | 'saving') => void }) {
-  const [settings, setSettings] = useState<Settings | null>(null)
-  const [draft, setDraft] = useState(false)
-  const [run, setRun] = useState(new URLSearchParams(location.search).get('trace_run') || '')
-  const [tracking, setTracking] = useState(new URLSearchParams(location.search).get('trace_tracking') || '')
-  const [listing, setListing] = useState<Listing | null>(null)
+export function explorerUrl(need = '', run = '', call = '', attempt = '') {
+  const query = new URLSearchParams()
+  if (need) query.set('need', need)
+  if (run) query.set('run', run)
+  if (call) query.set('call', call)
+  if (attempt) query.set('attempt', attempt)
+  return `/admin/executions${query.size ? `?${query}` : ''}`
+}
+type Props = { token: string; onExpired: () => void; location: string; navigate: (url: string, replace?: boolean) => void }
+function Link({ url, navigate, children }: { url: string; navigate: Props['navigate']; children: React.ReactNode }) {
+  return <a href={url} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); navigate(url) } }}>{children}</a>
+}
+const timeLabel = (value?: string) => value && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString() : 'Unknown'
+function Financial({ listing, scopeLabel }: { listing: TraceListing; scopeLabel: string }) {
+  return <section className="financial-summary" aria-label="Accounting and exposure">
+    <h2>Accounting &amp; exposure</h2>
+    <p>Accounting scope: {scopeLabel}.</p>
+    <p className="financial-warning">Incomplete total. The previously reported USD 0.029060 presentation-settlement discrepancy is unresolved. Runtime aggregates exclude local-ledger settlements; the streams may overlap and are not added.</p>
+    <div className="metric-grid">
+      <div><span>Runtime ACCOUNTED · full filter</span><strong>{money(listing.totals?.known_settled_accounting_usd)}</strong></div>
+      <div><span>Local ledger · loaded events only</span><strong>{money(settlement(listing.items, 'LOCAL_LEDGER_OUTCOME').value)}</strong></div>
+      <div><span>Tariff estimates · full filter</span><strong>{money(listing.totals?.known_tariff_estimates_usd)}</strong></div>
+      <div><span>Current known reservations · full filter</span><strong>{money(listing.financial?.summary.known_currently_reserved_usd)}</strong></div>
+      <div><span>Known unresolved ceiling · full filter</span><strong>{money(listing.financial?.summary.known_unresolved_reservation_ceiling_usd)}</strong></div>
+      <div><span>Unknown exposure events · full filter</span><strong>{listing.totals?.unknown_exposure_events ?? 'Unknown'}</strong></div>
+    </div>
+    <p>Settled accounting is not a provider invoice. Reservations are ceilings, not cost. Unknown values are never treated as zero. Local ledger cost basis is retained in lifecycle details.</p>
+    <details><summary>Accounting sources and operation receipts</summary>
+      <p>Server summaries cover the full API filter, independently of loaded event pages. These overlapping views must not be summed. Unknown reservation/exposure operation counts are included below.</p>
+      <pre>{JSON.stringify({ trace_totals: listing.totals ?? null, financial: listing.financial ?? null }, null, 2)}</pre>
+      {listing.financial?.more_operations && <p>Operation receipts are truncated by the server; narrow the run or information need. Server summary covers the full filter.</p>}
+    </details>
+  </section>
+}
+function CallFacts({ call, focus }: { call: TraceCall; focus?: TraceCall['attempts'][number] }) {
+  const attempts = focus ? [focus] : call.attempts.filter(a => a.events.some(e => ['REQUEST', 'RESPONSE', 'NO_RESPONSE_RECEIVED'].includes(e.event.event)))
+  const entries = focus?.events ?? call.events
+  const latest = attempts.at(-1)
+  const provider = [...entries].reverse().find(e => e.event.provider)?.event
+  const usage = latest && attemptUsage(latest)
+  return <dl className="call-facts">
+    <div><dt>Provider / model</dt><dd>{provider?.provider ?? 'Unknown'} / {provider?.model ?? 'Unknown'}</dd></div>
+    <div><dt>{focus ? 'Selected attempt outcome' : 'Latest observed outcome'}</dt><dd>{latestOutcome(entries)}</dd></div>
+    <div><dt>Latest attempt tokens · input / output</dt><dd>{String(usage?.input_tokens ?? 'Unknown')} / {String(usage?.output_tokens ?? 'Unknown')}</dd></div>
+    <div><dt>Latest attempt duration</dt><dd>{latest ? attemptDuration(latest) : 'Unknown'}</dd></div>
+    <div><dt>Runtime known settlement subtotal · loaded</dt><dd>{settlementLabel(entries, 'ACCOUNTED')}</dd></div>
+    <div><dt>Local ledger known subtotal · loaded</dt><dd>{settlementLabel(entries, 'LOCAL_LEDGER_OUTCOME')}</dd></div>
+    <div><dt>Capture</dt><dd>{captureLabel(entries)}</dd></div>
+  </dl>
+}
+export function ExecutionTraceAdmin({ token, onExpired, location: path, navigate }: Props) {
+  const query = new URL(path, 'http://local').searchParams
+  const need = query.get('need') ?? ''
+  const run = query.get('run') ?? ''
+  const callId = query.get('call') ?? ''
+  const attempt = query.get('attempt') ?? ''
+  const scope = JSON.stringify([need, run])
+  const [loadedScope, setLoadedScope] = useState('')
+  const [listing, setListing] = useState<TraceListing | null>(null)
+  const [titles, setTitles] = useState<Tracking[]>([])
+  const [titleError, setTitleError] = useState('')
   const [error, setError] = useState('')
+  const [denied, setDenied] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [selected, setSelected] = useState<Event | null>(null)
-  const [artifact, setArtifact] = useState<Artifact | null>(null)
-  const [bytes, setBytes] = useState<Uint8Array | null>(null)
-  const [text, setText] = useState('')
-  const [copyable, setCopyable] = useState(false)
-  const [page, setPage] = useState(0)
+  const [reload, setReload] = useState(0)
+  const search = query.get('q') ?? ''
+  const captureFilter = query.get('capture') === 'incomplete' ? 'incomplete' : 'all'
+  const order = query.get('view') === 'time' ? 'time' : 'stage'
+  function filter(key: string, value: string) {
+    const url = new URL(path, 'http://local')
+    if (value) url.searchParams.set(key, value); else url.searchParams.delete(key)
+    navigate(url.pathname + url.search, true)
+  }
+  const [mode, setMode] = useState<'readable' | 'raw'>('readable')
+  const [inspectOriginals, setInspectOriginals] = useState(false)
   const controller = useRef<AbortController | null>(null)
-  const detailController = useRef<AbortController | null>(null)
-  const filters = useRef({ run: '', tracking: '' })
-  const dirty = settings !== null && draft !== settings.enabled
-  useEffect(() => {
-    onNavigationState?.(busy ? 'saving' : dirty ? 'dirty' : 'clean')
-    const warn = (event: BeforeUnloadEvent) => { if (dirty || busy) { event.preventDefault(); event.returnValue = '' } }
-    addEventListener('beforeunload', warn)
-    return () => { removeEventListener('beforeunload', warn); onNavigationState?.('clean') }
-  }, [dirty, busy, onNavigationState])
-
-  function failure(cause: unknown) {
-    if (cause instanceof ApiError && [401, 403, 404].includes(cause.status)) {
-      setListing(null); setSelected(null); setArtifact(null); setBytes(null); setText('')
-    }
-    if (cause instanceof ApiError && cause.status === 401) onExpired()
-    setError(cause instanceof ApiError && cause.status === 409
-      ? 'Trace settings changed. Refresh and review before saving again.'
-      : 'Trace data unavailable. Capture completeness is unknown. Refresh to retry.')
+  const titleController = useRef<AbortController | null>(null)
+  const inFlight = useRef(false)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const generation = useRef(0)
+  function deny(cause: ApiError) {
+    generation.current++; controller.current?.abort(); titleController.current?.abort(); inFlight.current = false
+    setListing(null); setTitles([]); setInspectOriginals(false); setDenied(true); setBusy(false)
+    setError('Execution records are unavailable or not authorized. Sensitive content has been cleared.')
+    if (cause.status === 401) onExpired()
   }
   useEffect(() => {
-    const active = new AbortController()
-    controller.current = active
-    setSettings(null); setListing(null); setArtifact(null); setBytes(null); setText(''); setSelected(null)
-    void request<Settings>(`${root}/settings`, token, undefined, active.signal)
-      .then(value => { if (!active.signal.aborted) { setSettings(value); setDraft(value.enabled) } })
-      .catch(cause => { if (!active.signal.aborted && !(cause instanceof ApiError && cause.status === 404)) failure(cause) })
-    return () => { active.abort(); detailController.current?.abort() }
-    // Session changes clear sensitive content and cancel stale responses.
+    const active = new AbortController(); controller.current = active
+    generation.current++; const lifetime = generation.current
+    inFlight.current = true; setBusy(true); setListing(null); setLoadedScope(scope); setError(''); setDenied(false)
+    const params = new URLSearchParams()
+    if (need && need !== 'unbound') params.set('tracking', need)
+    if (run && run !== '*') params.set('run', run)
+    void request<TraceListing>(`${traceRoot}${params.size ? `?${params}` : ''}`, token, undefined, active.signal)
+      .then(value => { if (!active.signal.aborted && lifetime === generation.current) setListing({ ...value, items: mergeEvents([], value.items) }) })
+      .catch(cause => {
+        if (active.signal.aborted || lifetime !== generation.current) return
+        if (cause instanceof ApiError && [401, 403, 404].includes(cause.status)) deny(cause)
+        else setError('Execution index unavailable. Refresh to retry; completeness is unknown.')
+      }).finally(() => { if (!active.signal.aborted && lifetime === generation.current) { inFlight.current = false; setBusy(false) } })
+    return () => { active.abort(); inFlight.current = false }
+    // Read scope, not selected call or presentation mode, owns index requests.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token])
-
-  async function load(after = '') {
+  }, [token, scope, reload])
+  useEffect(() => {
+    const active = new AbortController(); titleController.current = active; setTitles([]); setTitleError('')
+    void request<{ items: Tracking[] }>('/api/v1/tracking', token, undefined, active.signal)
+      .then(value => { if (!active.signal.aborted) setTitles(value.items) })
+      .catch(cause => {
+        if (active.signal.aborted) return
+        if (cause instanceof ApiError && cause.status === 401) { deny(cause); return }
+        setTitleError('Information-need titles are unavailable. Trace identities remain accessible; no titles were inferred.')
+      })
+    return () => active.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, reload])
+  useEffect(() => { setInspectOriginals(false); setMode('readable'); heading.current?.focus() }, [scope, callId, attempt, token])
+  async function more() {
     const active = controller.current
-    if (!active || active.signal.aborted || busy) return
-    if (!after) filters.current = { run, tracking }
-    setBusy(true); setError('')
-    const query = new URLSearchParams({ ...filters.current, after })
+    if (!listing?.next || !active || active.signal.aborted || inFlight.current) return
+    const cursor = listing.next; const lifetime = generation.current
+    inFlight.current = true; setBusy(true); setError('')
+    const params = new URLSearchParams({ after: cursor })
+    if (need && need !== 'unbound') params.set('tracking', need)
+    if (run && run !== '*') params.set('run', run)
     try {
-      const value = await request<Listing>(`${root}?${query}`, token, undefined, active.signal)
-      if (active.signal.aborted) return
-      setListing(previous => after && previous ? { ...value, items: [...previous.items, ...value.items] } : value)
-      setSettings(value.settings); setDraft(value.settings.enabled)
-    } catch (cause) { if (!active.signal.aborted) failure(cause) }
-    finally { if (!active.signal.aborted) setBusy(false) }
-  }
-  async function save(refresh = false) {
-    const active = controller.current
-    if (!settings || !active || busy) return
-    setBusy(true); setError('')
-    try {
-      const value = await request<Settings>(`${root}/settings`, token,
-        refresh ? undefined : { enabled: draft, expected_version: settings.version }, active.signal,
-        refresh ? undefined : { method: 'PATCH' })
-      if (active.signal.aborted) return
-      setSettings(value); setDraft(value.enabled)
-    } catch (cause) { if (!active.signal.aborted) failure(cause) }
-    finally { if (!active.signal.aborted) setBusy(false) }
-  }
-  async function open(item: Event) {
-    detailController.current?.abort()
-    const active = new AbortController()
-    detailController.current = active
-    setSelected(item); setArtifact(null); setText(''); setBytes(null); setPage(0); setError(''); setCopyable(false)
-    try {
-      const value = await request<Artifact>(`${root}/artifacts/${item.id}`, token, undefined, active.signal)
-      if (active.signal.aborted) return
-      setArtifact(value)
-      if (value.base64 !== undefined) {
-        const decoded = Uint8Array.from(atob(value.base64), c => c.charCodeAt(0))
-        setBytes(decoded)
-        try {
-          setText(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(decoded)); setCopyable(true)
-        } catch { setText('Non-UTF-8 body. Download original bytes for the exact artifact.') }
+      const value = await request<TraceListing>(`${traceRoot}?${params}`, token, undefined, active.signal)
+      if (!active.signal.aborted && lifetime === generation.current) {
+        if (value.next === cursor) { setError('The index cursor did not advance. Refresh or narrow the filter.'); return }
+        setListing(previous => ({ ...value, items: mergeEvents(previous?.items ?? [], value.items) }))
       }
-    } catch (cause) { if (!active.signal.aborted) failure(cause) }
+    } catch (cause) {
+      if (active.signal.aborted || lifetime !== generation.current) return
+      if (cause instanceof ApiError && [401, 403, 404].includes(cause.status)) deny(cause)
+      else setError('More records could not be loaded. Loaded records are retained; retry Load more.')
+    } finally { if (!active.signal.aborted && lifetime === generation.current) { inFlight.current = false; setBusy(false) } }
   }
-  function download() {
-    if (!bytes || !selected) return
-    const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'application/octet-stream' }))
-    const anchor = document.createElement('a')
-    anchor.href = url; anchor.download = `llm-trace-${selected.id}.json`; anchor.click()
-    URL.revokeObjectURL(url)
-  }
-  if (!settings && !error) return null
-  return <section id="llm-traces" aria-label="LLM Execution Trace">
-    <h2>LLM Execution Trace (DEV)</h2>
-    <p>Private DEV originals, including content rejected by PIB. Owner ADMIN access and retention still apply. Disabled capture and failures are shown separately.</p>
-    {error && <p role="alert">{error}</p>}
-    {settings && <>
-      <p>Saved capture: <strong>{settings.enabled ? 'ON' : 'OFF'}</strong></p>
-      <label><input type="checkbox" checked={draft} disabled={busy} onChange={event => setDraft(event.target.checked)} /> Capture new LLM requests and responses</label>
-      <button disabled={busy || draft === settings.enabled} onClick={() => void save()}>Save trace setting</button>
-      <button disabled={busy} onClick={() => void save(true)}>Refresh trace setting</button>
-    </>}
-    <label>Research or Runtime run <input value={run} onChange={event => setRun(event.target.value)} /></label>
-    <label>Information need <input value={tracking} onChange={event => setTracking(event.target.value)} /></label>
-    <button disabled={busy} onClick={() => void load()}>Search LLM calls</button>
-    {listing && <>
-      <p>Amounts are labeled by origin. Unknown usage or exposure is never zero. Receipt reuse incurs no new call.</p>
-      <p>Rows are lifecycle events. Request and response share an operation and attempt; event rows are not additional model calls.</p>
-      <p>Index: {listing.completeness ?? 'Unknown'}. Capture failures observed in this process: {listing.capture_failure_count ?? 'Unknown'}.</p>
-      {listing.totals && <dl>{Object.entries(listing.totals).map(([key, value]) => <div key={key}><dt>{key.replaceAll('_', ' ')}</dt><dd>{value ?? 'Unknown'}</dd></div>)}</dl>}
-      {listing.gaps?.map(item => <p role="status" key={`${item.runtime_run_ref}:${item.operation_ref}`}>Missing capture: {item.runtime_run_ref} / {item.operation_ref} ({item.status})</p>)}
-      {listing.more_gaps && <p>Additional capture gaps exist. Narrow the run or information-need filter.</p>}
-      {listing.financial && <details><summary>Current authoritative financial exposure</summary>
-        <p>Read-only Runtime and research ledger projection. Reservations are ceilings; settled accounting amounts are not provider invoices. Historical admitted reservations above are cumulative.</p>
-        <dl>{Object.entries(listing.financial.summary).map(([key, value]) => <div key={key}><dt>{key.replaceAll('_', ' ')}</dt><dd>{value ?? 'Unknown'}</dd></div>)}</dl>
-        <div style={{ overflowX: 'auto' }}><table><thead><tr><th>Logical operation</th><th>Status / attempts</th><th>Currently reserved USD</th><th>Latest Runtime settlement USD</th><th>Research ledger settled USD</th><th>Unresolved reservation ceiling USD</th></tr></thead><tbody>
-          {listing.financial.operations.map(item => <tr key={`${item.run_id}:${item.operation_ref}`}><td>{item.run_id}<br />{item.operation_ref}</td><td>{item.status} / {item.attempts}<br />{item.financial_outcome ?? 'Unknown'}</td><td>{item.currently_reserved_usd ?? 'Unknown'}</td><td>{item.latest_attempt_settled_accounting_usd ?? 'Unknown'}</td><td>{item.research_settled_accounting_usd ?? 'Unknown'}</td><td>{item.unresolved_reservation_ceiling_usd ?? 'Unknown'}</td></tr>)}
-        </tbody></table></div>
-        {listing.financial.more_operations && <p>Showing the first 100 logical operations; narrow filters. Summary includes the full selection.</p>}
-        <details><summary>Research-run ledger including source tools</summary><pre>{JSON.stringify(listing.financial.research_run_ledger_including_tools, null, 2)}</pre></details>
-      </details>}
-      <div style={{ overflowX: 'auto' }}><table><thead><tr><th>Time / operation</th><th>Attempt</th><th>Provider</th><th>Outcome / capture</th><th>Usage / duration</th><th>Inspect</th></tr></thead>
-        <tbody>{listing.items.map(item => <tr key={item.id}>
-          <td>{item.event.at}<br />{item.operation_ref}<br />{item.prompt_version}</td>
-          <td>{item.attempt}</td><td>{item.event.provider ?? '—'} {item.event.model ?? ''}</td>
-          <td>{item.event.event} / {item.event.capture_status ?? 'Metadata'}<br />{item.event.financial_exposure ?? item.event.financial_outcome} {item.event.status}
-            {item.event.settled_accounting_usd != null && <p>Settled accounting: USD {item.event.settled_accounting_usd}</p>}</td>
-          <td>{item.event.provider_usage || item.event.usage ? JSON.stringify(item.event.provider_usage ?? item.event.usage) : 'Unknown'}<br />{item.event.latency_ms ?? 'Unknown'} ms elapsed</td>
-          <td><button onClick={() => void open(item)}>Inspect {item.id}</button></td>
-        </tr>)}</tbody></table></div>
-      {listing.next && <button disabled={busy} onClick={() => void load(listing.next!)}>Load more calls</button>}
-    </>}
-    {selected && <section aria-label="Trace artifact">
-      <h3>{selected.event.event} — {selected.operation_ref}</h3>
-      <p>Display/access: <span>{artifact?.capture_status ?? 'Loading…'}</span> {artifact?.representation} {artifact?.capture_reason}</p>
-      <p>Schema: {selected.schema_version}. Request fingerprint: {selected.request_fingerprint ?? 'Unavailable'}.</p>
-      <p>Execution scope: {selected.execution_kind ?? 'RUNTIME'}. Conversation: {selected.conversation_id || 'Not bound'}.</p>
-      <details><summary>Outcome, usage and receipt metadata</summary><pre>{JSON.stringify(selected.event, null, 2)}</pre></details>
-      {selected.versions && <details><summary>Runtime and capability versions</summary><pre>{JSON.stringify(selected.versions, null, 2)}</pre></details>}
-      {bytes && <>
-        <p>Original artifact: {bytes.length} bytes. SHA-256: {artifact?.sha256}. Viewing characters {page * chunkSize + 1}–{Math.min((page + 1) * chunkSize, text.length)} of {text.length}.</p>
-        {copyable && <button onClick={() => void navigator.clipboard.writeText(text).catch(() => setError('Clipboard unavailable. Download the original artifact.'))}>Copy complete artifact</button>}
-        <button onClick={download}>Download original bytes</button>
-        <button disabled={page === 0} onClick={() => setPage(page - 1)}>Previous segment</button>
-        <button disabled={(page + 1) * chunkSize >= text.length} onClick={() => setPage(page + 1)}>Next segment</button>
-        <pre aria-label="Original artifact segment" style={{ maxHeight: '32rem', overflow: 'auto', whiteSpace: 'pre-wrap' }}>{text.slice(page * chunkSize, (page + 1) * chunkSize)}</pre>
+  const activeListing = loadedScope === scope ? listing : null
+  const events = useMemo(() => (activeListing?.items ?? []).filter(e => need === 'unbound' ? !e.tracking_ref : !need || e.tracking_ref === need), [activeListing, need])
+  const calls = useMemo(() => projectCalls(events), [events])
+  const selected = calls.find(c => c.key === callId)
+  const selectedAttempt = attempt ? selected?.attempts.find(a => a.key === attempt) : [...(selected?.attempts ?? [])].reverse().find(a => a.events.some(e => ['REQUEST', 'RESPONSE'].includes(e.event.event))) ?? selected?.attempts.at(-1)
+  const titleFor = (id: string) => id === 'unbound' ? 'Unbound executions' : titles.find(t => t.id === id)?.title || `Information need · title unavailable (${id.slice(-8)})`
+  const needs = [...new Set(events.map(e => e.tracking_ref || 'unbound'))]
+  const matchingNeeds = needs.filter(id => `${titleFor(id)} ${id}`.toLowerCase().includes(search.toLowerCase()))
+  const stageOrder = ['Intent Formation', 'Presentation', 'Planning', 'Research', 'Independent Review', 'Brief Composition / Fidelity', 'Knowledge', 'Unclassified']
+  const stages = [...new Set(calls.map(c => c.stage))].sort((a, b) => stageOrder.indexOf(a) - stageOrder.indexOf(b))
+  const filteredCalls = calls.filter(c => `${c.stage} ${c.purpose} ${c.events.map(e => `${e.event.provider ?? ''} ${e.event.model ?? ''} ${e.operation_ref}`).join(' ')}`.toLowerCase().includes(search.toLowerCase())
+    && (captureFilter === 'all' || c.attempts.filter(a => a.events[0].attempt > 0 || a.events.some(e => ['REQUEST', 'RESPONSE'].includes(e.event.event))).some(a => !['REQUEST', 'RESPONSE'].every(kind => a.events.some(e => e.event.event === kind && e.event.capture_status === 'COMPLETE')))))
+  return <section className="execution-explorer" aria-label="LLM Execution Explorer">
+    <nav className="breadcrumbs" aria-label="Explorer breadcrumbs"><Link url={explorerUrl()} navigate={navigate}>Information needs</Link>
+      {need && <> / <Link url={explorerUrl(need)} navigate={navigate}>{titleFor(need)}</Link></>}
+      {run && <> / <Link url={explorerUrl(need, run)} navigate={navigate}>Journey</Link></>}{callId && ' / LLM call'}</nav>
+    {(need || run) && <Link url={callId ? explorerUrl(need, run) : run ? explorerUrl(need) : explorerUrl()} navigate={navigate}>‹ Back to {callId ? 'journey' : run ? 'information need' : 'information needs'}</Link>}
+    <h1 ref={heading} tabIndex={-1}>{callId ? 'LLM Call Inspector' : run ? 'Journey details' : need ? titleFor(need) : 'LLM Execution Explorer'}</h1>
+    <p className="admin-subtitle">{callId ? 'Request and response, side by side. Formatting is a view; originals stay exact.' : run ? 'Follow logical calls across capabilities. Expand attempts to inspect retries and lifecycle events.' : 'Start with an information need, follow a journey, then inspect each LLM interaction.'}</p>
+    <button className="quiet" disabled={busy} onClick={() => setReload(n => n + 1)}>Refresh execution records</button>
+    {titleError && <p role="status">{titleError}</p>}
+    {error && <p className="error" role="alert">{error}</p>}
+    {busy && <p role="status">Loading execution records…</p>}
+    {activeListing && !denied && <>
+      <p className="index-scope" role="status">{activeListing.items.length} lifecycle events loaded · {activeListing.next ? 'Partial index — more pages available' : 'All currently indexed pages loaded; capture completeness is not guaranteed'}.
+        {' '}Index: {activeListing.completeness ?? 'Unknown'}. Capture failures observed in this process: {activeListing.capture_failure_count ?? 'Unknown'}.</p>
+      {!callId && <div className="explorer-toolbar"><label>{run ? 'Search calls' : 'Search information needs'}<input value={search} onChange={e => filter('q', e.target.value)} placeholder={run ? 'Purpose, provider or model' : 'Title or technical reference'} type="search" /></label>
+        {run && <><label>View<select value={order} onChange={e => filter('view', e.target.value)}><option value="stage">By stage</option><option value="time">Chronological</option></select></label>
+          <label>Capture filter<select value={captureFilter} onChange={e => filter('capture', e.target.value)}><option value="all">All calls</option><option value="incomplete">Incomplete or unknown capture</option></select></label></>}
+      </div>}
+      {!run && <div className="need-list">{matchingNeeds.map(id => {
+        const rows = events.filter(e => (e.tracking_ref || 'unbound') === id)
+        const journeys = [...new Set(rows.map(e => e.runtime_run_ref))]
+        return <article className="need-card" key={id}><div className="card-title"><h2><Link url={explorerUrl(id, id === 'unbound' ? '' : '*')} navigate={navigate}>{titleFor(id)}</Link></h2><span className="badge">{journeys.length} {journeys.length === 1 ? 'journey' : 'journeys'} loaded</span></div>
+          {id === 'unbound' && <p>No trustworthy information-need binding. Conversation or run identifiers have not been treated as canonical intent.</p>}
+          <dl className="call-facts"><div><dt>Observed provider calls · loaded</dt><dd>{actualCalls(rows)} dispatch boundaries</dd></div><div><dt>Latest observed event</dt><dd>{latestOutcome(rows)}</dd></div>
+            <div><dt>Capture · loaded</dt><dd>{captureLabel(rows)}</dd></div><div><dt>Last indexed activity</dt><dd>{timeLabel(rows.at(-1)?.event.at)}</dd></div>
+            <div><dt>Runtime known settlement subtotal · incomplete</dt><dd>{settlementLabel(rows, 'ACCOUNTED')}</dd></div><div><dt>Local settlement · separate, incomplete</dt><dd>{settlementLabel(rows, 'LOCAL_LEDGER_OUTCOME')}</dd></div>
+            <div><dt>Unresolved exposure</dt><dd>Unknown at information-need card level</dd></div></dl>
+          <details open={need === id}><summary>Choose a journey ({journeys.length})</summary><ol className="journey-list">{journeys.map((journey, i) => {
+            const entries = rows.filter(e => e.runtime_run_ref === journey)
+            return <li key={journey}><Link url={explorerUrl(id, journey)} navigate={navigate}>Journey {i + 1} · {timeLabel(entries[0]?.event.at)}</Link>
+              <span>{projectCalls(entries).length} logical operations · {actualCalls(entries)} observed provider calls</span><small>{latestOutcome(entries)}</small></li>
+          })}</ol></details><details className="technical"><summary>Technical reference</summary><code>{id}</code></details></article>
+      })}{!matchingNeeds.length && <p className="empty-state">No matching execution events found in the loaded index. Capture may be disabled, missing, retained elsewhere or unavailable. Review gaps below.</p>}</div>}
+      {run && !callId && <>
+        <div className="journey-heading"><h2>{need ? titleFor(need) : 'Selected execution journey'}</h2><p>{calls.length} logical operations · {actualCalls(events)} observed provider calls · counts cover loaded events only.</p></div>
+        {(order === 'time' ? ['Chronological calls'] : stages).map(stage => {
+          const group = filteredCalls.filter(c => order === 'time' || c.stage === stage)
+          return group.length ? <section className="journey-stage" key={stage}><h2>{stage} <span className="badge">{group.length}</span></h2>{group.map((call, i) => <article className="call-card" key={call.key}>
+            <div className="card-title"><h3><Link url={explorerUrl(need, run, call.key)} navigate={navigate}>{call.stage === 'Unclassified' ? 'Unclassified call' : call.purpose} · {i + 1}</Link></h3><span className="badge">{actualCalls(call.events)} dispatches</span></div>
+            <p className="call-purpose">{call.stage}</p><CallFacts call={call} />
+            <details><summary>{call.attempts.length} attempt / lifecycle groups · inspect retries</summary>{call.attempts.map((a, index) => <div className="attempt-row" key={a.key}>
+              <h4>{a.events[0].attempt === 0 ? 'Invocation / receipt reuse' : `Attempt ${a.events[0].attempt}`} · group {index + 1}</h4>
+              <p>{latestOutcome(a.events)} · {attemptDuration(a)} · {captureLabel(a.events)}</p>
+              <button className="quiet" onClick={() => { navigate(explorerUrl(need, run, call.key, a.key)) }}>Inspect attempt {index + 1}</button>
+              <details><summary>Lifecycle events &amp; technical metadata</summary><pre>{JSON.stringify(a.events, null, 2)}</pre></details>
+            </div>)}</details>
+          </article>)}</section> : null
+        })}
+        {!filteredCalls.length && <p className="empty-state">No matching logical calls in the loaded index.</p>}
       </>}
-    </section>}
+      {callId && (!selected ? <p className="empty-state">This call is not in the loaded index. Load more pages below. It may also be unavailable or no longer retained; another call will not be substituted.</p> : <>
+        <p className="eyebrow">{selected.stage}</p><h2>Purpose metadata: {selected.purpose}</h2>
+        {selectedAttempt && <p className="selected-outcome">Selected attempt: <strong>{latestOutcome(selectedAttempt.events)}</strong> · {attemptDuration(selectedAttempt)} · {captureLabel(selectedAttempt.events)}</p>}
+        <div className="explorer-toolbar"><label>Attempt / invocation<select value={selectedAttempt?.key ?? ''} onChange={e => { navigate(explorerUrl(need, run, callId, e.target.value)); setInspectOriginals(false) }}>
+          {!selectedAttempt && <option value="">Requested attempt unavailable in loaded index</option>}
+          {selected.attempts.map((a, i) => <option key={a.key} value={a.key}>Group {i + 1} · attempt {a.events[0].attempt} · {latestOutcome(a.events)}</option>)}
+        </select></label><label>Presentation mode<select value={mode} onChange={e => setMode(e.target.value as 'readable' | 'raw')}><option value="readable">Readable</option><option value="raw">Raw</option></select></label></div>
+        <p>Validation and review decisions appear only where recorded in lifecycle metadata or response content. Provider responses do not establish independent acceptance.</p>
+        <details className="technical"><summary>Outcomes, usage, accounting, decisions &amp; technical metadata</summary><CallFacts call={selected} focus={selectedAttempt} /><pre>{JSON.stringify(selectedAttempt?.events, null, 2)}</pre></details>
+        {!selectedAttempt && <p className="empty-state">The requested attempt is not in the loaded index. Load remaining pages; no other attempt will be substituted.</p>}
+        {selectedAttempt && !inspectOriginals && <button onClick={() => setInspectOriginals(true)}>Load request and response originals</button>}
+        {inspectOriginals && selectedAttempt && <div className="artifact-pair" key={selectedAttempt.key}>{(['Request', 'Response'] as const).map(kind => <TraceArtifactPanel key={kind} token={token} kind={kind} mode={mode}
+          events={selectedAttempt.events.filter(e => e.event.event === kind.toUpperCase())} onDenied={deny} />)}</div>}
+      </>)}
+      {activeListing.next && <button disabled={busy} onClick={() => void more()}>Load more execution events</button>}
+      {!callId && <>
+        <section aria-label="Capture gaps"><h2>Capture gaps</h2>{activeListing.gaps?.length ? activeListing.gaps.map(g => <div className="capture-gap" key={`${g.runtime_run_ref}:${g.operation_ref}`}><p>{g.status}</p><details><summary>Operation reference</summary><code>{g.runtime_run_ref} / {g.operation_ref}</code></details></div>) : <p>No gaps reported by this index. This does not prove complete capture.</p>}
+          {activeListing.more_gaps && <p>More gaps exist than the server returned. Narrow the information need or run.</p>}</section>
+        <Financial listing={activeListing} scopeLabel={need === 'unbound' ? `${run ? 'Selected server run' : 'All owner records'} including any tracking-bound records; amounts are not allocated to the unbound subset` : run && run !== '*' ? 'Selected server run' : need ? 'Selected information need' : 'All owner records'} />
+      </>}
+    </>}
   </section>
 }

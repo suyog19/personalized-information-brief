@@ -1,3 +1,9 @@
+**5 November 2026: Admin UX Increment 1 candidate.** Dedicated configuration screens
+and an LLM Execution Explorer provide information-need, journey and call inspection
+using existing read-only APIs. Accounting sources remain separate; the reported
+USD 0.029060 presentation-settlement discrepancy is unresolved. No backend changes,
+migrations, rollout or paid journeys. [Design, walkthrough, verification and screenshots](docs/implementation/admin-explorer-increment1.md).
+
 **4 November 2026: #134 persistence correction pending review.** Fresh DEV acceptance
 found that the restricted app login could not take the trace restore-gate row lock.
 Additive 0059 supplies a lock-only capability without app restore-write authority.

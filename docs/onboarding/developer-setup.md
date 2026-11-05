@@ -1,3 +1,14 @@
+**5 November 2026: Admin UX Increment 1 candidate.** After normal authenticated
+sign-in, Administration opens the existing provider editor. Use Monitoring / LLM
+Execution Explorer and Configuration / LLM Providers, Capabilities, Trace Settings.
+Routes are `/admin/executions`, `/admin/providers`, `/admin/capabilities` and
+`/admin/trace-settings`. Explorer selections, retries and filters are bookmarkable;
+refresh requires sign-in again. Old workbench trace bookmarks translate automatically.
+For unpaid browser evidence, run `npx playwright test browser-tests/admin-explorer.spec.ts`
+from `web/` against Vite. All API traffic in that spec is intercepted with synthetic
+fixtures; never substitute owner records. No backend/container rollout is part of
+this candidate. [Walkthrough and evidence](../implementation/admin-explorer-increment1.md).
+
 **4 November 2026: #134 serving-role correction pending rollout approval.** Use the
 packaged migrator/bootstrap through 0059 only after the corrective PR is merged and
 DEV rollout is separately authorized. Never repair tracing by granting the app

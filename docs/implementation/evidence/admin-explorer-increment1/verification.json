@@ -1,0 +1,107 @@
+{
+  "date": "2026-11-05",
+  "baseline": "2ff03b0b2dd8cc3b888cbc55036e9dbac48ad75e",
+  "branch": "feat/admin-llm-explorer-ux",
+  "data": "synthetic route fixtures only",
+  "backend_changes": false,
+  "migrations": false,
+  "new_dependencies": false,
+  "paid_provider_calls": 0,
+  "reviews": {
+    "independent_agent_ux": "no blocking concerns after corrections",
+    "independent_agent_cross_boundary": "no blocking contract concerns after corrections",
+    "human_owner_acceptance": "pending"
+  },
+  "checks": {
+    "frontend_build": "passed",
+    "vitest": {
+      "passed": 187,
+      "files": 16
+    },
+    "browser": {
+      "passed": 16,
+      "skipped": 1,
+      "skip_reason": "Separate isolated encrypted-store TEST server not configured"
+    },
+    "trace_browser_types": "passed",
+    "affected_python_unit_tests": {
+      "passed": 65
+    },
+    "whitespace": "passed",
+    "screenshot_stability_recheck": "tablet/configuration screenshot test passed after waiting for populated content"
+  },
+  "unrun": [
+    "PostgreSQL/Dapr integration",
+    "isolated full-stack trace acceptance",
+    "fresh-clone readiness",
+    "real IAM/browser acceptance",
+    "live semantics"
+  ],
+  "performance": {
+    "node": "v24.15.0",
+    "synthetic_events": 10000,
+    "logical_operations": 1000,
+    "iterations": 12,
+    "projection_median_ms": 9.6545,
+    "bundle_js_kb": 352.63,
+    "bundle_js_gzip_kb": 104.62,
+    "render_segment_characters": 16384,
+    "structured_parse_limit_characters": 262144
+  },
+  "sha256": {
+    "web/browser-tests/admin-capabilities.spec.ts": "05a7028b67529b71d641378e17e73ab3112d0a51402d38264a9d38e259a7f5b2",
+    "web/browser-tests/admin-explorer.spec.ts": "a3d805f47fceeb81e4ddbc472deb4081f34ed461993100c538d5c386cb30fbb3",
+    "web/browser-tests/capability-behavior-local.spec.ts": "b3ffe91599c8b8f85992036f089660b836a9972fc83cd3f48c900aa94a772793",
+    "web/browser-tests/capability-strictmode.spec.ts": "7ecfac8d57fc26036a0bb0a4fec83e65675a08ad8725fd39c9cfc9ef0e58c802",
+    "web/browser-tests/execution-trace.spec.ts": "994dcfc43557b5c9c70f8150169145386a9b8d2e13c10c64ef30f215df2f9579",
+    "web/browser-tests/provider-admin.spec.ts": "6d320853f70977fff868aba214eb27c3a4e553bd2aa891dd718d303bae6c007f",
+    "web/browser-tests/provider-credentials.spec.ts": "484478c6707f1474cc23881ae2425edf243b3e7125739ba2f6079d8ab989c3ce",
+    "web/browser-tests/trace-acceptance.spec.ts": "946bdeb2e92469c2a44194627f8fc884f6e6ee137e32785cc9f88a9f978cb1f2",
+    "web/src/Admin.tsx": "68545476e32aabf45e633cb3ebf9d470eb400481f2095977d0bc3de136194bbd",
+    "web/src/App.tsx": "61959f68df0c14a26a00ff7e95e3c63c367dced89e824d6e3de4a38c3f3d1e88",
+    "web/src/ExecutionTraceAdmin.test.tsx": "d9c70d45bea0cf1e7bf713ce77f52bbfc3c8a0f6d97ba1e9360a906e283f3d74",
+    "web/src/ExecutionTraceAdmin.tsx": "e998c7f36c574b319abc13fb5c36a0990b9a334b90aecfa9e32decaffbfee4af",
+    "web/src/ProviderAdmin.tsx": "945ec5ca04c0144a27fc14df4b5a00bb58f3caf6ac07b562895fda9b48bcf2a1",
+    "web/src/ResearchWorkbench.tsx": "55689700692be12ea71fff1c8fc061750db4c0d490097f7eb03c4a46c0158f51",
+    "web/src/TraceArtifactPanel.tsx": "30c854be61823cf7542268051955c6b9816e40e080c24eb5aedf071fce862c3d",
+    "web/src/TraceSettingsAdmin.tsx": "63a7336840720c58c239352b4b1be152df906fbd0defe692d0cd7b3be0fb02a1",
+    "web/src/style.css": "7814ab2e19a8d38191b0e8ab69d6485df715bbf7c7bdf6403edb2024556fad53",
+    "web/src/trace-model.test.tsx": "c3c9d88e14198606d93445127a0ecdf1cb220be7681ce7202761113d6c32839a",
+    "web/src/trace-model.ts": "a7fbf61c43cee9728325c51466ab837ca111b5320a2f476ad644cb2b62bb385a",
+    "web/test-fixtures/admin-explorer.ts": "dd5f7161d9a73d20425419fcd597961db1e7540f5acf2ae4a09b47e38e9034c5"
+  },
+  "screenshots": {
+    "call-inspector-raw.png": {
+      "sha256": "fb74bfb88c74a444df08806192444c48c09bd2e95713cdf21cc0649118e47f1d",
+      "bytes": 122405
+    },
+    "call-inspector-readable.png": {
+      "sha256": "374c1b84fba4b61fca40b3cebce7421e651a626d216312d57d8c78506ae32493",
+      "bytes": 111073
+    },
+    "capabilities.png": {
+      "sha256": "a6b13b55dbbd217fc16a0f4726ffd12d7735f22e326c52e01440e8d6748c80c7",
+      "bytes": 101335
+    },
+    "information-needs.png": {
+      "sha256": "92f3fd608fbfb1f8dd62d39b63fca5f0a6fc3b15570cd1b63525c37b7ee1dab5",
+      "bytes": 133234
+    },
+    "journey-tablet.png": {
+      "sha256": "3874d8c789db8ebcff70afcf9bfbd1cc3d37d21ae0b5328d72f268dc41f1b71c",
+      "bytes": 205701
+    },
+    "journey.png": {
+      "sha256": "ee2326a53ac7ec194621deb3b76fc547b285f537ae2542f55e28199dc6678824",
+      "bytes": 198783
+    },
+    "providers.png": {
+      "sha256": "fa8c6bcd46a578996f26c2020251187c4e02ac72cc2f7b332e9dd1935ec2a831",
+      "bytes": 77067
+    },
+    "trace-settings.png": {
+      "sha256": "a1ac2b6dbcc7fe2d9d94bc6b4dd0b9136c05257e0f7f362dbf0959cdd2393e78",
+      "bytes": 47896
+    }
+  }
+}
