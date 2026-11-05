@@ -1,3 +1,4 @@
+import { openBuiltFixture, openAdministration } from './fixture-artifact'
 import { test, expect } from '@playwright/test'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { resolve } from 'node:path'
@@ -38,13 +39,13 @@ test('real UI/API/PostgreSQL: nine switches, restart, conflict, non-admin denial
   const before = await (await request.get(endpoint, { headers })).json()
   const flags = ['allow_fetch_all_public', 'allow_inspect_all_public', 'allow_store_all_public', 'enable_brief_composition', 'enable_recurring_monitoring', 'enable_world_knowledge', 'enable_attention_intelligence', 'enable_personalized_research', 'enable_feedback_adaptation']
   await request.patch(endpoint, { headers, data: { expected_version: before.version, ...Object.fromEntries(flags.map(flag => [flag, false])) } })
-  await page.goto(base)
+  await openBuiltFixture(page, base)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await page.getByLabel('Email', { exact: true }).fill('admin@example.test')
   await page.getByRole('button', { name: 'Send code' }).click()
   await page.getByLabel('Email code').fill('123456')
   await page.getByRole('button', { name: 'Verify code' }).click()
-  await page.getByRole('button', { name: 'Administration' }).click()
+  await openAdministration(page)
   await page.getByRole('link', { name: 'Capabilities', exact: true }).click()
   const section = page.getByRole('region', { name: 'Capability settings' })
   await expect(section.getByRole('checkbox')).toHaveCount(9)
