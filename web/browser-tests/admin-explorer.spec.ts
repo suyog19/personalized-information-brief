@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { artifact, events, listing, titles, needId, requestOriginal, responseOriginal, runId, largeOriginal, malformedOriginal } from '../test-fixtures/admin-explorer'
 import { operationKey } from '../src/trace-model'
 import { explorerUrl } from '../src/ExecutionTraceAdmin'
-const evidence = resolve('../docs/implementation/evidence/admin-explorer-increment1')
+const evidence = resolve(process.env.PIB_ADMIN_EVIDENCE_DIR || '../docs/implementation/evidence/admin-explorer-increment1')
 const flags = Object.fromEntries(['allow_fetch_all_public','allow_inspect_all_public','allow_store_all_public','enable_brief_composition','enable_recurring_monitoring','enable_world_knowledge','enable_attention_intelligence','enable_personalized_research','enable_feedback_adaptation'].map(k=>[k,false]))
 type Options = { paged?: boolean; artifactBody?: string | Uint8Array; forbidden?: number; user?: boolean; delayTitles?: boolean }
 async function fixture(page: Page, options: Options = {}) {

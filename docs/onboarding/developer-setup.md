@@ -688,3 +688,12 @@ Capacity accounting v0.2 needs no configuration, dependency or migration. Use
 [controlled capacity fixtures](../implementation/research-capacity-v0.2.md) and
 disposable PostgreSQL/Runtime checks without provider credentials. Existing launches
 keep their admitted version; do not upgrade checkpoints or retry historical operations.
+**Issue #145 Increment A frontend setup:** install both lockfiles with
+`npm ci --prefix web` and `npm ci --prefix consumer`. Start consumer with
+`npm run dev --prefix consumer` at port 5174; it proxies existing Platform DEV IAM
+and the existing local PIB API. Start independent admin with
+`npm run dev:admin --prefix web -- --port 5175`. Existing `web` port 5173 remains
+the legacy compatibility app. Consumer requires authorized email OTP after refresh;
+never test real capture without an approved model/provider budget. Build and
+hosting instructions, topology gaps and rollback are in the
+[Increment A record](../implementation/consumer-increment-a.md).

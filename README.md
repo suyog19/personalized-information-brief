@@ -617,3 +617,11 @@ inspection, with page provenance, resource containment and honest withholding.
 reserving completed selections twice and declines recovery with no acquisition
 actions left. Existing ceilings and mandatory finishing safeguards are unchanged.
 [Evidence and compatibility](docs/implementation/research-capacity-v0.2.md).
+# Consumer application — Issue #145 Increment A
+
+Independent local DEV entries are available for the consumer and administration.
+Run `npm ci --prefix consumer`, then `npm run dev --prefix consumer` (port 5174).
+The consumer uses existing Platform DEV IAM and the Product API; refresh requires
+sign-in again. Run `npm run build:admin --prefix web` for the independent admin
+artifact. The existing `web` default entry remains available for compatibility.
+See [boundaries, setup, verification and limitations](docs/implementation/consumer-increment-a.md).

@@ -8,7 +8,10 @@
     "build": "tsc -b && vite build",
     "test": "vitest run",
     "test:local-auth-proxy": "node scripts/smoke-local-auth.mjs",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "build:admin": "tsc -b && vite build --mode admin",
+    "dev:admin": "vite --mode admin --host 127.0.0.1",
+    "test:browser:admin": "playwright test --config playwright.admin.config.ts"
   },
   "dependencies": {
     "react": "^19.2.0",

@@ -554,3 +554,12 @@ The browser contract exposes:
 The application/backend owns:
 
 > **how that meaning is interpreted, versioned, executed, authorized, persisted and recovered**
+## Increment A browser consumer (5 November 2026)
+
+The independent consumer uses the existing create/list/read/respond routes and
+Platform IAM without changing this contract. Its clarification projection includes
+the existing `question.id`, `multiple`, `allow_text` and `allow_skip` fields; answers
+carry `question_id` plus exactly the selected option(s), explicit text or permitted
+skip. Create has no browser-supplied idempotency key. An uncertain acknowledgement
+must not cause an automatic repeated POST; check owned saved resources and resume
+the exact acknowledged resource instead. [Implementation/topology limits](../implementation/consumer-increment-a.md).

@@ -5,9 +5,10 @@ import { CapabilityAdmin } from './CapabilityAdmin'
 import { TraceSettingsAdmin } from './TraceSettingsAdmin'
 import { ExecutionTraceAdmin } from './ExecutionTraceAdmin'
 
-export function Admin({ token, traceAllowed, path, navigate, onBack, onExpired, onNavigationState }: {
+export function Admin({ token, traceAllowed, path, navigate, onBack, onExpired, onNavigationState, backLabel = '‹ Back to following' }: {
   token: string; traceAllowed: boolean; path: string; navigate: (url: string, replace?: boolean) => void;
   onBack: () => void; onExpired: () => void; onNavigationState: (state: ProviderNavigationState) => void;
+  backLabel?: string;
 }) {
   const pathname = new URL(path, 'http://local').pathname
   const content = useRef<HTMLDivElement>(null)
@@ -29,7 +30,7 @@ export function Admin({ token, traceAllowed, path, navigate, onBack, onExpired, 
         {pages.filter(p => p.group === group).map(item => <a href={item.path} key={item.path} aria-current={pathname === item.path ? 'page' : undefined}
           onClick={e => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) { e.preventDefault(); if (path !== item.path) navigate(item.path) } }}>{item.title}</a>)}
       </div>)}</nav>
-      <button className="quiet" onClick={onBack}>‹ Back to following</button>
+      <button className="quiet" onClick={onBack}>{backLabel}</button>
     </aside>
     <div className="admin-content" id="admin-content" ref={content} tabIndex={-1}>
       {pathname !== '/admin/executions' && <><nav className="breadcrumbs" aria-label="Admin breadcrumbs">Administration / {page?.group ?? 'Unavailable'} / {page?.title ?? 'Page unavailable'}</nav>
