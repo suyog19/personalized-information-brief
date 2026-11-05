@@ -185,4 +185,3 @@ this correction. No backend, authorization, financial or dependency changes.
 Real-data screenshots, payload downloads and the detailed owner acceptance report
 remain local and are excluded from Git. This note does not claim completed owner
 acceptance or permission to merge.
-
