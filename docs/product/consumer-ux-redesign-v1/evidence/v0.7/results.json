@@ -1,0 +1,68 @@
+{
+  "result": "PASS",
+  "browser": "156.0.8078.81",
+  "viewports": [
+    1440,
+    360,
+    320
+  ],
+  "focusedAssertions": 155,
+  "groups": [
+    {
+      "width": 1440,
+      "result": "PASS",
+      "scenarios": [
+        "static collage / both modes / first-viewport actions",
+        "keyboard and reflow",
+        "four-step gardening and optional samples",
+        "inspiration draft safety",
+        "OTP handoff"
+      ]
+    },
+    {
+      "width": 360,
+      "result": "PASS",
+      "scenarios": [
+        "static collage / both modes / first-viewport actions",
+        "keyboard and reflow",
+        "four-step gardening and optional samples",
+        "inspiration draft safety",
+        "OTP handoff"
+      ]
+    },
+    {
+      "width": 320,
+      "result": "PASS",
+      "scenarios": [
+        "static collage / both modes / first-viewport actions",
+        "keyboard and reflow",
+        "four-step gardening and optional samples",
+        "inspiration draft safety",
+        "OTP handoff"
+      ]
+    }
+  ],
+  "onboardingCompatibility": {
+    "assertions": 185,
+    "groups": [
+      {
+        "scenario": "Example-led onboarding and Home",
+        "width": 1440,
+        "result": "PASS"
+      },
+      {
+        "scenario": "Example-led onboarding and Home",
+        "width": 360,
+        "result": "PASS"
+      },
+      {
+        "scenario": "Example-led onboarding and Home",
+        "width": 320,
+        "result": "PASS"
+      }
+    ]
+  },
+  "externalRequests": 0,
+  "pageErrors": [],
+  "notRun": "Full 1717-assertion suite and application/integration suites; bounded visual integration scope only"
+}

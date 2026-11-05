@@ -8,7 +8,7 @@ const {createHash} = require('node:crypto');
 const { chromium } = createRequire(path.resolve('web/package.json'))('@playwright/test');
 const root = __dirname;
 const url = pathToFileURL(path.join(root,'index.html')).href;
-const evidence = path.join(root,'..','evidence','v0.6');
+const evidence = path.join(root,'..','evidence','v0.7-full');
 const failures = [];
 let assertions = 0;
 function check(value,message) { assertions++; assert.ok(value,message); }
@@ -135,7 +135,7 @@ function check(value,message) { assertions++; assert.ok(value,message); }
     await action('go:privacy'); await action('signout'); await page.goBack();
     check(!(await text()).includes('Your information, your choice.'),'Back cannot reveal protected demo screen');
     await signIn(); await page.reload();
-    check((await text()).includes('Make space for what matters.'),'Reload resets demo; no false persistent session claim');
+    check((await text()).includes('Understand a question.'),'Reload resets demo; no false persistent session claim');
     await page.locator('main').focus(); await page.keyboard.press('Tab');
     check(await page.locator(':focus').count() === 1,'Keyboard focus available');
     await page.locator('.skip').focus(); await page.keyboard.press('Enter');

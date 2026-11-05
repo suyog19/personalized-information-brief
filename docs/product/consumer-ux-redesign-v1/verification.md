@@ -1,41 +1,29 @@
-# Author verification — example-led onboarding v0.6
+# Focused author verification — selected landing Option A (v0.7)
 
-**DESIGN CANDIDATE — PENDING OWNER VISUAL/PRODUCT REVIEW.** Issue #144 approves the onboarding concept, not these final screens or production implementation. No new broad independent review is requested. [Visual pack, walkthrough, O01–O08 matrix and four owner decisions](onboarding-v0.6.md).
+**DESIGN CANDIDATE — PENDING OWNER VISUAL REVIEW.** [Decision](landing-option-a-decision.md), [visual pack and before/after comparison](landing-option-a-review.md). This is the selected direction's prototype adaptation, not full design acceptance or production implementation. Stop at owner review.
 
-## Commands and results
-
-From repository root, using existing `web/node_modules` and local Chrome:
+Run from repository root with existing `web/node_modules` and local Chrome:
 
 ```powershell
 node --check docs/product/consumer-ux-redesign-v1/prototype/prototype.js
-node --check docs/product/consumer-ux-redesign-v1/prototype/check-prototype.cjs
+node --check docs/product/consumer-ux-redesign-v1/prototype/check-landing-option-a.cjs
 node --check docs/product/consumer-ux-redesign-v1/prototype/onboarding-regressions.cjs
-node docs/product/consumer-ux-redesign-v1/prototype/check-prototype.cjs
+node docs/product/consumer-ux-redesign-v1/prototype/check-landing-option-a.cjs
 git diff --check
 ```
 
-**PASS: 1,717 browser assertions = 185 baseline + 605 correction + 548 v0.4 + 194 R10 + 185 onboarding**, Chrome **156.0.8078.81**, at **1440/360/320px**. **Zero external HTTP requests and JavaScript page errors.** [Actual combined results](evidence/v0.6/browser-results.json); [source/evidence SHA-256 manifest](evidence/v0.6/sha256.json).
+**PASS**, Chrome **156.0.8078.81**, **1440/360/320px**. [Actual results](evidence/v0.7/results.json) record the focused checks and separately reused onboarding compatibility checks. **Zero external HTTP requests and zero JavaScript page errors** in these local prototype browser runs. The read-only public MagicPath reference-source inspection occurred separately; it is not included in that zero-request claim. No provider/model API, paid operation or live application service was used.
 
-The existing R01–R07, v0.4 R02/R08/R09 and R10 modules are unchanged. The original runner's initial example→immediate-login sequence is intentionally replaced by a user-entered own-interest draft→sign-in sequence: the approved concept now allows samples before authentication, and forbids blindly making an example a real request. Its exact draft-preservation assertion remains. The atlas count intentionally rises from 22 to 30 compositions. No state/privacy/admission expectation was weakened. All prior verification/evidence files remain historical and unchanged; [v0.5 verification archived byte-identically](verification-v0.5.md).
+Meaningful focused acceptance scenarios:
 
-New acceptance scenarios in [onboarding-regressions.cjs](prototype/onboarding-regressions.cjs):
+- Eight stationary topic examples, explicit one-off and ongoing-interest labels, plain hero, own question and demo actions within the first 900px viewport. No auto-rotation or animations. Single h1 and no horizontal document overflow at all widths.
+- Native Tab order through hero controls and all eight cards, Enter into gardening, Space on prepared choices, and Skip-to-content preserving the URL while focusing main.
+- Existing four-step guest tour with updated owner-selected balcony question, optional prepared light/container focus, meaningful uncertainty, explicitly non-citation source presentation and a prepared follow-up. Back/Forward retains choice. Optional following explanation enables nothing. Home-loan, electric-car and science samples retain exact identity; food/stories remain in the prepared gallery.
+- Four draft-only breadth prompts clearly have no prepared answer. Nothing is copied until explicit wording use; existing text is never replaced. Own question does not inherit gardening. Abandoned OTP and successful simulated sign-in preserve the exact editable draft for deliberate review, with no automatic create/research/monitoring.
+- The existing onboarding compatibility module continues to exercise all six prepared examples, first/returning/no-brief Home, exact available resources and revocation, sign-out/reload and explicit-only capture. Only its landing-entry expectation and reload headline were adapted to the owner-approved collage. Other assertions remain intact. Its screenshots go to a fresh OS-temp folder, not historical evidence.
 
-- Guest can finish all six finite prepared examples without authentication, with optional focus, visible partial/uncertainty/source-placeholder labels and deterministic follow-up. No real citations or external source links. Prepared radio/answer controls work with Space/Enter; one h1 and narrow reflow checks apply.
-- Exact sample selection survives browser Back/Forward and remains isolated from other examples. Own-interest composer starts blank and preserves the user's full draft across leaving email/code, trying another sample, sign-in and How PIB works revisit.
-- Only explicit Continue on signed-in Home creates capture. Sign-in starts no research or monitoring. Recurring explanation states no active checks and no alerts/email/push promise. Signing out and Back do not reveal a protected request; reload restores neither draft nor session.
-- Returning Home opens the exact authorized topic/brief, suppresses revoked briefs and unavailable topics, supplies a same-topic available alternative, and shows a truthful no-brief state. The start-new shortcut focuses the composer without navigation. Empty-account Home shows first-task guidance and sample revisit; no telemetry-based new-user inference.
-- Existing bounded state/resource/draft/monitor-history and R10 stale-admission regressions run as compatibility checks, not a new review/discovery campaign.
+The focused runner generates new landing full-page/viewport, gardening-brief and idea-draft captures under `evidence/v0.7/` and a [source/evidence digest manifest](evidence/v0.7/sha256.json). Author inspected desktop and narrow-phone captures. The [preservation check](evidence/v0.7/preservation.json) compares pre-integration guard functions, unchanged correction modules, archived v0.6 verification and all prior evidence against the baseline Git bytes. Original [v0.6 verification](verification-v0.6.md) and evidence remain historical results, not a claim to have rerun that suite on v0.7.
 
-The suite also validates local Markdown targets, all 46 original journey IDs exactly once, no network/persistent-storage APIs, original reflow/RTL/expanded-text checks and the 30-pair atlas. Static checks are separate from browser assertion counts. All new captures/results are isolated to `evidence/v0.6/`.
+The full 1,717-assertion suite was intentionally **not rerun**, following the owner's focused visual-integration scope. Its future output path is `evidence/v0.7-full/`, so an optional later run cannot overwrite v0.6. No application Ruff/mypy/pytest/Vitest/TypeScript, PostgreSQL/Dapr, Foundation or fresh-clone check is claimed. No independent acceptance, real concurrency/authorization, retention, financial admission, live source rights, actual IAM #143, persistent draft/session, AT/switch/high-contrast/zoom/device/locale or participant-usability outcome is established by this fixture.
 
-## Author visual check and limitations
-
-Author inspected new landing, sample brief and both Home layouts at desktop/mobile sizes. Three entry cards become a single stack; a skip action precedes them. Samples have a bounded reading column and no signed-in navigation. Safe own-draft copy and sample/real boundaries remain visible. The full [visual pack](onboarding-v0.6.md) includes request/interpretation, follow-up, following, ideas, draft, sign-in/code, empty, returning and no-brief Home captures at all three widths. Screenshots blur the active element for visual co-review; keyboard operation is separately tested. Fixed mobile navigation in full-page captures appears at the original viewport boundary. This is not a physical-device or virtual-keyboard test.
-
-No participant study or proof ordinary users understand PIB is claimed. No AT speech/switch input, high contrast, browser zoom, native translation, Safari/Firefox or complete WCAG conformance evidence. Those require actual testing. No live API/IAM/provider/model/paid operation, production data, source rights verification or financial admission. Synthetic fixtures do not prove durable idempotency, actual authorization/revocation/concurrency, retention or real interruption recovery.
-
-Home previews are a proposed client composition of topic-scoped interfaces, not a new global feed. Real pagination/loading/error/latency behavior, draft recovery across reload, #143 existing Platform IAM sessions/security, separate consumer/admin frontend artifacts and runtime integration remain engineering dependencies. No production application, backend, IAM, admin, configuration, migration, dependency, merge or deployment changed. Application Ruff/mypy/pytest/Vitest/TypeScript, PostgreSQL/Dapr, Foundation and fresh-clone suites were not run for this design-only change.
-
-R01–R09 prior closures are preserved. The bounded R10 behavioral PASS and its same-agent reviewer-provenance limitation remain recorded in [Issue #141](https://github.com/suyog19/personalized-information-brief/issues/141#issuecomment-6656112171); no separate-person acceptance is invented here.
-
-Stop at owner hands-on visual/product review. No implementation or new unrestricted prototype review cycle.
+No production `web/`, `src/`, backend, IAM, admin, config, dependency or migration changed. No production data, deployment or merge. R01–R09 prior closures and R10's bounded behavioral PASS/provenance limitation remain unchanged; this pass does not reopen or certify them. Owner visual review is the next step.

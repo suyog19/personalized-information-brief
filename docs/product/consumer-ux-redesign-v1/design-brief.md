@@ -1,5 +1,8 @@
 # PIB Consumer Experience — UX Engineer Design Brief (Draft v0.1)
 
+**Selected landing integration v0.7:** [Option A visual pack and focused checks](landing-option-a-review.md), following [owner decision](landing-option-a-decision.md). Static breadth-first collage, gardening guided sample and unchanged downstream journeys. Pending owner visual review; no full design acceptance.
+
+
 **Current milestone: Issue #144, interactive example-led onboarding (candidate v0.6).** [Owner visual/product review pack, walkthrough, acceptance matrix and open decisions](onboarding-v0.6.md). Approved concept, design-only prototype; no production implementation or new broad review cycle.
 
 Current onboarding candidate: **DESIGN CANDIDATE — PENDING OWNER VISUAL/PRODUCT REVIEW.** See [R02/R08/R09 corrections](correction-cycle-v0.4.md). Product direction, backend and IAM boundaries are unchanged.
@@ -50,7 +53,7 @@ Avoid dedicated “Research”, “Agents”, “Workbench”, or “Admin” na
 ## 4. Main screens and interaction sketches
 
 ### A. Landing and guest sample (anonymous)
-- Three distinct entry choices: **Help me understand something**, **Help me stay informed**, **Give me some ideas**. Skip to own request is above the cards, and sign-in is always accessible.
+- Selected Option A: eight static example cards span everyday life, money, learning/career, culture, science, technology, travel and wellbeing information. Plain hero states one-off understanding and following over time. Ask my own question and the gardening guided tour precede the collage. Sign-in stays accessible. Categories are not required input.
 - Six finite preauthored samples across everyday domains, clearly sample content, no account required. Four steps: Tell request, plain interpretation with optional prepared focus, Discover a partial brief with visible uncertainty/source placeholder, Explore a prepared follow-up. Following explanation is optional and never starts checks.
 - Source cards are illustrative, not fabricated citations. No current numbers, real sources, evidence timestamps, alert promises or live-model claim.
 - Try with my own interest opens a blank editable composer. Exact user-entered text stays in the open tab through OTP and returns to Home for explicit review/Continue. Refresh clears it; no persistent anonymous draft or session bridge is added.

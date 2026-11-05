@@ -1,5 +1,8 @@
 # Copy and behavior catalogue — candidate v0.6
 
+**Selected landing integration v0.7:** [Option A visual pack and focused checks](landing-option-a-review.md), following [owner decision](landing-option-a-decision.md). Static breadth-first collage, gardening guided sample and unchanged downstream journeys. Pending owner visual review; no full design acceptance.
+
+
 **Current milestone: Issue #144, interactive example-led onboarding (candidate v0.6).** [Owner visual/product review pack, walkthrough, acceptance matrix and open decisions](onboarding-v0.6.md). Approved concept, design-only prototype; no production implementation or new broad review cycle.
 
 **DESIGN CANDIDATE — PENDING OWNER VISUAL/PRODUCT REVIEW.**
@@ -10,7 +13,8 @@ Use approved human-facing fields unchanged for questions, request descriptions, 
 
 | Context | Heading / message | Action / interaction rule |
 |---|---|---|
-| Landing | Make space for what matters. | Understand something / stay informed / ideas; skip to own request above cards; prepared samples before sign-in |
+| Landing | Understand a question. Follow what matters. | Ask my own question / See how PIB works; eight static ideas with Explore once / Follow over time; no rotation |
+| Draft-only inspiration | An idea to make your own | No prepared answer; explicit Use this wording only on empty draft; existing draft is never overwritten |
 | Anonymous sample | Sample content - prewritten, not live research | Six prepared requests and answers, optional focus; no real submission or invented citation |
 | Own-interest handoff | What would you like to explore? | Blank editable composer; exact entered draft kept in open tab through OTP; sign-in then deliberate review/submit |
 | Following sample | Saved does not mean switched on. | No active checks; no notification promise; actual support and permissions gate controls |

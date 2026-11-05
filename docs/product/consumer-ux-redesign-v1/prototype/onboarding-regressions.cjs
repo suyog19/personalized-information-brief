@@ -14,7 +14,7 @@ module.exports=async function onboarding(browser,root,evidence){
     const layout=async label=>{check(await p.locator('main h1').count()===1,label+' single heading');check(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label+' reflows');};
     try{
       await p.goto(pathToFileURL(path.join(root,'index.html')).href);
-      check((await text()).includes('Help me understand something')&&(await text()).includes('Help me stay informed')&&(await text()).includes('Give me some ideas'),'Three distinct everyday entry choices');
+      check((await text()).includes('Explore once')&&(await text()).includes('Follow over time')&&await p.locator('.topic-tile').count()===8,'Static collage retains both everyday modes and broad example choices');
       await layout('Landing');await shot('onboarding-landing');
       await p.locator('[data-action="sample-pick:car"]').focus();await p.keyboard.press('Enter');
       check((await text()).includes('Sample content'),'Keyboard entry is a clearly labelled sample');await shot('onboarding-request');await a('go:interpret');
@@ -41,7 +41,7 @@ module.exports=async function onboarding(browser,root,evidence){
       await a('go:ideas');await a('go:home');check(await p.locator('#draft').inputValue()===draft,'How it works revisit leaves draft intact');
       await a('create');check((await text()).includes('Understanding your request'),'Only explicit Continue creates capture');check(!(await text()).includes('Researching'),'Creating request does not start investigation');
       await a('go:privacy');await a('signout');await p.goBack();check(!(await text()).includes(draft),'Signed-out Back does not reveal protected request');
-      await p.reload();check((await text()).includes('Make space for what matters.'),'Reload honestly resets to anonymous landing');await a('own-start');check(await p.locator('#draft').inputValue()==='','Reload restores no private draft or persistent session');
+      await p.reload();check((await text()).includes('Understand a question.'),'Reload honestly resets to anonymous landing');await a('own-start');check(await p.locator('#draft').inputValue()==='','Reload restores no private draft or persistent session');
       groups.push({scenario:'Example-led onboarding and Home',width,result:'PASS'});
     }finally{await ctx.close();}
   }

@@ -1,0 +1,30 @@
+{
+  "algorithm": "sha256",
+  "prototype_sources": {
+    "check-landing-option-a.cjs": "8cb9a93124d3ffb2c80555e074a0ec4429c756100861bdc1f91e61af1c25f55d",
+    "check-prototype.cjs": "2bf06a5e846313196378d20f706761b9867a067a4105a2471c612c9a7d255c37",
+    "correction-regressions.cjs": "bd9f7e2cbb53b0a3f410b6e0f0b5dc4844344bc9b9fee40c45c2e006e7207521",
+    "index.html": "9b49e35f9dc6b150b621e04b54b1b34dddc4dbedfc3d5c8d9a44da74d301029a",
+    "onboarding-regressions.cjs": "0578815577ae7e9deab66485116617ae938a6ab2c46e8e436ef65c06a3bc4ffa",
+    "prototype.css": "c96fc7a4a11fb14d9d8f6e00a7b57db9441e6e9a4778c2e1746678b925022106",
+    "prototype.js": "01ae0ba3b5e9ce5ba4dd6e8167f5f37a1a7543ff0e90281cdae872ae9cd08d9a",
+    "r10-regressions.cjs": "ba9206f580a99c98666233ffca2c347b281148f3d8bcd347d42a14dd94e44ef8",
+    "reproduce-original.cjs": "df0e4c7dbc2e4e8f9a8e749875162faec07f7cf19c48ad2c1c7bb764a5d37310",
+    "reproduce-v0.3.cjs": "e287e3765130e84c8b45df4b03e08482aa83fdc420470b4ff0037dbfaa5b547d",
+    "targeted-regressions-v0.4.cjs": "4d982733a940d713103fdceaeeb32e3965ad989ba2e1c379416b79290d7c2e0f",
+    "wireframes.html": "1e533ee539c40133d6eb763f479b32bafe7757aa70fd82d82364115168de96f5"
+  },
+  "evidence": {
+    "gardening-brief-1440.png": "1ede283594b718da1c4fb22620d9e32d923d4ea78f45ac6291a8ccca7c9f2b72",
+    "gardening-brief-360.png": "19ee6f337952b74d205e836cb73791d38e5cc1f3ce511cf4b5040f792742c6cd",
+    "inspiration-draft-360.png": "af774e701bc7022b0c183e6ca49d29fc436e48091d8a07c0e2013596a680f0d2",
+    "landing-option-a-1440.png": "978160e2ed662268c8b8388f46df8e245449172bcc710248752cdbf06dc96b48",
+    "landing-option-a-320.png": "8c4fa427c6944d1cda9a933c5584885785c87d4cdbb28aaf6a41c77f8632131a",
+    "landing-option-a-360.png": "734c97809aae02787c34a0eebc4dd189e960662bdf353c9b3f4e83d424ed383f",
+    "landing-option-a-viewport-1440.png": "81a39df61f8b2a8a4cc1a8d0baa4f5e7bb5cb954dbc14b80e310487a96d90d07",
+    "landing-option-a-viewport-320.png": "7dc1a5983fce0f636ea6488b45ecebbdd6c0f7acb590328056217ac1ee619d65",
+    "landing-option-a-viewport-360.png": "3e7cae08fac58c24cd773e6fcafc7595742eea488ce8ed2c87a821c803f1082f",
+    "preservation.json": "3f0212f2c241cdf1dcc16b69cc551842bd39b7a267683298e1cdbbef6d1b14f1",
+    "results.json": "13f046165c3a08fec111a39f3212e3666efda33cfebb031be47c117b3616ea96"
+  }
+}
