@@ -91,6 +91,11 @@ def parser() -> argparse.ArgumentParser:
     builds.add_argument("--build", action="store_true")
     builds.add_argument("--clean-build", action="store_true")
     up.add_argument("--platform-iam", action="store_true")
+    up.add_argument(
+        "--private-cloud-live",
+        action="store_true",
+        help="Explicit private cloud-dev local IAM exception",
+    )
     up.add_argument("--live-providers", action="store_true")
     up.add_argument("--subnet", help="Optional unused private Docker subnet, e.g. 10.254.240.0/27")
     up.add_argument(
@@ -273,6 +278,7 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
     runtime_env = {
         "PIB_DEV_LAUNCHER": "1",
         "PIB_DEV_INSTANCE": state["owner"],
+        "PIB_PRIVATE_CLOUD_LIVE": "1" if state.get("private_cloud_live") else "0",
         "PIB_DEV_AUTH": state["iam"],
         "PIB_DEV_PROVIDERS": state["providers"],
         "PIB_LOCAL_ACCEPTANCE_LEDGER": "",
@@ -488,6 +494,7 @@ def up(state: dict, args: argparse.Namespace) -> None:
         state,
         iam="platform" if args.platform_iam else "synthetic",
         providers="live" if args.live_providers else "simulated",
+        private_cloud_live=args.private_cloud_live,
         live_selected=bool(state.get("live_selected"))
         or state["providers"] == "live"
         or args.live_providers,
@@ -517,7 +524,20 @@ def up(state: dict, args: argparse.Namespace) -> None:
         candidate["subnet"] = str(subnet)
     if not args.live_providers and (args.ledger or args.financial_binding or args.research_config):
         raise Rejected("Financial/research files require explicit --live-providers selection.")
-    if args.live_providers and args.financial_binding and not args.platform_iam:
+    if args.private_cloud_live and (args.platform_iam or not args.live_providers):
+        raise Rejected("Private cloud live requires synthetic IAM and --live-providers")
+    if args.private_cloud_live and not all(
+        (args.ledger, args.financial_binding, args.research_config)
+    ):
+        raise Rejected(
+            "Private cloud live requires ledger, conversation binding and research configuration"
+        )
+    if (
+        args.live_providers
+        and args.financial_binding
+        and not args.platform_iam
+        and not args.private_cloud_live
+    ):
         raise Rejected(
             "v0.1 conversation financial bindings require --platform-iam: synthetic IAM "
             "does not support the live conversation/knowledge composition. "
@@ -530,10 +550,11 @@ def up(state: dict, args: argparse.Namespace) -> None:
         flush=True,
     )
     check_resources(state, create=True)
-    if state["provision"] != "new" and (candidate["iam"], candidate["providers"]) != (
-        state["iam"],
-        state["providers"],
-    ):
+    if state["provision"] != "new" and (
+        candidate["iam"],
+        candidate["providers"],
+        candidate.get("private_cloud_live", False),
+    ) != (state["iam"], state["providers"], state.get("private_cloud_live", False)):
         # Revoke the previous mode before builds/validation can leave it running.
         compose(state, "stop", "pii-runtime", "web")
     overlay(candidate, args)

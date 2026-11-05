@@ -144,10 +144,12 @@ class LocalAcceptanceBudget:
         continuation: LocalBudgetContinuation | None = None,
         output_capacity_policy: OutputCapacityPolicy | None = None,
         lock_timeout_seconds: float = 300,
+        pre_dispatch_check: Callable[[], None] | None = None,
     ):
         self.provider, self.path = provider, path
         self.require_single_attempt = False
         self.input_price, self.output_price = input_price, output_price
+        self.pre_dispatch_check = pre_dispatch_check
         self.continuation = continuation
         self.output_capacity_policy = output_capacity_policy
         self._lock = LocalModelLock(
@@ -209,6 +211,8 @@ class LocalAcceptanceBudget:
         # A local runtime has one worker process. Serialize its reservations and
         # persist before provider dispatch; restart retains used/ambiguous slots.
         async with self._lock:
+            if self.pre_dispatch_check is not None:
+                self.pre_dispatch_check()
             ledger = json.loads(self.path.read_text(encoding="utf-8-sig"))
             if (
                 self.require_single_attempt

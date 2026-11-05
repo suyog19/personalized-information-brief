@@ -1,3 +1,5 @@
+Private cloud-dev live identity exception is an **undeployed candidate** with an explicit opt-in and fixed $8/$2 allocations. See [scope, operator prerequisites and safeguards](../implementation/private-cloud-dev-live.md). Existing commands below keep their defaults.
+
 **25 October 2026: World review authority handoff.** New research admissions give
 synthesis and independent review the same application-allocated World identity pool.
 Allocation is not evidence or publication permission; unauthorized IDs and independent

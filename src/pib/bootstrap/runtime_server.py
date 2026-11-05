@@ -483,11 +483,16 @@ def main(*, local_developer: bool = False) -> None:
         selection = runner.run(PostgresOperatorProviderControls(database).active())
     provider_name = selection["provider"]
     model = selection["model_id"] or MODELS_BY_PROVIDER[provider_name][0]
+    from pib.bootstrap.private_cloud import private_cloud_live, validate_campaign
+
     authentication: Any
     if local_developer and os.environ["PIB_DEV_AUTH"] == "synthetic":
         from pib.bootstrap.developer_auth import LocalIdentity
+        from pib.bootstrap.private_cloud import PrivateCloudIdentity
 
-        authentication = LocalIdentity(os.environ["PIB_DEV_INSTANCE"])
+        authentication = (PrivateCloudIdentity if private_cloud_live() else LocalIdentity)(
+            os.environ["PIB_DEV_INSTANCE"]
+        )
     else:
         authentication = PlatformIAM(base_url, region)
     input_price = float(os.environ["PIB_INPUT_TOKEN_PRICE_USD"])
@@ -564,6 +569,9 @@ def main(*, local_developer: bool = False) -> None:
                 continuation=continuation,
                 output_capacity_policy=output_capacity_policy,
                 lock_timeout_seconds=float(os.environ.get("PIB_MODEL_LOCK_TIMEOUT_SECONDS", "300")),
+                pre_dispatch_check=validate_campaign
+                if local_developer and private_cloud_live()
+                else None,
             )
         if local_developer:
             if os.environ["PIB_DEV_PROVIDERS"] == "simulated":
@@ -576,10 +584,12 @@ def main(*, local_developer: bool = False) -> None:
                 raise ValueError(
                     "Live developer mode requires explicit governed configuration and ledger"
                 )
-            elif os.environ["PIB_DEV_AUTH"] != "platform":
+            elif os.environ["PIB_DEV_AUTH"] != "platform" and not private_cloud_live():
                 from pib.bootstrap.developer_runtime import PlatformRequiredLocalModel
 
                 provider = PlatformRequiredLocalModel()
+        if local_developer and private_cloud_live():
+            validate_campaign()
         # Pass the exact funded provider to both independent policy and consumers.
         knowledge_configuration = load_local_knowledge_configuration(database, provider)
         api = compose_local_runtime(

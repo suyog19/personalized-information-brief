@@ -1,3 +1,5 @@
+**Private cloud-dev candidate (5 November 2026):** Explicit private-only local identity with live OpenAI/Exa uses fixed $8 model / $2 research allocations. Not deployed or live accepted. [Scope and safeguards](../implementation/private-cloud-dev-live.md).
+
 **5 November 2026: Admin frontend candidate.** `Admin.tsx` composes dedicated
 configuration screens and `ExecutionTraceAdmin.tsx`. A pure `trace-model.ts` projection
 groups the existing owner-scoped trace events by execution kind/run/operation and

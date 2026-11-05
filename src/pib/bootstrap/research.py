@@ -372,9 +372,11 @@ def compose_research(
     privacy: PrivacyReview | None = None,
     funded_model: ModelPort | None = None,
 ) -> ResearchApplicationService | None:
+    from pib.bootstrap.private_cloud import private_cloud_live, validate_campaign
+
     if os.environ.get("PIB_DEV_LAUNCHER") == "1" and (
         os.environ.get("PIB_DEV_PROVIDERS") != "live"
-        or os.environ.get("PIB_DEV_AUTH") != "platform"
+        or (os.environ.get("PIB_DEV_AUTH") != "platform" and not private_cloud_live())
     ):
         return None
     specialization = getattr(application, "specialization", None)
@@ -396,7 +398,9 @@ def compose_research(
         return None
     if funded_model is not None:
         if configuration.discovery_mode != "DISABLED":
-            raise ValueError("Shared conversation funding requires zero paid source discovery")
+            if not private_cloud_live():
+                raise ValueError("Shared conversation funding requires zero paid source discovery")
+            validate_campaign()
         research_model: ModelPort = funded_model
     elif configuration.program.personalization_approval_ref:
         if configuration.discovery_mode != "DISABLED":

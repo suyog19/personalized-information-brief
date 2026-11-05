@@ -1,3 +1,5 @@
+The owner-approved [private cloud-dev candidate](../implementation/private-cloud-dev-live.md) is a narrowly scoped deployment exception: its model allowance remains model-only, and a separately pinned research allocation conservatively bounds Exa plus research model exposure. All ordinary compositions retain the zero-paid-discovery restriction below. This candidate is not deployed or live accepted.
+
 # Conversational Intelligence contracts v0.1
 
 Implementation attribution, 19 October: context/outcome/review and focused scope

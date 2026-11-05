@@ -340,6 +340,8 @@ def timeline_data(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def research_versions(program: ResearchProgram) -> VersionEnvelope:
+    from pib.bootstrap.private_cloud import private_cloud_live
+
     return VersionEnvelope(
         agent_definition=RESEARCH_DEFINITION,
         agent_contract="research-agent-v0.1",
@@ -389,7 +391,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "brief-qualification-rendering": "v0.1",
             "research-reference-repair": "v0.2",
             "research-evidence-gap-recovery": "v0.1",
-            "platform-iam": "v0.3",
+            **({"local-dev-iam": "v0.1"} if private_cloud_live() else {"platform-iam": "v0.3"}),
             **(
                 {"research-personalization": "v0.1"} if program.personalization_approval_ref else {}
             ),

@@ -14,7 +14,13 @@ from pib.runtime.policy import fail
 def validate_local_mode(*, dedicated: bool) -> None:
     requested = any(
         os.environ.get(name)
-        for name in ("PIB_DEV_LAUNCHER", "PIB_DEV_AUTH", "PIB_DEV_PROVIDERS", "PIB_DEV_INSTANCE")
+        for name in (
+            "PIB_DEV_LAUNCHER",
+            "PIB_DEV_AUTH",
+            "PIB_DEV_PROVIDERS",
+            "PIB_DEV_INSTANCE",
+            "PIB_PRIVATE_CLOUD_LIVE",
+        )
     )
     if requested and (
         not dedicated
