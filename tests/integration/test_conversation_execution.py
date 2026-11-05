@@ -101,7 +101,9 @@ class ConversationFixtureModel:
                 "handoffs": [],
                 "outcomes": [
                     {
-                        "outcome_ref": manifest["turn_ref"] + ":answer",
+                        # Proposal-local model IDs are narrative to privacy checks.
+                        # Do not copy an opaque application's random digit runs.
+                        "outcome_ref": "answer:fixture",
                         "kind": "ANSWER",
                         "origin_refs": [manifest["turn_ref"]],
                         "text": "Synthetic supported explanation.",
@@ -242,9 +244,14 @@ def test_independent_rejection_withholds_text_and_revoked_rights_deny_history():
             SubmitConversation(idempotency_key="one", expected_revision=0, expression="Explain"),
         )
         work = await app.repository.execution(owner, queued["turns"][0]["id"])
-        await runtime.advance(work["run_ref"])
+        result = await runtime.advance(work["run_ref"])
+        assert result["status"] == "COMPLETED"
         view = await app.read(owner, fence.tracking_ref, fence.brief_ref, thread["id"])
-        assert not view["turns"][0]["responses"] and len(model.calls) == 2
+        completion = await app.repository.artifact(owner, queued["turns"][0]["id"], "RESPONSE")
+        assert completion is not None and len(completion["reviews"]) == 1
+        assert next(iter(completion["reviews"].values()))["verdict"] == "REJECT"
+        assert not view["turns"][0]["responses"]
+        assert len(model.calls) == 2
         rights.allowed = False
         from pib.application.models import ProductError
 
