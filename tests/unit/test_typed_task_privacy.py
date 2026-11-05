@@ -165,6 +165,36 @@ def test_output_membership_is_independent_of_schema_shape(defect):
         assert doc.technical_denied() is (defect is not None)
 
 
+def test_conversation_fixture_keeps_model_ids_local_when_admitted_turn_contains_card_like_digits():
+    from pib.agents.conversation.semantic import (
+        SelectedContext,
+        conversation_output_document,
+        understanding_request,
+    )
+    from pib.core.conversation import ConversationProposal
+    from tests.integration.test_conversation_execution import ConversationFixtureModel
+    from tests.unit.test_conversation import context_fixture
+
+    _, old = context_fixture()
+    turn_ref = "ctn_" + "a" * 16 + "4111111111111111"
+    context = SelectedContext(
+        manifest=old.manifest.model_copy(update={"turn_ref": turn_ref}), content=old.content
+    )
+    request = understanding_request("Explain", context, operation_ref="fixture:understand")
+    response = asyncio.run(ConversationFixtureModel().generate(request, ConversationProposal))
+    value = ConversationProposal.model_validate(response.output)
+    assert value.outcomes[0].origin_refs == (turn_ref,)
+    assert not conversation_output_document(
+        ConversationProposal, response.output, context
+    ).technical_denied()
+
+    # Origin is an exact admitted reference. A new model-generated identity that
+    # copies it still has no structural attestation and must remain screened.
+    unsafe = value.model_dump(mode="json")
+    unsafe["outcomes"][0]["outcome_ref"] = turn_ref + ":answer"
+    assert conversation_output_document(ConversationProposal, unsafe, context).technical_denied()
+
+
 def test_private_attestation_is_not_restored_by_json_and_cannot_authorize_modified_context():
     from pib.agents.conversation.semantic import SelectedContext, screen
     from pib.runtime.policy import fingerprint
