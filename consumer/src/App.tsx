@@ -2,11 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ApiError, request } from './api'
 import type { Answer, Question, Session, Tracking, User } from './api'
+import { Research } from './Research'
+import { Brief, Briefs } from './Briefs'
 
 const pendingKey = 'pib-consumer-create-unacknowledged-v1'
 const resourcePath = (id: string) => `/following/${id}`
 const idAt = (path: string) =>
-  /^\/following\/(trk_[a-f0-9]{32})$/.exec(path)?.[1]
+  /^\/following\/(trk_[a-f0-9]{32})(?:\/briefs\/brf_[a-f0-9]{32})?$/.exec(
+    path
+  )?.[1]
 function pending() {
   try {
     return sessionStorage.getItem(pendingKey) === '1'
@@ -129,6 +133,10 @@ export function App() {
     locked = useRef(false)
   const main = useRef<HTMLElement>(null)
   const id = idAt(path)
+  const briefId =
+    /^\/following\/trk_[a-f0-9]{32}\/briefs\/(brf_[a-f0-9]{32})$/.exec(
+      path
+    )?.[1]
   function clearProtected() {
     generation.current++
     locked.current = false
@@ -488,8 +496,9 @@ export function App() {
               </p>
               <p>
                 These cards are ideas, not prepared answers. Saving does not
-                start research or monitoring. Research and briefs are not available
-                in this app yet.
+                start research or monitoring. Research can be requested after
+                saving when authorized; publication depends on evidence and
+                review.
               </p>
             </aside>
           </section>
@@ -599,7 +608,7 @@ export function App() {
                       {item.summary && <p>{item.summary}</p>}
                       <small>
                         {item.state === 'saved'
-                          ? 'Captured · research has not been started here'
+                          ? 'Saved request'
                           : item.state.replace('_', ' ')}
                       </small>
                     </a>
@@ -659,7 +668,7 @@ export function App() {
         {session && id && !view && !error && (
           <p role="status">Loading your request…</p>
         )}
-        {session && id && view?.state === 'working' && (
+        {session && id && !briefId && view?.state === 'working' && (
           <section role="status">
             <h1 tabIndex={-1}>Working on your request</h1>
             <p>
@@ -668,15 +677,19 @@ export function App() {
             </p>
           </section>
         )}
-        {session && id && view?.state === 'needs_input' && view.question && (
-          <Clarification
-            key={view.question.id}
-            question={view.question}
-            busy={busy}
-            answer={(value) => void answer(value)}
-          />
-        )}
-        {session && id && view?.state === 'saved' && (
+        {session &&
+          id &&
+          !briefId &&
+          view?.state === 'needs_input' &&
+          view.question && (
+            <Clarification
+              key={view.question.id}
+              question={view.question}
+              busy={busy}
+              answer={(value) => void answer(value)}
+            />
+          )}
+        {session && id && !briefId && view?.state === 'saved' && (
           <section>
             <p className="eyebrow">Saved request</p>
             <h1 tabIndex={-1}>What PIB understood</h1>
@@ -708,14 +721,31 @@ export function App() {
             </article>
             <p>
               Your need is captured. This does not mean research or monitoring
-              is active. Research and briefs are not available in this app yet.
+              is active. Start research deliberately when it is available below.
             </p>
             <a href="/" onClick={(e) => link(e, '/')}>
               Back to Home
             </a>
+            <Research
+              key={`${id}-${view.etag}`}
+              id={id}
+              token={session.accessToken}
+              etag={view.etag}
+              onDenied={handleError}
+              refreshItem={() => {
+                setView(null)
+                setReload((n) => n + 1)
+              }}
+            />
+            <Briefs
+              id={id}
+              token={session.accessToken}
+              onDenied={handleError}
+              navigate={navigate}
+            />
           </section>
         )}
-        {session && id && view?.state === 'error' && (
+        {session && id && !briefId && view?.state === 'error' && (
           <section>
             <h1 tabIndex={-1}>This request could not be saved</h1>
             <p>
@@ -723,6 +753,16 @@ export function App() {
               deliberate action.
             </p>
           </section>
+        )}
+        {session && id && briefId && !error && (
+          <Brief
+            key={`${id}-${briefId}`}
+            id={id}
+            token={session.accessToken}
+            briefId={briefId}
+            onDenied={handleError}
+            navigate={navigate}
+          />
         )}
         {session && path !== '/' && path !== '/new' && !id && (
           <section>

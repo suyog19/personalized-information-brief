@@ -39,7 +39,7 @@ async function fixture(
     const url = new URL(route.request().url()),
       path = url.pathname,
       method = route.request().method()
-    if (url.origin !== 'http://127.0.0.1:5174') {
+    if (url.origin !== new URL(test.info().project.use.baseURL!).origin) {
       unexpected.push(url.origin)
       await route.abort()
       return
@@ -97,6 +97,10 @@ async function fixture(
                   : {})
               }
       }
+    } else if (path === `/api/v1/tracking/${id}/research`) {
+      body = { available: false, run: null }
+    } else if (path === `/api/v1/tracking/${id}/briefs`) {
+      body = { briefs: [], next_cursor: null }
     } else if (path === `/api/v1/tracking/${id}/responses`) {
       state = 'saved'
       body = { id, state: 'working' }

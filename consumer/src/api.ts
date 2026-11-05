@@ -19,6 +19,7 @@ export type Tracking = {
   frequency_label?: string
   details?: { key: string; label: string; value: string }[]
   unresolved_information?: string[]
+  etag?: string
 }
 export type Answer = {
   question_id: string
@@ -53,10 +54,11 @@ export async function request<T>(
   path: string,
   token?: string,
   body?: unknown,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  options?: { etag?: string }
 ): Promise<T> {
   if (
-    !/^\/(api\/v1\/tracking(?:\/trk_[a-f0-9]{32}(?:\/responses)?)?|auth\/(?:otp\/(?:request|verify)|logout)|me)$/.test(
+    !/^\/(api\/v1\/tracking(?:\/trk_[a-f0-9]{32}(?:\/responses|\/research(?:\/res_[a-f0-9]{32}(?:\/cancel)?)?|\/briefs(?:\/brf_[a-f0-9]{32}|\?before=brf_[a-f0-9]{32})?)?)?|auth\/(?:otp\/(?:request|verify)|logout)|me)$/.test(
       path
     )
   )
@@ -69,12 +71,15 @@ export async function request<T>(
     signal,
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options?.etag ? { 'If-Match': options.etag } : {}),
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' })
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) })
   })
   if (!response.ok) throw new ApiError(response.status)
-  return response.status === 204
-    ? (undefined as T)
-    : ((await response.json()) as T)
+  if (response.status === 204) return undefined as T
+  const value = await response.json()
+  const etag = response.headers.get('etag')
+  if (etag && value.id) value.etag = etag
+  return value as T
 }
