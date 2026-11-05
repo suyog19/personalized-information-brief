@@ -16,7 +16,12 @@ test.beforeAll(async () => {
     cwd: root, env, windowsHide: true, stdio: 'pipe',
   })
   server.stdout?.resume(); server.stderr?.resume()
-  await expect.poll(async () => { try { return (await fetch(base)).status } catch { return 0 } }, { timeout: 30000 }).toBe(200)
+  await expect.poll(async () => {
+    if (server.exitCode !== null || server.signalCode !== null) {
+      throw new Error(`Trace fixture exited before readiness (code=${server.exitCode}, signal=${server.signalCode})`)
+    }
+    try { return (await fetch(base)).status } catch { return 0 }
+  }, { timeout: 30000 }).toBe(200)
 })
 test.afterAll(async () => {
   if (!server || server.exitCode !== null) return
