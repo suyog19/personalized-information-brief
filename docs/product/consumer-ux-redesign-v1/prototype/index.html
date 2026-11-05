@@ -75,7 +75,7 @@ const examples=[
 ];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 function h(s){return esc(s);}
-function go(page){state.route=page;state.info="";if(location.hash!=="#"+page)history.pushState(null,"","#"+page);render();}
+function go(page,notice){state.route=page;state.info=notice||"";if(location.hash!=="#"+page)history.pushState(null,"","#"+page);render();}
 function btn(label,action,cls){return '<button class="button '+(cls||'')+'" data-action="'+action+'">'+h(label)+'</button>';}
 function header(ey,title,description){return '<p class="eyebrow">'+h(ey)+'</p><h1>'+h(title)+'</h1>'+(description?'<p class="lead">'+h(description)+'</p>':"");}
 function note(){return state.info?'<div class="banner" role="status">'+h(state.info)+'</div>':"";}
@@ -95,7 +95,7 @@ function home(){return header("Home","What would you like to know?","Ask about s
   '<section class="section"><h2>A few ideas</h2><div class="grid triple">'+examples.map((e,i)=>'<button class="item" data-action="fill:'+i+'"><strong>'+h(e[0])+'</strong><span class="muted small">'+h(e[1])+'</span></button>').join("")+'</div></section>'+
   '<section class="section"><div class="between"><h2>Your next useful update</h2>'+btn("View all updates","navigate:updates","secondary")+'</div><div class="card"><span class="pill">Example result</span><h3 style="margin-top:12px">Home loan rates: a sample brief</h3><p class="muted">This invented example shows how a summary can be read with evidence and limitations.</p>'+btn("Read sample brief","brief:rates")+'</div></section>'+
   '<section class="section"><div class="between"><h2>Things you follow</h2>'+btn("See all","navigate:following","secondary")+'</div><div class="stack">'+state.following.slice(0,2).map(itemCard).join("")+'</div></section>';}
-function following(){return header("Following","Things that matter to you","Open a topic to read updates or change what you want to follow.")+
+function following(){return header("Following","Things that matter to you","Open a topic to read updates or change what you want to follow.")+note()+
   '<div class="stack">'+state.following.map(itemCard).join("")+'</div><div class="section">'+btn("Follow something new","navigate:home")+'</div>';}
 function topic(){const t=state.following.find(x=>x.id===state.topic)||state.following[0];
   const status=t.id==="loan"?(state.off?"Temporarily unavailable":state.monitorFinished?"Finished":state.monitorPaused?"Paused":"Keeping an eye on this"):t.id==="events"?"Needs another detail":"Saved request";
@@ -167,17 +167,24 @@ function handle(action){
  if(action==="otp"){const email=document.getElementById("email");if(email&&!email.checkValidity()){email.reportValidity();return;}state.email=email?email.value:"";return go("otp");}
  if(action==="sign-in"){state.signedIn=true;return go("home");}
  if(action==="signout"){state.signedIn=false;state.draft="";state.email="";return go("landing");}
- if(action==="save")return go("saved");
+ if(action==="save"){
+  const mode=document.querySelector('input[name="mode"]:checked');
+  const id="demo-"+(state.following.filter(x=>x.id.startsWith("demo-")).length+1);
+  const raw=state.draft.trim()||"New topic";
+  state.following.unshift({id:id,title:raw.length>63?raw.slice(0,60)+"…":raw,summary:raw,status:"Saved",when:mode&&mode.value==="weekly"?"Weekly requested, not yet active":"One-time requested"});
+  state.topic=id;
+  return go("saved","Your request has been added to Following in this demo.");
+ }
  if(action==="edit")return go("edit");
- if(action==="save-edit"){const change=document.getElementById("change");if(!change||!change.value.trim()){change&&change.focus();return;}state.info="Your requested change was saved in the demo.";return go("topic");}
+ if(action==="save-edit"){const change=document.getElementById("change");if(!change||!change.value.trim()){change&&change.focus();return;}state.following.find(x=>x.id===state.topic).summary=change.value.trim();return go("topic","Your requested change was saved in the demo.");}
  if(action==="topic")return go("topic");
- if(action==="answer-location"){const x=document.getElementById("area");if(!x||!x.value.trim()){x&&x.focus();return;}state.following.find(x=>x.id==="events").status="Saved";state.info="Location preference recorded for this demo.";return go("topic");}
+ if(action==="answer-location"){const x=document.getElementById("area");if(!x||!x.value.trim()){x&&x.focus();return;}state.following.find(x=>x.id==="events").status="Saved";return go("topic","Location preference recorded for this demo.");}
  if(action==="pause"){state.monitorPaused=true;state.info="Monitoring paused in the demo.";return render();}
  if(action==="resume"){state.monitorPaused=false;state.info="Monitoring resumed in the demo.";return render();}
  if(action==="finish"){state.monitorFinished=true;state.info="Monitoring finished in the demo.";return render();}
  if(action==="reassess"){state.monitorFinished=false;state.monitorPaused=false;state.info="Reassessment requested in the demo; no research started.";return render();}
  if(action==="remove-confirm")return go("remove-confirm");
- if(action==="remove"){state.following=state.following.filter(x=>x.id!==state.topic);state.info="Request removed from this temporary demo.";return go("following");}
+ if(action==="remove"){state.following=state.following.filter(x=>x.id!==state.topic);return go("following","Request removed from this temporary demo.");}
  if(action==="knowledge")return go("knowledge");
  if(action==="knowledge-correct"){state.info="Correction would be reviewed before changing stored information.";return render();}
  if(action==="knowledge-remove"){state.info="Removal would be confirmed and processed under the data-retention policy.";return render();}
