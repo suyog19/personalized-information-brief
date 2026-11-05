@@ -1,5 +1,6 @@
 """Private launcher proxy rendering and local health traffic; no remote requests."""
 
+import copy
 import json
 import shutil
 import subprocess
@@ -195,3 +196,91 @@ def test_actual_compose_render_keeps_runtime_proxy_and_loopback(private_overlay)
     assert runtime["environment"]["PIB_PRIVATE_CLOUD_CA_BUNDLE"] == "/cloud-dev/ca-bundle.pem"
     assert {p["host_ip"] for p in runtime["ports"]} == {"127.0.0.1"}
     assert {p["host_ip"] for p in config["services"]["web"]["ports"]} == {"127.0.0.1"}
+
+
+def test_compose_serialization_preserves_raw_values_and_intended_templates(private_overlay):
+    _, config = private_overlay
+    literal = "http://synthetic:pa$PROXY_REVIEW_SUFFIX@proxy.invalid:8080"
+    (config / "config.json").write_text(
+        json.dumps({"proxies": {"default": {"httpProxy": literal}}})
+    )
+    raw = dev.private_proxy_environment()
+    source = {
+        "services": {
+            "runtime": {
+                "environment": {**raw, "INTENDED_TEMPLATE": "${PIB_LOCAL_POSTGRES_PASSWORD}"}
+            }
+        }
+    }
+    original = copy.deepcopy(source)
+    serialized = json.loads(dev.compose_overlay_json(source, private_cloud=True))
+    assert source == original
+    assert raw["HTTP_PROXY"] == dev.private_proxy_environment()["HTTP_PROXY"] == literal
+    env = serialized["services"]["runtime"]["environment"]
+    assert env["HTTP_PROXY"] == literal.replace("$", "$$")
+    assert env["INTENDED_TEMPLATE"] == "${PIB_LOCAL_POSTGRES_PASSWORD}"
+    assert json.loads(dev.compose_overlay_json(source, private_cloud=False)) == original
+
+
+@pytest.mark.skipif(not shutil.which("docker"), reason="Docker Compose config CLI required")
+@pytest.mark.parametrize(
+    "token", ["$PROXY_REVIEW_SUFFIX", "${PROXY_REVIEW_SUFFIX}", "$$PROXY_REVIEW_SUFFIX"]
+)
+@pytest.mark.parametrize("defined", [True, False])
+def test_actual_compose_render_preserves_literal_proxy_dollars(
+    private_overlay, monkeypatch, token, defined
+):
+    state, config = private_overlay
+    if defined:
+        monkeypatch.setenv("PROXY_REVIEW_SUFFIX", "EXPANDED")
+    else:
+        monkeypatch.delenv("PROXY_REVIEW_SUFFIX", raising=False)
+    literal = "http://synthetic:pa" + token + "@proxy.invalid:8080"
+    exclusion = "literal" + token + ".invalid"
+    (config / "config.json").write_text(
+        json.dumps(
+            {
+                "proxies": {
+                    "default": {"httpProxy": literal, "httpsProxy": literal, "noProxy": exclusion}
+                }
+            }
+        )
+    )
+    raw = dev.private_proxy_environment()
+    overlay = dev.overlay(state)
+    serialized = overlay.read_text()
+    assert dev.overlay(state).read_text() == serialized
+    assert dev.private_proxy_environment() == raw
+    result = subprocess.run(
+        [
+            "docker",
+            "compose",
+            "-f",
+            "compose.yaml",
+            "-f",
+            "compose.credentials.yaml",
+            "-f",
+            str(overlay),
+            "config",
+            "--no-env-resolution",
+            "--format",
+            "json",
+        ],
+        cwd=dev.ROOT,
+        env=dev.environment(state),
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, "Synthetic Compose rendering failed"
+    rendered = json.loads(result.stdout)
+    runtime = rendered["services"]["pii-runtime"]["environment"]
+    # Compose v2 config.go runConfig/escapeDollarSign re-escapes dollars when
+    # emitting canonical JSON. Decode that output layer, not the raw input.
+    # Interpolation stays enabled: an expanded/unset variable cannot pass.
+    for name in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
+        actual = runtime[name].replace("$$", "$")
+        assert actual == literal, "Compose changed a synthetic literal proxy value"
+    for service in rendered["services"].values():
+        for name in ("NO_PROXY", "no_proxy", "no_grpc_proxy"):
+            actual = service["environment"][name].replace("$$", "$")
+            assert actual == raw[name], "Compose changed synthetic literal exclusions"

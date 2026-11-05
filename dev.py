@@ -1,6 +1,7 @@
 """Small, standard-library launcher for a private, disposable local PIB installation."""
 
 import argparse
+import copy
 import hashlib
 import ipaddress
 import json
@@ -306,6 +307,22 @@ def private_proxy_environment() -> dict[str, str]:
     return result
 
 
+def compose_overlay_json(data: dict, *, private_cloud: bool) -> str:
+    """Quote literal proxy dollars only at the Compose serialization boundary."""
+    if private_cloud:
+        data = copy.deepcopy(data)
+        for service in data["services"].values():
+            for name, value in service.get("environment", {}).items():
+                if name.lower() in {
+                    "http_proxy",
+                    "https_proxy",
+                    "no_proxy",
+                    "no_grpc_proxy",
+                } and isinstance(value, str):
+                    service["environment"][name] = value.replace("$", "$$")
+    return json.dumps(data, indent=2)
+
+
 def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
     project = state["project"]
     labels = {LABEL: state["owner"]}
@@ -542,7 +559,10 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
                 "retries": 30,
             }
     path = STATE / "compose.json"
-    path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    path.write_text(
+        compose_overlay_json(data, private_cloud=bool(state.get("private_cloud_live"))),
+        encoding="utf-8",
+    )
     return path
 
 

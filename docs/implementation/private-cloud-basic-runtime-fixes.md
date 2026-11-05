@@ -157,3 +157,32 @@ and regression-test files are byte-identical to main. These observations do not
 establish a candidate regression or explain every earlier intermittent failure.
 No provider calls, deployment, credential changes or network-policy changes were
 performed, and disposable comparison services were removed.
+
+## Literal proxy dollars: serialization correction
+
+Independent review of 671e60b found that a raw proxy value containing `$NAME` or
+`${NAME}` was interpolated by Compose, including when `--no-env-resolution` was
+used. The correction deep-copies the overlay only at the private Compose JSON
+serialization boundary and quotes dollars in HTTP_PROXY, HTTPS_PROXY, their
+lowercase forms and the three local-exclusion variables. Raw proxy selection and
+in-memory values remain unchanged. Other environment values, including intended
+`${PIB_LOCAL_POSTGRES_PASSWORD}` templates, retain their existing behavior.
+
+Real Compose-render regression cases cover `$NAME`, `${NAME}` and `$$NAME`, each
+with a synthetic variable defined and unset. They check all four runtime proxy
+variables and exclusions on every service, plus repeat serialization without
+accumulating escapes. Interpolation remains enabled. Compose v2.40.3 re-escapes
+dollars when writing canonical `config` output; the assertions decode that one
+output layer before comparing with raw literals, as confirmed in its
+[config serializer](https://github.com/docker/compose/blob/v2.40.3/cmd/compose/config.go#L159-L175).
+An initial six-case assertion compared encoded output directly with raw values;
+that failed attempt is retained, and the corrected assertions do not disable
+interpolation or change product behavior to obtain a pass.
+
+Final checks: 16 proxy tests passed (3.29s), including six real-render dollar
+cases; 77 related private-mode, launcher and source-protection regressions passed
+(2.37s). Ruff lint/format passed for the two changed Python files; mypy passed all
+304 source files. Test credentials and proxy URLs were synthetic. No provider
+calls, service creation, Docker/network configuration changes, publication,
+deployment or merge were performed for this correction. Earlier full-profile
+and native UID limitations remain recorded above; this is focused verification.
