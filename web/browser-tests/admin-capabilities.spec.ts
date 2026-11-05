@@ -44,7 +44,8 @@ test('real UI/API/PostgreSQL: nine switches, restart, conflict, non-admin denial
   await page.getByRole('button', { name: 'Send code' }).click()
   await page.getByLabel('Email code').fill('123456')
   await page.getByRole('button', { name: 'Verify code' }).click()
-  await page.getByRole('button', { name: 'Manage providers' }).click()
+  await page.getByRole('button', { name: 'Administration' }).click()
+  await page.getByRole('link', { name: 'Capabilities', exact: true }).click()
   const section = page.getByRole('region', { name: 'Capability settings' })
   await expect(section.getByRole('checkbox')).toHaveCount(9)
   for (const toggle of await section.getByRole('checkbox').all()) { await expect(toggle).not.toBeChecked(); await toggle.check() }

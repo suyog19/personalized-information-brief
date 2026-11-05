@@ -30,7 +30,7 @@ test('development UI saves capability changes after Strict Mode effect replay', 
   await page.route('**/auth/**', mock)
   await page.route('**/me', mock)
   await page.route('**/api/**', mock)
-  await page.goto('/admin/providers')
+  await page.goto('/admin/capabilities')
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await page.getByLabel('Email', { exact: true }).fill('admin@example.test')
   await page.getByRole('button', { name: 'Send code', exact: true }).click()

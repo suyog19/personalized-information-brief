@@ -1,3 +1,11 @@
+**5 November 2026: Admin frontend candidate.** `Admin.tsx` composes dedicated
+configuration screens and `ExecutionTraceAdmin.tsx`. A pure `trace-model.ts` projection
+groups the existing owner-scoped trace events by execution kind/run/operation and
+invocation/attempt. Tracking bindings supply the all-associated-runs journey; unbound
+records remain separate. `TraceArtifactPanel.tsx` lazily reads originals and formats
+copies for display. Existing APIs, domain contracts, runtime, ledgers and capture
+remain unchanged. [Design and limitations](../implementation/admin-explorer-increment1.md).
+
 **4 November 2026: #134 serving-role lock correction candidate.** Trace persistence
 and artifact reads use a narrow lifecycle-owned restore-lock function in additive
 0059. App gate DML remains denied; lock order, retention, central error containment

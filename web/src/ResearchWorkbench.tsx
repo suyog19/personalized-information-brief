@@ -201,10 +201,10 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack, traceAdm
         'No independent evaluation or publication decision is available.' : view === 'Final result' ?
         'No research result is available.' : 'No research execution has been recorded.'}</p></>}
       {value.research && view === 'Research activity' && <>
-        {traceAdmin && <p><a href={`/admin/providers?trace_run=${encodeURIComponent(value.research.run_id)}#llm-traces`} onClick={event => {
-          event.preventDefault(); history.pushState(null, '', event.currentTarget.href); dispatchEvent(new PopStateEvent('popstate'))
-        }}>Open Admin LLM Execution Trace</a> · <a href={`/admin/providers?trace_tracking=${encodeURIComponent(id)}#llm-traces`} onClick={event => {
-          event.preventDefault(); history.pushState(null, '', event.currentTarget.href); dispatchEvent(new PopStateEvent('popstate'))
+        {traceAdmin && <p><a href={`/admin/executions?run=${encodeURIComponent(value.research.run_id)}`} onClick={event => {
+          event.preventDefault(); history.pushState({ pibIndex: (history.state?.pibIndex ?? 0) + 1 }, '', event.currentTarget.href); dispatchEvent(new PopStateEvent('popstate'))
+        }}>Open Admin LLM Execution Trace</a> · <a href={`/admin/executions?need=${encodeURIComponent(id)}`} onClick={event => {
+          event.preventDefault(); history.pushState({ pibIndex: (history.state?.pibIndex ?? 0) + 1 }, '', event.currentTarget.href); dispatchEvent(new PopStateEvent('popstate'))
         }}>All LLM calls for this information need</a></p>}
         <label htmlFor="research-run">Research run</label>
         <select id="research-run" value={value.research.run_id} disabled><option value={value.research.run_id}>{selectedRun ? 'Selected saved run' : 'Latest attempt'} · {value.research.run_id}</option></select>

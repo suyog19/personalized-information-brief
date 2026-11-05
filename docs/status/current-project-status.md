@@ -1,3 +1,10 @@
+**5 November 2026: Admin UX modernization Increment 1 candidate.** The frontend
+separates LLM Providers, Capabilities and Trace Settings from the execution explorer.
+Tracking-bound and unbound execution views retain exact attempts, pagination limits,
+raw artifact fidelity and existing authorization. Financial totals remain incomplete;
+no accounting correction or #134/#137 acceptance is implied. Owner review and rollout
+remain pending. [Implementation and deterministic evidence](../implementation/admin-explorer-increment1.md).
+
 **4 November 2026: #134 persistence correction pending review.** Fresh DEV acceptance
 published three briefs but captured no raw trace bytes under the serving login.
 The targeted 0059 lock-only correction preserves restore authority and adds actual

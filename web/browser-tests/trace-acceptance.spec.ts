@@ -56,10 +56,14 @@ test('authentic serving-role journey, exact Admin downloads, trace failure and r
     await page.getByLabel('Email code').fill('123456')
     await page.getByRole('button', { name: 'Verify code', exact: true }).click()
   }
-  await page.goto(base + '/admin/providers')
+  await page.goto(base + '/admin/capabilities')
   await signIn()
-  const trace = page.getByRole('region', { name: 'LLM Execution Trace', exact: true })
-  await expect(trace.getByText('ON', { exact: true })).toBeVisible()
+  const trace = page.getByRole('region', { name: 'LLM Execution Explorer', exact: true })
+  const settings = page.getByRole('region', { name: 'Trace settings', exact: true })
+  async function navigateAdmin(path: string) {
+    await page.evaluate(path => { history.pushState(null, '', path); dispatchEvent(new PopStateEvent('popstate')) }, path)
+    await expect(page.getByRole('navigation', { name: 'Administration', exact: true })).toBeVisible()
+  }
   for (const name of ['Fetch all public sources', 'Inspect all public sources', 'Store all public sources', 'Enable final brief composition']) {
     await page.getByLabel(new RegExp('^' + name)).check()
   }
@@ -67,6 +71,7 @@ test('authentic serving-role journey, exact Admin downloads, trace failure and r
     await page.getByRole('button', { name: 'Save capabilities', exact: true }).click()
     await expect(page.getByText('Capabilities saved.', { exact: true })).toBeVisible()
   }
+  await page.getByRole('link', { name: 'LLM Providers', exact: true }).click()
   await page.getByLabel('OpenAI model', { exact: true }).selectOption('gpt-6-sol')
   await page.getByLabel('openai enabled', { exact: true }).check()
   await page.getByLabel('openai budget USD', { exact: true }).fill('1')
@@ -74,12 +79,13 @@ test('authentic serving-role journey, exact Admin downloads, trace failure and r
     await page.getByRole('button', { name: 'Save Changes', exact: true }).click()
     await expect(page.getByText('All changes saved.', { exact: true })).toBeVisible()
   }
-  await trace.getByLabel('Capture new LLM requests and responses').uncheck()
-  await trace.getByRole('button', { name: 'Save trace setting' }).click()
-  await expect(trace.getByText('OFF', { exact: true })).toBeVisible()
-  await trace.getByLabel('Capture new LLM requests and responses').check()
-  await trace.getByRole('button', { name: 'Save trace setting' }).click()
-  await expect(trace.getByText('ON', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Trace Settings', exact: true }).click()
+  await settings.getByLabel('Capture new LLM requests and responses').uncheck()
+  await settings.getByRole('button', { name: 'Save trace setting' }).click()
+  await expect(settings.getByText('OFF', { exact: true })).toBeVisible()
+  await settings.getByLabel('Capture new LLM requests and responses').check()
+  await settings.getByRole('button', { name: 'Save trace setting' }).click()
+  await expect(settings.getByText('ON', { exact: true })).toBeVisible()
 
   async function allEvents(tracking: string) {
     const items: any[] = []
@@ -133,9 +139,8 @@ test('authentic serving-role journey, exact Admin downloads, trace failure and r
         literal('run:' + tracking.slice(4)) + ',(SELECT runtime_run_ref FROM pii.research_runs WHERE run_ref=' + literal(run) + '))) q'))
       expect(attempts.every((o: any) => o.status === 'SUCCEEDED' && o.attempts === 1)).toBe(true)
 
-      await page.getByRole('button', { name: 'Manage providers', exact: true }).click()
-      await trace.getByLabel('Information need', { exact: true }).fill(tracking)
-      await trace.getByRole('button', { name: 'Search LLM calls' }).click()
+      await page.getByRole('button', { name: 'Administration', exact: true }).click()
+      await navigateAdmin('/admin/executions?' + new URLSearchParams({ need: tracking, run: '*' }))
       let listing = await allEvents(tracking)
       if (fault) {
         await expect(trace.getByText(/Index: GAPS_PRESENT/)).toBeVisible()
@@ -150,9 +155,9 @@ test('authentic serving-role journey, exact Admin downloads, trace failure and r
         expect(listing.totals.provider_attempts).toBe(witnesses.length)
         expect(listing.totals.known_provider_input_tokens).toBe(10 * witnesses.length)
         expect(listing.totals.known_provider_output_tokens).toBe(10 * witnesses.length)
-        while (await trace.getByRole('button', { name: 'Load more calls' }).count()) {
-          await trace.getByRole('button', { name: 'Load more calls' }).click()
-          await expect(trace.getByRole('button', { name: 'Search LLM calls' })).toBeEnabled()
+        while (await trace.getByRole('button', { name: 'Load more execution events' }).count()) {
+          await trace.getByRole('button', { name: 'Load more execution events' }).click()
+          await expect(trace.getByRole('button', { name: 'Refresh execution records' })).toBeEnabled()
         }
         for (const witness of witnesses) {
           let invocation = ''
@@ -182,17 +187,28 @@ test('authentic serving-role journey, exact Admin downloads, trace failure and r
             expect(artifact.sha256).toBe(digest(original))
             expect(artifact.byte_length).toBe(original.length)
             expect(Buffer.from(artifact.base64, 'base64').equals(original)).toBe(true)
-            await trace.getByRole('button', { name: 'Inspect ' + item.id, exact: true }).click()
-            await expect(trace.getByRole('region', { name: 'Trace artifact' }).getByText('COMPLETE', { exact: true })).toBeVisible()
+            const params = new URLSearchParams({ need: tracking, run: '*',
+              call: JSON.stringify([item.execution_kind || 'RUNTIME', item.runtime_run_ref, item.operation_ref]),
+              attempt: JSON.stringify([item.trace_id, item.attempt]) })
+            await navigateAdmin('/admin/executions?' + params)
+            while (await trace.getByRole('button', { name: 'Load more execution events' }).count()) {
+              await trace.getByRole('button', { name: 'Load more execution events' }).click()
+              await expect(trace.getByRole('button', { name: 'Refresh execution records' })).toBeEnabled()
+            }
+            await trace.getByRole('button', { name: 'Load request and response originals' }).click()
+            const panel = trace.getByRole('region', { name: event === 'REQUEST' ? 'Request original' : 'Response original', exact: true })
+            const capture = panel.getByLabel(event === 'REQUEST' ? 'Request capture' : 'Response capture', { exact: true })
+            if (await capture.count()) await capture.selectOption(String(item.id))
+            await expect(panel.getByText('COMPLETE', { exact: true })).toBeVisible()
             const downloadPromise = page.waitForEvent('download')
-            await trace.getByRole('button', { name: 'Download original bytes' }).click()
+            await panel.getByRole('button', { name: 'Download ' + kind + ' original', exact: true }).click()
             const download = await downloadPromise
             const target = resolve(evidence, 'downloads', mode + '-' + item.id + '-' + kind + '.bin')
             await download.saveAs(target)
             const bytes = await readFile(target)
             expect(bytes.equals(original)).toBe(true)
             expect(digest(bytes)).toBe(artifact.sha256)
-            await trace.getByRole('button', { name: 'Copy complete artifact' }).click()
+            await panel.getByRole('button', { name: 'Copy ' + kind + ' original', exact: true }).click()
             expect(await page.evaluate(() => (window as any).__traceClipboardWritten)).toBe(original.toString('utf8'))
             // Windows/Chromium clipboard text uses CRLF. App-supplied text and
             // downloaded bytes above remain exact; clipboard is a text export.
@@ -250,7 +266,8 @@ test('authentic serving-role journey, exact Admin downloads, trace failure and r
   }, { timeout: 30000 }).toBe(200)
   await page.reload()
   await signIn()
-  await expect(trace.getByText('ON', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Trace Settings', exact: true }).click()
+  await expect(settings.getByText('ON', { exact: true })).toBeVisible()
   const persisted = await allEvents(results[2].tracking)
   const retained = persisted.items.find((item: any) => item.event.event === 'RESPONSE')
   const original = await (await page.request.get(base + '/api/v1/admin/llm-traces/artifacts/' + retained.id, { headers: admin })).json()

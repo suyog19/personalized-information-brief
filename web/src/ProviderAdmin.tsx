@@ -1,6 +1,4 @@
-import { CapabilityAdmin } from './CapabilityAdmin'
-import { ExecutionTraceAdmin } from './ExecutionTraceAdmin'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ApiError, request } from './api'
 import { ProviderCredential } from './ProviderCredential'
 import type { CredentialDraft, CredentialStatus } from './ProviderCredential'
@@ -25,15 +23,10 @@ const wholeBudget = (value: string) => /^\d+$/.test(value) && Number(value) <= 1
 const safeCredential = (value: string) => /^[\x21-\x7e]{1,4096}$/.test(value)
 const unavailable: CredentialStatus = { status: 'unavailable' }
 
-export function ProviderAdmin({ token, onBack, onExpired, onNavigationState, traceAllowed = false }: {
+export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
   token: string; onBack: () => void; onExpired: () => void
   onNavigationState?: (state: ProviderNavigationState) => void
-  traceAllowed?: boolean
 }) {
-  const [capabilityState, setCapabilityState] = useState<ProviderNavigationState>('clean')
-  const [traceState, setTraceState] = useState<ProviderNavigationState>('clean')
-  const traceNavigation = useCallback((state: ProviderNavigationState) => setTraceState(state), [])
-  const capabilityNavigation = useCallback((state: ProviderNavigationState) => setCapabilityState(state), [])
   const [saved, setSaved] = useState<Provider[]>([])
   const [draft, setDraft] = useState<Provider[]>([])
   const [models, setModels] = useState<Record<string, string[]>>({})
@@ -106,9 +99,9 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState, tra
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
   useEffect(() => {
-    onNavigationState?.(busy || capabilityState === 'saving' || traceState === 'saving' ? 'saving' : dirty || capabilityState === 'dirty' || traceState === 'dirty' ? 'dirty' : 'clean')
+    onNavigationState?.(busy ? 'saving' : dirty ? 'dirty' : 'clean')
     return () => onNavigationState?.('clean')
-  }, [busy, dirty, capabilityState, traceState, onNavigationState])
+  }, [busy, dirty, onNavigationState])
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => { if (dirty || busy) { event.preventDefault(); event.returnValue = '' } }
     addEventListener('beforeunload', warn)
@@ -214,12 +207,10 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState, tra
 
   function discard() { setDraft(saved); setActive(selection.provider); setSecrets({}); setMessage('Pending changes discarded.'); setError('') }
   return <section>
-    <button className="quiet" disabled={busy || capabilityState === 'saving' || traceState === 'saving'} onClick={() => {
-      if (onNavigationState || (!dirty && capabilityState === 'clean' && traceState === 'clean') || window.confirm('Discard unsaved administration changes and leave?')) onBack()
+    <button className="quiet" disabled={busy} onClick={() => {
+      if (onNavigationState || !dirty || window.confirm('Discard unsaved administration changes and leave?')) onBack()
     }}>‹ Back</button>
-    <h1>Provider Administration</h1>
-    {!denied && traceAllowed && <ExecutionTraceAdmin key={`trace-${token}`} token={token} onExpired={onExpired} onNavigationState={traceNavigation} />}
-    {!denied && <CapabilityAdmin key={token} token={token} onExpired={onExpired} onNavigationState={capabilityNavigation} />}
+    <h1 tabIndex={-1}>LLM Providers</h1>
     <p>Budget — not yet enforced. Provider budgets are informational. Existing financial safeguards continue to apply.
       Brave Web and News share one provider setting. Zero means unset.</p>
     <button className="quiet" disabled={busy || loading || denied} onClick={() => void refresh()}>Refresh saved values</button>
