@@ -272,6 +272,40 @@ def environment(state: dict, *, require_iam: bool = False) -> dict[str, str]:
     return env
 
 
+def private_proxy_environment() -> dict[str, str]:
+    """Render the managed Docker client's container-reachable default proxies."""
+    path = Path(os.environ.get("DOCKER_CONFIG", str(Path.home() / ".docker"))) / "config.json"
+    try:
+        defaults = json.loads(path.read_text()).get("proxies", {}).get("default", {})
+        if not isinstance(defaults, dict):
+            raise ValueError
+    except FileNotFoundError:
+        defaults = {}
+    except (OSError, ValueError, AttributeError):
+        # Docker configuration can contain credentials; never echo its contents.
+        raise Rejected("Cannot read private cloud Docker default proxy configuration") from None
+    result = {}
+    for name, setting in (("HTTP_PROXY", "httpProxy"), ("HTTPS_PROXY", "httpsProxy")):
+        value = defaults.get(setting) or os.environ.get(name) or os.environ.get(name.lower())
+        if value:
+            if not isinstance(value, str):
+                raise Rejected("Invalid private cloud Docker default proxy configuration")
+            result[name] = result[name.lower()] = value
+    excluded = (
+        defaults.get("noProxy") or os.environ.get("NO_PROXY") or os.environ.get("no_proxy", "")
+    )
+    if not isinstance(excluded, str):
+        raise Rejected("Invalid private cloud Docker default proxy configuration")
+    local = (
+        "localhost,127.0.0.1,::1,postgres,dapr-placement,dapr-scheduler,"
+        "pii-runtime-dapr,pii-runtime,web"
+    )
+    result["NO_PROXY"] = result["no_proxy"] = result["no_grpc_proxy"] = ",".join(
+        filter(None, (excluded, local))
+    )
+    return result
+
+
 def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
     project = state["project"]
     labels = {LABEL: state["owner"]}
@@ -321,6 +355,7 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
         )
         runtime_env["PIB_PRIVATE_CLOUD_CA_BUNDLE"] = "/cloud-dev/ca-bundle.pem"
         runtime_env["SSL_CERT_FILE"] = "/cloud-dev/ca-bundle.pem"
+        runtime_env.update(private_proxy_environment())
     if state["providers"] == "live" and args is not None:
         if not args.ledger or not (args.financial_binding or args.research_config):
             raise Rejected(
@@ -477,6 +512,35 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
     # Docker Desktop supplies amd64 emulation on Apple Silicon.
     for service in services.values():
         service["platform"] = "linux/amd64"
+    if state.get("private_cloud_live"):
+        # Docker may inject proxy defaults into every container. Keep local HTTP
+        # and gRPC on this installation's bridge, without changing egress policy.
+        for service in services.values():
+            service.setdefault("environment", {}).update(
+                {key: runtime_env[key] for key in ("NO_PROXY", "no_proxy", "no_grpc_proxy")}
+            )
+        for name, port, route in (
+            ("dapr-placement", 8080, "/healthz"),
+            ("dapr-scheduler", 8080, "/healthz"),
+            ("pii-runtime-dapr", 3500, "/v1.0/healthz/outbound"),
+        ):
+            # BusyBox wget ignores NO_PROXY; this probe is strictly loopback.
+            services[name]["healthcheck"] = {
+                "test": [
+                    "CMD",
+                    "/busybox",
+                    "wget",
+                    "-Y",
+                    "off",
+                    "-q",
+                    "-O",
+                    "/dev/null",
+                    f"http://127.0.0.1:{port}{route}",
+                ],
+                "interval": "3s",
+                "timeout": "3s",
+                "retries": 30,
+            }
     path = STATE / "compose.json"
     path.write_text(json.dumps(data, indent=2), encoding="utf-8")
     return path

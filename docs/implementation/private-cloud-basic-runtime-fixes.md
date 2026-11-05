@@ -20,8 +20,12 @@ The supported command is now:
 python dev.py up --private-cloud-live --live-providers --ledger /private/cloud-dev/ledger.json --research-config /private/cloud-dev/research.json
 ```
 
-Use the cloud proxy/CA launcher adapter and reviewed SHA at deployment time; the
-paths above describe the required operator inputs, not files created by this work.
+Use the reviewed checkout's launcher at deployment time; the paths above describe
+the required operator inputs, not files created by this work. Private mode now
+renders proxy/CA settings itself. Managed Docker endpoint setup and the existing
+knowledge-authority traversal preflight remain operational prerequisites. Any
+external environment adapter must import this reviewed checkout, not another
+worktree through a hardcoded path.
 No --financial-binding, Platform IAM, AWS sign-in or extra consumer feature is
 needed for basic capture/research.
 
@@ -70,6 +74,23 @@ are unchanged. HTTP/provider call counts are not increased; proxy tunnels may us
 separate TLS sessions to preserve per-host isolation. Launcher mounts the existing
 combined system CA read-only and sets SSL_CERT_FILE for OpenAI as well.
 
+The private launcher explicitly renders HTTP_PROXY/HTTPS_PROXY and their lowercase
+forms. It uses the managed Docker client configuration's `proxies.default` values
+when present, because an outer-shell proxy alias need not resolve inside a
+container; otherwise it forwards the inherited uppercase/lowercase settings.
+This supported managed-cloud setup uses the default Docker proxy profile; custom
+daemon/context-specific proxy profiles require separate configuration review.
+No Docker settings or credentials are changed. Proxy values remain in the private
+launcher overlay and are never echoed in configuration errors. Malformed Docker
+configuration fails before launch without exposing its contents.
+
+NO_PROXY, no_proxy and no_grpc_proxy retain the existing default exclusions and
+add loopback plus this installation's Compose service names. BusyBox Dapr probes
+use `wget -Y off` only for their fixed loopback health URLs. The launcher adds
+these settings only under explicit private-cloud opt-in; normal modes and source
+SSRF/DNS/redirect/rights enforcement are unchanged. Rendering proves wiring, not
+provider reachability or authorization; those still require operational checks.
+
 The proxy's destination policy must admit pinned source IPs: a hostname allowlist
 alone may not authorize CONNECT to an IP literal. This code does not change policy
 or silently let the proxy resolve a different destination. Verify the supported
@@ -110,3 +131,29 @@ changed source modules. Full repository CI and a live Dapr sidecar/provider test
 were not run. No source/provider call was added to the product path solely for
 verification. New network activity in tests was limited to loopback proxy/TLS
 fixtures and the isolated PostgreSQL container.
+
+## Proxy-wiring follow-up verification, 5 November 2026
+
+Nine launcher proxy cases pass, including actual Compose rendering, unchanged
+normal-mode overlays, malformed-config sanitization and HTTPX loopback routing.
+A BusyBox health probe also succeeds with a deliberately unusable proxy and no
+container network. The three existing CONNECT/TLS source-protection fixtures pass.
+Ruff lint/format and mypy across all 304 source files pass.
+
+The initial related launcher/private-mode run passed 90 cases. After adding the
+normal platform-mode case, the combined 94-case run recorded 92 passes and two
+five-second multiprocessing startup/barrier failures. Without changing assertions
+or timeouts, the complete eight-case concurrency module then passed on both main
+and candidate in isolated runs. Native UID-dependent checks remain unchanged;
+these results do not assert a fully green repository FAST/INTEGRATION profile.
+
+Matched fresh-database comparisons against main 2f3c78df passed the two previously
+failing PostgreSQL cases and both recurring/sidecar-restart Runtime cases on each
+revision. Candidate Dapr bootstrap first hit its own PostgreSQL state-migration
+deadline before pytest started; recovery using the retained owned state passed
+without changing timeouts. The PDF resource-limit case passed on main and on the
+candidate rerun after an earlier candidate timeout. The relevant PDF, database
+and regression-test files are byte-identical to main. These observations do not
+establish a candidate regression or explain every earlier intermittent failure.
+No provider calls, deployment, credential changes or network-policy changes were
+performed, and disposable comparison services were removed.
