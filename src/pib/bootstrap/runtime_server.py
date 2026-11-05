@@ -83,12 +83,13 @@ def product_api(
         execution_trace.restore_check = knowledge.capability.restore_fence.verify
     canonical = PostgresCanonicalIntentRepository(application.database)
     from pib.application.personalization import AuthorizedPersonalization
+    from pib.bootstrap.private_cloud import private_cloud_live
 
     research = compose_research(
         application,
         personalization=AuthorizedPersonalization(knowledge.capability) if knowledge else None,
         privacy=knowledge.capability.service.privacy_review if knowledge else None,
-        funded_model=application.model if conversation_funded else None,
+        funded_model=application.model if conversation_funded or private_cloud_live() else None,
     )
     monitoring = FulfilmentService(
         PostgresMonitoring(application.database),
@@ -554,13 +555,22 @@ def main(*, local_developer: bool = False) -> None:
         continuation = load_budget_continuation(
             os.environ.get("PIB_LOCAL_BUDGET_CONTINUATION"), budget_path
         )
-        if feedback_configuration or personal_research or conversation_binding:
+        if (
+            feedback_configuration
+            or personal_research
+            or conversation_binding
+            or (local_developer and private_cloud_live())
+        ):
             if not budget_path:
                 raise ValueError("C5 requires an explicit inclusive persistent allowance")
             provider = DatabaseControlledModel(
                 PostgresOperatorProviderControls(database),
-                expected_provider=conversation_binding.provider if conversation_binding else None,
-                expected_model=conversation_binding.model if conversation_binding else None,
+                expected_provider=conversation_binding.provider
+                if conversation_binding
+                else ("openai" if local_developer and private_cloud_live() else None),
+                expected_model=conversation_binding.model
+                if conversation_binding
+                else ("gpt-6-sol" if local_developer and private_cloud_live() else None),
                 standard_pricing=True,
                 disable_cache_writes=True,
             )

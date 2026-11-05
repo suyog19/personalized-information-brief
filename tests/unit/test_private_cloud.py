@@ -2,14 +2,19 @@
 
 import asyncio
 import json
+from uuid import uuid4
 
 import pytest
 
 import dev
-from pib.bootstrap.private_cloud import PrivateCloudIdentity, private_cloud_live, validate_campaign
+from pib.bootstrap.private_cloud import (
+    PrivateCloudIdentity,
+    capture_pin,
+    private_cloud_live,
+    validate_campaign,
+)
 from pib.identity.models import AuthorizationRequest
 from pib.runtime.policy import fingerprint
-from tests.unit.test_conversation_budget import setup
 from tests.unit.test_research_configuration import configuration
 
 
@@ -59,7 +64,12 @@ def test_paid_owner_and_foreign_installation_isolation():
             (identity.personas["admin"], False),
             (PrivateCloudIdentity("b" * 32).personas["user"], False),
         ):
-            for action in ("pii.runtime.start", "pii.research.execute", "pii.knowledge.learn"):
+            for action in (
+                "pii.runtime.start",
+                "pii.research.execute",
+                "pii.knowledge.learn",
+                "intent.canonicalize",
+            ):
                 result = await identity.authorize(
                     AuthorizationRequest(
                         principal=principal, action=action, resource_ref="synthetic"
@@ -74,55 +84,49 @@ def test_paid_owner_and_foreign_installation_isolation():
 
 def campaign(tmp_path, monkeypatch):
     enable(monkeypatch)
-    allowance, _, _, _, ledger_path = setup(tmp_path, ceiling=8)
-    binding = allowance.binding.model_copy(
-        update={
-            "provider": "openai",
-            "model": "gpt-6-sol",
-            "input_price_usd": 0.000006,
-            "output_price_usd": 0.000017,
-            "owner": PrivateCloudIdentity("a" * 32).personas["user"],
-        }
-    )
+    monkeypatch.delenv("PIB_LOCAL_CONVERSATION_CONFIG", raising=False)
+    monkeypatch.delenv("PIB_LOCAL_BUDGET_CONTINUATION", raising=False)
     config = configuration()
     config = config.model_copy(
         update={
             "program": config.program.model_copy(
                 update={
-                    "program_ref": binding.programme_ref,
-                    "approval_ref": binding.approval_ref,
+                    "program_ref": "fixture-cloud-" + uuid4().hex,
+                    "approval_ref": "fixture-cloud-only",
                     "model_provider": "openai",
-                    "model": binding.model,
-                    "input_token_price_usd": binding.input_price_usd,
-                    "output_token_price_usd": binding.output_price_usd,
+                    "model": "gpt-6-sol",
+                    "input_token_price_usd": 0.000006,
+                    "output_token_price_usd": 0.000017,
                     "approved_budget_usd": 2.0,
                     "uat_reserve_usd": 0.0,
                 }
             )
         }
     )
-    ledger = json.loads(ledger_path.read_text())
-    ledger["input_token_price_ceiling_usd"] = binding.input_price_usd
-    ledger["output_token_price_ceiling_usd"] = binding.output_price_usd
+    ledger = dict(
+        approval_ref="fixture-cloud-only",
+        max_usd=8,
+        max_calls=100,
+        single_attempt_per_operation=True,
+        calls=[],
+        input_token_price_ceiling_usd=0.000006,
+        output_token_price_ceiling_usd=0.000017,
+    )
     ledger["private_cloud_campaign"] = {
-        "version": "private-cloud-campaign-v0.2",
+        "version": "private-cloud-basic-campaign-v0.1",
         "instance": "a" * 32,
+        "owner": PrivateCloudIdentity("a" * 32).personas["user"].model_dump(mode="json"),
         "research_fingerprint": fingerprint(config.model_dump(mode="json")),
-        "binding_fingerprint": fingerprint(binding.model_dump(mode="json")),
+        "capture_fingerprint": capture_pin(ledger),
         "model_ceiling_usd": "8",
         "research_ceiling_usd": "2.0",
     }
+    ledger_path = tmp_path / "ledger.json"
     ledger_path.write_text(json.dumps(ledger))
-    binding_path = tmp_path / "binding.json"
-    binding_path.write_text(binding.model_dump_json())
     research_path = tmp_path / "research.json"
     research_path.write_text(config.model_dump_json())
-    for key, path in (
-        ("PIB_LOCAL_ACCEPTANCE_LEDGER", ledger_path),
-        ("PIB_LOCAL_CONVERSATION_CONFIG", binding_path),
-        ("PIB_RESEARCH_CONFIGURATION", research_path),
-    ):
-        monkeypatch.setenv(key, str(path))
+    monkeypatch.setenv("PIB_LOCAL_ACCEPTANCE_LEDGER", str(ledger_path))
+    monkeypatch.setenv("PIB_RESEARCH_CONFIGURATION", str(research_path))
     return ledger_path, research_path
 
 
@@ -215,7 +219,7 @@ def test_private_live_overlay_retains_loopback_and_local_login(tmp_path, monkeyp
         providers="live",
         private_cloud_live=True,
     )
-    paths = [tmp_path / name for name in ("ledger.json", "binding.json", "research.json")]
+    paths = [tmp_path / name for name in ("ledger.json", "research.json")]
     for path in paths:
         path.write_text("{}")
     args = dev.parser().parse_args(
@@ -225,10 +229,8 @@ def test_private_live_overlay_retains_loopback_and_local_login(tmp_path, monkeyp
             "--live-providers",
             "--ledger",
             str(paths[0]),
-            "--financial-binding",
-            str(paths[1]),
             "--research-config",
-            str(paths[2]),
+            str(paths[1]),
         ]
     )
     configuration = json.loads(dev.overlay(state, args).read_text())
@@ -239,6 +241,8 @@ def test_private_live_overlay_retains_loopback_and_local_login(tmp_path, monkeyp
     assert dev.environment(state)["PIB_HTTP_PORT"] == "8124"
     assert web["ports"] == ["127.0.0.1:5174:5173"]
     assert runtime["environment"]["PIB_PRIVATE_CLOUD_LIVE"] == "1"
+    assert runtime["environment"]["PIB_LOCAL_CONVERSATION_CONFIG"] == ""
+    assert runtime["environment"]["SSL_CERT_FILE"] == "/cloud-dev/ca-bundle.pem"
     assert web["environment"]["VITE_PIB_LOCAL_AUTH"] == "1"
     assert web["environment"]["VITE_PIB_SIMULATED"] == "0"
 

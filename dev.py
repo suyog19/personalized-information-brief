@@ -307,6 +307,20 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
             "read_only": True,
         },
     ]
+    if state.get("private_cloud_live"):
+        bundle = Path("/etc/ssl/certs/ca-certificates.crt")
+        if not bundle.is_file():
+            raise Rejected("Private cloud requires the managed combined CA bundle")
+        mounts.append(
+            {
+                "type": "bind",
+                "source": str(bundle),
+                "target": "/cloud-dev/ca-bundle.pem",
+                "read_only": True,
+            }
+        )
+        runtime_env["PIB_PRIVATE_CLOUD_CA_BUNDLE"] = "/cloud-dev/ca-bundle.pem"
+        runtime_env["SSL_CERT_FILE"] = "/cloud-dev/ca-bundle.pem"
     if state["providers"] == "live" and args is not None:
         if not args.ledger or not (args.financial_binding or args.research_config):
             raise Rejected(
@@ -526,11 +540,12 @@ def up(state: dict, args: argparse.Namespace) -> None:
         raise Rejected("Financial/research files require explicit --live-providers selection.")
     if args.private_cloud_live and (args.platform_iam or not args.live_providers):
         raise Rejected("Private cloud live requires synthetic IAM and --live-providers")
-    if args.private_cloud_live and not all(
-        (args.ledger, args.financial_binding, args.research_config)
+    if args.private_cloud_live and (
+        args.financial_binding or not all((args.ledger, args.research_config))
     ):
         raise Rejected(
-            "Private cloud live requires ledger, conversation binding and research configuration"
+            "Private cloud live requires ledger and research configuration; "
+            "brief-conversation binding is not supported"
         )
     if (
         args.live_providers

@@ -11,6 +11,7 @@ from pib.adapters.model.provider_control import DatabaseControlledModel
 from pib.adapters.research_tools.http import ExaSearchAdapter, ToolDispatchAmbiguous
 from pib.bootstrap.private_cloud import (
     PrivateCloudIdentity,
+    capture_pin,
     private_composition,
     require_private_composition,
     validate_campaign,
@@ -83,21 +84,14 @@ def test_other_immutable_allocations_preserve_combined_ceiling(
     tmp_path, monkeypatch, model_cap, research_cap
 ):
     path, research_path = campaign(tmp_path, monkeypatch)
-    binding_path = tmp_path / "binding.json"
-    binding = json.loads(binding_path.read_text())
-    binding["total_ceiling_usd"] = model_cap
-    binding_path.write_text(json.dumps(binding))
     config = json.loads(research_path.read_text())
     config["program"]["approved_budget_usd"] = research_cap
     research_path.write_text(json.dumps(config))
     config = load_research_configuration(research_path)
-    from pib.bootstrap.conversation_budget import ConversationFinancialBinding
-
-    parsed_binding = ConversationFinancialBinding.model_validate(binding)
     ledger = json.loads(path.read_text())
     ledger["max_usd"] = model_cap
     ledger["private_cloud_campaign"].update(
-        binding_fingerprint=fingerprint(parsed_binding.model_dump(mode="json")),
+        capture_fingerprint=capture_pin(ledger),
         research_fingerprint=fingerprint(config.model_dump(mode="json")),
         model_ceiling_usd=str(model_cap),
         research_ceiling_usd=str(float(research_cap)),
@@ -162,4 +156,37 @@ def test_nonstandard_openai_endpoint_is_denied(tmp_path, monkeypatch):
     campaign(tmp_path, monkeypatch)
     monkeypatch.setenv("OPENAI_BASE_URL", "https://regional.invalid/v1")
     with pytest.raises(ValueError):
+        validate_campaign()
+
+
+def test_basic_capture_dispatch_needs_no_unrelated_conversation_activity(tmp_path, monkeypatch):
+    from tests.unit.test_conversation_budget import Output, Provider, request
+
+    path, _ = campaign(tmp_path, monkeypatch)
+    provider = Provider()
+    model = LocalAcceptanceBudget(
+        provider, path, 0.000006, 0.000017, pre_dispatch_check=validate_campaign
+    )
+    response = asyncio.run(model.generate(request("initial-capture"), Output))
+    assert response.output == {"ok": True}
+    assert provider.calls == 1
+    ledger = json.loads(path.read_text())
+    assert ledger["calls"][0]["status"] == "COMPLETED"
+    assert not any(k.startswith("conversation_") for k in ledger)
+
+
+def test_private_basic_refuses_existing_conversation_activity_ledger(tmp_path, monkeypatch):
+    path, _ = campaign(tmp_path, monkeypatch)
+    ledger = json.loads(path.read_text())
+    ledger["conversation_binding_fingerprint"] = "old-c6-binding"
+    path.write_text(json.dumps(ledger))
+    with pytest.raises(ValueError):
+        validate_campaign()
+    assert json.loads(path.read_text())["conversation_binding_fingerprint"] == "old-c6-binding"
+
+
+def test_private_basic_refuses_brief_followup_config(tmp_path, monkeypatch):
+    campaign(tmp_path, monkeypatch)
+    monkeypatch.setenv("PIB_LOCAL_CONVERSATION_CONFIG", str(tmp_path / "old-binding.json"))
+    with pytest.raises(ValueError, match="brief-conversation"):
         validate_campaign()

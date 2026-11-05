@@ -28,10 +28,10 @@ from pib.source_directory import configured_source_directory
 
 
 def configure_conversations(api: Any, privacy: Any, binding: ConversationFinancialBinding) -> None:
-    from pib.bootstrap.private_cloud import private_cloud_live, validate_campaign
+    from pib.bootstrap.private_cloud import private_cloud_live
 
     if private_cloud_live():
-        validate_campaign()
+        raise ValueError("Private basic capture does not enable brief-conversation funding")
     app, product = api.application, api.product
     specialization = getattr(app, "specialization", None)
     if product is None or product.conversations is None or product.research is None:
@@ -57,7 +57,7 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
     tools = research.rights
     if (
         not isinstance(tools, AuthorizedResearchTools)
-        or (tools.configuration.discovery_mode != "DISABLED" and not private_cloud_live())
+        or tools.configuration.discovery_mode != "DISABLED"
         or not research.program.execution_supported
         or research.program.program_ref != binding.programme_ref
         or research.program.approval_ref != binding.approval_ref

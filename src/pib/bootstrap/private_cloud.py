@@ -37,6 +37,12 @@ def private_cloud_live() -> bool:
 
 class PrivateCloudIdentity(LocalIdentity):
     async def authorize(self, request: AuthorizationRequest) -> AuthorizationDecision:
+        if request.action == "intent.canonicalize":
+            return AuthorizationDecision(
+                allowed=request.principal == self.personas["user"],
+                policy_version="private-cloud-iam-v0.1",
+                reason_code="PRIVATE_CLOUD_OWNER",
+            )
         decision = await super().authorize(request)
         if request.action in {"pii.runtime.start", "pii.research.execute", "pii.knowledge.learn"}:
             if request.principal != self.personas["user"]:
@@ -48,58 +54,71 @@ class PrivateCloudIdentity(LocalIdentity):
         return decision
 
 
+def capture_pin(ledger: dict[str, object]) -> str:
+    """Pin funding limits, never mutable call receipts or outstanding holds."""
+    return fingerprint(
+        {
+            key: ledger[key]
+            for key in (
+                "approval_ref",
+                "max_usd",
+                "max_calls",
+                "single_attempt_per_operation",
+                "input_token_price_ceiling_usd",
+                "output_token_price_ceiling_usd",
+            )
+        }
+    )
+
+
 def validate_campaign() -> None:
-    """Recheck fixed allocations and pins without modifying accounting history."""
-    from pib.bootstrap.conversation_budget import ConversationFinancialBinding
+    """Basic capture/research allocations; unrelated brief conversations stay off."""
     from pib.bootstrap.research import load_research_configuration
 
     if not private_cloud_live():
         raise ValueError("Private cloud live opt-in required")
+    if os.environ.get("PIB_LOCAL_CONVERSATION_CONFIG") or os.environ.get(
+        "PIB_LOCAL_BUDGET_CONTINUATION"
+    ):
+        raise ValueError("Private basic capture cannot adopt brief-conversation funding")
     try:
         ledger = json.loads(Path(os.environ["PIB_LOCAL_ACCEPTANCE_LEDGER"]).read_text())
-        binding = ConversationFinancialBinding.model_validate_json(
-            Path(os.environ["PIB_LOCAL_CONVERSATION_CONFIG"]).read_text()
-        )
         configuration = load_research_configuration(Path(os.environ["PIB_RESEARCH_CONFIGURATION"]))
+        program = configuration.program
         owner = LocalIdentity(os.environ["PIB_DEV_INSTANCE"]).personas["user"]
-        pin = ledger["private_cloud_campaign"]
         model_cap = Decimal(str(ledger["max_usd"]))
-        research_cap = Decimal(str(configuration.program.approved_budget_usd))
+        research_cap = Decimal(str(program.approved_budget_usd))
         if not (
             model_cap.is_finite()
             and research_cap.is_finite()
             and model_cap > 0
             and research_cap > 0
             and model_cap + research_cap <= 10
-            and Decimal(str(binding.total_ceiling_usd)) == model_cap
-            and binding.owner == owner
-            and binding.provider == configuration.program.model_provider == "openai"
-            and binding.programme_ref == configuration.program.program_ref
-            and binding.approval_ref == configuration.program.approval_ref == ledger["approval_ref"]
-            and binding.model == configuration.program.model == "gpt-6-sol"
-            # Conservative published Standard ceiling including cache writes,
-            # long-context and regional uplift, even though normal private
-            # requests use the global Standard/no-cache-write transport.
-            and Decimal(str(binding.input_price_usd)) >= Decimal("0.0000055")
-            and Decimal(str(binding.output_price_usd)) >= Decimal("0.0000165")
-            and Decimal(str(ledger["input_token_price_ceiling_usd"]))
-            >= Decimal(str(binding.input_price_usd))
-            and Decimal(str(ledger["output_token_price_ceiling_usd"]))
-            >= Decimal(str(binding.output_price_usd))
-            and configuration.program.input_token_price_usd == binding.input_price_usd
-            and configuration.program.output_token_price_usd == binding.output_price_usd
+            and ledger["single_attempt_per_operation"] is True
+            and isinstance(ledger["max_calls"], int)
+            and not isinstance(ledger["max_calls"], bool)
+            and ledger["max_calls"] > 0
+            and not any(key.startswith("conversation_") for key in ledger)
+            and program.model_provider == "openai"
+            and program.model == "gpt-6-sol"
+            and program.approval_ref == ledger["approval_ref"]
+            and Decimal(str(ledger["input_token_price_ceiling_usd"])) >= Decimal("0.0000055")
+            and Decimal(str(ledger["output_token_price_ceiling_usd"])) >= Decimal("0.0000165")
+            and program.input_token_price_usd == ledger["input_token_price_ceiling_usd"]
+            and program.output_token_price_usd == ledger["output_token_price_ceiling_usd"]
             and os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
             == "https://api.openai.com/v1"
             and configuration.valid()
             and configuration.discovery_mode == "EXA_METADATA"
             and configuration.discovery_admitted()
             and not configuration.provider_discovery_authority
-            and pin
+            and ledger["private_cloud_campaign"]
             == {
-                "version": "private-cloud-campaign-v0.2",
+                "version": "private-cloud-basic-campaign-v0.1",
                 "instance": os.environ["PIB_DEV_INSTANCE"],
+                "owner": owner.model_dump(mode="json"),
                 "research_fingerprint": fingerprint(configuration.model_dump(mode="json")),
-                "binding_fingerprint": fingerprint(binding.model_dump(mode="json")),
+                "capture_fingerprint": capture_pin(ledger),
                 "model_ceiling_usd": str(model_cap),
                 "research_ceiling_usd": str(research_cap),
             }
@@ -107,7 +126,7 @@ def validate_campaign() -> None:
             raise ValueError("Private cloud campaign allocation or pin mismatch")
     except (OSError, KeyError, TypeError, InvalidOperation) as error:
         raise ValueError(
-            "Private cloud requires an existing pinned campaign totaling at most $10"
+            "Private cloud requires an existing pinned basic campaign totaling at most $10"
         ) from error
 
 

@@ -550,6 +550,10 @@ def compose_research(
         capabilities=PostgresCapabilities(application.database),
         retention_until=lambda: configuration.program.expires_at,
         additional_discovery=tuple(additional),
+        proxy_url=(os.environ.get("HTTPS_PROXY") or os.environ.get("HTTP_PROXY"))
+        if private_cloud_live()
+        else None,
+        ca_bundle=os.environ.get("PIB_PRIVATE_CLOUD_CA_BUNDLE") if private_cloud_live() else None,
     )
     if dynamic_credentials:
         provider.discovery["research.search"] = ResolvingDiscoveryAdapter(

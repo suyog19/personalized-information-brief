@@ -6,15 +6,17 @@ cookie jar, automatic redirects or retries are used. Runtime owns charged ambigu
 """
 
 import asyncio
+import contextlib
 import hashlib
 import ipaddress
 import json
 import math
 import socket
+import ssl
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from html.parser import HTMLParser
-from typing import cast
+from typing import Self, cast
 from urllib.parse import parse_qsl, unquote, urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
@@ -227,6 +229,49 @@ class _SourceAccess(Contract):
         return next(p.authorization_ref for p in self.permissions if p.operation == "store")
 
 
+class _PinnedProxyTLSContext(ssl.SSLContext):
+    """Authenticate the original host over a CONNECT tunnel to its pinned IP.
+
+    httpcore's CONNECT path ignores the request sni_hostname extension for IP
+    origins. This per-request context uses the standard public TLS hook instead;
+    CERT_REQUIRED and hostname verification stay enabled. Never share across hosts.
+    """
+
+    def __new__(cls, host: str, pinned_ip: str, ca_bundle: str | None) -> Self:
+        return super().__new__(cls, ssl.PROTOCOL_TLS_CLIENT)
+
+    def __init__(self, host: str, pinned_ip: str, ca_bundle: str | None) -> None:
+        self._original_host = host
+        self._pinned_ip = pinned_ip
+        if ca_bundle:
+            self.load_verify_locations(cafile=ca_bundle)
+        else:
+            self.load_default_certs()
+
+    def wrap_bio(
+        self,
+        incoming: ssl.MemoryBIO,
+        outgoing: ssl.MemoryBIO,
+        server_side: bool = False,
+        server_hostname: str | bytes | None = None,
+        session: ssl.SSLSession | None = None,
+    ) -> ssl.SSLObject:
+        destination = (
+            server_hostname.decode("ascii")
+            if isinstance(server_hostname, bytes)
+            else server_hostname
+        )
+        if server_side or destination != self._pinned_ip:
+            raise ssl.SSLError("Pinned source TLS destination changed")
+        return super().wrap_bio(
+            incoming,
+            outgoing,
+            server_side=False,
+            server_hostname=self._original_host,
+            session=session,
+        )
+
+
 class PublicSourceInspector:
     def __init__(
         self,
@@ -234,6 +279,8 @@ class PublicSourceInspector:
         *,
         transport: httpx.AsyncBaseTransport | None = None,
         resolver: Resolver = resolve_public_host,
+        proxy_url: str | None = None,
+        ca_bundle: str | None = None,
         clock: Clock = lambda: datetime.now(UTC),
         timeout_seconds: float = 20,
         capabilities: CapabilityReader | None = None,
@@ -244,6 +291,9 @@ class PublicSourceInspector:
         self.grants = grants
         self.transport = transport
         self.resolver = resolver
+        self.proxy_url = proxy_url
+        self.ca_bundle = ca_bundle
+        self.verify = ssl.create_default_context(cafile=ca_bundle) if ca_bundle else True
         self.clock = clock
         self.timeout_seconds = min(max(timeout_seconds, 1), 60)
 
@@ -405,6 +455,26 @@ class PublicSourceInspector:
         except SourceDenied:
             return False
 
+    def http_client(
+        self, tls_host: str | None = None, pinned_ip: str | None = None
+    ) -> httpx.AsyncClient:
+        # The URL remains the validated public IP; CONNECT, Host and TLS SNI
+        # retain the original pin. Proxy policy must admit that public IP.
+        verify = self.verify
+        if self.proxy_url and tls_host and pinned_ip:
+            if urlsplit(self.proxy_url).scheme != "http":
+                raise SourceDenied("Pinned source transport requires an HTTP CONNECT proxy")
+            verify = _PinnedProxyTLSContext(tls_host, pinned_ip, self.ca_bundle)
+        return httpx.AsyncClient(
+            transport=self.transport,
+            proxy=self.proxy_url,
+            verify=verify,
+            trust_env=False,
+            follow_redirects=False,
+            timeout=self.timeout_seconds,
+            headers={"Accept-Encoding": "identity"},
+        )
+
     async def _get(
         self, client: httpx.AsyncClient, url: str, *, robots: bool = False
     ) -> tuple[int, httpx.Headers, bytes]:
@@ -418,32 +488,38 @@ class PublicSourceInspector:
             await self.operation_permission(url, "fetch")
         pinned = httpx.URL(url).copy_with(host=addresses[0], fragment=None)
         client.cookies.clear()
-        async with client.stream(
-            "GET",
-            pinned,
-            headers={"Host": host, "User-Agent": USER_AGENT},
-            extensions={"sni_hostname": host},
-        ) as response:
-            if "set-cookie" in response.headers:
-                client.cookies.clear()
-            if response.headers.get("content-encoding", "identity") not in {"identity", ""}:
-                raise SourceUnavailable("Compressed content is not admitted")
-            if int(response.headers.get("content-length", "0")) > MAX_BYTES:
-                raise SourceTooLarge(
-                    response.headers.get("content-type", "").split(";")[0].strip().lower()
-                    == "application/pdf"
-                )
-            chunks = bytearray()
-            async for chunk in response.aiter_bytes():
-                chunks.extend(chunk)
-                if len(chunks) > MAX_BYTES:
+        manager = (
+            self.http_client(host, addresses[0])
+            if self.proxy_url
+            else contextlib.nullcontext(client)
+        )
+        async with manager as request_client:
+            async with request_client.stream(
+                "GET",
+                pinned,
+                headers={"Host": host, "User-Agent": USER_AGENT},
+                extensions={"sni_hostname": host},
+            ) as response:
+                if "set-cookie" in response.headers:
+                    client.cookies.clear()
+                if response.headers.get("content-encoding", "identity") not in {"identity", ""}:
+                    raise SourceUnavailable("Compressed content is not admitted")
+                if int(response.headers.get("content-length", "0")) > MAX_BYTES:
                     raise SourceTooLarge(
                         response.headers.get("content-type", "").split(";")[0].strip().lower()
                         == "application/pdf"
                     )
-            if not robots:
-                await self.operation_permission(url, "fetch")
-            return response.status_code, response.headers, bytes(chunks)
+                chunks = bytearray()
+                async for chunk in response.aiter_bytes():
+                    chunks.extend(chunk)
+                    if len(chunks) > MAX_BYTES:
+                        raise SourceTooLarge(
+                            response.headers.get("content-type", "").split(";")[0].strip().lower()
+                            == "application/pdf"
+                        )
+                if not robots:
+                    await self.operation_permission(url, "fetch")
+                return response.status_code, response.headers, bytes(chunks)
 
     async def _robots(self, client: httpx.AsyncClient, url: str) -> None:
         parts = urlsplit(url)
@@ -516,14 +592,7 @@ class PublicSourceInspector:
         url = original
         lineage_grants: list[_SourceAccess] = []
         lineage_urls: list[str] = []
-        async with httpx.AsyncClient(
-            transport=self.transport,
-            verify=True,
-            trust_env=False,
-            follow_redirects=False,
-            timeout=self.timeout_seconds,
-            headers={"Accept-Encoding": "identity"},
-        ) as client:
+        async with self.http_client() as client:
             for _ in range(6):
                 lineage_grants.append(await self.access_for(url))
                 lineage_urls.append(url)
@@ -765,12 +834,16 @@ class ExaSearchAdapter:
         transport: httpx.AsyncBaseTransport | None = None,
         clock: Clock = lambda: datetime.now(UTC),
         max_cost_usd: float = EXA_AUTO_METADATA_MAX_COST_USD,
+        proxy_url: str | None = None,
+        ca_bundle: str | None = None,
     ) -> None:
         self.api_key = api_key
         self.grant = grant
         self.transport = transport
         self.clock = clock
         self.max_cost_usd = max_cost_usd
+        self.proxy_url = proxy_url
+        self.verify = ssl.create_default_context(cafile=ca_bundle) if ca_bundle else True
 
     def _grant(self) -> DiscoveryRightsGrant | None:
         grant = self.grant()
@@ -846,6 +919,8 @@ class ExaSearchAdapter:
         # Dispatch exceptions intentionally escape: Runtime must fence uncertain charge.
         async with httpx.AsyncClient(
             transport=self.transport,
+            proxy=self.proxy_url,
+            verify=self.verify,
             trust_env=False,
             follow_redirects=False,
             timeout=20,
@@ -1041,14 +1116,7 @@ class ResearchToolProvider:
                 ):
                     raise SourceDenied("Cached source lineage or retention invalid")
                 async with asyncio.timeout(self.inspection.timeout_seconds):
-                    async with httpx.AsyncClient(
-                        transport=self.inspection.transport,
-                        verify=True,
-                        trust_env=False,
-                        follow_redirects=False,
-                        timeout=self.inspection.timeout_seconds,
-                        headers={"Accept-Encoding": "identity"},
-                    ) as client:
+                    async with self.inspection.http_client() as client:
                         for url, rights_ref in zip(
                             result_inspect.source_lineage,
                             result_inspect.lineage_rights_refs,
@@ -1131,14 +1199,20 @@ def create_research_tool_provider(
     discovery_grant: Callable[[], DiscoveryRightsGrant | None] = lambda: None,
     source_grants: Callable[[], tuple[SourceRightsGrant, ...]] = lambda: (),
     additional_discovery: tuple[DiscoveryAdapter, ...] = (),
+    proxy_url: str | None = None,
+    ca_bundle: str | None = None,
     capabilities: CapabilityReader | None = None,
     retention_until: Callable[[], datetime | None] = lambda: None,
 ) -> ResearchToolProvider:
     """Composition-root factory. Grants must remain live/revocable server configuration."""
     return ResearchToolProvider(
-        ExaSearchAdapter(api_key, discovery_grant),
+        ExaSearchAdapter(api_key, discovery_grant, proxy_url=proxy_url, ca_bundle=ca_bundle),
         PublicSourceInspector(
-            source_grants, capabilities=capabilities, retention_until=retention_until
+            source_grants,
+            capabilities=capabilities,
+            retention_until=retention_until,
+            proxy_url=proxy_url,
+            ca_bundle=ca_bundle,
         ),
         additional_discovery=additional_discovery,
     )

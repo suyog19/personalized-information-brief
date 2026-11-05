@@ -1,3 +1,5 @@
+**Superseded activation details:** see [basic capture/research runtime corrections](private-cloud-basic-runtime-fixes.md). Private basic mode now uses ledger + research configuration without the unrelated brief-conversation binding; old candidate pins are not adopted. The earlier design below is retained as review history.
+
 # Private cloud-dev local identity and live-provider candidate
 
 Owner-approved scope: private single-developer cloud-dev, OpenAI and Exa,

@@ -1,3 +1,5 @@
+For the undeployed private cloud-dev candidate, use the [basic capture/research activation plan](../implementation/private-cloud-basic-runtime-fixes.md): ledger + research configuration, no brief-follow-up financial binding or AWS identity. Ordinary commands below retain their existing behavior.
+
 Private cloud-dev live identity exception is an **undeployed candidate** with an explicit opt-in and immutable allocations totaling at most $10. See [scope, operator prerequisites and safeguards](../implementation/private-cloud-dev-live.md). Existing commands below keep their defaults.
 
 **25 October 2026: World review authority handoff.** New research admissions give
