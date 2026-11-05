@@ -1,3 +1,9 @@
+**5 November 2026: checkpoint-reference schema candidate.** The optional
+`research-checkpoint-references: v0.1` pin constrains evaluator checkpoint identities
+per request through ModelPort; durable schema fingerprints/accounting include it.
+Legacy pins and the exact foreign-reference veto remain unchanged.
+[Design and limits](../implementation/research-checkpoint-references-v0.1.md).
+
 **5 November 2026: Admin frontend candidate.** `Admin.tsx` composes dedicated
 configuration screens and `ExecutionTraceAdmin.tsx`. A pure `trace-model.ts` projection
 groups the existing owner-scoped trace events by execution kind/run/operation and

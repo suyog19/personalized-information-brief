@@ -1,3 +1,9 @@
+**5 November 2026: evaluator checkpoint-reference candidate.** New optional Research
+admissions constrain checkpoint identities to offered observed actions; legacy pins
+retain the previous schema and independent publication vetoes remain unchanged.
+[Scope, versioning and verification limits](../implementation/research-checkpoint-references-v0.1.md).
+No paid retest, deployment or consumer acceptance is claimed.
+
 **5 November 2026: Admin UX modernization Increment 1 candidate.** The frontend
 separates LLM Providers, Capabilities and Trace Settings from the execution explorer.
 Tracking-bound and unbound execution views retain exact attempts, pagination limits,
