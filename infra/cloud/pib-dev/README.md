@@ -1,6 +1,8 @@
 # pib-dev integration candidate
 
-Status: locally testable, independently reviewed, **not authorized or ready for AWS deployment**.
+Status: **owner-approved host-only trial completed; instance stopped**.
+The application candidate remains draft and is not authorized for deployment.
+See [actual trial resources, checks and costs](../../../docs/deployment/pib-dev-host-trial-report-20261106.md).
 
 Next: [staged first-deployment proposal](../../../docs/deployment/pib-dev-first-deployment-proposal.md)
 separates provisioning, application delivery and authenticated/funded-use gates.
