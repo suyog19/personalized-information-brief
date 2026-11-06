@@ -1,9 +1,9 @@
 # PIB DEV EC2 architecture — decision proposal v0.1
 
-Status: **PROPOSED FOR REVIEW; NOT IMPLEMENTED OR DEPLOYED**  
-Date: 2026-11-06  
-Scope: **DEV only**; no production/pilot authorization.  
-Base: PIB main at ca1084764da50f2ca06ab0e30454c2539c716149.  
+Status: **PROPOSED FOR REVIEW; NOT IMPLEMENTED OR DEPLOYED**
+Date: 2026-11-06
+Scope: **DEV only**; no production/pilot authorization.
+Base: PIB main at ca1084764da50f2ca06ab0e30454c2539c716149.
 Related: PIB #143 / PIB PR #155, Platform PR #763; cloud-development PR #153 is separate.
 
 ## Goals and operating assumptions

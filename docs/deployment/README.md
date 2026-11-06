@@ -2,7 +2,7 @@
 
 # PIB DEV on-demand EC2 deployment design pack
 
-**Status (2026-11-06): PROPOSED, DOCUMENTATION-ONLY.**  
+**Status (2026-11-06): PROPOSED, DOCUMENTATION-ONLY.**
 Nothing in this directory is proof of provisioning, secure deployment, live IAM acceptance, successful restore or realized savings.
 
 Decision context: The owner chose a **publicly reachable authenticated Consumer DEV sign-in**, a **private operator Admin UI**, one **on-demand t3a.large in Mumbai**, Docker/Compose with the existing PostgreSQL/Dapr backend, **30 GiB root + 50 GiB encrypted persistent data**, SSM administration, Caddy TLS, and minimal incremental AWS hosting cost. Existing Platform IAM and #143's cookie bridge must be preserved and integrated only after their separate gates.

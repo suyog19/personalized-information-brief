@@ -4,16 +4,16 @@ Status: **FUTURE ACCEPTANCE PLAN**, not evidence of a deployed system. This pack
 
 ## Four bounded implementation slices
 
-**A. Container and ingress packaging (offline first)**  
+**A. Container and ingress packaging (offline first)**
 Add a cloud-only Compose project/overlay, immutable backend image and independent built consumer/admin artifacts, Caddy public/private listener configuration, readiness checks and a Linux bootstrap. Leave existing local dev.py and test Compose unchanged. No AWS resource creation or paid calls. Tests should run isolated on Linux/CI.
 
-**B. Infrastructure as code (validate, do not apply)**  
+**B. Infrastructure as code (validate, do not apply)**
 Create CloudFormation DEV-only template, explicitly scoped EC2 instance profile, EBS/EIP/SG configuration, DNS/certificate plan, SSM access, tags, cost-alert proposal. Security-review any Platform trust changes separately. Run lint/validation and *review* a change set only if read-only access permits; do not execute it or modify live policy.
 
-**C. Operations and persistence (offline tests)**  
+**C. Operations and persistence (offline tests)**
 Implement version/volume identity preflight, safe drain/stop refusal, startup, consistent encrypted backup and isolated restore tests, health/logs and a preflight report with no secrets. Demonstrate simulated failure/mismatched-key/unfinished-finance cases.
 
-**D. Integration after #143 readiness (explicit new owner gate)**  
+**D. Integration after #143 readiness (explicit new owner gate)**
 Rebase/adapt #143 browser-session bridge and companion Platform #763 as approved. Test actual fixed HTTPS origin, real IAM and browser restart, and the independent Admin operator UI. Paid real capture/research requires a separate bounded campaign and funding authority. No merged/deployed claim from fixture success.
 
 Prefer independent small PRs. All slices must branch from current main or be reviewed for integration conflicts, not be stacked blindly onto draft #153/#155. Do not silently merge, deploy or provision.
