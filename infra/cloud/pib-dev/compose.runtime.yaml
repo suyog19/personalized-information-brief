@@ -6,6 +6,9 @@ services:
   postgres:
     profiles: ["release-candidate"]
     image: postgres:17.6-alpine@sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94
+    # Never silently initialize a replacement DB on a missing/empty mounted path.
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["test -s /var/lib/postgresql/data/PG_VERSION || { echo 'Uninitialized pib-dev DB refused' >&2; exit 1; }; exec /usr/local/bin/docker-entrypoint.sh postgres"]
     environment:
       POSTGRES_DB: pii_dev
       POSTGRES_USER: pii_migrator
@@ -78,11 +81,13 @@ services:
   dapr-scheduler:
     profiles: ["release-candidate"]
     image: pib-dev-dapr-scheduler:${PIB_DEV_IMAGE_TAG:?Use reviewed source SHA}
+    # Persistent Dapr scheduler identity must be established by a reviewed bootstrap.
+    entrypoint: ["/busybox", "sh", "-ec"]
+    command: ["test -s /data/.pib-scheduler-initialized || { echo 'Missing retained Dapr scheduler state' >&2; exit 1; }; exec ./scheduler --port 50007 --healthz-port 8080 --etcd-data-dir /data --override-broadcast-host-port dapr-scheduler:50007"]
     build:
       context: ../../..
       dockerfile: infra/dapr/Dockerfile
       target: scheduler
-    command: ["./scheduler", "--port", "50007", "--healthz-port", "8080", "--etcd-data-dir", "/data", "--override-broadcast-host-port", "dapr-scheduler:50007"]
     # Matches existing Compose; isolate and review container root before release.
     user: "0:0"
     volumes:
