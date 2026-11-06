@@ -43,12 +43,14 @@ autostart of this installation before the approved mount and host checks complet
 Missing state on Docker restart is refused by PostgreSQL/scheduler guards and
 encrypted-store verification; those checks cannot prove EBS identity or encryption.
 
-PR #155 owns the Consumer cookie transport and actual BrowserSession wiring;
-Platform #763 owns its shared identity changes. Neither branch is modified or
-included here. Current main's production cloud entrypoint intentionally refuses
-startup without that module. After their coordinated acceptance, re-run integration
-against the exact merged revisions, including real HTTPS Origin/CSRF/cookie and
-Admin role tests. Do not route public `/auth`, `/me` or `/api` to bypass this gate.
+The accepted #155 source revision is now included in this candidate without
+modifying its branch. Platform #763 remains a separate delivery/release gate.
+`cloudctl` always includes `compose.private.yaml`: loopback-only Consumer HTTPS
+and Admin, local TLS authority, and closed auth/API routes. Real PlatformIAM wiring
+is retained; successful live authentication remains unaccepted. See the
+[Phase 2 plan](../../../docs/deployment/pib-dev-phase2-execution.md) for host scope,
+metadata isolation, cost envelope and the unapplied workload IAM proposal.
+Public access requires a separately approved release; never bypass those gates.
 
 Only Caddy at `172.30.156.2` is trusted by Uvicorn for forwarded headers. The
 edge network reserves `.2` outside its dynamic allocation pool. Check subnet

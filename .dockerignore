@@ -34,6 +34,8 @@ src/pib/evaluation/
 !web/vitest.config.ts
 !web/src/
 !web/src/**
+!web/test-fixtures/
+!web/test-fixtures/**
 !web/public/
 !web/public/**
 consumer/node_modules/

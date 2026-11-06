@@ -32,7 +32,9 @@ AWS billing cap. Delayed billing must not be reported as zero spend.
 3. Build all six images from one committed source SHA. Transfer only a Git archive
    through an authorized SSM tunnel, verify its SHA-256 before extraction, and
    retain image IDs, source, migrations and configuration hashes in release state.
-   No copied AWS/session/provider credentials or test fixtures on the host.
+   No copied AWS/session/provider credentials or synthetic runtime server on the
+   host. Frontend compile-time test fixtures are build inputs only; final frontend
+   images contain only the static production build and Caddy configuration.
 4. `cloudctl` always includes `compose.private.yaml`. Consumer HTTPS binds only
    `127.0.0.1:18443`, Admin only `127.0.0.1:18080`; both close auth/API routes with
    503. Private Caddy uses an installation-local CA, no public ACME/DNS operation.

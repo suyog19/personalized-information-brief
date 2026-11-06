@@ -5,6 +5,7 @@ renders the real Compose model, changes only TEST state/network/port/entrypoint
 and TLS authority, and removes only its uniquely labelled resources on exit.
 """
 
+import argparse
 import http.client
 import json
 import os
@@ -34,6 +35,9 @@ def free_port():
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--private-empty", action="store_true")
+    private = parser.parse_args().private_empty
     project = "pib-cloud-test-" + uuid4().hex[:10]
     env = {
         **os.environ,
@@ -54,6 +58,7 @@ def main():
             str(CLOUD / "compose.runtime.yaml"),
             "-f",
             str(CLOUD / "compose.edge.yaml"),
+            *(["-f", str(CLOUD / "compose.private.yaml")] if private else []),
             "config",
             "--format",
             "json",
@@ -65,7 +70,9 @@ def main():
     restore_volume = project + "-restored"
     with tempfile.TemporaryDirectory(prefix="pib-cloud-test-") as directory:
         temp = Path(directory)
-        caddy = (CLOUD / "Caddyfile.consumer").read_text()
+        caddy = (
+            CLOUD / ("Caddyfile.private-consumer" if private else "Caddyfile.consumer")
+        ).read_text()
         caddy = caddy.replace(
             "tls {\n        issuer acme {\n            disable_http_challenge\n        }\n    }",
             "tls internal",
@@ -116,18 +123,26 @@ def main():
                 "read_only": True,
             }
         )
+        if private:
+            services["consumer-edge"]["volumes"] = [
+                mount
+                for mount in services["consumer-edge"]["volumes"]
+                if mount["target"] != "/etc/caddy/Caddyfile"
+                or mount["source"] == str(temp / "Caddyfile")
+            ]
         services["operator-edge"]["ports"] = [
             {"target": 8080, "published": free_port(), "host_ip": "127.0.0.1", "protocol": "tcp"}
         ]
-        services["pib-runtime"]["entrypoint"] = ["python", "/fixture/fixture_server.py"]
-        services["pib-runtime"]["volumes"].append(
-            {
-                "type": "bind",
-                "source": str(ROOT / "tests/cloud"),
-                "target": "/fixture",
-                "read_only": True,
-            }
-        )
+        if not private:
+            services["pib-runtime"]["entrypoint"] = ["python", "/fixture/fixture_server.py"]
+            services["pib-runtime"]["volumes"].append(
+                {
+                    "type": "bind",
+                    "source": str(ROOT / "tests/cloud"),
+                    "target": "/fixture",
+                    "read_only": True,
+                }
+            )
         guarded_postgres_entrypoint = services["postgres"]["entrypoint"]
         guarded_postgres_command = services["postgres"]["command"]
         guarded_scheduler_command = list(services["dapr-scheduler"]["command"])
@@ -298,7 +313,7 @@ def main():
                 "/API/v1/tracking",
                 "/%61pi/v1/tracking",
             ):
-                assert request(path)[0] == 404, path
+                assert request(path)[0] == (503 if private else 404), path
             status, body = request(
                 "/browser/_test/scope",
                 {
@@ -307,14 +322,17 @@ def main():
                     "Forwarded": "proto=http;host=evil.example",
                 },
             )
-            assert status == 200 and json.loads(body) == {
-                "scheme": "https",
-                "host": "pib-dev.suyogjoshi.com",
-            }
+            if private:
+                assert status == 503
+            else:
+                assert status == 200 and json.loads(body) == {
+                    "scheme": "https",
+                    "host": "pib-dev.suyogjoshi.com",
+                }
             assert request("/browser/me")[0] == 503
             admin = http.client.HTTPConnection("127.0.0.1", admin_port)
             admin.request("GET", "/api/v1/admin/providers")
-            assert admin.getresponse().status == 401
+            assert admin.getresponse().status == (503 if private else 401)
             admin.close()
             print(
                 "PASS: TEST HTTPS, public deny routes, proxy headers, Admin auth refusal",
@@ -324,6 +342,14 @@ def main():
                 info = json.loads(run("docker", "inspect", compose("ps", "-q", name).strip()))[0]
                 assert not info["HostConfig"]["PortBindings"], name
             assert sql("SELECT count(*) FROM pii.runs") == "0"
+            if private:
+                assert sql("SELECT count(*) FROM pii.research_programs") == "0"
+                assert sql("SELECT count(*) FROM pii.research_budget_operations") == "0"
+                print(
+                    "PASS: private empty production entrypoint; no fixture IAM or funding",
+                    flush=True,
+                )
+                return
             compose("restart", "pib-runtime", "pii-runtime-dapr")
             compose("up", "-d", "--wait", "--wait-timeout", "120")
             assert sql("SELECT count(*) FROM pii.runs") == "0"
