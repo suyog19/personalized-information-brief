@@ -25,6 +25,8 @@ def research_capability_snapshot(
     html_selection: bool = True,
     pdf_inspection: bool = True,
     checkpoint_references: bool = True,
+    quote_source_span: bool = True,
+    evidence_isolation: bool = True,
 ) -> dict[str, JsonValue]:
     """Supported optional contracts for new admissions; not another enable switch.
 
@@ -34,6 +36,8 @@ def research_capability_snapshot(
     return {
         "version": "research-capabilities-v0.1",
         "versions": {
+            **({"research-evidence-isolation": "v0.1"} if evidence_isolation else {}),
+            **({"research-quote-source-span": "v0.1"} if quote_source_span else {}),
             **({"research-checkpoint-references": "v0.1"} if checkpoint_references else {}),
             "research-correction-context": "v0.1",
             "research-evidence-gap-recovery": "v0.2",
@@ -100,6 +104,8 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 html_selection=html_selection,
                 pdf_inspection=pdf_inspection,
                 checkpoint_references=checkpoint_references,
+                quote_source_span=quote_source_span,
+                evidence_isolation=evidence_isolation,
             )
             for rendering in (False, True)
             for correction in (False, True)
@@ -109,6 +115,8 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             for html_selection in (False, True)
             for pdf_inspection in (False, True)
             for checkpoint_references in (False, True)
+            for quote_source_span in (False, True)
+            for evidence_isolation in (False, True)
         ):
             raise fail(
                 ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
@@ -122,6 +130,8 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         result.pop("html-inspection", None)
         result.pop("pdf-inspection", None)
         result.pop("research-checkpoint-references", None)
+        result.pop("research-quote-source-span", None)
+        result.pop("research-evidence-isolation", None)
         result.pop("research-correction-context", None)
         admitted = CapabilitySettings.model_validate(start.input.get("admin_capabilities", {}))
         for key, value in pinned["versions"].items():
@@ -131,6 +141,8 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 in {
                     "research-inspection-feedback",
                     "research-checkpoint-references",
+                    "research-quote-source-span",
+                    "research-evidence-isolation",
                     "html-inspection",
                     "pdf-inspection",
                     "research-evidence-gap-recovery",
