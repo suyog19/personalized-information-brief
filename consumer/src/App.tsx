@@ -515,7 +515,7 @@ export function App() {
       </a>
       <header>
         <a className="brand" href="/" onClick={(e) => link(e, '/')}>
-          Your brief <span>PIB Ãƒâ€šÃ‚Â· DEV</span>
+          Your brief <span>PIB · DEV</span>
         </a>
         <nav aria-label="Account">
           {session ? (
@@ -641,7 +641,7 @@ export function App() {
               )}
               <button disabled={busy}>
                 {busy
-                  ? 'Please waitÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦'
+                  ? 'Please wait…'
                   : requested
                     ? 'Verify code'
                     : 'Send code'}
@@ -684,7 +684,7 @@ export function App() {
             </a>
             <h2>Saved requests</h2>
             {!items ? (
-              !error && <p role="status">Loading your requestsÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦</p>
+              !error && <p role="status">Loading your requests…</p>
             ) : !items.length ? (
               <p>No saved requests yet. Start with a question of your own.</p>
             ) : (
@@ -756,7 +756,7 @@ export function App() {
                 onChange={(e) => setDraft(e.target.value)}
               />
               <button disabled={busy || uncertain || !draft.trim()}>
-                {busy ? 'Saving requestÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦' : 'Save my request'}
+                {busy ? 'Saving request…' : 'Save my request'}
               </button>
             </form>
             <p className="note">
@@ -766,7 +766,7 @@ export function App() {
           </section>
         )}
         {session && id && !view && !error && (
-          <p role="status">Loading your requestÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦</p>
+          <p role="status">Loading your request…</p>
         )}
         {session && id && !briefId && view?.state === 'working' && (
           <section role="status">
@@ -870,7 +870,7 @@ export function App() {
           </section>
         )}
       </main>
-      <footer>PIB Ãƒâ€šÃ‚Â· Local DEV preview</footer>
+      <footer>PIB · Local DEV preview</footer>
     </div>
   )
 }

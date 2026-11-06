@@ -125,7 +125,7 @@ export function Research({
           </button>
         </>
       ) : !value ? (
-        <p role="status">Checking research availabilityâ€¦</p>
+        <p role="status">Checking research availability…</p>
       ) : (
         <>
           {!run && <p>Not researched yet.</p>}

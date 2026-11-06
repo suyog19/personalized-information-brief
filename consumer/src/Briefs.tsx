@@ -102,7 +102,7 @@ export function Briefs({
       {error ? (
         <p role="alert">{error}</p>
       ) : !page ? (
-        <p role="status">Loading published briefsÃ¢â‚¬Â¦</p>
+        <p role="status">Loading published briefs…</p>
       ) : (
         <>
           {!page.briefs.length && (
@@ -123,7 +123,7 @@ export function Briefs({
                 </a>
                 <small>
                   Published {new Date(brief.published_at).toLocaleString()}
-                  {!brief.current_need && ' Ã‚Â· Earlier version of this need'}
+                  {!brief.current_need && ' · Earlier version of this need'}
                 </small>
               </li>
             ))}
@@ -272,7 +272,7 @@ export function Brief({
           </button>
         </>
       ) : !brief ? (
-        <p role="status">Checking published brief accessÃ¢â‚¬Â¦</p>
+        <p role="status">Checking published brief access…</p>
       ) : (
         <article aria-label="Published brief">
           <p className="eyebrow">Published brief</p>
