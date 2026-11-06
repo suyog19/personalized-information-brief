@@ -8,7 +8,7 @@ restore procedures. Use [the evidence report](../../../docs/deployment/pib-dev-i
 for actual results and remaining gates. Both Compose files form one project:
 `compose.runtime.yaml` plus `compose.edge.yaml`, profile `release-candidate`.
 
-The integration preserves PRs #156?#159 through merge commits. It leaves Chhotu's
+The integration preserves PRs #156-#159 through merge commits. It leaves Chhotu's
 PIB #143 / PR #155 and Platform #763 untouched. Their actual Consumer transport and
 BrowserSession wiring must be accepted and integrated before real sign-in. The
 local test substitute denies all identities and returns 503 for browser operations.

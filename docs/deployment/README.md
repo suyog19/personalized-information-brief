@@ -1,4 +1,4 @@
-**6 November 2026: non-deployed pib-dev integration candidate.** Cloud drafts #156?#159 are consolidated on a dedicated branch with Linux AMD64 packaging, isolated checks and bounded state operations. Real IAM/session integration, populated drain and restore reconciliation remain deployment gates. [Evidence and prerequisites](pib-dev-integration-evidence-20261106.md).
+**6 November 2026: non-deployed pib-dev integration candidate.** Cloud drafts #156-#159 are consolidated on a dedicated branch with Linux AMD64 packaging, isolated checks and bounded state operations. Real IAM/session integration, populated drain and restore reconciliation remain deployment gates. [Evidence and prerequisites](pib-dev-integration-evidence-20261106.md).
 
 # PIB DEV on-demand EC2 deployment design pack
 

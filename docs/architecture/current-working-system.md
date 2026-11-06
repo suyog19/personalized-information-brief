@@ -1,4 +1,4 @@
-**6 November 2026: non-deployed pib-dev integration candidate.** Cloud drafts #156?#159 are consolidated on a dedicated branch with Linux AMD64 packaging, isolated checks and bounded state operations. Real IAM/session integration, populated drain and restore reconciliation remain deployment gates. [Evidence and prerequisites](../deployment/pib-dev-integration-evidence-20261106.md).
+**6 November 2026: non-deployed pib-dev integration candidate.** Cloud drafts #156-#159 are consolidated on a dedicated branch with Linux AMD64 packaging, isolated checks and bounded state operations. Real IAM/session integration, populated drain and restore reconciliation remain deployment gates. [Evidence and prerequisites](../deployment/pib-dev-integration-evidence-20261106.md).
 
 **5 November 2026: checkpoint-reference schema candidate.** The optional
 `research-checkpoint-references: v0.1` pin constrains evaluator checkpoint identities
