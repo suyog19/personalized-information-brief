@@ -1,5 +1,7 @@
 # Quality Engineering traceability MVP v0.1
 
+6 November PIB #145: [reviewed current-reference reconciliation](pib145-registry-reconciliation-v0.1.json) updates the current RES-05 source and component-test digests for PR #154. Historical receipts, original hashes, selectors, statuses and acceptance remain unchanged.
+
 24 October Epic #117 continuation: [manual registry reconciliation](epic117-registry-reconciliation-v0.1.json)
 updates twelve current whole-file references across four reviewed source/test files.
 Only current static coverage reports are regenerated. Historical evidence, RES-05

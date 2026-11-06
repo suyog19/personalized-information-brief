@@ -2242,6 +2242,8 @@ class ResearchExecution:
             )
             return StepResult(working_state=working, result_ref="fulfilment-result:" + run_ref)
         agent = ResearchAgent(
+            evidence_isolation=optional_versions.get("research-evidence-isolation") == "v0.1",
+            quote_source_span=optional_versions.get("research-quote-source-span") == "v0.1",
             quote_reference_repair=optional_versions.get("research-reference-repair") == "v0.2",
             reference_repair=optional_versions.get("research-reference-repair") in {"v0.1", "v0.2"},
             specialization=specialization,
@@ -2977,6 +2979,38 @@ class ResearchExecution:
                     },
                 ),
             )
+        if agent.quote_reconciliations:
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":review:quote-reconciliation",
+                    actor="application",
+                    kind="research.quote-reconciliation",
+                    summary="Exact source-span reconciliation recorded for independent review.",
+                    occurred_at=utc_now(),
+                    data={
+                        "version": "v0.1",
+                        "fingerprint": fingerprint(agent.quote_reconciliations),
+                    },
+                ),
+            )
+        if agent.evidence_isolation_context:
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":review:evidence-isolation",
+                    actor="application",
+                    kind="research.evidence-isolation",
+                    summary="Evidence isolation recorded for independent review.",
+                    occurred_at=utc_now(),
+                    data={
+                        "version": "v0.1",
+                        "fingerprint": fingerprint(agent.evidence_isolation_context),
+                    },
+                ),
+            )
         review_event = await self.sessions.event(
             principal,
             run_ref,
@@ -3011,6 +3045,8 @@ class ResearchExecution:
                 intent,
                 proposal,
                 sources,
+                quote_reconciliations=tuple(agent.quote_reconciliations),
+                evidence_isolation_context=agent.evidence_isolation_context,
                 advisory=context.advisory,
                 focused_scope=launch.focused_scope,
                 operation_ref=action_ref + ":review",

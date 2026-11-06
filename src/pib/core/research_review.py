@@ -106,6 +106,12 @@ class SufficiencyWorldReviewResponseV06(WorldResearchReviewResponseV06):
 
 
 class IndependentResearchReview(ResearchReviewResponse):
+    evidence_isolation_fingerprint: str | None = Field(
+        default=None, pattern=r"^[a-f0-9]{64}$", exclude_if=lambda value: value is None
+    )
+    quote_reconciliation_fingerprint: str | None = Field(
+        default=None, pattern=r"^[a-f0-9]{64}$", exclude_if=lambda value: value is None
+    )
     sufficiency: SufficiencyReview | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -256,6 +262,8 @@ def review_fingerprint(
     personalization_context_fingerprint: str | None = None,
     focused_scope: FocusedInvestigationScope | None = None,
     investigation_fingerprint: str | None = None,
+    quote_reconciliation_fingerprint: str | None = None,
+    evidence_isolation_fingerprint: str | None = None,
 ) -> str:
     payload = {
         "intent": intent.model_dump(mode="json"),
@@ -267,6 +275,10 @@ def review_fingerprint(
     if investigation_fingerprint is not None:
         payload["sufficiency_version"] = SUFFICIENCY_VERSION
         payload["investigation_fingerprint"] = investigation_fingerprint
+    if quote_reconciliation_fingerprint is not None:
+        payload["quote_reconciliation_fingerprint"] = quote_reconciliation_fingerprint
+    if evidence_isolation_fingerprint is not None:
+        payload["evidence_isolation_fingerprint"] = evidence_isolation_fingerprint
     if historical_context_fingerprint is not None:
         payload["historical_context_fingerprint"] = historical_context_fingerprint
     if personalization_context_fingerprint is not None:
@@ -423,6 +435,8 @@ def validate_publication_review(
         else "v0.5",
         focused_scope=focused_scope,
         investigation_fingerprint=review.investigation_fingerprint,
+        quote_reconciliation_fingerprint=review.quote_reconciliation_fingerprint,
+        evidence_isolation_fingerprint=review.evidence_isolation_fingerprint,
     ):
         raise ValueError("independent review is stale or mismatched")
     if review.assessed_at < proposal.outcome.evaluated_at:
