@@ -34,7 +34,7 @@ def main() -> None:
         if args.part in {"all", "python"}:
             for command in (("ruff", "check", "."), ("ruff", "format", "--check", "."), ("mypy",)):
                 execute(sys.executable, "-m", *command)
-            execute(sys.executable, "-m", "pytest", "tests/unit", "tests/evaluation")
+            execute(sys.executable, "-m", "pytest", "tests/unit", "tests/evaluation", "tests/cloud")
             execute(
                 sys.executable,
                 "-m",

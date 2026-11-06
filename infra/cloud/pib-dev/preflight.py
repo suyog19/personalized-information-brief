@@ -32,6 +32,10 @@ def preflight(
     min_available_bytes: int = 2 * 1024**3,
 ) -> None:
     """Reject wrong/missing state without even attempting to reconstruct it."""
+    if (data_root / "RESTORE-QUARANTINED").exists():
+        raise ValueError(
+            "Restored installation remains quarantined; independent reconciliation required"
+        )
     if not data_root.is_absolute() or data_root.is_symlink() or not data_root.is_dir():
         raise ValueError("Encrypted data root must be an existing absolute directory")
     if require_mount and not os.path.ismount(data_root):
@@ -69,6 +73,11 @@ def preflight(
         candidate = data_root / name
         if candidate.is_symlink() or not candidate.is_file() or candidate.stat().st_size == 0:
             raise ValueError(f"Missing retained {name}; no automatic reinitialization")
+    if (data_root / "postgres/PG_VERSION").read_text().strip() != "17":
+        raise ValueError("PostgreSQL major version mismatch")
+    scheduler = data_root / "dapr-scheduler/default-dapr-scheduler-server-0/dapr-0.1/member"
+    if not (scheduler / "snap/db").is_file() or not any((scheduler / "wal").glob("*.wal")):
+        raise ValueError("Missing retained scheduler database/WAL; no reinitialization")
     key = data_root / "provider-key/master.key"
     if stat.S_IMODE(key.stat().st_mode) & 0o077:
         raise ValueError("Provider encryption key permissions are too broad")

@@ -3,12 +3,11 @@
 Tests do not call AWS or prove CloudFormation/AWS runtime acceptance.
 """
 
-from copy import deepcopy
 import importlib.util
 import json
-from pathlib import Path
 import unittest
-
+from copy import deepcopy
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCATION = ROOT / "infra" / "cloud" / "pib-dev" / "cloudformation"
@@ -72,20 +71,38 @@ class PibDevIaCGuardrails(unittest.TestCase):
     def test_refuses_platform_iam_grant_without_review(self) -> None:
         candidate = deepcopy(template())
         role = candidate["Resources"]["InstanceManagementRole"]["Properties"]
-        role["Policies"] = [{
-            "PolicyName": "premature-platform-access",
-            "PolicyDocument": {"Statement": [{
-                "Effect": "Allow", "Action": "*", "Resource": "*"
-            }]}
-        }]
+        role["Policies"] = [
+            {
+                "PolicyName": "premature-platform-access",
+                "PolicyDocument": {
+                    "Statement": [{"Effect": "Allow", "Action": "*", "Resource": "*"}]
+                },
+            }
+        ]
         with self.assertRaises(ValueError):
             module.validate(candidate)
 
+    def test_refuses_authority_and_attachment_rebinding(self) -> None:
+        mutations = (
+            ("InstanceProfile", "Roles", ["Administrator"]),
+            ("DevInstance", "IamInstanceProfile", "unreviewed"),
+            ("DataVolumeAttachment", "InstanceId", "i-unreviewed"),
+            (
+                "InstanceManagementRole",
+                "ManagedPolicyArns",
+                [{"Fn::Sub": "arbitrary:iam::aws:policy/AmazonSSMManagedInstanceCore"}],
+            ),
+        )
+        for resource, field, value in mutations:
+            with self.subTest(resource=resource, field=field):
+                candidate = deepcopy(template())
+                candidate["Resources"][resource]["Properties"][field] = value
+                with self.assertRaises(ValueError):
+                    module.validate(candidate)
+
     def test_refuses_unreviewed_services_and_userdata(self) -> None:
         candidate = deepcopy(template())
-        candidate["Resources"]["UnapprovedDB"] = {
-            "Type": "AWS::RDS::DBInstance", "Properties": {}
-        }
+        candidate["Resources"]["UnapprovedDB"] = {"Type": "AWS::RDS::DBInstance", "Properties": {}}
         with self.assertRaises(ValueError):
             module.validate(candidate)
         candidate = deepcopy(template())

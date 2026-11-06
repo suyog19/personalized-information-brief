@@ -3,9 +3,9 @@
 These tests do not replace a Caddy parser, a Docker build, browser HTTPS tests,
 a live IAM review, or an approved deployed access-control assessment.
 """
-from pathlib import Path
-import unittest
 
+import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 EDGE = ROOT / "infra" / "cloud" / "pib-dev"
@@ -19,7 +19,7 @@ class PibDevCloudEdgeContract(unittest.TestCase):
         compose = self.read("compose.edge.yaml")
         self.assertIn("name: pib-dev", compose)
         self.assertEqual(compose.count('profiles: ["release-candidate"]'), 2)
-        self.assertIn("external: true", compose)
+        self.assertIn("ip_range: 172.30.156.8/29", compose)
         self.assertIn("PIB_DEV_IMAGE_TAG:?", compose)
         self.assertIn("PIB_DEV_DATA_ROOT:?", compose)
 
@@ -59,7 +59,7 @@ class PibDevCloudEdgeContract(unittest.TestCase):
         self.assertIn("target: /data", compose)
         self.assertIn("target: /config", compose)
         self.assertEqual(compose.count("create_host_path: false"), 2)
-        self.assertIn('"80:80"', compose)
+        self.assertNotIn('"80:80"', compose)
         self.assertIn('"443:443"', compose)
 
 

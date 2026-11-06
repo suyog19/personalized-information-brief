@@ -1,0 +1,124 @@
+# pib-dev local candidate operations
+
+No command here authorizes AWS creation, host deployment, IAM or DNS changes,
+existing-data migration, model calls or merge. Use the isolated TEST runner now;
+the host commands below describe the future approved installation.
+
+## Build and verification
+
+From the repository root, build Linux AMD64 images with one reviewed source-SHA tag:
+
+```bash
+docker build --platform linux/amd64 -t pib-dev-runtime:<sha> .
+docker build --platform linux/amd64 -f infra/cloud/pib-dev/Dockerfile.consumer -t pib-dev-consumer-edge:<sha> .
+docker build --platform linux/amd64 -f infra/cloud/pib-dev/Dockerfile.admin -t pib-dev-admin-edge:<sha> .
+docker build --platform linux/amd64 -f infra/dapr/Dockerfile --target placement -t pib-dev-dapr-placement:<sha> .
+docker build --platform linux/amd64 -f infra/dapr/Dockerfile --target scheduler -t pib-dev-dapr-scheduler:<sha> .
+docker build --platform linux/amd64 -f infra/dapr/Dockerfile --target sidecar -t pib-dev-dapr-sidecar:<sha> .
+```
+
+For disposable local verification, use `integration` as the tag instead. Build
+`tests/cloud/Dockerfile.verify` as `pib-cloud-verify:integration`, then run
+`python tests/cloud/run_docker.py`. This uses only uniquely named TEST volumes,
+loopback ports, the existing unavailable model and a deny-only IAM substitute.
+The HTTPS CA is local TEST-only. The Product API and Dapr worker are real; the
+probe under `/browser/_test/scope` exists only in the mounted test file. The image
+does not include that file. Other browser routes return 503. No successful login,
+cookie persistence or real semantic quality is established.
+
+## Host prerequisites and compatibility
+
+Python 3.11, Linux AMD64 Docker Engine/Compose v2 with volume-subpath support,
+`findmnt`, root operator access, an independently verified encrypted EBS filesystem,
+its exact UUID and all six reviewed images are required. The data root must be a
+dedicated empty mountpoint; existing filesystem metadata such as `lost+found` must
+be addressed in the separately approved mount procedure, never silently deleted.
+The script never formats or mounts a device. Do not use an owner's existing DEV
+files, credentials, volumes or ledger. Root access and Docker access are privileged.
+
+Commands share a host-wide lock outside backup state and reject an existing project
+bound to a different PostgreSQL path. Only `cloudctl.py` is the host entrypoint;
+direct Compose invocation bypasses host preflight. Do not enable Docker daemon
+autostart of this installation before the approved mount and host checks complete.
+Missing state on Docker restart is refused by PostgreSQL/scheduler guards and
+encrypted-store verification; those checks cannot prove EBS identity or encryption.
+
+PR #155 owns the Consumer cookie transport and actual BrowserSession wiring;
+Platform #763 owns its shared identity changes. Neither branch is modified or
+included here. Current main's production cloud entrypoint intentionally refuses
+startup without that module. After their coordinated acceptance, re-run integration
+against the exact merged revisions, including real HTTPS Origin/CSRF/cookie and
+Admin role tests. Do not route public `/auth`, `/me` or `/api` to bypass this gate.
+
+Only Caddy at `172.30.156.2` is trusted by Uvicorn for forwarded headers. The
+edge network reserves `.2` outside its dynamic allocation pool. Check subnet
+availability on the future host. Public ingress is 443 only with TLS-ALPN ACME;
+HTTP redirects and HTTP challenges are disabled. Actual issuance/renewal is unrun.
+Admin binds only `127.0.0.1:18080`; it still requires Platform bearer/ADMIN checks.
+SSM transport has not been exercised. Backend services publish no host ports.
+
+IMDSv2 hop limit two is insufficient container isolation. Before granting workload
+permissions, separately review and test host metadata egress restrictions for
+Consumer/Admin and all other containers, including IPv6, while allowing only the
+intended backend credential path. The current CloudFormation role grants SSM only;
+it cannot yet authorize PIB workload actions. No SSO caches or static AWS keys.
+
+## Explicit first initialization and restart
+
+After separate host/deployment approval, invoke as root:
+
+```bash
+python3 infra/cloud/pib-dev/cloudctl.py initialize --root <mount> --filesystem-uuid <uuid> --installation <id> --tag <sha>
+python3 infra/cloud/pib-dev/cloudctl.py preflight --root <mount> --filesystem-uuid <uuid> --installation <id> --tag <sha>
+python3 infra/cloud/pib-dev/cloudctl.py start --root <mount> --filesystem-uuid <uuid> --installation <id> --tag <sha>
+```
+
+Initialize creates one retained installation identity, three independent random
+database passwords, and the existing encrypted store/key. It initializes PostgreSQL
+and the scheduler, applies existing append-only migrations/grants and uses the
+existing empty-knowledge initializer. It stops stateful services and records image
+IDs and migration hashes in `release.json`. It imports no keys, programmes or funds.
+Partial failure is not automatically repaired or retried; preserve all state.
+
+Start refuses a changed image inventory/source tag/migration set before migrations
+or worker startup. Upgrades/rollback need a separate reviewed backup and rollout;
+changing the tag is not an upgrade mechanism. Protect `deployment.env`, Docker
+inspection/configuration output and operator logs. Docker logs rotate at 10 MiB × 3
+per service; do not log OTP, bearer, provider keys, private contents or model bodies.
+
+## Stop, encrypted backup and quarantined restore
+
+`safe-stop-empty` closes both ingress services, refuses any Runtime run, tracking
+record, research programme or budget operation, or any acceptance/research file,
+then gracefully stops worker and state services. It is deliberately a no-execution,
+no-funding installation control. On refusal, ingress stays closed and workers keep
+running. It never cancels work, releases money or stops EC2. Populated operation
+requires a reviewed admission/recurrence drain and uncertain-charge reconciliation;
+there is no universal safe-stop claim or scheduled StopInstances job.
+
+`backup` requires all project containers exited/created (paused, restarting, running,
+dead or unknown states refuse), matching installation preflight, and an independent
+32-byte random backup key in a 0600 file outside the installation. Supply `--archive`
+and `--key` in addition to the common arguments. The archive is AES-256-GCM protected
+and includes PostgreSQL, scheduler, provider key/store, finance/configuration,
+authority, release and certificate state. Never commit backups or keys. Keep the
+backup key separately protected. Destination must be outside the installation,
+on protected encrypted operator storage. Export to an approved encrypted off-host
+destination before calling it disaster protection. No remote storage is provisioned.
+
+Temporary plaintext tar data stays on the verified encrypted installation filesystem;
+allow free space for a complete additional archive. Output is exclusive and fsynced;
+on interrupted backup preserve the failed file and use a new filename. Record its
+SHA-256, byte size, release revision, completion time and owner-approved retention.
+No automatic retention deletion is implemented or authorized.
+
+`restore` requires a separate host with no `pib-dev` containers and a fresh empty
+verified mountpoint. Supply the archive and independent key. Authentication and
+member/path validation precede extraction; no links/special files are accepted.
+A durable quarantine marker is established before extraction, ownership is retained,
+and knowledge authority is invalidated. It starts no worker. Preflight/start reject
+the restored installation. An isolated operator may inspect PostgreSQL to verify
+identity/schema/retained records. Existing knowledge policy expressly forbids
+self-certification of populated restores. Independent reconciliation and an approved
+release procedure are required before serving any restored data; never remove the
+marker as a shortcut. No new retention or consent authority is introduced.

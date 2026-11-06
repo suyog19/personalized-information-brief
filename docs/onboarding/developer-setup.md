@@ -1,3 +1,5 @@
+**6 November 2026: non-deployed pib-dev integration candidate.** Cloud drafts #156?#159 are consolidated on a dedicated branch with Linux AMD64 packaging, isolated checks and bounded state operations. Real IAM/session integration, populated drain and restore reconciliation remain deployment gates. [Evidence and prerequisites](../deployment/pib-dev-integration-evidence-20261106.md).
+
 **5 November 2026: Admin UX Increment 1 candidate.** After normal authenticated
 sign-in, Administration opens the existing provider editor. Use Monitoring / LLM
 Execution Explorer and Configuration / LLM Providers, Capabilities, Trace Settings.

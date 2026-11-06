@@ -8,7 +8,6 @@ import importlib
 import os
 from collections.abc import Mapping
 
-
 EXPECTED = {
     "PIB_DEPLOYMENT_ENVIRONMENT": "DEV",
     "PIB_DEV_LAUNCHER": "1",

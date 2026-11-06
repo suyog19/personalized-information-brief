@@ -6,12 +6,11 @@ No AWS, provider, Docker, IAM, platform or database service is accessed.
 import importlib.util
 import json
 import os
-from pathlib import Path
 import stat
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
-
 
 ROOT = Path(__file__).resolve().parents[2]
 CLOUD = ROOT / "infra" / "cloud" / "pib-dev"
@@ -72,6 +71,7 @@ class CloudBootstrapContract(unittest.TestCase):
                 bootstrap.require_browser_bridge()
 
 
+@unittest.skipUnless(os.name == "posix", "Linux filesystem contract")
 class PersistentRootContract(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
@@ -82,7 +82,8 @@ class PersistentRootContract(unittest.TestCase):
         (self.root / "installation.json").write_text(
             json.dumps(
                 {"schema_version": 1, "environment": "pib-dev", "installation_id": "owned-test"}
-            ), encoding="utf-8"
+            ),
+            encoding="utf-8",
         )
         (self.root / "provider-credentials/.identity").write_bytes(b"synthetic-marker")
         key = self.root / "provider-key/master.key"
@@ -90,11 +91,14 @@ class PersistentRootContract(unittest.TestCase):
         key.chmod(stat.S_IRUSR | stat.S_IWUSR)
         (self.root / "postgres/PG_VERSION").write_text("17")
         (self.root / "dapr-scheduler/.pib-scheduler-initialized").write_text("retained")
+        scheduler = self.root / "dapr-scheduler/default-dapr-scheduler-server-0/dapr-0.1/member"
+        (scheduler / "snap").mkdir(parents=True)
+        (scheduler / "wal").mkdir()
+        (scheduler / "snap/db").write_bytes(b"synthetic-db")
+        (scheduler / "wal/1.wal").write_bytes(b"synthetic-wal")
 
     def verify(self) -> None:
-        preflight.preflight(
-            self.root, "owned-test", require_mount=False, min_available_bytes=0
-        )
+        preflight.preflight(self.root, "owned-test", require_mount=False, min_available_bytes=0)
 
     def test_complete_retained_boundary_passes(self) -> None:
         self.verify()
@@ -107,7 +111,12 @@ class PersistentRootContract(unittest.TestCase):
             self.verify()
 
     def test_partial_or_missing_key_postgres_and_scheduler_refuse(self) -> None:
-        for name in ("provider-key/master.key", "provider-credentials/.identity", "postgres/PG_VERSION", "dapr-scheduler/.pib-scheduler-initialized"):
+        for name in (
+            "provider-key/master.key",
+            "provider-credentials/.identity",
+            "postgres/PG_VERSION",
+            "dapr-scheduler/.pib-scheduler-initialized",
+        ):
             with self.subTest(name=name):
                 path = self.root / name
                 old = path.read_bytes()
@@ -116,7 +125,6 @@ class PersistentRootContract(unittest.TestCase):
                     self.verify()
                 path.write_bytes(old)
         (self.root / "dapr-scheduler/.pib-scheduler-initialized").unlink()
-        (self.root / "dapr-scheduler").rmdir()
         with self.assertRaises(ValueError):
             self.verify()
 
@@ -146,7 +154,7 @@ class CloudComposeContract(unittest.TestCase):
         self.assertIn("name: pib-dev-internal", manifest)
         self.assertIn("internal: true", manifest)
         self.assertIn("name: pib-dev-edge", manifest)
-        self.assertIn("external: true", manifest)
+        self.assertIn("ip_range: 172.30.156.8/29", manifest)
         self.assertIn("pib.bootstrap.cloud_dev", manifest)
         self.assertIn("PIB_DEV_PROVIDERS: simulated", manifest)
         self.assertIn("PIB_DEV_AUTH: platform", manifest)
@@ -159,8 +167,13 @@ class CloudComposeContract(unittest.TestCase):
         manifest = (CLOUD / "compose.runtime.yaml").read_text(encoding="utf-8")
         self.assertGreaterEqual(manifest.count("create_host_path: false"), 7)
         for resource in (
-            "/postgres", "/dapr-scheduler", "/provider-credentials",
-            "/provider-key", "/knowledge-authority", "/acceptance", "/research"
+            "/postgres",
+            "/dapr-scheduler",
+            "/provider-credentials",
+            "/provider-key",
+            "/knowledge-authority",
+            "/acceptance",
+            "/research",
         ):
             self.assertIn(resource, manifest)
         self.assertIn("condition: service_completed_successfully", manifest)

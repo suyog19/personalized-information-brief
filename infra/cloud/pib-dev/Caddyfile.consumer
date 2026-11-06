@@ -1,8 +1,14 @@
 {
     admin off
+    auto_https disable_redirects
 }
 
 pib-dev.suyogjoshi.com {
+    tls {
+        issuer acme {
+            disable_http_challenge
+        }
+    }
     encode zstd gzip
 
     header {
@@ -23,6 +29,7 @@ pib-dev.suyogjoshi.com {
             header_up X-Forwarded-Host pib-dev.suyogjoshi.com
             header_up -Forwarded
             header_up -X-Real-IP
+            header_up -X-Forwarded-For
         }
     }
 

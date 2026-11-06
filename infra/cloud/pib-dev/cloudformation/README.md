@@ -1,4 +1,6 @@
-# pib-dev — CloudFormation infrastructure proposal (NOT APPLIED)
+**Integration validation update:** cfn-lint 1.60.0 (Mumbai schema) and exact permission/resource guardrails now pass offline. No AWS ValidateTemplate, IAM simulation, change set or apply was performed. See [integration evidence](../../../../docs/deployment/pib-dev-integration-evidence-20261106.md).
+
+# pib-dev â€” CloudFormation infrastructure proposal (NOT APPLIED)
 
 **DRAFT ONLY.** This template is for source review and offline validation. It does not authorize any AWS provisioning, deployment or paid execution.
 

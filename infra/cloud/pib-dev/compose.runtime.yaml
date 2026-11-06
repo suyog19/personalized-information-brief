@@ -1,9 +1,14 @@
-# PIB DEV backend-only, deliberately NOT a complete deployed environment.
+# Backend half of the unified pib-dev candidate; pair with compose.edge.yaml.
 # All services require --profile release-candidate. No public host ports.
 # Do not use until independent #143/Platform, IAM, volume and AWS gates pass.
 name: pib-dev
+x-logging: &bounded-logs
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
 services:
   postgres:
+    logging: *bounded-logs
+    platform: linux/amd64
     profiles: ["release-candidate"]
     image: postgres:17.6-alpine@sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94
     # Never silently initialize a replacement DB on a missing/empty mounted path.
@@ -13,14 +18,15 @@ services:
       POSTGRES_DB: pii_dev
       POSTGRES_USER: pii_migrator
       POSTGRES_PASSWORD: ${PIB_DEV_POSTGRES_PASSWORD:?Set from protected deployment environment}
-      PIB_APP_PASSWORD: ${PIB_DEV_POSTGRES_PASSWORD:?Set from protected deployment environment}
+      PIB_APP_PASSWORD: ${PIB_DEV_APP_PASSWORD:?Protected app credential}
+      PIB_DAPR_PASSWORD: ${PIB_DEV_DAPR_PASSWORD:?Protected Dapr credential}
     volumes:
       - type: bind
         source: ${PIB_DEV_DATA_ROOT:?Verify encrypted EBS mount}/postgres
         target: /var/lib/postgresql/data
         bind: {create_host_path: false}
       - type: bind
-        source: ../../../infra/postgres/init.sh
+        source: ./init.sh
         target: /docker-entrypoint-initdb.d/01-pii.sh
         read_only: true
     networks: [pib-dev-internal]
@@ -32,6 +38,8 @@ services:
     restart: unless-stopped
 
   secret-check:
+    logging: *bounded-logs
+    platform: linux/amd64
     profiles: ["release-candidate"]
     image: pib-dev-runtime:${PIB_DEV_IMAGE_TAG:?Use reviewed source SHA}
     pull_policy: never
@@ -50,6 +58,8 @@ services:
     restart: "no"
 
   migrate:
+    logging: *bounded-logs
+    platform: linux/amd64
     profiles: ["release-candidate"]
     image: pib-dev-runtime:${PIB_DEV_IMAGE_TAG:?Use reviewed source SHA}
     pull_policy: never
@@ -63,6 +73,8 @@ services:
     restart: "no"
 
   dapr-placement:
+    logging: *bounded-logs
+    platform: linux/amd64
     profiles: ["release-candidate"]
     image: pib-dev-dapr-placement:${PIB_DEV_IMAGE_TAG:?Use reviewed source SHA}
     build:
@@ -79,11 +91,13 @@ services:
     restart: unless-stopped
 
   dapr-scheduler:
+    logging: *bounded-logs
+    platform: linux/amd64
     profiles: ["release-candidate"]
     image: pib-dev-dapr-scheduler:${PIB_DEV_IMAGE_TAG:?Use reviewed source SHA}
     # Persistent Dapr scheduler identity must be established by a reviewed bootstrap.
     entrypoint: ["/busybox", "sh", "-ec"]
-    command: ["test -s /data/.pib-scheduler-initialized || { echo 'Missing retained Dapr scheduler state' >&2; exit 1; }; exec ./scheduler --port 50007 --healthz-port 8080 --etcd-data-dir /data --override-broadcast-host-port dapr-scheduler:50007"]
+    command: ["test -s /data/.pib-scheduler-initialized && test -d /data/default-dapr-scheduler-server-0/dapr-0.1/member || { echo 'Missing retained Dapr scheduler state' >&2; exit 1; }; exec ./scheduler --port 50007 --healthz-port 8080 --etcd-data-dir /data --override-broadcast-host-port dapr-scheduler:50007"]
     build:
       context: ../../..
       dockerfile: infra/dapr/Dockerfile
@@ -104,6 +118,8 @@ services:
     restart: unless-stopped
 
   pii-runtime-dapr:
+    logging: *bounded-logs
+    platform: linux/amd64
     profiles: ["release-candidate"]
     image: pib-dev-dapr-sidecar:${PIB_DEV_IMAGE_TAG:?Use reviewed source SHA}
     build:
@@ -112,7 +128,7 @@ services:
       target: sidecar
     command: ["./daprd", "--app-id", "pii-runtime", "--dapr-http-port", "3500", "--dapr-grpc-port", "50001", "--resources-path", "/components", "--placement-host-address", "dapr-placement:50006", "--scheduler-host-address", "dapr-scheduler:50007"]
     environment:
-      PIB_DAPR_POSTGRES_DSN: host=postgres port=5432 user=pii_dapr password=${PIB_DEV_POSTGRES_PASSWORD:?Protected deployment environment} dbname=pii_dev sslmode=disable
+      PIB_DAPR_POSTGRES_DSN: host=postgres port=5432 user=pii_dapr password=${PIB_DEV_DAPR_PASSWORD:?Protected Dapr credential} dbname=pii_dev sslmode=disable
     volumes:
       - type: bind
         source: ../../../infra/dapr/components
@@ -131,6 +147,8 @@ services:
     restart: unless-stopped
 
   pib-runtime:
+    logging: *bounded-logs
+    platform: linux/amd64
     profiles: ["release-candidate"]
     image: pib-dev-runtime:${PIB_DEV_IMAGE_TAG:?Use reviewed source SHA}
     build:
@@ -144,12 +162,13 @@ services:
       PIB_DEV_INSTANCE: ${PIB_DEV_INSTALLATION_ID:?Use retained private installation ID}
       PIB_DEV_AUTH: platform
       PIB_DEV_PROVIDERS: simulated
+      FORWARDED_ALLOW_IPS: 172.30.156.2
       PIB_BROWSER_ORIGIN: https://pib-dev.suyogjoshi.com
       PIB_IAM_BASE_URL: https://api-dev.suyogjoshi.com
       AWS_REGION: ap-south-1
       AWS_DEFAULT_REGION: ap-south-1
       # Intentionally no copied AWS keys, AWS session or disabled IMDS.
-      PIB_POSTGRES_DSN: postgresql://pii_app:${PIB_DEV_POSTGRES_PASSWORD:?Protected deployment environment}@postgres:5432/pii_dev
+      PIB_POSTGRES_DSN: postgresql://pii_app:${PIB_DEV_APP_PASSWORD:?Protected app credential}@postgres:5432/pii_dev
       PIB_DAPR_HOST: pii-runtime-dapr
       PIB_DAPR_PORT: "50001"
       PIB_DAPR_HTTP_URL: http://pii-runtime-dapr:3500
@@ -216,4 +235,7 @@ networks:
     internal: true
   pib-dev-edge:
     name: pib-dev-edge
-    external: true
+    ipam:
+      config:
+        - subnet: 172.30.156.0/28
+          ip_range: 172.30.156.8/29

@@ -1,3 +1,5 @@
+**6 November 2026: non-deployed pib-dev integration candidate.** Cloud drafts #156?#159 are consolidated on a dedicated branch with Linux AMD64 packaging, isolated checks and bounded state operations. Real IAM/session integration, populated drain and restore reconciliation remain deployment gates. [Evidence and prerequisites](docs/deployment/pib-dev-integration-evidence-20261106.md).
+
 **5 November 2026: Admin UX Increment 1 candidate.** Dedicated configuration screens
 and an LLM Execution Explorer provide information-need, journey and call inspection
 using existing read-only APIs. Accounting sources remain separate; the reported
