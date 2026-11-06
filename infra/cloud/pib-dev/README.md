@@ -2,6 +2,9 @@
 
 Status: locally testable, independently reviewed, **not authorized or ready for AWS deployment**.
 
+Next: [staged first-deployment proposal](../../../docs/deployment/pib-dev-first-deployment-proposal.md)
+separates provisioning, application delivery and authenticated/funded-use gates.
+
 Use [OPERATIONS.md](OPERATIONS.md) for the unified build, compatibility boundary,
 initialization, preflight, restart, bounded stop, encrypted backup and quarantined
 restore procedures. Use [the evidence report](../../../docs/deployment/pib-dev-integration-evidence-20261106.md)

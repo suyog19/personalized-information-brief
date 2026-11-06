@@ -2,6 +2,9 @@
 
 # PIB DEV on-demand EC2 deployment design pack
 
+Current convergence plan: [first deployment, staged gates, permissions and rollback](pib-dev-first-deployment-proposal.md).
+It supersedes the earlier all-before-provisioning checklist; #160 remains draft.
+
 **Status (2026-11-06): PROPOSED, DOCUMENTATION-ONLY.**
 Nothing in this directory is proof of provisioning, secure deployment, live IAM acceptance, successful restore or realized savings.
 

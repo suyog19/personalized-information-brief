@@ -143,6 +143,11 @@ peak memory, backup scratch headroom or CPU-credit behavior on an 8-GiB EC2.
 
 ## Costs and pre-provisioning actions
 
+Ordering update: the [staged first-deployment proposal](pib-dev-first-deployment-proposal.md)
+supersedes the historical all-before-provisioning list below. Actual instance/TLS/IAM
+acceptance follows separately authorized provisioning/deployment; recorded evidence
+and the unproven populated-state limitations are unchanged.
+
 Public AWS catalogs checked 6 November 2026; estimates in USD, before tax/free-tier
 credits. Existing Platform usage is additional. No account billing lookup was made.
 
