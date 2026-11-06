@@ -1,0 +1,42 @@
+{
+    admin off
+}
+
+# Operator-only. Host publishes this service to 127.0.0.1, never public ENI.
+# Access with an authorized AWS SSM port-forwarding session.
+:8080 {
+    encode zstd gzip
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+        X-Frame-Options DENY
+        X-Robots-Tag "noindex, nofollow"
+        Cache-Control "private, no-store"
+    }
+
+    @auth path /auth/* /me
+    handle @auth {
+        reverse_proxy https://api-dev.suyogjoshi.com {
+            header_up Host api-dev.suyogjoshi.com
+            header_up -Forwarded
+        }
+    }
+
+    @api path /api/*
+    handle @api {
+        reverse_proxy pib-runtime:8000 {
+            header_up -Forwarded
+        }
+    }
+
+    @blocked path_regexp (?i)^/(?:browser|v0[.]1|healthz|metrics|debug)(?:/|$)
+    handle @blocked {
+        respond "Not found" 404
+    }
+
+    handle {
+        root * /srv/admin
+        try_files {path} /index.html
+        file_server
+    }
+}
