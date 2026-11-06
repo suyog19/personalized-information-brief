@@ -182,8 +182,9 @@ async def exercise_failed_research_rerun():
         assert old.json()["status"] == "FAILED"
         old_launch = await research.sessions.launch(principal, predecessor)
         new_launch = await research.sessions.launch(principal, successor_id)
-        assert old_launch.start.input["research_capabilities"] != (
-            new_launch.start.input["research_capabilities"]
+        assert (
+            old_launch.start.input["research_capabilities"]
+            != (new_launch.start.input["research_capabilities"])
         )
 
 

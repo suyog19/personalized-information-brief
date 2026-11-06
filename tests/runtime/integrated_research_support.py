@@ -644,7 +644,11 @@ class ResearchModel(TestModel):
         findings, assessments, brief_findings = [], [], []
         if observations:
             source = (
-                next(item for item in observations if item["source_url"] == "https://source.example/measurement")
+                next(
+                    item
+                    for item in observations
+                    if item["source_url"] == "https://source.example/measurement"
+                )
                 if self.isolation_mode
                 else observations[0]
             )
