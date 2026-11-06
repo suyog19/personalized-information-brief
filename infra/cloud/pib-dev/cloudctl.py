@@ -84,6 +84,8 @@ def compose(*args: str, env: dict[str, str], overlay: str | None = None) -> str:
         str(HERE / "compose.runtime.yaml"),
         "-f",
         str(HERE / "compose.edge.yaml"),
+        "-f",
+        str(HERE / "compose.private.yaml"),
     ]
     if overlay:
         command.extend(["-f", overlay])
@@ -160,6 +162,16 @@ def release_identity(tag: str, filesystem_uuid: str) -> dict:
     return {
         "source_tag": tag,
         "filesystem_uuid": filesystem_uuid,
+        "configuration": {
+            name: hashlib.sha256((HERE / name).read_bytes()).hexdigest()
+            for name in (
+                "compose.runtime.yaml",
+                "compose.edge.yaml",
+                "compose.private.yaml",
+                "Caddyfile.private-consumer",
+                "Caddyfile.private-admin",
+            )
+        },
         "images": dict(zip(names, [image["Id"] for image in images], strict=True)),
         "migrations": {
             path.name: hashlib.sha256(path.read_bytes()).hexdigest()
