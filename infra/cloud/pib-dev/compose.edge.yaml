@@ -1,0 +1,43 @@
+# EDGE-ONLY release candidate: backend Compose/IAM are integrated separately.
+# Nothing launches without --profile release-candidate and the explicit
+# approved image tag, existing network, and verified mounted EBS path.
+name: pib-dev
+services:
+  consumer-edge:
+    profiles: ["release-candidate"]
+    image: pib-dev-consumer-edge:${PIB_DEV_IMAGE_TAG:?Specify an approved immutable release tag}
+    build:
+      context: ../../..
+      dockerfile: infra/cloud/pib-dev/Dockerfile.consumer
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - type: bind
+        source: ${PIB_DEV_DATA_ROOT:?Verify encrypted data EBS and set root}/caddy/data
+        target: /data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${PIB_DEV_DATA_ROOT:?Verify encrypted data EBS and set root}/caddy/config
+        target: /config
+        bind:
+          create_host_path: false
+    networks: [pib-dev-edge]
+    restart: unless-stopped
+
+  operator-edge:
+    profiles: ["release-candidate"]
+    image: pib-dev-admin-edge:${PIB_DEV_IMAGE_TAG:?Specify an approved immutable release tag}
+    build:
+      context: ../../..
+      dockerfile: infra/cloud/pib-dev/Dockerfile.admin
+    ports:
+      - "127.0.0.1:18080:8080"
+    networks: [pib-dev-edge]
+    restart: unless-stopped
+
+networks:
+  pib-dev-edge:
+    name: pib-dev-edge
+    external: true

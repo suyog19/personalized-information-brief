@@ -1,0 +1,67 @@
+"""Offline structural safety checks for the optional pib-dev edge scaffold.
+
+These tests do not replace a Caddy parser, a Docker build, browser HTTPS tests,
+a live IAM review, or an approved deployed access-control assessment.
+"""
+from pathlib import Path
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[2]
+EDGE = ROOT / "infra" / "cloud" / "pib-dev"
+
+
+class PibDevCloudEdgeContract(unittest.TestCase):
+    def read(self, filename: str) -> str:
+        return (EDGE / filename).read_text(encoding="utf-8")
+
+    def test_name_and_explicit_opt_in(self) -> None:
+        compose = self.read("compose.edge.yaml")
+        self.assertIn("name: pib-dev", compose)
+        self.assertEqual(compose.count('profiles: ["release-candidate"]'), 2)
+        self.assertIn("external: true", compose)
+        self.assertIn("PIB_DEV_IMAGE_TAG:?", compose)
+        self.assertIn("PIB_DEV_DATA_ROOT:?", compose)
+
+    def test_public_edge_does_not_expose_direct_auth_or_runtime(self) -> None:
+        consumer = self.read("Caddyfile.consumer")
+        self.assertIn("pib-dev.suyogjoshi.com", consumer)
+        self.assertIn("@browser path /browser/*", consumer)
+        self.assertIn("reverse_proxy pib-runtime:8000", consumer)
+        self.assertIn("header_up X-Forwarded-Proto https", consumer)
+        self.assertIn("(?i)^/(?:api|auth|me|v0[.]1|admin|healthz|metrics|debug)", consumer)
+        self.assertIn('respond "Not found" 404', consumer)
+        self.assertNotIn("reverse_proxy https://api-dev.suyogjoshi.com", consumer)
+        self.assertIn('Cache-Control "private, no-store"', consumer)
+
+    def test_private_admin_has_loopback_only_host_binding(self) -> None:
+        compose = self.read("compose.edge.yaml")
+        admin = self.read("Caddyfile.admin")
+        self.assertIn('"127.0.0.1:18080:8080"', compose)
+        self.assertIn(":8080 {", admin)
+        self.assertIn("@api path /api/*", admin)
+        self.assertIn("https://api-dev.suyogjoshi.com", admin)
+        self.assertIn("(?i)^/(?:browser|v0[.]1|healthz|metrics|debug)", admin)
+
+    def test_independent_static_builds_and_no_dev_servers(self) -> None:
+        consumer = self.read("Dockerfile.consumer")
+        admin = self.read("Dockerfile.admin")
+        self.assertIn("COPY consumer/ ./", consumer)
+        self.assertNotIn("COPY web/", consumer)
+        self.assertIn("RUN npm run build", consumer)
+        self.assertIn("COPY web/ ./", admin)
+        self.assertNotIn("COPY consumer/", admin)
+        self.assertIn("RUN npm run build:admin", admin)
+        self.assertNotIn("npm run dev", consumer + admin)
+
+    def test_certificate_data_requires_preexisting_persistent_mount(self) -> None:
+        compose = self.read("compose.edge.yaml")
+        self.assertIn("target: /data", compose)
+        self.assertIn("target: /config", compose)
+        self.assertEqual(compose.count("create_host_path: false"), 2)
+        self.assertIn('"80:80"', compose)
+        self.assertIn('"443:443"', compose)
+
+
+if __name__ == "__main__":
+    unittest.main()

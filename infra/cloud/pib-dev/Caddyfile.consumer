@@ -1,0 +1,41 @@
+{
+    admin off
+}
+
+pib-dev.suyogjoshi.com {
+    encode zstd gzip
+
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+        X-Frame-Options DENY
+        X-Robots-Tag "noindex, nofollow"
+        Cache-Control "private, no-store"
+    }
+
+    # Only the #143 bridge may exchange consumer auth/research requests.
+    # The bridge itself enforces the final exact API/CSRF/identity allowlist.
+    @browser path /browser/*
+    handle @browser {
+        reverse_proxy pib-runtime:8000 {
+            header_up Host pib-dev.suyogjoshi.com
+            header_up X-Forwarded-Proto https
+            header_up X-Forwarded-Host pib-dev.suyogjoshi.com
+            header_up -Forwarded
+            header_up -X-Real-IP
+        }
+    }
+
+    # NEVER expose raw platform OTP responses, backend bearer endpoints,
+    # Runtime controls, administrative or debugging routes.
+    @blocked path_regexp (?i)^/(?:api|auth|me|v0[.]1|admin|healthz|metrics|debug)(?:/|$)
+    handle @blocked {
+        respond "Not found" 404
+    }
+
+    handle {
+        root * /srv/consumer
+        try_files {path} /index.html
+        file_server
+    }
+}

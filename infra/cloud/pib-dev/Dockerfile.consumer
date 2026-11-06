@@ -1,0 +1,13 @@
+# Independent PIB Consumer static build; release pinning (including image digests)
+# must be completed before AWS rollout.
+FROM node:24-bookworm-slim AS consumer-build
+WORKDIR /build
+COPY consumer/package.json consumer/package-lock.json ./
+RUN npm ci
+COPY consumer/ ./
+RUN npm run build
+
+FROM caddy:2.11.7-alpine AS consumer-edge
+COPY --from=consumer-build /build/dist/ /srv/consumer/
+COPY infra/cloud/pib-dev/Caddyfile.consumer /etc/caddy/Caddyfile
+EXPOSE 80 443
