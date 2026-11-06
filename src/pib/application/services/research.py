@@ -9,6 +9,7 @@ from pib.application.capabilities import CapabilityReader, DisabledCapabilities
 from pib.application.models import ProductError, TrackingRecord
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.ports import TrackingRepository
+from pib.application.research_capabilities import component_versions
 from pib.application.services.briefs import BriefApplicationService
 from pib.application.world import WorldKnowledge
 from pib.core.errors import ErrorCategory, PortError
@@ -116,6 +117,24 @@ class ResearchApplicationService:
         self.program, self.versions = program, versions
         self.briefs, self.final_briefs = briefs, final_briefs
 
+    def _recovery_versions(self, start: StartRequest) -> dict[str, str]:
+        if self.research_capabilities is None:
+            return {}
+        prospective = start.model_copy(
+            update={
+                "input": {
+                    **start.input,
+                    "research_capabilities": self.research_capabilities,
+                }
+            }
+        )
+        versions = component_versions(prospective)
+        return {
+            key: versions[key]
+            for key in ("research-quote-source-span", "research-evidence-isolation")
+            if versions.get(key) == "v0.1"
+        }
+
     def _rerun_eligible(
         self, launch: ResearchLaunch, runtime: Any, financial: ResearchFinancialStatus
     ) -> bool:
@@ -142,6 +161,18 @@ class ResearchApplicationService:
                 before.capability_versions.get("platform-iam")
                 != after.capability_versions.get("platform-iam")
             )
+        try:
+            previous_components = component_versions(launch.start)
+            recovery_versions = self._recovery_versions(launch.start)
+        except PortError:
+            return False
+        if any(
+            previous_components.get(key) not in (None, version)
+            for key, version in recovery_versions.items()
+        ):
+            return False
+        if any(previous_components.get(key) is None for key in recovery_versions):
+            return True
         if any(
             after.capability_versions.get(key)
             and before.capability_versions.get(key) != after.capability_versions.get(key)
@@ -310,6 +341,11 @@ class ResearchApplicationService:
         )
         recovered = await self.sessions.launch(principal, run_ref)
         if recovered is not None:
+            if (
+                rerun_of is not None
+                and recovered.start.input.get("research_capabilities") != self.research_capabilities
+            ):
+                raise ProductError("CONFLICT")
             if await self.sessions.runtime_record(principal, run_ref) is None:
                 await self.orchestrator.start_research(recovered.start)
             return await self.read(principal, identity, run_ref)
@@ -340,6 +376,10 @@ class ResearchApplicationService:
         launch = await self.sessions.admit(
             principal, ResearchLaunch(admission=admission, start=start, program=self.program)
         )
+        if rerun_of is not None and launch.start.input.get("research_capabilities") != (
+            self.research_capabilities
+        ):
+            raise ProductError("CONFLICT")
         existing = await self.sessions.runtime_record(principal, run_ref)
         if existing is None:
             await self.orchestrator.start_research(launch.start)
