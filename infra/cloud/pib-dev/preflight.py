@@ -55,10 +55,17 @@ def preflight(
     ):
         raise ValueError("Mismatched private installation identity")
     for name in DIRS:
-        candidate = data_root / name
-        if candidate.is_symlink() or not candidate.is_dir():
-            raise ValueError(f"Missing or unsafe retained {name} directory")
-    for name in ("provider-credentials/.identity", "provider-key/master.key", "postgres/PG_VERSION"):
+        candidate = data_root
+        for component in Path(name).parts:
+            candidate = candidate / component
+            if candidate.is_symlink() or not candidate.is_dir():
+                raise ValueError(f"Missing or unsafe retained {name} directory")
+    for name in (
+        "provider-credentials/.identity",
+        "provider-key/master.key",
+        "postgres/PG_VERSION",
+        "dapr-scheduler/.pib-scheduler-initialized",
+    ):
         candidate = data_root / name
         if candidate.is_symlink() or not candidate.is_file() or candidate.stat().st_size == 0:
             raise ValueError(f"Missing retained {name}; no automatic reinitialization")
