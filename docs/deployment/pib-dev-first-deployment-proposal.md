@@ -2,6 +2,9 @@
 
 Status: proposal only, 6 November 2026. #160 remains the single draft candidate.
 No provisioning, merge, deployment, IAM/DNS change or spending is authorized here.
+
+Read-only account preflight is now complete: see the [host-only trial decision](pib-dev-host-trial-decision-20261106.md)
+for actual inventory, bound-input digests, permission checks and prepared #155 patch.
 This staged checklist supersedes the ordering of gates in the earlier design/evidence
 documents; their recorded results and limitations remain unchanged.
 

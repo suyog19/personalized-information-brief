@@ -5,6 +5,8 @@
 Current convergence plan: [first deployment, staged gates, permissions and rollback](pib-dev-first-deployment-proposal.md).
 It supersedes the earlier all-before-provisioning checklist; #160 remains draft.
 
+Current decision: [read-only account preflight and host-only GO/HOLD](pib-dev-host-trial-decision-20261106.md).
+
 **Status (2026-11-06): PROPOSED, DOCUMENTATION-ONLY.**
 Nothing in this directory is proof of provisioning, secure deployment, live IAM acceptance, successful restore or realized savings.
 
