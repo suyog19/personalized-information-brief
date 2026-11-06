@@ -1,0 +1,13 @@
+# Independent PIB Admin static build. Operator access is restricted by
+# loopback host publishing and an AWS SSM operator tunnel, not by obscurity.
+FROM node:24-bookworm-slim AS admin-build
+WORKDIR /build
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+COPY web/ ./
+RUN npm run build:admin
+
+FROM caddy:2.11.7-alpine AS operator-edge
+COPY --from=admin-build /build/dist-admin/ /srv/admin/
+COPY infra/cloud/pib-dev/Caddyfile.admin /etc/caddy/Caddyfile
+EXPOSE 8080
