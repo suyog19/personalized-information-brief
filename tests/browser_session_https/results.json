@@ -1,0 +1,14 @@
+{
+  "passed": 8,
+  "checks": [
+    "actual HTTPS OTP bridge strips token and persists secure HttpOnly cookie",
+    "reload restores session through actual cookie bridge",
+    "browser process close and persistent-profile reopen restores saved deep link",
+    "second tab restores same profile and sign-out clears both",
+    "missing or hostile Origin POST rejected over HTTPS",
+    "revoked authority rejected on next protected request",
+    "disabled authority rejected on next protected request",
+    "failed logout retains cookie and reload blocks restore until retry"
+  ],
+  "boundary": "Real local HTTPS and Chromium persistent profile; synthetic authority/product fixture, self-signed certificate accepted in test context. Not DEV acceptance."
+}

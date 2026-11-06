@@ -1,10 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ApiError, request } from './api'
-import type { Answer, Question, Session, Tracking, User } from './api'
+import type { Answer, Question, Session, Tracking } from './api'
 import { Research } from './Research'
 import { Brief, Briefs } from './Briefs'
 
+const logoutKey = 'pib-consumer-logout-pending-v1'
+function logoutPending() {
+  try { return localStorage.getItem(logoutKey) === '1' } catch { return false }
+}
+function hasSessionStorage() {
+  try {
+    const key = 'pib-consumer-session-storage-probe'
+    localStorage.setItem(key, '1')
+    const available = localStorage.getItem(key) === '1'
+    localStorage.removeItem(key)
+    return available
+  } catch { return false }
+}
 const pendingKey = 'pib-consumer-create-unacknowledged-v1'
 const resourcePath = (id: string) => `/following/${id}`
 const idAt = (path: string) =>
@@ -121,7 +134,11 @@ export function App() {
   const [email, setEmail] = useState(''),
     [otp, setOtp] = useState('')
   const [requested, setRequested] = useState(false)
-  const verified = useRef<Session | null>(null)
+  const otpVerified = useRef(false)
+  const [restoring, setRestoring] = useState(true)
+  const [logoutRetry, setLogoutRetry] = useState(logoutPending)
+  const logoutBlocked = useRef(logoutPending())
+  const channel = useRef<BroadcastChannel | null>(null)
   const [draft, setDraft] = useState('')
   const [items, setItems] = useState<Tracking[] | null>(null)
   const [view, setView] = useState<Tracking | null>(null)
@@ -140,7 +157,7 @@ export function App() {
   function clearProtected() {
     generation.current++
     locked.current = false
-    verified.current = null
+    otpVerified.current = false
     setSession(null)
     setView(null)
     setItems(null)
@@ -197,22 +214,91 @@ export function App() {
       setError('')
       setReload((n) => n + 1)
     }
-    function revalidate() {
-      if (document.visibilityState === 'visible') {
-        setView(null)
-        setItems(null)
-        setReload((n) => n + 1)
-      }
-    }
     addEventListener('popstate', back)
-    addEventListener('focus', revalidate)
-    document.addEventListener('visibilitychange', revalidate)
     return () => {
       removeEventListener('popstate', back)
+    }
+  }, [])
+  useEffect(() => {
+    let alive = true
+    const controller = new AbortController()
+    async function restore() {
+      if (!navigator.locks) {
+        setRestoring(false)
+        setError('This browser cannot securely coordinate sign-in. Use a browser with Web Locks support over HTTPS.')
+        return
+      }
+      if (!hasSessionStorage()) {
+        setRestoring(false)
+        setError('This browser must allow site storage to safely coordinate sign-out. Enable site storage and try again.')
+        return
+      }
+      if (locked.current || logoutBlocked.current || logoutPending()) {
+        setRestoring(false)
+        return
+      }
+      const current = ++generation.current
+      setSession(null); setView(null); setItems(null); setRestoring(true)
+      try {
+        const next = await request<Session>('/me', undefined, controller.signal)
+        if (!alive || current !== generation.current || logoutBlocked.current) return
+        if (next.user.status !== 'ACTIVE' || !next.user.roles.includes('USER')) throw new ApiError(403)
+        setSession(next); setLogin(false); setError('')
+      } catch (cause) {
+        if (!alive || current !== generation.current) return
+        clearProtected()
+        if (!(cause instanceof ApiError && cause.status === 401))
+          setError('Your sign-in could not be confirmed. Please try again.')
+        else setLogin(location.pathname !== '/')
+      } finally {
+        if (alive) setRestoring(false)
+      }
+    }
+    function revalidate() {
+      if (document.visibilityState === 'visible') void restore()
+    }
+    function invalidate(pending: boolean) {
+      logoutBlocked.current = pending
+      setLogoutRetry(pending)
+      clearProtected(); setLogin(false); setRestoring(false)
+    }
+    function storage(event: StorageEvent) {
+      if (event.key === logoutKey) invalidate(event.newValue === '1')
+    }
+    if (typeof BroadcastChannel !== 'undefined') {
+      channel.current = new BroadcastChannel('pib-consumer-session-v1')
+      channel.current.onmessage = (event: MessageEvent) => {
+        if (event.data === 'logout-pending') invalidate(true)
+        else if (event.data === 'signed-out') invalidate(false)
+        else if (event.data === 'signed-in') void restore()
+      }
+    }
+    addEventListener('focus', revalidate)
+    addEventListener('pageshow', revalidate)
+    addEventListener('storage', storage)
+    document.addEventListener('visibilitychange', revalidate)
+    void restore()
+    return () => {
+      alive = false; controller.abort(); channel.current?.close(); channel.current = null
       removeEventListener('focus', revalidate)
+      removeEventListener('pageshow', revalidate)
+      removeEventListener('storage', storage)
       document.removeEventListener('visibilitychange', revalidate)
     }
   }, [])
+  useEffect(() => {
+    if (!session) return
+    let timer: ReturnType<typeof setTimeout>
+    function checkExpiry() {
+      const remaining = Date.parse(session!.session.expiresAt) - Date.now()
+      if (!Number.isFinite(remaining) || remaining <= 0) {
+        clearProtected()
+        setError('Your sign-in has expired. Please sign in again.')
+      } else timer = setTimeout(checkExpiry, Math.min(remaining, 2147483647))
+    }
+    checkExpiry()
+    return () => clearTimeout(timer)
+  }, [session])
   useEffect(() => {
     if (path === '/' && !session && !login) return
     main.current?.querySelector<HTMLElement>('h1')?.focus()
@@ -227,7 +313,6 @@ export function App() {
         if (id) {
           const next = await request<Tracking>(
             `/api/v1/tracking/${id}`,
-            session!.accessToken,
             undefined,
             controller.signal
           )
@@ -238,7 +323,6 @@ export function App() {
         } else {
           const next = await request<{ items: Tracking[] }>(
             '/api/v1/tracking',
-            session!.accessToken,
             undefined,
             controller.signal
           )
@@ -260,30 +344,40 @@ export function App() {
   }, [session, id, path, reload])
   async function signIn(event: FormEvent) {
     event.preventDefault()
-    if (locked.current) return
+    if (locked.current || logoutBlocked.current) return
+    if (!navigator.locks) {
+      setError('This browser cannot securely coordinate sign-in. Use a browser with Web Locks support over HTTPS.')
+      return
+    }
+    if (!hasSessionStorage()) {
+      setError('This browser must allow site storage to safely coordinate sign-out. Enable site storage and try again.')
+      return
+    }
     locked.current = true
     setBusy(true)
     setError('')
     const current = generation.current
     try {
       if (!requested) {
-        await request('/auth/otp/request', undefined, { emailId: email })
+        await request('/auth/otp/request', { emailId: email })
         if (current === generation.current) setRequested(true)
       } else {
-        const next =
-          verified.current ||
-          (await request<Session>('/auth/otp/verify', undefined, {
-            emailId: email,
-            otp
-          }))
-        if (current !== generation.current) return
-        verified.current = next
-        const me = await request<{ user: User }>('/me', next.accessToken)
-        if (current !== generation.current) return
-        if (me.user.status !== 'ACTIVE' || !me.user.roles.includes('USER'))
-          throw new ApiError(403)
-        setSession({ accessToken: next.accessToken, user: me.user })
-        verified.current = null
+        if (!navigator.locks) throw new Error('Browser session locking unavailable')
+        await navigator.locks.request('pib-consumer-session-mutation-v1', async () => {
+          if (current !== generation.current || logoutBlocked.current || logoutPending()) return
+          if (!otpVerified.current) {
+            await request<Session>('/auth/otp/verify', { emailId: email, otp })
+            otpVerified.current = true
+          }
+          if (current !== generation.current || logoutBlocked.current || logoutPending()) return
+          const next = await request<Session>('/me')
+          if (current !== generation.current || logoutBlocked.current || logoutPending()) return
+          if (next.user.status !== 'ACTIVE' || !next.user.roles.includes('USER')) throw new ApiError(403)
+          setSession(next)
+          otpVerified.current = false
+          channel.current?.postMessage('signed-in')
+          setLogin(false)
+        })
         setOtp('')
         setEmail('')
         setLogin(false)
@@ -291,13 +385,14 @@ export function App() {
     } catch (cause) {
       if (current === generation.current) {
         if (cause instanceof ApiError && [401, 403].includes(cause.status)) {
-          verified.current = null
+          otpVerified.current = false
           setRequested(false)
           setOtp('')
         }
         setError(
           cause instanceof ApiError && cause.status === 429
             ? 'Please wait before requesting another code.'
+            : !navigator.locks ? 'This browser cannot securely coordinate sign-in. Use a browser with Web Locks support over HTTPS.'
             : 'Sign-in could not be completed. Check your account or code and try again.'
         )
       }
@@ -320,7 +415,6 @@ export function App() {
     try {
       const next = await request<Tracking>(
         '/api/v1/tracking',
-        session.accessToken,
         { message: draft }
       )
       if (!/^trk_[a-f0-9]{32}$/.test(next.id))
@@ -361,7 +455,6 @@ export function App() {
     try {
       await request(
         `/api/v1/tracking/${id}/responses`,
-        session.accessToken,
         value
       )
       if (current === generation.current) {
@@ -378,25 +471,26 @@ export function App() {
     }
   }
   async function signOut() {
-    if (!session || locked.current) return
-    const token = session.accessToken
-    // Clear protected state immediately, including if logout transport fails.
-    clearProtected()
-    setLogin(false)
-    setError('')
-    history.replaceState(null, '', '/')
-    setPath('/')
-    locked.current = true
-    setBusy(true)
+    if (locked.current) return
+    logoutBlocked.current = true
+    try { localStorage.setItem(logoutKey, '1') } catch { /* This tab still remains locked. */ }
+    setLogoutRetry(true)
+    clearProtected(); setRestoring(false); setLogin(false); setError('')
+    channel.current?.postMessage('logout-pending')
+    locked.current = true; setBusy(true)
     try {
-      await request('/auth/logout', token, {})
+      if (!navigator.locks) throw new Error('Browser session locking unavailable')
+      await navigator.locks.request('pib-consumer-session-mutation-v1', async () => {
+        await request('/auth/logout', {})
+      })
+      logoutBlocked.current = false
+      try { localStorage.removeItem(logoutKey) } catch { /* Retry remains safe after reload. */ }
+      setLogoutRetry(false)
+      channel.current?.postMessage('signed-out')
     } catch {
-      setError(
-        'Signed out on this page. Platform sign-out could not be confirmed. Sign in again to retry it.'
-      )
+      setError('Platform sign-out could not be confirmed. Retry sign-out to revoke this browser session.')
     } finally {
-      locked.current = false
-      setBusy(false)
+      locked.current = false; setBusy(false)
     }
   }
   function link(event: React.MouseEvent<HTMLAnchorElement>, next: string) {
@@ -417,7 +511,7 @@ export function App() {
       </a>
       <header>
         <a className="brand" href="/" onClick={(e) => link(e, '/')}>
-          Your brief <span>PIB · DEV</span>
+          Your brief <span>PIB Ãƒâ€šÃ‚Â· DEV</span>
         </a>
         <nav aria-label="Account">
           {session ? (
@@ -433,13 +527,15 @@ export function App() {
               </button>
             </>
           ) : (
-            <button disabled={busy} onClick={() => setLogin(true)}>
+            <button disabled={busy || restoring || logoutRetry} onClick={() => setLogin(true)}>
               Sign in
             </button>
           )}
         </nav>
       </header>
       <main id="main" ref={main} tabIndex={-1} aria-busy={busy}>
+        {restoring && <p role="status">Checking your sign-in.</p>}
+        {logoutRetry && <section><h1>Finish signing out</h1><p>Protected content is hidden. Platform revocation is still required.</p><button disabled={busy} onClick={() => void signOut()}>Retry sign-out</button></section>}
         {error && (
           <div role="alert">
             <p>{error}</p>
@@ -458,7 +554,7 @@ export function App() {
             )}
           </div>
         )}
-        {!session && !login && (
+        {!session && !login && !restoring && !logoutRetry && (
           <section>
             <p className="eyebrow">A little clarity for your world</p>
             <h1 tabIndex={-1}>
@@ -503,13 +599,13 @@ export function App() {
             </aside>
           </section>
         )}
-        {!session && login && (
+        {!session && login && !restoring && !logoutRetry && (
           <section>
             <h1 tabIndex={-1}>{requested ? 'Check your email' : 'Sign in'}</h1>
             <p>Use your authorized Platform DEV IAM account.</p>
             <p className="note">
-              This local DEV app keeps sign-in in memory. Refreshing requires
-              another sign-in; saved request links reopen after sign-in.
+              This browser stays signed in for up to 30 days from sign-in, unless
+              you sign out or access is revoked. Saved links reopen with current permissions.
             </p>
             <form onSubmit={(e) => void signIn(e)}>
               <label htmlFor="email">Email</label>
@@ -541,7 +637,7 @@ export function App() {
               )}
               <button disabled={busy}>
                 {busy
-                  ? 'Please wait…'
+                  ? 'Please waitÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦'
                   : requested
                     ? 'Verify code'
                     : 'Send code'}
@@ -551,7 +647,7 @@ export function App() {
               <button
                 disabled={busy}
                 onClick={() => {
-                  verified.current = null
+                  otpVerified.current = false
                   setRequested(false)
                   setOtp('')
                   setError('')
@@ -563,7 +659,7 @@ export function App() {
             <button
               disabled={busy}
               onClick={() => {
-                verified.current = null
+                otpVerified.current = false
                 setLogin(false)
                 setRequested(false)
                 setOtp('')
@@ -584,7 +680,7 @@ export function App() {
             </a>
             <h2>Saved requests</h2>
             {!items ? (
-              !error && <p role="status">Loading your requests…</p>
+              !error && <p role="status">Loading your requestsÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦</p>
             ) : !items.length ? (
               <p>No saved requests yet. Start with a question of your own.</p>
             ) : (
@@ -656,7 +752,7 @@ export function App() {
                 onChange={(e) => setDraft(e.target.value)}
               />
               <button disabled={busy || uncertain || !draft.trim()}>
-                {busy ? 'Saving request…' : 'Save my request'}
+                {busy ? 'Saving requestÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦' : 'Save my request'}
               </button>
             </form>
             <p className="note">
@@ -666,7 +762,7 @@ export function App() {
           </section>
         )}
         {session && id && !view && !error && (
-          <p role="status">Loading your request…</p>
+          <p role="status">Loading your requestÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦</p>
         )}
         {session && id && !briefId && view?.state === 'working' && (
           <section role="status">
@@ -729,7 +825,6 @@ export function App() {
             <Research
               key={`${id}-${view.etag}`}
               id={id}
-              token={session.accessToken}
               etag={view.etag}
               onDenied={handleError}
               refreshItem={() => {
@@ -739,7 +834,6 @@ export function App() {
             />
             <Briefs
               id={id}
-              token={session.accessToken}
               onDenied={handleError}
               navigate={navigate}
             />
@@ -758,7 +852,6 @@ export function App() {
           <Brief
             key={`${id}-${briefId}`}
             id={id}
-            token={session.accessToken}
             briefId={briefId}
             onDenied={handleError}
             navigate={navigate}
@@ -773,7 +866,7 @@ export function App() {
           </section>
         )}
       </main>
-      <footer>PIB · Local DEV preview</footer>
+      <footer>PIB Ãƒâ€šÃ‚Â· Local DEV preview</footer>
     </div>
   )
 }

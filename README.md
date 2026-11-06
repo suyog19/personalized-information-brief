@@ -630,3 +630,9 @@ The [Research/Brief follow-up](docs/implementation/consumer-research-brief.md) a
 conditional real Product API research and exact published-brief reading. Live
 end-to-end acceptance remains blocked by the empty signed-in account and absence
 of an approved funded capture/research journey; fixture tests are reported separately.
+# Persistent consumer sign-in candidate
+
+Issue #143's secure browser-session implementation and remaining DEV acceptance
+gates are documented in [the delivery note](docs/implementation/issue-143-persistent-browser-session.md).
+The independent consumer requires a trusted same-origin HTTPS bridge; plain HTTP
+Vite alone cannot establish Secure-cookie persistence.

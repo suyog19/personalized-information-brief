@@ -1,6 +1,6 @@
 // Product API v0.1 browser projection only. No Runtime or vendor contracts.
 export type User = { emailId: string; status: string; roles: string[] }
-export type Session = { accessToken: string; user: User }
+export type Session = { user: User; session: { expiresAt: string } }
 export type Question = {
   id: string
   text: string
@@ -33,26 +33,12 @@ export class ApiError extends Error {
     super('Request failed')
   }
 }
-function origin(value: string | undefined) {
-  if (!value) return ''
-  const url = new URL(value)
-  if (
-    url.protocol !== 'https:' ||
-    url.username ||
-    url.password ||
-    url.pathname !== '/' ||
-    url.search ||
-    url.hash
-  )
-    throw new Error('API origin must be an HTTPS origin')
-  return url.origin
-}
-// One configured ingress routes /auth and /me to Platform, /api to PIB.
-// Default same-origin transport avoids inventing cross-origin IAM policy.
-const apiOrigin = origin(import.meta.env.VITE_PIB_API_ORIGIN)
+// Browser authority is exclusively the same-origin HTTP-only cookie bridge.
+const configuredOrigin = import.meta.env.VITE_PIB_API_ORIGIN
+if (configuredOrigin && new URL(configuredOrigin).origin !== location.origin)
+  throw new Error('Consumer session bridge must be same-origin')
 export async function request<T>(
   path: string,
-  token?: string,
   body?: unknown,
   signal?: AbortSignal,
   options?: { etag?: string }
@@ -63,14 +49,13 @@ export async function request<T>(
     )
   )
     throw new Error('Unsupported consumer route')
-  const response = await fetch(apiOrigin + path, {
+  const response = await fetch('/browser' + path, {
     method: body === undefined ? 'GET' : 'POST',
     cache: 'no-store',
-    credentials: 'omit',
+    credentials: 'same-origin',
     redirect: 'error',
     signal,
     headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options?.etag ? { 'If-Match': options.etag } : {}),
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' })
     },

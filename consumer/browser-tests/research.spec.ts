@@ -87,9 +87,10 @@ async function fixture(
   const writes: { path: string; body: unknown; etag?: string }[] = [],
     unexpected: string[] = [],
     reads: string[] = []
+  let authenticated = false
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url()),
-      path = url.pathname,
+      path = url.pathname.replace(/^\/browser(?=\/)/, ''),
       method = route.request().method()
     if (url.origin !== new URL(test.info().project.use.baseURL!).origin) {
       unexpected.push(url.origin)
@@ -114,17 +115,13 @@ async function fixture(
     let body: unknown = {},
       status = 200
     const headers: Record<string, string> = {}
-    if (path === '/auth/otp/request' || path === '/auth/logout') body = {}
-    else if (path === '/auth/otp/verify')
-      body = { accessToken: 'synthetic-fixture-token' }
-    else if (path === '/me')
-      body = {
-        user: {
-          emailId: 'fixture@example.test',
-          roles: ['USER'],
-          status: 'ACTIVE'
-        }
-      }
+    if (path === '/auth/otp/request') body = {}
+    else if (path === '/auth/logout') { authenticated = false; body = {} }
+    else if (path === '/auth/otp/verify') { authenticated = true; body = { user: { emailId: 'owner@example.test', status: 'ACTIVE', roles: ['USER'] }, session: { expiresAt: '2099-01-01T00:00:00Z' } } }
+    else if (path === '/me') {
+      status = authenticated ? 200 : 401
+      body = authenticated ? { user: { emailId: 'owner@example.test', status: 'ACTIVE', roles: ['USER'] }, session: { expiresAt: '2099-01-01T00:00:00Z' } } : {}
+    }
     else if (path === '/api/v1/tracking') body = { items: [saved] }
     else if (path === `/api/v1/tracking/${id}`) {
       body = saved
@@ -348,7 +345,7 @@ test('withheld and partial research never render a draft as a published brief', 
     page.getByRole('article', { name: 'Published brief', exact: true })
   ).toHaveCount(0)
 })
-test('published brief list and exact deep link preserve citations, qualifications and refresh/relogin', async ({
+test('published brief list and exact deep link preserve citations, qualifications and session restoration', async ({
   page
 }) => {
   await page.setViewportSize({ width: 360, height: 900 })
@@ -382,16 +379,7 @@ test('published brief list and exact deep link preserve citations, qualification
     fullPage: true
   })
   await page.reload()
-  await expect(
-    page.getByText('A qualified supported summary.', { exact: true })
-  ).toHaveCount(0)
-  await page.getByLabel('Email', { exact: true }).fill('fixture@example.test')
-  await page.getByRole('button', { name: 'Send code', exact: true }).click()
-  await page.getByLabel('Email code').fill('123456')
-  await page.getByRole('button', { name: 'Verify code', exact: true }).click()
-  await expect(
-    page.getByText('A qualified supported summary.', { exact: true })
-  ).toBeVisible()
+  await expect(page.getByText('A qualified supported summary.', { exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Back to saved request' }).click()
   await page.goBack()
   await expect(

@@ -630,6 +630,12 @@ def main(*, local_developer: bool = False) -> None:
     # psycopg's async Windows transport needs SelectorEventLoop. Uvicorn accepts
     # a factory; run its server in the same explicitly selected loop.
     surface: Any = api
+    if browser_origin := os.environ.get("PIB_BROWSER_ORIGIN"):
+        if not isinstance(authentication, PlatformIAM):
+            raise ValueError("Browser sessions require real Platform IAM")
+        from pib.api.browser_session import BrowserSession
+
+        surface = BrowserSession(surface, origin=browser_origin, iam_base_url=base_url)
     if local_developer and os.environ["PIB_DEV_AUTH"] == "synthetic":
         from pib.bootstrap.developer_auth import LocalLogin
 

@@ -35,9 +35,10 @@ async function fixture(
   let state = 'working',
     reads = 0,
     denied = 0
+  let authenticated = false
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url()),
-      path = url.pathname,
+      path = url.pathname.replace(/^\/browser(?=\/)/, ''),
       method = route.request().method()
     if (url.origin !== new URL(test.info().project.use.baseURL!).origin) {
       unexpected.push(url.origin)
@@ -56,17 +57,13 @@ async function fixture(
       writes.push({ path, body: route.request().postDataJSON() })
     let body: unknown = {},
       status = 200
-    if (path === '/auth/otp/request' || path === '/auth/logout') body = {}
-    else if (path === '/auth/otp/verify')
-      body = { accessToken: 'synthetic-browser-token', user: {} }
-    else if (path === '/me')
-      body = {
-        user: {
-          emailId: 'owner@example.test',
-          status: 'ACTIVE',
-          roles: ['USER']
-        }
-      }
+    if (path === '/auth/otp/request') body = {}
+    else if (path === '/auth/logout') { authenticated = false; body = {} }
+    else if (path === '/auth/otp/verify') { authenticated = true; body = { user: { emailId: 'owner@example.test', status: 'ACTIVE', roles: ['USER'] }, session: { expiresAt: '2099-01-01T00:00:00Z' } } }
+    else if (path === '/me') {
+      status = authenticated ? 200 : 401
+      body = authenticated ? { user: { emailId: 'owner@example.test', status: 'ACTIVE', roles: ['USER'] }, session: { expiresAt: '2099-01-01T00:00:00Z' } } : {}
+    }
     else if (path === '/api/v1/tracking' && method === 'GET')
       body = { items: reads ? [saved] : [] }
     else if (path === '/api/v1/tracking' && method === 'POST') {
@@ -134,7 +131,7 @@ async function login(page: Page) {
   await page.getByLabel('Email code').fill('123456')
   await page.getByRole('button', { name: 'Verify code', exact: true }).click()
 }
-test('capture exactly once, clarify same resource, review, back/forward, refresh/relogin and sign-out', async ({
+test('capture exactly once, clarify same resource, review, back/forward, session restoration and sign-out', async ({
   page
 }) => {
   const f = await fixture(page, { slow: true })
@@ -171,13 +168,7 @@ test('capture exactly once, clarify same resource, review, back/forward, refresh
   ).toBeVisible()
   await page.getByRole('link', { name: /Balcony vegetables/ }).click()
   await page.reload()
-  await expect(
-    page.getByText('Compare vegetables for a sunny balcony.', { exact: true })
-  ).toHaveCount(0)
-  await login(page)
-  await expect(
-    page.getByRole('heading', { name: 'What PIB understood' })
-  ).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'What PIB understood' })).toBeVisible()
   expect(
     await page.evaluate(() =>
       JSON.stringify([
@@ -211,7 +202,6 @@ test('lost creation acknowledgement survives reload and requires checking saved 
     page.getByRole('button', { name: 'Save my request' })
   ).toBeDisabled()
   await page.reload()
-  await login(page)
   await expect(
     page.getByRole('button', { name: 'Save my request' })
   ).toBeDisabled()
@@ -373,7 +363,7 @@ test('temporary /me failure reuses the verified session without replaying a one-
   const f = await fixture(page)
   let first = true
   await page.route('**/me', async (route) => {
-    if (first) {
+    if (first && f.writes.some((w) => w.path === '/auth/otp/verify')) {
       first = false
       await route.fulfill({ status: 503, body: '{}' })
     } else await route.fallback()
