@@ -129,4 +129,3 @@ become valid again after re-enable. To claim authoritative logout in that case,
 the Platform must validate token proof separately from eligibility and revoke the
 proved session without granting access. Expired/revoked/malformed proof should
 retain safe, non-disclosing behavior. This needs tests and final review.
-
