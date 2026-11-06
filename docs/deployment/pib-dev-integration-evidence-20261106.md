@@ -105,6 +105,21 @@ It independently ran 20 Linux state/operator/infrastructure tests plus 4 subtest
 and three additional inventory/release/architecture rejection probes. This is an
 independent agent review, not a human Platform IAM approval or deployed acceptance.
 
+## Hosted checks and integration hold
+
+Draft [PR #160](https://github.com/suyog19/personalized-information-brief/pull/160)
+contains the candidate. The first onboarding repository check found trailing
+Markdown whitespace inherited from the design draft; it was removed and the
+full baseline-to-head diff formatting check passed. This was documentation
+formatting, not an application failure.
+
+Foundation scope selects Python, web and integration, but the existing workflow
+intentionally skips substantive jobs for a draft and fails its final gate on
+`DRAFT=true`. It has not been weakened or claimed green. Keep this PR draft until
+the coordinated integration decision; mark it ready and obtain the required
+latest-head Foundation suites before any merge. Local evidence above does not
+waive that requirement.
+
 ## Clean source build and artifacts
 
 A fresh local clone at the exact implementation revision contained no local env,
