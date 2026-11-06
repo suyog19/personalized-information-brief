@@ -1,0 +1,20 @@
+# Explicit, separately approved backend credential path. Private ingress unchanged.
+services:
+  pib-runtime:
+    environment:
+      PIB_CLOUD_WORKLOAD: "1"
+    networks:
+      pib-dev-internal: {}
+      pib-dev-edge:
+        ipv4_address: 172.30.156.3
+        gw_priority: 1
+    volumes:
+      - type: bind
+        source: ./workload-sdk.config
+        target: /home/pii/.aws/config
+        read_only: true
+        bind: {create_host_path: false}
+networks:
+  pib-dev-edge:
+    driver_opts:
+      com.docker.network.bridge.name: br-pib-dev-edge

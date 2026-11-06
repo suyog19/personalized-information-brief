@@ -56,6 +56,12 @@ def validate_cloud_environment(env: Mapping[str, str]) -> None:
     for name in FORBIDDEN_FUNDED_MODE_ENV:
         if env.get(name):
             raise ValueError(f"Cloud DEV forbids unreviewed {name}")
+    if env.get("PIB_CLOUD_WORKLOAD") not in {None, "", "1"}:
+        raise ValueError("Cloud DEV workload mode must be explicit")
+    if env.get("PIB_CLOUD_WORKLOAD") == "1":
+        from pib.adapters.platform_iam.workload_credentials import validate_workload_environment
+
+        validate_workload_environment(env)
 
 
 def require_browser_bridge() -> None:
@@ -72,6 +78,12 @@ def main() -> None:
     try:
         validate_cloud_environment(os.environ)
         require_browser_bridge()
+        if os.environ.get("PIB_CLOUD_WORKLOAD") == "1":
+            from pib.adapters.platform_iam.workload_credentials import (
+                validate_workload_configuration,
+            )
+
+            validate_workload_configuration()
     except ValueError as error:
         raise SystemExit(str(error)) from None
     from pib.bootstrap.developer_runtime import main as developer_main

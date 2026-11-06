@@ -9,6 +9,8 @@ Current decision: [read-only account preflight and host-only GO/HOLD](pib-dev-ho
 
 Latest execution evidence: [private empty application, persistence and controlled stop](pib-dev-phase2-report-20261106.md).
 
+Next decision: [exact Phase 3 IAM delta, residual risk and private smoke](pib-dev-phase3-iam-approval.md).
+
 **Status (2026-11-06): private empty application installed; public release held.**
 The Phase 2 report records actual installation. Historical design documents remain
 proposals; no production security, live Platform acceptance, populated restore or

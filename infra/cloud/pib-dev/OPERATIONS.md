@@ -6,6 +6,14 @@ private empty installation is recorded in the
 Public access, IAM/DNS changes, existing-data migration, paid calls and merge
 remain separately gated. Host entrypoint: `cloudctl.py`, including private overlay.
 
+Phase 3 adds explicit `--workload` and conditional `--private-auth` modes, strict
+SDK/metadata confinement and a same-schema `promote-empty` handoff. They are not
+applied to the installed host. Use only after the [single IAM/rollout decision](../../../docs/deployment/pib-dev-phase3-iam-approval.md).
+The ordinary start path still refuses changed source/images/configuration/mode;
+never overwrite `release.json` or rerun initialization to adopt the retained state.
+`deny-container-metadata.sh` defaults to deny; only approved workload releases
+select its `workload` argument in the service required before Docker.
+
 ## Build and verification
 
 From the repository root, build Linux AMD64 images with one reviewed source-SHA tag:

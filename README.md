@@ -1,5 +1,8 @@
 **6 November 2026: private empty pib-dev installed and verified.** Draft #160 includes the accepted #155 source. Public authentication, workload IAM changes and funded execution remain gated. [Phase 2 evidence and operating limits](docs/deployment/pib-dev-phase2-report-20261106.md).
 
+Phase 3 backend credential confinement is prepared offline; no IAM change applied.
+[Exact IAM/private-smoke decision](docs/deployment/pib-dev-phase3-iam-approval.md).
+
 **5 November 2026: Admin UX Increment 1 candidate.** Dedicated configuration screens
 and an LLM Execution Explorer provide information-need, journey and call inspection
 using existing read-only APIs. Accounting sources remain separate; the reported

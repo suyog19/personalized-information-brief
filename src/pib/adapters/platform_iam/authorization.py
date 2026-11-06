@@ -2,7 +2,9 @@ import asyncio
 import hashlib
 import json
 import math
+import os
 import re
+import threading
 from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -13,7 +15,8 @@ from uuid import uuid4
 import httpx
 from botocore.auth import SigV4Auth  # type: ignore[import-untyped]
 from botocore.awsrequest import AWSRequest  # type: ignore[import-untyped]
-from botocore.exceptions import BotoCoreError  # type: ignore[import-untyped]
+from botocore.config import Config  # type: ignore[import-untyped]
+from botocore.exceptions import BotoCoreError, ClientError  # type: ignore[import-untyped]
 from botocore.session import Session  # type: ignore[import-untyped]
 
 from pib.core.errors import AuthorizationFailureDiagnostics, ErrorCategory, PortError
@@ -56,6 +59,10 @@ class PlatformIAM:
         self.base_url = base_url.rstrip("/")
         self.region = region
         self.timeout_seconds = timeout_seconds
+        self._credential_lock = threading.Lock()
+        self._credential_session: Any = None
+        self._credentials: Any = None
+        self._cloud_workload = os.environ.get("PIB_CLOUD_WORKLOAD") == "1"
 
     @staticmethod
     def _server_wait(response: httpx.Response | None) -> float:
@@ -207,10 +214,31 @@ class PlatformIAM:
 
     def _signed(self, request: AuthorizationRequest) -> tuple[bytes, dict[str, str]]:
         # Refreshable workload credentials; no permanent/session secret in run records.
-        session: Any = Session()
-        credentials = session.get_credentials()
-        if credentials is None:
-            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "WORKLOAD_CREDENTIALS_REQUIRED")
+        with self._credential_lock:
+            if self._credentials is None:
+                if self._cloud_workload:
+                    from pib.adapters.platform_iam.workload_credentials import (
+                        validate_workload_configuration,
+                    )
+
+                    validate_workload_configuration()
+                session: Any = Session()
+                if self._cloud_workload:
+                    session.set_default_client_config(
+                        Config(
+                            connect_timeout=3,
+                            read_timeout=5,
+                            retries={"total_max_attempts": 2, "mode": "standard"},
+                        )
+                    )
+                credentials = session.get_credentials()
+                if credentials is None or (
+                    self._cloud_workload and credentials.method != "assume-role"
+                ):
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "WORKLOAD_CREDENTIALS_REQUIRED")
+                self._credential_session = session
+                self._credentials = credentials
+            credentials = self._credentials
         body = json.dumps(
             {
                 "schema_version": "pii-authorization-v0.1",
@@ -273,6 +301,7 @@ class PlatformIAM:
             KeyError,
             TypeError,
             BotoCoreError,
+            ClientError,
         ) as cause:
             if isinstance(cause, TimeoutError):
                 diagnostic.stage = "deadline"
