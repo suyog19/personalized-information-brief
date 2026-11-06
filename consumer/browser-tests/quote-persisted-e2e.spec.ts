@@ -1,10 +1,21 @@
 import { expect, test } from '@playwright/test'
 
+const scenario = process.env.PIB_BROWSER_SCENARIO
+if (scenario !== undefined && !['quote-partial', 'isolation-partial'].includes(scenario))
+  throw new Error(`Unsupported PIB_BROWSER_SCENARIO: ${scenario}`)
+if (
+  scenario !== undefined &&
+  (process.env.PIB_AUTH_TARGET !== 'http://pib145-unpaid-e2e-sidecar:18766' ||
+    process.env.PIB_API_TARGET !== 'http://pib145-unpaid-e2e-sidecar:18766')
+)
+  throw new Error('The synthetic browser test requires both targets to use the isolated fixture')
+
 // Synthetic identity and scripted providers; Product API, Dapr, and PostgreSQL
 // are real disposable fixtures. No HTTP routes are intercepted by this test.
 test('qualified quote recovery persists and appears truthfully in consumer UI', async ({
   page
 }) => {
+  test.skip(scenario === undefined, 'Requires an explicitly configured isolated Product API fixture')
   test.setTimeout(120_000)
   const researchStarts: string[] = []
   const terminalRuns: string[] = []
@@ -61,7 +72,7 @@ test('qualified quote recovery persists and appears truthfully in consumer UI', 
   expect(researchStarts).toHaveLength(1)
   await expect.poll(() => terminalRuns.length).toBeGreaterThan(0)
   const firstRun = terminalRuns[0]
-  if (process.env.PIB_BROWSER_SCENARIO === 'isolation-partial') {
+  if (scenario === 'isolation-partial') {
     expect(terminalLimitations).toContain(isolationLimitation)
     await expect(page.getByRole('heading', { name: 'Research limitations' })).toBeVisible()
     await expect(page.getByText(isolationLimitation, { exact: true }).first()).toBeVisible()
@@ -74,7 +85,7 @@ test('qualified quote recovery persists and appears truthfully in consumer UI', 
   await page.getByRole('button', { name: 'Verify code', exact: true }).click()
   await expect(page).toHaveURL(savedUrl)
   await expect(page.getByText('Partial result: some questions remain.')).toBeVisible()
-  if (process.env.PIB_BROWSER_SCENARIO === 'isolation-partial')
+  if (scenario === 'isolation-partial')
     await expect(page.getByText(isolationLimitation, { exact: true }).first()).toBeVisible()
   await expect
     .poll(() => terminalRuns.filter((run) => run === firstRun).length)
