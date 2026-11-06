@@ -181,6 +181,7 @@ class CrashTelemetry:
                             "agent_run_id": event.agent_run_id,
                             "event": event.name,
                             "operation_ref": event.attributes.get("operation_ref"),
+                            "event_ref": event.attributes.get("event_ref"),
                         },
                         marker,
                     )

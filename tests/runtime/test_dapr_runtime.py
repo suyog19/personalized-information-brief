@@ -130,11 +130,15 @@ def request(expression="direct"):
     )
 
 
-def assert_crash_marker(tmp_path, run_id, event, operation_ref=None):
+def assert_crash_marker(tmp_path, run_id, event, operation_ref=None, *, event_ref=None):
     marker = json.loads((tmp_path / "crash.marker").read_text(encoding="utf-8"))
     assert marker["agent_run_id"] == run_id
     assert marker["event"] == event
-    assert isinstance(marker["operation_ref"], str) and marker["operation_ref"]
+    if event_ref is not None:
+        assert marker["event_ref"] == event_ref
+        assert marker["operation_ref"] is None
+    else:
+        assert isinstance(marker["operation_ref"], str) and marker["operation_ref"]
     if operation_ref is not None:
         assert marker["operation_ref"] == operation_ref
 

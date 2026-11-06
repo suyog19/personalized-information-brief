@@ -60,9 +60,29 @@ def test_matching_boundary_records_identity_before_exit_and_crashes_once(crash_h
         "agent_run_id": "run:target",
         "event": "tool.succeeded",
         "operation_ref": "run:target:operation",
+        "event_ref": None,
     }
     hook.emit(value)
     assert emitted == [value, value]
+
+
+def test_learning_boundary_preserves_its_event_reference(crash_hook):
+    hook, marker, _ = crash_hook
+    hook.event = "learning.finished"
+    value = TelemetryEvent(
+        name=hook.event,
+        agent_run_id="run:target",
+        trace_ref="run:target",
+        attributes={"event_ref": "event:fingerprint"},
+    )
+    with pytest.raises(InjectedCrash):
+        hook.emit(value)
+    assert json.loads(marker.read_text()) == {
+        "agent_run_id": "run:target",
+        "event": "learning.finished",
+        "operation_ref": None,
+        "event_ref": "event:fingerprint",
+    }
 
 
 def test_configured_crash_requires_explicit_run_id(monkeypatch):

@@ -11,6 +11,7 @@ from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
 from pib.bootstrap.user_understanding import learning_versions, semantic_learning_versions
 from pib.identity.models import Principal
 from pib.runtime.models import ResourceLimits, RunRequest, RunStatus, StartRequest
+from pib.runtime.policy import fingerprint
 from tests.runtime import test_dapr_runtime as runtime_tests
 from tests.runtime.support import application
 from tests.runtime.test_dapr_runtime import run, wait_status
@@ -64,18 +65,21 @@ def request():
     "model_learning,model_reflection", [(False, False), (True, False), (True, True)]
 )
 def test_learning_worker_restart_replays_without_duplicate_semantic_work(
-    worker, monkeypatch, crash_event, model_learning, model_reflection
+    worker, monkeypatch, tmp_path, crash_event, model_learning, model_reflection
 ):
     monkeypatch.setenv("PIB_TEST_USE_LEARNING", "1")
     if model_learning:
         monkeypatch.setenv("PIB_TEST_MODEL_LEARNING", "1")
     if model_reflection:
         monkeypatch.setenv("PIB_TEST_REFLECTIVE_MODEL", "1")
-    process = worker(crash_event)
     app, start = application(DSN), request()
+    process = worker(crash_event, crash_run_id=start.agent_run_id)
     run(app.runtime.start(start))
     process.wait(timeout=45)
     assert process.returncode == 89
+    runtime_tests.assert_crash_marker(
+        tmp_path, start.agent_run_id, crash_event, event_ref=fingerprint(start.input["event_ref"])
+    )
     worker()
     completed = wait_status(application(DSN), start, RunStatus.COMPLETED)
     assert completed.usage.model_calls == 1
@@ -134,13 +138,21 @@ def test_learning_worker_restart_replays_without_duplicate_semantic_work(
     )
 
 
-def test_explicit_deletion_between_semantic_result_and_commit_fences_recovery(worker, monkeypatch):
+def test_explicit_deletion_between_semantic_result_and_commit_fences_recovery(
+    worker, monkeypatch, tmp_path
+):
     monkeypatch.setenv("PIB_TEST_USE_LEARNING", "1")
-    process = worker("learning.semantic.succeeded")
     app, start = application(DSN), request()
+    process = worker("learning.semantic.succeeded", crash_run_id=start.agent_run_id)
     run(app.runtime.start(start))
     process.wait(timeout=45)
     assert process.returncode == 89
+    runtime_tests.assert_crash_marker(
+        tmp_path,
+        start.agent_run_id,
+        "learning.semantic.succeeded",
+        event_ref=fingerprint(start.input["event_ref"]),
+    )
     repo = PostgresUserKnowledgeRepository(Database(DSN))
     run(repo.clear_all(start.principal))
     worker()

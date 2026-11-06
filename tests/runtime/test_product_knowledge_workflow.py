@@ -11,8 +11,12 @@ from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.telemetry import PostgresTelemetry
 from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
 from pib.runtime.models import RunRequest
+from pib.runtime.policy import fingerprint
 from tests.phase7_support import pilot
-from tests.runtime.test_dapr_runtime import worker  # noqa: F401
+from tests.runtime.test_dapr_runtime import (
+    assert_crash_marker,
+    worker,  # noqa: F401
+)
 
 DSN = os.environ.get("PIB_TEST_POSTGRES_DSN")
 pytestmark = pytest.mark.skipif(
@@ -26,10 +30,12 @@ def run(coroutine):
 
 
 @pytest.mark.parametrize("mode", ["conversation", "correction"])
-def test_shared_worker_routes_and_recovers_without_second_learning_call(worker, mode):  # noqa: F811
-    process = worker(
-        "learning.semantic.succeeded", extra_environment={"PIB_TEST_PRODUCT_PILOT": "1"}
-    )
+def test_shared_worker_routes_and_recovers_without_second_learning_call(
+    worker,
+    tmp_path,
+    mode,  # noqa: F811
+):
+    preparation = worker(extra_environment={"PIB_TEST_PRODUCT_PILOT": "1"})
     db = Database(DSN)
     api = pilot(db, PostgresTelemetry(DSN))
     headers = {"Authorization": "Bearer shared-" + uuid4().hex}
@@ -61,6 +67,10 @@ def test_shared_worker_routes_and_recovers_without_second_learning_call(worker, 
             assert response.status_code == 202, response.text
             record = await api.product.service.owned(principal, response.json()["id"])
             await wait(record.start.agent_run_id, api.application.runtime)
+            # Admit learning with no worker so its actual run ID can be bound
+            # before any learning activity reaches the crash boundary.
+            preparation.kill()
+            preparation.wait(timeout=10)
             if mode == "conversation":
                 assert await api.learning.opportunity(record) == "DISPATCHED"
                 async with db.transaction() as cx:
@@ -92,8 +102,20 @@ def test_shared_worker_routes_and_recovers_without_second_learning_call(worker, 
             return response.json()["id"]
 
     run_id = run(admit())
+    learning = run(api.learning.runtime.repository.get(principal, run_id))
+    event_ref = learning.working_state["event_ref"]
+    if mode == "correction":
+        event_ref = "management:" + fingerprint(event_ref)
+    process = worker(
+        "learning.semantic.succeeded",
+        extra_environment={"PIB_TEST_PRODUCT_PILOT": "1"},
+        crash_run_id=run_id,
+    )
     process.wait(timeout=45)
     assert process.returncode == 89
+    assert_crash_marker(
+        tmp_path, run_id, "learning.semantic.succeeded", event_ref=fingerprint(event_ref)
+    )
     worker(extra_environment={"PIB_TEST_PRODUCT_PILOT": "1"})
     snapshot = run(wait(run_id, api.learning.runtime))
     assert snapshot.usage.model_calls == 1
@@ -108,8 +130,6 @@ def test_shared_worker_routes_and_recovers_without_second_learning_call(worker, 
         record = await api.learning.runtime.repository.get(principal, run_id)
         event = record.working_state["event_ref"]
         if mode == "correction":
-            from pib.runtime.policy import fingerprint
-
             event = "management:" + fingerprint(event)
         async with db.transaction() as cx:
             row = await (
