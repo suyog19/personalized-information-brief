@@ -131,6 +131,8 @@ export function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [path, setPath] = useState(location.pathname)
   const [login, setLogin] = useState(location.pathname !== '/')
+  const anonymousLogin = useRef(false)
+  anonymousLogin.current = !session && login
   const [email, setEmail] = useState(''),
     [otp, setOtp] = useState('')
   const [requested, setRequested] = useState(false)
@@ -255,7 +257,9 @@ export function App() {
       }
     }
     function revalidate() {
-      if (document.visibilityState === 'visible') void restore()
+      // Returning from email must not reset an anonymous OTP form. Authenticated
+      // tabs still revalidate; mount and cross-tab sign-in restore independently.
+      if (document.visibilityState === 'visible' && !anonymousLogin.current) void restore()
     }
     function invalidate(pending: boolean) {
       logoutBlocked.current = pending
