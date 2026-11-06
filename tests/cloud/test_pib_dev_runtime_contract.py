@@ -89,6 +89,7 @@ class PersistentRootContract(unittest.TestCase):
         key.write_bytes(b"synthetic-key")
         key.chmod(stat.S_IRUSR | stat.S_IWUSR)
         (self.root / "postgres/PG_VERSION").write_text("17")
+        (self.root / "dapr-scheduler/.pib-scheduler-initialized").write_text("retained")
 
     def verify(self) -> None:
         preflight.preflight(
@@ -106,7 +107,7 @@ class PersistentRootContract(unittest.TestCase):
             self.verify()
 
     def test_partial_or_missing_key_postgres_and_scheduler_refuse(self) -> None:
-        for name in ("provider-key/master.key", "provider-credentials/.identity", "postgres/PG_VERSION"):
+        for name in ("provider-key/master.key", "provider-credentials/.identity", "postgres/PG_VERSION", "dapr-scheduler/.pib-scheduler-initialized"):
             with self.subTest(name=name):
                 path = self.root / name
                 old = path.read_bytes()
@@ -114,6 +115,7 @@ class PersistentRootContract(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.verify()
                 path.write_bytes(old)
+        (self.root / "dapr-scheduler/.pib-scheduler-initialized").unlink()
         (self.root / "dapr-scheduler").rmdir()
         with self.assertRaises(ValueError):
             self.verify()
@@ -162,6 +164,8 @@ class CloudComposeContract(unittest.TestCase):
         ):
             self.assertIn(resource, manifest)
         self.assertIn("condition: service_completed_successfully", manifest)
+        self.assertIn("Uninitialized pib-dev DB refused", manifest)
+        self.assertIn("Missing retained Dapr scheduler state", manifest)
 
 
 if __name__ == "__main__":
