@@ -124,6 +124,15 @@ decision; do not silently broaden this request into an IAM redesign.
   FULL's optional packaging/budgeted profile is not needed to satisfy selected PR
   checks and is not silently dispatched. Do not call skipped PR jobs green.
 
+The first hosted attempt [42258982044](https://github.com/suyog19/personalized-information-brief/actions/runs/42258982044)
+at `1575123` failed correctly: 3,789 passes, two cloud ownership failures and ten
+environment skips. An unprivileged runner cannot `fchown` to service UID 10001.
+The correction keeps the original assertions and requires an isolated-root FAST
+partition for the two privileged modules; all **ten root tests pass locally**,
+including seven previously gated UID-switch checks. Dispatch tests require exact
+partition membership and propagate root-partition failure. No root skip or
+production ownership relaxation is added. Later exact-head results are linked on #160.
+
 ## Approved-execution sequence and rollback
 
 After the IAM decision, with exact source/head checks and private empty scope:

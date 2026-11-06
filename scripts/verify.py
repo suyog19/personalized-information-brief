@@ -34,7 +34,28 @@ def main() -> None:
         if args.part in {"all", "python"}:
             for command in (("ruff", "check", "."), ("ruff", "format", "--check", "."), ("mypy",)):
                 execute(sys.executable, "-m", *command)
-            execute(sys.executable, "-m", "pytest", "tests/unit", "tests/evaluation", "tests/cloud")
+            isolated_root = os.name == "posix" and os.geteuid() != 0
+            root_modules = (
+                "tests/cloud/test_cloud_state.py",
+                "tests/unit/test_developer_launcher_permissions.py",
+            )
+            execute(
+                sys.executable,
+                "-m",
+                "pytest",
+                "tests/unit",
+                "tests/evaluation",
+                "tests/cloud",
+                *(
+                    [argument for module in root_modules for argument in ("--ignore", module)]
+                    if isolated_root
+                    else []
+                ),
+            )
+            if isolated_root:
+                # This required partition executes the exact unchanged assertions
+                # as real root, rather than skipping or mocking privileged chown.
+                execute(sys.executable, "scripts/verify_root_permissions.py")
             execute(
                 sys.executable,
                 "-m",

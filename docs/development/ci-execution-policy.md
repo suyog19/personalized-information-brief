@@ -69,6 +69,15 @@ Onboarding has cancellation, read-only permission and a 3-minute timeout.
 
 ## Local interface
 
+Linux FAST on an unprivileged host runs cloud-state and UID/GID ownership tests
+through a required isolated-root partition using `scripts/verify_root_permissions.py`.
+The same unchanged test modules run as actual root with CHOWN/SETUID/SETGID/DAC_OVERRIDE/
+FOWNER capabilities, no network, read-only checkout/root filesystem and disposable
+tmpfs. The normal host partition excludes precisely those modules to avoid duplicate
+execution; either partition failure fails FAST. A root host runs all modules directly.
+Docker is therefore a Linux non-root FAST prerequisite. No ownership check is mocked,
+skipped or bypassed to accommodate hosted runners, and Foundation/timeouts are unchanged.
+
 Install dependencies once in a Python 3.11 venv and run `npm ci` in web.
 Install the local browser/channel per Playwright configuration. Then:
 
