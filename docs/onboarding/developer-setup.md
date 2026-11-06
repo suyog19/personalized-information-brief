@@ -1,3 +1,5 @@
+**Private cloud-dev candidate (5 November 2026):** Explicit private-only local identity with live OpenAI/Exa uses immutable model/research allocations totaling at most $10. Not deployed or live accepted. [Scope and safeguards](../implementation/private-cloud-dev-live.md).
+
 **5 November 2026: Admin UX Increment 1 candidate.** After normal authenticated
 sign-in, Administration opens the existing provider editor. Use Monitoring / LLM
 Execution Explorer and Configuration / LLM Providers, Capabilities, Trace Settings.

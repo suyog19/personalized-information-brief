@@ -38,7 +38,7 @@ Escalate ambiguities; do not pick a lower-precedence rule because it is easier t
 
 ## Security, data and cost
 
-- Real platform DEV IAM is mandatory for real execution; no local allow-all bypass, fake principals, copied sessions, SSO cache or shared credentials.
+- Real platform DEV IAM is mandatory for real execution outside the owner-approved private cloud-dev exception in [its implementation contract](docs/implementation/private-cloud-dev-live.md). That exception reuses scoped Local Admin/User with explicit opt-in, loopback-only access, and immutable model/research allocations totaling at most $10. No local allow-all bypass, copied sessions, SSO cache or shared credentials.
 - Each developer uses own authorized accounts, credential sources, local Docker volumes, research configuration and governed usage.
 - Never commit credentials, bearer/OTP material, private user records, exports, local ledgers or model responses containing secrets. Keep tracked historic evidence intact until a privacy-safe remediation is approved; deleting a file does not remove Git history.
 - Model/provider calls, live semantic evaluation, provider reconnaissance and budget reserve release require explicit approval and cost ceiling. Record spend, unresolved exposure, run IDs, prices and errors. Never discard ledgers to retry an uncertain charge.

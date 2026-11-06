@@ -72,6 +72,11 @@ def compose_product_runtime(
     services, retaining each agent's exact version envelope and existing outbox.
     Fixed-output semantics is only for unpaid infrastructure tests.
     """
+    from pib.bootstrap.private_cloud import private_cloud_live, require_private_composition
+
+    if private_cloud_live():
+        require_private_composition(model, authentication)
+        require_private_composition(model, authorization)
     tracking = PostgresTrackingRepository(database)
     capability = AuthorizedKnowledgeCapability(
         UserUnderstandingService(PostgresUserKnowledgeRepository(database), privacy),

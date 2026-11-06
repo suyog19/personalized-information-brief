@@ -1,3 +1,5 @@
+**Private cloud-dev candidate (5 November 2026):** Explicit private-only local identity with live OpenAI/Exa uses immutable model/research allocations totaling at most $10. Not deployed or live accepted. [Scope and safeguards](../implementation/private-cloud-dev-live.md).
+
 **5 November 2026: checkpoint-reference schema candidate.** The optional
 `research-checkpoint-references: v0.1` pin constrains evaluator checkpoint identities
 per request through ModelPort; durable schema fingerprints/accounting include it.

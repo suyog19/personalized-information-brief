@@ -83,12 +83,13 @@ def product_api(
         execution_trace.restore_check = knowledge.capability.restore_fence.verify
     canonical = PostgresCanonicalIntentRepository(application.database)
     from pib.application.personalization import AuthorizedPersonalization
+    from pib.bootstrap.private_cloud import private_cloud_live
 
     research = compose_research(
         application,
         personalization=AuthorizedPersonalization(knowledge.capability) if knowledge else None,
         privacy=knowledge.capability.service.privacy_review if knowledge else None,
-        funded_model=application.model if conversation_funded else None,
+        funded_model=application.model if conversation_funded or private_cloud_live() else None,
     )
     monitoring = FulfilmentService(
         PostgresMonitoring(application.database),
@@ -483,11 +484,20 @@ def main(*, local_developer: bool = False) -> None:
         selection = runner.run(PostgresOperatorProviderControls(database).active())
     provider_name = selection["provider"]
     model = selection["model_id"] or MODELS_BY_PROVIDER[provider_name][0]
+    from pib.bootstrap.private_cloud import (
+        private_cloud_live,
+        private_composition,
+        validate_campaign,
+    )
+
     authentication: Any
     if local_developer and os.environ["PIB_DEV_AUTH"] == "synthetic":
         from pib.bootstrap.developer_auth import LocalIdentity
+        from pib.bootstrap.private_cloud import PrivateCloudIdentity
 
-        authentication = LocalIdentity(os.environ["PIB_DEV_INSTANCE"])
+        authentication = (PrivateCloudIdentity if private_cloud_live() else LocalIdentity)(
+            os.environ["PIB_DEV_INSTANCE"]
+        )
     else:
         authentication = PlatformIAM(base_url, region)
     input_price = float(os.environ["PIB_INPUT_TOKEN_PRICE_USD"])
@@ -545,13 +555,22 @@ def main(*, local_developer: bool = False) -> None:
         continuation = load_budget_continuation(
             os.environ.get("PIB_LOCAL_BUDGET_CONTINUATION"), budget_path
         )
-        if feedback_configuration or personal_research or conversation_binding:
+        if (
+            feedback_configuration
+            or personal_research
+            or conversation_binding
+            or (local_developer and private_cloud_live())
+        ):
             if not budget_path:
                 raise ValueError("C5 requires an explicit inclusive persistent allowance")
             provider = DatabaseControlledModel(
                 PostgresOperatorProviderControls(database),
-                expected_provider=conversation_binding.provider if conversation_binding else None,
-                expected_model=conversation_binding.model if conversation_binding else None,
+                expected_provider=conversation_binding.provider
+                if conversation_binding
+                else ("openai" if local_developer and private_cloud_live() else None),
+                expected_model=conversation_binding.model
+                if conversation_binding
+                else ("gpt-6-sol" if local_developer and private_cloud_live() else None),
                 standard_pricing=True,
                 disable_cache_writes=True,
             )
@@ -564,6 +583,9 @@ def main(*, local_developer: bool = False) -> None:
                 continuation=continuation,
                 output_capacity_policy=output_capacity_policy,
                 lock_timeout_seconds=float(os.environ.get("PIB_MODEL_LOCK_TIMEOUT_SECONDS", "300")),
+                pre_dispatch_check=validate_campaign
+                if local_developer and private_cloud_live()
+                else None,
             )
         if local_developer:
             if os.environ["PIB_DEV_PROVIDERS"] == "simulated":
@@ -576,34 +598,41 @@ def main(*, local_developer: bool = False) -> None:
                 raise ValueError(
                     "Live developer mode requires explicit governed configuration and ledger"
                 )
-            elif os.environ["PIB_DEV_AUTH"] != "platform":
+            elif os.environ["PIB_DEV_AUTH"] != "platform" and not private_cloud_live():
                 from pib.bootstrap.developer_runtime import PlatformRequiredLocalModel
 
                 provider = PlatformRequiredLocalModel()
+        if local_developer and private_cloud_live():
+            validate_campaign()
         # Pass the exact funded provider to both independent policy and consumers.
         knowledge_configuration = load_local_knowledge_configuration(database, provider)
-        api = compose_local_runtime(
-            database=database,
-            model=provider,
-            authentication=authentication,
-            authorization=authentication,
-            telemetry=PostgresTelemetry(database.dsn),
-            provider_name="local-unavailable-v0.1"
-            if local_developer and os.environ["PIB_DEV_PROVIDERS"] == "simulated"
-            else provider_name,
-            model_name="unavailable"
-            if local_developer and os.environ["PIB_DEV_PROVIDERS"] == "simulated"
-            else model,
-            input_token_price_usd=input_price,
-            output_token_price_usd=output_price,
-            feedback_configuration=feedback_configuration,
-            conversation_binding=conversation_binding,
-            privacy=knowledge_configuration.privacy,
-            sanitizer=knowledge_configuration.sanitizer,
-            restore_fence=knowledge_configuration.restore_fence,
-            dapr_host=os.environ.get("PIB_DAPR_HOST", "127.0.0.1"),
-            dapr_port=os.environ.get("PIB_DAPR_PORT", "50001"),
-        )
+        with (
+            private_composition(provider, authentication)
+            if local_developer and private_cloud_live()
+            else contextlib.nullcontext()
+        ):
+            api = compose_local_runtime(
+                database=database,
+                model=provider,
+                authentication=authentication,
+                authorization=authentication,
+                telemetry=PostgresTelemetry(database.dsn),
+                provider_name="local-unavailable-v0.1"
+                if local_developer and os.environ["PIB_DEV_PROVIDERS"] == "simulated"
+                else provider_name,
+                model_name="unavailable"
+                if local_developer and os.environ["PIB_DEV_PROVIDERS"] == "simulated"
+                else model,
+                input_token_price_usd=input_price,
+                output_token_price_usd=output_price,
+                feedback_configuration=feedback_configuration,
+                conversation_binding=conversation_binding,
+                privacy=knowledge_configuration.privacy,
+                sanitizer=knowledge_configuration.sanitizer,
+                restore_fence=knowledge_configuration.restore_fence,
+                dapr_host=os.environ.get("PIB_DAPR_HOST", "127.0.0.1"),
+                dapr_port=os.environ.get("PIB_DAPR_PORT", "50001"),
+            )
     else:
         app = production_application(
             dsn=database.dsn,

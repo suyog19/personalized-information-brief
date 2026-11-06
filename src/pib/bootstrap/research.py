@@ -372,11 +372,20 @@ def compose_research(
     privacy: PrivacyReview | None = None,
     funded_model: ModelPort | None = None,
 ) -> ResearchApplicationService | None:
+    from pib.bootstrap.private_cloud import (
+        private_cloud_live,
+        require_private_composition,
+        validate_campaign,
+    )
+
     if os.environ.get("PIB_DEV_LAUNCHER") == "1" and (
         os.environ.get("PIB_DEV_PROVIDERS") != "live"
-        or os.environ.get("PIB_DEV_AUTH") != "platform"
+        or (os.environ.get("PIB_DEV_AUTH") != "platform" and not private_cloud_live())
     ):
         return None
+    if private_cloud_live():
+        require_private_composition(funded_model)
+        require_private_composition(application.model, application.service.authorization)
     specialization = getattr(application, "specialization", None)
     path_value = os.environ.get("PIB_RESEARCH_CONFIGURATION")
     if not path_value or os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") != "DEV":
@@ -396,7 +405,9 @@ def compose_research(
         return None
     if funded_model is not None:
         if configuration.discovery_mode != "DISABLED":
-            raise ValueError("Shared conversation funding requires zero paid source discovery")
+            if not private_cloud_live():
+                raise ValueError("Shared conversation funding requires zero paid source discovery")
+            validate_campaign()
         research_model: ModelPort = funded_model
     elif configuration.program.personalization_approval_ref:
         if configuration.discovery_mode != "DISABLED":
@@ -539,6 +550,10 @@ def compose_research(
         capabilities=PostgresCapabilities(application.database),
         retention_until=lambda: configuration.program.expires_at,
         additional_discovery=tuple(additional),
+        proxy_url=(os.environ.get("HTTPS_PROXY") or os.environ.get("HTTP_PROXY"))
+        if private_cloud_live()
+        else None,
+        ca_bundle=os.environ.get("PIB_PRIVATE_CLOUD_CA_BUNDLE") if private_cloud_live() else None,
     )
     if dynamic_credentials:
         provider.discovery["research.search"] = ResolvingDiscoveryAdapter(
