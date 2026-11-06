@@ -56,6 +56,52 @@ from pib.specialization.consumption import SkillSelection
 from pib.tools.research import InspectionResult
 
 
+async def validate_evidence_isolation_review(
+    cx: Any, scope: str, run_ref: str, assessment_ref: str, review_fingerprint: str | None
+) -> None:
+    """Bind isolation to the latest review and its immutable owner/run-scoped event."""
+    any_event = await (
+        await cx.execute(
+            "SELECT 1 FROM pii.research_events WHERE owner_scope=%s "
+            "AND run_ref=%s AND body->>'kind'='research.evidence-isolation' LIMIT 1",
+            (scope, run_ref),
+        )
+    ).fetchone()
+    if any_event:
+        started = await (
+            await cx.execute(
+                "SELECT event_ref FROM pii.research_events WHERE owner_scope=%s "
+                "AND run_ref=%s AND body->>'kind'='evaluation.started' "
+                "ORDER BY sequence DESC LIMIT 1",
+                (scope, run_ref),
+            )
+        ).fetchone()
+        if (
+            started is None
+            or not started["event_ref"].endswith(":review-started")
+            or assessment_ref != started["event_ref"].removesuffix("-started")
+        ):
+            raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_ISOLATION_REVIEW_MISMATCH")
+    event = await (
+        await cx.execute(
+            "SELECT body FROM pii.research_events WHERE owner_scope=%s "
+            "AND run_ref=%s AND event_ref=%s",
+            (scope, run_ref, assessment_ref + ":evidence-isolation"),
+        )
+    ).fetchone()
+    data = event["body"].get("data", {}) if event else {}
+    data = data if isinstance(data, dict) else {}
+    expected = (
+        data.get("fingerprint")
+        if event
+        and event["body"].get("kind") == "research.evidence-isolation"
+        and data.get("version") == "v0.1"
+        else None
+    )
+    if (event is not None and not isinstance(expected, str)) or review_fingerprint != expected:
+        raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_ISOLATION_REVIEW_MISMATCH")
+
+
 def validate_platform_skill_receipt(
     operation: RuntimeOperationRecord, runtime_run_ref: str
 ) -> tuple[SkillCatalogSnapshot, tuple[SkillRef, ...]]:
@@ -650,6 +696,51 @@ class PostgresResearchSessions:
                     "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (scope + ":world",)
                 )
             row = await locked_run(cx, scope, run_ref)
+            any_quote_event = await (
+                await cx.execute(
+                    "SELECT 1 FROM pii.research_events WHERE owner_scope=%s "
+                    "AND run_ref=%s AND body->>'kind'='research.quote-reconciliation' LIMIT 1",
+                    (scope, run_ref),
+                )
+            ).fetchone()
+            if any_quote_event:
+                started = await (
+                    await cx.execute(
+                        "SELECT event_ref FROM pii.research_events WHERE owner_scope=%s "
+                        "AND run_ref=%s AND body->>'kind'='evaluation.started' "
+                        "ORDER BY sequence DESC LIMIT 1",
+                        (scope, run_ref),
+                    )
+                ).fetchone()
+                if (
+                    started is None
+                    or not started["event_ref"].endswith(":review-started")
+                    or completion.review.assessment_ref
+                    != started["event_ref"].removesuffix("-started")
+                ):
+                    raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_QUOTE_REVIEW_MISMATCH")
+            quote_event = await (
+                await cx.execute(
+                    "SELECT body FROM pii.research_events WHERE owner_scope=%s "
+                    "AND run_ref=%s AND event_ref=%s",
+                    (scope, run_ref, completion.review.assessment_ref + ":quote-reconciliation"),
+                )
+            ).fetchone()
+            quote_data = quote_event["body"].get("data", {}) if quote_event else {}
+            expected_quote_fingerprint = (
+                quote_data.get("fingerprint") if quote_data.get("version") == "v0.1" else None
+            )
+            if (
+                quote_event is not None and expected_quote_fingerprint is None
+            ) or completion.review.quote_reconciliation_fingerprint != expected_quote_fingerprint:
+                raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_QUOTE_REVIEW_MISMATCH")
+            await validate_evidence_isolation_review(
+                cx,
+                scope,
+                run_ref,
+                completion.review.assessment_ref,
+                completion.review.evidence_isolation_fingerprint,
+            )
             runtime = await (
                 await cx.execute(
                     "SELECT record FROM pii.runs WHERE run_id=%s AND owner_scope=%s",

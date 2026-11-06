@@ -91,7 +91,16 @@ async def count_call(database, kind, operation_ref, run_ref):
 class ResearchModel(TestModel):
     def __init__(self, database, mode):
         super().__init__(database)
-        self.mode = "partial" if mode == "partial-gap-v2" else mode
+        self.isolation_mode = mode.startswith("isolation-")
+        self.isolation_kind = mode
+        self.quote_correction = mode in {"quote-partial", "quote-correction-partial"}
+        self.quote_direct = mode == "quote-partial"
+        self.mode = (
+            "partial"
+            if mode in {"partial-gap-v2", "quote-partial", "quote-correction-partial"}
+            or self.isolation_mode
+            else mode
+        )
         self.brief_mode = mode.removeprefix("brief-") if mode.startswith("brief-") else None
         if self.brief_mode:
             self.mode = (
@@ -401,6 +410,13 @@ class ResearchModel(TestModel):
                     "summary": "Read candidate",
                     "url": "https://source.example/measurement",
                 }
+            elif self.isolation_mode and len(value["observations"]) == 1:
+                output = {
+                    "action": "inspect",
+                    "skill": "inspection",
+                    "summary": "Read a second independently admitted fixture source",
+                    "url": "https://other-source.example/measurement",
+                }
             else:
                 output = {"action": "finish", "skill": "synthesis", "summary": "Stop honestly"}
             if issubclass(output_type, DirectoryResearchDecision):
@@ -409,7 +425,35 @@ class ResearchModel(TestModel):
                     output["gaps"] = ["Measured result"]
                     output["directory_gap_target"] = "Measured result"
         elif output_type in {ResearchPublication, WorldResearchSynthesis}:
-            output = self.proposal(value, request.operation_ref)
+            proposal_ref = (
+                request.operation_ref.removesuffix(":reference-repair:1")
+                if self.quote_correction or self.isolation_mode
+                else request.operation_ref
+            )
+            output = self.proposal(value, proposal_ref)
+            if self.isolation_mode:
+                assert len(value["observations"]) == 2
+                if request.operation_ref.endswith(":reference-repair:1"):
+                    assert value["reference_correction"]["supporting_excerpt_objections"]
+                output["assessments"][0]["supporting_excerpt"] = "Measured result 43."
+                if self.isolation_kind == "isolation-disputed":
+                    output["assessments"][0]["support"] = "DISPUTED"
+                if self.isolation_kind == "isolation-all-invalid":
+                    output["assessments"][1]["supporting_excerpt"] = "Another measurement is 8."
+            if self.quote_correction:
+                source_excerpt = value["observations"][0]["excerpt"]
+                assert source_excerpt == "Measured\n \nresult 42."
+                if request.operation_ref.endswith(":reference-repair:1"):
+                    objection = value["reference_correction"]["supporting_excerpt_objections"][0]
+                    assert not self.quote_direct
+                    assert "exact_source_span_suggestion" not in objection
+                    output["assessments"][0]["supporting_excerpt"] = source_excerpt
+                else:
+                    output["assessments"][0]["supporting_excerpt"] = (
+                        "Measured \n \nresult 42."
+                        if self.quote_direct
+                        else "Measured\n \nresult 41."
+                    )
             if value.get("correction_feedback"):
                 assert value["remaining_actions"] == 0
                 assert value["correction_feedback"]["issues"][0]["observation_refs"]
@@ -426,6 +470,36 @@ class ResearchModel(TestModel):
         else:
             assert issubclass(output_type, ResearchReviewResponse)
             assert "historical_context" in value
+            if self.isolation_mode:
+                assert self.isolation_kind == "isolation-partial"
+                isolated = value["evidence_isolation"]
+                assert isolated["version"] == "evidence-isolation-v0.1"
+                assert len(isolated["excluded_assessment_refs"]) == 1
+                assert len(isolated["excluded_finding_refs"]) == 1
+                assert len(isolated["original_proposal"]["assessments"]) == 2
+                assert len(isolated["original_proposal"]["outcome"]["findings"]) == 2
+                assert len(isolated["prior_proposal"]["assessments"]) == 2
+                assert isolated["prior_quote_reconciliations"] == []
+                assert len(value["observations"]) == 2
+                assert len(value["proposal"]["outcome"]["findings"]) == 1
+                assert value["proposal"]["outcome"]["findings"][0]["claim"] == (
+                    "Another measurement is 9."
+                )
+            if self.quote_direct:
+                reconciled = value["quote_reconciliations"]
+                assert len(reconciled) == 1
+                assert reconciled[0]["producer_quote"] == "Measured \n \nresult 42."
+                assert reconciled[0]["exact_source_span"] == "Measured\n \nresult 42."
+                assert (
+                    reconciled[0]["observation_ref"]
+                    == (value["observations"][0]["observation_ref"])
+                )
+                assert (
+                    value["proposal"]["assessments"][0]["supporting_excerpt"]
+                    == (reconciled[0]["exact_source_span"])
+                )
+            elif self.quote_correction:
+                assert "quote_reconciliations" not in value
             if value.get("world_knowledge_available"):
                 from pib.core.world import allocated_world_refs
 
@@ -569,7 +643,11 @@ class ResearchModel(TestModel):
         observations = value["observations"]
         findings, assessments, brief_findings = [], [], []
         if observations:
-            source = observations[0]
+            source = (
+                next(item for item in observations if item["source_url"] == "https://source.example/measurement")
+                if self.isolation_mode
+                else observations[0]
+            )
             claim = "Measured result 42."
             assessments = [
                 {
@@ -596,6 +674,36 @@ class ResearchModel(TestModel):
                     "citation_observation_refs": [source["observation_ref"]],
                 }
             ]
+            if self.isolation_mode:
+                assert len(observations) == 2
+                second = next(
+                    item
+                    for item in observations
+                    if item["source_url"] == "https://other-source.example/measurement"
+                )
+                assessments.append(
+                    {
+                        "assessment_ref": "second-assessment:" + suffix,
+                        "observation_ref": second["observation_ref"],
+                        "claim": "Another measurement is 9.",
+                        "supporting_excerpt": "Another measurement is 9.",
+                        "support": "SUPPORTED",
+                    }
+                )
+                findings.append(
+                    {
+                        "finding_ref": "second-finding:" + suffix,
+                        "claim": "Another measurement is 9.",
+                        "assessment_refs": ["second-assessment:" + suffix],
+                    }
+                )
+                brief_findings.append(
+                    {
+                        "finding_ref": "second-finding:" + suffix,
+                        "text": "Another measurement is 9.",
+                        "citation_observation_refs": [second["observation_ref"]],
+                    }
+                )
         assessment = "INCONCLUSIVE" if not findings else "PARTIAL" if incomplete else "SUFFICIENT"
         knowledge = None
         if self.brief_mode in {
@@ -688,7 +796,7 @@ class RightsTools:
         return fixture_discovery_catalog() if self.catalog()[0] else ()
 
     def catalog(self):
-        return self.mode != "source-only", (
+        scopes = (
             ResearchSourceScope(
                 scope_ref="synthetic-original-source-scope",
                 url_prefix="https://source.example/measurement",
@@ -698,6 +806,18 @@ class RightsTools:
                 description="Controlled synthetic original fixture, not live-source evidence.",
             ),
         )
+        if self.mode.startswith("isolation-"):
+            scopes += (
+                ResearchSourceScope(
+                    scope_ref="second-synthetic-source-scope",
+                    url_prefix="https://other-source.example/measurement",
+                    entrypoints=("https://other-source.example/measurement",),
+                    rights_ref="synthetic-source",
+                    license_ref="controlled-test-owner-permission",
+                    description="Second independent synthetic source fixture.",
+                ),
+            )
+        return self.mode != "source-only", scopes
 
     def policy(self, tool_name):
         return ToolPolicy(
@@ -736,12 +856,31 @@ class RightsTools:
                         "title": "" if self.mode == "brief-attention" else "Measurement",
                         "source_rights_eligible": True,
                     },
+                )
+                + (
+                    (
+                        {
+                            "url": "https://other-source.example/measurement",
+                            "title": "Second",
+                            "source_rights_eligible": True,
+                        },
+                    )
+                    if self.mode.startswith("isolation-")
+                    else ()
                 ),
                 rights_ref="synthetic-discovery",
                 retention_until=datetime.now(UTC) + timedelta(days=1),
             )
             return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0.007)
         excerpt = "Measured result 42."
+        source_url = "https://source.example/measurement"
+        if self.mode.startswith("isolation-") and request.arguments.get("url") == (
+            "https://other-source.example/measurement"
+        ):
+            excerpt = "Another measurement is 9."
+            source_url = "https://other-source.example/measurement"
+        if self.mode in {"quote-partial", "quote-correction-partial"}:
+            excerpt = "Measured\n \nresult 42."
         if self.mode == "brief-attention-correction-world":
             excerpt = "Measured \n\n\n\nresult 42."
         if self.mode == "brief-attention":
@@ -755,7 +894,7 @@ class RightsTools:
             excerpt += " Source publication date: October 1, 2026. No time or timezone is provided."
         observation = SourceObservation(
             observation_ref="source:" + hashlib.sha256(request.operation_ref.encode()).hexdigest(),
-            source_url="https://source.example/measurement",
+            source_url=source_url,
             retrieved_at=datetime.now(UTC),
             retrieval_status="RETRIEVED",
             tool_operation_ref=request.operation_ref,
@@ -995,7 +1134,12 @@ def application(
         final_briefs=PostgresFinalBriefs(database) if mode.startswith("brief-") else None,
     )
     execution.research_history = ResearchHistory(research, sessions)
-    if mode in {"partial-gap-v2", "brief-correction-context"}:
+    if mode.startswith("isolation-") or mode in {
+        "partial-gap-v2",
+        "brief-correction-context",
+        "quote-partial",
+        "quote-correction-partial",
+    }:
         from pib.application.research_capabilities import research_capability_snapshot
 
         # Existing synthetic source adapter is intentionally the legacy format
