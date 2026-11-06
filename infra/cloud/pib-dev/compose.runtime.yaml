@@ -1,0 +1,214 @@
+# PIB DEV backend-only, deliberately NOT a complete deployed environment.
+# All services require --profile release-candidate. No public host ports.
+# Do not use until independent #143/Platform, IAM, volume and AWS gates pass.
+name: pib-dev
+services:
+  postgres:
+    profiles: ["release-candidate"]
+    image: postgres:17.6-alpine@sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94
+    environment:
+      POSTGRES_DB: pii_dev
+      POSTGRES_USER: pii_migrator
+      POSTGRES_PASSWORD: ${PIB_DEV_POSTGRES_PASSWORD:?Set from protected deployment environment}
+      PIB_APP_PASSWORD: ${PIB_DEV_POSTGRES_PASSWORD:?Set from protected deployment environment}
+    volumes:
+      - type: bind
+        source: ${PIB_DEV_DATA_ROOT:?Verify encrypted EBS mount}/postgres
+        target: /var/lib/postgresql/data
+        bind: {create_host_path: false}
+      - type: bind
+        source: ../../../infra/postgres/init.sh
+        target: /docker-entrypoint-initdb.d/01-pii.sh
+        read_only: true
+    networks: [pib-dev-internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pii_migrator -d pii_dev"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  secret-check:
+    profiles: ["release-candidate"]
+    image: pib-dev-runtime:${PIB_DEV_IMAGE_TAG:?Use reviewed source SHA}
+    pull_policy: never
+    entrypoint: ["python", "-m", "pib.bootstrap.developer_secrets"]
+    volumes:
+      - type: bind
+        source: ${PIB_DEV_DATA_ROOT:?Verify encrypted EBS mount}/provider-credentials
+        target: /provider-credentials
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${PIB_DEV_DATA_ROOT:?Verify encrypted EBS mount}/provider-key
+        target: /provider-key
+        read_only: true
+        bind: {create_host_path: false}
+    networks: [pib-dev-internal]
+    restart: "no"
+
+  migrate:
+    profiles: ["release-candidate"]
+    image: pib-dev-runtime:${PIB_DEV_IMAGE_TAG:?Use reviewed source SHA}
+    pull_policy: never
+    entrypoint: ["python", "-m", "pib.bootstrap.local_dev"]
+    command: ["migrate"]
+    environment:
+      PIB_POSTGRES_DSN: postgresql://pii_migrator:${PIB_DEV_POSTGRES_PASSWORD:?Protected deployment environment}@postgres:5432/pii_dev
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [pib-dev-internal]
+    restart: "no"
+
+  dapr-placement:
+    profiles: ["release-candidate"]
+    image: pib-dev-dapr-placement:${PIB_DEV_IMAGE_TAG:?Use reviewed source SHA}
+    build:
+      context: ../../..
+      dockerfile: infra/dapr/Dockerfile
+      target: placement
+    command: ["./placement", "--port", "50006", "--healthz-port", "8080"]
+    healthcheck:
+      test: ["CMD", "/busybox", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    networks: [pib-dev-internal]
+    restart: unless-stopped
+
+  dapr-scheduler:
+    profiles: ["release-candidate"]
+    image: pib-dev-dapr-scheduler:${PIB_DEV_IMAGE_TAG:?Use reviewed source SHA}
+    build:
+      context: ../../..
+      dockerfile: infra/dapr/Dockerfile
+      target: scheduler
+    command: ["./scheduler", "--port", "50007", "--healthz-port", "8080", "--etcd-data-dir", "/data", "--override-broadcast-host-port", "dapr-scheduler:50007"]
+    # Matches existing Compose; isolate and review container root before release.
+    user: "0:0"
+    volumes:
+      - type: bind
+        source: ${PIB_DEV_DATA_ROOT:?Verify encrypted EBS mount}/dapr-scheduler
+        target: /data
+        bind: {create_host_path: false}
+    healthcheck:
+      test: ["CMD", "/busybox", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    networks: [pib-dev-internal]
+    restart: unless-stopped
+
+  pii-runtime-dapr:
+    profiles: ["release-candidate"]
+    image: pib-dev-dapr-sidecar:${PIB_DEV_IMAGE_TAG:?Use reviewed source SHA}
+    build:
+      context: ../../..
+      dockerfile: infra/dapr/Dockerfile
+      target: sidecar
+    command: ["./daprd", "--app-id", "pii-runtime", "--dapr-http-port", "3500", "--dapr-grpc-port", "50001", "--resources-path", "/components", "--placement-host-address", "dapr-placement:50006", "--scheduler-host-address", "dapr-scheduler:50007"]
+    environment:
+      PIB_DAPR_POSTGRES_DSN: host=postgres port=5432 user=pii_dapr password=${PIB_DEV_POSTGRES_PASSWORD:?Protected deployment environment} dbname=pii_dev sslmode=disable
+    volumes:
+      - type: bind
+        source: ../../../infra/dapr/components
+        target: /components
+        read_only: true
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      dapr-placement: {condition: service_healthy}
+      dapr-scheduler: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "/busybox", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3500/v1.0/healthz/outbound"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    networks: [pib-dev-internal]
+    restart: unless-stopped
+
+  pib-runtime:
+    profiles: ["release-candidate"]
+    image: pib-dev-runtime:${PIB_DEV_IMAGE_TAG:?Use reviewed source SHA}
+    build:
+      context: ../../..
+      dockerfile: Dockerfile
+    entrypoint: ["python", "-m", "pib.bootstrap.cloud_dev"]
+    command: []
+    environment:
+      PIB_DEPLOYMENT_ENVIRONMENT: DEV
+      PIB_DEV_LAUNCHER: "1"
+      PIB_DEV_INSTANCE: ${PIB_DEV_INSTALLATION_ID:?Use retained private installation ID}
+      PIB_DEV_AUTH: platform
+      PIB_DEV_PROVIDERS: simulated
+      PIB_BROWSER_ORIGIN: https://pib-dev.suyogjoshi.com
+      PIB_IAM_BASE_URL: https://api-dev.suyogjoshi.com
+      AWS_REGION: ap-south-1
+      AWS_DEFAULT_REGION: ap-south-1
+      # Intentionally no copied AWS keys, AWS session or disabled IMDS.
+      PIB_POSTGRES_DSN: postgresql://pii_app:${PIB_DEV_POSTGRES_PASSWORD:?Protected deployment environment}@postgres:5432/pii_dev
+      PIB_DAPR_HOST: pii-runtime-dapr
+      PIB_DAPR_PORT: "50001"
+      PIB_DAPR_HTTP_URL: http://pii-runtime-dapr:3500
+      PIB_SECRET_BACKEND: encrypted_file
+      PIB_SECRET_DIRECTORY: /provider-credentials
+      PIB_SECRET_KEY_FILE: /provider-key/master.key
+      PIB_LOCAL_KNOWLEDGE_POLICY_MODULE: pib.adapters.model.local_knowledge_privacy
+      PIB_LOCAL_KNOWLEDGE_AUTHORITY: /local-knowledge/authority.json
+      PIB_LOCAL_ACCEPTANCE_LEDGER: ""
+      PIB_LOCAL_CONVERSATION_CONFIG: ""
+      PIB_LOCAL_FEEDBACK_CONFIG: ""
+      PIB_RESEARCH_CONFIGURATION: ""
+      PIB_RESEARCH_WORKBENCH_DEV_OWNERS: ""
+      PIB_INPUT_TOKEN_PRICE_USD: "0.000002"
+      PIB_OUTPUT_TOKEN_PRICE_USD: "0.000010"
+      OPENAI_API_KEY: ""
+      ANTHROPIC_API_KEY: ""
+      EXA_API_KEY: ""
+      TAVILY_API_KEY: ""
+      PARALLEL_API_KEY: ""
+      BRAVE_API_KEY: ""
+      PERPLEXITY_API_KEY: ""
+      FIRECRAWL_API_KEY: ""
+    volumes:
+      - type: bind
+        source: ${PIB_DEV_DATA_ROOT:?Verify encrypted EBS mount}/provider-credentials
+        target: /provider-credentials
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${PIB_DEV_DATA_ROOT:?Verify encrypted EBS mount}/provider-key
+        target: /provider-key
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${PIB_DEV_DATA_ROOT:?Verify encrypted EBS mount}/knowledge-authority
+        target: /local-knowledge
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${PIB_DEV_DATA_ROOT:?Verify encrypted EBS mount}/acceptance
+        target: /acceptance
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${PIB_DEV_DATA_ROOT:?Verify encrypted EBS mount}/research
+        target: /research-configuration
+        read_only: true
+        bind: {create_host_path: false}
+    depends_on:
+      secret-check: {condition: service_completed_successfully}
+      pii-runtime-dapr: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-m", "pib.bootstrap.local_dev", "health"]
+      interval: 10s
+      timeout: 8s
+      retries: 12
+      start_period: 30s
+    networks: [pib-dev-internal, pib-dev-edge]
+    restart: unless-stopped
+
+networks:
+  pib-dev-internal:
+    name: pib-dev-internal
+    internal: true
+  pib-dev-edge:
+    name: pib-dev-edge
+    external: true
