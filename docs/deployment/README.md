@@ -1,4 +1,4 @@
-**6 November 2026: non-deployed pib-dev integration candidate.** Cloud drafts #156-#159 are consolidated on a dedicated branch with Linux AMD64 packaging, isolated checks and bounded state operations. Real IAM/session integration, populated drain and restore reconciliation remain deployment gates. [Evidence and prerequisites](pib-dev-integration-evidence-20261106.md).
+**6 November 2026: private empty pib-dev installed and verified.** Draft #160 includes the accepted #155 source. Public authentication, workload IAM changes and funded execution remain gated. [Phase 2 evidence and operating limits](pib-dev-phase2-report-20261106.md).
 
 # PIB DEV on-demand EC2 deployment design pack
 
@@ -7,10 +7,10 @@ It supersedes the earlier all-before-provisioning checklist; #160 remains draft.
 
 Current decision: [read-only account preflight and host-only GO/HOLD](pib-dev-host-trial-decision-20261106.md).
 
-Latest execution evidence: [approved host-only trial completed; instance stopped](pib-dev-host-trial-report-20261106.md).
+Latest execution evidence: [private empty application, persistence and controlled stop](pib-dev-phase2-report-20261106.md).
 
-**Status (2026-11-06): host-only trial completed; application not deployed.**
-The trial report records actual provisioning. Historical design documents remain
+**Status (2026-11-06): private empty application installed; public release held.**
+The Phase 2 report records actual installation. Historical design documents remain
 proposals; no production security, live Platform acceptance, populated restore or
 realized savings is inferred.
 

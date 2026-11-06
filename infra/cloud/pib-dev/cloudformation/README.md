@@ -1,4 +1,7 @@
-**Integration validation update:** cfn-lint 1.60.0 (Mumbai schema) and exact permission/resource guardrails now pass offline. No AWS ValidateTemplate, IAM simulation, change set or apply was performed. See [integration evidence](../../../../docs/deployment/pib-dev-integration-evidence-20261106.md).
+**Current execution status:** the exact reviewed template was applied under separate
+owner authorization for the [host-only trial](../../../../docs/deployment/pib-dev-host-trial-report-20261106.md).
+The SSM-only role/template is unchanged by [Phase 2](../../../../docs/deployment/pib-dev-phase2-report-20261106.md).
+The original proposal below is historical and grants no additional authorization.
 
 # pib-dev â€” CloudFormation infrastructure proposal (NOT APPLIED)
 

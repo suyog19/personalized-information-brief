@@ -1,8 +1,10 @@
 # pib-dev local candidate operations
 
-No command here authorizes AWS creation, host deployment, IAM or DNS changes,
-existing-data migration, model calls or merge. Use the isolated TEST runner now;
-the host commands below describe the future approved installation.
+Commands do not grant deployment or spending authority. The owner-approved
+private empty installation is recorded in the
+[Phase 2 report](../../../docs/deployment/pib-dev-phase2-report-20261106.md).
+Public access, IAM/DNS changes, existing-data migration, paid calls and merge
+remain separately gated. Host entrypoint: `cloudctl.py`, including private overlay.
 
 ## Build and verification
 
@@ -21,14 +23,15 @@ For disposable local verification, use `integration` as the tag instead. Build
 `tests/cloud/Dockerfile.verify` as `pib-cloud-verify:integration`, then run
 `python tests/cloud/run_docker.py`. This uses only uniquely named TEST volumes,
 loopback ports, the existing unavailable model and a deny-only IAM substitute.
-The HTTPS CA is local TEST-only. The Product API and Dapr worker are real; the
+The HTTPS CA is local TEST-only. `--private-empty` instead exercises the production
+cloud entrypoint and private Caddy configurations with no IAM fixture. The Product API and Dapr worker are real; the
 probe under `/browser/_test/scope` exists only in the mounted test file. The image
 does not include that file. Other browser routes return 503. No successful login,
 cookie persistence or real semantic quality is established.
 
 ## Host prerequisites and compatibility
 
-Python 3.11, Linux AMD64 Docker Engine/Compose v2 with volume-subpath support,
+Application Python 3.11, a Linux stdlib host Python, Linux AMD64 Docker Engine/Compose with volume-subpath support,
 `findmnt`, root operator access, an independently verified encrypted EBS filesystem,
 its exact UUID and all six reviewed images are required. The data root must be a
 dedicated empty mountpoint; existing filesystem metadata such as `lost+found` must

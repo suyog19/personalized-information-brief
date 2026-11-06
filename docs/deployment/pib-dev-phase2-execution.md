@@ -93,6 +93,17 @@ and exception are **not applied or proven here**. The backend could otherwise
 read the instance's SSM credentials: container isolation and privileged host access
 are material trust boundaries, not solved by IMDSv2/hop-limit 2 alone.
 
+Concrete review target for that same IAM release: reserve backend edge IP
+`172.30.156.3` outside the dynamic pool, give its network the stable Linux bridge
+name `br-pib-dev-edge`, and permit metadata only for that bridge/source pair before
+the general IPv4 drop. Keep IPv6 denied. Retain dropped NET_RAW/NET_ADMIN on every
+container; disallow host/privileged networking and Docker socket mounts. Mount a
+read-only `/home/pii/.aws/config` with default `role_arn` set to the existing workload
+role, `credential_source=Ec2InstanceMetadata`, `region=ap-south-1` and session name
+`pib-dev-runtime`; no keys, credential file or profile environment override. This
+exception/configuration requires implementation tests and independent review before
+the IAM delta is approved/applied. Current Phase 2 grants no container an exception.
+
 ## Release gates
 
 Private empty installation can be initialized and inspected without a successful
