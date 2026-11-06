@@ -31,9 +31,9 @@ def run(coroutine):
 
 @pytest.mark.parametrize("mode", ["conversation", "correction"])
 def test_shared_worker_routes_and_recovers_without_second_learning_call(
-    worker,
+    worker,  # noqa: F811
     tmp_path,
-    mode,  # noqa: F811
+    mode,
 ):
     preparation = worker(extra_environment={"PIB_TEST_PRODUCT_PILOT": "1"})
     db = Database(DSN)
