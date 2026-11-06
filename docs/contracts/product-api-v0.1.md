@@ -572,3 +572,12 @@ reruns bind the backend-approved predecessor. Cancel addresses the current run.
 Brief history uses the existing `before` cursor, and exact publication reads remain
 the sole source of displayed final content. No API or authority contract changes.
 [Route mapping and live acceptance status](../implementation/consumer-research-brief.md).
+# Consumer browser transport
+
+The optional same-origin `/browser` adapter maps the consumer tracking routes to
+this API, injecting the existing Platform IAM bearer from a Secure/HttpOnly host
+cookie server-side. Existing explicit-bearer API routes remain unchanged and do
+not authenticate cookies. `/browser/me` and OTP verification return only user
+and absolute session expiry, never bearer credentials. Every browser POST
+requires the configured trusted HTTPS Origin and JSON. See the
+[Issue #143 contract and acceptance gates](../implementation/issue-143-persistent-browser-session.md).

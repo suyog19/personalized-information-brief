@@ -749,3 +749,9 @@ Product capture routes. No Runtime/agent/backend boundary changes.
 brief history and exact publication deep links use the existing monolith routes.
 ETag/admission, run identity, source/retention and publication authority remain
 server-owned. No backend or admin changes. [Live versus fixture evidence](../implementation/consumer-research-brief.md).
+# Browser session transport candidate
+
+The opt-in `/browser` adapter reuses existing Platform IAM session authority for
+the independent consumer. It does not add session storage or alter admin bearer
+authentication. See [Issue #143 transport and acceptance gates](../implementation/issue-143-persistent-browser-session.md).
+This candidate is not deployed or accepted in real DEV.

@@ -706,3 +706,10 @@ boundaries without credentials, interception or response-body exports. Use
 `$env:PIB_CONSUMER_TEST_PORT='5176'` before consumer Playwright to keep fixture
 tests separate from a real signed-in 5174 browser. Do not start paid capture or
 research without explicit scope/ceiling. [Live acceptance limits](../implementation/consumer-research-brief.md).
+# Secure consumer session transport
+
+The independent consumer now targets `/browser` on its own origin. Configure
+`PIB_BROWSER_ORIGIN` to the approved HTTPS origin on the existing runtime, route
+`/browser` there, and retain real Platform IAM. Plain HTTP Vite is insufficient
+for the Secure cookie. Read [Issue #143 setup and acceptance gates](../implementation/issue-143-persistent-browser-session.md)
+before enabling it; do not relax cookie or Origin protections for local tests.

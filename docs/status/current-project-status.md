@@ -945,3 +945,10 @@ candidate adds existing Research and exact published-Brief journeys immediately.
 Nonintercepted endpoint checks pass; the owner reports real OTP sign-in reaching
 empty Home. No paid capture/research or publication was attempted without a cap.
 Live end-to-end acceptance is BLOCKED; [evidence and limits](../implementation/consumer-research-brief.md).
+# Issue #143 implementation candidate
+
+Persistent consumer sign-in is implemented behind an opt-in trusted HTTPS
+bridge. Platform authority freshness/logout integration, final independent
+review, repository checks and real DEV acceptance remain gates. See
+[the delivery note](../implementation/issue-143-persistent-browser-session.md).
+Issue #143 remains open; no deployment was performed.

@@ -14,12 +14,10 @@ test('saved ETag is preserved exactly and research admission sends If-Match', as
     .mockResolvedValueOnce(new Response('{"status":"QUEUED"}'))
   vi.stubGlobal('fetch', fetcher)
   const saved = await request<{ etag: string }>(
-    '/api/v1/tracking/trk_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-    'fixture'
+    '/api/v1/tracking/trk_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
   )
   await request(
     '/api/v1/tracking/trk_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/research',
-    'fixture',
     {},
     undefined,
     { etag: saved.etag }
@@ -45,18 +43,16 @@ test('transport carries only established identity transport and exact question e
   const body = { question_id: 'q-current', option_ids: ['one', 'two'] }
   await request(
     '/api/v1/tracking/trk_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/responses',
-    'synthetic-test-token',
     body
   )
   expect(fetcher).toHaveBeenCalledWith(
-    '/api/v1/tracking/trk_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/responses',
+    '/browser/api/v1/tracking/trk_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/responses',
     expect.objectContaining({
       method: 'POST',
       cache: 'no-store',
-      credentials: 'omit',
+      credentials: 'same-origin',
       redirect: 'error',
       headers: {
-        Authorization: 'Bearer synthetic-test-token',
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(body)
@@ -70,7 +66,7 @@ test.each([401, 403, 404, 409, 429, 500, 503])(
       .fn()
       .mockResolvedValue(new Response('private diagnostic', { status }))
     vi.stubGlobal('fetch', fetcher)
-    await expect(request('/api/v1/tracking', 'fixture')).rejects.toEqual(
+    await expect(request('/api/v1/tracking')).rejects.toEqual(
       new ApiError(status)
     )
     expect(fetcher).toHaveBeenCalledTimes(1)

@@ -4,14 +4,13 @@ import { ApiError, request } from './api'
 import { briefPath, briefUrl, safeSourceUrl } from './research-api'
 import type { BriefHeader, BriefBlock, PublishedBrief } from './research-api'
 type Page = { briefs: BriefHeader[]; next_cursor: string | null }
-type Access = { id: string; token: string; onDenied: (cause: ApiError) => void }
+type Access = { id: string; onDenied: (cause: ApiError) => void }
 const errorText = (cause: unknown) =>
   cause instanceof ApiError && cause.status === 404
     ? 'This brief is unavailable, expired or no longer authorized.'
     : 'Published briefs could not be loaded. Refresh to check current access.'
 export function Briefs({
   id,
-  token,
   onDenied,
   navigate
 }: Access & { navigate: (path: string) => void }) {
@@ -36,7 +35,7 @@ export function Briefs({
     setBusy(false)
     setPage(null)
     setError('')
-    void request<Page>(briefPath(id), token, undefined, controller.signal)
+    void request<Page>(briefPath(id), undefined, controller.signal)
       .then((next) => {
         if (!controller.signal.aborted) setPage(next)
       })
@@ -47,7 +46,7 @@ export function Briefs({
       controller.abort()
       moreController.current?.abort()
     }
-  }, [id, token, revision])
+  }, [id, revision])
   // Periodic revalidation refreshes the authorized collection, including expiry.
   useEffect(() => {
     const timer = setInterval(() => setRevision((n) => n + 1), 30000)
@@ -62,7 +61,6 @@ export function Briefs({
     try {
       const next = await request<Page>(
         `${briefPath(id)}?before=${encodeURIComponent(page.next_cursor)}`,
-        token,
         undefined,
         controller.signal
       )
@@ -145,7 +143,6 @@ export function Briefs({
 }
 export function Brief({
   id,
-  token,
   briefId,
   onDenied,
   navigate
@@ -177,7 +174,6 @@ export function Brief({
       try {
         const next = await request<PublishedBrief>(
           briefPath(id, briefId),
-          token,
           undefined,
           controller.signal
         )
@@ -213,7 +209,7 @@ export function Brief({
       controller.abort()
       clearTimeout(timer)
     }
-  }, [id, token, briefId, revision])
+  }, [id, briefId, revision])
   useEffect(() => {
     if (brief) document.getElementById('brief-title')?.focus()
   }, [brief?.brief_id])

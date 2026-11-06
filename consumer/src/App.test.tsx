@@ -1,39 +1,102 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { beforeEach, expect, test, vi } from 'vitest'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App'
-beforeEach(() => {
-  history.replaceState(null, '', '/')
-  sessionStorage.clear()
-})
-test('public shell explains capture and loads no protected or third-party data', () => {
-  const fetcher = vi.fn()
-  vi.stubGlobal('fetch', fetcher)
+const current = { user: { emailId: 'owner@example.test', status: 'ACTIVE', roles: ['USER'] }, session: { expiresAt: '2099-01-01T00:00:00Z' } }
+const id = 'trk_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+function response(body: unknown, status = 200) { return new Response(JSON.stringify(body), { status }) }
+beforeEach(() => { vi.stubGlobal('navigator', { locks: { request: async (_name: string, action: () => Promise<unknown>) => action() } }); history.replaceState(null, '', '/'); sessionStorage.clear(); localStorage.clear() })
+afterEach(() => vi.unstubAllGlobals())
+test('public shell checks session without loading protected content anonymously', async () => {
+  const fetcher = vi.fn().mockResolvedValue(response({}, 401)); vi.stubGlobal('fetch', fetcher)
   render(<App />)
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-    'Understand a question.'
-  )
-  expect(
-    screen.getByText(/Saving does not start research or monitoring/)
-  ).toBeVisible()
-  expect(fetcher).not.toHaveBeenCalled()
-  vi.unstubAllGlobals()
+  expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Understand a question.')
+  expect(fetcher).toHaveBeenCalledTimes(1)
+  expect(fetcher.mock.calls[0][0]).toBe('/browser/me')
 })
-test('deep links require real sign-in again and never replay a creation', () => {
-  history.replaceState(
-    null,
-    '',
-    '/following/trk_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
-  )
-  const fetcher = vi.fn()
-  vi.stubGlobal('fetch', fetcher)
-  render(<App />)
-  expect(screen.getByText(/Refreshing requires another sign-in/)).toBeVisible()
-  fireEvent.change(screen.getByLabelText('Email'), {
-    target: { value: 'owner@example.test' }
-  })
+test('restores a protected deep link without OTP or credentials in JavaScript', async () => {
+  history.replaceState(null, '', `/following/${id}`)
+  const fetcher = vi.fn(async (url: string) => url === '/browser/me' ? response(current) : response({ id, state: 'working' }))
+  vi.stubGlobal('fetch', fetcher); render(<App />)
+  expect(await screen.findByRole('heading', { name: 'Working on your request' })).toBeVisible()
+  expect(location.pathname).toBe(`/following/${id}`)
+  expect(fetcher.mock.calls.every(([url]) => !url.includes('/otp/'))).toBe(true)
+})
+test('expired sessions preserve the deep link and require sign-in', async () => {
+  history.replaceState(null, '', `/following/${id}`)
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({}, 401))); render(<App />)
+  expect(await screen.findByLabelText('Email')).toBeVisible()
+  expect(location.pathname).toBe(`/following/${id}`)
+})
+test('session restoration fails closed when authority is unavailable', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({}, 503))); render(<App />)
+  expect(await screen.findByRole('alert')).toHaveTextContent('could not be confirmed')
+  expect(screen.queryByRole('heading', { name: 'Home' })).toBeNull()
+})
+test('focus revalidates authority and removes previous protected content on revocation', async () => {
+  let revoked = false
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => url === '/browser/me' ? response(revoked ? {} : current, revoked ? 401 : 200) : response({ items: [] })))
+  render(<App />); expect(await screen.findByRole('heading', { name: 'Home' })).toBeVisible()
+  revoked = true; fireEvent(window, new Event('focus'))
+  await waitFor(() => expect(screen.queryByRole('heading', { name: 'Home' })).toBeNull())
+  expect(await screen.findByRole('button', { name: 'Sign in' })).toBeVisible()
+})
+test('failed logout hides content, survives reload state, and retries revocation before allowing login', async () => {
+  let logoutCalls = 0
+  const fetcher = vi.fn(async (url: string) => url === '/browser/me' ? response(current) : url.endsWith('/logout') ? response({}, ++logoutCalls === 1 ? 503 : 200) : response({ items: [] }))
+  vi.stubGlobal('fetch', fetcher); render(<App />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Retry sign-out')
+  expect(localStorage.getItem('pib-consumer-logout-pending-v1')).toBe('1')
+  expect(screen.queryByRole('heading', { name: 'Home' })).toBeNull()
+  const count = fetcher.mock.calls.length; fireEvent(window, new Event('focus'))
+  expect(fetcher).toHaveBeenCalledTimes(count)
+  fireEvent.click(screen.getByRole('button', { name: 'Retry sign-out' }))
+  await waitFor(() => expect(localStorage.getItem('pib-consumer-logout-pending-v1')).toBeNull())
+  expect(logoutCalls).toBe(2)
+})
+test('another tab logout invalidates in-flight content and suppresses restoration', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => response(url === '/browser/me' ? current : { items: [] })))
+  render(<App />); await screen.findByRole('button', { name: 'Sign out' })
+  localStorage.setItem('pib-consumer-logout-pending-v1', '1')
+  act(() => window.dispatchEvent(new StorageEvent('storage', { key: 'pib-consumer-logout-pending-v1', newValue: '1' })))
+  expect(await screen.findByRole('heading', { name: 'Finish signing out' })).toBeVisible()
+  expect(screen.queryByRole('heading', { name: 'Home' })).toBeNull()
+})
+
+test('a returning tab with unconfirmed logout never restores its retained cookie', async () => {
+  localStorage.setItem('pib-consumer-logout-pending-v1', '1')
+  const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher); render(<App />)
+  expect(await screen.findByRole('heading', { name: 'Finish signing out' })).toBeVisible()
   expect(fetcher).not.toHaveBeenCalled()
-  expect(location.pathname).toBe(
-    '/following/trk_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
-  )
-  vi.unstubAllGlobals()
+})
+test('a late restoration response cannot undo cross-tab logout', async () => {
+  let finish!: (value: Response) => void
+  vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>((resolve) => { finish = resolve })))
+  render(<App />)
+  localStorage.setItem('pib-consumer-logout-pending-v1', '1')
+  act(() => window.dispatchEvent(new StorageEvent('storage', { key: 'pib-consumer-logout-pending-v1', newValue: '1' })))
+  await act(async () => finish(response(current)))
+  expect(screen.getByRole('heading', { name: 'Finish signing out' })).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull()
+})
+test('browsers without mutation locking cannot start an unsafe OTP verification', async () => {
+  vi.stubGlobal('navigator', {})
+  const fetcher = vi.fn(async (url: string) => response({}, url === '/browser/me' ? 401 : 200))
+  vi.stubGlobal('fetch', fetcher); render(<App />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Sign in' }))
+  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'owner@example.test' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Send code' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Web Locks')
+  expect(fetcher).not.toHaveBeenCalled()
+})
+
+test('unavailable site storage fails closed before restoration or OTP request', async () => {
+  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => { throw new Error('disabled') }, removeItem: () => {} })
+  const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher); render(<App />)
+  expect(await screen.findByRole('alert')).toHaveTextContent('allow site storage')
+  expect(fetcher).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'owner@example.test' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Send code' }))
+  expect(fetcher).not.toHaveBeenCalled()
 })

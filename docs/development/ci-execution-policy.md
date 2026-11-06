@@ -27,6 +27,12 @@ retain their existing prerequisites; synthetic consent is explicitly enabled in
 hosted INTEGRATION/FULL. The separate research-local browser fixture still
 requires its dedicated unpaid setup and is not claimed as coverage when skipped.
 
+The Runtime/browser job uses Ubuntu 24.04, matching the cohort's supported
+browser host. It installs the lock-selected Chromium without reinstalling OS
+libraries, then runs the existing launch/render smoke with native dependency
+validation enabled. This avoids optional font downloads consuming the runtime
+job's unchanged 30-minute limit; missing browser dependencies still fail closed.
+
 ## Routing and required checks
 
 The workflow itself has no path filter. `scripts/ci_scope.py` routes jobs using
