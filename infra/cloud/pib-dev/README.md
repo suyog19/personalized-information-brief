@@ -1,5 +1,13 @@
 # pib-dev integration candidate
 
+**Current state, 7 November 2026:** the retained installation is running at
+`a72ce82`, with public Consumer HTTPS, private Admin, real Platform DEV login and
+a real independently reviewed published brief. Use the current section of
+[OPERATIONS.md](OPERATIONS.md) and the
+[acceptance evidence](../../../docs/deployment/pib-dev-personal-use-20261107.md).
+The Phase 2 candidate descriptions below are historical. Populated cold shutdown
+and serving restoration remain unproven; no unconditional stop is authorized.
+
 Status: **owner-approved private empty installation verified; EC2 stopped**.
 The application candidate remains draft. Public authentication and IAM changes
 remain gated. See [Phase 2 results](../../../docs/deployment/pib-dev-phase2-report-20261106.md).

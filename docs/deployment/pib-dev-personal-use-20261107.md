@@ -1,5 +1,57 @@
 # PIB DEV personal-use checkpoint and consolidated decision
 
+## Current live acceptance — 7 November 2026
+
+Source `a72ce8210ba5612a21f084fa5df59462c014cbed` is deployed. The independently
+reviewed backend-only handoff completed without stopping PostgreSQL, Dapr or either
+edge. All seven services are healthy; original financial authority, installation,
+credential store and retained ledgers were preserved. The effective primary-run
+token allowance is 500,000; the funded parent remains 100,000 and USD40. The owner
+subsequently clarified authorization for further bounded live runs within the
+existing USD50 total exposure ceiling, superseding the initial two-run count.
+
+The real regular User captured and saved a fresh request. Run
+`res_22cb7430794e48f2471a97016f9fda04` completed actual Exa search and original NOAA
+inspection, eight OpenAI calls, independent review, brief composition and fidelity
+review. Its validated completion is SUPPORTED. The published brief
+`brf_2899d4e7f3572cb762fe2abd53da6d3d` was opened, followed by Home navigation and
+reopening through its persisted saved request. Its issue date, observed phase and
+uncertainty match the original NOAA discussion. The brief explicitly limits its
+most-recent claim to the search and inspected page; it claims no exhaustive archive
+check. This is one genuine end-to-end acceptance, not broad semantic reliability.
+
+Consumer: <https://pib-dev.suyogjoshi.com/>. The signed-in regular User can open the
+brief from **Latest NOAA ENSO discussion: learning brief** on Home. Private Admin
+remains accessible only through the existing SSM loopback tunnel at
+<http://127.0.0.1:18080/>. Real Admin/User acceptance, encrypted credentials and the
+four owner-selected capabilities are retained; no additional provider is enabled.
+
+This run settled USD0.203636 with no outstanding reservation of its own. Cumulative
+capture settled USD0.151306 and research settled USD0.416670 total USD0.567976.
+The two historical failed-run holds total USD0.313044, giving USD0.881020 inclusive
+exposure. No hold was released or ledger reset. These are application receipts,
+not a provider invoice. Infrastructure at the observed rates is approximately
+USD46.94/month before tax/egress/requests; allocated billing remains unavailable.
+
+Deployed revision `a72ce8210ba5612a21f084fa5df59462c014cbed` Foundation and all
+required PR checks passed in run42359208991;
+repository integrity passed in run42359209019. Hosted CI is not a dependency for
+owner-authorized manual PIB DEV deployment, but remains required for PR merge.
+No PR merge, Platform #763 merge, shared automatic deployment or `dev` push is
+claimed. Natural credential expiry is owner-deferred. Populated cold shutdown and
+serving restoration remain unproven: retain the controlled running window and
+in-flight records. Backend-only graceful update is verified. Fresh database readback
+corrects the earlier inference from an empty Admin view: full-payload capture is
+enabled, with 26 invocations, 143 lifecycle events and 44 payloads retained. The
+existing private trace index requires Admin authorization and additionally filters
+to the authenticated owner's scope. A different Admin account's empty view cannot
+prove that User capture is disabled. Transport authentication headers/cookies are
+excluded by the existing adapter; no payloads were opened for this verification.
+No privacy setting or owner boundary was changed. Durable structured execution/
+accounting metadata is available, with the known Admin accounting presentation
+discrepancy preserved.
+The earlier checkpoint sections below are historical, not the current live state.
+
 ## Future-admission token capacity
 
 The owner's latest instruction selects **500,000 cumulative tokens per primary
@@ -27,9 +79,9 @@ Runtime versions and ordinary
 start identity remain unchanged. Expiry closes new admission without preventing
 historical decoding. Focused child runs retain their original programme limits.
 This addition cannot revive a terminal run, bypass retest eligibility, release any
-hold or authorize a third paid admission. The two initial paid runs are exhausted;
-further paid execution needs an explicit owner decision. No capacity release or
-extra paid run is claimed at this source checkpoint.
+hold or itself authorize a further paid admission. The owner later explicitly
+authorized continued bounded live runs; the current acceptance above records the
+successful third journey and deployed capacity. The two failed runs are retained.
 
 The owner's later instruction permits direct manual PIB DEV deployment from a
 development branch. Independent exact-commit review, relevant local checks and

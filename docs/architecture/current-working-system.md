@@ -1,11 +1,14 @@
-**7 November 2026 admission correction (pending release):** trusted research
+**7 November 2026 admission correction (deployed at `a72ce82`):** trusted research
 configuration may carry an explicit, versioned token-capacity amendment bound to
 the full original programme fingerprint, owner approval and admission expiry.
 Application admission copies only the cumulative token limit into a future primary
 run and durably pins the amendment in its launch/input. Programme funding, other
 limits, Runtime versions, ordinary idempotency and historic records remain intact.
 Focused children retain their original limits. This does not resume terminal runs
-or authorize another paid journey. [Exact scope](../deployment/pib-dev-personal-use-20261107.md).
+or itself authorize another paid journey. The owner separately authorized continued
+bounded live acceptance within the existing USD50 exposure ceiling. A real run
+completed independent review and publication using the amended admission.
+[Exact scope and evidence](../deployment/pib-dev-personal-use-20261107.md).
 
 Historical checkpoint: **6 November 2026: private empty pib-dev installed and verified.** Draft #160 includes the accepted #155 source. Public authentication, workload IAM changes and funded execution remain gated. [Phase 2 evidence and operating limits](../deployment/pib-dev-phase2-report-20261106.md).
 

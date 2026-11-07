@@ -1,4 +1,11 @@
-**6 November 2026: private empty pib-dev installed and verified.** Draft #160 includes the accepted #155 source. Public authentication, workload IAM changes and funded execution remain gated. [Phase 2 evidence and operating limits](../deployment/pib-dev-phase2-report-20261106.md).
+**7 November 2026: existing personal-use PIB DEV is live.** Consumer is
+<https://pib-dev.suyogjoshi.com/>. Real Admin/User authentication, encrypted provider
+configuration and a genuine independently reviewed publication are verified at
+`a72ce82`. Admin remains private through SSM; use the
+[current acceptance and operating instructions](../deployment/pib-dev-personal-use-20261107.md)
+and [existing operator interface](../../infra/cloud/pib-dev/OPERATIONS.md).
+Populated cold shutdown/restoration remains unproven; do not use empty-installation
+procedures on this retained installation. The Phase 2 entries below are historical.
 
 For the 7 November existing-EC2 personal-use candidate, use the separate
 [cloud decision and evidence packet](../deployment/pib-dev-personal-use-20261107.md)

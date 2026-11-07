@@ -1,9 +1,10 @@
-**7 November 2026: Consumer HTTPS and real Admin/User authentication are live at
-`f16eb8d`.** Real provider calls and original-source inspection work; publication
-acceptance remains incomplete after two token-limited research runs. The owner
-selected a 500,000-token allowance for future primary admissions. Its reviewed
-capacity amendment is pending release; financial ceilings and retained history
-remain unchanged. [Current scope and operating limits](docs/deployment/pib-dev-personal-use-20261107.md).
+**7 November 2026: personal-use research works at `a72ce82`.** Real Admin/User
+authentication, OpenAI calls, Exa discovery and original-source inspection produced
+a genuinely reviewed, published NOAA learning brief. Consumer navigation away and
+reopening succeeded. The reviewed 500,000-token capacity amendment is deployed;
+the USD10/USD40 partitions and historical failed runs/holds remain intact.
+Populated cold restoration and natural credential expiry remain unproven/deferred.
+[Actual acceptance and operating limits](docs/deployment/pib-dev-personal-use-20261107.md).
 
 Historical checkpoint: **6 November 2026: private empty pib-dev installed and verified.** Draft #160 includes the accepted #155 source. Public authentication, workload IAM changes and funded execution remain gated. [Phase 2 evidence and operating limits](docs/deployment/pib-dev-phase2-report-20261106.md).
 

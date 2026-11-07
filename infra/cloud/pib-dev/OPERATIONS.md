@@ -1,5 +1,58 @@
 # pib-dev local candidate operations
 
+## Current retained installation — 7 November 2026
+
+Deployed source: `a72ce8210ba5612a21f084fa5df59462c014cbed`. Consumer:
+<https://pib-dev.suyogjoshi.com/>. Private Admin: <http://127.0.0.1:18080/>, available
+only while the authorized SSM tunnel is open, with real Platform Admin sign-in.
+The initial host, IAM, Platform and public DNS gates have passed. The older
+preparation/empty-installation sections below are historical and must not be
+reapplied to populated state.
+
+Open the Admin tunnel from an authorized Windows PowerShell session, then leave
+that terminal running (requires AWS CLI and the existing Session Manager plugin):
+
+```powershell
+$env:PATH = 'C:\Users\ADMIN\pib-dev-host-trial-20261106\ssm-client\portable\bin;' + $env:PATH
+aws ssm start-session --target i-0c486f7aa13ee4121 --document-name AWS-StartPortForwardingSession --parameters file://C:/Users/ADMIN/pib-dev-execution-20261107/admin-tunnel-parameters.json --region ap-south-1
+```
+
+Enter OTPs and provider keys only through the application. Consumer uses ordinary
+public DNS and trusted HTTPS; no temporary hostname mapping or private CA is needed.
+Admin sessions are memory-only; refreshing Admin requires sign-in again.
+
+Inspect current service status through the existing AWS CLI/SSM path:
+
+```powershell
+aws ssm send-command --instance-ids i-0c486f7aa13ee4121 --document-name AWS-RunShellScript --parameters 'commands=docker ps --filter label=com.docker.compose.project=pib-dev' --region ap-south-1 --query Command.CommandId --output text
+```
+
+Read the returned command with `aws ssm get-command-invocation --command-id <id>
+--instance-id i-0c486f7aa13ee4121 --region ap-south-1`. Avoid unrestricted Docker
+inspect/config/log output: it can contain secrets or private research contents.
+
+Keep the existing interface: Docker Compose handles services; `cloudctl.py` owns
+installation identity, mount/release checks, restart and encrypted cold backup;
+`preflight.py`, `metadata_policy.py`, the metadata-deny script/systemd service and
+`state.py` retain their safeguards. Existing entrypoint/migration scripts remain
+necessary. One-off Platform preview and SSM transfer/rollout files are execution
+evidence, not additional deployment interfaces. No broad consolidation or deletion
+is needed for personal use.
+
+Manual deployment from a development branch does not require hosted CI. It still
+requires exact-source independent review, relevant local verification, a compatible
+retained-state handoff and rollback. PR merge separately requires current-head
+Foundation. The reviewed backend-only `a72ce82` handoff succeeded; this is not proof
+of a universal populated update/stop command. Do not use `promote-empty`,
+`admit-live`, initialization or `safe-stop-empty` on this populated installation.
+In particular, `safe-stop-empty` closes ingress before refusing populated data.
+
+There is currently no verified one-command populated shutdown. Keep the approved
+controlled running window and preserve in-flight operations; do not force EC2 or
+containers to stop. The earlier encrypted off-host backup protects the credential/
+private-acceptance checkpoint, not the later research records. Those remain on
+retained encrypted EBS. Full populated cold recovery remains an explicit limitation.
+
 ## 7 November personal-use candidate
 
 The [consolidated decision](../../../docs/deployment/pib-dev-personal-use-20261107.md)
