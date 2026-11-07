@@ -1,12 +1,15 @@
-**7 November 2026: paid acceptance held for a measured capacity correction.** The
-existing ten-second health command imports much of PIB afresh, consuming 11.184
-CPU-seconds in one live measurement versus 1.861 for a standard-library probe.
-CPU credits are nearly exhausted. The candidate replaces only this Compose
-command, preserving health semantics and timing; reviewed handoff/capacity
-verification remain pending. No instance resize or surplus-credit billing is used.
+**7 November 2026: capacity correction deployed at `e13e840`; paid providers re-enabled.**
+The existing ten-second health command imported much of PIB afresh, consuming
+11.184 CPU-seconds in one measurement versus 0.350 for the final standard-library
+probe. The reviewed backend-only handoff preserved every image ID, the other six
+service processes and financial/secret/settings witnesses. All seven services are
+healthy; credits rose from 0.104380 to 0.582344. Only OpenAI/Exa were re-enabled.
+No resize or surplus-credit billing was used. Real Admin Consumer access to the
+regular User's brief was denied; the User's session/brief restored after refresh.
+Admin-owned monitoring acceptance remains pending browser-window alignment.
 
 **7 November 2026: the personal-use journey passes; operations remain PARTIAL.**
-At deployed `a72ce82`, real Admin/User login, encrypted credentials, OpenAI calls,
+At the `a72ce82` publication checkpoint, real Admin/User login, encrypted credentials, OpenAI calls,
 Exa discovery and original-source inspection produced a validated SUPPORTED
 completion, independent review, composition/fidelity checks and a published brief.
 Consumer navigation away and reopening succeeded. The 500,000-token amendment is

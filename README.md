@@ -1,8 +1,11 @@
-**7 November 2026: personal-use research works at `a72ce82`.** Real Admin/User
+**7 November 2026: personal-use research works; current release `e13e840`.** Real Admin/User
 authentication, OpenAI calls, Exa discovery and original-source inspection produced
 a genuinely reviewed, published NOAA learning brief. Consumer navigation away and
 reopening succeeded. The reviewed 500,000-token capacity amendment is deployed;
 the USD10/USD40 partitions and historical failed runs/holds remain intact.
+The reviewed health-command correction is deployed, CPU credits are recovering,
+and only OpenAI/Exa have been re-enabled. Real cross-owner brief access was denied;
+the regular User's session and publication survived refresh after the update.
 Populated cold restoration and natural credential expiry remain unproven/deferred.
 [Actual acceptance and operating limits](docs/deployment/pib-dev-personal-use-20261107.md).
 

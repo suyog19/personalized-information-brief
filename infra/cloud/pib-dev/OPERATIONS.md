@@ -2,13 +2,14 @@
 
 ## Current retained installation — 7 November 2026
 
-New paid acceptance is currently held for nearly exhausted CPU credits. The
-health-command candidate removes repeated full-application imports while retaining
-the same server checks and timing. Do not resume paid runs merely because the
-candidate passed offline checks; require the reviewed handoff and fresh capacity
-readback. This introduces no new deployment command or infrastructure.
+The reviewed health-command correction is deployed. It removes repeated
+full-application imports while retaining the same server checks and timing.
+After the backend-only handoff, all seven services passed health checks and credits
+rose from 0.104380 to 0.582344. Only OpenAI/Exa were re-enabled through Admin.
+This introduces no new deployment command or infrastructure. Retain the controlled
+running window, existing spending ceilings and historical financial holds.
 
-Deployed source: `a72ce8210ba5612a21f084fa5df59462c014cbed`. Consumer:
+Deployed release: `e13e840e7a0c95cafbaef1f6d255a74061b5eafa` (same image IDs as `a72ce82`). Consumer:
 <https://pib-dev.suyogjoshi.com/>. Private Admin: <http://127.0.0.1:18080/>, available
 only while the authorized SSM tunnel is open, with real Platform Admin sign-in.
 The initial host, IAM, Platform and public DNS gates have passed. The older

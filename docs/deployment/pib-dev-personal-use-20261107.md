@@ -1,9 +1,9 @@
 # PIB DEV personal-use checkpoint and consolidated decision
 
-## Capacity correction candidate — 7 November 2026
+## Applied capacity correction — 7 November 2026
 
-New paid acceptance is temporarily held: the existing Standard-credit t3a.large
-has approximately 0.09 CPU credits remaining. A five-second process sample found
+New paid acceptance was temporarily held when the existing Standard-credit t3a.large
+had approximately 0.09 CPU credits remaining. A five-second process sample found
 runtime CPU at 11.94% of one core, much lower than an earlier instantaneous Docker
 spike; the spike alone is not sustained-load evidence. The measured recurring
 health command nevertheless imports the application, model and IAM stack in a
@@ -14,26 +14,36 @@ The final redirect-rejecting `http.client` command then passed on the live endpo
 in 0.433 seconds using 0.350 CPU-seconds (approximately 97% less probe CPU than
 the original measurement). These sequential observations are not a load benchmark.
 
-The narrow candidate changes only the existing Compose health command to
+The correction at `e13e840e7a0c95cafbaef1f6d255a74061b5eafa` changes only the existing Compose health command to
 `http.client`, retaining the loopback endpoint, server health fields, successful
 HTTP status requirement, redirect rejection and all existing interval/timeout/
 retry settings. No new script, dependency, programme, IAM or infrastructure is
 needed. Five actual local HTTP response cases (healthy, false field, redirect,
 server error and malformed JSON) pass; 31 Linux cloud/operator tests and 27
-subtests pass. A reviewed backend-only handoff and fresh capacity observation are
-still required before claiming this correction deployed or resuming paid runs.
+subtests pass. The independently reviewed backend-only handoff applied successfully
+in SSM command `d47cb9c7-319a-4d00-9853-089c83f94796`. Every image ID, the other six
+service processes and financial/credential/installation-setting witnesses stayed
+unchanged. All seven services are healthy. Actual Docker probe samples include
+0.591 and 0.497 seconds. Credits subsequently rose from 0.104380 to 0.582344;
+only OpenAI/Exa were then re-enabled through Admin. No surplus-credit billing,
+instance resize or infrastructure change was used. Historical holds remain intact.
 
 Admin Consumer login in an isolated Incognito window succeeded; its Home lists no
 saved requests, while the regular User retains the three accepted tracking records.
-The directed cross-owner brief read remains unverified after Computer Use's URL
-confidence guard stopped the attempt. Admin monitoring also reports 53 process
-capture failures: the third run's durable accounting/review exists, but complete
+The directed cross-owner brief read is now verified: authenticated Admin Consumer
+access returns “This request is unavailable or no longer accessible.” The regular
+User's own brief and session restored after an actual post-update browser refresh.
+Before the restart, Admin monitoring reported 53 process capture failures:
+the third run's durable accounting/review exists, but complete
 diagnostic payload capture is not claimed. No trace timeout or privacy lock has
 been relaxed. Existing services, retained data and historical holds stay intact.
+The remaining Admin-owned monitoring acceptance is pending alignment of the
+isolated Chrome window's actual foreground with the computer-use observation.
 
 ## Current live acceptance — 7 November 2026
 
-Source `a72ce8210ba5612a21f084fa5df59462c014cbed` is deployed. The independently
+Current release is `e13e840e7a0c95cafbaef1f6d255a74061b5eafa`; business image code
+remains identical to `a72ce8210ba5612a21f084fa5df59462c014cbed`. The independently
 reviewed backend-only handoff completed without stopping PostgreSQL, Dapr or either
 edge. All seven services are healthy; original financial authority, installation,
 credential store and retained ledgers were preserved. The effective primary-run
