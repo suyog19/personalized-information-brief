@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import os
+import tempfile
 import time
 from collections.abc import Awaitable, Callable
 from contextvars import ContextVar
@@ -163,9 +164,26 @@ class LocalAcceptanceBudget:
         )
 
     def _save(self, ledger: dict[str, Any]) -> None:
-        temporary = self.path.with_suffix(".pending")
-        temporary.write_text(json.dumps(ledger, indent=2) + "\n", encoding="utf-8")
+        # Reservation must be protected and durable before dispatch. A unique
+        # exclusive file avoids following a stale or attacker-created .pending.
+        # On failure retain any private temporary state; never adopt it as a
+        # ledger or silently retry an external operation.
+        descriptor, temporary = tempfile.mkstemp(
+            prefix="." + self.path.name + "-", suffix=".pending", dir=self.path.parent
+        )
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as stream:
+            if os.name == "posix":
+                os.fchmod(stream.fileno(), 0o600)
+            stream.write(json.dumps(ledger, indent=2) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
         os.replace(temporary, self.path)
+        if os.name == "posix":
+            directory = os.open(self.path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
 
     def preflight_bounds(self, request: ModelRequest, output_type: type[BaseModel]) -> None:
         """No reservation or permission; dispatch rechecks the authoritative ledger."""

@@ -6,6 +6,7 @@ import os
 
 import pytest
 
+from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
 from pib.application.model_catalog import TARIFF_VERSION
 from pib.bootstrap.cloud_live import validate_live_files
 from pib.runtime.policy import fingerprint
@@ -94,6 +95,20 @@ def test_retained_funding_is_not_reset_and_holds_remain_exposure(files):
     mutate(files[2], calls=[{"charged_usd": 10.01}])
     with pytest.raises(ValueError, match="exposure"):
         validate_live_files(*files)
+
+
+def test_real_ledger_writer_preserves_cloud_protection_and_restart_admission(files):
+    ledger = files[2]
+    data = json.loads(ledger.read_text())
+    data["calls"] = [{"operation_hash": "held", "status": "STARTED", "charged_usd": 0.1}]
+    previous_umask = os.umask(0o022)
+    try:
+        LocalAcceptanceBudget(None, ledger, 0.000002, 0.000010)._save(data)
+    finally:
+        os.umask(previous_umask)
+    assert ledger.stat().st_mode & 0o777 == 0o600
+    validate_live_files(*files)
+    assert json.loads(ledger.read_text())["calls"] == data["calls"]
 
 
 @pytest.mark.parametrize(

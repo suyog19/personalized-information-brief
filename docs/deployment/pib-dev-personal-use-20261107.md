@@ -1,5 +1,16 @@
 # PIB DEV personal-use checkpoint and consolidated decision
 
+**Approved-plan review correction, 7 November:** independent review of candidate
+`54347fd` reproduced a ledger update becoming0644 under umask022, preventing
+subsequent cloud startup, and missing reservation fsync before dispatch. The
+bounded correction uses exclusive0600 temporary files, file fsync, atomic replace
+and Linux directory fsync. Failed persistence prevents dispatch and retains
+private state; no ledger is reset or automatically recovered. New tests exercise
+the actual writer/cloud restart boundary, file/directory sync failures and stale
+pending symlinks. IAM documents, budget partitions, source rights and publication
+authority are unchanged. The obsolete-head CI run42343978465 was cancelled;
+independent review and hosted verification must bind the corrected commit.
+
 7 November 2026. **PARTIAL: installation verified; live acceptance pending.**
 This supersedes Phase 3's proposal to accept unrestricted Parameter Store reads.
 Historical evidence remains intact. No IAM/trust change, Platform execution, DNS
