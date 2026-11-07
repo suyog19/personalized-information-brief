@@ -1,4 +1,13 @@
-**6 November 2026: private empty pib-dev installed and verified.** Draft #160 includes the accepted #155 source. Public authentication, workload IAM changes and funded execution remain gated. [Phase 2 evidence and operating limits](../deployment/pib-dev-phase2-report-20261106.md).
+**7 November 2026 admission correction (pending release):** trusted research
+configuration may carry an explicit, versioned token-capacity amendment bound to
+the full original programme fingerprint, owner approval and admission expiry.
+Application admission copies only the cumulative token limit into a future primary
+run and durably pins the amendment in its launch/input. Programme funding, other
+limits, Runtime versions, ordinary idempotency and historic records remain intact.
+Focused children retain their original limits. This does not resume terminal runs
+or authorize another paid journey. [Exact scope](../deployment/pib-dev-personal-use-20261107.md).
+
+Historical checkpoint: **6 November 2026: private empty pib-dev installed and verified.** Draft #160 includes the accepted #155 source. Public authentication, workload IAM changes and funded execution remain gated. [Phase 2 evidence and operating limits](../deployment/pib-dev-phase2-report-20261106.md).
 
 **7 November 2026 cloud candidate:** explicit live mode reuses the existing model
 ledger and Research programme as fixed USD10/USD40 partitions. The release pins

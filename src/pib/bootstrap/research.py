@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Literal
 
 from psycopg.types.json import Jsonb
-from pydantic import Field, JsonValue, ValidationError, field_validator
+from pydantic import Field, JsonValue, ValidationError, field_validator, model_validator
 
 from pib.adapters.model.provider_control import DatabaseControlledModel
 from pib.adapters.postgres.attention import PostgresAttentionRepository
@@ -67,7 +67,7 @@ from pib.memory.personalization import PersonalizationPort
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.model.ports import ModelPort
 from pib.persistence.final_briefs import PublishedBrief
-from pib.persistence.research_execution import ResearchProgram, utc_now
+from pib.persistence.research_execution import ResearchProgram, ResearchTokenCapacity, utc_now
 from pib.runtime.execution import RuntimeService
 from pib.runtime.policy import fail, fingerprint
 from pib.source_directory import configured_source_directory
@@ -79,6 +79,9 @@ from pib.tools.research import DiscoveryRightsGrant, SourceRightsGrant
 
 class ResearchConfiguration(Contract):
     program: ResearchProgram
+    token_capacity: ResearchTokenCapacity | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     discovery_mode: Literal["EXA_METADATA", "DISABLED"] = "EXA_METADATA"
     discovery_rights: DiscoveryRightsGrant | None = None
     source_rights: tuple[SourceRightsGrant, ...] = Field(default=(), max_length=100)
@@ -97,6 +100,12 @@ class ResearchConfiguration(Contract):
             return DiscoveryRightsGrant.model_validate(value)
         except ValidationError:
             return None  # Original file retained; malformed Exa authority grants nothing.
+
+    @model_validator(mode="after")
+    def capacity_binding(self) -> "ResearchConfiguration":
+        if self.token_capacity is not None:
+            self.token_capacity.limits_for(self.program)
+        return self
 
     def same_core(self, other: "ResearchConfiguration") -> bool:
         excluded = {"provider_discovery_authority", "discovery_rights", "discovery_mode"}
@@ -149,8 +158,11 @@ class ResearchConfiguration(Contract):
 
     def valid(self) -> bool:
         now = utc_now()
-        return self.program.expires_at > now and self.program.source_policy_ref == fingerprint(
-            [source.model_dump(mode="json") for source in self.source_rights]
+        return (
+            self.program.expires_at > now
+            and (self.token_capacity is None or self.token_capacity.expires_at > now)
+            and self.program.source_policy_ref
+            == fingerprint([source.model_dump(mode="json") for source in self.source_rights])
         )
 
 
@@ -420,7 +432,9 @@ def compose_research(
             disable_cache_writes=True,
             timeout_seconds=configuration.program.limits.operation_timeout_seconds,
         )
-    sessions = PostgresResearchSessions(application.database)
+    sessions = PostgresResearchSessions(
+        application.database, token_capacity=configuration.token_capacity
+    )
     personal_state = PostgresPersonalResearch(application.database, personalization)
     sessions.private_context_check = personal_state.authorized_check
 
@@ -611,6 +625,7 @@ def compose_research(
         authorization=application.service.authorization,
         rights=tools,
         program=configuration.program,
+        token_capacity=configuration.token_capacity,
         capabilities=PostgresCapabilities(application.database),
         versions=versions,
         research_capabilities=research_capability_snapshot(),

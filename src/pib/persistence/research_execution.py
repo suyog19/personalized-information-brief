@@ -8,10 +8,11 @@ from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 from pib.core.conversation import FocusedInvestigationScope
 from pib.core.pdf import PdfPageProvenance
 from pib.core.research_review import ResearchCompletion as ResearchCompletion
-from pib.core.types import Contract
+from pib.core.types import Contract, PositiveInt, Reference
 from pib.identity.models import Principal
 from pib.persistence.research import ResearchAdmission, ResearchStorageRecord
 from pib.runtime.models import ResourceLimits, StartRequest
+from pib.runtime.policy import fingerprint
 from pib.tools.research import SourceOperationPermission
 
 
@@ -77,6 +78,31 @@ class ResearchProgram(Contract):
         return self
 
 
+class ResearchTokenCapacity(Contract):
+    """Owner-approved admission capacity; never a new financial programme."""
+
+    version: Literal["research-token-capacity-v0.1"] = "research-token-capacity-v0.1"
+    program_ref: Reference
+    program_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    approval_ref: Reference
+    expires_at: AwareDatetime
+    max_total_tokens: PositiveInt
+
+    def limits_for(self, program: ResearchProgram) -> ResourceLimits:
+        if (
+            self.program_ref != program.program_ref
+            or self.program_fingerprint != fingerprint(program.model_dump(mode="json"))
+            or self.expires_at > program.expires_at
+            or self.max_total_tokens <= program.limits.max_total_tokens
+        ):
+            raise ValueError(
+                "Token capacity must bind the original programme and increase only tokens"
+            )
+        return ResourceLimits.model_validate(
+            {**program.limits.model_dump(), "max_total_tokens": self.max_total_tokens}
+        )
+
+
 class ResearchLaunch(Contract):
     focused_scope: FocusedInvestigationScope | None = Field(
         default=None, exclude_if=lambda v: v is None
@@ -84,6 +110,26 @@ class ResearchLaunch(Contract):
     admission: ResearchAdmission
     start: StartRequest
     program: ResearchProgram
+
+    @property
+    def token_capacity(self) -> ResearchTokenCapacity | None:
+        value = self.start.input.get("research_token_capacity")
+        return ResearchTokenCapacity.model_validate(value) if value is not None else None
+
+    @model_validator(mode="after")
+    def capacity_binding(self) -> "ResearchLaunch":
+        if self.token_capacity is not None:
+            capacity = self.token_capacity.model_dump(mode="json")
+            if (
+                self.start.limits != self.token_capacity.limits_for(self.program)
+                or self.start.input.get("research_token_capacity") != capacity
+                or self.start.input.get("research_token_capacity_fingerprint")
+                != fingerprint(capacity)
+            ):
+                raise ValueError("Research launch must retain exact token-capacity authority")
+        elif self.start.input.get("research_token_capacity_fingerprint") is not None:
+            raise ValueError("Research launch has an unbound token-capacity fingerprint")
+        return self
 
 
 class ResearchFinancialStatus(Contract):

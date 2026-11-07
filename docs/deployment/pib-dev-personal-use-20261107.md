@@ -1,5 +1,42 @@
 # PIB DEV personal-use checkpoint and consolidated decision
 
+## Future-admission token capacity
+
+The owner's latest instruction selects **500,000 cumulative tokens per primary
+research run**. The two retained live runs used the original 100,000-token envelope
+and ended with TOKEN_LIMIT. The second completed Exa discovery, original-source
+inspection, proposal generation and a primary evaluator call, but the mandatory
+review-audit repair could not be admitted. Raw ACCEPT is not validated review,
+publication authority or a proper semantic withholding outcome.
+
+Changing research.json's original programme limits would conflict with its funded,
+immutable database fingerprint. The necessary addition is an optional
+`token_capacity` in that existing configuration, using the closed
+`research-token-capacity-v0.1` contract: `program_ref`, full
+`program_fingerprint`, owner `approval_ref`, `expires_at` no later than the parent,
+and increased `max_total_tokens`. Only the token field is copied. USD3/run,
+USD40 Research/USD10 capture, model/tool/attempt/output limits, rights and independent
+publication checks remain unchanged. No new programme, migration, deployment
+script or configuration variant is introduced.
+
+Trusted composition supplies the amendment to application and PostgreSQL admission;
+arbitrary request bodies cannot grant capacity. The exact versioned amendment and
+its fingerprint are retained once, inside the existing immutable launch/start
+input. There is no new top-level launch field; historical serialization, root
+Runtime versions and ordinary
+start identity remain unchanged. Expiry closes new admission without preventing
+historical decoding. Focused child runs retain their original programme limits.
+This addition cannot revive a terminal run, bypass retest eligibility, release any
+hold or authorize a third paid admission. The two initial paid runs are exhausted;
+further paid execution needs an explicit owner decision. No capacity release or
+extra paid run is claimed at this source checkpoint.
+
+The candidate must pass independent exact-head review, relevant isolated
+PostgreSQL tests and current-head hosted gates before a populated backend update.
+Preserve the original configuration/authority, all financial records and failed
+runs; retain the controlled running window. The staged existing authority file
+changes only research.json's hash while preserving its USD10/USD40 grant.
+
 **Live acceptance correction, 7 November:** real sign-in, encrypted provider
 configuration and public Consumer HTTPS now work. Research admission exposed a
 transport failure: Caddy compression appended an encoding suffix to the strong

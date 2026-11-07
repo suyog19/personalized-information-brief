@@ -10,6 +10,7 @@ from pib.adapters.research_tools.http import ExaSearchAdapter
 from pib.bootstrap import research, research_preflight
 from pib.core.errors import PortError
 from pib.identity.models import AuthorizationDecision, Principal
+from pib.persistence.research_execution import ResearchTokenCapacity, utc_now
 from pib.runtime.policy import fingerprint
 from pib.tools.research import DiscoveryRightsGrant, SourceRightsGrant
 from tests.integration.test_integrated_research_storage import program
@@ -49,6 +50,28 @@ def configuration():
         ),
         source_rights=sources,
     )
+
+
+def test_token_capacity_is_explicit_trusted_configuration_and_expiry_closes_admission():
+    original = configuration()
+    capacity = ResearchTokenCapacity(
+        program_ref=original.program.program_ref,
+        program_fingerprint=fingerprint(original.program.model_dump(mode="json")),
+        approval_ref="fixture-owner-token-capacity",
+        expires_at=original.program.expires_at,
+        max_total_tokens=500_000,
+    )
+    value = research.ResearchConfiguration.model_validate(
+        {**original.model_dump(), "token_capacity": capacity}
+    )
+    assert value.valid() and not value.same_core(original)
+    assert value.program == original.program
+    expired = value.model_copy(
+        update={"token_capacity": capacity.model_copy(update={"expires_at": utc_now()})}
+    )
+    assert not expired.valid()
+    # Historic decoding remains possible after the admission amendment expires.
+    assert research.ResearchConfiguration.model_validate_json(expired.model_dump_json()) == expired
 
 
 @pytest.mark.parametrize(

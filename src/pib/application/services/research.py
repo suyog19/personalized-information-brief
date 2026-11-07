@@ -29,6 +29,8 @@ from pib.persistence.research_execution import (
     ResearchFinancialStatus,
     ResearchLaunch,
     ResearchProgram,
+    ResearchTokenCapacity,
+    utc_now,
 )
 from pib.runtime.models import StartRequest
 from pib.runtime.policy import fingerprint
@@ -109,7 +111,11 @@ class ResearchApplicationService:
         final_briefs: BriefDiagnostics | None = None,
         capabilities: CapabilityReader | None = None,
         research_capabilities: dict[str, JsonValue] | None = None,
+        token_capacity: ResearchTokenCapacity | None = None,
     ) -> None:
+        if token_capacity is not None:
+            token_capacity.limits_for(program)
+        self.token_capacity = token_capacity
         self.research_capabilities = research_capabilities
         self.capabilities = capabilities or DisabledCapabilities()
         self.tracking, self.canonical, self.sessions = tracking, canonical, sessions
@@ -229,6 +235,7 @@ class ResearchApplicationService:
     async def available(self, principal: Principal, identity: str) -> bool:
         return (
             self.program.execution_supported
+            and (self.token_capacity is None or self.token_capacity.expires_at > utc_now())
             and self.rights.ready()
             and await self.sessions.program_ready(self.program)
             and await self._allowed(principal, "pii.research.execute", identity)
@@ -367,14 +374,31 @@ class ResearchApplicationService:
                 "conversation_id": conversation,
                 "canonical_ref": record.canonical_ref,
                 "canonical_version": record.canonical_version,
+                **(
+                    {
+                        "research_token_capacity": self.token_capacity.model_dump(mode="json"),
+                        "research_token_capacity_fingerprint": fingerprint(
+                            self.token_capacity.model_dump(mode="json")
+                        ),
+                    }
+                    if self.token_capacity is not None
+                    else {}
+                ),
                 **({"execution_key": execution_key, "purpose": purpose} if execution_key else {}),
                 **({"rerun_of": rerun_of} if rerun_of is not None else {}),
             },
             versions=self.versions,
-            limits=self.program.limits,
+            limits=self.token_capacity.limits_for(self.program)
+            if self.token_capacity is not None
+            else self.program.limits,
         )
         launch = await self.sessions.admit(
-            principal, ResearchLaunch(admission=admission, start=start, program=self.program)
+            principal,
+            ResearchLaunch(
+                admission=admission,
+                start=start,
+                program=self.program,
+            ),
         )
         if rerun_of is not None and launch.start.input.get("research_capabilities") != (
             self.research_capabilities

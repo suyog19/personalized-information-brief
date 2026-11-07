@@ -1,4 +1,13 @@
-**6 November 2026: private empty pib-dev installed and verified.** Draft #160 includes the accepted #155 source. Public authentication, workload IAM changes and funded execution remain gated. [Phase 2 evidence and operating limits](../deployment/pib-dev-phase2-report-20261106.md).
+**7 November 2026: live personal-use acceptance remains PARTIAL.** Consumer HTTPS,
+real Admin/User login, encrypted credentials, OpenAI calls, Exa discovery and
+original-source inspection are verified. Two research runs stopped at TOKEN_LIMIT;
+the second reached primary evaluator output but not validated review completion.
+No published brief or proper semantic withholding is claimed. The owner selected
+500,000 cumulative tokens for future primary admissions; the narrow amendment is
+pending release. Original financial authority, failed runs and holds are retained.
+[Current scope](../deployment/pib-dev-personal-use-20261107.md).
+
+Historical checkpoint: **6 November 2026: private empty pib-dev installed and verified.** Draft #160 includes the accepted #155 source. Public authentication, workload IAM changes and funded execution remain gated. [Phase 2 evidence and operating limits](../deployment/pib-dev-phase2-report-20261106.md).
 
 **7 November 2026: personal-use preparation, not acceptance.** Existing host health,
 retained state and encrypted off-instance backup pass; EC2 safely stopped. Actual
