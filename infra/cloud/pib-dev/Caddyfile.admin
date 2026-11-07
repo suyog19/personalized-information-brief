@@ -5,7 +5,6 @@
 # Operator-only. Host publishes this service to 127.0.0.1, never public ENI.
 # Access with an authorized AWS SSM port-forwarding session.
 :8080 {
-    encode zstd gzip
     header {
         X-Content-Type-Options nosniff
         Referrer-Policy no-referrer

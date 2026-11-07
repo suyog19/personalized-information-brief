@@ -9,6 +9,7 @@ import argparse
 import http.client
 import json
 import os
+import re
 import socket
 import ssl
 import subprocess
@@ -290,7 +291,7 @@ def main():
                     time.sleep(1)
             context = ssl.create_default_context(cafile=str(temp / "ca.crt"))
 
-            def request(path, headers=None):
+            def request(path, headers=None, *, method="GET", body=None):
                 connection = http.client.HTTPSConnection(
                     "pib-dev.suyogjoshi.com", port=port, context=context
                 )
@@ -299,10 +300,17 @@ def main():
                     server_hostname="pib-dev.suyogjoshi.com",
                 )
                 connection.request(
-                    "GET", path, headers={"Host": "pib-dev.suyogjoshi.com", **(headers or {})}
+                    method,
+                    path,
+                    body=body,
+                    headers={"Host": "pib-dev.suyogjoshi.com", **(headers or {})},
                 )
                 response = connection.getresponse()
-                result = response.status, response.read()
+                result = (
+                    response.status,
+                    response.read(),
+                    {key.lower(): value for key, value in response.getheaders()},
+                )
                 connection.close()
                 return result
 
@@ -319,7 +327,7 @@ def main():
                 "/%61pi/v1/tracking",
             ):
                 assert request(path)[0] == (503 if private else 404), path
-            status, body = request(
+            status, body, _headers = request(
                 "/browser/_test/scope",
                 {
                     "X-Forwarded-Proto": "http",
@@ -334,6 +342,25 @@ def main():
                     "scheme": "https",
                     "host": "pib-dev.suyogjoshi.com",
                 }
+                for encoding in ("identity", "gzip", "zstd"):
+                    status, _body, headers = request(
+                        "/browser/_test/entity-tag", {"Accept-Encoding": encoding}
+                    )
+                    assert status == 200
+                    tag = headers.get("etag", "")
+                    assert re.fullmatch(r'"[a-f0-9]{32}"', tag), (encoding, tag)
+                    status, _body, _headers = request(
+                        "/browser/_test/entity-tag",
+                        {
+                            "Accept-Encoding": encoding,
+                            "Content-Type": "application/json",
+                            "If-Match": tag,
+                        },
+                        method="POST",
+                        body=b"{}",
+                    )
+                    assert status == 202, (encoding, status)
+                print("PASS: actual Caddy preserves strong edit validators end to end", flush=True)
             assert request("/browser/me")[0] == 503
             admin = http.client.HTTPConnection("127.0.0.1", admin_port)
             admin.request("GET", "/api/v1/admin/providers")

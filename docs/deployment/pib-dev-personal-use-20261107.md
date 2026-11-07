@@ -1,5 +1,19 @@
 # PIB DEV personal-use checkpoint and consolidated decision
 
+**Live acceptance correction, 7 November:** real sign-in, encrypted provider
+configuration and public Consumer HTTPS now work. Research admission exposed a
+transport failure: Caddy compression appended an encoding suffix to the strong
+ETag, so the unchanged browser `If-Match` failed the API's version guard. Remove
+optional compression from the three existing authenticated edge configurations;
+retain strict version checks, IAM, rights, budgets and publication authority.
+The existing disposable Caddy integration now exercises identity/gzip/zstd GET
+and conditional POST round trips. Before correction it reproduces a suffixed
+ETag failure. This fixture establishes protocol behavior, not live research
+acceptance. No new deployment script, configuration variant or runtime semantic
+change is needed. A populated installation requires a reviewed edge-only update;
+do not use the empty-state handoff or stop backend/database/workflow services.
+The checkpoint below is historical; it is not the current live acceptance result.
+
 **Approved-plan review correction, 7 November:** independent review of candidate
 `54347fd` reproduced a ledger update becoming0644 under umask022, preventing
 subsequent cloud startup, and missing reservation fsync before dispatch. The

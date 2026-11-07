@@ -5,7 +5,6 @@
 
 pib-dev.suyogjoshi.com {
     tls internal
-    encode zstd gzip
 
     header {
         X-Content-Type-Options nosniff
