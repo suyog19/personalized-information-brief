@@ -70,6 +70,29 @@ class CloudBootstrapContract(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "#143"):
                 bootstrap.require_browser_bridge()
 
+    def test_live_mode_requires_workload_and_exact_retained_paths(self) -> None:
+        env = {
+            **self.valid_environment(),
+            "PIB_CLOUD_LIVE": "1",
+            "PIB_CLOUD_WORKLOAD": "1",
+            "AWS_DEFAULT_REGION": "ap-south-1",
+            "PIB_DEV_PROVIDERS": "live",
+            "PIB_LOCAL_ACCEPTANCE_LEDGER": "/acceptance/model-ledger.json",
+            "PIB_RESEARCH_CONFIGURATION": "/research-configuration/research.json",
+        }
+        bootstrap.validate_cloud_environment(env)
+        for field in (
+            "PIB_CLOUD_WORKLOAD",
+            "PIB_LOCAL_ACCEPTANCE_LEDGER",
+            "PIB_RESEARCH_CONFIGURATION",
+        ):
+            changed = {**env, field: ""}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                bootstrap.validate_cloud_environment(changed)
+        for field in ("PIB_LOCAL_CONVERSATION_CONFIG", "PIB_LOCAL_BUDGET_CONTINUATION"):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                bootstrap.validate_cloud_environment({**env, field: "/unapproved"})
+
 
 @unittest.skipUnless(os.name == "posix", "Linux filesystem contract")
 class PersistentRootContract(unittest.TestCase):

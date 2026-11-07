@@ -1,5 +1,42 @@
 # pib-dev local candidate operations
 
+## 7 November personal-use candidate
+
+The [consolidated decision](../../../docs/deployment/pib-dev-personal-use-20261107.md)
+supersedes unrestricted Parameter Store reads. New `--live` and `--public` modes
+are preparation only. The existing host is stopped at Phase 2, with verified backup.
+
+After independent review, latest-head checks and exact owner approval:
+
+1. Prove private authenticated workload mode against the approved Platform patch.
+   User enters OTPs/provider credentials through private Admin; execution stays OFF.
+2. While quiescent, prepare protected UID10001 files `research/research.json`,
+   `research/cloud-live-authority.json`, and `acceptance/model-ledger.json`.
+   The runtime's `pib.bootstrap.cloud_live` validates the fixed USD10/USD40 shape.
+   Use actual approved source rights, catalogue tariff and programme identity.
+3. Run `promote-empty` with common UUID/root/installation/new SHA arguments,
+   `--previous-source`, `--previous-tag`, `--workload --private-auth --live`.
+   Add `--public` only after DNS/Consumer443 approval. This is an empty same-schema
+   handoff; retain all prior source/images/manifests.
+4. Run `admit-live` with the same retained arguments/mode flags. Only PostgreSQL
+   starts; previous programmes/records refuse; existing programme admission runs;
+   PostgreSQL stops. No provider call. A second admission refuses; restart uses
+   `start`, never admission or initialization.
+5. Run `start` with retained flags. Enable only OpenAI/Exa through Admin after
+   credential/rights checks. Existing ledgers enforce exposure, not Admin fields.
+   Never delete/recreate a ledger to retry or release unknown holds.
+
+Authority JSON has exactly `version` (`cloud-live-partition-v0.1`), `approval_ref`,
+`programme_ref`, `research_sha256`, `model_usd` (10), `research_usd` (40). The model
+ledger requires that approval, max_usd10, bounded max_calls, exact catalogue price
+ceilings, single_attempt_per_operation=true and initially empty calls. Startup and
+dispatch retain existing holds. No synthetic grants or automatic license inference.
+
+Public mode overrides only Consumer443/Caddy; Admin stays loopback18080. Transition
+while empty, before provider enablement/paid records. Do not use empty promotion
+to switch populated state. Populated drain, serving restoration and upgrade remain
+unproven: keep a bounded operating window and never force-stop to fit a schedule.
+
 Commands do not grant deployment or spending authority. The owner-approved
 private empty installation is recorded in the
 [Phase 2 report](../../../docs/deployment/pib-dev-phase2-report-20261106.md).

@@ -26,6 +26,74 @@ def operator():
         sys.path.pop(0)
 
 
+def test_live_restart_binds_the_retained_funding_authority(monkeypatch, tmp_path):
+    module = operator()
+    identity = {"execution_mode": "governed-live-v0.1"}
+    monkeypatch.setattr(module, "release_identity", lambda *args, **kwargs: dict(identity))
+    monkeypatch.setattr(module, "live_authority_digest", lambda *args: "a" * 64)
+    (tmp_path / "release.json").write_text(
+        json.dumps(
+            {
+                **identity,
+                "live_authority_sha256": "a" * 64,
+            }
+        )
+    )
+    module.verify_release(tmp_path, "test", "uuid", workload=True, private_auth=True, live=True)
+    monkeypatch.setattr(module, "live_authority_digest", lambda *args: "b" * 64)
+    with pytest.raises(ValueError, match="mismatch"):
+        module.verify_release(tmp_path, "test", "uuid", workload=True, private_auth=True, live=True)
+
+
+@pytest.mark.parametrize("count", ["0", "1", "unknown"])
+def test_live_admission_never_starts_a_worker_or_replenishes(monkeypatch, tmp_path, count):
+    module = operator()
+    calls = []
+    monkeypatch.setattr(module, "locked", lambda *args: contextlib.nullcontext())
+    monkeypatch.setattr(module, "execute", lambda *args, **kwargs: "")
+    monkeypatch.setattr(module, "environment", lambda *args: {})
+    monkeypatch.setattr(module, "preflight", lambda *args: None)
+    monkeypatch.setattr(module, "verify_release", lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, "live_authority_digest", lambda *args, **kwargs: "a" * 64)
+    monkeypatch.setattr(module, "stopped", lambda *args: calls.append(("stopped",)))
+
+    def compose(*args, **kwargs):
+        calls.append(args)
+        return count if args[0] == "exec" else ""
+
+    monkeypatch.setattr(module, "compose", compose)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "cloudctl",
+            "admit-live",
+            "--root",
+            str(tmp_path),
+            "--filesystem-uuid",
+            "test",
+            "--installation",
+            "test",
+            "--tag",
+            "test",
+            "--workload",
+            "--private-auth",
+            "--live",
+        ],
+    )
+    if count == "0":
+        module.main()
+        assert sum(call[0] == "run" for call in calls) == 1
+    else:
+        with pytest.raises(ValueError, match="Initial funding"):
+            module.main()
+        assert not any(call[0] == "run" for call in calls)
+    assert calls[0] == ("stopped",)
+    assert calls[1] == ("up", "-d", "--wait", "--no-deps", "postgres")
+    assert calls[-1] == ("stop", "--timeout", "60", "postgres")
+    assert not any("pib-runtime" in call for call in calls)
+
+
 @pytest.mark.parametrize("state", ["running", "restarting", "paused", "removing", "dead"])
 def test_backup_refuses_non_quiescent_containers(monkeypatch, state):
     module = operator()

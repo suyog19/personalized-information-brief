@@ -495,6 +495,14 @@ def main(*, local_developer: bool = False) -> None:
     provider: ModelPort = DatabaseControlledModel(
         PostgresOperatorProviderControls(database),
     )
+    if local_developer and os.environ.get("PIB_CLOUD_LIVE") == "1":
+        provider = DatabaseControlledModel(
+            PostgresOperatorProviderControls(database),
+            expected_provider="openai",
+            expected_model=MODELS_BY_PROVIDER["openai"][0],
+            standard_pricing=True,
+            disable_cache_writes=True,
+        )
     if args.local:
         from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
         from pib.bootstrap.conversation_budget import ConversationFinancialBinding

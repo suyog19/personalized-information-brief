@@ -1,0 +1,11 @@
+# Separate public exposure decision. Admin and every internal service stay private.
+services:
+  consumer-edge:
+    ports: !override
+      - "0.0.0.0:443:443"
+    volumes:
+      - type: bind
+        source: ./Caddyfile.consumer
+        target: /etc/caddy/Caddyfile
+        read_only: true
+        bind: {create_host_path: false}

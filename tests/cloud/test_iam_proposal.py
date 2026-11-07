@@ -46,6 +46,25 @@ def test_live_baseline_is_a_proposal_not_an_applied_grant():
     assert result["new_actions"] == ["sts:AssumeRole"]
 
 
+@pytest.mark.parametrize("mutation", ["remove-history-deny", "allow-values", "wildcard-role"])
+def test_permission_proposal_cannot_omit_the_parameter_read_mitigation(
+    monkeypatch, tmp_path, mutation
+):
+    policy = json.loads((CLOUD / "workload-role-proposal.json").read_text())
+    trust = (CLOUD / "workload-trust-proposal.json").read_text()
+    if mutation == "remove-history-deny":
+        policy["Statement"][1]["Action"].remove("ssm:GetParameterHistory")
+    elif mutation == "allow-values":
+        policy["Statement"][1]["Effect"] = "Allow"
+    else:
+        policy["Statement"][0]["Resource"] = "*"
+    (tmp_path / "workload-role-proposal.json").write_text(json.dumps(policy))
+    (tmp_path / "workload-trust-proposal.json").write_text(trust)
+    monkeypatch.setattr(proposal, "HERE", tmp_path)
+    with pytest.raises(ValueError, match="reviewed scope"):
+        proposal.compare(*baseline())
+
+
 @pytest.mark.parametrize("mutation", ["account", "trust", "inline", "managed", "api"])
 def test_live_drift_is_not_silently_overwritten(mutation):
     values = baseline()

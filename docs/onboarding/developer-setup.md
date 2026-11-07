@@ -1,5 +1,10 @@
 **6 November 2026: private empty pib-dev installed and verified.** Draft #160 includes the accepted #155 source. Public authentication, workload IAM changes and funded execution remain gated. [Phase 2 evidence and operating limits](../deployment/pib-dev-phase2-report-20261106.md).
 
+For the 7 November existing-EC2 personal-use candidate, use the separate
+[cloud decision and evidence packet](../deployment/pib-dev-personal-use-20261107.md)
+and [cloud operator commands](../../infra/cloud/pib-dev/OPERATIONS.md). Local
+developer startup does not authorize cloud IAM, deployment or public access.
+
 Phase 3 backend credential confinement is prepared offline; no IAM change applied.
 [Exact IAM/private-smoke decision](../deployment/pib-dev-phase3-iam-approval.md).
 

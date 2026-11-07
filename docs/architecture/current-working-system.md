@@ -1,5 +1,11 @@
 **6 November 2026: private empty pib-dev installed and verified.** Draft #160 includes the accepted #155 source. Public authentication, workload IAM changes and funded execution remain gated. [Phase 2 evidence and operating limits](../deployment/pib-dev-phase2-report-20261106.md).
 
+**7 November 2026 cloud candidate:** explicit live mode reuses the existing model
+ledger and Research programme as fixed USD10/USD40 partitions. The release pins
+retained authority; default startup remains unfunded. Separate public Consumer
+mode preserves private Admin/internal services. Agent semantics and publication
+authority are unchanged; nothing is deployed. [Evidence and gates](../deployment/pib-dev-personal-use-20261107.md).
+
 Phase 3 backend credential confinement is prepared offline; no IAM change applied.
 [Exact IAM/private-smoke decision](../deployment/pib-dev-phase3-iam-approval.md).
 

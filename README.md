@@ -1,5 +1,11 @@
 **6 November 2026: private empty pib-dev installed and verified.** Draft #160 includes the accepted #155 source. Public authentication, workload IAM changes and funded execution remain gated. [Phase 2 evidence and operating limits](docs/deployment/pib-dev-phase2-report-20261106.md).
 
+**7 November 2026: personal-use preparation.** Existing host health/retained state
+and an authenticated encrypted off-instance backup pass; EC2 is safely stopped.
+An actual Identity-only Platform preview is ready and unexecuted. Narrower IAM and
+governed cloud-live source await the [consolidated decision](docs/deployment/pib-dev-personal-use-20261107.md).
+No authenticated/research acceptance is claimed.
+
 Phase 3 backend credential confinement is prepared offline; no IAM change applied.
 [Exact IAM/private-smoke decision](docs/deployment/pib-dev-phase3-iam-approval.md).
 

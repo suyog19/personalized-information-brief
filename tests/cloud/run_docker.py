@@ -37,7 +37,10 @@ def free_port():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--private-empty", action="store_true")
-    private = parser.parse_args().private_empty
+    parser.add_argument("--runtime-tag", default="integration")
+    options = parser.parse_args()
+    private = options.private_empty
+    runtime_image = "pib-dev-runtime:" + options.runtime_tag
     project = "pib-cloud-test-" + uuid4().hex[:10]
     env = {
         **os.environ,
@@ -112,6 +115,8 @@ def main():
                     if subpath in {"provider-key", "knowledge-authority", "acceptance", "research"}:
                         mount["read_only"] = True
         services = manifest["services"]
+        for name in ("pib-runtime", "migrate", "secret-check"):
+            services[name]["image"] = runtime_image
         services["consumer-edge"]["ports"] = [
             {"target": 443, "published": free_port(), "host_ip": "127.0.0.1", "protocol": "tcp"}
         ]
@@ -200,7 +205,7 @@ def main():
                 f"type=volume,src={volume},dst=/state",
                 "--entrypoint",
                 "python",
-                "pib-dev-runtime:integration",
+                runtime_image,
                 "-m",
                 "pib.bootstrap.cloud_state",
                 "prepare",
@@ -242,7 +247,7 @@ def main():
                 f"type=volume,src={volume},dst=/state",
                 "--entrypoint",
                 "python",
-                "pib-dev-runtime:integration",
+                runtime_image,
                 "-c",
                 "from pathlib import Path; "
                 "Path('/state/dapr-scheduler/.pib-scheduler-initialized').write_text('cloud-test')",
@@ -448,7 +453,7 @@ def main():
                     "PYTHONPATH=/candidate",
                     "--entrypoint",
                     "python",
-                    "pib-dev-runtime:integration",
+                    runtime_image,
                     *arguments,
                 )
 

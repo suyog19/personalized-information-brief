@@ -5,5 +5,15 @@
     "Effect": "Allow",
     "Action": "sts:AssumeRole",
     "Resource": "arn:aws:iam::533267271027:role/PiiDevWorkloadRole"
+  }, {
+    "Sid": "DenyParameterStoreValueReads",
+    "Effect": "Deny",
+    "Action": [
+      "ssm:GetParameter",
+      "ssm:GetParameters",
+      "ssm:GetParametersByPath",
+      "ssm:GetParameterHistory"
+    ],
+    "Resource": "*"
   }]
 }

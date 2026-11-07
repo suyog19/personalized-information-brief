@@ -1,7 +1,8 @@
 """Fail-closed cloud DEV entrypoint for the existing bounded developer composition.
 
-Does not enable paid provider access, provision storage, or grant platform IAM.
-The matching #143 BrowserSession must be integrated before launch.
+Default startup is unfunded. Explicit live mode validates the retained partition;
+existing financial controls admit calls. Never provisions storage or grants IAM.
+The reviewed #143 BrowserSession must be integrated before launch.
 """
 
 import importlib
@@ -43,7 +44,13 @@ def validate_cloud_environment(env: Mapping[str, str]) -> None:
 
     Bootstrap checks supplement, never replace, IAM/owner/source/finance gates.
     """
-    for name, expected in EXPECTED.items():
+    live = env.get("PIB_CLOUD_LIVE") == "1"
+    if env.get("PIB_CLOUD_LIVE") not in {None, "", "1"}:
+        raise ValueError("Cloud DEV live mode must be explicit")
+    if live and env.get("PIB_CLOUD_WORKLOAD") != "1":
+        raise ValueError("Cloud live requires the reviewed workload credential path")
+    expected_settings = {**EXPECTED, "PIB_DEV_PROVIDERS": "live"} if live else EXPECTED
+    for name, expected in expected_settings.items():
         if env.get(name) != expected:
             raise ValueError(f"Cloud DEV requires the reviewed {name} setting")
     if not env.get("PIB_DEV_INSTANCE", "").strip():
@@ -54,8 +61,16 @@ def validate_cloud_environment(env: Mapping[str, str]) -> None:
         if env.get(name):
             raise ValueError(f"Cloud DEV refuses injected {name}")
     for name in FORBIDDEN_FUNDED_MODE_ENV:
+        permitted = {
+            "PIB_LOCAL_ACCEPTANCE_LEDGER": "/acceptance/model-ledger.json",
+            "PIB_RESEARCH_CONFIGURATION": "/research-configuration/research.json",
+        }
+        if live and name in permitted and env.get(name) == permitted[name]:
+            continue
         if env.get(name):
             raise ValueError(f"Cloud DEV forbids unreviewed {name}")
+        if live and name in permitted:
+            raise ValueError("Cloud live requires exact retained financial configuration")
     if env.get("PIB_CLOUD_WORKLOAD") not in {None, "", "1"}:
         raise ValueError("Cloud DEV workload mode must be explicit")
     if env.get("PIB_CLOUD_WORKLOAD") == "1":
@@ -84,7 +99,11 @@ def main() -> None:
             )
 
             validate_workload_configuration()
-    except ValueError as error:
+        if os.environ.get("PIB_CLOUD_LIVE") == "1":
+            from pib.bootstrap.cloud_live import validate_live_files
+
+            validate_live_files()
+    except (ValueError, OSError, KeyError, TypeError) as error:
         raise SystemExit(str(error)) from None
     from pib.bootstrap.developer_runtime import main as developer_main
 

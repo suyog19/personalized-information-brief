@@ -10,6 +10,12 @@ ACCOUNT = "533267271027"
 INSTANCE_ROLE = "pib-dev-InstanceManagementRole-bKxnsQHjYXwz"
 WORKLOAD_ROLE = "PiiDevWorkloadRole"
 POLICY_NAME = "PibDevAssumeWorkloadOnly"
+PARAMETER_VALUE_READS = [
+    "ssm:GetParameter",
+    "ssm:GetParameters",
+    "ssm:GetParametersByPath",
+    "ssm:GetParameterHistory",
+]
 API_ARN = (
     "arn:aws:execute-api:ap-south-1:533267271027:"
     "xcq9lacaj4/$default/POST/internal/authorization/pii-v0.1"
@@ -35,7 +41,13 @@ def compare(identity, instance, workload, inline, attached, workload_policies) -
                     "Effect": "Allow",
                     "Action": "sts:AssumeRole",
                     "Resource": f"arn:aws:iam::{ACCOUNT}:role/{WORKLOAD_ROLE}",
-                }
+                },
+                {
+                    "Sid": "DenyParameterStoreValueReads",
+                    "Effect": "Deny",
+                    "Action": PARAMETER_VALUE_READS,
+                    "Resource": "*",
+                },
             ],
         }
         or len(proposed_trust["Statement"]) != 2
@@ -185,6 +197,37 @@ def main():
     result["simulation_cases"] = sum(
         len(d.get("ResourceSpecificResults") or [d]) for d in decisions
     )
+    # Test the effective combination, including every existing SSM core action.
+    # No parameter values or session channel data are requested by simulation.
+    ssm_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+    ssm_version = aws("iam", "get-policy", PolicyArn=ssm_arn)["Policy"]["DefaultVersionId"]
+    ssm_policy = aws("iam", "get-policy-version", PolicyArn=ssm_arn, VersionId=ssm_version)[
+        "PolicyVersion"
+    ]["Document"]
+    management = sorted(
+        {action for s in ssm_policy["Statement"] for action in s["Action"]}
+        - set(PARAMETER_VALUE_READS)
+    )
+    effective = aws(
+        "iam",
+        "simulate-custom-policy",
+        PolicyInputList=[json.dumps(ssm_policy), policy],
+        ActionNames=[*PARAMETER_VALUE_READS, *management],
+        # SSM channel/inventory actions have no resource-level authorization.
+        ResourceArns=["*"],
+    )["EvaluationResults"]
+    if len(effective) != len(PARAMETER_VALUE_READS) + len(management):
+        raise ValueError("Incomplete combined SSM policy simulation")
+    for decision in effective:
+        expected = (
+            "explicitDeny" if decision["EvalActionName"] in PARAMETER_VALUE_READS else "allowed"
+        )
+        if decision["EvalDecision"] != expected or decision.get("MissingContextValues"):
+            raise ValueError("SSM management/value-read separation failed")
+    result["parameter_value_reads_explicitly_denied"] = PARAMETER_VALUE_READS
+    result["ssm_management_actions_preserved"] = management
+    result["ssm_effective_simulation_cases"] = len(effective)
+    result["ssm_managed_policy_sha256"] = digest(ssm_policy)
     print(json.dumps(result, indent=2))
 
 

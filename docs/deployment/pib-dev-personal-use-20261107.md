@@ -1,0 +1,222 @@
+# PIB DEV personal-use checkpoint and consolidated decision
+
+7 November 2026. **PARTIAL: installation verified; live acceptance pending.**
+This supersedes Phase 3's proposal to accept unrestricted Parameter Store reads.
+Historical evidence remains intact. No IAM/trust change, Platform execution, DNS
+write, public listener, model/search call or merge occurred in this checkpoint.
+
+## Actual host and backup evidence
+
+The existing non-root `suyog-devops` operator in account `533267271027` started
+`i-0c486f7aa13ee4121` in `ap-south-1`; no replacement infrastructure was created.
+The original attached 30/50 GiB gp3 volumes remain encrypted. Data UUID remains
+`149b9cd3-55ff-4fd1-a168-80f998ce9b4b`, installation `pib-dev-20261106-empty`,
+installed source/image tag `83c56d2bb5216fad9599862926a020d7e3a62ef3`.
+
+Installed `cloudctl start` succeeded. Seven services became healthy; migration and
+secret checks exited zero. All 59 migrations, database system identifier and
+retained credential/key/store/CA/release hashes matched the prior witness. Consumer
+and Admin static pages worked privately; auth/API routes returned 503. All seven
+live containers were denied metadata access. Tracking, runs, programmes and budget
+operations were empty; providers disabled/unfunded, recurrence OFF. The verifier's
+initial assertion needed Docker's equivalent `CAP_` names normalized; that failed
+attempt remains retained rather than counted as a pass.
+
+The actual empty-stop gate passed. All project containers stopped; a cold backup
+was made; ordinary EC2 stop completed. **EC2 is confirmed stopped.** The encrypted
+136,171,567-byte archive was transferred off-instance through an encrypted SSM
+tunnel, SHA-256 `6e912bc2f0895a8932e416f985d456e12a6116f0e25747348573a7779dfaab68`.
+AES-256-GCM authentication passed locally without writing plaintext. The separate
+local key is DPAPI CurrentUser protected with an owner/SYSTEM-only ACL; recovering
+it requires that Windows user profile or the separately retained encrypted-host key.
+That dependency is not a complete disaster-recovery witness. No secret
+entered a report, command or Git. Transfer listener/tunnel closed. Populated
+serving restoration remains unproven.
+
+Protected raw evidence/backups remain outside Git at
+`C:/Users/ADMIN/pib-dev-personal-use-20261107`; no deletion/expiry is set.
+
+## Narrower IAM proposal, not applied
+
+The [instance inline policy](../../infra/cloud/pib-dev/workload-role-proposal.json)
+permits assumption only of existing `PiiDevWorkloadRole`, and explicitly denies
+`ssm:GetParameter`, `ssm:GetParameters`, `ssm:GetParametersByPath` and
+`ssm:GetParameterHistory` on all resources. The
+[workload trust](../../infra/cloud/pib-dev/workload-trust-proposal.json) still adds
+only the exact existing instance-role principal, preserving SSO trust and the
+single existing Platform authorization API permission.
+
+The [stack projection](../../infra/cloud/pib-dev/cloudformation/pib-dev-workload-proposal.json)
+changes only `InstanceManagementRole.Policies`; AWS ValidateTemplate passes.
+Read-only live comparison and nine role/API/IAM cases pass. Combined-policy
+simulation denies all four value/history actions and preserves all 23 other
+actions in the attached SSM core policy. No parameter values were queried.
+
+| File | Exact file SHA-256 |
+| --- | --- |
+| Instance inline proposal | `8cacbf0a7981a26177997c085775a2d4a72451c60d330ee3acee25549aaf63bd` |
+| Instance-role stack projection | `a4b7de654c73889dda36c176935ac44d19bbda13e9f72a254ca733a96dba9656` |
+| Unchanged workload trust proposal | `7c60182579e0d80eb09acfc7a741893a39f7d2ec39f8d8099f89001e38ddd9ca` |
+
+Underlying management/channel credentials remain visible to the backend; this is
+not complete compromise confinement. Parameter-dependent SSM documents would be
+unavailable. Ordinary Run Command/tunnel health and actual workload refresh must
+be witnessed after approval; simulation cannot establish them. The existing
+[AWS core policy](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AmazonSSMManagedInstanceCore.html)
+includes parameter reads on `*`, hence an explicit deny rather than SDK defaults.
+
+## Actual Platform preview, not executed
+
+The existing operator read all nine deployed function archives/configurations,
+actual DEV deploy-role trust/policies, operator policies, private artifact-bucket
+ownership/public-access/encryption and KMS state. No role was assumed or granted.
+All nine ZIPs match deployed Lambda hashes. The candidate preserves every Identity
+archive member/dependency byte except `app.py` and `auth.py`, matching accepted
+source `ac2c964c3a1b39bc69c2ada97612034e778106c8`. Their deployed originals match
+base `d7949658dfcf8ff7c4ecfca436724dc3c9e15540`; source SAM template is unchanged.
+Candidate ZIP: 1,570,254 bytes, SHA-256
+`fc2f0529ee9df32e3be515e2f5f2ee1de2b7d2fae50e64d67e4ee015b7fb22fd`.
+
+Existing objects use SSE-S3; the private bucket now defaults to KMS. Candidate
+uploads use its verified enabled AWS-managed S3 key, exclusive creation and
+validated SHA-256. A local CLI blob-argument failure made no upload and was fixed.
+No deployed artifact was overwritten. The actual non-executing UPDATE change set
+is `pib-143-authority-ac2c964-preview-20261107`, stack `suyogjoshi-platform-dev`:
+**CREATE_COMPLETE / AVAILABLE, never executed.** Exactly one resource changes:
+`IdentityFunction`, Modify, replacement False; sole property target
+`/Properties/Code/S3Key`. No other function/configuration, role, table, gateway or
+parameter changes. Every parameter uses its previous value. Root template metadata
+records patch/base/hash provenance; full-stack ReleaseCommit remains the base.
+
+This prepares a manual Identity-only patch, not an automatic deployment workflow.
+Before execution, recompare all nine configurations/hashes and the stack; drift is
+HOLD. Retain existing accepted source review/CI separately from deployed OTP,
+revocation and cross-consumer capacity acceptance. PR #763 remains unmerged with
+its Protected human merge/no-auto-merge boundary. No push to `dev` is authorized.
+
+## Cloud-live candidate
+
+Default startup stays simulated/unfunded. Explicit `cloudctl --live` requires an
+existing workload/private-auth release and protected retained financial files.
+The runtime-image validator runs offline as backend UID with read-only mounts.
+Release inventory pins the authority digest and research configuration hash.
+Missing/changed files refuse start; no missing ledger is recreated. Empty promotion
+still requires an empty/unfunded database and fresh zero-operation model ledger.
+`admit-live` starts only PostgreSQL, installs the exact programme once via the
+existing migrator entrypoint, then stops PostgreSQL. Existing programmes, tracking,
+runs or financial operations refuse initial admission; restart does not replenish.
+
+The already approved cumulative USD50 exposure is partitioned into **USD10** in
+the existing persistent LocalAcceptanceBudget for capture/non-Research models and
+**USD40** in one immutable PostgreSQL ResearchProgram for Research models, Exa,
+composition and independent review. Both include outstanding holds. No borrowing,
+refill, continuation or Admin-field funding; at most USD3/run and two initial
+fresh research journeys. OpenAI is pinned to the existing catalogue/standard tariff;
+Exa metadata is discovery only. Original acquisition needs genuine retained source
+grants; controlled fixtures cannot activate cloud live. No additional paid provider,
+recurrence, personalization, World or Attention funding. Agent #1 semantics,
+independent review and publication vetoes remain unchanged.
+
+Separately explicit `--public` renders only Consumer TCP443 publicly; Admin stays
+loopback18080 and backend/PG/Dapr publish no ports. Existing Caddy exact-host routing
+and TLS-ALPN issuance are retained. Transition while still empty/providers disabled,
+after private real-IAM checks and before paid records. No populated release upgrade
+or universal safe-stop control is claimed.
+
+## One consolidated owner decision
+
+Authorize this exact sequence, with unresolved findings remaining HOLD:
+
+1. One independent reviewer agent for the new security/activation delta and one
+   exact-head INTEGRATION cycle, at most USD3 CI usage within the existing USD50/month
+   infrastructure envelope. Require independent security
+   acceptance and latest-head Foundation PASS before IAM/rollout/merge.
+2. Apply only the two IAM documents above: inspect one-resource `pib-dev` UPDATE
+   change set with no replacement, then append the exact workload trust statement.
+   Preserve other grants. Witness SSM management, backend-only metadata access,
+   intended-role assumption, actual refresh across expiry and fail-closed denial.
+3. Execute only the named Platform Identity preview after fresh unchanged baseline
+   comparison and applicable Protected release review. No automatic workflow or
+   `dev` push. Verify code hash/patch identity, unchanged 30-day issuance TTL, real
+   OTP/existing-session/logout/revoke/disable behavior, same-user session isolation,
+   representative website/learning/Admin reads and shared capacity. Rollback uses
+   the preserved original artifact through an inspected reverse code-only change
+   set, retaining all sessions/audit records.
+4. Start/promote the existing PIB host privately, preserving UUID/identity/keys,
+   image inventories and backup. Verify the designated real Admin/User accounts
+   through SSM tunnels, inspected installation TLS authority and temporary
+   per-client host resolution retaining the exact HTTPS origin. No machine-wide
+   DNS/hosts change or unverified certificate exception. Use user-controlled OTP
+   entry and verify User denial of Admin APIs. Provider keys are
+   entered directly through private Admin, with providers still disabled initially.
+5. After private acceptance, authorize only DNS A
+   `pib-dev.suyogjoshi.com -> 65.1.45.254`, TTL300, and Consumer443/trusted TLS.
+   Nameservers are GoDaddy; no matching Route53 zone exists. Use the owner's existing
+   DNS account; authoritative A/AAAA queries currently return NXDOMAIN. Recheck;
+   conflict is HOLD. No zone/NS/wildcard/AAAA/Admin/other-port changes.
+6. Admit the USD10/USD40 retained funding under the existing USD50 provider ceiling,
+   configure OpenAI/Exa/source rights, then run at most two initial fresh journeys.
+   Stop additional paid admissions on uncertainty; never release unknown holds.
+   Verify save/reopen, citations, independent review/publication or withholding,
+   owner isolation, Admin traces and actual settled/held accounting.
+7. Permit PIB #160 merge only at its independently reviewed exact head with current
+   Foundation PASS and explicit merge announcement. Platform #763's human merge
+   remains separate because it can trigger automatic shared deployment.
+
+Retain the existing USD50/month pre-tax infrastructure ceiling, including compute,
+storage, address, transfer, preview objects and requests. Target at most 24 initial
+running hours after activation, reviewing before the window ends. No forced stop
+of populated state, automatic replenishment, new service/host or destructive data
+operation. Any failed gate preserves state and returns HOLD without broadening scope.
+
+IAM rollback first closes ingress and removes the backend metadata exception,
+then removes only the new trust statement and restores original stack policies
+through another inspected one-resource update. That restores original Parameter
+Store permissions only after container metadata is denied. Issued STS credentials
+can survive up to their one-hour expiry; rollback does not claim instant revocation.
+Platform rollback requires PIB sign-in closed until its authority dependency is
+accepted again. Preserve populated workers/holds; no forced stop, old-release pin
+override, key reset or down-migration is an authorized recovery shortcut.
+
+## Acceptance and costs
+
+Focused Linux bootstrap/budget/provider/cloud suites: **181 passed, 27 subtests**,
+zero skips. Ruff/format and Linux-target mypy for the three changed runtime modules
+pass. The Linux AMD64 runtime image builds. Actual public/live Compose rendering
+confirms Consumer-only443, private Admin/internal services and the intended ledger/
+authority/key mounts. The isolated private-empty production entrypoint passes real
+PostgreSQL/Dapr startup, 59 migrations/grants and private HTTPS/auth closure without
+a fixture IAM server. The second disposable integration passes **45 tests, two
+explicit prerequisite skips** (owned PostgreSQL crash container and owned sidecar
+process); no assertion or selector was weakened. Its real workflow/research-finance
+checks, restart, encrypted coupled backup and quarantined PostgreSQL restore pass.
+This is TEST control-path evidence, not real IAM/provider semantics or populated
+serving restoration. Unchanged frontend unit/browser suites and full repository
+checks were not rerun locally; prior accepted-head results remain separate.
+Independent review and new-head hosted Foundation remain unperformed.
+
+Reproducible commands from the candidate worktree (Windows host Python3.11,
+Linux verification image; all private state stays outside Git):
+
+```powershell
+docker build --platform linux/amd64 -t pib-dev-runtime:personal-use-candidate .
+py -3.11 tests/cloud/run_docker.py --private-empty --runtime-tag personal-use-candidate
+py -3.11 tests/cloud/run_docker.py --runtime-tag personal-use-candidate
+docker run --rm --network none --mount 'type=bind,source=C:\Users\ADMIN\repositories\pib-cloud-integration,target=/workspace,readonly' pib-cloud-verify:integration -q -p no:cacheprovider tests/unit/test_bootstrap.py tests/unit/test_bootstrap_credentials.py tests/unit/test_local_budget_bootstrap.py tests/unit/test_local_acceptance_ceiling.py tests/unit/test_local_acceptance_budget.py tests/unit/test_operator_provider_controls.py tests/unit/test_conversation_budget.py tests/unit/test_research_configuration.py tests/unit/test_cloud_live_funding.py tests/cloud/test_iam_proposal.py tests/cloud/test_cloud_operator.py tests/cloud/test_pib_dev_runtime_contract.py tests/unit/test_cloud_workload_credentials.py
+& 'C:\Users\ADMIN\repositories\pib-cloud-verify-env\Scripts\python.exe' -m ruff check src infra/cloud/pib-dev tests/cloud tests/unit/test_cloud_live_funding.py
+& 'C:\Users\ADMIN\repositories\pib-cloud-verify-env\Scripts\python.exe' -m ruff format --check src infra/cloud/pib-dev tests/cloud tests/unit/test_cloud_live_funding.py
+& 'C:\Users\ADMIN\repositories\pib-cloud-verify-env\Scripts\python.exe' -m mypy --platform linux src/pib/bootstrap/cloud_live.py src/pib/bootstrap/cloud_dev.py src/pib/bootstrap/runtime_server.py
+```
+
+Admin: BLOCKED. User/session persistence: BLOCKED. OpenAI: BLOCKED. Exa/original
+acquisition: BLOCKED. Real research/review/brief: BLOCKED. Persistence/logging/
+recovery/accounting: PARTIAL (empty-state health, retained state and encrypted
+off-host backup pass; populated serving/financial acceptance pending). No usable
+authenticated URL is claimed; target is `https://pib-dev.suyogjoshi.com`.
+
+No model/search call occurred; checkpoint provider spend USD0. Cost Explorer's
+6–7 November tag-filtered groups are empty and Estimated=true: actual allocated
+infrastructure charges remain unavailable. One billing query is priced USD0.01.
+Historical reviewed base estimates remain approximately USD10.95/month retained
+and USD46.94/month continuous EC2/EBS/IPv4, before transfer/requests; these are
+not invoices or an AWS hard billing cap.

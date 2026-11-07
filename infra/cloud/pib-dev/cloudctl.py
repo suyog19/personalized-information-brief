@@ -97,6 +97,10 @@ def compose(*args: str, env: dict[str, str], overlay: str | None = None) -> str:
         command.extend(["-f", str(HERE / "compose.workload.yaml")])
     if env.get("PIB_DEV_PRIVATE_AUTH") == "1":
         command.extend(["-f", str(HERE / "compose.authenticated-private.yaml")])
+    if env.get("PIB_DEV_LIVE") == "1":
+        command.extend(["-f", str(HERE / "compose.live.yaml")])
+    if env.get("PIB_DEV_PUBLIC") == "1":
+        command.extend(["-f", str(HERE / "compose.public.yaml")])
     if overlay:
         command.extend(["-f", overlay])
     return execute([*command, *args], env=env)
@@ -141,10 +145,13 @@ def verify_workload_model(env: dict[str, str]) -> None:
             raise ValueError("Backend metadata address binding changed")
         for port in service.get("ports", []):
             expected = {"consumer-edge": (443, "18443"), "operator-edge": (8080, "18080")}.get(name)
+            expected_host = "127.0.0.1"
+            if name == "consumer-edge" and env.get("PIB_DEV_PUBLIC") == "1":
+                expected, expected_host = (443, "443"), "0.0.0.0"
             if (
                 not expected
                 or (port["target"], str(port["published"])) != expected
-                or port.get("host_ip") != "127.0.0.1"
+                or port.get("host_ip") != expected_host
             ):
                 raise ValueError("Private workload port confinement changed")
         configs = [m for m in service.get("volumes", []) if ".aws" in m["target"]]
@@ -223,7 +230,13 @@ def state_command(args, command: str) -> None:
 
 
 def release_identity(
-    tag: str, filesystem_uuid: str, *, workload: bool = False, private_auth: bool = False
+    tag: str,
+    filesystem_uuid: str,
+    *,
+    workload: bool = False,
+    private_auth: bool = False,
+    live: bool = False,
+    public: bool = False,
 ) -> dict:
     names = [
         "runtime",
@@ -287,7 +300,62 @@ def release_identity(
                 )
             }
         )
+    if live:
+        if not workload or not private_auth:
+            raise ValueError("Cloud live requires private authenticated workload mode")
+        result["execution_mode"] = "governed-live-v0.1"
+        result["configuration"]["compose.live.yaml"] = hashlib.sha256(
+            (HERE / "compose.live.yaml").read_bytes()
+        ).hexdigest()
+    if public:
+        if not live:
+            raise ValueError("Public exposure requires the accepted live release")
+        result["public_consumer"] = True
+        result["configuration"].update(
+            {
+                name: hashlib.sha256((HERE / name).read_bytes()).hexdigest()
+                for name in ("compose.public.yaml", "Caddyfile.consumer")
+            }
+        )
     return result
+
+
+def live_authority_digest(root: Path, tag: str, *, fresh: bool = False) -> str:
+    """Run the same funding validator offline as the unprivileged backend UID."""
+    command = [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--security-opt",
+        "no-new-privileges:true",
+        "--user",
+        "10001:10001",
+        "--mount",
+        f"type=bind,src={root / 'research'},dst=/research-configuration,readonly",
+        "--mount",
+        f"type=bind,src={root / 'acceptance'},dst=/acceptance,readonly",
+        "--entrypoint",
+        "python",
+        "pib-dev-runtime:" + tag,
+        "-m",
+        "pib.bootstrap.cloud_live",
+    ]
+    if fresh:
+        if {p.name for p in (root / "research").iterdir()} != {
+            "cloud-live-authority.json",
+            "research.json",
+        } or {p.name for p in (root / "acceptance").iterdir()} != {"model-ledger.json"}:
+            raise ValueError("Fresh live handoff refuses existing financial/execution files")
+        command.append("--fresh")
+    digest = execute(command).strip()
+    if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+        raise ValueError("Live funding validation did not return its exact authority digest")
+    return digest
 
 
 def verify_release(
@@ -297,6 +365,8 @@ def verify_release(
     *,
     workload: bool = False,
     private_auth: bool = False,
+    live: bool = False,
+    public: bool = False,
 ) -> None:
     retained = json.loads((root / "release.json").read_text())
     current = (
@@ -304,6 +374,16 @@ def verify_release(
         if workload
         else release_identity(tag, filesystem_uuid)
     )
+    if live:
+        current = release_identity(
+            tag,
+            filesystem_uuid,
+            workload=workload,
+            private_auth=private_auth,
+            live=True,
+            **({"public": True} if public else {}),
+        )
+        current["live_authority_sha256"] = live_authority_digest(root, tag)
     if retained != current:
         raise ValueError("Image/schema/source mismatch; upgrades require a reviewed rollout")
 
@@ -321,6 +401,17 @@ def promote_empty_release(args, env: dict[str, str]) -> None:
     target = release_identity(
         args.tag, args.filesystem_uuid, workload=args.workload, private_auth=args.private_auth
     )
+    live = getattr(args, "live", False)
+    if live:
+        target = release_identity(
+            args.tag,
+            args.filesystem_uuid,
+            workload=args.workload,
+            private_auth=args.private_auth,
+            live=True,
+            **({"public": True} if getattr(args, "public", False) else {}),
+        )
+        target["live_authority_sha256"] = live_authority_digest(args.root, args.tag, fresh=True)
     if target == previous:
         raise ValueError("Target source/mode is already retained; no handoff required")
     if (
@@ -352,7 +443,7 @@ def promote_empty_release(args, env: dict[str, str]) -> None:
         raise ValueError("Retained prior images differ")
     preflight(args.root, args.installation)
     stopped(env)
-    if any(any((args.root / name).iterdir()) for name in ("acceptance", "research")):
+    if not live and any(any((args.root / name).iterdir()) for name in ("acceptance", "research")):
         raise ValueError("Empty handoff refuses execution or financial configuration")
     # Inspect the retained database without migrations or any worker/ingress.
     try:
@@ -425,6 +516,7 @@ def main() -> None:
             "backup",
             "restore",
             "promote-empty",
+            "admit-live",
         ),
     )
     parser.add_argument("--root", type=Path, required=True)
@@ -443,7 +535,21 @@ def main() -> None:
     parser.add_argument(
         "--workload", action="store_true", help="Separately approved backend role-chain release"
     )
+    parser.add_argument("--live", action="store_true", help="Explicit governed USD50 cloud mode")
+    parser.add_argument(
+        "--public", action="store_true", help="Separately approved public Consumer HTTPS"
+    )
     args = parser.parse_args()
+    if args.public and not args.live:
+        raise ValueError(
+            "Public Consumer requires explicit live mode and separate DNS/TLS approval"
+        )
+    if args.live and (not args.workload or not args.private_auth or args.command == "initialize"):
+        raise ValueError(
+            "Live activation requires an existing private authenticated workload release"
+        )
+    if args.command == "admit-live" and not args.live:
+        raise ValueError("Financial programme admission requires explicit live mode")
     if args.private_auth and not args.workload:
         raise ValueError("Private authentication requires explicit workload mode")
     with locked(args.root, args.filesystem_uuid):
@@ -479,11 +585,65 @@ def main() -> None:
             env["PIB_DEV_WORKLOAD"] = "1"
         if args.private_auth:
             env["PIB_DEV_PRIVATE_AUTH"] = "1"
+        if args.live:
+            env["PIB_DEV_LIVE"] = "1"
+        if args.public:
+            env["PIB_DEV_PUBLIC"] = "1"
         if args.workload and args.command in {"initialize", "start", "promote-empty"}:
             verify_workload_model(env)
         if args.command == "promote-empty":
             promote_empty_release(args, env)
             print("Empty release staged, all services stopped; no keys or migrations changed")
+            return
+        if args.command == "admit-live":
+            preflight(args.root, args.installation)
+            verify_release(
+                args.root,
+                args.tag,
+                args.filesystem_uuid,
+                workload=True,
+                private_auth=True,
+                live=True,
+                **({"public": True} if args.public else {}),
+            )
+            stopped(env)
+            live_authority_digest(args.root, args.tag, fresh=True)
+            try:
+                compose("up", "-d", "--wait", "--no-deps", "postgres", env=env)
+                count = compose(
+                    "exec",
+                    "-T",
+                    "postgres",
+                    "psql",
+                    "-U",
+                    "pii_migrator",
+                    "-d",
+                    "pii_dev",
+                    "-Atc",
+                    "SELECT (SELECT count(*) FROM pii.research_programs)+"
+                    "(SELECT count(*) FROM pii.runs)+(SELECT count(*) FROM pii.tracking)+"
+                    "(SELECT count(*) FROM pii.research_budget_operations)",
+                    env=env,
+                )
+                if count.strip() != "0":
+                    raise ValueError("Initial funding refuses existing programmes, runs or records")
+                compose(
+                    "run",
+                    "--rm",
+                    "--no-deps",
+                    "--volume",
+                    f"{args.root / 'research'}:/research-configuration:ro",
+                    "--entrypoint",
+                    "python",
+                    "migrate",
+                    "-m",
+                    "pib.bootstrap.research",
+                    "/research-configuration/research.json",
+                    env=env,
+                )
+            finally:
+                compose("stop", "--timeout", "60", "postgres", env=env)
+            print("Exact cloud programme admitted once; no external operation dispatched")
             return
         if args.command == "initialize":
             # Explicit first-install exceptions; never used on restart.
@@ -584,6 +744,8 @@ def main() -> None:
                     args.filesystem_uuid,
                     workload=args.workload,
                     private_auth=args.private_auth,
+                    **({"live": True} if args.live else {}),
+                    **({"public": True} if args.public else {}),
                 )
                 compose("up", "-d", "--wait", env=env)
         print("pib-dev operator command completed; no AWS API called")
