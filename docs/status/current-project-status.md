@@ -1,3 +1,10 @@
+**7 November 2026: paid acceptance held for a measured capacity correction.** The
+existing ten-second health command imports much of PIB afresh, consuming 11.184
+CPU-seconds in one live measurement versus 1.861 for a standard-library probe.
+CPU credits are nearly exhausted. The candidate replaces only this Compose
+command, preserving health semantics and timing; reviewed handoff/capacity
+verification remain pending. No instance resize or surplus-credit billing is used.
+
 **7 November 2026: the personal-use journey passes; operations remain PARTIAL.**
 At deployed `a72ce82`, real Admin/User login, encrypted credentials, OpenAI calls,
 Exa discovery and original-source inspection produced a validated SUPPORTED

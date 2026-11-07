@@ -1,5 +1,36 @@
 # PIB DEV personal-use checkpoint and consolidated decision
 
+## Capacity correction candidate — 7 November 2026
+
+New paid acceptance is temporarily held: the existing Standard-credit t3a.large
+has approximately 0.09 CPU credits remaining. A five-second process sample found
+runtime CPU at 11.94% of one core, much lower than an earlier instantaneous Docker
+spike; the spike alone is not sustained-load evidence. The measured recurring
+health command nevertheless imports the application, model and IAM stack in a
+fresh Python process every ten seconds. One actual probe took 17.048 seconds and
+11.184 CPU-seconds. A standard-library HTTP probe passed the same server checks
+using 3.196 seconds and 1.861 CPU-seconds on the same constrained host.
+The final redirect-rejecting `http.client` command then passed on the live endpoint
+in 0.433 seconds using 0.350 CPU-seconds (approximately 97% less probe CPU than
+the original measurement). These sequential observations are not a load benchmark.
+
+The narrow candidate changes only the existing Compose health command to
+`http.client`, retaining the loopback endpoint, server health fields, successful
+HTTP status requirement, redirect rejection and all existing interval/timeout/
+retry settings. No new script, dependency, programme, IAM or infrastructure is
+needed. Five actual local HTTP response cases (healthy, false field, redirect,
+server error and malformed JSON) pass; 31 Linux cloud/operator tests and 27
+subtests pass. A reviewed backend-only handoff and fresh capacity observation are
+still required before claiming this correction deployed or resuming paid runs.
+
+Admin Consumer login in an isolated Incognito window succeeded; its Home lists no
+saved requests, while the regular User retains the three accepted tracking records.
+The directed cross-owner brief read remains unverified after Computer Use's URL
+confidence guard stopped the attempt. Admin monitoring also reports 53 process
+capture failures: the third run's durable accounting/review exists, but complete
+diagnostic payload capture is not claimed. No trace timeout or privacy lock has
+been relaxed. Existing services, retained data and historical holds stay intact.
+
 ## Current live acceptance — 7 November 2026
 
 Source `a72ce8210ba5612a21f084fa5df59462c014cbed` is deployed. The independently

@@ -221,7 +221,9 @@ services:
       secret-check: {condition: service_completed_successfully}
       pii-runtime-dapr: {condition: service_healthy}
     healthcheck:
-      test: ["CMD", "python", "-m", "pib.bootstrap.local_dev", "health"]
+      # Probe the same authoritative checks without importing application/model code
+      # into a fresh process every ten seconds. Reject redirects and false fields.
+      test: ["CMD", "python", "-c", "import http.client,json,sys; c=http.client.HTTPConnection('127.0.0.1',8000,timeout=5); c.request('GET','/healthz'); r=c.getresponse(); sys.exit(not (200 <= r.status < 300 and all(json.load(r).values())))"]
       interval: 10s
       timeout: 8s
       retries: 12

@@ -2,6 +2,12 @@
 
 ## Current retained installation — 7 November 2026
 
+New paid acceptance is currently held for nearly exhausted CPU credits. The
+health-command candidate removes repeated full-application imports while retaining
+the same server checks and timing. Do not resume paid runs merely because the
+candidate passed offline checks; require the reviewed handoff and fresh capacity
+readback. This introduces no new deployment command or infrastructure.
+
 Deployed source: `a72ce8210ba5612a21f084fa5df59462c014cbed`. Consumer:
 <https://pib-dev.suyogjoshi.com/>. Private Admin: <http://127.0.0.1:18080/>, available
 only while the authorized SSM tunnel is open, with real Platform Admin sign-in.
