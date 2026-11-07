@@ -37,8 +37,44 @@ Before the restart, Admin monitoring reported 53 process capture failures:
 the third run's durable accounting/review exists, but complete
 diagnostic payload capture is not claimed. No trace timeout or privacy lock has
 been relaxed. Existing services, retained data and historical holds stay intact.
-The remaining Admin-owned monitoring acceptance is pending alignment of the
-isolated Chrome window's actual foreground with the computer-use observation.
+Admin-owned monitoring subsequently passed actual private Admin navigation and
+request/response original loading. Both originals displayed COMPLETE; no copy or
+download was performed. Final refresh loaded 87 lifecycle events, GAPS_PRESENT
+and 17 process capture failures. Complete diagnostic payload capture remains
+PARTIAL, even though durable research operations, review and accounting survive.
+The pre-existing USD0.029060 presentation-settlement discrepancy remains visible;
+overlapping UI accounting streams are not added. No trace/privacy gate was relaxed.
+
+## Final Admin-owned live acceptance
+
+Tracking `trk_48335acce9c848cba1b35270ed0a33b1`, run
+`res_7456dfe5cff398f4b1b9963b31be0fc0`, completed with 13 successful OpenAI calls,
+two real Exa searches and four original NOAA inspections with retained excerpts
+and content hashes. It used 229,754 cumulative tokens under the approved 500,000
+limit, with no retries. Research settled USD0.626052, with zero remaining holds or
+reservations of its own; capture/presentation settled USD0.043922.
+
+The trusted completion is WITHHELD, with no brief created. Independent review
+accepted the supported ENSO claims and recognized the proposal was educational,
+non-advisory and one-time. Nevertheless, its sufficiency judgment marked that
+presentation requirement material/UNANSWERED because it lacked an inspected-source
+binding. The publication veto therefore remained closed. This is a conservative
+review limitation, not evidence of an unsupported NOAA claim or a successful
+publication; no evaluator retuning or authority bypass was made. The separate
+regular User brief remains genuinely published and reopenable.
+
+Final cumulative receipts: capture USD0.195228 settled, zero held; research
+USD1.042722 settled and USD0.313044 historical holds. Total settled USD1.237950;
+inclusive exposure USD1.550994 against USD50. These are application tariff/usage
+receipts, not provider invoices. The original USD10/USD40 global partitions,
+USD3/run and output/attempt/tool limits are unchanged. No hold was released.
+
+Deployed source `e13e840e7a0c95cafbaef1f6d255a74061b5eafa` passed every required
+PR check, including Foundation, in run42363615623; integrity passed in
+run42363615670. Later documentation-only commits do not change deployed source.
+No PR was merged. Natural credential expiry remains owner-deferred; populated
+cold shutdown/restoration and complete diagnostic capture remain unproven/partial.
+Keep the controlled running window and retained encrypted volumes; do not force-stop.
 
 ## Current live acceptance — 7 November 2026
 
@@ -67,7 +103,7 @@ remains accessible only through the existing SSM loopback tunnel at
 <http://127.0.0.1:18080/>. Real Admin/User acceptance, encrypted credentials and the
 four owner-selected capabilities are retained; no additional provider is enabled.
 
-This run settled USD0.203636 with no outstanding reservation of its own. Cumulative
+At the third-run checkpoint, this run settled USD0.203636 with no outstanding reservation of its own. Cumulative
 capture settled USD0.151306 and research settled USD0.416670 total USD0.567976.
 The two historical failed-run holds total USD0.313044, giving USD0.881020 inclusive
 exposure. No hold was released or ledger reset. These are application receipts,
@@ -87,7 +123,7 @@ enabled, with 26 invocations, 143 lifecycle events and 44 payloads retained. The
 existing private trace index requires Admin authorization and additionally filters
 to the authenticated owner's scope. A different Admin account's empty view cannot
 prove that User capture is disabled. Transport authentication headers/cookies are
-excluded by the existing adapter; no payloads were opened for this verification.
+excluded by the existing adapter; no payloads were opened at that earlier checkpoint.
 No privacy setting or owner boundary was changed. Durable structured execution/
 accounting metadata is available, with the known Admin accounting presentation
 discrepancy preserved.

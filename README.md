@@ -7,6 +7,10 @@ The reviewed health-command correction is deployed, CPU credits are recovering,
 and only OpenAI/Exa have been re-enabled. Real cross-owner brief access was denied;
 the regular User's session and publication survived refresh after the update.
 Populated cold restoration and natural credential expiry remain unproven/deferred.
+An Admin-owned broader run completed using 229,754 tokens but was conservatively
+withheld over a presentation-requirement evidence binding. Admin call inspection
+works; complete diagnostic capture remains partial. Provider receipts total
+USD1.237950 settled plus USD0.313044 retained holds (USD1.550994 exposure).
 [Actual acceptance and operating limits](docs/deployment/pib-dev-personal-use-20261107.md).
 
 Historical checkpoint: **6 November 2026: private empty pib-dev installed and verified.** Draft #160 includes the accepted #155 source. Public authentication, workload IAM changes and funded execution remain gated. [Phase 2 evidence and operating limits](docs/deployment/pib-dev-phase2-report-20261106.md).

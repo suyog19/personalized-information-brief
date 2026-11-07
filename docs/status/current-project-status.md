@@ -6,7 +6,15 @@ service processes and financial/secret/settings witnesses. All seven services ar
 healthy; credits rose from 0.104380 to 0.582344. Only OpenAI/Exa were re-enabled.
 No resize or surplus-credit billing was used. Real Admin Consumer access to the
 regular User's brief was denied; the User's session/brief restored after refresh.
-Admin-owned monitoring acceptance remains pending browser-window alignment.
+Admin-owned monitoring and request/response original inspection now work. A broader
+real run completed using 229,754 tokens and settled USD0.626052, with no new hold.
+It was withheld because review required an inspected-source binding for the
+educational/non-advisory presentation requirement, despite recognizing the proposal
+met that requirement. This conservative review limitation was not bypassed.
+Final Admin index: 87 lifecycle events, GAPS_PRESENT, 17 process capture failures;
+complete diagnostic capture remains PARTIAL. Durable outcome/accounting is retained.
+Current provider totals: USD1.237950 settled plus USD0.313044 historical holds,
+USD1.550994 inclusive exposure. Earlier amounts below are historical checkpoints.
 
 **7 November 2026: the personal-use journey passes; operations remain PARTIAL.**
 At the `a72ce82` publication checkpoint, real Admin/User login, encrypted credentials, OpenAI calls,

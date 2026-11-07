@@ -9,6 +9,13 @@ rose from 0.104380 to 0.582344. Only OpenAI/Exa were re-enabled through Admin.
 This introduces no new deployment command or infrastructure. Retain the controlled
 running window, existing spending ceilings and historical financial holds.
 
+Actual private Admin run monitoring and original request/response loading pass.
+Complete diagnostic capture remains partial (final Admin refresh: 87 events,
+GAPS_PRESENT, 17 process capture failures). Durable results and ledgers remain
+authoritative. Current provider exposure is USD1.550994, including USD0.313044
+historical holds; no release/reset is authorized. The broader Admin-owned run was
+withheld by independent publication controls; the regular User brief is published.
+
 Deployed release: `e13e840e7a0c95cafbaef1f6d255a74061b5eafa` (same image IDs as `a72ce82`). Consumer:
 <https://pib-dev.suyogjoshi.com/>. Private Admin: <http://127.0.0.1:18080/>, available
 only while the authorized SSM tunnel is open, with real Platform Admin sign-in.
