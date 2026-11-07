@@ -31,8 +31,10 @@ hold or authorize a third paid admission. The two initial paid runs are exhauste
 further paid execution needs an explicit owner decision. No capacity release or
 extra paid run is claimed at this source checkpoint.
 
-The candidate must pass independent exact-head review, relevant isolated
-PostgreSQL tests and current-head hosted gates before a populated backend update.
+The owner's later instruction permits direct manual PIB DEV deployment from a
+development branch. Independent exact-commit review, relevant local checks and
+isolated PostgreSQL verification remain deployment gates; hosted CI is not a DEV
+deployment dependency. Current-head Foundation remains required for PR merge.
 Preserve the original configuration/authority, all financial records and failed
 runs; retain the controlled running window. The staged existing authority file
 changes only research.json's hash while preserving its USD10/USD40 grant.
