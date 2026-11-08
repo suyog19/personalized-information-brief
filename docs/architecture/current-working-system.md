@@ -1,3 +1,32 @@
+**8 November 2026 source/deployment reconciliation:** the [PR #160 owner readiness
+report](../implementation/pr160-owner-merge-readiness-20261108.md) records the
+deployed `e13e840` release and accepted Platform Identity patch, while preserving
+operational gaps. Older candidate/not-deployed checkpoints below are historical;
+source integration does not deploy either repository or waive acceptance gates.
+
+**7 November 2026 admission correction (deployed at `a72ce82`):** trusted research
+configuration may carry an explicit, versioned token-capacity amendment bound to
+the full original programme fingerprint, owner approval and admission expiry.
+Application admission copies only the cumulative token limit into a future primary
+run and durably pins the amendment in its launch/input. Programme funding, other
+limits, Runtime versions, ordinary idempotency and historic records remain intact.
+Focused children retain their original limits. This does not resume terminal runs
+or itself authorize another paid journey. The owner separately authorized continued
+bounded live acceptance within the existing USD50 exposure ceiling. A real run
+completed independent review and publication using the amended admission.
+[Exact scope and evidence](../deployment/pib-dev-personal-use-20261107.md).
+
+Historical checkpoint: **6 November 2026: private empty pib-dev installed and verified.** Draft #160 includes the accepted #155 source. Public authentication, workload IAM changes and funded execution remain gated. [Phase 2 evidence and operating limits](../deployment/pib-dev-phase2-report-20261106.md).
+
+**7 November 2026 cloud candidate:** explicit live mode reuses the existing model
+ledger and Research programme as fixed USD10/USD40 partitions. The release pins
+retained authority; default startup remains unfunded. Separate public Consumer
+mode preserves private Admin/internal services. Agent semantics and publication
+authority are unchanged; nothing is deployed. [Evidence and gates](../deployment/pib-dev-personal-use-20261107.md).
+
+Phase 3 backend credential confinement is prepared offline; no IAM change applied.
+[Exact IAM/private-smoke decision](../deployment/pib-dev-phase3-iam-approval.md).
+
 **5 November 2026: checkpoint-reference schema candidate.** The optional
 `research-checkpoint-references: v0.1` pin constrains evaluator checkpoint identities
 per request through ModelPort; durable schema fingerprints/accounting include it.
@@ -747,3 +776,9 @@ Product capture routes. No Runtime/agent/backend boundary changes.
 brief history and exact publication deep links use the existing monolith routes.
 ETag/admission, run identity, source/retention and publication authority remain
 server-owned. No backend or admin changes. [Live versus fixture evidence](../implementation/consumer-research-brief.md).
+# Browser session transport candidate
+
+The opt-in `/browser` adapter reuses existing Platform IAM session authority for
+the independent consumer. It does not add session storage or alter admin bearer
+authentication. See [Issue #143 transport and acceptance gates](../implementation/issue-143-persistent-browser-session.md).
+This candidate is not deployed or accepted in real DEV.

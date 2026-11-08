@@ -1,3 +1,52 @@
+**8 November 2026: PR #160 source integration under final review.** See the
+[owner readiness report](../implementation/pr160-owner-merge-readiness-20261108.md)
+for deployed/candidate revisions, actual Platform patch, later regular User
+acceptance and source versus operational gates. No new deployment or paid
+acceptance is part of this review. Dated findings/balances below are historical.
+
+**7 November 2026: capacity correction deployed at `e13e840`; paid providers re-enabled.**
+The existing ten-second health command imported much of PIB afresh, consuming
+11.184 CPU-seconds in one measurement versus 0.350 for the final standard-library
+probe. The reviewed backend-only handoff preserved every image ID, the other six
+service processes and financial/secret/settings witnesses. All seven services are
+healthy; credits rose from 0.104380 to 0.582344. Only OpenAI/Exa were re-enabled.
+No resize or surplus-credit billing was used. Real Admin Consumer access to the
+regular User's brief was denied; the User's session/brief restored after refresh.
+Admin-owned monitoring and request/response original inspection now work. A broader
+real run completed using 229,754 tokens and settled USD0.626052, with no new hold.
+It was withheld because review required an inspected-source binding for the
+educational/non-advisory presentation requirement, despite recognizing the proposal
+met that requirement. This conservative review limitation was not bypassed.
+Final Admin index: 87 lifecycle events, GAPS_PRESENT, 17 process capture failures;
+complete diagnostic capture remains PARTIAL. Durable outcome/accounting is retained.
+Current provider totals: USD1.237950 settled plus USD0.313044 historical holds,
+USD1.550994 inclusive exposure. Earlier amounts below are historical checkpoints.
+
+**7 November 2026: the personal-use journey passes; operations remain PARTIAL.**
+At the `a72ce82` publication checkpoint, real Admin/User login, encrypted credentials, OpenAI calls,
+Exa discovery and original-source inspection produced a validated SUPPORTED
+completion, independent review, composition/fidelity checks and a published brief.
+Consumer navigation away and reopening succeeded. The 500,000-token amendment is
+live. Two earlier TOKEN_LIMIT failures and USD0.313044 holds remain retained;
+total provider settled cost is USD0.567976 (USD0.881020 inclusive exposure).
+Natural expiry is owner-deferred; populated cold restoration remains unproven.
+Current database readback proves tracing is enabled: 26 invocations, 143 lifecycle
+events and 44 retained payloads. The Admin trace index is owner-scoped; an empty
+view for a different account does not imply capture is disabled. A known Admin
+accounting presentation discrepancy remains; durable ledgers are authoritative.
+[Current scope](../deployment/pib-dev-personal-use-20261107.md).
+
+Historical checkpoint: **6 November 2026: private empty pib-dev installed and verified.** Draft #160 includes the accepted #155 source. Public authentication, workload IAM changes and funded execution remain gated. [Phase 2 evidence and operating limits](../deployment/pib-dev-phase2-report-20261106.md).
+
+**7 November 2026: personal-use preparation, not acceptance.** Existing host health,
+retained state and encrypted off-instance backup pass; EC2 safely stopped. Actual
+Identity-only Platform preview is ready/unexecuted. Narrower IAM, governed live
+activation and public Consumer source are candidates, with real IAM/provider/user
+acceptance pending. [Exact evidence and decision](../deployment/pib-dev-personal-use-20261107.md).
+
+Phase 3 backend credential confinement is prepared offline; no IAM change applied.
+[Exact IAM/private-smoke decision](../deployment/pib-dev-phase3-iam-approval.md).
+
 **5 November 2026: evaluator checkpoint-reference candidate.** New optional Research
 admissions constrain checkpoint identities to offered observed actions; legacy pins
 retain the previous schema and independent publication vetoes remain unchanged.
@@ -943,3 +992,10 @@ candidate adds existing Research and exact published-Brief journeys immediately.
 Nonintercepted endpoint checks pass; the owner reports real OTP sign-in reaching
 empty Home. No paid capture/research or publication was attempted without a cap.
 Live end-to-end acceptance is BLOCKED; [evidence and limits](../implementation/consumer-research-brief.md).
+# Issue #143 implementation candidate
+
+Persistent consumer sign-in is implemented behind an opt-in trusted HTTPS
+bridge. Platform authority freshness/logout integration, final independent
+review, repository checks and real DEV acceptance remain gates. See
+[the delivery note](../implementation/issue-143-persistent-browser-session.md).
+Issue #143 remains open; no deployment was performed.

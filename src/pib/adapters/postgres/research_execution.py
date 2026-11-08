@@ -41,6 +41,7 @@ from pib.persistence.research_execution import (
     ResearchFinancialStatus,
     ResearchLaunch,
     ResearchProgram,
+    ResearchTokenCapacity,
     SourcePermit,
     utc_now,
 )
@@ -194,8 +195,11 @@ class PostgresResearchSessions:
             ).fetchall()
         return tuple(row["run_ref"] for row in rows)
 
-    def __init__(self, database: Database) -> None:
+    def __init__(
+        self, database: Database, *, token_capacity: ResearchTokenCapacity | None = None
+    ) -> None:
         self.database = database
+        self.token_capacity = token_capacity
         self.artifacts = PostgresResearchRepository(database)
         self.private_context_check: Callable[[Principal, str], Awaitable[None]] | None = None
 
@@ -393,6 +397,22 @@ class PostgresResearchSessions:
         )
 
     async def admit(self, principal: Principal, launch: ResearchLaunch) -> ResearchLaunch:
+        # This authority comes from trusted composition, never the request body.
+        try:
+            launch = ResearchLaunch.model_validate_json(launch.model_dump_json())
+        except ValueError:
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_TOKEN_CAPACITY_MISMATCH"
+            ) from None
+        if launch.token_capacity is not None:
+            if launch.token_capacity != self.token_capacity:
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_TOKEN_CAPACITY_NOT_APPROVED"
+                )
+        elif launch.start.limits != launch.program.limits:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_LIMITS_NOT_APPROVED")
+        if launch.token_capacity is not None and launch.token_capacity.expires_at <= utc_now():
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_TOKEN_CAPACITY_EXPIRED")
         if not await self.program_ready(launch.program):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_NOT_APPROVED")
         if launch.start.principal != principal:

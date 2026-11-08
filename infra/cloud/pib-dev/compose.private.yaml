@@ -1,0 +1,34 @@
+# Phase 2: no public listener, ACME or authentication exchange.
+# cloudctl always includes this overlay until a separately approved public release.
+services:
+  postgres:
+    cap_drop: [NET_RAW, NET_ADMIN]
+  secret-check:
+    cap_drop: [NET_RAW, NET_ADMIN]
+  migrate:
+    cap_drop: [NET_RAW, NET_ADMIN]
+  dapr-placement:
+    cap_drop: [NET_RAW, NET_ADMIN]
+  dapr-scheduler:
+    cap_drop: [NET_RAW, NET_ADMIN]
+  pii-runtime-dapr:
+    cap_drop: [NET_RAW, NET_ADMIN]
+  pib-runtime:
+    cap_drop: [NET_RAW, NET_ADMIN]
+  consumer-edge:
+    cap_drop: [NET_RAW, NET_ADMIN]
+    ports: !override ["127.0.0.1:18443:443"]
+    volumes:
+      - type: bind
+        source: ./Caddyfile.private-consumer
+        target: /etc/caddy/Caddyfile
+        read_only: true
+        bind: {create_host_path: false}
+  operator-edge:
+    cap_drop: [NET_RAW, NET_ADMIN]
+    volumes:
+      - type: bind
+        source: ./Caddyfile.private-admin
+        target: /etc/caddy/Caddyfile
+        read_only: true
+        bind: {create_host_path: false}

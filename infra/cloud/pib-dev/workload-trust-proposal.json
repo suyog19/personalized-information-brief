@@ -1,0 +1,17 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "TrustOnlyPlatformDevPiiDeveloper",
+      "Effect": "Allow",
+      "Principal": {"AWS": "arn:aws:iam::533267271027:role/aws-reserved/sso.amazonaws.com/ap-south-1/AWSReservedSSO_PlatformDevPiiDeveloper_9d78d6f91471dafd"},
+      "Action": "sts:AssumeRole"
+    },
+    {
+      "Sid": "TrustPibDevInstanceOnly",
+      "Effect": "Allow",
+      "Principal": {"AWS": "arn:aws:iam::533267271027:role/pib-dev-InstanceManagementRole-bKxnsQHjYXwz"},
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}

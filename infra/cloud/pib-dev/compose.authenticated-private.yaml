@@ -1,0 +1,16 @@
+# Separate approval + Platform #763 release acceptance required. Still loopback only.
+services:
+  consumer-edge:
+    volumes:
+      - type: bind
+        source: ./Caddyfile.authenticated-private-consumer
+        target: /etc/caddy/Caddyfile
+        read_only: true
+        bind: {create_host_path: false}
+  operator-edge:
+    volumes:
+      - type: bind
+        source: ./Caddyfile.admin
+        target: /etc/caddy/Caddyfile
+        read_only: true
+        bind: {create_host_path: false}

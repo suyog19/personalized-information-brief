@@ -1,0 +1,137 @@
+"""Opt-in cloud DEV funding checks; existing ledgers retain all money authority.
+
+The fixed USD10 model / USD40 Research partitions include outstanding holds.
+Research's PostgreSQL programme accounts for its own models and discovery. These
+partitions never borrow from each other or replenish on restart.
+"""
+
+import argparse
+import hashlib
+import json
+import math
+import stat
+from pathlib import Path
+
+from pib.adapters.model.local_acceptance_budget import conversation_spend
+from pib.application.model_catalog import STANDARD_TOKEN_PRICES, TARIFF_VERSION, supported_model
+from pib.bootstrap.research import load_research_configuration
+
+AUTHORITY = Path("/research-configuration/cloud-live-authority.json")
+CONFIGURATION = Path("/research-configuration/research.json")
+LEDGER = Path("/acceptance/model-ledger.json")
+
+
+def protected_file(path: Path, maximum: int) -> bytes:
+    info = path.lstat()
+    if (
+        not stat.S_ISREG(info.st_mode)
+        or info.st_nlink != 1
+        or stat.S_IMODE(info.st_mode) & 0o077
+        or info.st_size > maximum
+        or any(parent.is_symlink() for parent in path.parents)
+    ):
+        raise ValueError("Cloud live configuration requires protected retained files")
+    return path.read_bytes()
+
+
+def validate_live_files(
+    authority_path: Path = AUTHORITY,
+    configuration_path: Path = CONFIGURATION,
+    ledger_path: Path = LEDGER,
+    *,
+    fresh: bool = False,
+) -> str:
+    authority_bytes = protected_file(authority_path, 4096)
+    authority = json.loads(authority_bytes)
+    configuration_bytes = protected_file(configuration_path, 131072)
+    ledger = json.loads(protected_file(ledger_path, 1000000))
+    if (
+        set(authority)
+        != {
+            "version",
+            "approval_ref",
+            "programme_ref",
+            "research_sha256",
+            "model_usd",
+            "research_usd",
+        }
+        or authority["version"] != "cloud-live-partition-v0.1"
+        or not isinstance(authority["approval_ref"], str)
+        or not authority["approval_ref"].strip()
+        or len(authority["approval_ref"]) > 512
+        or authority["model_usd"] != 10
+        or authority["research_usd"] != 40
+        or authority["research_sha256"] != hashlib.sha256(configuration_bytes).hexdigest()
+    ):
+        raise ValueError("Cloud live authority differs from the inclusive USD50 partition")
+    configuration = load_research_configuration(configuration_path)
+    program = configuration.program
+    prices = STANDARD_TOKEN_PRICES["openai"].get(program.model)
+    if (
+        not configuration.valid()
+        or not configuration.discovery_admitted()
+        or not configuration.source_rights
+        or not any(
+            source.allow_fetch
+            and source.allow_retain
+            and source.acquisition_origin == "INDEPENDENT_ORIGINAL"
+            for source in configuration.source_rights
+        )
+        or any(
+            source.acquisition_origin != "INDEPENDENT_ORIGINAL"
+            for source in configuration.source_rights
+        )
+        or configuration.provider_discovery_authority
+        or program.program_ref != authority["programme_ref"]
+        or program.approval_ref != authority["approval_ref"]
+        or program.model_provider != "openai"
+        or not supported_model("openai", program.model)
+        or prices != (program.input_token_price_usd, program.output_token_price_usd)
+        or program.tariff_ref != TARIFF_VERSION
+        or program.approved_budget_usd != 40
+        or program.uat_reserve_usd != 0
+        or program.stage != "DEVELOPMENT"
+        or not program.brief_composition_approval_ref
+        or any(
+            (
+                program.recurring_approval_ref,
+                program.personalization_approval_ref,
+                program.world_knowledge_approval_ref,
+                program.attention_approval_ref,
+                program.communication_meaning_version,
+            )
+        )
+        or program.limits.max_cost_usd > 3
+        or program.limits.max_model_calls > 30
+        or program.limits.max_tool_calls > 20
+        or program.limits.operation_timeout_seconds > 180
+    ):
+        raise ValueError(
+            "Cloud live programme requires bounded OpenAI/Exa/original-source authority"
+        )
+    if (
+        ledger.get("approval_ref") != authority["approval_ref"]
+        or ledger.get("max_usd") != 10
+        or isinstance(ledger.get("max_calls"), bool)
+        or not isinstance(ledger.get("max_calls"), int)
+        or not 1 <= ledger["max_calls"] <= 200
+        or ledger.get("single_attempt_per_operation") is not True
+        or not isinstance(ledger.get("calls"), list)
+        or len(ledger["calls"]) > ledger["max_calls"]
+        or ledger.get("input_token_price_ceiling_usd") != prices[0]
+        or ledger.get("output_token_price_ceiling_usd") != prices[1]
+        or any(key.startswith("conversation_") for key in ledger)
+    ):
+        raise ValueError("Cloud live requires the retained USD10 single-attempt model ledger")
+    exposure = conversation_spend(ledger)
+    if not math.isfinite(exposure) or exposure > 10 or (fresh and ledger["calls"]):
+        raise ValueError("Cloud live model exposure exceeds its retained partition")
+    return hashlib.sha256(authority_bytes).hexdigest()
+
+
+if __name__ == "__main__":
+    # Validation only: no provider, database mutation or financial admission.
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fresh", action="store_true")
+    args = parser.parse_args()
+    print(validate_live_files(fresh=args.fresh))

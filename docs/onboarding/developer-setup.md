@@ -1,3 +1,20 @@
+**7 November 2026: existing personal-use PIB DEV is live.** Consumer is
+<https://pib-dev.suyogjoshi.com/>. Real Admin/User authentication, encrypted provider
+configuration and a genuine independently reviewed publication are verified at
+`a72ce82`. Admin remains private through SSM; use the
+[current acceptance and operating instructions](../deployment/pib-dev-personal-use-20261107.md)
+and [existing operator interface](../../infra/cloud/pib-dev/OPERATIONS.md).
+Populated cold shutdown/restoration remains unproven; do not use empty-installation
+procedures on this retained installation. The Phase 2 entries below are historical.
+
+For the 7 November existing-EC2 personal-use candidate, use the separate
+[cloud decision and evidence packet](../deployment/pib-dev-personal-use-20261107.md)
+and [cloud operator commands](../../infra/cloud/pib-dev/OPERATIONS.md). Local
+developer startup does not authorize cloud IAM, deployment or public access.
+
+Phase 3 backend credential confinement is prepared offline; no IAM change applied.
+[Exact IAM/private-smoke decision](../deployment/pib-dev-phase3-iam-approval.md).
+
 **5 November 2026: Admin UX Increment 1 candidate.** After normal authenticated
 sign-in, Administration opens the existing provider editor. Use Monitoring / LLM
 Execution Explorer and Configuration / LLM Providers, Capabilities, Trace Settings.
@@ -704,3 +721,10 @@ boundaries without credentials, interception or response-body exports. Use
 `$env:PIB_CONSUMER_TEST_PORT='5176'` before consumer Playwright to keep fixture
 tests separate from a real signed-in 5174 browser. Do not start paid capture or
 research without explicit scope/ceiling. [Live acceptance limits](../implementation/consumer-research-brief.md).
+# Secure consumer session transport
+
+The independent consumer now targets `/browser` on its own origin. Configure
+`PIB_BROWSER_ORIGIN` to the approved HTTPS origin on the existing runtime, route
+`/browser` there, and retain real Platform IAM. Plain HTTP Vite is insufficient
+for the Secure cookie. Read [Issue #143 setup and acceptance gates](../implementation/issue-143-persistent-browser-session.md)
+before enabling it; do not relax cookie or Origin protections for local tests.

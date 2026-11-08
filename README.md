@@ -1,3 +1,35 @@
+**8 November 2026: PR #160 source-integration review.** The [owner readiness
+report](docs/implementation/pr160-owner-merge-readiness-20261108.md) reconciles the
+deployed release, later real acceptance, Platform dependency, CI/review evidence
+and outstanding operational limitations. Source merge does not authorize rollout.
+The dated checkpoints below retain historical findings and financial snapshots.
+
+**7 November 2026: personal-use research works; current release `e13e840`.** Real Admin/User
+authentication, OpenAI calls, Exa discovery and original-source inspection produced
+a genuinely reviewed, published NOAA learning brief. Consumer navigation away and
+reopening succeeded. The reviewed 500,000-token capacity amendment is deployed;
+the USD10/USD40 partitions and historical failed runs/holds remain intact.
+The reviewed health-command correction is deployed, CPU credits are recovering,
+and only OpenAI/Exa have been re-enabled. Real cross-owner brief access was denied;
+the regular User's session and publication survived refresh after the update.
+Populated cold restoration and natural credential expiry remain unproven/deferred.
+An Admin-owned broader run completed using 229,754 tokens but was conservatively
+withheld over a presentation-requirement evidence binding. Admin call inspection
+works; complete diagnostic capture remains partial. Provider receipts total
+USD1.237950 settled plus USD0.313044 retained holds (USD1.550994 exposure).
+[Actual acceptance and operating limits](docs/deployment/pib-dev-personal-use-20261107.md).
+
+Historical checkpoint: **6 November 2026: private empty pib-dev installed and verified.** Draft #160 includes the accepted #155 source. Public authentication, workload IAM changes and funded execution remain gated. [Phase 2 evidence and operating limits](docs/deployment/pib-dev-phase2-report-20261106.md).
+
+**7 November 2026: personal-use preparation.** Existing host health/retained state
+and an authenticated encrypted off-instance backup pass; EC2 is safely stopped.
+An actual Identity-only Platform preview is ready and unexecuted. Narrower IAM and
+governed cloud-live source await the [consolidated decision](docs/deployment/pib-dev-personal-use-20261107.md).
+No authenticated/research acceptance is claimed.
+
+Phase 3 backend credential confinement is prepared offline; no IAM change applied.
+[Exact IAM/private-smoke decision](docs/deployment/pib-dev-phase3-iam-approval.md).
+
 **5 November 2026: Admin UX Increment 1 candidate.** Dedicated configuration screens
 and an LLM Execution Explorer provide information-need, journey and call inspection
 using existing read-only APIs. Accounting sources remain separate; the reported
@@ -630,3 +662,9 @@ The [Research/Brief follow-up](docs/implementation/consumer-research-brief.md) a
 conditional real Product API research and exact published-brief reading. Live
 end-to-end acceptance remains blocked by the empty signed-in account and absence
 of an approved funded capture/research journey; fixture tests are reported separately.
+# Persistent consumer sign-in candidate
+
+Issue #143's secure browser-session implementation and remaining DEV acceptance
+gates are documented in [the delivery note](docs/implementation/issue-143-persistent-browser-session.md).
+The independent consumer requires a trusted same-origin HTTPS bridge; plain HTTP
+Vite alone cannot establish Secure-cookie persistence.

@@ -1,0 +1,6 @@
+# Isolated native ownership/setuid tests; no application or provider execution.
+FROM python:3.11-slim-bookworm@sha256:8a00ecb83ed9d0864dfd102a1bdb2067fda907ceb30bb86d09da9ee558b19590
+RUN pip install --no-cache-dir pytest==9.2.0 cryptography==50.0.2
+ENV PYTHONPATH=/workspace/src PYTHONDONTWRITEBYTECODE=1 AWS_EC2_METADATA_DISABLED=true
+WORKDIR /workspace
+ENTRYPOINT ["python", "-m", "pytest"]

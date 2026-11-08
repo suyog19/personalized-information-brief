@@ -495,6 +495,14 @@ def main(*, local_developer: bool = False) -> None:
     provider: ModelPort = DatabaseControlledModel(
         PostgresOperatorProviderControls(database),
     )
+    if local_developer and os.environ.get("PIB_CLOUD_LIVE") == "1":
+        provider = DatabaseControlledModel(
+            PostgresOperatorProviderControls(database),
+            expected_provider="openai",
+            expected_model=MODELS_BY_PROVIDER["openai"][0],
+            standard_pricing=True,
+            disable_cache_writes=True,
+        )
     if args.local:
         from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
         from pib.bootstrap.conversation_budget import ConversationFinancialBinding
@@ -630,6 +638,12 @@ def main(*, local_developer: bool = False) -> None:
     # psycopg's async Windows transport needs SelectorEventLoop. Uvicorn accepts
     # a factory; run its server in the same explicitly selected loop.
     surface: Any = api
+    if browser_origin := os.environ.get("PIB_BROWSER_ORIGIN"):
+        if not isinstance(authentication, PlatformIAM):
+            raise ValueError("Browser sessions require real Platform IAM")
+        from pib.api.browser_session import BrowserSession
+
+        surface = BrowserSession(surface, origin=browser_origin, iam_base_url=base_url)
     if local_developer and os.environ["PIB_DEV_AUTH"] == "synthetic":
         from pib.bootstrap.developer_auth import LocalLogin
 

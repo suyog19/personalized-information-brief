@@ -26,6 +26,7 @@ from pib.persistence.research_execution import (
     ResearchEvent,
     ResearchLaunch,
     ResearchProgram,
+    ResearchTokenCapacity,
     SourcePermit,
 )
 from pib.runtime.models import ResourceLimits, StartRequest
@@ -62,6 +63,7 @@ async def integrated_fixture(
     *,
     enable_composition=False,
     capability_versions=None,
+    token_capacity=None,
 ):
     values = await setup(principal=principal, semantic_payload=semantic_payload)
     db, owner, _, _, record, admission, _, observation, publication = values
@@ -69,7 +71,7 @@ async def integrated_fixture(
         update={"source_origin_ref": "fixture-original-content-rights"}
     )
     values = (*values[:7], observation, publication)
-    sessions = PostgresResearchSessions(db)
+    sessions = PostgresResearchSessions(db, token_capacity=token_capacity)
     approved = approved_program or program()
     async with db.transaction() as cx:
         await cx.execute(
@@ -113,6 +115,16 @@ async def integrated_fixture(
         input={
             "run_ref": admission.run_ref,
             "admin_capabilities": settings.model_dump(mode="json"),
+            **(
+                {
+                    "research_token_capacity": token_capacity.model_dump(mode="json"),
+                    "research_token_capacity_fingerprint": fingerprint(
+                        token_capacity.model_dump(mode="json")
+                    ),
+                }
+                if token_capacity is not None
+                else {}
+            ),
         },
         versions=record.start.versions.model_copy(
             update={
@@ -122,7 +134,9 @@ async def integrated_fixture(
                 }
             }
         ),
-        limits=approved.limits,
+        limits=token_capacity.limits_for(approved)
+        if token_capacity is not None
+        else approved.limits,
     )
     launch = ResearchLaunch(admission=admission, start=start, program=approved)
     await sessions.admit(owner, launch)
@@ -138,6 +152,48 @@ async def integrated_fixture(
         lineage_rights_refs=("fixture-original-content-rights",),
     )
     return values, sessions, launch, canonical, permit
+
+
+def test_token_capacity_roundtrip_preserves_original_programme_and_retained_money():
+    async def exercise():
+        approved = program()
+        capacity = ResearchTokenCapacity(
+            program_ref=approved.program_ref,
+            program_fingerprint=fingerprint(approved.model_dump(mode="json")),
+            approval_ref="fixture-owner-token-capacity",
+            expires_at=approved.expires_at,
+            max_total_tokens=500_000,
+        )
+        values, sessions, launch, _, _ = await integrated_fixture(approved, token_capacity=capacity)
+        db, owner = values[:2]
+        assert await sessions.launch(owner, launch.admission.run_ref) == launch
+        assert launch.start.limits.max_total_tokens == 500_000
+        await sessions.reserve(owner, launch, "retained-hold", 1.25, "fixture-request")
+        assert await sessions.admit(owner, launch) == launch
+        assert await sessions.remaining_budget(owner, launch) == 6.75
+        assert await sessions.program_ready(approved)
+        assert not await sessions.program_ready(
+            approved.model_copy(update={"limits": launch.start.limits})
+        )
+        async with db.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT body,fingerprint FROM pii.research_programs WHERE program_ref=%s",
+                    (approved.program_ref,),
+                )
+            ).fetchone()
+            assert row["body"] == approved.model_dump(mode="json")
+            assert row["fingerprint"] == capacity.program_fingerprint
+            hold = await (
+                await cx.execute(
+                    "SELECT reserved_usd,actual_usd FROM pii.research_budget_operations "
+                    "WHERE program_ref=%s AND operation_ref='retained-hold'",
+                    (approved.program_ref,),
+                )
+            ).fetchone()
+            assert float(hold["reserved_usd"]) == 1.25 and hold["actual_usd"] is None
+
+    run(exercise())
 
 
 def completion_fixture(intent, publication, observation, *, material=False):

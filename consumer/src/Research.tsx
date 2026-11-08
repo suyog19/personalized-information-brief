@@ -5,13 +5,11 @@ import type { ResearchAvailability } from './research-api'
 
 export function Research({
   id,
-  token,
   etag,
   onDenied,
   refreshItem
 }: {
   id: string
-  token: string
   etag?: string
   onDenied: (cause: ApiError) => void
   refreshItem: () => void
@@ -49,7 +47,6 @@ export function Research({
       try {
         const next = await request<ResearchAvailability>(
           researchPath(id),
-          token,
           undefined,
           controller.signal
         )
@@ -65,7 +62,7 @@ export function Research({
       controller.abort()
       clearTimeout(timer)
     }
-  }, [id, token, etag, revision])
+  }, [id, etag, revision])
   async function act(action: 'start' | 'rerun' | 'cancel') {
     if (
       locked.current ||
@@ -94,7 +91,6 @@ export function Research({
         action === 'cancel'
           ? `${researchPath(id)}/${run!.run_id}/cancel`
           : researchPath(id),
-        token,
         action === 'rerun' ? { rerun_of: run!.run_id } : {},
         controller.signal,
         action === 'cancel' ? undefined : { etag }

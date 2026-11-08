@@ -27,6 +27,12 @@ retain their existing prerequisites; synthetic consent is explicitly enabled in
 hosted INTEGRATION/FULL. The separate research-local browser fixture still
 requires its dedicated unpaid setup and is not claimed as coverage when skipped.
 
+The Runtime/browser job uses Ubuntu 24.04, matching the cohort's supported
+browser host. It installs the lock-selected Chromium without reinstalling OS
+libraries, then runs the existing launch/render smoke with native dependency
+validation enabled. This avoids optional font downloads consuming the runtime
+job's unchanged 30-minute limit; missing browser dependencies still fail closed.
+
 ## Routing and required checks
 
 The workflow itself has no path filter. `scripts/ci_scope.py` routes jobs using
@@ -62,6 +68,15 @@ timeouts are 2 minutes for scope/gate, 5 for each FAST job, 30 for each INTEGRAT
 Onboarding has cancellation, read-only permission and a 3-minute timeout.
 
 ## Local interface
+
+Linux FAST on an unprivileged host runs cloud-state and UID/GID ownership tests
+through a required isolated-root partition using `scripts/verify_root_permissions.py`.
+The same unchanged test modules run as actual root with CHOWN/SETUID/SETGID/DAC_OVERRIDE/
+FOWNER capabilities, no network, read-only checkout/root filesystem and disposable
+tmpfs. The normal host partition excludes precisely those modules to avoid duplicate
+execution; either partition failure fails FAST. A root host runs all modules directly.
+Docker is therefore a Linux non-root FAST prerequisite. No ownership check is mocked,
+skipped or bypassed to accommodate hosted runners, and Foundation/timeouts are unchanged.
 
 Install dependencies once in a Python 3.11 venv and run `npm ci` in web.
 Install the local browser/channel per Playwright configuration. Then:

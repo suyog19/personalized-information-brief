@@ -1,0 +1,22 @@
+{
+    admin off
+    auto_https disable_redirects
+}
+pib-dev.suyogjoshi.com {
+    tls internal
+    header {
+        Cache-Control "private, no-store"
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+        X-Frame-Options DENY
+    }
+    @auth path_regexp (?i)^/(?:browser|api|auth|me|v0[.]1|admin|healthz|metrics|debug)(?:/|$)
+    handle @auth {
+        respond "Private empty installation: authentication unavailable" 503
+    }
+    handle {
+        root * /srv/consumer
+        try_files {path} /index.html
+        file_server
+    }
+}

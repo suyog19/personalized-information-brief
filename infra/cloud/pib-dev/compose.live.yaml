@@ -1,0 +1,14 @@
+# Explicit governed live mode. Requires workload + private-auth and retained funding.
+services:
+  pib-runtime:
+    environment:
+      PIB_CLOUD_LIVE: "1"
+      PIB_DEV_PROVIDERS: live
+      PIB_LOCAL_ACCEPTANCE_LEDGER: /acceptance/model-ledger.json
+      PIB_RESEARCH_CONFIGURATION: /research-configuration/research.json
+    volumes:
+      - type: bind
+        source: ${PIB_DEV_DATA_ROOT:?Verify encrypted EBS mount}/acceptance
+        target: /acceptance
+        read_only: false
+        bind: {create_host_path: false}

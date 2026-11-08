@@ -1,0 +1,5 @@
+# Disposable privileged nested-Docker TEST only; no host socket or credentials.
+FROM docker:28.3.2-dind@sha256:44383404ebf0c36243f5969f0dddd23c204ea3bb185e7473a4141f6ccfd07b53
+RUN apk add --no-cache python3 util-linux
+ENV DOCKER_TLS_CERTDIR="" AWS_EC2_METADATA_DISABLED=true
+ENTRYPOINT ["python3", "/tests/verify_metadata_isolation.py"]
