@@ -18,9 +18,13 @@ beforeEach(() => {
   requests.push(path)
   if (denied) return new Response('{}', { status: denied })
   if (path === '/api/v1/tracking') return Response.json(titles)
+  const params = new URL(path, 'http://local').searchParams
+  if (params.get('q') === 'missing title') return Response.json(listing([]))
   if (path.endsWith('/settings')) return Response.json(init.method === 'PATCH' ? { enabled: false, version: 3 } : { enabled: true, version: 2 })
   if (path.includes('/artifacts/')) return Response.json(artifact(Number(path.split('/').at(-1)), bytes))
-  return Response.json(paged ? (path.includes('after=') ? listing([events[0], ...events.slice(4)]) : listing(events.slice(0, 5), 'opaque|cursor')) : listing())
+  const value = paged ? (path.includes('after=') ? listing([events[0], ...events.slice(4)]) : listing(events.slice(0, 5), 'opaque|cursor')) : listing()
+  if (params.get('user')) value.cards = value.cards?.map(c => ({ ...c, user_id: params.get('user')! }))
+  return Response.json(value)
  }))
 })
 function Router({ initial, token }: { initial: string; token: string }) {
@@ -35,13 +39,13 @@ it('uses titles, scopes totals, keeps unbound records and selects a need journey
  expect(screen.getByText(/USD 0.029060 presentation-settlement discrepancy/)).toBeInTheDocument()
  expect(screen.getByRole('link', { name: 'Unbound executions' })).toBeInTheDocument()
  await user.type(screen.getByRole('searchbox'), 'missing title')
- expect(screen.getByText(/No matching execution events/)).toBeInTheDocument()
+ expect(await screen.findByText(/No matching execution events/)).toBeInTheDocument()
  await user.clear(screen.getByRole('searchbox'))
  await user.click(screen.getByRole('link', { name: 'AI research developments' }))
- expect(navigate).toHaveBeenCalledWith(explorerUrl(needId, '*'))
+ expect(navigate).toHaveBeenCalledWith(explorerUrl(needId, '*') + '&record_user=synthetic-user')
 })
 it('deduplicates paginated events without summing repeated full-selection totals', async () => {
- paged = true; const user = userEvent.setup(); open()
+ paged = true; const user = userEvent.setup(); open(explorerUrl(needId, '*'))
  await user.click(await screen.findByRole('button', { name: 'Load more execution events' }))
  expect(await screen.findByText(/18 lifecycle events loaded/)).toBeInTheDocument()
  expect(requests.filter(p => p.includes('after='))).toHaveLength(1)
@@ -58,7 +62,7 @@ it('shows unknown calls, retries and a chronological view; links exact older att
  expect(screen.getByRole('heading', { name: /^Chronological calls/ })).toBeVisible()
  const retry = screen.getByRole('link', { name: /Investigate the information need/ }).closest('article')!
  await user.click(within(retry).getByRole('button', { name: 'Inspect attempt 1' }))
- expect(navigate).toHaveBeenCalledWith(explorerUrl(needId, '*', operationKey(events[3]), JSON.stringify(['trace-b', 1])))
+ expect(navigate).toHaveBeenCalledWith(explorerUrl(needId, '*', operationKey(events[3]), JSON.stringify(['trace-b', 1])) + '&view=time')
 })
 it('lazily loads both originals and copies exact text including BOM', async () => {
  const user = userEvent.setup(); const copy = vi.fn().mockResolvedValue(undefined)
@@ -133,13 +137,14 @@ it('never shows stale scope responses after a concurrent information-need switch
  await waitFor(() => expect(screen.queryByRole('link', { name: /Form the information need/ })).toBeNull())
  expect(screen.getByText(/No matching logical calls/)).toBeInTheDocument()
 })
-it('aborts delayed title enrichment when the trace index denies access', async () => {
+it('ignores a user scope response arriving after the selected scope denies access', async () => {
  let release: (response: Response) => void = () => {}
  const delayed = new Promise<Response>(resolve => { release = resolve })
- vi.stubGlobal('fetch', vi.fn((path: string) => path === '/api/v1/tracking' ? delayed : Promise.resolve(new Response('{}', { status: 403 }))))
- open(explorerUrl(needId, '*'))
+ vi.stubGlobal('fetch', vi.fn((path: string) => path.includes('user=first') ? delayed : Promise.resolve(new Response('{}', { status: 403 }))))
+ const view = render(<ExecutionTraceAdmin token="synthetic" onExpired={expired} location={explorerUrl(needId, '*') + '&user=first'} navigate={navigate} />)
+ view.rerender(<ExecutionTraceAdmin token="synthetic" onExpired={expired} location={explorerUrl(needId, '*') + '&user=second'} navigate={navigate} />)
  await screen.findByRole('alert')
- release(Response.json(titles))
+ release(Response.json(listing()))
  await new Promise(resolve => setTimeout(resolve, 0))
  expect(screen.queryByText('AI research developments')).toBeNull()
 })
@@ -161,4 +166,108 @@ it('clears a prior session inspector and ignores artifacts arriving after token 
  release(Response.json(artifact(1)))
  await waitFor(() => expect(screen.queryByRole('region', { name: 'Request original' })).toBeNull())
  expect(screen.queryByRole('button', { name: 'Copy request original' })).toBeNull()
+})
+
+it('sends independent user and server search filters and preserves them through navigation', async () => {
+ const user = userEvent.setup(); open()
+ await screen.findByRole('link', { name: 'AI research developments' })
+ await user.type(screen.getByLabelText('User ID'), 'platform-user-42')
+ await user.type(screen.getByRole('searchbox'), 'AI research')
+ await waitFor(() => expect(requests.some(path => {
+  const params = new URL(path, 'http://local').searchParams
+  return params.get('user') === 'platform-user-42' && params.get('q') === 'AI research' && params.get('view') === 'needs'
+ })).toBe(true))
+ expect(screen.getByLabelText('User ID')).toHaveValue('platform-user-42')
+ await user.click(screen.getByRole('link', { name: 'AI research developments' }))
+ const link = new URL(navigate.mock.calls.at(-1)![0], 'http://local')
+ expect(link.searchParams.get('q')).toBe('AI research')
+ expect(link.searchParams.get('user')).toBe('platform-user-42')
+ expect(link.searchParams.get('record_user')).toBe('platform-user-42')
+ expect(screen.getByRole('navigation', { name: 'Explorer breadcrumbs' }).querySelector('a')?.href).toContain('q=AI+research')
+ expect(requests.some(p => p === '/api/v1/tracking')).toBe(false)
+ await user.click(screen.getByRole('button', { name: 'Clear User ID' }))
+ expect(screen.getByRole('searchbox')).toHaveValue('AI research')
+ expect(screen.getByLabelText('User ID')).toHaveValue('')
+})
+
+it('merges explicit discovery pages and carries every server filter to Load more', async () => {
+ vi.stubGlobal('fetch', vi.fn(async (path: string) => {
+  requests.push(path)
+  const params = new URL(path, 'http://local').searchParams
+  const value = listing([], params.has('after') ? null : 'bound-cursor')
+  value.cards = [{ owner_scope: 'owner', ref: params.has('after') ? 'second' : 'first', title: params.has('after') ? 'Older need' : 'Newest failed need', user_id: 'selected-user', attempted_at: '2026-11-08T00:00:00Z', time_basis: 'ATTEMPT_STARTED', journeys: 2 }]
+  return Response.json(value)
+ }))
+ const user = userEvent.setup(); open('/admin/executions?user=selected-user&q=need')
+ await user.click(await screen.findByRole('button', { name: 'Load more information needs' }))
+ expect(await screen.findByRole('link', { name: 'Older need' })).toBeInTheDocument()
+ expect(screen.getByRole('link', { name: 'Newest failed need' })).toBeInTheDocument()
+ const params = new URL(requests.find(p => p.includes('after='))!, 'http://local').searchParams
+ expect(Object.fromEntries(params)).toEqual({ user: 'selected-user', q: 'need', view: 'needs', after: 'bound-cursor' })
+ expect(screen.queryByRole('button', { name: 'Load more information needs' })).toBeNull()
+})
+
+it('keeps invalid filters editable and does not fall back to prior owner content', async () => {
+ vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 400 })))
+ const user = userEvent.setup(); open('/admin/executions?user=person%40example.test')
+ expect(await screen.findByRole('alert')).toHaveTextContent('Invalid filter')
+ expect(screen.queryByRole('link', { name: 'AI research developments' })).toBeNull()
+ expect(screen.getByLabelText('User ID')).toHaveValue('person@example.test')
+ await user.click(screen.getByRole('button', { name: 'Clear User ID' }))
+ expect(screen.getByLabelText('User ID')).toHaveValue('')
+})
+
+it('clears inspected originals immediately when the selected user changes', async () => {
+ const user = userEvent.setup()
+ const view = render(<ExecutionTraceAdmin token="synthetic" onExpired={expired} location={callPath() + '&user=first'} navigate={navigate} />)
+ await user.click(await screen.findByRole('button', { name: 'Load request and response originals' }))
+ await screen.findByRole('button', { name: 'Copy request original' })
+ view.rerender(<ExecutionTraceAdmin token="synthetic" onExpired={expired} location={callPath() + '&user=second'} navigate={navigate} />)
+ expect(screen.queryByRole('region', { name: 'Request original' })).toBeNull()
+ await screen.findByRole('button', { name: 'Load request and response originals' })
+ expect(screen.queryByRole('region', { name: 'Request original' })).toBeNull()
+})
+
+it('binds identical references to the selected card owner through journeys, titles and originals', async () => {
+ const shared = 'identical-reference'
+ const cards = ['A', 'B'].map(owner => ({ owner_scope: owner, ref: shared, title: `Need ${owner}`, user_id: `user-${owner}`, attempted_at: '2026-11-08T00:00:00Z', time_basis: 'ATTEMPT_STARTED', journeys: 1 }))
+ const selectedEvents = events.slice(0, 2).map((e, i) => ({ ...e, id: 1001 + i, runtime_run_ref: 'run-B', trace_id: 'trace-owner-B', tracking_ref: shared, operation_ref: 'operation-B', title: 'Need B' }))
+ vi.stubGlobal('fetch', vi.fn(async (path: string) => {
+  requests.push(path)
+  if (path.includes('/artifacts/')) return Response.json({ capture_status: 'COMPLETE', base64: btoa('only owner B original') })
+  const params = new URL(path, 'http://local').searchParams
+  if (!params.has('tracking')) return Response.json({ ...listing([]), cards, view: 'needs' })
+  expect(params.get('user')).toBe('user-B')
+  return Response.json(params.get('view') === 'journeys' ? { ...listing([]), cards: [{ ...cards[1], ref: 'run-B' }], view: 'journeys' } : { ...listing(selectedEvents), cards: undefined })
+ }))
+ const user = userEvent.setup(); open()
+ const card = (await screen.findByRole('link', { name: 'Need B' })).closest('article')!
+ await user.click(within(card).getByRole('link', { name: 'Choose journeys' }))
+ expect(await screen.findByRole('heading', { name: /^Need B$/ })).toBeInTheDocument()
+ expect(screen.getByLabelText('User ID')).toHaveValue('')
+ expect(screen.queryByText('Need A')).toBeNull()
+ await user.click(screen.getByRole('link', { name: /^Journey - / }))
+ await user.click(await screen.findByRole('link', { name: /Form the information need/ }))
+ await user.click(screen.getByRole('button', { name: 'Load request and response originals' }))
+ expect(await screen.findByLabelText('Response original segment')).toHaveTextContent('only owner B original')
+ expect(requests.filter(p => p.includes('/artifacts/')).every(p => /\/(1001|1002)$/.test(p))).toBe(true)
+ const root = within(screen.getByRole('navigation', { name: 'Explorer breadcrumbs' })).getByRole('link', { name: /^Information needs$/ })
+ expect(root.getAttribute('href')).toBe(explorerUrl())
+})
+
+it('refuses ambiguous ownerless deep links without rendering a title, call or original', async () => {
+ vi.stubGlobal('fetch', vi.fn(async () => Response.json({ ...listing(), ambiguous_owner: true })))
+ open(callPath())
+ expect(await screen.findByRole('alert')).toHaveTextContent('matches multiple users')
+ expect(screen.queryByText('AI research developments')).toBeNull()
+ expect(screen.queryByText(/Purpose metadata/)).toBeNull()
+ expect(screen.queryByRole('button', { name: 'Load request and response originals' })).toBeNull()
+ expect(screen.getByLabelText('User ID')).toHaveValue('')
+})
+
+it('refuses conflicting selected owner and user filters before fetching records', async () => {
+ open(callPath() + '&user=user-A&record_user=user-B')
+ expect(await screen.findByRole('alert')).toHaveTextContent('conflicts with the User ID filter')
+ expect(requests).toHaveLength(0)
+ expect(screen.queryByRole('button', { name: 'Load request and response originals' })).toBeNull()
 })

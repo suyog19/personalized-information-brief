@@ -50,9 +50,8 @@ docker exec "$container" psql -U postgres -d pib_runtime_tests -v ON_ERROR_STOP=
 mkdir -p /tmp/pib-dapr
 for binary in daprd placement scheduler; do
   archive="${binary}_linux_amd64.tar.gz"
-  url="https://github.com/dapr/dapr/releases/download/v1.18.4/$archive"
-  curl --fail --location --retry 3 "$url" -o "/tmp/pib-dapr/$archive"
-  curl --fail --location --retry 3 "$url.sha256" -o "/tmp/pib-dapr/$archive.sha256"
+  bash scripts/download_runtime_asset.sh "$archive" "/tmp/pib-dapr/$archive"
+  bash scripts/download_runtime_asset.sh "$archive.sha256" "/tmp/pib-dapr/$archive.sha256"
   (cd /tmp/pib-dapr && sha256sum --check "$archive.sha256")
   tar -xzf "/tmp/pib-dapr/$archive" -C /tmp/pib-dapr
 done

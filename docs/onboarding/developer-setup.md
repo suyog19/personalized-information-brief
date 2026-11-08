@@ -728,3 +728,24 @@ The independent consumer now targets `/browser` on its own origin. Configure
 `/browser` there, and retain real Platform IAM. Plain HTTP Vite is insufficient
 for the Secure cookie. Read [Issue #143 setup and acceptance gates](../implementation/issue-143-persistent-browser-session.md)
 before enabling it; do not relax cookie or Origin protections for local tests.
+**8 November 2026: Admin Explorer discovery (#161).** In the Admin application,
+open `/admin/executions`. **User ID** is the exact opaque Platform `userId`, up to
+240 visible characters without whitespace; emails and PIB owner hashes are not
+accepted. Leave it blank for eligible owners in the current tenant/environment.
+Search information needs independently by retained title or tracking reference;
+the server searches before pagination. Clear either input without clearing the
+other. Choose journeys to inspect newest attempts, then a journey/call for
+chronological details and explicitly loaded originals. URLs preserve the selected
+scope across refresh and navigation; refresh still requires sign-in. New attempts
+can change ordering, so refresh begins a new pagination traversal. Missing attempt
+starts use first request time, then first recorded lifecycle time, as labeled.
+Capture gaps and unknown accounting remain visible. This source change needs no
+migration and does not authorize deployment or paid calls. See the
+[read contract](../contracts/dev-llm-execution-explorer-v0.3.md) and
+[unpaid checks](../implementation/issue-161-admin-explorer.md).
+
+The required CI TEST bootstrap retains pinned Dapr v1.18.4 and mandatory SHA-256
+checks. When direct release acquisition fails it can recover through the same
+official GitHub release-asset API, without new credentials or mirrors. A checksum
+mismatch still fails before extraction. See the
+[CI dependency evidence](../implementation/issue-161-independent-review.md#required-ci-bootstrap-dependency).

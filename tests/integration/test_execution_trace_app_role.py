@@ -30,6 +30,7 @@ from pib.model.execution_trace import (
 )
 from tests.integration.test_epic117_initial_migrations import isolated_test_target
 from tests.integration.test_execution_trace_followup import tracking
+from tests.integration.test_execution_trace_postgres import diagnostic_admin
 from tests.integration.test_postgres_runtime import admitted
 from tests.integration.test_research_storage import run
 from tests.unit.test_guarded_model_accounting import Answer, build
@@ -121,9 +122,9 @@ async def serving_database(*, baseline_directory=None):
                 (row["id"], b"pre-upgrade original\x00"),
             )
         await migrate_database(db, migrations_directory=Path("migrations"))
-        assert base64.b64decode((await sink.artifact(owner, row["id"]))["base64"]) == (
-            b"pre-upgrade original\x00"
-        )
+        assert base64.b64decode(
+            (await sink.artifact(diagnostic_admin(owner), row["id"]))["base64"]
+        ) == (b"pre-upgrade original\x00")
     return db, app, sink, invocation
 
 
@@ -140,7 +141,7 @@ async def capture(sink, invocation):
     rows = [row for row in listing["items"] if row["trace_id"] == invocation.trace_id]
     assert len(rows) == 2
     for row, original in zip(rows, originals, strict=True):
-        artifact = await sink.artifact(invocation.principal, row["id"])
+        artifact = await sink.artifact(diagnostic_admin(invocation.principal), row["id"])
         assert artifact["capture_status"] == "COMPLETE"
         assert base64.b64decode(artifact["base64"]) == original
         assert artifact["sha256"] == hashlib.sha256(original).hexdigest()
@@ -239,7 +240,7 @@ def test_owner_admin_access_and_persisted_capture_switch():
         rows = await capture(sink, invocation)
         for principal in (
             Principal(user_id=invocation.principal.user_id),
-            Principal(user_id="foreign", roles=("ADMIN",)),
+            Principal(user_id="foreign", tenant_id="foreign-tenant", roles=("ADMIN",)),
         ):
             with pytest.raises(ProductError, match="NOT_FOUND"):
                 await sink.artifact(principal, rows[0]["id"])
@@ -258,7 +259,7 @@ def test_owner_admin_access_and_persisted_capture_switch():
             await flush_trace()
         listing = await sink.index(invocation.principal, {"run": invocation.run_id})
         assert listing["items"][-1]["event"]["capture_status"] == "DISABLED"
-        assert (await sink.artifact(invocation.principal, rows[0]["id"]))[
+        assert (await sink.artifact(diagnostic_admin(invocation.principal), rows[0]["id"]))[
             "capture_status"
         ] == "COMPLETE"
         await sink.settings(
@@ -284,7 +285,7 @@ def test_serving_reads_and_buffered_writes_obey_lifecycle_barriers(barrier, monk
         # Ordinary revisions are not erasure instructions.
         async with app.transaction() as cx:
             await cx.execute("UPDATE pii.user_knowledge_generations SET generation=generation+1")
-        assert (await sink.artifact(invocation.principal, rows[0]["id"]))[
+        assert (await sink.artifact(diagnostic_admin(invocation.principal), rows[0]["id"]))[
             "capture_status"
         ] == "COMPLETE"
         pending = replace(invocation, trace_id=uuid4().hex, pending=[])
@@ -343,7 +344,7 @@ def test_serving_reads_and_buffered_writes_obey_lifecycle_barriers(barrier, monk
             ).fetchone()
             assert new_payload["n"] == 0  # No reinsertion even before the retention sweep.
         for row in rows:
-            assert (await sink.artifact(invocation.principal, row["id"]))[
+            assert (await sink.artifact(diagnostic_admin(invocation.principal), row["id"]))[
                 "capture_status"
             ] == "WITHHELD_BY_POLICY"
         if barrier in {"consent", "clear"}:

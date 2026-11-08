@@ -1,6 +1,8 @@
 """Private DEV diagnostic sink. Never participates in model accounting transactions."""
 
 import base64
+import json
+import re
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -13,6 +15,7 @@ from pib.application.models import ProductError
 from pib.application.provider_administration import is_admin
 from pib.identity.models import Principal
 from pib.model.execution_trace import Invocation
+from pib.runtime.policy import fingerprint
 
 
 class PostgresExecutionTrace:
@@ -234,10 +237,154 @@ class PostgresExecutionTrace:
                     (inserted["id"], raw),
                 )
 
-    async def _financial(self, cx: Any, scope: str, filters: dict[str, str]) -> dict[str, Any]:
+    @staticmethod
+    def _selection(principal: Principal, filters: dict[str, str]) -> tuple[str, tuple[Any, ...]]:
+        """Trusted stored identities, exact tenant, no impersonation or directory lookup."""
+        user = filters.get("user", "")
+        if user and (
+            len(user) > 240
+            or not user.isprintable()
+            or any(c.isspace() for c in user)
+            or "@" in user
+            or re.fullmatch(r"[0-9a-fA-F]{64}", user)
+        ):
+            raise ProductError("INVALID_REQUEST")
+        selected_owner = fingerprint([principal.tenant_id, user]) if user else ""
+        query = """
+        WITH identities AS (
+            SELECT r.owner_scope,r.run_id AS runtime_run_ref,
+                COALESCE(s.tracking_ref,pii.llm_trace_tracking(r.owner_scope,r.run_id))
+                    AS tracking_ref,r.record->'principal' AS principal,s.run_ref AS research_run_ref
+            FROM pii.runs r LEFT JOIN pii.research_runs s
+                ON s.owner_scope=r.owner_scope AND s.runtime_run_ref=r.run_id
+            UNION
+            SELECT owner_scope,runtime_run_ref,tracking_ref,principal,research_run_ref
+                FROM pii.llm_trace_invocations
+        ), selected_records AS (
+            SELECT DISTINCT i.*,p.title FROM identities i
+            LEFT JOIN pii.tracking k ON k.owner_scope=i.owner_scope AND k.id=i.tracking_ref
+                AND k.removed_at IS NULL
+            LEFT JOIN LATERAL (
+                SELECT body->'representation'->>'title' AS title
+                FROM pii.intent_presentations p WHERE p.owner_scope=k.owner_scope
+                    AND p.key_metadata->>'canonical_ref'=k.record->>'canonical_ref'
+                    AND p.key_metadata->>'canonical_version'=k.record->>'canonical_version'
+                    AND p.body IS NOT NULL
+                ORDER BY p.updated_at DESC,p.presentation_key LIMIT 1
+            ) p ON true
+            WHERE i.principal->>'tenant_id' IS NOT DISTINCT FROM %s
+                AND (%s='' OR i.owner_scope=%s)
+                AND (%s='' OR i.runtime_run_ref=%s OR i.research_run_ref=%s)
+                AND (%s='' OR i.tracking_ref=%s OR (%s='unbound' AND i.tracking_ref IS NULL))
+                AND (%s='' OR strpos(lower(COALESCE(p.title,'')),lower(%s))>0
+                    OR strpos(lower(COALESCE(i.tracking_ref,'')),lower(%s))>0)
+        ), selected_runs AS (
+            SELECT DISTINCT owner_scope,runtime_run_ref FROM selected_records
+        ), selected_traces AS (
+            SELECT DISTINCT t.*,s.title FROM pii.llm_trace_invocations t
+            JOIN selected_records s ON s.owner_scope=t.owner_scope
+                AND s.runtime_run_ref=t.runtime_run_ref
+                AND s.tracking_ref IS NOT DISTINCT FROM t.tracking_ref
+                AND s.principal=t.principal
+        )
+        """
+        run, tracking, search = (filters.get(k, "") for k in ("run", "tracking", "q"))
+        return query, (
+            principal.tenant_id,
+            selected_owner,
+            selected_owner,
+            run,
+            run,
+            run,
+            tracking,
+            tracking,
+            tracking,
+            search,
+            search,
+            search,
+        )
+
+    async def _browse(
+        self,
+        cx: Any,
+        principal: Principal,
+        filters: dict[str, str],
+        selection: str,
+        params: tuple[Any, ...],
+    ) -> dict[str, Any]:
+        view = filters["view"]
+        binding = fingerprint(
+            [principal.tenant_id, {k: v for k, v in filters.items() if k != "after"}]
+        )
+        cursor = filters.get("after", "")
+        timestamp, owner, ref = None, "", ""
+        if cursor:
+            try:
+                bound, timestamp, owner, ref = json.loads(base64.urlsafe_b64decode(cursor))
+                if bound != binding or not isinstance(owner, str) or not isinstance(ref, str):
+                    raise ValueError()
+                if datetime.fromisoformat(timestamp).tzinfo is None:
+                    raise ValueError()
+            except (ValueError, TypeError, UnicodeError):
+                raise ProductError("INVALID_REQUEST") from None
+        # Rank recorded attempts; fallbacks never use ingestion time.
+        group = "COALESCE(tracking_ref,'unbound')" if view == "needs" else "runtime_run_ref"
+        rows = await (
+            await cx.execute(
+                selection
+                + f""",
+            attempts AS (
+                SELECT t.owner_scope,t.principal,t.tracking_ref,t.runtime_run_ref,t.title,
+                    COALESCE(max(e.occurred_at) FILTER(WHERE e.event->>'event'='ATTEMPT_STARTED'),
+                        min(e.occurred_at) FILTER(WHERE e.event->>'event'='REQUEST'),
+                        min(e.occurred_at)) AS attempted_at,
+                    CASE WHEN count(*) FILTER(WHERE e.event->>'event'='ATTEMPT_STARTED')>0
+                        THEN 'ATTEMPT_STARTED'
+                        WHEN count(*) FILTER(WHERE e.event->>'event'='REQUEST')>0
+                        THEN 'FIRST_REQUEST' ELSE 'FIRST_RECORDED_EVENT' END AS time_basis,
+                    bool_or(e.event->>'event'<>'REPLAYED') AS has_attempt
+                FROM selected_traces t JOIN pii.llm_trace_events e USING(trace_id)
+                GROUP BY t.owner_scope,t.principal,t.tracking_ref,
+                    t.runtime_run_ref,t.title,t.trace_id,e.attempt
+            ), groups AS (
+                SELECT owner_scope,{group} AS ref,max(title) AS title,
+                    max(principal->>'user_id') AS user_id,
+                    COALESCE(max(attempted_at) FILTER(WHERE has_attempt),max(attempted_at))
+                        AS attempted_at,
+                    (array_agg(time_basis ORDER BY has_attempt DESC,
+                        attempted_at DESC,time_basis))[1] AS time_basis,
+                    count(DISTINCT runtime_run_ref) AS journeys
+                FROM attempts GROUP BY owner_scope,{group}
+            ) SELECT * FROM groups WHERE (%s::timestamptz IS NULL OR attempted_at<%s
+                OR (attempted_at=%s AND (owner_scope,ref)>(%s,%s)))
+            ORDER BY attempted_at DESC,owner_scope,ref LIMIT 101
+        """,
+                params + (timestamp, timestamp, timestamp, owner, ref),
+            )
+        ).fetchall()
+        next_cursor = None
+        if len(rows) > 100:
+            row = rows[99]
+            next_cursor = base64.urlsafe_b64encode(
+                json.dumps(
+                    [binding, row["attempted_at"].isoformat(), row["owner_scope"], row["ref"]]
+                ).encode()
+            ).decode()
+        return {
+            "items": [],
+            "cards": [
+                {**row, "attempted_at": row["attempted_at"].isoformat()} for row in rows[:100]
+            ],
+            "next": next_cursor,
+            "view": view,
+        }
+
+    async def _financial(
+        self, cx: Any, selection: str, selection_params: tuple[Any, ...]
+    ) -> dict[str, Any]:
         """Read current authoritative receipts/ledger; never settle or release money."""
         query = (
-            "WITH receipts AS (SELECT r.run_id,o.operation_ref,o.fingerprint,"
+            selection + ", receipts AS (SELECT r.run_id,o.operation_ref,o.fingerprint,"
             "o.record->>'status' AS status,(o.record->>'attempt_count')::integer AS attempts,"
             "o.record->'attribution'->>'financial_outcome' AS financial_outcome,"
             "o.record->'attribution'->>'model_execution_phase' AS execution_phase,"
@@ -258,10 +405,9 @@ class PostgresExecutionTrace:
             "LEFT JOIN pii.research_budget_operations b ON b.owner_scope=s.owner_scope "
             "AND b.run_ref=s.run_ref AND b.operation_ref=o.operation_ref AND "
             "b.program_ref=l.program_ref "
-            "WHERE r.owner_scope=%s AND o.record->>'kind'='MODEL' "
-            "AND (%s='' OR r.run_id=%s OR s.run_ref=%s) "
-            "AND (%s='' OR COALESCE(s.tracking_ref,"
-            "pii.llm_trace_tracking(r.owner_scope,r.run_id))=%s)), financial AS (SELECT *,"
+            "WHERE (r.owner_scope,r.run_id) IN (SELECT * FROM selected_runs) "
+            "AND o.record->>'kind'='MODEL' "
+            "), financial AS (SELECT *,"
             "CASE WHEN research_funding_expected AND (NOT has_research_ledger "
             "OR funding_receipt_matches IS NOT TRUE) THEN NULL "
             "WHEN has_research_ledger AND funding_receipt_matches THEN "
@@ -280,14 +426,7 @@ class PostgresExecutionTrace:
             "THEN reservation_ceiling_usd ELSE 0.0 END AS unresolved_reservation_ceiling_usd "
             "FROM receipts) "
         )
-        params = (
-            scope,
-            filters.get("run", ""),
-            filters.get("run", ""),
-            filters.get("run", ""),
-            filters.get("tracking", ""),
-            filters.get("tracking", ""),
-        )
+        params = selection_params
         operations = await (
             await cx.execute(
                 query + "SELECT * FROM financial ORDER BY run_id,operation_ref LIMIT 101",
@@ -311,7 +450,7 @@ class PostgresExecutionTrace:
         ).fetchone()
         research_ledger = await (
             await cx.execute(
-                "SELECT count(*) AS model_and_tool_reservations,"
+                selection + " SELECT count(*) AS model_and_tool_reservations,"
                 "sum(b.actual_usd)::double precision AS known_settled_accounting_usd,"
                 "sum(b.reserved_usd) FILTER(WHERE b.actual_usd IS NULL)::double precision "
                 "AS held_reservation_ceiling_usd,"
@@ -320,9 +459,8 @@ class PostgresExecutionTrace:
                 "ON r.owner_scope=b.owner_scope AND r.run_ref=b.run_ref "
                 "JOIN pii.research_launches l ON l.owner_scope=r.owner_scope AND "
                 "l.run_ref=r.run_ref "
-                "AND l.program_ref=b.program_ref WHERE b.owner_scope=%s "
-                "AND (%s='' OR r.runtime_run_ref=%s OR r.run_ref=%s) AND (%s='' OR "
-                "r.tracking_ref=%s)",
+                "AND l.program_ref=b.program_ref WHERE (r.owner_scope,r.runtime_run_ref) "
+                "IN (SELECT * FROM selected_runs) ",
                 params,
             )
         ).fetchone()
@@ -337,12 +475,18 @@ class PostgresExecutionTrace:
 
     async def index(self, principal: Principal, filters: dict[str, str]) -> dict[str, Any]:
         self.authorize(principal)
-        if set(filters) - {"run", "tracking", "after"} or any(
-            len(v) > 240 for v in filters.values()
+        if (
+            set(filters) - {"run", "tracking", "after", "user", "q", "view"}
+            or any(
+                "\x00" in v or len(v) > (2048 if k == "after" else 240) for k, v in filters.items()
+            )
+            or filters.get("view", "events") not in {"events", "needs", "journeys"}
         ):
             raise ProductError("INVALID_REQUEST")
+        selection, selection_params = self._selection(principal, filters)
+        browse = filters.get("view", "events") != "events"
         try:
-            cursor = filters.get("after", "")
+            cursor = "" if browse else filters.get("after", "")
             after_time, after = datetime(1970, 1, 1, tzinfo=UTC), 0
             if cursor:
                 timestamp, identity = cursor.rsplit("|", 1)
@@ -352,32 +496,58 @@ class PostgresExecutionTrace:
         except ValueError:
             raise ProductError("INVALID_REQUEST") from None
         async with self.database.transaction() as cx:
-            await cx.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            await cx.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+            await cx.execute(
+                "INSERT INTO pii.audit(run_id,event) VALUES(%s,%s)",
+                (
+                    "diagnostic:llm-trace-index",
+                    Jsonb(
+                        {
+                            "event": "llm_trace.index_read",
+                            "actor": principal.user_id,
+                            "tenant_id": principal.tenant_id,
+                            "selection_fingerprint": fingerprint(
+                                {k: v for k, v in filters.items() if k != "after"}
+                            ),
+                        }
+                    ),
+                ),
+            )
+            discovery = (
+                await self._browse(cx, principal, filters, selection, selection_params)
+                if browse
+                else None
+            )
+            ambiguous_owner = False
+            if filters.get("tracking") and not filters.get("user"):
+                owners = await (
+                    await cx.execute(
+                        selection + " SELECT count(DISTINCT owner_scope)>1 AS ambiguous_owner "
+                        "FROM selected_records",
+                        selection_params,
+                    )
+                ).fetchone()
+                ambiguous_owner = bool(owners and owners["ambiguous_owner"])
             rows = await (
                 await cx.execute(
-                    "SELECT e.id,e.attempt,e.event,t.trace_id,t.runtime_run_ref,t.research_run_ref,"
+                    selection + " SELECT e.id,e.attempt,e.event,t.trace_id,t.runtime_run_ref,"
+                    "t.research_run_ref,"
                     "t.tracking_ref,t.operation_ref,t.prompt_version,t.schema_version,"
-                    "t.request_fingerprint,t.versions,t.execution_kind,t.conversation_id "
+                    "t.request_fingerprint,t.versions,t.execution_kind,t.conversation_id,t.title "
                     "FROM pii.llm_trace_events e "
-                    "JOIN pii.llm_trace_invocations t USING(trace_id) "
-                    "WHERE t.owner_scope=%s AND (e.occurred_at,e.id)>(%s,%s) "
-                    "AND (%s='' OR t.runtime_run_ref=%s OR t.research_run_ref=%s) "
-                    "AND (%s='' OR t.tracking_ref=%s) ORDER BY e.occurred_at,e.id LIMIT 101",
+                    "JOIN selected_traces t USING(trace_id) "
+                    "WHERE true AND (e.occurred_at,e.id)>(%s,%s) "
+                    "ORDER BY e.occurred_at,e.id LIMIT 101",
                     (
-                        owner_scope(principal),
+                        *selection_params,
                         after_time,
                         after,
-                        filters.get("run", ""),
-                        filters.get("run", ""),
-                        filters.get("run", ""),
-                        filters.get("tracking", ""),
-                        filters.get("tracking", ""),
                     ),
                 )
             ).fetchall()
             totals = await (
                 await cx.execute(
-                    "SELECT count(*) FILTER(WHERE e.event->>'event'='REQUEST') "
+                    selection + " SELECT count(*) FILTER(WHERE e.event->>'event'='REQUEST') "
                     "AS provider_attempts, "
                     "count(*) FILTER(WHERE e.event->>'event'='REPLAYED') AS receipt_reuses, "
                     "sum((e.event->'provider_usage'->>'input_tokens')::bigint) "
@@ -402,30 +572,19 @@ class PostgresExecutionTrace:
                     "NULL::double precision AS actual_provider_billed_usd, "
                     "count(*) FILTER(WHERE e.event->>'financial_outcome'='UNRESOLVED' "
                     "OR e.event->>'financial_exposure'='UNKNOWN') AS unknown_exposure_events "
-                    "FROM pii.llm_trace_events e JOIN pii.llm_trace_invocations t USING(trace_id) "
-                    "WHERE t.owner_scope=%s AND (%s='' OR t.runtime_run_ref=%s "
-                    "OR t.research_run_ref=%s) AND (%s='' OR t.tracking_ref=%s)",
-                    (
-                        owner_scope(principal),
-                        filters.get("run", ""),
-                        filters.get("run", ""),
-                        filters.get("run", ""),
-                        filters.get("tracking", ""),
-                        filters.get("tracking", ""),
-                    ),
+                    "FROM pii.llm_trace_events e JOIN selected_traces t USING(trace_id) ",
+                    (*selection_params,),
                 )
             ).fetchone()
             gaps = await (
                 await cx.execute(
-                    "SELECT r.run_id AS runtime_run_ref,o.operation_ref,"
+                    selection + " SELECT r.run_id AS runtime_run_ref,o.operation_ref,"
                     "'RAW_CAPTURE_UNAVAILABLE' AS status FROM pii.operations o "
                     "JOIN pii.runs r ON r.run_id=o.run_id "
                     "LEFT JOIN pii.research_runs s ON s.runtime_run_ref=r.run_id "
                     "AND s.owner_scope=r.owner_scope "
-                    "WHERE r.owner_scope=%s AND o.record->>'kind'='MODEL' "
-                    "AND (%s='' OR r.run_id=%s OR s.run_ref=%s) "
-                    "AND (%s='' OR COALESCE(s.tracking_ref,"
-                    "pii.llm_trace_tracking(r.owner_scope,r.run_id))=%s) "
+                    "WHERE (r.owner_scope,r.run_id) IN (SELECT * FROM selected_runs) "
+                    "AND o.record->>'kind'='MODEL' "
                     "AND NOT EXISTS(SELECT 1 FROM pii.llm_trace_invocations t "
                     "WHERE t.owner_scope=r.owner_scope AND t.runtime_run_ref=r.run_id "
                     "AND t.operation_ref=o.operation_ref AND (EXISTS("
@@ -440,21 +599,22 @@ class PostgresExecutionTrace:
                     "AND received.attempt=(o.record->>'attempt_count')::integer "
                     "AND received.event->>'event' IN ('RESPONSE','NO_RESPONSE_RECEIVED'))))) "
                     "ORDER BY r.run_id,o.operation_ref LIMIT 101",
-                    (
-                        owner_scope(principal),
-                        filters.get("run", ""),
-                        filters.get("run", ""),
-                        filters.get("run", ""),
-                        filters.get("tracking", ""),
-                        filters.get("tracking", ""),
-                    ),
+                    (*selection_params,),
                 )
             ).fetchall()
-            financial = await self._financial(cx, owner_scope(principal), filters)
+            financial = await self._financial(cx, selection, selection_params)
         return {
-            "items": rows[:100],
-            "next": f"{rows[99]['event']['at']}|{rows[99]['id']}" if len(rows) > 100 else None,
+            **(
+                discovery
+                or {
+                    "items": rows[:100],
+                    "next": f"{rows[99]['event']['at']}|{rows[99]['id']}"
+                    if len(rows) > 100
+                    else None,
+                }
+            ),
             "settings": await self.settings(principal),
+            "ambiguous_owner": ambiguous_owner,
             "totals": {
                 k: int(v) if isinstance(v, Decimal) else v for k, v in (totals or {}).items()
             },
@@ -471,8 +631,8 @@ class PostgresExecutionTrace:
                 await cx.execute(
                     "SELECT t.* FROM pii.llm_trace_events e "
                     "JOIN pii.llm_trace_invocations t USING(trace_id) "
-                    "WHERE e.id=%s AND t.owner_scope=%s",
-                    (event_id, owner_scope(principal)),
+                    "WHERE e.id=%s AND t.principal->>'tenant_id' IS NOT DISTINCT FROM %s",
+                    (event_id, principal.tenant_id),
                 )
             ).fetchone()
         if initial is None:
@@ -483,15 +643,15 @@ class PostgresExecutionTrace:
         async with self.database.transaction() as cx:
             await cx.execute(
                 "SELECT pg_advisory_xact_lock(hashtextextended(%s||':retention',0))",
-                (owner_scope(principal),),
+                (initial["owner_scope"],),
             )
             await cx.execute("SELECT pii.lock_llm_trace_restore()")
             row = await (
                 await cx.execute(
                     "SELECT t.*,e.event FROM pii.llm_trace_events e "
                     "JOIN pii.llm_trace_invocations t USING(trace_id) "
-                    "WHERE e.id=%s AND t.owner_scope=%s",
-                    (event_id, owner_scope(principal)),
+                    "WHERE e.id=%s AND t.principal->>'tenant_id' IS NOT DISTINCT FROM %s",
+                    (event_id, principal.tenant_id),
                 )
             ).fetchone()
             if row is None:

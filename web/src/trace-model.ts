@@ -5,11 +5,16 @@ export type TraceEvent = {
   research_run_ref?: string | null; tracking_ref?: string | null; operation_ref: string;
   prompt_version: string; schema_version: string; request_fingerprint?: string | null;
   execution_kind?: string; conversation_id?: string; versions?: Record<string, unknown>;
+  title?: string | null;
   event: { event: string; at: string; capture_status?: string; provider?: string; model?: string;
     status?: string; usage?: Record<string, unknown>; provider_usage?: Record<string, unknown>;
     settled_accounting_usd?: number | null; [key: string]: unknown };
 }
+export type TraceCard = { owner_scope: string; ref: string; title: string | null; user_id: string;
+  attempted_at: string; time_basis: string; journeys: number }
 export type TraceListing = {
+  ambiguous_owner?: boolean;
+  cards?: TraceCard[]; view?: 'needs' | 'journeys';
   items: TraceEvent[]; next: string | null; settings: TraceSettings;
   gaps?: { runtime_run_ref: string; operation_ref: string; status: string }[];
   more_gaps?: boolean; completeness?: string; capture_failure_count?: number;

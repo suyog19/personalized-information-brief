@@ -6,7 +6,7 @@ let nextId = 0
 function event(operation: string, trace: string, attempt: number, kind: string, prompt: string, extra: Record<string, unknown> = {}, tracking: string | null = needId): TraceEvent {
  const id = ++nextId
  return { id, attempt, trace_id: trace, runtime_run_ref: runId, tracking_ref: tracking,
-   operation_ref: operation, prompt_version: prompt, schema_version: 'synthetic-schema:v1', execution_kind: 'RUNTIME',
+   title: tracking ? 'AI research developments' : null, operation_ref: operation, prompt_version: prompt, schema_version: 'synthetic-schema:v1', execution_kind: 'RUNTIME',
    event: { event: kind, at: new Date(Date.UTC(2026, 10, 5, 6, 0, id)).toISOString(), provider: 'openai', model: 'fixture-model', ...extra } }
 }
 export const events = [
@@ -30,7 +30,11 @@ export const events = [
  event('other', 'trace-unbound', 1, 'RESPONSE', 'unknown:v1', { capture_status: 'COMPLETE' }, null),
 ]
 export function listing(items = events, next: string | null = null): TraceListing {
- return { items, next, settings: { enabled: true, version: 2 }, completeness: 'GAPS_PRESENT', capture_failure_count: 0,
+ const cards = [...new Set(items.map(e => e.tracking_ref || 'unbound'))].map(ref => ({
+   owner_scope: 'synthetic-scope', ref, title: ref === 'unbound' ? null : 'AI research developments',
+   user_id: 'synthetic-user', attempted_at: items.at(-1)?.event.at ?? '', time_basis: 'FIRST_REQUEST', journeys: 1,
+ }))
+ return { cards, items, next, settings: { enabled: true, version: 2 }, completeness: 'GAPS_PRESENT', capture_failure_count: 0,
  gaps: [{ runtime_run_ref: runId, operation_ref: 'missing-operation', status: 'RAW_CAPTURE_UNAVAILABLE' }],
  totals: { known_settled_accounting_usd: 0.004, known_tariff_estimates_usd: 0.01, unknown_exposure_events: 1, actual_provider_billed_usd: null },
  financial: { summary: { known_currently_reserved_usd: 0.5, known_unresolved_reservation_ceiling_usd: 0.3, unknown_reserved_operations: 1, unknown_unresolved_ceiling_operations: 1 }, operations: [], more_operations: false, research_run_ledger_including_tools: { known_settled_accounting_usd: 0.02 } } }
