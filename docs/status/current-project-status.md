@@ -1,3 +1,8 @@
+**8 November 2026: populated cloud upgrade preparation.** PR #163 now integrates
+the assessment with an [operational DB/file fence, drain and rollback procedure](../deployment/pib-dev-populated-upgrade.md).
+The USD0.255726 terminal obligation remains unchanged. No live deployment or
+financial mutation occurred; execution awaits owner approval and final CI/review.
+
 **8 November 2026: #161 Admin discovery source implementation.** Admin diagnostics
 can select all eligible owners in the exact authenticated tenant, or an exact
 Platform userId, with independent server title/reference search. Bounded need and

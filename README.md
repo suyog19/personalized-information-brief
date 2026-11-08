@@ -1,3 +1,8 @@
+**8 November 2026: populated DEV upgrade preparation.** The [operational procedure](docs/deployment/pib-dev-populated-upgrade.md)
+adds durable DB/file admission fences, graceful drain, protected witnesses and
+same-state rollback through existing cloudctl/Compose. Historical terminal holds
+remain intact. No AWS handoff has run; execution requires owner approval after CI/review.
+
 **8 November 2026: #161 Admin Explorer implementation.** Optional Platform User ID
 and server-side title/reference search cover authorized owners in the Admin's
 tenant. Information needs and journeys page newest execution attempts first;

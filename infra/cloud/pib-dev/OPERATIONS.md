@@ -1,5 +1,12 @@
 # pib-dev local candidate operations
 
+**8 November populated upgrade preparation:** use the
+[DB/file fence, drain, acceptance and rollback procedure](../../../docs/deployment/pib-dev-populated-upgrade.md).
+`prepare-populated`, `accept-populated` and `rollback-populated` supplement the
+existing operator; they never settle obligations or use empty-state promotion.
+No AWS handoff has run. Keep the current healthy installation running until the
+owner approves the final reviewed tool revision, source and operational sequence.
+
 **8 November review note:** use the [PR #160 readiness reconciliation](../../../docs/implementation/pr160-owner-merge-readiness-20261108.md)
 for source/deployment and Platform release-gate disposition. The 7 November
 accounting numbers below are dated snapshots, not the current balance after

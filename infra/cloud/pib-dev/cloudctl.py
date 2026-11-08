@@ -11,6 +11,7 @@ import json
 import os
 import stat
 import subprocess
+import sys
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
@@ -517,6 +518,9 @@ def main() -> None:
             "restore",
             "promote-empty",
             "admit-live",
+            "prepare-populated",
+            "accept-populated",
+            "rollback-populated",
         ),
     )
     parser.add_argument("--root", type=Path, required=True)
@@ -527,6 +531,12 @@ def main() -> None:
     parser.add_argument("--key", type=Path)
     parser.add_argument("--previous-source", type=Path)
     parser.add_argument("--previous-tag")
+    parser.add_argument("--source-manifest", type=Path)
+    parser.add_argument("--source-manifest-sha256")
+    parser.add_argument(
+        "--acceptance-ref", help="Recorded owner acceptance for reopening admission"
+    )
+    parser.add_argument("--drain-seconds", type=int, default=120)
     parser.add_argument(
         "--private-auth",
         action="store_true",
@@ -540,6 +550,8 @@ def main() -> None:
         "--public", action="store_true", help="Separately approved public Consumer HTTPS"
     )
     args = parser.parse_args()
+    if not 1 <= args.drain_seconds <= 600:
+        raise ValueError("Bounded drain window required")
     if args.public and not args.live:
         raise ValueError(
             "Public Consumer requires explicit live mode and separate DNS/TLS approval"
@@ -589,6 +601,11 @@ def main() -> None:
             env["PIB_DEV_LIVE"] = "1"
         if args.public:
             env["PIB_DEV_PUBLIC"] = "1"
+        if args.command in {"prepare-populated", "accept-populated", "rollback-populated"}:
+            from populated_handoff import run as populated_handoff
+
+            populated_handoff(sys.modules[__name__], args, env)
+            return
         if args.workload and args.command in {"initialize", "start", "promote-empty"}:
             verify_workload_model(env)
         if args.command == "promote-empty":

@@ -3,6 +3,7 @@
 import asyncio
 import os
 from datetime import UTC, datetime
+from types import SimpleNamespace
 
 import pytest
 from psycopg.types.json import Jsonb
@@ -12,8 +13,9 @@ from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.bootstrap.research_execution import ResearchBudgetOperations
 from pib.core.errors import ErrorCategory, ModelFailureDiagnostics, PortError, ProviderHTTPFailure
 from pib.model.models import ModelUsage
+from pib.runtime.execution import RuntimeService
 from pib.runtime.model import DurableModelGateway
-from pib.runtime.models import RunSnapshot
+from pib.runtime.models import RunSnapshot, RunStatus
 from pib.runtime.policy import fail
 from pib.runtime.records import AgentRunRecord
 from tests.integration.test_integrated_research_storage import integrated_fixture
@@ -27,13 +29,42 @@ pytestmark = pytest.mark.skipif(
 
 @pytest.mark.parametrize(
     "case",
-    ["before", "after", "unknown", "unknown_fee", "recovery", "deadline", "quota", "throttle"],
+    [
+        "before",
+        "after",
+        "unknown",
+        "unknown_fee",
+        "recovery",
+        "deadline",
+        "quota",
+        "throttle",
+        "incomplete",
+    ],
 )
 def test_guarded_receipt_and_reservation_integrity_in_postgres(case):
     async def exercise():
         values, sessions, launch, _, _ = await integrated_fixture()
         db, owner = values[:2]
         provider_error = fail(ErrorCategory.MODEL_UNAVAILABLE, "provider_http_503")
+        if case == "incomplete":
+            provider_error = PortError(
+                fail(
+                    ErrorCategory.INVALID_STRUCTURED_OUTPUT, "provider_incomplete"
+                ).error.model_copy(
+                    update={
+                        "diagnostics": ModelFailureDiagnostics(
+                            operation_fingerprint="a" * 64,
+                            model_fingerprint="b" * 64,
+                            completion_status="incomplete",
+                            incomplete_reason="max_output_tokens",
+                            input_tokens=10,
+                            output_tokens=100,
+                            max_output_tokens=100,
+                            latency_ms=1,
+                        )
+                    }
+                )
+            )
         if case in {"quota", "throttle"}:
             provider_error = PortError(
                 fail(ErrorCategory.MODEL_UNAVAILABLE, "provider_http_429").error.model_copy(
@@ -62,7 +93,9 @@ def test_guarded_receipt_and_reservation_integrity_in_postgres(case):
         model, request, provider, _, _ = build(
             pre_fail=case == "before",
             post_fail=case in {"after", "unknown_fee", "recovery"},
-            provider_error=provider_error if case in {"unknown", "quota", "throttle"} else None,
+            provider_error=provider_error
+            if case in {"unknown", "quota", "throttle", "incomplete"}
+            else None,
             usage=ModelUsage()
             if case == "unknown_fee"
             else ModelUsage(input_tokens=10, output_tokens=5, cost_usd=0.00003),
@@ -155,7 +188,7 @@ def test_guarded_receipt_and_reservation_integrity_in_postgres(case):
             assert row["record"]["error"]["diagnostics"]["http_failure"]["recovery_condition"] == (
                 "RESTORE_PROVIDER_CAPACITY" if case == "quota" else "WAIT_FOR_PROVIDER"
             )
-        if case in {"unknown", "unknown_fee", "deadline", "quota", "throttle"}:
+        if case in {"unknown", "unknown_fee", "deadline", "quota", "throttle", "incomplete"}:
             assert financial.unresolved_operation_count == 1
             assert financial.unresolved_cost_usd > 0
             assert current.snapshot.usage.reserved_cost_usd == financial.unresolved_cost_usd
@@ -170,5 +203,47 @@ def test_guarded_receipt_and_reservation_integrity_in_postgres(case):
             assert current.snapshot.usage.reserved_cost_usd == 0
             assert current.snapshot.usage.cost_usd == financial.actual_cost_usd
         assert not financial.all_operations_succeeded  # No publication/retest approval fabricated.
+        if case == "incomplete":
+            # Persist a terminal parent, then simulate a fresh worker/repository after
+            # process replacement. Diagnostic token counts are not settlement authority.
+            assert row["record"]["error"]["model_execution"]["cost_usd"] is None
+            assert row["record"]["error"]["diagnostics"]["output_tokens"] == 100
+            # The negative new-id admission above reserves before Runtime refuses;
+            # preserve that conservative obligation too in the restart witness.
+            financial_before_restart = await sessions.financial_status(
+                owner, launch.admission.run_ref
+            )
+            terminal = current.model_copy(
+                update={
+                    "snapshot": current.snapshot.model_copy(
+                        update={"status": RunStatus.FAILED, "error": provider_error.error}
+                    )
+                }
+            )
+            async with db.transaction() as cx:
+                await cx.execute(
+                    "UPDATE pii.runs SET status='FAILED',record=%s WHERE run_id=%s",
+                    (Jsonb(terminal.model_dump(mode="json")), launch.start.agent_run_id),
+                )
+            restarted = PostgresRuntimeRepository(db, launch.start.versions)
+            for _ in range(2):
+                assert await RuntimeService._advance(
+                    SimpleNamespace(repository=restarted), launch.start.agent_run_id
+                ) == {"status": "FAILED"}
+            after = await restarted.get(owner, launch.start.agent_run_id)
+            assert after.snapshot.usage == current.snapshot.usage
+            assert (
+                await sessions.financial_status(owner, launch.admission.run_ref)
+                == financial_before_restart
+            )
+            async with db.transaction() as cx:
+                retained = await (
+                    await cx.execute(
+                        "SELECT record FROM pii.operations WHERE run_id=%s AND operation_ref=%s",
+                        (launch.start.agent_run_id, request.operation_ref),
+                    )
+                ).fetchone()
+            assert retained == row
+            assert provider.generate.await_count == 1
 
     run(exercise())
