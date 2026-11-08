@@ -6,6 +6,12 @@ Implementation branch: `feat/admin-explorer-user-filter`; the commit introducing
 this report identifies the implementation revision. This is local engineering
 evidence, not deployed or formal owner acceptance.
 
+PR #162 subsequently received independent Product/Platform and security/privacy
+agent reviews. The [review correction and disposition](issue-161-independent-review.md)
+records the confirmed same-reference owner-selection defect, title correction and
+new adversarial tests. The original revision's verification receipt below remains
+historical; final-head CI and correction results are recorded in that PR.
+
 ## Authority, design and challenge
 
 The owner's explicit request to fully implement #161 supplies the separate

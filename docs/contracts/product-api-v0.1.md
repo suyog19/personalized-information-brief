@@ -601,6 +601,13 @@ All views retain full-filter totals, capture gaps and separate financial receipt
 discovery does not imply complete payload capture. Unknown users/searches return
 empty results; invalid identifiers/cursors return INVALID_REQUEST without fallback.
 
+For tracking selection without a user, `ambiguous_owner` reports whether the full
+selected set spans multiple owners, even if the current event page contains only
+one. The Explorer refuses an ambiguous ownerless deep link rather than infer a
+title/journey/original. Its `record_user` URL field is a selected record's Platform
+userId, separate from global filters; it is translated to the existing API `user`
+field and is not an additional server query parameter or authorization principal.
+
 `GET /api/v1/admin/llm-traces/artifacts/{event_id}` authorizes the same exact tenant,
 then checks and locks the record owner's existing retention/erasure/consent/rights/
 restore state. The actual Admin is audited; selecting a user never impersonates

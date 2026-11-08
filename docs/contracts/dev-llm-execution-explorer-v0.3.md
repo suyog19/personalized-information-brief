@@ -41,7 +41,15 @@ User/search filters survive URLs, pagination and navigation. Scope changes and
 authentication expiry clear prior selections and originals; stale asynchronous
 results cannot repopulate another scope. These deterministic controls establish
 control-path behavior, not semantic quality or completeness of historic capture.
-Selecting a per-owner unbound card selects its recorded user to disambiguate it;
-ordinary tracking IDs retain the existing optional user filter. Financial receipts
+Every selected need/journey card carries its recorded Platform userId in the UI's
+`record_user` URL selection, independently of optional global `user`/`q` filters.
+Requests map that selection into the existing server `user` selector; no second
+identity system or owner-hash input is introduced. Breadcrumbs to the root restore
+the global filters, while selected-record links and pagination retain the record
+user. Conflicting selected/global users are refused before fetching. Ownerless
+legacy deep links with multiple matching owners show an explicit owner-choice
+message, with no inferred title, call or original. The index's `ambiguous_owner`
+flag examines the full selected record set, independently of the loaded event page.
+Journey titles resolve only within the selected user scope. Financial receipts
 remain whole-runtime-run projections, with explicit disclosure for unbound records;
 discovery does not invent operation-level allocation or repair historic accounting.

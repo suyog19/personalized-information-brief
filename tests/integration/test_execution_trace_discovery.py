@@ -291,3 +291,30 @@ def test_authenticated_api_keeps_user_denial_and_private_responses():
             assert invalid.status_code == 400
 
     run(exercise())
+
+
+def test_shared_reference_ambiguity_is_detected_across_the_full_event_index():
+    async def exercise():
+        db, _, sink, _ = await fixture()
+        tenant = "collision:" + uuid4().hex
+        admin = Principal(user_id="diagnostic-admin", tenant_id=tenant, roles=("ADMIN",))
+        first = Principal(user_id="first-owner", tenant_id=tenant)
+        second = Principal(user_id="second-owner", tenant_id=tenant)
+        ref = "shared:" + uuid4().hex
+        at = datetime(2026, 1, 1, tzinfo=UTC)
+        async with db.transaction() as cx:
+            for i in range(101):
+                await seed(cx, first, ref, "first-run", at + timedelta(seconds=i))
+            await seed(cx, second, ref, "second-run", at + timedelta(days=1))
+        combined = await sink.index(admin, {"tracking": ref})
+        assert len(combined["items"]) == 100 and combined["next"]
+        assert {e["runtime_run_ref"] for e in combined["items"]} == {"first-run"}
+        assert combined["ambiguous_owner"] is True
+        for user, expected in [(first, "first-run"), (second, "second-run")]:
+            selected = await sink.index(admin, {"tracking": ref, "user": user.user_id})
+            assert selected["ambiguous_owner"] is False
+            assert {e["runtime_run_ref"] for e in selected["items"]} == {expected}
+        cards = await sink.index(admin, {"tracking": ref, "view": "needs"})
+        assert {c["user_id"] for c in cards["cards"]} == {first.user_id, second.user_id}
+
+    run(exercise())

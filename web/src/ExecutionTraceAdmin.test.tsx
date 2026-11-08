@@ -22,7 +22,9 @@ beforeEach(() => {
   if (params.get('q') === 'missing title') return Response.json(listing([]))
   if (path.endsWith('/settings')) return Response.json(init.method === 'PATCH' ? { enabled: false, version: 3 } : { enabled: true, version: 2 })
   if (path.includes('/artifacts/')) return Response.json(artifact(Number(path.split('/').at(-1)), bytes))
-  return Response.json(paged ? (path.includes('after=') ? listing([events[0], ...events.slice(4)]) : listing(events.slice(0, 5), 'opaque|cursor')) : listing())
+  const value = paged ? (path.includes('after=') ? listing([events[0], ...events.slice(4)]) : listing(events.slice(0, 5), 'opaque|cursor')) : listing()
+  if (params.get('user')) value.cards = value.cards?.map(c => ({ ...c, user_id: params.get('user')! }))
+  return Response.json(value)
  }))
 })
 function Router({ initial, token }: { initial: string; token: string }) {
@@ -40,7 +42,7 @@ it('uses titles, scopes totals, keeps unbound records and selects a need journey
  expect(await screen.findByText(/No matching execution events/)).toBeInTheDocument()
  await user.clear(screen.getByRole('searchbox'))
  await user.click(screen.getByRole('link', { name: 'AI research developments' }))
- expect(navigate).toHaveBeenCalledWith(explorerUrl(needId, '*'))
+ expect(navigate).toHaveBeenCalledWith(explorerUrl(needId, '*') + '&record_user=synthetic-user')
 })
 it('deduplicates paginated events without summing repeated full-selection totals', async () => {
  paged = true; const user = userEvent.setup(); open(explorerUrl(needId, '*'))
@@ -180,6 +182,7 @@ it('sends independent user and server search filters and preserves them through 
  const link = new URL(navigate.mock.calls.at(-1)![0], 'http://local')
  expect(link.searchParams.get('q')).toBe('AI research')
  expect(link.searchParams.get('user')).toBe('platform-user-42')
+ expect(link.searchParams.get('record_user')).toBe('platform-user-42')
  expect(screen.getByRole('navigation', { name: 'Explorer breadcrumbs' }).querySelector('a')?.href).toContain('q=AI+research')
  expect(requests.some(p => p === '/api/v1/tracking')).toBe(false)
  await user.click(screen.getByRole('button', { name: 'Clear User ID' }))
@@ -223,4 +226,48 @@ it('clears inspected originals immediately when the selected user changes', asyn
  expect(screen.queryByRole('region', { name: 'Request original' })).toBeNull()
  await screen.findByRole('button', { name: 'Load request and response originals' })
  expect(screen.queryByRole('region', { name: 'Request original' })).toBeNull()
+})
+
+it('binds identical references to the selected card owner through journeys, titles and originals', async () => {
+ const shared = 'identical-reference'
+ const cards = ['A', 'B'].map(owner => ({ owner_scope: owner, ref: shared, title: `Need ${owner}`, user_id: `user-${owner}`, attempted_at: '2026-11-08T00:00:00Z', time_basis: 'ATTEMPT_STARTED', journeys: 1 }))
+ const selectedEvents = events.slice(0, 2).map((e, i) => ({ ...e, id: 1001 + i, runtime_run_ref: 'run-B', trace_id: 'trace-owner-B', tracking_ref: shared, operation_ref: 'operation-B', title: 'Need B' }))
+ vi.stubGlobal('fetch', vi.fn(async (path: string) => {
+  requests.push(path)
+  if (path.includes('/artifacts/')) return Response.json({ capture_status: 'COMPLETE', base64: btoa('only owner B original') })
+  const params = new URL(path, 'http://local').searchParams
+  if (!params.has('tracking')) return Response.json({ ...listing([]), cards, view: 'needs' })
+  expect(params.get('user')).toBe('user-B')
+  return Response.json(params.get('view') === 'journeys' ? { ...listing([]), cards: [{ ...cards[1], ref: 'run-B' }], view: 'journeys' } : { ...listing(selectedEvents), cards: undefined })
+ }))
+ const user = userEvent.setup(); open()
+ const card = (await screen.findByRole('link', { name: 'Need B' })).closest('article')!
+ await user.click(within(card).getByRole('link', { name: 'Choose journeys' }))
+ expect(await screen.findByRole('heading', { name: /^Need B$/ })).toBeInTheDocument()
+ expect(screen.getByLabelText('User ID')).toHaveValue('')
+ expect(screen.queryByText('Need A')).toBeNull()
+ await user.click(screen.getByRole('link', { name: /^Journey - / }))
+ await user.click(await screen.findByRole('link', { name: /Form the information need/ }))
+ await user.click(screen.getByRole('button', { name: 'Load request and response originals' }))
+ expect(await screen.findByLabelText('Response original segment')).toHaveTextContent('only owner B original')
+ expect(requests.filter(p => p.includes('/artifacts/')).every(p => /\/(1001|1002)$/.test(p))).toBe(true)
+ const root = within(screen.getByRole('navigation', { name: 'Explorer breadcrumbs' })).getByRole('link', { name: /^Information needs$/ })
+ expect(root.getAttribute('href')).toBe(explorerUrl())
+})
+
+it('refuses ambiguous ownerless deep links without rendering a title, call or original', async () => {
+ vi.stubGlobal('fetch', vi.fn(async () => Response.json({ ...listing(), ambiguous_owner: true })))
+ open(callPath())
+ expect(await screen.findByRole('alert')).toHaveTextContent('matches multiple users')
+ expect(screen.queryByText('AI research developments')).toBeNull()
+ expect(screen.queryByText(/Purpose metadata/)).toBeNull()
+ expect(screen.queryByRole('button', { name: 'Load request and response originals' })).toBeNull()
+ expect(screen.getByLabelText('User ID')).toHaveValue('')
+})
+
+it('refuses conflicting selected owner and user filters before fetching records', async () => {
+ open(callPath() + '&user=user-A&record_user=user-B')
+ expect(await screen.findByRole('alert')).toHaveTextContent('conflicts with the User ID filter')
+ expect(requests).toHaveLength(0)
+ expect(screen.queryByRole('button', { name: 'Load request and response originals' })).toBeNull()
 })

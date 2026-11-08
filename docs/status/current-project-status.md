@@ -8,7 +8,9 @@ retention, erasure, consent, rights and restore gates. Ordinary USER access stay
 owner-only. No migration, IAM change, provider call or deployment accompanies this
 source work. The older deployed-scope observations below remain historical.
 [Contract](../contracts/dev-llm-execution-explorer-v0.3.md) and
-[verification matrix](../implementation/issue-161-admin-explorer.md).
+[verification matrix](../implementation/issue-161-admin-explorer.md). PR #162
+independent agent reviews identified and corrected same-reference owner selection
+and journey-title defects; see the [review disposition](../implementation/issue-161-independent-review.md).
 
 **8 November 2026: PR #160 source integration under final review.** See the
 [owner readiness report](../implementation/pr160-owner-merge-readiness-20261108.md)

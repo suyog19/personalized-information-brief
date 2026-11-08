@@ -13,6 +13,7 @@ export type TraceEvent = {
 export type TraceCard = { owner_scope: string; ref: string; title: string | null; user_id: string;
   attempted_at: string; time_basis: string; journeys: number }
 export type TraceListing = {
+  ambiguous_owner?: boolean;
   cards?: TraceCard[]; view?: 'needs' | 'journeys';
   items: TraceEvent[]; next: string | null; settings: TraceSettings;
   gaps?: { runtime_run_ref: string; operation_ref: string; status: string }[];

@@ -8,7 +8,10 @@ Totals, gaps and financial projections share the selection. Artifact access chec
 the tenant, then locks and validates the stored owner's existing lifecycle; the
 authenticated Admin remains the audit actor. Runtime, agents and ordinary USER
 services are unchanged. No migration or deployment is required by this source
-change. [Narrow read contract](../contracts/dev-llm-execution-explorer-v0.3.md) and
+change. Independent review corrected owner propagation for identical tracking
+references: every card binds its actual user in the URL; ambiguous ownerless
+selections are blocked using a full-index signal. Global search filters remain
+independent of record selection. [Narrow read contract](../contracts/dev-llm-execution-explorer-v0.3.md) and
 [verification](../implementation/issue-161-admin-explorer.md).
 
 **8 November 2026 source/deployment reconciliation:** the [PR #160 owner readiness

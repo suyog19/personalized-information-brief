@@ -62,11 +62,15 @@ export function ExecutionTraceAdmin({ token, onExpired, location: path, navigate
   const callId = query.get('call') ?? ''
   const attempt = query.get('attempt') ?? ''
   const userId = query.get('user') ?? ''
+  const recordUser = query.get('record_user') ?? ''
+  const selectedUser = recordUser || userId
+  const ownerConflict = Boolean(recordUser && userId && recordUser !== userId)
   const needSearch = query.get('q') ?? ''
-  const scope = JSON.stringify([token, need, run, userId, needSearch])
-  const urlFor = (n = '', r = '', c = '', a = '', selectedUser = userId) => {
+  const scope = JSON.stringify([token, need, run, userId, recordUser, needSearch])
+  const urlFor = (n = '', r = '', c = '', a = '', selectedOwner = recordUser) => {
     const url = new URL(explorerUrl(n, r, c, a), 'http://local')
-    if (selectedUser) url.searchParams.set('user', selectedUser)
+    if (userId) url.searchParams.set('user', userId)
+    if ((n || r) && selectedOwner) url.searchParams.set('record_user', selectedOwner)
     if (needSearch) url.searchParams.set('q', needSearch)
     if (r) for (const key of ['calls', 'capture', 'view']) {
       const value = query.get(key)
@@ -78,7 +82,7 @@ export function ExecutionTraceAdmin({ token, onExpired, location: path, navigate
     const params = new URLSearchParams()
     if (need) params.set('tracking', need)
     if (run && run !== '*') params.set('run', run)
-    if (userId) params.set('user', userId)
+    if (selectedUser) params.set('user', selectedUser)
     if (needSearch) params.set('q', needSearch)
     if (!run) params.set('view', need ? 'journeys' : 'needs')
     if (after) params.set('after', after)
@@ -97,7 +101,7 @@ export function ExecutionTraceAdmin({ token, onExpired, location: path, navigate
     const url = new URL(path, 'http://local')
     if (value) url.searchParams.set(key, value); else url.searchParams.delete(key)
     if (key === 'user' || key === 'q') {
-      for (const selection of ['need', 'run', 'call', 'attempt', 'calls']) url.searchParams.delete(selection)
+      for (const selection of ['need', 'run', 'call', 'attempt', 'calls', 'record_user']) url.searchParams.delete(selection)
     }
     navigate(url.pathname + url.search, true)
   }
@@ -117,6 +121,11 @@ export function ExecutionTraceAdmin({ token, onExpired, location: path, navigate
     const active = new AbortController(); controller.current = active
     generation.current++; const lifetime = generation.current
     inFlight.current = true; setBusy(true); setListing(null); setLoadedScope(scope); setError(''); setDenied(false)
+    if (ownerConflict) {
+      inFlight.current = false; setBusy(false)
+      setError('The selected record user conflicts with the User ID filter. Clear the filter or select an information need again.')
+      return () => active.abort()
+    }
     const params = parameters()
     void request<TraceListing>(`${traceRoot}${params.size ? `?${params}` : ''}`, token, undefined, active.signal)
       .then(value => { if (!active.signal.aborted && lifetime === generation.current) setListing({ ...value, items: mergeEvents([], value.items) }) })
@@ -149,12 +158,14 @@ export function ExecutionTraceAdmin({ token, onExpired, location: path, navigate
       else setError('More records could not be loaded. Loaded records are retained; retry Load more.')
     } finally { if (!active.signal.aborted && lifetime === generation.current) { inFlight.current = false; setBusy(false) } }
   }
-  const activeListing = loadedScope === scope ? listing : null
+  const ambiguousOwner = Boolean(loadedScope === scope && listing?.ambiguous_owner && need && !selectedUser)
+  const blockedSelection = ownerConflict || ambiguousOwner
+  const activeListing = loadedScope === scope && !blockedSelection ? listing : null
   const events = useMemo(() => (activeListing?.items ?? []).filter(e => need === 'unbound' ? !e.tracking_ref : !need || e.tracking_ref === need), [activeListing, need])
   const calls = useMemo(() => projectCalls(events), [events])
   const selected = calls.find(c => c.key === callId)
   const selectedAttempt = attempt ? selected?.attempts.find(a => a.key === attempt) : [...(selected?.attempts ?? [])].reverse().find(a => a.events.some(e => ['REQUEST', 'RESPONSE'].includes(e.event.event))) ?? selected?.attempts.at(-1)
-  const titleFor = (id: string) => id === 'unbound' ? 'Unbound executions' : activeListing?.cards?.find(c => c.ref === id)?.title || events.find(e => e.tracking_ref === id)?.title || `Information need · title unavailable (${id.slice(-8)})`
+  const titleFor = (id: string) => id === 'unbound' ? 'Unbound executions' : activeListing?.cards?.find(c => (activeListing.view === 'journeys' || c.ref === id) && (!selectedUser || c.user_id === selectedUser))?.title || events.find(e => e.tracking_ref === id)?.title || `Information need · title unavailable (${id.slice(-8)})`
   const stageOrder = ['Intent Formation', 'Presentation', 'Planning', 'Research', 'Independent Review', 'Brief Composition / Fidelity', 'Knowledge', 'Unclassified']
   const stages = [...new Set(calls.map(c => c.stage))].sort((a, b) => stageOrder.indexOf(a) - stageOrder.indexOf(b))
   const filteredCalls = calls.filter(c => `${c.stage} ${c.purpose} ${c.events.map(e => `${e.event.provider ?? ''} ${e.event.model ?? ''} ${e.operation_ref}`).join(' ')}`.toLowerCase().includes(search.toLowerCase())
@@ -168,13 +179,15 @@ export function ExecutionTraceAdmin({ token, onExpired, location: path, navigate
     <p className="admin-subtitle">{callId ? 'Request and response, side by side. Formatting is a view; originals stay exact.' : run ? 'Follow logical calls across capabilities. Expand attempts to inspect retries and lifecycle events.' : 'Start with an information need, follow a journey, then inspect each LLM interaction.'}</p>
     <button className="quiet" disabled={busy} onClick={() => setReload(n => n + 1)}>Refresh execution records</button>
 
-      {!callId && <div className="explorer-toolbar"><label>{run ? 'Search calls' : 'Search information needs'}<input value={search} onChange={e => filter(run ? 'calls' : 'q', e.target.value)} placeholder={run ? 'Purpose, provider or model' : 'Title or technical reference'} type="search" /></label>
+      {(!callId || blockedSelection) && <div className="explorer-toolbar"><label>{run ? 'Search calls' : 'Search information needs'}<input value={search} onChange={e => filter(run ? 'calls' : 'q', e.target.value)} placeholder={run ? 'Purpose, provider or model' : 'Title or technical reference'} type="search" /></label>
         <label>User ID<input aria-describedby="user-id-help" value={userId} onChange={e => filter('user', e.target.value)} placeholder="Optional Platform userId" /></label><button className="quiet" disabled={!userId} onClick={() => filter('user', '')}>Clear User ID</button>
         <button className="quiet" disabled={!search} onClick={() => filter(run ? 'calls' : 'q', '')}>Clear search</button>
         {run && <><label>View<select value={order} onChange={e => filter('view', e.target.value)}><option value="stage">By stage</option><option value="time">Chronological</option></select></label>
           <label>Capture filter<select value={captureFilter} onChange={e => filter('capture', e.target.value)}><option value="all">All calls</option><option value="incomplete">Incomplete or unknown capture</option></select></label></>}
       </div>}
     <p id="user-id-help">Exact Platform userId: an opaque identifier, not an email or internal owner hash. Blank selects all authorized users in this environment and tenant.</p>
+    {recordUser && <p>Selected record user: {recordUser}</p>}
+    {ambiguousOwner && <p role="alert">This reference matches multiple users. <Link url={urlFor()} navigate={navigate}>Choose an owner-specific information need</Link> or enter a User ID. No journey or original has been selected.</p>}
     {error && <p className="error" role="alert">{error}</p>}
     {busy && <p role="status">Loading execution records…</p>}
     {activeListing && !denied && <>
@@ -183,10 +196,10 @@ export function ExecutionTraceAdmin({ token, onExpired, location: path, navigate
       {!run && <>
         <p>Newest recorded execution attempts first. Missing attempt-start time falls back to the first request, then first recorded lifecycle event. Publication status does not affect this order.</p>
         <div className="need-list">{activeListing.cards?.map(card => <article className="need-card" key={`${card.owner_scope}:${card.ref}`}>
-          <h2><Link url={need ? urlFor(need, card.ref) : urlFor(card.ref, '*', '', '', card.ref === 'unbound' ? card.user_id : userId)} navigate={navigate}>{need ? `Journey - ${timeLabel(card.attempted_at)}` : card.ref === 'unbound' ? 'Unbound executions' : card.title || `Information need - title unavailable (${card.ref.slice(-8)})`}</Link></h2>
+          <h2><Link url={need ? urlFor(need, card.ref, '', '', card.user_id) : urlFor(card.ref, '*', '', '', card.user_id)} navigate={navigate}>{need ? `Journey - ${timeLabel(card.attempted_at)}` : card.ref === 'unbound' ? 'Unbound executions' : card.title || `Information need - title unavailable (${card.ref.slice(-8)})`}</Link></h2>
           <p>User ID: {card.user_id}</p>
           <p>Latest execution attempt: {timeLabel(card.attempted_at)} - {humanize(card.time_basis)}</p>
-          {!need && <><p>{card.journeys} recorded {card.journeys === 1 ? 'journey' : 'journeys'}</p><Link url={urlFor(card.ref, '', '', '', card.ref === 'unbound' ? card.user_id : userId)} navigate={navigate}>Choose journeys</Link></>}
+          {!need && <><p>{card.journeys} recorded {card.journeys === 1 ? 'journey' : 'journeys'}</p><Link url={urlFor(card.ref, '', '', '', card.user_id)} navigate={navigate}>Choose journeys</Link></>}
           {card.ref === 'unbound' && <p>No trustworthy information-need binding. Conversation or run identifiers have not been treated as canonical intent.</p>}
           <details><summary>Technical reference</summary><code>{card.ref}</code></details>
         </article>)}</div>
@@ -220,7 +233,7 @@ export function ExecutionTraceAdmin({ token, onExpired, location: path, navigate
         <details className="technical"><summary>Outcomes, usage, accounting, decisions &amp; technical metadata</summary><CallFacts call={selected} focus={selectedAttempt} /><pre>{JSON.stringify(selectedAttempt?.events, null, 2)}</pre></details>
         {!selectedAttempt && <p className="empty-state">The requested attempt is not in the loaded index. Load remaining pages; no other attempt will be substituted.</p>}
         {selectedAttempt && !inspectOriginals && <button onClick={() => setInspectOriginals(true)}>Load request and response originals</button>}
-        {inspectOriginals && selectedAttempt && <div className="artifact-pair" key={JSON.stringify([need, run, userId, needSearch, selectedAttempt.key])}>{(['Request', 'Response'] as const).map(kind => <TraceArtifactPanel key={kind} token={token} kind={kind} mode={mode}
+        {inspectOriginals && selectedAttempt && <div className="artifact-pair" key={JSON.stringify([need, run, userId, recordUser, needSearch, selectedAttempt.key])}>{(['Request', 'Response'] as const).map(kind => <TraceArtifactPanel key={kind} token={token} kind={kind} mode={mode}
           events={selectedAttempt.events.filter(e => e.event.event === kind.toUpperCase())} onDenied={deny} />)}</div>}
       </>)}
       {activeListing.next && <button disabled={busy} onClick={() => void more()}>{run ? 'Load more execution events' : need ? 'Load more journeys' : 'Load more information needs'}</button>}

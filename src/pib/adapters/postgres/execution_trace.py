@@ -518,6 +518,16 @@ class PostgresExecutionTrace:
                 if browse
                 else None
             )
+            ambiguous_owner = False
+            if filters.get("tracking") and not filters.get("user"):
+                owners = await (
+                    await cx.execute(
+                        selection + " SELECT count(DISTINCT owner_scope)>1 AS ambiguous_owner "
+                        "FROM selected_records",
+                        selection_params,
+                    )
+                ).fetchone()
+                ambiguous_owner = bool(owners and owners["ambiguous_owner"])
             rows = await (
                 await cx.execute(
                     selection + " SELECT e.id,e.attempt,e.event,t.trace_id,t.runtime_run_ref,"
@@ -604,6 +614,7 @@ class PostgresExecutionTrace:
                 }
             ),
             "settings": await self.settings(principal),
+            "ambiguous_owner": ambiguous_owner,
             "totals": {
                 k: int(v) if isinstance(v, Decimal) else v for k, v in (totals or {}).items()
             },

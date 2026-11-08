@@ -105,6 +105,50 @@ async function loginAfterReload(page:Page) {
  await page.getByRole('button',{name:'Send code',exact:true}).click(); await page.getByLabel('Email code').fill('123456'); await page.getByRole('button',{name:'Verify code',exact:true}).click()
 }
 
+test('identical tracking references preserve selected owner through journeys, originals and history', async ({page}) => {
+ await fixture(page)
+ const seen: string[] = []
+ const shared = 'shared-adversarial-reference'
+ const cards = ['A','B'].map(owner => ({ owner_scope: `scope-${owner}`, ref: shared, title: `Owner ${owner} need`, user_id: `user-${owner}`, attempted_at: '2026-11-08T00:00:00Z', time_basis: 'ATTEMPT_STARTED', journeys: 1 }))
+ await page.route('**/api/v1/admin/llm-traces**', async route => {
+  const url = new URL(route.request().url()); seen.push(url.pathname + url.search)
+  if(url.pathname.includes('/artifacts/')) {
+   const id = Number(url.pathname.split('/').at(-1))
+   return route.fulfill({ json: {capture_status:'COMPLETE',base64:Buffer.from(id >= 2000 ? 'Owner B exact original' : 'Owner A exact original').toString('base64')} })
+  }
+  const user = url.searchParams.get('user')
+  if(!url.searchParams.has('tracking')) return route.fulfill({json:{...listing([]),cards,view:'needs'}})
+  const owner = user === 'user-B' ? 'B' : 'A'
+  const row = cards[owner === 'B' ? 1 : 0]
+  if(url.searchParams.get('view') === 'journeys') return route.fulfill({json:{...listing([]),cards:[{...row,ref:`run-${owner}`}],view:'journeys',ambiguous_owner:!user}})
+  const rows = events.slice(0,2).map((event,i)=>({...event,id:(owner==='B'?2001:1001)+i,runtime_run_ref:`run-${owner}`,trace_id:`trace-${owner}`,tracking_ref:shared,operation_ref:`operation-${owner}`,title:row.title}))
+  return route.fulfill({json:{...listing(rows),cards:undefined,ambiguous_owner:!user}})
+ })
+ await login(page)
+ await expect(page.getByLabel('User ID')).toHaveValue('')
+ const selected = page.locator('.need-card').filter({hasText:'User ID: user-B'})
+ await selected.getByRole('link',{name:'Choose journeys'}).click()
+ await expect(page.getByRole('heading',{name:'Owner B need',exact:true})).toBeVisible()
+ await expect(page.getByText('Owner A need',{exact:true})).toHaveCount(0)
+ await expect(page.getByLabel('User ID')).toHaveValue('')
+ expect(new URL(page.url()).searchParams.get('record_user')).toBe('user-B')
+ await page.getByRole('link',{name:/^Journey - /}).click()
+ await page.getByRole('link',{name:/Form the information need/}).click()
+ await page.getByRole('button',{name:'Load request and response originals'}).click()
+ await expect(page.getByRole('region',{name:'Response original'})).toContainText('Owner B exact original')
+ expect(seen.filter(p=>p.includes('/artifacts/')).every(p=>/\/(2001|2002)$/.test(p))).toBe(true)
+ expect(seen.filter(p=>new URL(p,'http://local').searchParams.has('tracking')).every(p=>new URL(p,'http://local').searchParams.get('user')==='user-B')).toBe(true)
+ await page.goBack(); await expect(page.getByRole('region',{name:'Response original'})).toHaveCount(0)
+ await page.goForward(); await expect(page.getByRole('button',{name:'Load request and response originals'})).toBeVisible()
+ const deep = page.url(); await page.reload(); await loginAfterReload(page)
+ await expect(page.getByRole('button',{name:'Load request and response originals'})).toBeVisible()
+ expect(page.url()).toBe(deep)
+ await page.getByRole('navigation',{name:'Explorer breadcrumbs'}).getByRole('link',{name:'Information needs',exact:true}).click()
+ await expect(page.getByRole('link',{name:'Owner A need',exact:true})).toBeVisible()
+ await expect(page.getByRole('link',{name:'Owner B need',exact:true})).toBeVisible()
+ expect(new URL(page.url()).searchParams.has('record_user')).toBe(false)
+})
+
 test('pagination is single flight; missing pair becomes inspectable after loading more',async({page})=>{
  const {requests}=await fixture(page,{paged:true}); await inspector(page)
  await page.getByRole('button',{name:'Load request and response originals'}).click()
