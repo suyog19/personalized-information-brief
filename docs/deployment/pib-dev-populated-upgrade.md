@@ -1,5 +1,21 @@
 # PIB DEV application-only populated upgrade
 
+**8 November approved execution attempt:** reviewed tooling `3b21ee3` stopped at
+source verification, before image builds, admission fencing or service replacement.
+The exact approved archive includes `web/src/ExecutionTraceAdmin.test.tsx`, which
+the original prefix classifier incorrectly counted as an additional production
+module. Its bytes matched the pinned inventory. The correction classifies only
+frontend `.test.ts`, `.test.tsx`, `.spec.ts` and `.spec.tsx` files as tests; every
+file remains subject to exact inventory/hash checks and the four production
+module allowlist remains unchanged. The corrected tool requires its own reviewed
+revision approval before operational use. Existing DEV remains on `e13e840`.
+Focused verification: 134 source/assessment tests pass, including hash-tampered
+test files and test-like backend/ordinary frontend negatives. Against both actual
+479-file approved source archives, the original guard reproduces the refusal and
+the corrected guard accepts the unchanged inventory SHA256. Independent runtime
+and financial/security agents reviewed the correction with no unresolved findings;
+required CI must pass before a new tool revision is proposed for approval.
+
 This is the operational continuation of PR #163. It replaces the earlier
 assessment-only disposition in [the financial investigation](pib-dev-terminal-financial-handoff.md).
 It does **not** reconcile, refund, release or retry the historical USD0.255726
