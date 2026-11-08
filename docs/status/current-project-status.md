@@ -1,7 +1,7 @@
-**8 November 2026: cloud deployment investigation — HOLD.** A terminal FAILED
-research operation retains USD0.255726 unknown-cost exposure. Read-only inspection
-and an offline preservation classifier do not reconcile it or fence new admissions.
-No deployment or live financial mutation occurred. [Findings, review and next gates](../deployment/pib-dev-terminal-financial-handoff.md).
+**8 November 2026: populated cloud upgrade preparation.** PR #163 now integrates
+the assessment with an [operational DB/file fence, drain and rollback procedure](../deployment/pib-dev-populated-upgrade.md).
+The USD0.255726 terminal obligation remains unchanged. No live deployment or
+financial mutation occurred; execution awaits owner approval and final CI/review.
 
 **8 November 2026: #161 Admin discovery source implementation.** Admin diagnostics
 can select all eligible owners in the exact authenticated tenant, or an exact

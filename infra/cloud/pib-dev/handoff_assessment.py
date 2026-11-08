@@ -89,7 +89,23 @@ def assess(observation: dict[str, Any]) -> dict[str, Any]:
                         raise ValueError("Incomplete local usage")
             except (KeyError, TypeError, ValueError):
                 blockers.append("local_call_unsettled_or_invalid")
-    records = observation.get("unresolved_operations")
+    financial_blockers, obligations = validate_obligations(observation.get("unresolved_operations"))
+    blockers.extend(financial_blockers)
+    return {
+        "version": VERSION,
+        "deployment_recommendation": "HOLD",
+        "snapshot_preservation_compatible": not blockers,
+        "blockers": sorted(set(blockers)),
+        "retained_obligations": obligations,
+        "observation_sha256": fingerprint(observation),
+        "required_next_step": "Approved admission fence, graceful drain and frozen recheck",
+    }
+
+
+def validate_obligations(records: Any) -> tuple[list[str], list[dict[str, str]]]:
+    """Shared strict retained-obligation checks; never settles or releases money."""
+    blockers: list[str] = []
+    obligations: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
     held_by_run: dict[str, tuple[Decimal, int, Decimal, int]] = {}
     if not isinstance(records, list):
@@ -149,15 +165,7 @@ def assess(observation: dict[str, Any]) -> dict[str, Any]:
         for cost, tokens, held, held_tokens in held_by_run.values()
     ):
         blockers.append("parent_reservation_insufficient")
-    return {
-        "version": VERSION,
-        "deployment_recommendation": "HOLD",
-        "snapshot_preservation_compatible": not blockers,
-        "blockers": sorted(set(blockers)),
-        "retained_obligations": obligations,
-        "observation_sha256": fingerprint(observation),
-        "required_next_step": "Approved admission fence, graceful drain and frozen recheck",
-    }
+    return blockers, obligations
 
 
 def require_unchanged(before: dict[str, Any], after: dict[str, Any]) -> None:

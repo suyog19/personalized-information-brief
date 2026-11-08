@@ -1,8 +1,8 @@
-**8 November 2026: terminal financial preservation assessment.** The offline cloud
-operator helper classifies supplied terminal obligations and compares protected
-witnesses; it always reports deployment HOLD. It is not an admission fence,
-populated rollout command or reconciliation service. Runtime/provider/recovery
-boundaries are unchanged. [Operating contract](../deployment/pib-dev-terminal-financial-handoff.md).
+**8 November 2026: populated cloud handoff.** Existing cloudctl/Compose gain explicit
+prepare/accept/rollback stages. A DB-role read-only default and file-ledger dispatch
+fence survive operator failure; protected witnesses preserve terminal obligations
+and all application history. No agent/runtime admission or financial semantics
+change. [Operating contract](../deployment/pib-dev-populated-upgrade.md).
 
 **8 November 2026: #161 Admin diagnostic discovery.** The existing PostgreSQL trace
 adapter now owns a common server selection for stored identities in the Admin's

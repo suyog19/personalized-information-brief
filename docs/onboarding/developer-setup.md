@@ -1,7 +1,7 @@
-For terminal financial uncertainty during DEV release preparation, use the
-[offline preservation assessment contract](../deployment/pib-dev-terminal-financial-handoff.md).
-It never grants deployment permission; do not remove unknown holds or narrow the
-historical handoff guard without a reviewed admission/drain procedure.
+For populated DEV releases, use the [reviewed operational fence/drain/rollback procedure](../deployment/pib-dev-populated-upgrade.md).
+Do not remove unknown holds, reuse empty-installation commands or invoke a
+populated handoff without exact owner approval. The offline assessment alone
+never grants deployment permission.
 
 **7 November 2026: existing personal-use PIB DEV is live.** Consumer is
 <https://pib-dev.suyogjoshi.com/>. Real Admin/User authentication, encrypted provider

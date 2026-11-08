@@ -1,5 +1,11 @@
 # Terminal financial uncertainty and PIB DEV release replacement
 
+**Operational continuation:** the assessment and shared financial validator are
+now integrated into the [populated application upgrade procedure](pib-dev-populated-upgrade.md)
+in this same PR. The investigation and amounts below remain historical evidence.
+The earlier assessment-only disposition does not describe the complete new
+implementation; AWS execution still awaits explicit owner approval.
+
 ## Disposition
 
 **HOLD deployment.** This change supplies an offline preservation assessment and
