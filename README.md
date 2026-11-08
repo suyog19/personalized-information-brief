@@ -1,3 +1,9 @@
+**8 November 2026: PR #160 source-integration review.** The [owner readiness
+report](docs/implementation/pr160-owner-merge-readiness-20261108.md) reconciles the
+deployed release, later real acceptance, Platform dependency, CI/review evidence
+and outstanding operational limitations. Source merge does not authorize rollout.
+The dated checkpoints below retain historical findings and financial snapshots.
+
 **7 November 2026: personal-use research works; current release `e13e840`.** Real Admin/User
 authentication, OpenAI calls, Exa discovery and original-source inspection produced
 a genuinely reviewed, published NOAA learning brief. Consumer navigation away and

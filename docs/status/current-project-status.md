@@ -1,3 +1,9 @@
+**8 November 2026: PR #160 source integration under final review.** See the
+[owner readiness report](../implementation/pr160-owner-merge-readiness-20261108.md)
+for deployed/candidate revisions, actual Platform patch, later regular User
+acceptance and source versus operational gates. No new deployment or paid
+acceptance is part of this review. Dated findings/balances below are historical.
+
 **7 November 2026: capacity correction deployed at `e13e840`; paid providers re-enabled.**
 The existing ten-second health command imported much of PIB afresh, consuming
 11.184 CPU-seconds in one measurement versus 0.350 for the final standard-library

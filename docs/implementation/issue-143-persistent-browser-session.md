@@ -1,5 +1,11 @@
 # Issue #143 persistent browser session candidate
 
+**Historical implementation checkpoint.** The not-deployed statement below
+describes this original checkpoint. Real DEV login, browser restart restoration
+and logout were subsequently accepted; natural expiry and other unproven gates
+remain unproven. See the [8 November source/deployment reconciliation and
+Platform dependency disposition](pr160-owner-merge-readiness-20261108.md).
+
 This candidate implements the owner's expanded implementation/testing scope for
 [#143](https://github.com/suyog19/personalized-information-brief/issues/143).
 It is not deployed or accepted in real DEV.

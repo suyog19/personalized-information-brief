@@ -1,3 +1,9 @@
+**8 November 2026 source/deployment reconciliation:** the [PR #160 owner readiness
+report](../implementation/pr160-owner-merge-readiness-20261108.md) records the
+deployed `e13e840` release and accepted Platform Identity patch, while preserving
+operational gaps. Older candidate/not-deployed checkpoints below are historical;
+source integration does not deploy either repository or waive acceptance gates.
+
 **7 November 2026 admission correction (deployed at `a72ce82`):** trusted research
 configuration may carry an explicit, versioned token-capacity amendment bound to
 the full original programme fingerprint, owner approval and admission expiry.

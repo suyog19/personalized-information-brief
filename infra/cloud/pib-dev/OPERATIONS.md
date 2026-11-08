@@ -1,5 +1,10 @@
 # pib-dev local candidate operations
 
+**8 November review note:** use the [PR #160 readiness reconciliation](../../../docs/implementation/pr160-owner-merge-readiness-20261108.md)
+for source/deployment and Platform release-gate disposition. The 7 November
+accounting numbers below are dated snapshots, not the current balance after
+later acceptance runs. No merge/review action here invokes a cloud operation.
+
 ## Current retained installation — 7 November 2026
 
 The reviewed health-command correction is deployed. It removes repeated

@@ -1,5 +1,14 @@
 # PIB DEV personal-use checkpoint and consolidated decision
 
+**8 November source-integration reconciliation:** the [PR #160 owner readiness
+report](../implementation/pr160-owner-merge-readiness-20261108.md) distinguishes
+deployed `e13e840`, the source candidate, Platform's actual Identity-only execution,
+later regular User acceptance and remaining release gates. All checkpoints below
+retain their original dates and findings. In particular, stopped/unexecuted/
+unfunded statements in older preparation sections are historical, and the
+7 November financial snapshots are not current balances after later runs.
+This update authorizes no live operation, merge or additional spend.
+
 ## Applied capacity correction — 7 November 2026
 
 New paid acceptance was temporarily held when the existing Standard-credit t3a.large

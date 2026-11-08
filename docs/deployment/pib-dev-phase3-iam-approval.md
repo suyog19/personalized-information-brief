@@ -1,5 +1,10 @@
 # Phase 3: one IAM and private smoke decision
 
+**Historical approval proposal.** Later authorized IAM and Identity-only changes
+were applied. The original proposal, narrower superseding hashes and unperformed
+checks below remain historical evidence, not instructions to reapply them. See
+the [8 November source/deployment reconciliation](../implementation/pr160-owner-merge-readiness-20261108.md).
+
 **7 November superseding proposal:** the [personal-use decision](pib-dev-personal-use-20261107.md)
 adds explicit Parameter Store value/history denial and replaces the unrestricted
 read residual requested below. The proposal files now contain that narrower
