@@ -581,3 +581,29 @@ not authenticate cookies. `/browser/me` and OTP verification return only user
 and absolute session expiry, never bearer credentials. Every browser POST
 requires the configured trusted HTTPS Origin and JSON. See the
 [Issue #143 contract and acceptance gates](../implementation/issue-143-persistent-browser-session.md).
+## DEV Admin execution discovery amendment (8 November 2026)
+
+`GET /api/v1/admin/llm-traces` requires the existing authenticated ADMIN role in
+the DEV-enabled composition. Optional `user` is the exact Platform userId resolved
+using the authenticated tenant and existing owner fingerprint. Blank means all
+eligible owners in that exact tenant. Optional `q` searches retained diagnostic
+titles and tracking references server-side as literal, case-insensitive substrings.
+`tracking` and `run` retain exact-record selection; `tracking=unbound` selects
+unbound executions. Inputs other than `after` are bounded to 240 characters.
+
+`view=needs` or `view=journeys` returns bounded `cards` with `ref`, `user_id`,
+`owner_scope`, retained `title`, `attempted_at`, `time_basis` and journey count.
+Cards use descending recorded attempt-start time, then owner/reference ascending;
+missing starts fall back to first REQUEST then first recorded lifecycle event.
+`after` is an opaque view/filter-bound keyset cursor. At most 100 cards are returned.
+Default `view=events` retains chronological `items`, at most 100 events per page.
+All views retain full-filter totals, capture gaps and separate financial receipts;
+discovery does not imply complete payload capture. Unknown users/searches return
+empty results; invalid identifiers/cursors return INVALID_REQUEST without fallback.
+
+`GET /api/v1/admin/llm-traces/artifacts/{event_id}` authorizes the same exact tenant,
+then checks and locks the record owner's existing retention/erasure/consent/rights/
+restore state. The actual Admin is audited; selecting a user never impersonates
+that user. All reads remain private/no-store. USER endpoints are unchanged.
+The [v0.3 read authority contract](dev-llm-execution-explorer-v0.3.md) governs this
+narrow diagnostic amendment. No new role, IAM grant, migration or directory exists.

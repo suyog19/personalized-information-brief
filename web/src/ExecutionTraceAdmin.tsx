@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ApiError, request } from './api'
-import type { Tracking } from './api'
 import { TraceArtifactPanel } from './TraceArtifactPanel'
 import { actualCalls, attemptDuration, attemptUsage, captureLabel, humanize, latestOutcome,
   mergeEvents, money, projectCalls, settlement, settlementLabel, traceRoot } from './trace-model'
@@ -62,33 +61,55 @@ export function ExecutionTraceAdmin({ token, onExpired, location: path, navigate
   const run = query.get('run') ?? ''
   const callId = query.get('call') ?? ''
   const attempt = query.get('attempt') ?? ''
-  const scope = JSON.stringify([need, run])
+  const userId = query.get('user') ?? ''
+  const needSearch = query.get('q') ?? ''
+  const scope = JSON.stringify([token, need, run, userId, needSearch])
+  const urlFor = (n = '', r = '', c = '', a = '', selectedUser = userId) => {
+    const url = new URL(explorerUrl(n, r, c, a), 'http://local')
+    if (selectedUser) url.searchParams.set('user', selectedUser)
+    if (needSearch) url.searchParams.set('q', needSearch)
+    if (r) for (const key of ['calls', 'capture', 'view']) {
+      const value = query.get(key)
+      if (value) url.searchParams.set(key, value)
+    }
+    return url.pathname + url.search
+  }
+  function parameters(after?: string) {
+    const params = new URLSearchParams()
+    if (need) params.set('tracking', need)
+    if (run && run !== '*') params.set('run', run)
+    if (userId) params.set('user', userId)
+    if (needSearch) params.set('q', needSearch)
+    if (!run) params.set('view', need ? 'journeys' : 'needs')
+    if (after) params.set('after', after)
+    return params
+  }
   const [loadedScope, setLoadedScope] = useState('')
   const [listing, setListing] = useState<TraceListing | null>(null)
-  const [titles, setTitles] = useState<Tracking[]>([])
-  const [titleError, setTitleError] = useState('')
   const [error, setError] = useState('')
   const [denied, setDenied] = useState(false)
   const [busy, setBusy] = useState(false)
   const [reload, setReload] = useState(0)
-  const search = query.get('q') ?? ''
+  const search = run ? query.get('calls') ?? '' : needSearch
   const captureFilter = query.get('capture') === 'incomplete' ? 'incomplete' : 'all'
   const order = query.get('view') === 'time' ? 'time' : 'stage'
   function filter(key: string, value: string) {
     const url = new URL(path, 'http://local')
     if (value) url.searchParams.set(key, value); else url.searchParams.delete(key)
+    if (key === 'user' || key === 'q') {
+      for (const selection of ['need', 'run', 'call', 'attempt', 'calls']) url.searchParams.delete(selection)
+    }
     navigate(url.pathname + url.search, true)
   }
   const [mode, setMode] = useState<'readable' | 'raw'>('readable')
   const [inspectOriginals, setInspectOriginals] = useState(false)
   const controller = useRef<AbortController | null>(null)
-  const titleController = useRef<AbortController | null>(null)
   const inFlight = useRef(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const generation = useRef(0)
   function deny(cause: ApiError) {
-    generation.current++; controller.current?.abort(); titleController.current?.abort(); inFlight.current = false
-    setListing(null); setTitles([]); setInspectOriginals(false); setDenied(true); setBusy(false)
+    generation.current++; controller.current?.abort(); inFlight.current = false
+    setListing(null); setInspectOriginals(false); setDenied(true); setBusy(false)
     setError('Execution records are unavailable or not authorized. Sensitive content has been cleared.')
     if (cause.status === 401) onExpired()
   }
@@ -96,46 +117,31 @@ export function ExecutionTraceAdmin({ token, onExpired, location: path, navigate
     const active = new AbortController(); controller.current = active
     generation.current++; const lifetime = generation.current
     inFlight.current = true; setBusy(true); setListing(null); setLoadedScope(scope); setError(''); setDenied(false)
-    const params = new URLSearchParams()
-    if (need && need !== 'unbound') params.set('tracking', need)
-    if (run && run !== '*') params.set('run', run)
+    const params = parameters()
     void request<TraceListing>(`${traceRoot}${params.size ? `?${params}` : ''}`, token, undefined, active.signal)
       .then(value => { if (!active.signal.aborted && lifetime === generation.current) setListing({ ...value, items: mergeEvents([], value.items) }) })
       .catch(cause => {
         if (active.signal.aborted || lifetime !== generation.current) return
         if (cause instanceof ApiError && [401, 403, 404].includes(cause.status)) deny(cause)
-        else setError('Execution index unavailable. Refresh to retry; completeness is unknown.')
+        else setError(cause instanceof ApiError && cause.status === 400 ? 'Invalid filter. Enter an exact Platform User ID (not an email or owner hash); search is limited to 240 characters.' : 'Execution index unavailable. Refresh to retry; completeness is unknown.')
       }).finally(() => { if (!active.signal.aborted && lifetime === generation.current) { inFlight.current = false; setBusy(false) } })
     return () => { active.abort(); inFlight.current = false }
     // Read scope, not selected call or presentation mode, owns index requests.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, scope, reload])
-  useEffect(() => {
-    const active = new AbortController(); titleController.current = active; setTitles([]); setTitleError('')
-    void request<{ items: Tracking[] }>('/api/v1/tracking', token, undefined, active.signal)
-      .then(value => { if (!active.signal.aborted) setTitles(value.items) })
-      .catch(cause => {
-        if (active.signal.aborted) return
-        if (cause instanceof ApiError && cause.status === 401) { deny(cause); return }
-        setTitleError('Information-need titles are unavailable. Trace identities remain accessible; no titles were inferred.')
-      })
-    return () => active.abort()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, reload])
-  useEffect(() => { setInspectOriginals(false); setMode('readable'); heading.current?.focus() }, [scope, callId, attempt, token])
+  useEffect(() => { setInspectOriginals(false); setMode('readable') }, [scope, callId, attempt])
+  useEffect(() => { heading.current?.focus() }, [need, run, callId, attempt, token])
   async function more() {
     const active = controller.current
     if (!listing?.next || !active || active.signal.aborted || inFlight.current) return
     const cursor = listing.next; const lifetime = generation.current
     inFlight.current = true; setBusy(true); setError('')
-    const params = new URLSearchParams({ after: cursor })
-    if (need && need !== 'unbound') params.set('tracking', need)
-    if (run && run !== '*') params.set('run', run)
+    const params = parameters(cursor)
     try {
       const value = await request<TraceListing>(`${traceRoot}?${params}`, token, undefined, active.signal)
       if (!active.signal.aborted && lifetime === generation.current) {
         if (value.next === cursor) { setError('The index cursor did not advance. Refresh or narrow the filter.'); return }
-        setListing(previous => ({ ...value, items: mergeEvents(previous?.items ?? [], value.items) }))
+        setListing(previous => ({ ...value, items: mergeEvents(previous?.items ?? [], value.items), cards: [...(previous?.cards ?? []), ...(value.cards ?? [])] }))
       }
     } catch (cause) {
       if (active.signal.aborted || lifetime !== generation.current) return
@@ -148,57 +154,55 @@ export function ExecutionTraceAdmin({ token, onExpired, location: path, navigate
   const calls = useMemo(() => projectCalls(events), [events])
   const selected = calls.find(c => c.key === callId)
   const selectedAttempt = attempt ? selected?.attempts.find(a => a.key === attempt) : [...(selected?.attempts ?? [])].reverse().find(a => a.events.some(e => ['REQUEST', 'RESPONSE'].includes(e.event.event))) ?? selected?.attempts.at(-1)
-  const titleFor = (id: string) => id === 'unbound' ? 'Unbound executions' : titles.find(t => t.id === id)?.title || `Information need · title unavailable (${id.slice(-8)})`
-  const needs = [...new Set(events.map(e => e.tracking_ref || 'unbound'))]
-  const matchingNeeds = needs.filter(id => `${titleFor(id)} ${id}`.toLowerCase().includes(search.toLowerCase()))
+  const titleFor = (id: string) => id === 'unbound' ? 'Unbound executions' : activeListing?.cards?.find(c => c.ref === id)?.title || events.find(e => e.tracking_ref === id)?.title || `Information need · title unavailable (${id.slice(-8)})`
   const stageOrder = ['Intent Formation', 'Presentation', 'Planning', 'Research', 'Independent Review', 'Brief Composition / Fidelity', 'Knowledge', 'Unclassified']
   const stages = [...new Set(calls.map(c => c.stage))].sort((a, b) => stageOrder.indexOf(a) - stageOrder.indexOf(b))
   const filteredCalls = calls.filter(c => `${c.stage} ${c.purpose} ${c.events.map(e => `${e.event.provider ?? ''} ${e.event.model ?? ''} ${e.operation_ref}`).join(' ')}`.toLowerCase().includes(search.toLowerCase())
     && (captureFilter === 'all' || c.attempts.filter(a => a.events[0].attempt > 0 || a.events.some(e => ['REQUEST', 'RESPONSE'].includes(e.event.event))).some(a => !['REQUEST', 'RESPONSE'].every(kind => a.events.some(e => e.event.event === kind && e.event.capture_status === 'COMPLETE')))))
   return <section className="execution-explorer" aria-label="LLM Execution Explorer">
-    <nav className="breadcrumbs" aria-label="Explorer breadcrumbs"><Link url={explorerUrl()} navigate={navigate}>Information needs</Link>
-      {need && <> / <Link url={explorerUrl(need)} navigate={navigate}>{titleFor(need)}</Link></>}
-      {run && <> / <Link url={explorerUrl(need, run)} navigate={navigate}>Journey</Link></>}{callId && ' / LLM call'}</nav>
-    {(need || run) && <Link url={callId ? explorerUrl(need, run) : run ? explorerUrl(need) : explorerUrl()} navigate={navigate}>‹ Back to {callId ? 'journey' : run ? 'information need' : 'information needs'}</Link>}
+    <nav className="breadcrumbs" aria-label="Explorer breadcrumbs"><Link url={urlFor()} navigate={navigate}>Information needs</Link>
+      {need && <> / <Link url={urlFor(need)} navigate={navigate}>{titleFor(need)}</Link></>}
+      {run && <> / <Link url={urlFor(need, run)} navigate={navigate}>Journey</Link></>}{callId && ' / LLM call'}</nav>
+    {(need || run) && <Link url={callId ? urlFor(need, run) : run ? urlFor(need) : urlFor()} navigate={navigate}>‹ Back to {callId ? 'journey' : run ? 'information need' : 'information needs'}</Link>}
     <h1 ref={heading} tabIndex={-1}>{callId ? 'LLM Call Inspector' : run ? 'Journey details' : need ? titleFor(need) : 'LLM Execution Explorer'}</h1>
     <p className="admin-subtitle">{callId ? 'Request and response, side by side. Formatting is a view; originals stay exact.' : run ? 'Follow logical calls across capabilities. Expand attempts to inspect retries and lifecycle events.' : 'Start with an information need, follow a journey, then inspect each LLM interaction.'}</p>
     <button className="quiet" disabled={busy} onClick={() => setReload(n => n + 1)}>Refresh execution records</button>
-    {titleError && <p role="status">{titleError}</p>}
-    {error && <p className="error" role="alert">{error}</p>}
-    {busy && <p role="status">Loading execution records…</p>}
-    {activeListing && !denied && <>
-      <p className="index-scope" role="status">{activeListing.items.length} lifecycle events loaded · {activeListing.next ? 'Partial index — more pages available' : 'All currently indexed pages loaded; capture completeness is not guaranteed'}.
-        {' '}Index: {activeListing.completeness ?? 'Unknown'}. Capture failures observed in this process: {activeListing.capture_failure_count ?? 'Unknown'}.</p>
-      {!callId && <div className="explorer-toolbar"><label>{run ? 'Search calls' : 'Search information needs'}<input value={search} onChange={e => filter('q', e.target.value)} placeholder={run ? 'Purpose, provider or model' : 'Title or technical reference'} type="search" /></label>
+
+      {!callId && <div className="explorer-toolbar"><label>{run ? 'Search calls' : 'Search information needs'}<input value={search} onChange={e => filter(run ? 'calls' : 'q', e.target.value)} placeholder={run ? 'Purpose, provider or model' : 'Title or technical reference'} type="search" /></label>
+        <label>User ID<input aria-describedby="user-id-help" value={userId} onChange={e => filter('user', e.target.value)} placeholder="Optional Platform userId" /></label><button className="quiet" disabled={!userId} onClick={() => filter('user', '')}>Clear User ID</button>
+        <button className="quiet" disabled={!search} onClick={() => filter(run ? 'calls' : 'q', '')}>Clear search</button>
         {run && <><label>View<select value={order} onChange={e => filter('view', e.target.value)}><option value="stage">By stage</option><option value="time">Chronological</option></select></label>
           <label>Capture filter<select value={captureFilter} onChange={e => filter('capture', e.target.value)}><option value="all">All calls</option><option value="incomplete">Incomplete or unknown capture</option></select></label></>}
       </div>}
-      {!run && <div className="need-list">{matchingNeeds.map(id => {
-        const rows = events.filter(e => (e.tracking_ref || 'unbound') === id)
-        const journeys = [...new Set(rows.map(e => e.runtime_run_ref))]
-        return <article className="need-card" key={id}><div className="card-title"><h2><Link url={explorerUrl(id, id === 'unbound' ? '' : '*')} navigate={navigate}>{titleFor(id)}</Link></h2><span className="badge">{journeys.length} {journeys.length === 1 ? 'journey' : 'journeys'} loaded</span></div>
-          {id === 'unbound' && <p>No trustworthy information-need binding. Conversation or run identifiers have not been treated as canonical intent.</p>}
-          <dl className="call-facts"><div><dt>Observed provider calls · loaded</dt><dd>{actualCalls(rows)} dispatch boundaries</dd></div><div><dt>Latest observed event</dt><dd>{latestOutcome(rows)}</dd></div>
-            <div><dt>Capture · loaded</dt><dd>{captureLabel(rows)}</dd></div><div><dt>Last indexed activity</dt><dd>{timeLabel(rows.at(-1)?.event.at)}</dd></div>
-            <div><dt>Runtime known settlement subtotal · incomplete</dt><dd>{settlementLabel(rows, 'ACCOUNTED')}</dd></div><div><dt>Local settlement · separate, incomplete</dt><dd>{settlementLabel(rows, 'LOCAL_LEDGER_OUTCOME')}</dd></div>
-            <div><dt>Unresolved exposure</dt><dd>Unknown at information-need card level</dd></div></dl>
-          <details open={need === id}><summary>Choose a journey ({journeys.length})</summary><ol className="journey-list">{journeys.map((journey, i) => {
-            const entries = rows.filter(e => e.runtime_run_ref === journey)
-            return <li key={journey}><Link url={explorerUrl(id, journey)} navigate={navigate}>Journey {i + 1} · {timeLabel(entries[0]?.event.at)}</Link>
-              <span>{projectCalls(entries).length} logical operations · {actualCalls(entries)} observed provider calls</span><small>{latestOutcome(entries)}</small></li>
-          })}</ol></details><details className="technical"><summary>Technical reference</summary><code>{id}</code></details></article>
-      })}{!matchingNeeds.length && <p className="empty-state">No matching execution events found in the loaded index. Capture may be disabled, missing, retained elsewhere or unavailable. Review gaps below.</p>}</div>}
+    <p id="user-id-help">Exact Platform userId: an opaque identifier, not an email or internal owner hash. Blank selects all authorized users in this environment and tenant.</p>
+    {error && <p className="error" role="alert">{error}</p>}
+    {busy && <p role="status">Loading execution records…</p>}
+    {activeListing && !denied && <>
+      <p className="index-scope" role="status">{run ? `${activeListing.items.length} lifecycle events loaded` : `${activeListing.cards?.length ?? 0} ${need ? 'journeys' : 'information needs'} loaded`} · {activeListing.next ? 'Partial index — more pages available' : 'All currently indexed pages loaded; capture completeness is not guaranteed'}.
+        {' '}Index: {activeListing.completeness ?? 'Unknown'}. Capture failures observed in this process: {activeListing.capture_failure_count ?? 'Unknown'}.</p>
+      {!run && <>
+        <p>Newest recorded execution attempts first. Missing attempt-start time falls back to the first request, then first recorded lifecycle event. Publication status does not affect this order.</p>
+        <div className="need-list">{activeListing.cards?.map(card => <article className="need-card" key={`${card.owner_scope}:${card.ref}`}>
+          <h2><Link url={need ? urlFor(need, card.ref) : urlFor(card.ref, '*', '', '', card.ref === 'unbound' ? card.user_id : userId)} navigate={navigate}>{need ? `Journey - ${timeLabel(card.attempted_at)}` : card.ref === 'unbound' ? 'Unbound executions' : card.title || `Information need - title unavailable (${card.ref.slice(-8)})`}</Link></h2>
+          <p>User ID: {card.user_id}</p>
+          <p>Latest execution attempt: {timeLabel(card.attempted_at)} - {humanize(card.time_basis)}</p>
+          {!need && <><p>{card.journeys} recorded {card.journeys === 1 ? 'journey' : 'journeys'}</p><Link url={urlFor(card.ref, '', '', '', card.ref === 'unbound' ? card.user_id : userId)} navigate={navigate}>Choose journeys</Link></>}
+          {card.ref === 'unbound' && <p>No trustworthy information-need binding. Conversation or run identifiers have not been treated as canonical intent.</p>}
+          <details><summary>Technical reference</summary><code>{card.ref}</code></details>
+        </article>)}</div>
+        {!activeListing.cards?.length && <p className="empty-state">No matching execution events found for these filters. Capture may be disabled, missing, retained elsewhere or unavailable. Review gaps below.</p>}
+      </>}
       {run && !callId && <>
         <div className="journey-heading"><h2>{need ? titleFor(need) : 'Selected execution journey'}</h2><p>{calls.length} logical operations · {actualCalls(events)} observed provider calls · counts cover loaded events only.</p></div>
         {(order === 'time' ? ['Chronological calls'] : stages).map(stage => {
           const group = filteredCalls.filter(c => order === 'time' || c.stage === stage)
           return group.length ? <section className="journey-stage" key={stage}><h2>{stage} <span className="badge">{group.length}</span></h2>{group.map((call, i) => <article className="call-card" key={call.key}>
-            <div className="card-title"><h3><Link url={explorerUrl(need, run, call.key)} navigate={navigate}>{call.stage === 'Unclassified' ? 'Unclassified call' : call.purpose} · {i + 1}</Link></h3><span className="badge">{actualCalls(call.events)} dispatches</span></div>
+            <div className="card-title"><h3><Link url={urlFor(need, run, call.key)} navigate={navigate}>{call.stage === 'Unclassified' ? 'Unclassified call' : call.purpose} · {i + 1}</Link></h3><span className="badge">{actualCalls(call.events)} dispatches</span></div>
             <p className="call-purpose">{call.stage}</p><CallFacts call={call} />
             <details><summary>{call.attempts.length} attempt / lifecycle groups · inspect retries</summary>{call.attempts.map((a, index) => <div className="attempt-row" key={a.key}>
               <h4>{a.events[0].attempt === 0 ? 'Invocation / receipt reuse' : `Attempt ${a.events[0].attempt}`} · group {index + 1}</h4>
               <p>{latestOutcome(a.events)} · {attemptDuration(a)} · {captureLabel(a.events)}</p>
-              <button className="quiet" onClick={() => { navigate(explorerUrl(need, run, call.key, a.key)) }}>Inspect attempt {index + 1}</button>
+              <button className="quiet" onClick={() => { navigate(urlFor(need, run, call.key, a.key)) }}>Inspect attempt {index + 1}</button>
               <details><summary>Lifecycle events &amp; technical metadata</summary><pre>{JSON.stringify(a.events, null, 2)}</pre></details>
             </div>)}</details>
           </article>)}</section> : null
@@ -208,7 +212,7 @@ export function ExecutionTraceAdmin({ token, onExpired, location: path, navigate
       {callId && (!selected ? <p className="empty-state">This call is not in the loaded index. Load more pages below. It may also be unavailable or no longer retained; another call will not be substituted.</p> : <>
         <p className="eyebrow">{selected.stage}</p><h2>Purpose metadata: {selected.purpose}</h2>
         {selectedAttempt && <p className="selected-outcome">Selected attempt: <strong>{latestOutcome(selectedAttempt.events)}</strong> · {attemptDuration(selectedAttempt)} · {captureLabel(selectedAttempt.events)}</p>}
-        <div className="explorer-toolbar"><label>Attempt / invocation<select value={selectedAttempt?.key ?? ''} onChange={e => { navigate(explorerUrl(need, run, callId, e.target.value)); setInspectOriginals(false) }}>
+        <div className="explorer-toolbar"><label>Attempt / invocation<select value={selectedAttempt?.key ?? ''} onChange={e => { navigate(urlFor(need, run, callId, e.target.value)); setInspectOriginals(false) }}>
           {!selectedAttempt && <option value="">Requested attempt unavailable in loaded index</option>}
           {selected.attempts.map((a, i) => <option key={a.key} value={a.key}>Group {i + 1} · attempt {a.events[0].attempt} · {latestOutcome(a.events)}</option>)}
         </select></label><label>Presentation mode<select value={mode} onChange={e => setMode(e.target.value as 'readable' | 'raw')}><option value="readable">Readable</option><option value="raw">Raw</option></select></label></div>
@@ -216,14 +220,14 @@ export function ExecutionTraceAdmin({ token, onExpired, location: path, navigate
         <details className="technical"><summary>Outcomes, usage, accounting, decisions &amp; technical metadata</summary><CallFacts call={selected} focus={selectedAttempt} /><pre>{JSON.stringify(selectedAttempt?.events, null, 2)}</pre></details>
         {!selectedAttempt && <p className="empty-state">The requested attempt is not in the loaded index. Load remaining pages; no other attempt will be substituted.</p>}
         {selectedAttempt && !inspectOriginals && <button onClick={() => setInspectOriginals(true)}>Load request and response originals</button>}
-        {inspectOriginals && selectedAttempt && <div className="artifact-pair" key={selectedAttempt.key}>{(['Request', 'Response'] as const).map(kind => <TraceArtifactPanel key={kind} token={token} kind={kind} mode={mode}
+        {inspectOriginals && selectedAttempt && <div className="artifact-pair" key={JSON.stringify([need, run, userId, needSearch, selectedAttempt.key])}>{(['Request', 'Response'] as const).map(kind => <TraceArtifactPanel key={kind} token={token} kind={kind} mode={mode}
           events={selectedAttempt.events.filter(e => e.event.event === kind.toUpperCase())} onDenied={deny} />)}</div>}
       </>)}
-      {activeListing.next && <button disabled={busy} onClick={() => void more()}>Load more execution events</button>}
+      {activeListing.next && <button disabled={busy} onClick={() => void more()}>{run ? 'Load more execution events' : need ? 'Load more journeys' : 'Load more information needs'}</button>}
       {!callId && <>
         <section aria-label="Capture gaps"><h2>Capture gaps</h2>{activeListing.gaps?.length ? activeListing.gaps.map(g => <div className="capture-gap" key={`${g.runtime_run_ref}:${g.operation_ref}`}><p>{g.status}</p><details><summary>Operation reference</summary><code>{g.runtime_run_ref} / {g.operation_ref}</code></details></div>) : <p>No gaps reported by this index. This does not prove complete capture.</p>}
           {activeListing.more_gaps && <p>More gaps exist than the server returned. Narrow the information need or run.</p>}</section>
-        <Financial listing={activeListing} scopeLabel={need === 'unbound' ? `${run ? 'Selected server run' : 'All owner records'} including any tracking-bound records; amounts are not allocated to the unbound subset` : run && run !== '*' ? 'Selected server run' : need ? 'Selected information need' : 'All owner records'} />
+        <Financial listing={activeListing} scopeLabel={need === 'unbound' ? 'Runs with selected unbound records; financial receipts cover those whole runs' : run && run !== '*' ? 'Selected server run' : need ? 'Selected information need' : 'All selected records'} />
       </>}
     </>}
   </section>

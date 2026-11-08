@@ -1,3 +1,16 @@
+**8 November 2026: #161 Admin diagnostic discovery.** The existing PostgreSQL trace
+adapter now owns a common server selection for stored identities in the Admin's
+exact tenant, optional Platform userId, title/reference search, run and tracking
+filters. No principal impersonation or directory is involved. Owner/version-bound
+retained presentation metadata supplies diagnostic titles without generation.
+Need/journey keyset pages rank recorded attempts; event detail stays chronological.
+Totals, gaps and financial projections share the selection. Artifact access checks
+the tenant, then locks and validates the stored owner's existing lifecycle; the
+authenticated Admin remains the audit actor. Runtime, agents and ordinary USER
+services are unchanged. No migration or deployment is required by this source
+change. [Narrow read contract](../contracts/dev-llm-execution-explorer-v0.3.md) and
+[verification](../implementation/issue-161-admin-explorer.md).
+
 **8 November 2026 source/deployment reconciliation:** the [PR #160 owner readiness
 report](../implementation/pr160-owner-merge-readiness-20261108.md) records the
 deployed `e13e840` release and accepted Platform Identity patch, while preserving

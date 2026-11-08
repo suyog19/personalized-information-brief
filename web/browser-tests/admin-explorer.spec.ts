@@ -27,6 +27,8 @@ async function fixture(page: Page, options: Options = {}) {
   else if (path.includes('/llm-traces/artifacts/')) { body = artifact(Number(path.split('/').at(-1)),options.artifactBody); status = options.forbidden ?? 200 }
   else if (path === '/api/v1/admin/llm-traces') {
    let rows = events.filter(e=>(!url.searchParams.get('tracking') || e.tracking_ref===url.searchParams.get('tracking')) && (!url.searchParams.get('run') || e.runtime_run_ref===url.searchParams.get('run')))
+   const search=url.searchParams.get('q')
+   if(search) rows=rows.filter(e => `${e.title || ''} ${e.tracking_ref || ''}`.toLowerCase().includes(search.toLowerCase()))
    if(options.paged) { const after=url.searchParams.has('after'); rows=after?[rows[0],...rows.slice(1)]:rows.slice(0,1); body=listing(rows,after?null:'opaque|cursor') }
    else body=listing(rows)
   } else { unexpected.push(path); status=404; body={} }

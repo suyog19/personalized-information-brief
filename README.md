@@ -1,3 +1,11 @@
+**8 November 2026: #161 Admin Explorer implementation.** Optional Platform User ID
+and server-side title/reference search cover authorized owners in the Admin's
+tenant. Information needs and journeys page newest execution attempts first;
+originals retain the selected owner's lifecycle protections and the Admin audit
+actor. This source change needs no migration and does not deploy the application.
+[Read authority and ordering contract](docs/contracts/dev-llm-execution-explorer-v0.3.md)
+and [verification matrix](docs/implementation/issue-161-admin-explorer.md).
+
 **8 November 2026: PR #160 source-integration review.** The [owner readiness
 report](docs/implementation/pr160-owner-merge-readiness-20261108.md) reconciles the
 deployed release, later real acceptance, Platform dependency, CI/review evidence

@@ -1,3 +1,15 @@
+**8 November 2026: #161 Admin discovery source implementation.** Admin diagnostics
+can select all eligible owners in the exact authenticated tenant, or an exact
+Platform userId, with independent server title/reference search. Bounded need and
+journey discovery orders by recorded attempt start, with disclosed recorded-time
+fallbacks. Chronological events, capture gaps and separate accounting remain.
+Original reads audit the actual Admin and enforce the record owner's existing
+retention, erasure, consent, rights and restore gates. Ordinary USER access stays
+owner-only. No migration, IAM change, provider call or deployment accompanies this
+source work. The older deployed-scope observations below remain historical.
+[Contract](../contracts/dev-llm-execution-explorer-v0.3.md) and
+[verification matrix](../implementation/issue-161-admin-explorer.md).
+
 **8 November 2026: PR #160 source integration under final review.** See the
 [owner readiness report](../implementation/pr160-owner-merge-readiness-20261108.md)
 for deployed/candidate revisions, actual Platform patch, later regular User

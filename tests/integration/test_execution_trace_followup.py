@@ -18,7 +18,7 @@ from pib.model.execution_trace import invocation_context, model_call_context, tr
 from pib.runtime.models import ResourceLimits, StartRequest
 from pib.runtime.policy import fingerprint
 from pib.runtime.records import RuntimeOperationRecord
-from tests.integration.test_execution_trace_postgres import fixture
+from tests.integration.test_execution_trace_postgres import diagnostic_admin, fixture
 from tests.integration.test_global_source_storage_postgres import fixture as research_fixture
 from tests.integration.test_postgres_runtime import versions
 from tests.integration.test_research_storage import run
@@ -163,12 +163,14 @@ def test_application_api_calls_without_runtime_are_retained_with_operation_and_r
                 "/api/v1/knowledge", headers={"Authorization": "Bearer synthetic"}
             )
         assert response.status_code == 200
-        rows = (await sink.index(owner, {}))["items"]
+        rows = (await sink.index(owner, {"user": owner.user_id}))["items"]
         assert len(rows) == 4 and len({r["trace_id"] for r in rows}) == 2
         assert len({r["runtime_run_ref"] for r in rows}) == 1
         assert {r["operation_ref"] for r in rows} == {"application:call:0", "application:call:1"}
         for row in rows:
-            assert (await sink.artifact(owner, row["id"]))["capture_status"] == "COMPLETE"
+            assert (await sink.artifact(diagnostic_admin(owner), row["id"]))[
+                "capture_status"
+            ] == "COMPLETE"
             assert row["execution_kind"] == "APPLICATION" and row["tracking_ref"] is None
         async with db.transaction() as cx:
             actual = await (
@@ -197,7 +199,7 @@ def test_application_calls_keep_explicit_tracking_privacy_and_revocation_fences(
         row = (await sink.index(owner, {"run": app.run_id}))["items"][0]
         assert row["tracking_ref"] == exact.id and row["tracking_ref"] != unrelated.id
         assert (
-            base64.b64decode((await sink.artifact(owner, row["id"]))["base64"])
+            base64.b64decode((await sink.artifact(diagnostic_admin(owner), row["id"]))["base64"])
             == b'{ "original": true }\n'
         )
         privacy = replace(
@@ -210,7 +212,9 @@ def test_application_calls_keep_explicit_tracking_privacy_and_revocation_fences(
         ] == "COMPLETE"
         async with db.transaction() as cx:
             await cx.execute("UPDATE pii.tracking SET removed_at=now() WHERE id=%s", (exact.id,))
-        assert (await sink.artifact(owner, row["id"]))["capture_status"] == "WITHHELD_BY_POLICY"
+        assert (await sink.artifact(diagnostic_admin(owner), row["id"]))[
+            "capture_status"
+        ] == "WITHHELD_BY_POLICY"
         assert (await sink.index(owner, {"run": app.run_id}))["financial"]["operations"] == []
 
     run(exercise())
@@ -295,9 +299,13 @@ def test_application_identity_retains_explicit_erasure_and_restore_revocation():
         with invocation_context(app):
             await trace("RESPONSE", artifact=b'{"synthetic":"retained"}')
         row = (await sink.index(owner, {"run": app.run_id}))["items"][0]
-        assert (await sink.artifact(owner, row["id"]))["capture_status"] == "COMPLETE"
+        assert (await sink.artifact(diagnostic_admin(owner), row["id"]))[
+            "capture_status"
+        ] == "COMPLETE"
         restored = False
-        assert (await sink.artifact(owner, row["id"]))["capture_status"] == "WITHHELD_BY_POLICY"
+        assert (await sink.artifact(diagnostic_admin(owner), row["id"]))[
+            "capture_status"
+        ] == "WITHHELD_BY_POLICY"
         restored = True
         async with db.transaction() as cx:
             await cx.execute(
@@ -312,6 +320,8 @@ def test_application_identity_retains_explicit_erasure_and_restore_revocation():
                 )
             ).fetchone()
             assert copies["n"] == 0
-        assert (await sink.artifact(owner, row["id"]))["capture_status"] == "WITHHELD_BY_POLICY"
+        assert (await sink.artifact(diagnostic_admin(owner), row["id"]))[
+            "capture_status"
+        ] == "WITHHELD_BY_POLICY"
 
     run(exercise())

@@ -1,5 +1,10 @@
 # DEV LLM execution trace v0.2
 
+Issue #161's [v0.3 Admin discovery amendment](dev-llm-execution-explorer-v0.3.md)
+supersedes only the owner-only Admin read restriction below. The authenticated
+Admin may diagnose eligible owners in the exact same tenant/environment; payload
+lifecycle, capture and ordinary USER ownership rules remain binding.
+
 Owner requirement correction, 4 November 2026. This supersedes v0.1's diagnostic
 content withholding. It changes only isolated DEV diagnostics; normal PIB privacy,
 validation, authorization, evaluation and publication decisions remain binding.

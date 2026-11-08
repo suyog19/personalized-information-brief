@@ -46,7 +46,11 @@ async def fixture():
     return db, owner, sink, invocation
 
 
-def test_exact_private_payload_default_toggle_restart_and_cross_owner_denial():
+def diagnostic_admin(owner):
+    return Principal(user_id="diagnostic-admin", tenant_id=owner.tenant_id, roles=("ADMIN",))
+
+
+def test_exact_private_payload_default_toggle_restart_and_tenant_denial():
     async def exercise():
         _, owner, sink, invocation = await fixture()
         raw = b'{ "synthetic": "unaltered", "extra": [1,2,3] }\n'
@@ -54,11 +58,17 @@ def test_exact_private_payload_default_toggle_restart_and_cross_owner_denial():
             await trace("RESPONSE", artifact=raw)
         listing = await sink.index(owner, {"run": invocation.run_id})
         event = listing["items"][0]
-        assert base64.b64decode((await sink.artifact(owner, event["id"]))["base64"]) == raw
+        assert (
+            base64.b64decode((await sink.artifact(diagnostic_admin(owner), event["id"]))["base64"])
+            == raw
+        )
         with pytest.raises(ProductError, match="NOT_FOUND"):
             await sink.artifact(Principal(user_id=owner.user_id), event["id"])
         with pytest.raises(ProductError, match="NOT_FOUND"):
-            await sink.artifact(Principal(user_id="other", roles=("ADMIN",)), event["id"])
+            await sink.artifact(
+                Principal(user_id="other", tenant_id="another-tenant", roles=("ADMIN",)),
+                event["id"],
+            )
         current = await sink.settings(owner)
         saved = await sink.settings(
             owner, {"enabled": False, "expected_version": current["version"]}
@@ -71,7 +81,9 @@ def test_exact_private_payload_default_toggle_restart_and_cross_owner_denial():
             await trace("REQUEST", artifact={"new": "not retained"})
         after = await sink.index(owner, {"run": invocation.run_id})
         assert after["items"][-1]["event"]["capture_status"] == "DISABLED"
-        assert (await sink.artifact(owner, event["id"]))["capture_status"] == "COMPLETE"
+        assert (await sink.artifact(diagnostic_admin(owner), event["id"]))[
+            "capture_status"
+        ] == "COMPLETE"
         await sink.settings(owner, {"enabled": True, "expected_version": saved["version"]})
 
     run(exercise())
@@ -89,7 +101,9 @@ def test_off_wins_between_preparation_and_flush_without_affecting_old_artifacts(
             await invocation.recorder.flush(invocation)
         listing = await sink.index(owner, {"run": invocation.run_id})
         assert listing["items"][0]["event"]["capture_status"] == "DISABLED"
-        assert "base64" not in await sink.artifact(owner, listing["items"][0]["id"])
+        assert "base64" not in await sink.artifact(
+            diagnostic_admin(owner), listing["items"][0]["id"]
+        )
 
     run(exercise())
 
@@ -118,9 +132,13 @@ def test_explicit_erasure_physically_deletes_copies_and_restore_fences_reads():
             await trace("REQUEST", artifact={"synthetic": "private context"})
         listing = await sink.index(owner, {"run": invocation.run_id})
         event = listing["items"][0]
-        assert (await sink.artifact(owner, event["id"]))["capture_status"] == "COMPLETE"
+        assert (await sink.artifact(diagnostic_admin(owner), event["id"]))[
+            "capture_status"
+        ] == "COMPLETE"
         restored = False
-        assert (await sink.artifact(owner, event["id"]))["capture_status"] == "WITHHELD_BY_POLICY"
+        assert (await sink.artifact(diagnostic_admin(owner), event["id"]))[
+            "capture_status"
+        ] == "WITHHELD_BY_POLICY"
         restored = True
         async with db.transaction() as cx:
             await cx.execute(
@@ -135,7 +153,9 @@ def test_explicit_erasure_physically_deletes_copies_and_restore_fences_reads():
                 )
             ).fetchone()
             assert count["n"] == 0
-        assert (await sink.artifact(owner, event["id"]))["capture_status"] == "WITHHELD_BY_POLICY"
+        assert (await sink.artifact(diagnostic_admin(owner), event["id"]))[
+            "capture_status"
+        ] == "WITHHELD_BY_POLICY"
 
     run(exercise())
 
@@ -170,7 +190,9 @@ def test_expiry_purges_diagnostic_bytes_without_changing_runtime_receipts():
                 )
             ).fetchone()
             assert before == after
-        assert (await sink.artifact(owner, event["id"]))["capture_status"] == "WITHHELD_BY_POLICY"
+        assert (await sink.artifact(diagnostic_admin(owner), event["id"]))[
+            "capture_status"
+        ] == "WITHHELD_BY_POLICY"
 
     run(exercise())
 
@@ -202,9 +224,13 @@ def test_source_deadline_before_run_expiry_denies_and_physically_purges_trace_co
             await trace("REQUEST", artifact={"input": "Synthetic retained source passage"})
         listing = await sink.index(owner, {"run": launch.admission.run_ref})
         event = listing["items"][0]
-        assert (await sink.artifact(owner, event["id"]))["capture_status"] == "COMPLETE"
+        assert (await sink.artifact(diagnostic_admin(owner), event["id"]))[
+            "capture_status"
+        ] == "COMPLETE"
         await asyncio.sleep(3.1)
-        assert (await sink.artifact(owner, event["id"]))["capture_status"] == "WITHHELD_BY_POLICY"
+        assert (await sink.artifact(diagnostic_admin(owner), event["id"]))[
+            "capture_status"
+        ] == "WITHHELD_BY_POLICY"
         async with db.transaction() as cx:
             purged = await (
                 await cx.execute(
@@ -253,7 +279,7 @@ def test_large_concurrent_artifacts_are_complete_and_measure_storage_and_latency
         assert len(complete) == 4
         read_started = time.perf_counter()
         for event in complete:
-            artifact = await sink.artifact(owner, event["id"])
+            artifact = await sink.artifact(diagnostic_admin(owner), event["id"])
             assert artifact["capture_status"] == "COMPLETE"
             assert base64.b64decode(artifact["base64"]) == raw
         read_seconds = time.perf_counter() - read_started

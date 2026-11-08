@@ -207,12 +207,12 @@ class ProductAPI:
                         result = await self.execution_trace.settings(principal, patch)
                     elif path == "/api/v1/admin/llm-traces" and method == "GET":
                         try:
-                            if len(scope.get("query_string", b"")) > 1024:
+                            if len(scope.get("query_string", b"")) > 16384:
                                 raise ProductError("INVALID_REQUEST")
                             query = parse_qs(
                                 scope.get("query_string", b"").decode("ascii"),
                                 strict_parsing=True,
-                                max_num_fields=3,
+                                max_num_fields=6,
                             )
                         except (ValueError, UnicodeError):
                             raise ProductError("INVALID_REQUEST") from None

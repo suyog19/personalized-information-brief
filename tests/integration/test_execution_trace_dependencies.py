@@ -26,7 +26,7 @@ from pib.runtime.execution import RuntimeService
 from pib.runtime.models import RunStatus
 from pib.runtime.policy import fingerprint
 from pib.runtime.records import AgentRunRecord, RuntimeOperationRecord
-from tests.integration.test_execution_trace_postgres import fixture
+from tests.integration.test_execution_trace_postgres import diagnostic_admin, fixture
 from tests.integration.test_global_source_storage_postgres import fixture as sources
 from tests.integration.test_research_storage import run
 from tests.unit.test_operator_model_dispatch import request
@@ -42,7 +42,9 @@ def test_generic_conversation_source_purge_invalidates_trace_copy():
         with invocation_context(invocation):
             await trace("REQUEST", artifact={"input": "Synthetic conversation context"})
         event = (await sink.index(owner, {"run": invocation.run_id}))["items"][0]
-        assert (await sink.artifact(owner, event["id"]))["capture_status"] == "COMPLETE"
+        assert (await sink.artifact(diagnostic_admin(owner), event["id"]))[
+            "capture_status"
+        ] == "COMPLETE"
         async with db.transaction() as cx:
             refs = await (
                 await cx.execute(
@@ -58,7 +60,9 @@ def test_generic_conversation_source_purge_invalidates_trace_copy():
                 "DELETE FROM pii.evidence WHERE owner_scope=%s AND conversation_id=%s",
                 (owner_scope(owner), invocation.conversation_id),
             )
-        assert (await sink.artifact(owner, event["id"]))["capture_status"] == "WITHHELD_BY_POLICY"
+        assert (await sink.artifact(diagnostic_admin(owner), event["id"]))[
+            "capture_status"
+        ] == "WITHHELD_BY_POLICY"
         async with db.transaction() as cx:
             purged = await (
                 await cx.execute(
@@ -117,7 +121,9 @@ def test_restore_preflight_holds_no_retention_lock_and_cleanup_failure_cannot_bl
         with invocation_context(invocation):
             await trace("REQUEST", artifact={"input": "Synthetic revocable context"})
         event = (await sink.index(owner, {"run": invocation.run_id}))["items"][0]
-        assert (await sink.artifact(owner, event["id"]))["capture_status"] == "COMPLETE"
+        assert (await sink.artifact(diagnostic_admin(owner), event["id"]))[
+            "capture_status"
+        ] == "COMPLETE"
         assert checks == [True, True]
         # Test-only injected diagnostic DELETE failure, scoped to this event.
         async with db.transaction() as cx:
@@ -138,7 +144,7 @@ def test_restore_preflight_holds_no_retention_lock_and_cleanup_failure_cannot_bl
                     "WHERE owner_scope=%s",
                     (scope,),
                 )
-            assert (await sink.artifact(owner, event["id"]))[
+            assert (await sink.artifact(diagnostic_admin(owner), event["id"]))[
                 "capture_status"
             ] == "WITHHELD_BY_POLICY"
         finally:
@@ -238,7 +244,7 @@ def test_private_dev_passage_diagnostics_preserve_original_storage_and_access():
         listing = await sink.index(owner, {"run": launch.admission.run_ref})
         event = listing["items"][0]
         assert event["event"]["capture_status"] == "COMPLETE"
-        artifact = await sink.artifact(owner, event["id"])
+        artifact = await sink.artifact(diagnostic_admin(owner), event["id"])
         assert artifact["capture_status"] == "COMPLETE"
         async with db.transaction() as cx:
             original = await (
@@ -361,7 +367,9 @@ def test_historical_dependency_survives_checkpoint_change_and_purges_at_source_d
             await trace("REQUEST", artifact={"input": "Synthetic retained historical context"})
         listing = await sink.index(owner, {"run": run_ref})
         event = listing["items"][0]
-        assert (await sink.artifact(owner, event["id"]))["capture_status"] == "COMPLETE"
+        assert (await sink.artifact(diagnostic_admin(owner), event["id"]))[
+            "capture_status"
+        ] == "COMPLETE"
         record = await consumer.get(owner, runtime_ref)
         await consumer.checkpoint(
             record.model_copy(
@@ -378,7 +386,9 @@ def test_historical_dependency_survives_checkpoint_change_and_purges_at_source_d
             record.snapshot.revision,
         )
         await asyncio.sleep(3.1)
-        assert (await sink.artifact(owner, event["id"]))["capture_status"] == "WITHHELD_BY_POLICY"
+        assert (await sink.artifact(diagnostic_admin(owner), event["id"]))[
+            "capture_status"
+        ] == "WITHHELD_BY_POLICY"
         async with db.transaction() as cx:
             deleted = await (
                 await cx.execute(
