@@ -1,3 +1,8 @@
+**8 November 2026: DEV deployment remains HOLD.** One terminal failed research
+operation retains uncertain financial exposure. The [preservation assessment](docs/deployment/pib-dev-terminal-financial-handoff.md)
+distinguishes retained obligations from active work without changing runtime guards,
+settling money or authorizing deployment. A tested admission/drain fence is still required.
+
 **8 November 2026: #161 Admin Explorer implementation.** Optional Platform User ID
 and server-side title/reference search cover authorized owners in the Admin's
 tenant. Information needs and journeys page newest execution attempts first;

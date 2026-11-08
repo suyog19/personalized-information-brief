@@ -1,3 +1,8 @@
+**8 November 2026: cloud deployment investigation — HOLD.** A terminal FAILED
+research operation retains USD0.255726 unknown-cost exposure. Read-only inspection
+and an offline preservation classifier do not reconcile it or fence new admissions.
+No deployment or live financial mutation occurred. [Findings, review and next gates](../deployment/pib-dev-terminal-financial-handoff.md).
+
 **8 November 2026: #161 Admin discovery source implementation.** Admin diagnostics
 can select all eligible owners in the exact authenticated tenant, or an exact
 Platform userId, with independent server title/reference search. Bounded need and

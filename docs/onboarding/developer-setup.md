@@ -1,3 +1,8 @@
+For terminal financial uncertainty during DEV release preparation, use the
+[offline preservation assessment contract](../deployment/pib-dev-terminal-financial-handoff.md).
+It never grants deployment permission; do not remove unknown holds or narrow the
+historical handoff guard without a reviewed admission/drain procedure.
+
 **7 November 2026: existing personal-use PIB DEV is live.** Consumer is
 <https://pib-dev.suyogjoshi.com/>. Real Admin/User authentication, encrypted provider
 configuration and a genuine independently reviewed publication are verified at

@@ -1,5 +1,12 @@
 # pib-dev local candidate operations
 
+**8 November deployment investigation: HOLD.** See the
+[terminal financial preservation assessment](../../../docs/deployment/pib-dev-terminal-financial-handoff.md).
+The offline helper never settles obligations, replaces `cloudctl`, bypasses the
+historical populated guard or authorizes a rollout. Equal snapshots are not an
+admission fence. Keep the current healthy installation running until a separately
+approved compatible handoff can prove safe fencing/drain and retained obligations.
+
 **8 November review note:** use the [PR #160 readiness reconciliation](../../../docs/implementation/pr160-owner-merge-readiness-20261108.md)
 for source/deployment and Platform release-gate disposition. The 7 November
 accounting numbers below are dated snapshots, not the current balance after

@@ -1,3 +1,9 @@
+**8 November 2026: terminal financial preservation assessment.** The offline cloud
+operator helper classifies supplied terminal obligations and compares protected
+witnesses; it always reports deployment HOLD. It is not an admission fence,
+populated rollout command or reconciliation service. Runtime/provider/recovery
+boundaries are unchanged. [Operating contract](../deployment/pib-dev-terminal-financial-handoff.md).
+
 **8 November 2026: #161 Admin diagnostic discovery.** The existing PostgreSQL trace
 adapter now owns a common server selection for stored identities in the Admin's
 exact tenant, optional Platform userId, title/reference search, run and tracking
