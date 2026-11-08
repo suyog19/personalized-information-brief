@@ -68,3 +68,43 @@ test regression. The corrected ready-for-review head must pass its own Foundatio
 and applicable PR-triggered checks. No acceptance gate is removed or weakened.
 GitHub collaborator review requests are separate from these completed agent
 reviews. Merge and deployment remain subject to the owner's explicit approval.
+
+## Required CI bootstrap dependency
+
+Ready-head run [42468168995](https://github.com/suyog19/personalized-information-brief/actions/runs/42468168995)
+on `c04fa50f028a350d74cf2efbf706c5717a179cfd` passed hosted Fast Python,
+Fast Web, onboarding and the eight-user cohort. PostgreSQL, Runtime and Recurring
+partitions failed **before tests**, in the unchanged `start_runtime_tests.sh`
+download of pinned Dapr v1.18.4 archives/checksums: curl exit 22, HTTP 504 through
+all existing retries. The Foundation gate correctly rejected those failures.
+This is an evidenced shared acquisition failure, not a product-test regression.
+
+Official release metadata confirmed the assets exist. The direct checksum URLs
+also returned 504 in a separate local probe. Both author and independent
+Product/Platform reviewer verified the same official checksum asset is available
+through GitHub's public release-asset API using `Accept: application/octet-stream`.
+The [official asset API](https://docs.github.com/en/rest/releases/assets?apiVersion=2022-11-28#get-a-release-asset)
+supports that route without new credentials or permissions.
+
+The isolated dependency correction keeps direct acquisition first and adds an
+official API fallback only after acquisition failure. It validates stable,
+non-draft tag v1.18.4, unique exact permitted filename, positive integer asset ID
+and official Dapr API origin. Requests are HTTPS-only with bounded timeouts and
+retries. Existing mandatory `sha256sum --check` before extraction is unchanged;
+checksum mismatch never triggers another acquisition route. No runtime upgrade,
+software package, mirror, token, IAM grant, migration or production configuration
+change is introduced. If both official routes fail, bootstrap remains failed.
+
+Fourteen deterministic tests exercise actual Linux Bash with fake transport,
+including the production bootstrap download/check/extract block and negative
+checksum case. Author and Product/Platform reviewer each ran them in an existing
+Python 3.11 Linux container with read-only checkout and **network disabled**:
+**14 passed** each. Security/privacy independently inspected the implementation
+and tests. Both reviewers found no confirmed Critical/Major defect and accepted
+the narrow dependency correction, subject to final-head hosted CI.
+
+A live invocation of the actual helper also recovered the pinned daprd checksum
+after direct-route 504 and returned the expected official checksum file. No paid
+PIB provider call was involved. The old failed jobs were not blindly rerun; the
+corrected source head receives the required PR-triggered verification. Full latest
+head results remain in PR #162 so recording CI does not itself trigger another run.

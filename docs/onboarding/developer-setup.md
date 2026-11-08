@@ -743,3 +743,9 @@ Capture gaps and unknown accounting remain visible. This source change needs no
 migration and does not authorize deployment or paid calls. See the
 [read contract](../contracts/dev-llm-execution-explorer-v0.3.md) and
 [unpaid checks](../implementation/issue-161-admin-explorer.md).
+
+The required CI TEST bootstrap retains pinned Dapr v1.18.4 and mandatory SHA-256
+checks. When direct release acquisition fails it can recover through the same
+official GitHub release-asset API, without new credentials or mirrors. A checksum
+mismatch still fails before extraction. See the
+[CI dependency evidence](../implementation/issue-161-independent-review.md#required-ci-bootstrap-dependency).

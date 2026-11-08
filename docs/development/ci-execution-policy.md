@@ -69,6 +69,12 @@ Onboarding has cancellation, read-only permission and a 3-minute timeout.
 
 ## Local interface
 
+The pinned Dapr TEST bootstrap first downloads the official release URLs. If
+acquisition fails, it may use the same stable v1.18.4 release's official GitHub
+asset API, validating exact tag/name/origin without new credentials. Mandatory
+SHA-256 verification still precedes extraction; mismatches fail without fallback.
+This changes transport recovery only, not versions, job selection or gates.
+
 Linux FAST on an unprivileged host runs cloud-state and UID/GID ownership tests
 through a required isolated-root partition using `scripts/verify_root_permissions.py`.
 The same unchanged test modules run as actual root with CHOWN/SETUID/SETGID/DAC_OVERRIDE/
