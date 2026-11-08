@@ -115,3 +115,56 @@ def test_retained_image_identity_cannot_follow_a_retargeted_tag():
     )
     with pytest.raises(ValueError, match="inventory changed"):
         helper.verify_inventory(operator, retained, args)
+
+
+def changed_source(sources, name):
+    helper, args, values, save = sources
+    for tag, content in (
+        (args.previous_tag, b"old reviewed test"),
+        (args.tag, b"new reviewed test"),
+    ):
+        path = helper.RELEASES / tag / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+        values[tag][name] = hashlib.sha256(content).hexdigest()
+    save()
+    return helper, args
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "web/src/ExecutionTraceAdmin.test.tsx",
+        "web/src/nested/feature.test.ts",
+        "web/src/feature.spec.tsx",
+        "consumer/src/feature.spec.ts",
+    ],
+)
+def test_pinned_frontend_test_change_does_not_expand_production_scope(sources, name):
+    helper, args = changed_source(sources, name)
+    assert helper.verify_sources(args) == args.source_manifest_sha256
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "src/pib/runtime/model.test.tsx",
+        "web/src/test-helper.ts",
+        "web/src/feature.test.tsx.backup",
+        "web/src/feature.spec.js",
+        "consumer/src/Research.tsx",
+        "migrations/test.spec.ts",
+    ],
+)
+def test_testlike_names_do_not_exempt_runtime_or_ordinary_frontend_source(sources, name):
+    helper, args = changed_source(sources, name)
+    with pytest.raises(ValueError, match="exceeds"):
+        helper.verify_sources(args)
+
+
+def test_frontend_test_files_remain_subject_to_exact_archive_hashes(sources):
+    helper, args = changed_source(sources, "web/src/ExecutionTraceAdmin.test.tsx")
+    path = helper.RELEASES / args.tag / "web/src/ExecutionTraceAdmin.test.tsx"
+    path.write_bytes(b"unreviewed bytes")
+    with pytest.raises(ValueError, match="differs"):
+        helper.verify_sources(args)

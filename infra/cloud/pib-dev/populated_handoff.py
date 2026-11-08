@@ -359,7 +359,11 @@ def verify_sources(args: Any) -> str:
     production = {
         p
         for p in changed
-        if p.startswith(("src/", "web/src/", "consumer/src/", "migrations/"))
+        if p.startswith(("src/", "migrations/"))
+        or (
+            p.startswith(("web/src/", "consumer/src/"))
+            and not re.fullmatch(r"(?:web|consumer)/src/.+\.(?:test|spec)\.tsx?", p)
+        )
         or p in {"Dockerfile", "requirements-runtime.lock", "pyproject.toml"}
     }
     if production - allowed:

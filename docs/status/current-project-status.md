@@ -1,3 +1,9 @@
+**8 November 2026: approved deployment stopped before fencing.** The reviewed
+tool falsely classified the approved frontend unit test as production. Source
+hashes match; no image build, service handoff or financial mutation occurred.
+The classifier correction preserves exact archive verification and requires a new
+approved tool revision. [Execution detail](../deployment/pib-dev-populated-upgrade.md).
+
 **8 November 2026: populated cloud upgrade preparation.** PR #163 now integrates
 the assessment with an [operational DB/file fence, drain and rollback procedure](../deployment/pib-dev-populated-upgrade.md).
 The USD0.255726 terminal obligation remains unchanged. No live deployment or
