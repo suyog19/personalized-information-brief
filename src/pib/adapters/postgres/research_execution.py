@@ -1174,6 +1174,25 @@ class PostgresResearchSessions:
                     (fingerprint(publication), scope, run_ref),
                 )
 
+    async def recorded_event(
+        self, principal: Principal, run_ref: str, event_ref: str
+    ) -> ResearchEvent | None:
+        await self._private_access(principal, run_ref)
+        async with self.database.transaction() as cx:
+            await require_source_storage(
+                cx, principal, run_ref=run_ref, source_check=self.source_storage_check
+            )
+            await retained_run(cx, owner_scope(principal), run_ref)
+            row = await (
+                await cx.execute(
+                    "SELECT body FROM pii.research_events "
+                    "WHERE owner_scope=%s AND run_ref=%s AND event_ref=%s",
+                    (owner_scope(principal), run_ref, event_ref),
+                )
+            ).fetchone()
+        await self._private_access(principal, run_ref)
+        return ResearchEvent.model_validate(row["body"]) if row else None
+
     async def events(self, principal: Principal, run_ref: str) -> tuple[dict[str, Any], ...]:
         await self._private_access(principal, run_ref)
         async with self.database.transaction() as cx:

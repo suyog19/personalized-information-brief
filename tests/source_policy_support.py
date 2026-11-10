@@ -166,6 +166,12 @@ class MemoryWitness:
             raise PolicyUnavailable("Missing archive")
         return self.versions[ref]
 
+    def archived_key(self, key):
+        for ref, version in self.versions.items():
+            if fingerprint(ref) == key:
+                return version
+        raise PolicyUnavailable("Missing archive")
+
 
 async def enroll(service, policy):
     return await service.change(

@@ -121,6 +121,6 @@ class SourceAccessObservation(Contract):
     policy_id: str | None = None
     policy_revision: int | None = None
     activation_epoch: int | None = None
-    policy_digest: str | None = None
+    policy_digest: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     catalogue: Literal["NOT_ENUMERATED", "BOUNDED_LOCATORS"]
     exhaustive: Literal[False] = False

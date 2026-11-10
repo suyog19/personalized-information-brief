@@ -290,7 +290,9 @@ def source_access_instructions(input: ResearchInput, instructions: str) -> str:
         "Disabled discovery does not prevent independently licensed original-source investi"
         "gation: choose\n"
         "relevant original URLs or source-page navigation links within admitted scopes.",
-        "source_access observes current conditional public fetch, inspect and store availability. "
+        "source_access records conditional public fetch, inspect and store availability observed "
+        "for this durable action. Replays retain that observation; new actions observe current "
+        "settings. "
         "Durable inspection needs all three permissions; a valid source grant may supply an"
         " operation "
         "whose public flag is OFF. CURRENT readiness is required. Discovery/search is independent, "

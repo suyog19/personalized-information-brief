@@ -203,6 +203,9 @@ class ResearchSessionPort(Protocol):
     async def event(
         self, principal: Principal, run_ref: str, event: ResearchEvent
     ) -> ResearchEvent: ...
+    async def recorded_event(
+        self, principal: Principal, run_ref: str, event_ref: str
+    ) -> ResearchEvent | None: ...
     async def live_record(self, principal: Principal, run_ref: str) -> ResearchStorageRecord: ...
     async def retained_record(
         self, principal: Principal, run_ref: str

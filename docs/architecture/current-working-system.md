@@ -9,6 +9,11 @@ unchanged. Fresh source-content commitment fences activation with a shared SQL l
 historical checks resolve exact original rights within original deadlines.
 New admissions pin compact conditional source-access observations from actual Admin
 flags; routine grant locators are omitted when all public operations are enabled.
+Existing action-admission events retain bounded metadata fingerprints for exact
+interrupted replay; new actions refresh observations and live guards stay current.
+Live startup resolves the independent descriptor before legacy selection, including
+restored configurations without the new field. An explicit read-only cloud mount
+overlay is prepared; actual backup exclusion/host continuity remain release gates.
 Models gain no authorization power or additional capability-determination call.
 Legacy prompt identities remain intact. This is source implementation, with no
 deployed policy or mount changes. [Lifecycle contract](../contracts/source-policy-lifecycle-v0.1.md),

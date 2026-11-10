@@ -112,3 +112,75 @@ def test_root_owned_leaf_under_replaceable_parent_is_not_authority(tmp_path):
                 witness.state()
     finally:
         tmp_path.chmod(0o700)
+
+
+def test_actual_serving_uid_reads_committed_store_but_cannot_write_it():
+    import subprocess
+    import sys
+    import tempfile
+    from pathlib import Path
+
+    async def scenario():
+        service, repo, memory, policy = policy_fixture()
+        with tempfile.TemporaryDirectory(prefix="pib-source-policy-reader-") as name:
+            directory = Path(name)
+            os.chown(directory, 0, 10001)
+            directory.chmod(0o750)
+            witness = FileSourcePolicyWitness(directory, service.authority)
+            witness.initialize()
+            service.witness = witness
+            await enroll(service, policy)
+            before = witness.state()
+            script = """
+import json,os,sys
+from pathlib import Path
+from pib.adapters.source_policy_witness import FileSourcePolicyWitness
+from pib.tools.source_policy import SourcePolicyAuthority,PolicyUnavailable
+path=Path(sys.argv[1])
+witness=FileSourcePolicyWitness(path,SourcePolicyAuthority.model_validate_json(sys.argv[2]))
+with witness.guard():
+    assert witness.state().epoch == 1
+try:
+    witness._write('forbidden.json',{})
+except PolicyUnavailable:
+    pass
+else:
+    raise AssertionError('Serving UID wrote control authority')
+try:
+    fd=os.open(path/'head.json',os.O_WRONLY)
+except PermissionError:
+    pass
+else:
+    os.close(fd)
+    raise AssertionError('Serving UID has filesystem write permission')
+"""
+
+            def serving_uid():
+                os.setgroups([])
+                os.setgid(10001)
+                os.setuid(10001)
+
+            result = subprocess.run(
+                [
+                    str(Path(sys.executable).resolve()),
+                    "-c",
+                    script,
+                    str(directory),
+                    service.authority.model_dump_json(),
+                ],
+                preexec_fn=serving_uid,
+                capture_output=True,
+                text=True,
+                timeout=15,
+                env={
+                    "PATH": os.environ["PATH"],
+                    "PYTHONPATH": os.environ.get("PYTHONPATH", ""),
+                    "PYTHONDONTWRITEBYTECODE": "1",
+                    "AWS_EC2_METADATA_DISABLED": "true",
+                },
+            )
+            assert result.returncode == 0, result.stderr
+            assert witness.state() == before
+            assert not (directory / "forbidden.json").exists()
+
+    asyncio.run(scenario())

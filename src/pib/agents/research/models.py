@@ -162,6 +162,17 @@ class HistoricalSourceLead(Contract):
     eligibility: Literal["UNKNOWN"] = "UNKNOWN"
 
 
+class SourceAccessSnapshot(Contract):
+    """Admission metadata for exact durable replay, with no operation authority."""
+
+    version: Literal["source-access-snapshot-v0.1"] = "source-access-snapshot-v0.1"
+    source_access: SourceAccessObservation
+    source_scope_fingerprints: tuple[Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")], ...] = Field(
+        default=(), max_length=50
+    )
+    source_scopes_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
 class ResearchInput(Contract):
     source_access: SourceAccessObservation | None = Field(
         default=None, exclude_if=lambda value: value is None

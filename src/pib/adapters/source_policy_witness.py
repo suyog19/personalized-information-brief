@@ -20,8 +20,28 @@ from pib.tools.source_policy import (
 
 
 class FileSourcePolicyWitness:
-    def __init__(self, directory: Path, authority: SourcePolicyAuthority) -> None:
-        self.directory, self.authority = directory, authority
+    def __init__(self, directory: Path, authority: SourcePolicyAuthority | None) -> None:
+        self.directory, self._authority = directory, authority
+
+    @property
+    def authority(self) -> SourcePolicyAuthority:
+        if self._authority is None:
+            raise PolicyUnavailable("Independent source-policy disposition required")
+        return self._authority
+
+    @classmethod
+    def discover(
+        cls, directory: Path, expected: SourcePolicyAuthority | None = None
+    ) -> "FileSourcePolicyWitness":
+        # Discovery reads operator-protected metadata, never infers legacy from SQL/config absence.
+        probe = cls(directory, None)
+        try:
+            authority = SourcePolicyAuthority.model_validate(probe._read("descriptor.json"))
+        except ValueError as error:
+            raise PolicyUnavailable("Independent source-policy descriptor invalid") from error
+        if expected is not None and authority != expected:
+            raise PolicyUnavailable("Source-policy descriptor differs from protected binding")
+        return cls(directory, authority)
 
     @staticmethod
     def _sync(directory: Path) -> None:
@@ -56,7 +76,7 @@ class FileSourcePolicyWitness:
             info = self.directory.stat()
         except OSError as error:
             raise PolicyUnavailable("Independent source-policy storage unavailable") from error
-        if info.st_uid != 0 or stat.S_IMODE(info.st_mode) & 0o022:
+        if info.st_uid != 0 or stat.S_IMODE(info.st_mode) & 0o027:
             raise PolicyUnavailable("Operator-owned witness directory required")
 
     def _read(self, name: str) -> dict[str, Any]:
@@ -69,7 +89,7 @@ class FileSourcePolicyWitness:
                     not stat.S_ISREG(info.st_mode)
                     or info.st_uid != 0
                     or info.st_nlink != 1
-                    or stat.S_IMODE(info.st_mode) & 0o022
+                    or stat.S_IMODE(info.st_mode) & 0o027
                     or info.st_size > 16777216
                 ):
                     raise PolicyUnavailable("Unsafe witness file")
@@ -89,6 +109,7 @@ class FileSourcePolicyWitness:
         fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o640)
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                os.fchown(stream.fileno(), 0, self.directory.stat().st_gid)
                 json.dump(value, stream, sort_keys=True)
                 stream.flush()
                 os.fsync(stream.fileno())
@@ -108,7 +129,11 @@ class FileSourcePolicyWitness:
         self._write("descriptor.json", self.authority.model_dump(mode="json"))
         self._write("head.json", {"epoch": 0, "digest": None, "transition": None})
         fd = os.open(self.directory / "guard", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o640)
-        os.close(fd)
+        try:
+            os.fchown(fd, 0, self.directory.stat().st_gid)
+            os.fsync(fd)
+        finally:
+            os.close(fd)
         self._sync(self.directory)
 
     @contextmanager
@@ -124,7 +149,7 @@ class FileSourcePolicyWitness:
                     not stat.S_ISREG(info.st_mode)
                     or info.st_uid != 0
                     or info.st_nlink != 1
-                    or stat.S_IMODE(info.st_mode) & 0o022
+                    or stat.S_IMODE(info.st_mode) & 0o027
                 ):
                     raise PolicyUnavailable("Unsafe witness guard")
                 fcntl.flock(fd, (fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH) | fcntl.LOCK_NB)
@@ -226,8 +251,16 @@ class FileSourcePolicyWitness:
         return result
 
     def archived(self, rights_ref: str) -> GrantVersion:
-        archived = self._read("grant-" + fingerprint(rights_ref) + ".json")
+        result = self.archived_key(fingerprint(rights_ref))
+        if result.grant.rights_ref != rights_ref:
+            raise PolicyUnavailable("Archived reference differs")
+        return result
+
+    def archived_key(self, key: str) -> GrantVersion:
+        if len(key) != 64 or any(c not in "0123456789abcdef" for c in key):
+            raise PolicyUnavailable("Invalid source archive key")
+        archived = self._read("grant-" + key + ".json")
         result = GrantVersion.model_validate(archived.get("body"))
-        if result.grant.rights_ref != rights_ref or result.digest != archived.get("digest"):
+        if fingerprint(result.grant.rights_ref) != key or result.digest != archived.get("digest"):
             raise PolicyUnavailable("Archived reference differs")
         return result

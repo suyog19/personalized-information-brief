@@ -130,6 +130,7 @@ jobs:
         run: |
           sudo env PYTHONPATH="$PWD/src:$PWD" \
             PIB_SOURCE_POLICY_TEST_DSN="$PIB_TEST_POSTGRES_DSN" \
+            PIB_TEST_POSTGRES_CONTAINER="$PIB_TEST_POSTGRES_CONTAINER" \
             "$(command -v python)" -m pytest -q \
             tests/integration/test_source_policy_postgres.py \
             tests/unit/test_source_policy_witness.py \

@@ -16,9 +16,17 @@ _SHA256 = re.compile(r"[a-f0-9]{64}")
 _SELECTION_OPERATION_REFERENCE = re.compile(r"specialization:[a-f0-9]{64}")
 _BRIEF_REFERENCE = re.compile(r"brf_[a-f0-9]{32}")
 _OBSERVATION_REFERENCE = re.compile(r"(?:obs_[a-f0-9]{32}|source:[a-f0-9]{64})")
-# These reviewer fields are software-computed integrity digests, not prose or
+# These fields are software-computed integrity digests, not prose or
 # model-authored instructions. Malformed values retain the ordinary strict scan.
-_REVIEW_DIGESTS = frozenset({"investigation_fingerprint", "personalization_context_fingerprint"})
+_REVIEW_DIGESTS = frozenset(
+    {
+        "investigation_fingerprint",
+        "personalization_context_fingerprint",
+        "source_scope_fingerprints",
+        "source_scopes_fingerprint",
+        "policy_digest",
+    }
+)
 _IDENTITIES = frozenset(
     {
         "operation_ref",

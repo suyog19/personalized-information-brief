@@ -759,8 +759,9 @@ mismatch still fails before extraction. See the
 
 The [lifecycle contract](../contracts/source-policy-lifecycle-v0.1.md) separates the
 original funded programme and baseline grant snapshot from an optional changing
-source-policy binding. Legacy configurations omit `source_policy` and retain their
-existing behavior. New research admissions pin `research-source-access:v0.1` for
+source-policy binding. Legacy configurations can omit `source_policy`; actual live
+execution still requires an independently witnessed legacy/enrolled disposition.
+New research admissions pin `research-source-access:v0.1` for
 truthful conditional public fetch/inspect/store context; old launch/request pins
 remain unchanged.
 
@@ -772,19 +773,28 @@ journal independently durable across host replacement; a path name or two matchi
 stale backups does not prove restore isolation. Stop enrollment if continuity or
 restore isolation cannot be demonstrated. Serving processes receive read-only
 access (normally group 10001, directory 0750 and files 0640); they cannot write heads,
-transition receipts or tombstones.
+transition receipts or tombstones. New journal files inherit the selected directory's
+group, including after replacement; actual UID 10001 read/no-write behavior is tested.
 
-Protected `research.json` may add `source_policy` with installation/store identities,
+An operator-protected configuration copy supplies `source_policy` with installation/store identities,
 exact original `programme_ref`, programme fingerprint, original baseline digest,
 tenant and approval reference. Preserve the original `program`, token capacity and
-`source_rights` baseline. Updating a cloud-protected configuration envelope itself
-requires the existing reviewed funding/configuration handoff; changing policy never
-creates new funding. Set `PIB_SOURCE_POLICY_WITNESS` to the read-only serving mount.
+`source_rights` baseline. The serving file can remain byte-for-byte unchanged:
+the independently protected descriptor resolves authority before legacy is selected,
+even if a restored configuration omits the optional pin. A present pin must match.
+Updating a cloud-protected envelope still requires its reviewed handoff; policy never
+creates new funding. Set `PIB_SOURCE_POLICY_WITNESS` to the read-only serving mount,
+and retain this deployment binding outside the application restore set. Missing
+catalogue information never implies first use or an unregistered legacy programme.
 The cloud validator accepts `--source-policy-witness`; cloudctl's offline validator
-can bind `PIB_SOURCE_POLICY_WITNESS_HOST`, rejecting paths inside the application
-restore root. This source change does **not** add a cloud serving mount or activate
-a rollout: that mount, latest-store continuity and recovery acceptance must be
-reviewed with the actual deployment/restore topology.
+binds `PIB_SOURCE_POLICY_WITNESS_HOST`, rejecting paths inside the application
+restore root. With that explicit operator setting, the prepared
+`compose.source-policy.yaml` overlay mounts the same directory read-only into the
+backend, refuses path creation, and is included in live release fingerprints.
+Real cloud/live-provider startup requires this catalogue even for legacy
+configuration. Provision explicit legacy genesis with `INITIALIZE`; startup never
+creates it. No mount or rollout was applied. Latest-store continuity, backup
+exclusion and host-loss recovery still require actual topology proof before enrollment.
 
 The authenticated coordinator is `python -m pib.bootstrap.source_policy_operator`
 with `--configuration`, `--witness-directory` and a protected `--command` JSON file.
@@ -804,6 +814,15 @@ history forward. It cannot reconstruct missing financial obligations or release
 unknown charges. Never clear a pending file, reset a store or re-enroll to bypass
 an outage. The Admin API exposes scoped read and non-operative staging only;
 there is no serving activation endpoint and no new Admin UI.
+
+New action admission stores the source observation and up to 50 opaque grant keys
+in the existing `action.started` event. Exact scope metadata is reconstructed from
+immutable versions/the unchanged baseline and checked against its original digest.
+This keeps interrupted request fingerprints stable across policy/flag changes,
+without duplicating URLs/passages or adding timeline events. New actions read fresh
+capabilities; dispatch/commit/release always recheck current authority. A snapshot
+is historical metadata, never a permit. Missing/conflicting snapshots fail closed;
+legacy operations retain their original pins and existing idempotency vetoes.
 
 Do not downgrade an enrolled installation to a witness-unaware binary. Preserve
 migrations 0060/0061 and all journal/archive history. Rollback uses a new activation epoch;

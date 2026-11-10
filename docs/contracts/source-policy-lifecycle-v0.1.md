@@ -430,6 +430,15 @@ review attribution, focused trusted bindings and correction/gap-recovery context
 Replace only misleading capability wording. No extra model/source-provider call,
 compulsory source-selection phase, source-specific special case or Agent #1 retuning.
 
+Implementation binding: the existing action-admission event retains the original
+observation, bounded opaque grant keys and scope-projection digest for that action.
+Replays reconstruct the same metadata from immutable versions/the original baseline;
+they do not silently refresh an already charged request. Each new action observes
+current capabilities. Live dispatch/content/release guards remain current in either
+case. This adds no timeline event, model call or permission. Real live entrypoints
+consult the independently protected descriptor even when an older restored
+configuration has no new policy field; unknown disposition is unavailable.
+
 ## 11. Review and verification gates
 
 The linked scenario matrix is part of this checkpoint. It covers controls and

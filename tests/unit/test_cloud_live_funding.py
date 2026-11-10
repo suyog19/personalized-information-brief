@@ -3,6 +3,8 @@
 import hashlib
 import json
 import os
+from contextlib import nullcontext
+from types import SimpleNamespace
 
 import pytest
 
@@ -13,6 +15,14 @@ from pib.runtime.policy import fingerprint
 from tests.unit.test_research_configuration import configuration
 
 pytestmark = pytest.mark.skipif(os.name != "posix", reason="Linux cloud file protection")
+
+
+@pytest.fixture(autouse=True)
+def independent_catalogue_for_funding_only(monkeypatch):
+    # These cases exercise the real financial/file guards. The independent POSIX
+    # catalogue is tested with actual root/serving identities in source_policy_cloud/witness.
+    control = SimpleNamespace(guard=nullcontext, state=lambda: None)
+    monkeypatch.setattr("pib.bootstrap.cloud_live.source_policy_control", lambda *a, **k: control)
 
 
 @pytest.fixture

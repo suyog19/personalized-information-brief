@@ -69,7 +69,7 @@ def environment(root: Path, installation: str, tag: str) -> dict[str, str]:
     ):
         raise ValueError("Three independent generated database credentials required")
     # Do not inherit user AWS/provider/env-file settings into the cloud composition.
-    return {
+    result = {
         "PATH": os.environ["PATH"],
         "HOME": os.environ.get("HOME", "/root"),
         **values,
@@ -77,6 +77,27 @@ def environment(root: Path, installation: str, tag: str) -> dict[str, str]:
         "PIB_DEV_INSTALLATION_ID": installation,
         "PIB_DEV_IMAGE_TAG": tag,
     }
+    witness = source_policy_mount(root)
+    if witness is not None:
+        result["PIB_SOURCE_POLICY_WITNESS_HOST"] = str(witness)
+    return result
+
+
+def source_policy_mount(root: Path) -> Path | None:
+    witness = os.environ.get("PIB_SOURCE_POLICY_WITNESS_HOST")
+    if not witness:
+        return None
+    selected = Path(witness)
+    if (
+        not selected.is_absolute()
+        or selected.is_symlink()
+        or selected.resolve(strict=True) != selected
+        or selected == root
+        or root in selected.parents
+        or any(c in witness for c in (",", "\n", "\r"))
+    ):
+        raise ValueError("Independent source witness must be outside restored application state")
+    return selected
 
 
 def compose(*args: str, env: dict[str, str], overlay: str | None = None) -> str:
@@ -100,6 +121,8 @@ def compose(*args: str, env: dict[str, str], overlay: str | None = None) -> str:
         command.extend(["-f", str(HERE / "compose.authenticated-private.yaml")])
     if env.get("PIB_DEV_LIVE") == "1":
         command.extend(["-f", str(HERE / "compose.live.yaml")])
+        if env.get("PIB_SOURCE_POLICY_WITNESS_HOST"):
+            command.extend(["-f", str(HERE / "compose.source-policy.yaml")])
     if env.get("PIB_DEV_PUBLIC") == "1":
         command.extend(["-f", str(HERE / "compose.public.yaml")])
     if overlay:
@@ -308,6 +331,9 @@ def release_identity(
         result["configuration"]["compose.live.yaml"] = hashlib.sha256(
             (HERE / "compose.live.yaml").read_bytes()
         ).hexdigest()
+        result["configuration"]["compose.source-policy.yaml"] = hashlib.sha256(
+            (HERE / "compose.source-policy.yaml").read_bytes()
+        ).hexdigest()
     if public:
         if not live:
             raise ValueError("Public exposure requires the accepted live release")
@@ -346,20 +372,8 @@ def live_authority_digest(root: Path, tag: str, *, fresh: bool = False) -> str:
         "-m",
         "pib.bootstrap.cloud_live",
     ]
-    witness = os.environ.get("PIB_SOURCE_POLICY_WITNESS_HOST")
-    if witness:
-        selected = Path(witness)
-        if (
-            not selected.is_absolute()
-            or selected.is_symlink()
-            or selected.resolve(strict=True) != selected
-            or selected == root
-            or root in selected.parents
-            or any(c in witness for c in (",", "\n", "\r"))
-        ):
-            raise ValueError(
-                "Independent source witness must be outside restored application state"
-            )
+    selected = source_policy_mount(root)
+    if selected is not None:
         command[2:2] = ["--mount", f"type=bind,src={selected},dst=/source-policy-witness,readonly"]
         command.extend(["--source-policy-witness", "/source-policy-witness"])
     if fresh:

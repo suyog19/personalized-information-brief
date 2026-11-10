@@ -39,6 +39,7 @@ class SourcePolicyWitness(Protocol):
     def history(self) -> tuple[PolicyTransition, ...]: ...
     def state(self) -> PolicyState | None: ...
     def archived(self, rights_ref: str) -> GrantVersion: ...
+    def archived_key(self, key: str) -> GrantVersion: ...
 
 
 class SourcePolicyService:
@@ -230,3 +231,10 @@ class SourcePolicyAccess:
 
     async def verify(self) -> PolicyState | None:
         return await self.service.read()
+
+    def scope_versions(self, keys: tuple[str, ...]) -> tuple[GrantVersion, ...]:
+        """Exact metadata for an already admitted model action, never fresh permission."""
+        with self.service.witness.guard():
+            if self.service.witness.state() is None:
+                raise PolicyUnavailable("No enrolled grant archive")
+            return tuple(self.service.witness.archived_key(key) for key in keys)

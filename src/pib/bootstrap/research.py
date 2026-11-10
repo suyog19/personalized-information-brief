@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import os
 from contextvars import ContextVar
+from datetime import datetime
 from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 from typing import Literal
@@ -128,8 +129,12 @@ class ResearchConfiguration(Contract):
             raise ValueError("Source policy must bind the unchanged original programme")
         return self
 
-    def same_core(self, other: "ResearchConfiguration") -> bool:
+    def same_core(
+        self, other: "ResearchConfiguration", *, independent_source_policy: bool = False
+    ) -> bool:
         excluded = {"provider_discovery_authority", "discovery_rights", "discovery_mode"}
+        if independent_source_policy:
+            excluded.add("source_policy")  # Optional pin is not the independent authority.
         return self.model_dump(exclude=excluded) == other.model_dump(exclude=excluded)
 
     def provider_authority(self, provider: str) -> ProviderDiscoveryAuthority | None:
@@ -193,6 +198,44 @@ def load_research_configuration(path: Path) -> ResearchConfiguration:
     return ResearchConfiguration.model_validate_json(path.read_text(encoding="utf-8"))
 
 
+def source_policy_control(
+    configuration: ResearchConfiguration,
+    *,
+    directory: Path | None = None,
+    required: bool = False,
+) -> FileSourcePolicyWitness | None:
+    """Resolve the independent catalogue before interpreting configuration as legacy."""
+    expected = getattr(configuration, "source_policy", None)
+    selected = directory
+    if selected is None and os.environ.get("PIB_SOURCE_POLICY_WITNESS"):
+        selected = Path(os.environ["PIB_SOURCE_POLICY_WITNESS"])
+    if selected is None:
+        if (
+            required
+            or expected is not None
+            or os.environ.get("PIB_CLOUD_LIVE") == "1"
+            or os.environ.get("PIB_DEV_PROVIDERS") == "live"
+        ):
+            raise PolicyUnavailable(
+                "Independent source-policy disposition required for live execution"
+            )
+        return None  # Controlled legacy fixtures; real execution requires a witnessed disposition.
+    control = FileSourcePolicyWitness.discover(selected, expected)
+    authority = control.authority
+    if (
+        authority.programme_ref != configuration.program.program_ref
+        or authority.programme_fingerprint
+        != fingerprint(configuration.program.model_dump(mode="json"))
+        or authority.baseline_digest != configuration.program.source_policy_ref
+        or (
+            os.environ.get("PIB_DEV_INSTALLATION_ID")
+            and authority.installation_id != os.environ["PIB_DEV_INSTALLATION_ID"]
+        )
+    ):
+        raise PolicyUnavailable("Independent source authority differs from installation/programme")
+    return control
+
+
 class AuthorizedResearchTools:
     def __init__(
         self,
@@ -235,7 +278,12 @@ class AuthorizedResearchTools:
             current = load_research_configuration(self.path)
             if self.source_policy is not None:
                 self.source_policy.state()
-            return self.configuration.same_core(current) and current.valid()
+            return (
+                self.configuration.same_core(
+                    current, independent_source_policy=self.source_policy is not None
+                )
+                and current.valid()
+            )
         except (OSError, ValueError, PolicyUnavailable):
             return False
 
@@ -243,8 +291,28 @@ class AuthorizedResearchTools:
         if self.source_policy is None:
             return
         try:
-            await self.source_policy.verify()
-        except PolicyUnavailable:
+            state = await self.source_policy.verify()
+            if (
+                state is not None
+                and (
+                    os.environ.get("PIB_CLOUD_LIVE") == "1"
+                    or os.environ.get("PIB_DEV_PROVIDERS") == "live"
+                )
+                and any(
+                    r.version.grant.acquisition_origin != "INDEPENDENT_ORIGINAL"
+                    for r in state.policy.rules
+                )
+            ):
+                raise PolicyUnavailable("Live source policy contains non-original authority")
+            current = load_research_configuration(self.path)
+            if (
+                current.source_policy is not None
+                and current.source_policy != self.source_policy.service.authority
+            ):
+                raise PolicyUnavailable(
+                    "Protected source-policy pin differs from independent authority"
+                )
+        except (PolicyUnavailable, OSError, ValueError):
             raise fail(ErrorCategory.PERSISTENCE_UNAVAILABLE, "SOURCE_POLICY_UNAVAILABLE") from None
 
     async def source_access(self, settings: CapabilitySettings) -> SourceAccessObservation:
@@ -286,11 +354,34 @@ class AuthorizedResearchTools:
             if state
             else self.configuration.source_rights
         )
+        return self._scope_projection(sources, utc_now())
+
+    def replay_scopes(
+        self, keys: tuple[str, ...], observed_at: datetime
+    ) -> tuple[ResearchSourceScope, ...]:
+        """Reconstruct immutable admission metadata; live guards still govern every use."""
+        baseline = {fingerprint(g.rights_ref): g for g in self.configuration.source_rights}
+        missing = tuple(key for key in keys if key not in baseline)
+        if missing:
+            if self.source_policy is None:
+                raise PolicyUnavailable("Source metadata archive unavailable")
+            baseline.update(
+                {
+                    fingerprint(v.grant.rights_ref): v.grant
+                    for v in self.source_policy.scope_versions(missing)
+                }
+            )
+        return self._scope_projection(tuple(baseline[key] for key in keys), observed_at)
+
+    @staticmethod
+    def _scope_projection(
+        sources: tuple[SourceRightsGrant, ...], observed_at: datetime
+    ) -> tuple[ResearchSourceScope, ...]:
         result = []
         for grant in sources:
             if (
-                grant.expires_at <= utc_now()
-                or grant.retention_until <= utc_now()
+                grant.expires_at <= observed_at
+                or grant.retention_until <= observed_at
                 or not (grant.allow_fetch or grant.allow_retain)
                 or not grant.attribution_notice
                 or not (grant.license_url or grant.acquisition_origin == "CONTROLLED_FIXTURE")
@@ -741,7 +832,8 @@ def compose_research(
         provider.discovery["research.search"] = ResolvingDiscoveryAdapter(
             provider.search, "exa", store, controls
         )
-    policy_authority = getattr(configuration, "source_policy", None)
+    control = source_policy_control(configuration)
+    policy_authority = control.authority if control is not None else None
     tools = AuthorizedResearchTools(
         provider,
         sessions,
@@ -753,14 +845,11 @@ def compose_research(
             SourcePolicyAccess(
                 SourcePolicyService(
                     PostgresSourcePolicies(application.database),
-                    FileSourcePolicyWitness(
-                        Path(os.environ.get("PIB_SOURCE_POLICY_WITNESS", "")),
-                        policy_authority,
-                    ),
+                    control,
                     policy_authority,
                 )
             )
-            if policy_authority is not None
+            if policy_authority is not None and control is not None
             else None
         ),
     )

@@ -35,6 +35,7 @@ from pib.agents.research.models import (
     ResearchInput,
     ResearchInspectionWindow,
     ResearchSourceScope,
+    SourceAccessSnapshot,
 )
 from pib.agents.research.skills import (
     AGENT_VERSION,
@@ -153,6 +154,7 @@ from pib.tools.discovery import DISCOVERY_CATALOG_VERSION, DiscoveryCapability, 
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.ports import ToolProvider
 from pib.tools.research import InspectionResult, InspectRequest, SearchResult, SourceToolStatus
+from pib.tools.source_policy import PolicyUnavailable
 
 RESEARCH_DEFINITION = AGENT_VERSION
 
@@ -1564,7 +1566,52 @@ class ResearchExecution:
         action_ref = run_ref + ":" + self.step_identity(record)
         if working.get("gap_recovery_declined"):
             action_ref += ":gap-baseline"
-        started = await self.sessions.event(
+        source_snapshot = None
+        original_started = None
+        describe_access = getattr(self.tools, "source_access", None)
+        if (
+            optional_versions.get("research-source-access") == "v0.1"
+            and describe_access is not None
+        ):
+            lookup_event = getattr(self.sessions, "recorded_event", None)
+            original_started = (
+                await lookup_event(principal, run_ref, action_ref + ":started")
+                if lookup_event is not None
+                else None
+            )
+            try:
+                if original_started is not None:
+                    if (
+                        original_started.kind != "action.started"
+                        or original_started.actor != "runtime"
+                        or original_started.data.get("iteration") != working["iteration"]
+                    ):
+                        raise PolicyUnavailable("Original source admission differs")
+                    source_snapshot = SourceAccessSnapshot.model_validate(
+                        original_started.data.get("source_access_snapshot")
+                    )
+                else:
+                    access = await describe_access(await self.capabilities.current())
+                    scope_projection = getattr(self.tools, "access_scopes", None)
+                    scopes = (
+                        ()
+                        if access.catalogue == "NOT_ENUMERATED"
+                        else scope_projection()
+                        if scope_projection is not None
+                        else self.tools.catalog()[1]
+                    )
+                    source_snapshot = SourceAccessSnapshot(
+                        source_access=access,
+                        source_scope_fingerprints=tuple(fingerprint(s.scope_ref) for s in scopes),
+                        source_scopes_fingerprint=fingerprint(
+                            [s.model_dump(mode="json") for s in scopes]
+                        ),
+                    )
+            except (ValueError, PolicyUnavailable):
+                raise fail(
+                    ErrorCategory.PERSISTENCE_UNAVAILABLE, "SOURCE_ACCESS_SNAPSHOT_UNAVAILABLE"
+                ) from None
+        started = original_started or await self.sessions.event(
             principal,
             run_ref,
             ResearchEvent(
@@ -1573,7 +1620,14 @@ class ResearchExecution:
                 kind="action.started",
                 summary="Research action admitted against the accepted intent and current limits.",
                 occurred_at=utc_now(),
-                data={"iteration": record.working_state["iteration"]},
+                data={
+                    "iteration": record.working_state["iteration"],
+                    **(
+                        {"source_access_snapshot": source_snapshot.model_dump(mode="json")}
+                        if source_snapshot is not None
+                        else {}
+                    ),
+                },
             ),
         )
         sources = await self.sessions.observations(principal, run_ref)
@@ -1669,16 +1723,26 @@ class ResearchExecution:
             await refresh()
         discovery_available, source_scopes = self.tools.catalog()
         source_access = None
-        if optional_versions.get("research-source-access") == "v0.1":
-            describe_access = getattr(self.tools, "source_access", None)
-            if describe_access is not None:
-                source_access = await describe_access(settings)
-                if source_access.catalogue == "NOT_ENUMERATED":
-                    source_scopes = ()
+        if source_snapshot is not None:
+            source_access = source_snapshot.source_access
+            try:
+                replay_scopes = getattr(self.tools, "replay_scopes", None)
+                if source_snapshot.source_scope_fingerprints:
+                    if replay_scopes is None:
+                        raise PolicyUnavailable("Source metadata projection unavailable")
+                    source_scopes = replay_scopes(
+                        source_snapshot.source_scope_fingerprints, source_access.observed_at
+                    )
                 else:
-                    describe_scopes = getattr(self.tools, "access_scopes", None)
-                    if describe_scopes is not None:
-                        source_scopes = describe_scopes()
+                    source_scopes = ()
+                if fingerprint([s.model_dump(mode="json") for s in source_scopes]) != (
+                    source_snapshot.source_scopes_fingerprint
+                ):
+                    raise PolicyUnavailable("Admitted source metadata differs")
+            except (ValueError, PolicyUnavailable):
+                raise fail(
+                    ErrorCategory.PERSISTENCE_UNAVAILABLE, "SOURCE_ACCESS_SNAPSHOT_UNAVAILABLE"
+                ) from None
         remaining_cost = max(
             0.0,
             record.limits.max_cost_usd
@@ -1916,9 +1980,9 @@ class ResearchExecution:
                 for field in ("scope_ref", "rights_ref", "license_ref"):
                     bindings[("source_scopes", index, field)] = getattr(source_scope, field)
             if context.source_access is not None:
-                for field, value in context.source_access.model_dump(mode="json").items():
-                    if isinstance(value, str):
-                        bindings[("source_access", field)] = value
+                digest = context.source_access.policy_digest
+                if digest is not None:
+                    bindings[("source_access", "policy_digest")] = digest
             for index, dialogue_turn in enumerate(dialogue):
                 bindings[("original_dialogue", index, "evidence_ref")] = dialogue_turn.evidence_ref
             for index, source in enumerate(sources):
@@ -2211,12 +2275,22 @@ class ResearchExecution:
             capabilities = fulfilment_capabilities(
                 brief_composition=(await self.capabilities.current()).enable_brief_composition,
                 source_inspection=bool(source_scopes)
-                or all(
-                    getattr(current_capabilities, name)
-                    for name in (
-                        "allow_fetch_all_public",
-                        "allow_inspect_all_public",
-                        "allow_store_all_public",
+                or (
+                    all(
+                        (
+                            source_access.public_fetch,
+                            source_access.public_inspect,
+                            source_access.public_store,
+                        )
+                    )
+                    if source_access is not None
+                    else all(
+                        getattr(current_capabilities, name)
+                        for name in (
+                            "allow_fetch_all_public",
+                            "allow_inspect_all_public",
+                            "allow_store_all_public",
+                        )
                     )
                 ),
                 historical_context=self.research_history is not None,
