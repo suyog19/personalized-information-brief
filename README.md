@@ -1,3 +1,11 @@
+**10 November 2026: #165 source-policy lifecycle implementation.** Versioned grants,
+explicit activation/revocation, an independent restore witness and conditional
+Research capability context are implemented for isolated review. Historical rights
+and original funding remain separately attributable. No live grant, flag or
+configuration was changed. [Contract](docs/contracts/source-policy-lifecycle-v0.1.md),
+[operator prerequisites](docs/onboarding/developer-setup.md#source-policy-lifecycle-165-source-implementation-only)
+and [verification evidence](docs/implementation/issue-165-implementation.md).
+
 **8 November 2026: populated DEV upgrade preparation.** The [operational procedure](docs/deployment/pib-dev-populated-upgrade.md)
 adds durable DB/file admission fences, graceful drain, protected witnesses and
 same-state rollback through existing cloudctl/Compose. Historical terminal holds

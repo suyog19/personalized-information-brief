@@ -1,9 +1,11 @@
 # Source-policy activation and lifecycle contract v0.1
 
-**Status: design checkpoint; pending owner and cross-boundary review.**
+**Status: design checkpoint approved for isolated implementation and deterministic tests.**
 Recorded 10 November 2026 for [issue #165](https://github.com/suyog19/personalized-information-brief/issues/165).
-This is a proposed, normative implementation contract, not deployed behavior.
-Structural implementation MUST NOT start until this exact contract is reviewed.
+The [owner's follow-up review](https://github.com/suyog19/personalized-information-brief/pull/166#pullrequestreview-5843554067)
+approved contract revision `1c291d6` on 10 November 2026, followed by explicit GO in
+the implementation session. This is the normative implementation contract; release,
+live activation and semantic acceptance remain separate and unauthorized here.
 The [checkpoint and scenario matrix](../implementation/issue-165-design-checkpoint.md)
 records review status, implementation boundaries and verification requirements.
 
@@ -432,9 +434,10 @@ compulsory source-selection phase, source-specific special case or Agent #1 retu
 
 The linked scenario matrix is part of this checkpoint. It covers controls and
 prohibited outcomes across activation, funding, concurrency, legacy migration,
-historical access, failures, rollback and model-context consistency. Gate A remains
-**NOT READY** until owner and applicable cross-boundary review are recorded against
-the exact contract revision. Author self-challenge is not independent review.
+historical access, failures, rollback and model-context consistency. The design-only
+Gate A was approved against `1c291d6` in the linked follow-up review. Independent
+implementation/security/financial/retention review and release verification remain
+required before release approval. Author self-challenge is not independent review.
 
 After review: implement the smallest application/adapter changes, then run focused
 and full required deterministic checks, isolated PostgreSQL/Dapr and migration tests,

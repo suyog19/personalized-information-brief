@@ -1,3 +1,13 @@
+**10 November 2026: #165 Phase 2 source implementation.** The revised design was
+approved at `1c291d6`; additive migration 0060, immutable grant/policy versions,
+explicit operator activation, retirement versus revocation and independent restore
+witness checks are implemented on the feature branch. New research contexts reflect
+the three actual public-source flags and omit routine locators when all are ON.
+The implementation preserves original programme/launch/capacity and accounting
+records. [Actual tests, measurements and release gaps](../implementation/issue-165-implementation.md)
+remain distinct from deployed behavior and semantic acceptance. No merge, rollout,
+NOAA retirement, live configuration/flag change or paid evaluation was authorized.
+
 **8 November 2026: approved deployment stopped before fencing.** The reviewed
 tool falsely classified the approved frontend unit test as production. Source
 hashes match; no image build, service handoff or financial mutation occurred.

@@ -1668,6 +1668,17 @@ class ResearchExecution:
         if refresh is not None:
             await refresh()
         discovery_available, source_scopes = self.tools.catalog()
+        source_access = None
+        if optional_versions.get("research-source-access") == "v0.1":
+            describe_access = getattr(self.tools, "source_access", None)
+            if describe_access is not None:
+                source_access = await describe_access(settings)
+                if source_access.catalogue == "NOT_ENUMERATED":
+                    source_scopes = ()
+                else:
+                    describe_scopes = getattr(self.tools, "access_scopes", None)
+                    if describe_scopes is not None:
+                        source_scopes = describe_scopes()
         remaining_cost = max(
             0.0,
             record.limits.max_cost_usd
@@ -1834,6 +1845,7 @@ class ResearchExecution:
             discovery_available=discovery_available and bool(discovery_capabilities),
             discovery_capabilities=discovery_capabilities,
             source_scopes=source_scopes,
+            source_access=source_access,
             original_dialogue=dialogue,
             dialogue_status=working.get("dialogue_status", "UNAVAILABLE"),
             dialogue_limitations=tuple(working.get("dialogue_limitations", [])),
@@ -1872,7 +1884,8 @@ class ResearchExecution:
                 p.observation_ref: p for p in await self.sessions.permits(principal, run_ref)
             }
             body = context.model_dump(mode="json")
-            bindings = {
+            # System-issued source authority is metadata, not private user evidence.
+            bindings: dict[tuple[str | int, ...], str] = {
                 ("run_ref",): run_ref,
                 **{
                     ("intent", *path): value
@@ -1902,6 +1915,10 @@ class ResearchExecution:
             for index, source_scope in enumerate(source_scopes):
                 for field in ("scope_ref", "rights_ref", "license_ref"):
                     bindings[("source_scopes", index, field)] = getattr(source_scope, field)
+            if context.source_access is not None:
+                for field, value in context.source_access.model_dump(mode="json").items():
+                    if isinstance(value, str):
+                        bindings[("source_access", field)] = value
             for index, dialogue_turn in enumerate(dialogue):
                 bindings[("original_dialogue", index, "evidence_ref")] = dialogue_turn.evidence_ref
             for index, source in enumerate(sources):

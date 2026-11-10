@@ -754,3 +754,60 @@ checks. When direct release acquisition fails it can recover through the same
 official GitHub release-asset API, without new credentials or mirrors. A checksum
 mismatch still fails before extraction. See the
 [CI dependency evidence](../implementation/issue-161-independent-review.md#required-ci-bootstrap-dependency).
+
+## Source-policy lifecycle (#165, source implementation only)
+
+The [lifecycle contract](../contracts/source-policy-lifecycle-v0.1.md) separates the
+original funded programme and baseline grant snapshot from an optional changing
+source-policy binding. Legacy configurations omit `source_policy` and retain their
+existing behavior. New research admissions pin `research-source-access:v0.1` for
+truthful conditional public fetch/inspect/store context; old launch/request pins
+remain unchanged.
+
+For a future **separately reviewed rollout**, an installation operator must provision
+an independent POSIX control store outside the PostgreSQL/Dapr and application
+volume backup/restore set. Its directory, files and replaceable ancestors must be
+root owned and protected from non-operator writes. Keep the latest authoritative
+journal independently durable across host replacement; a path name or two matching
+stale backups does not prove restore isolation. Stop enrollment if continuity or
+restore isolation cannot be demonstrated. Serving processes receive read-only
+access (normally group 10001, directory 0750 and files 0640); they cannot write heads,
+transition receipts or tombstones.
+
+Protected `research.json` may add `source_policy` with installation/store identities,
+exact original `programme_ref`, programme fingerprint, original baseline digest,
+tenant and approval reference. Preserve the original `program`, token capacity and
+`source_rights` baseline. Updating a cloud-protected configuration envelope itself
+requires the existing reviewed funding/configuration handoff; changing policy never
+creates new funding. Set `PIB_SOURCE_POLICY_WITNESS` to the read-only serving mount.
+The cloud validator accepts `--source-policy-witness`; cloudctl's offline validator
+can bind `PIB_SOURCE_POLICY_WITNESS_HOST`, rejecting paths inside the application
+restore root. This source change does **not** add a cloud serving mount or activate
+a rollout: that mount, latest-store continuity and recovery acceptance must be
+reviewed with the actual deployment/restore topology.
+
+The authenticated coordinator is `python -m pib.bootstrap.source_policy_operator`
+with `--configuration`, `--witness-directory` and a protected `--command` JSON file.
+It prompts for the operator's own Platform DEV session and uses existing Admin and
+exact tenant checks; never place sessions on the command line. Commands are
+`INITIALIZE` (empty operator store only), `STAGE`, `ENROLL`, `ACTIVATE`, `REVOKE`,
+and `RECONCILE`. Activation/revocation require their own approval reference, expected
+epoch and idempotency key. Enrollment imports the exact original baseline;
+subsequent manifests may have zero positive grants. Each rule explicitly declares
+`positive` and `restrictions`. Retiring positive membership preserves existing
+negative restrictions unless a restriction change is expressly authorized.
+
+A pending/crashed transition remains unavailable. `RECONCILE` requires separately
+accepted restore/financial recovery through `PIB_SOURCE_POLICY_RESTORE_EPOCH` and
+the existing DB restore fence; the command only replays exact source-control
+history forward. It cannot reconstruct missing financial obligations or release
+unknown charges. Never clear a pending file, reset a store or re-enroll to bypass
+an outage. The Admin API exposes scoped read and non-operative staging only;
+there is no serving activation endpoint and no new Admin UI.
+
+Do not downgrade an enrolled installation to a witness-unaware binary. Preserve
+migration 0060 and all journal/archive history. Rollback uses a new activation epoch;
+it cannot undo historical revocation. Review the
+[implementation evidence and release gaps](../implementation/issue-165-implementation.md)
+before any enrollment. No live enrollment, NOAA retirement, configuration/flag change,
+provider call or deployment was authorized or performed during this implementation.

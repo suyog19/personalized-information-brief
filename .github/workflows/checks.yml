@@ -126,12 +126,22 @@ jobs:
         run: |
           export PIB_TEST_DAPRD_PID="$(cat "$PIB_TEST_DAPRD_PID_FILE")"
           python -m pytest tests/integration --junitxml=/tmp/postgres-results.xml --basetemp=/tmp/pib-postgres-pytest
+      - name: Independent source-policy operator and restore checks
+        run: |
+          sudo env PYTHONPATH="$PWD/src:$PWD" \
+            PIB_SOURCE_POLICY_TEST_DSN="$PIB_TEST_POSTGRES_DSN" \
+            "$(command -v python)" -m pytest -q \
+            tests/integration/test_source_policy_postgres.py \
+            tests/unit/test_source_policy_witness.py \
+            tests/unit/test_source_policy_cloud.py \
+            --junitxml=/tmp/source-policy-results.xml --basetemp=/tmp/pib-source-policy-pytest
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: postgres-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             /tmp/postgres-results.xml
+            /tmp/source-policy-results.xml
             /tmp/pib-dapr/*.log
             /tmp/pib-postgres-pytest/**/*.log
       - name: Stop owned disposable PostgreSQL and Dapr

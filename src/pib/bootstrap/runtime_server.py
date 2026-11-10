@@ -172,6 +172,12 @@ def product_api(
         credentials=ProviderCredentials(
             configured_secret_store(), PostgresCredentialAudit(application.database)
         ),
+        source_policy=(
+            access.service
+            if research is not None
+            and (access := getattr(research.rights, "source_policy", None)) is not None
+            else None
+        ),
         request_scope=lambda: selection_scope(
             application.database,
             application.input_token_price_usd,
@@ -308,6 +314,9 @@ class RuntimeAPI:
                     if message["type"] == "lifespan.startup":
                         try:
                             await self.application.database.open()
+                            source_policy = getattr(self.product, "source_policy", None)
+                            if source_policy is not None:
+                                await source_policy.read()
                             self.application.runtime.start_worker()
                             self.worker_initialized = True
                             task = asyncio.create_task(self.reconcile())

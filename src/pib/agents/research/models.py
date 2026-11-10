@@ -31,6 +31,7 @@ from pib.tools.discovery import (
     RegistryOptions,
 )
 from pib.tools.research import InspectionFailureCategory, InspectRequest, SourceToolStatus
+from pib.tools.source_policy import SourceAccessObservation
 
 ResearchSkill = Literal["strategy", "discovery", "inspection", "evidence", "synthesis", "knowledge"]
 
@@ -144,6 +145,9 @@ class ResearchSourceScope(Contract):
     rights_ref: Reference
     license_ref: Reference
     description: str | None = Field(default=None, max_length=500)
+    allowed_operations: tuple[Literal["fetch", "inspect", "store", "display"], ...] = Field(
+        default=(), max_length=4, exclude_if=lambda value: not value
+    )
 
 
 class HistoricalSourceLead(Contract):
@@ -159,6 +163,9 @@ class HistoricalSourceLead(Contract):
 
 
 class ResearchInput(Contract):
+    source_access: SourceAccessObservation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     correction_context: ResearchCorrectionContext | None = Field(
         default=None, exclude_if=lambda v: v is None
     )

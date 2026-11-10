@@ -24,7 +24,8 @@ from pydantic import JsonValue, ValidationError
 from pib.adapters.research_tools.discovery_metadata import normalize_candidates
 from pib.adapters.research_tools.html_content import ContentText
 from pib.adapters.research_tools.pdf import PdfFailure, inspect_pdf
-from pib.application.capabilities import CapabilityReader, DisabledCapabilities
+from pib.application.capabilities import CapabilityReader, CapabilitySettings, DisabledCapabilities
+from pib.application.source_policy import SourcePolicyAccess
 from pib.core.pdf import PdfFailureCategory
 from pib.core.research import RetrievalStatus, SourceObservation
 from pib.core.types import Contract
@@ -42,6 +43,7 @@ from pib.tools.research import (
     SearchResult,
     SourceOperation,
     SourceOperationPermission,
+    SourcePolicyAttribution,
     SourceRightsGrant,
     SourceToolStatus,
     ToolDispatchAmbiguous,
@@ -237,9 +239,11 @@ class PublicSourceInspector:
         clock: Clock = lambda: datetime.now(UTC),
         timeout_seconds: float = 20,
         capabilities: CapabilityReader | None = None,
+        source_policy: SourcePolicyAccess | None = None,
         retention_until: Callable[[], datetime | None] = lambda: None,
     ) -> None:
         self.capabilities = capabilities or DisabledCapabilities()
+        self.source_policy = source_policy
         self.retention_until = retention_until
         self.grants = grants
         self.transport = transport
@@ -250,7 +254,9 @@ class PublicSourceInspector:
     def matching_grants(self, url: str) -> tuple[SourceRightsGrant, ...]:
         host, path = admitted_url(url)
         matching = []
-        for grant in self.grants():
+        state = self.source_policy.state() if self.source_policy else None
+        grants = tuple(r.version.grant for r in state.policy.rules) if state else self.grants()
+        for grant in grants:
             prefix = grant.path_prefix.rstrip("/")
             matches = (
                 path == grant.path_prefix
@@ -264,7 +270,15 @@ class PublicSourceInspector:
     def _check_restrictions(
         self, grants: tuple[SourceRightsGrant, ...], fields: tuple[str, ...]
     ) -> None:
+        state = self.source_policy.state() if self.source_policy else None
+        restrictive = (
+            {r.version.grant.rights_ref for r in state.policy.rules if r.restrictions}
+            if state
+            else None
+        )
         for grant in grants:
+            if restrictive is not None and grant.rights_ref not in restrictive:
+                continue
             if any(not getattr(grant, field) for field in fields):
                 raise SourceDenied("Explicit source restriction denies this operation")
 
@@ -273,6 +287,15 @@ class PublicSourceInspector:
     ) -> tuple[SourceRightsGrant, ...]:
         now = self.clock()
         return tuple(g for g in grants if g.expires_at > now and g.retention_until > now)
+
+    def _positive(self, grants: tuple[SourceRightsGrant, ...]) -> tuple[SourceRightsGrant, ...]:
+        state = self.source_policy.state() if self.source_policy else None
+        if state is None:
+            return grants
+        refs = {r.version.grant.rights_ref for r in state.policy.rules if r.positive}
+        return tuple(
+            g for g in grants if g.rights_ref in refs and g.rights_ref not in state.revoked
+        )
 
     @staticmethod
     def _documented(grant: SourceRightsGrant) -> bool:
@@ -292,8 +315,30 @@ class PublicSourceInspector:
         covers original inspection. Retention and display remain separate checks.
         Explicit matching restrictions win; expiry still bounds source authority.
         """
-        matching = self.matching_grants(url)  # URL safety precedes any settings read.
+        admitted_url(url)  # URL safety precedes any settings read.
         settings = await self.capabilities.current()  # Errors grant no permission.
+        if self.source_policy is not None:
+            with self.source_policy.service.witness.guard():
+                return self._operation_permission(url, operation, settings)
+        return self._operation_permission(url, operation, settings)
+
+    def _operation_permission(
+        self, url: str, operation: SourceOperation, settings: CapabilitySettings
+    ) -> SourceOperationPermission:
+        # Read one coherent authority after the asynchronous settings lookup.
+        # The local guard ends before any provider/DNS/source network operation.
+        matching = self.matching_grants(url)
+        state = self.source_policy.state() if self.source_policy else None
+        attribution = (
+            SourcePolicyAttribution(
+                policy_id=state.policy.policy_id,
+                revision=state.policy.revision,
+                epoch=state.epoch,
+                digest=state.policy.digest,
+            )
+            if state
+            else None
+        )
         source_field = "allow_retain" if operation == "store" else "allow_fetch"
         global_field = {
             "fetch": "allow_fetch_all_public",
@@ -301,14 +346,16 @@ class PublicSourceInspector:
             "store": "allow_store_all_public",
         }[operation]
         self._check_restrictions(matching, (source_field,))
+        matching = tuple(g for g in self._positive(matching) if getattr(g, source_field))
         current = self._current_grants(matching)
         for grant in current:
-            if self._documented(grant):
+            if self._documented(grant) and getattr(grant, source_field):
                 return SourceOperationPermission(
                     source_url=url,
                     operation=operation,
                     basis="SOURCE_RIGHTS",
                     authorization_ref=grant.rights_ref,
+                    source_policy=attribution,
                 )
         if len(current) != len(matching):
             # An expired positive grant is not a permanent prohibition against a
@@ -322,6 +369,7 @@ class PublicSourceInspector:
                 basis="ADMIN_PUBLIC",
                 authorization_ref=f"admin-public:v0.1:{settings.version}:{operation}",
                 admin_settings_version=settings.version,
+                source_policy=attribution,
             )
         raise SourceDenied("No current " + operation + " permission for this source path")
 
@@ -336,8 +384,13 @@ class PublicSourceInspector:
             if display
             else ("allow_fetch", "allow_retain"),
         )
-        for grant in self._current_grants(matching):
-            if self._documented(grant):
+        for grant in self._current_grants(self._positive(matching)):
+            if (
+                self._documented(grant)
+                and grant.allow_fetch
+                and grant.allow_retain
+                and (not display or grant.allow_display)
+            ):
                 return grant
         raise SourceDenied("No current fetch, retention and display grant for this source path")
 
@@ -372,6 +425,9 @@ class PublicSourceInspector:
         display: bool,
         permissions: tuple[SourceOperationPermission, ...] = (),
     ) -> None:
+        state = self.source_policy.state() if self.source_policy else None
+        if state and rights_ref in state.revoked:
+            raise SourceDenied("Original source authority explicitly revoked")
         stores = [
             p
             for p in permissions
@@ -392,9 +448,40 @@ class PublicSourceInspector:
                 raise SourceDenied("Invalid original Admin retention attribution")
             matching = self.matching_grants(url)
             self._check_restrictions(matching, ("allow_fetch", "allow_retain"))
-            if len(self._current_grants(matching)) != len(matching):
+            positive = self._positive(matching)
+            if len(self._current_grants(positive)) != len(positive):
                 raise SourceDenied("Original source authority expired")
             return  # Current OFF does not revoke already admitted retained evidence.
+        if state and self.source_policy is not None:
+            self._check_restrictions(
+                self.matching_grants(url),
+                ("allow_fetch", "allow_retain", "allow_display")
+                if display
+                else ("allow_fetch", "allow_retain"),
+            )
+            original = self.source_policy.archived(rights_ref).grant
+            fields = (
+                ("allow_fetch", "allow_retain", "allow_display")
+                if display
+                else ("allow_fetch", "allow_retain")
+            )
+            # Match the original scope, not a later URL/grant replacement.
+            host, path = admitted_url(url)
+            prefix = original.path_prefix.rstrip("/")
+            matches = (
+                path == original.path_prefix
+                if original.path_exact
+                else (not prefix or path == prefix or path.startswith(prefix + "/"))
+            )
+            if (
+                host != original.host.lower()
+                or not matches
+                or not self._current_grants((original,))
+                or not self._documented(original)
+                or any(not getattr(original, field) for field in fields)
+            ):
+                raise SourceDenied("Original source authority unavailable for retained use")
+            return
         if self.grant_for(url, display=display).rights_ref != rights_ref:
             raise SourceDenied("Original source authority replaced or revoked")
 
@@ -739,7 +826,11 @@ class PublicSourceInspector:
             license_url=grant.license_url if grant else None,
             source_mapping_url=grant.source_mapping_url if grant else None,
             operation_permissions=tuple(p for item in lineage_grants for p in item.permissions)
-            if any(p.basis == "ADMIN_PUBLIC" for item in lineage_grants for p in item.permissions)
+            if any(
+                p.basis == "ADMIN_PUBLIC" or p.source_policy is not None
+                for item in lineage_grants
+                for p in item.permissions
+            )
             else (),
             acquisition_origin=grant.acquisition_origin if grant else "INDEPENDENT_ORIGINAL",
             nav_candidates=tuple(navigation),

@@ -13,8 +13,10 @@ import stat
 from pathlib import Path
 
 from pib.adapters.model.local_acceptance_budget import conversation_spend
+from pib.adapters.source_policy_witness import FileSourcePolicyWitness
 from pib.application.model_catalog import STANDARD_TOKEN_PRICES, TARIFF_VERSION, supported_model
 from pib.bootstrap.research import load_research_configuration
+from pib.tools.source_policy import PolicyUnavailable
 
 AUTHORITY = Path("/research-configuration/cloud-live-authority.json")
 CONFIGURATION = Path("/research-configuration/research.json")
@@ -40,6 +42,7 @@ def validate_live_files(
     ledger_path: Path = LEDGER,
     *,
     fresh: bool = False,
+    source_policy_witness: Path | None = None,
 ) -> str:
     authority_bytes = protected_file(authority_path, 4096)
     authority = json.loads(authority_bytes)
@@ -66,16 +69,29 @@ def validate_live_files(
         raise ValueError("Cloud live authority differs from the inclusive USD50 partition")
     configuration = load_research_configuration(configuration_path)
     program = configuration.program
+    if configuration.source_policy is not None:
+        if source_policy_witness is None:
+            raise ValueError("Independent source-policy witness mount required")
+        witness = FileSourcePolicyWitness(source_policy_witness, configuration.source_policy)
+        try:
+            with witness.guard():
+                if witness.state() is None:
+                    raise PolicyUnavailable("Cloud policy enrollment is not committed")
+        except PolicyUnavailable:
+            raise ValueError("Cloud source-policy authority unavailable") from None
     prices = STANDARD_TOKEN_PRICES["openai"].get(program.model)
     if (
         not configuration.valid()
         or not configuration.discovery_admitted()
-        or not configuration.source_rights
-        or not any(
-            source.allow_fetch
-            and source.allow_retain
-            and source.acquisition_origin == "INDEPENDENT_ORIGINAL"
-            for source in configuration.source_rights
+        or (configuration.source_policy is None and not configuration.source_rights)
+        or (
+            configuration.source_policy is None
+            and not any(
+                source.allow_fetch
+                and source.allow_retain
+                and source.acquisition_origin == "INDEPENDENT_ORIGINAL"
+                for source in configuration.source_rights
+            )
         )
         or any(
             source.acquisition_origin != "INDEPENDENT_ORIGINAL"
@@ -133,5 +149,6 @@ if __name__ == "__main__":
     # Validation only: no provider, database mutation or financial admission.
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fresh", action="store_true")
+    parser.add_argument("--source-policy-witness", type=Path)
     args = parser.parse_args()
-    print(validate_live_files(fresh=args.fresh))
+    print(validate_live_files(fresh=args.fresh, source_policy_witness=args.source_policy_witness))

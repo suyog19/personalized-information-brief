@@ -1,0 +1,470 @@
+"""Disposable PostgreSQL and actual protected POSIX witness; no provider or DEV calls."""
+
+import asyncio
+import os
+from pathlib import Path
+from unittest.mock import AsyncMock
+from uuid import uuid4
+
+import psycopg
+import pytest
+
+from pib.adapters.postgres.database import Database
+from pib.adapters.postgres.source_policy import PostgresSourcePolicies
+from pib.adapters.source_policy_witness import FileSourcePolicyWitness
+from pib.application.source_policy import SourcePolicyService
+from pib.core.errors import PortError
+from pib.runtime.policy import fingerprint
+from pib.tools.source_policy import PolicyConflict, PolicyUnavailable, SourcePolicy
+from tests.source_policy_support import ADMIN, enroll, policy_fixture
+from tests.unit.test_research_configuration import configuration
+
+DSN = os.environ.get("PIB_SOURCE_POLICY_TEST_DSN")
+pytestmark = pytest.mark.skipif(
+    not DSN or os.name != "posix" or getattr(os, "geteuid", lambda: -1)() != 0,
+    reason="explicit disposable PostgreSQL and isolated POSIX operator required",
+)
+
+
+@pytest.fixture
+def isolated_database():
+    name = "pib165_" + uuid4().hex
+    with psycopg.connect(DSN, autocommit=True) as cx:
+        cx.execute(psycopg.sql.SQL("CREATE DATABASE {}").format(psycopg.sql.Identifier(name)))
+    target = psycopg.conninfo.make_conninfo(DSN, dbname=name)
+    yield Database(target)
+    with psycopg.connect(DSN, autocommit=True) as cx:
+        cx.execute(
+            psycopg.sql.SQL("DROP DATABASE {} WITH (FORCE)").format(psycopg.sql.Identifier(name))
+        )
+
+
+async def installed(db, tmp_path):
+    await db.migrate_all(Path("migrations"))
+    config = configuration()
+    from pib.bootstrap.research import install_program
+
+    await install_program(db, config)
+    service, memory, witness, policy = policy_fixture()
+    grant = config.source_rights[0]
+    from pib.tools.source_policy import GrantVersion, SourceRule
+
+    policy = SourcePolicy(
+        policy_id="synthetic-policy",
+        revision=1,
+        rules=(
+            SourceRule(
+                positive=True,
+                restrictions=True,
+                version=GrantVersion(grant_id="fixture", revision=1, grant=grant),
+            ),
+        ),
+    )
+    authority = service.authority.model_copy(
+        update={
+            "programme_ref": config.program.program_ref,
+            "programme_fingerprint": fingerprint(config.program.model_dump(mode="json")),
+            "baseline_digest": config.program.source_policy_ref,
+        }
+    )
+    control = tmp_path / "independent-operator-store"
+    control.mkdir(mode=0o750)
+    external = FileSourcePolicyWitness(control, authority)
+    external.initialize()
+    repo = PostgresSourcePolicies(db)
+    return (
+        SourcePolicyService(repo, external, authority, recovery_check=AsyncMock(return_value=True)),
+        repo,
+        external,
+        policy,
+        config,
+    )
+
+
+@pytest.mark.parametrize("restore", ["pre_enrollment", "pre_retirement", "pre_revocation"])
+def test_real_restore_fence_reconciliation_and_financial_identity(
+    isolated_database, tmp_path, restore
+):
+    async def scenario():
+        db = isolated_database
+        service, repo, witness, policy, config = await installed(db, tmp_path)
+        async with db.transaction() as cx:
+            original = await (
+                await cx.execute("SELECT fingerprint,body FROM pii.research_programs")
+            ).fetchall()
+        first = await enroll(service, policy)
+        if restore != "pre_enrollment":
+            if restore == "pre_retirement":
+                await service.change(
+                    ADMIN,
+                    approval_ref="synthetic-source-policy-approval",
+                    kind="ACTIVATE",
+                    expected_epoch=1,
+                    idempotency_key="retire",
+                    reason="Synthetic retirement",
+                    policy=SourcePolicy(policy_id=policy.policy_id, revision=2),
+                )
+            else:
+                await service.change(
+                    ADMIN,
+                    approval_ref="synthetic-source-policy-approval",
+                    kind="REVOKE",
+                    expected_epoch=1,
+                    idempotency_key="revoke",
+                    reason="Synthetic revocation",
+                    revoke=(policy.rules[0].version.grant.rights_ref,),
+                )
+        expected = await service.read()
+        # A separate disposable restored database has the old approved programme.
+        # Restore control prefixes in another disposable DB; never disable immutable triggers.
+        name = "pib165_restore_" + uuid4().hex
+        with psycopg.connect(DSN, autocommit=True) as cx:
+            cx.execute(psycopg.sql.SQL("CREATE DATABASE {}").format(psycopg.sql.Identifier(name)))
+        try:
+            restored = Database(psycopg.conninfo.make_conninfo(DSN, dbname=name))
+            await restored.migrate_all(Path("migrations"))
+            from pib.bootstrap.research import install_program
+
+            await install_program(restored, config)
+            old_repo = PostgresSourcePolicies(restored)
+            if restore != "pre_enrollment":
+                await old_repo.stage(policy)
+                await old_repo.commit(first)
+            reader = SourcePolicyService(
+                old_repo, witness, service.authority, recovery_check=AsyncMock(return_value=True)
+            )
+            with pytest.raises(PolicyUnavailable):
+                await reader.read()
+            await reader.reconcile(ADMIN)
+            assert await reader.read() == expected
+            async with restored.transaction() as cx:
+                after = await (
+                    await cx.execute("SELECT fingerprint,body FROM pii.research_programs")
+                ).fetchall()
+                assert await (
+                    await cx.execute("SELECT count(*) AS n FROM pii.research_budget_operations")
+                ).fetchone() == {"n": 0}
+            assert after == original
+        finally:
+            with psycopg.connect(DSN, autocommit=True) as cx:
+                cx.execute(
+                    psycopg.sql.SQL("DROP DATABASE {} WITH (FORCE)").format(
+                        psycopg.sql.Identifier(name)
+                    )
+                )
+
+    asyncio.run(scenario())
+
+
+def test_real_versions_cas_and_immutable_tombstones(isolated_database, tmp_path):
+    async def scenario():
+        service, repo, witness, policy, config = await installed(isolated_database, tmp_path)
+        await enroll(service, policy)
+        assert await service.read() is not None
+        with pytest.raises(PolicyConflict):
+            await service.change(
+                ADMIN,
+                approval_ref="synthetic-source-policy-approval",
+                kind="ACTIVATE",
+                expected_epoch=0,
+                idempotency_key="stale",
+                reason="Stale",
+                policy=policy,
+            )
+        version = policy.rules[0].version
+        different = version.model_copy(
+            update={"grant": version.grant.model_copy(update={"host": "other.example"})}
+        )
+        from pib.tools.source_policy import SourceRule
+
+        with pytest.raises(PolicyConflict):
+            await repo.stage(
+                SourcePolicy(
+                    policy_id="other",
+                    revision=1,
+                    rules=(SourceRule(positive=True, restrictions=True, version=different),),
+                )
+            )
+        await service.change(
+            ADMIN,
+            approval_ref="synthetic-source-policy-approval",
+            kind="REVOKE",
+            expected_epoch=1,
+            idempotency_key="revoke",
+            reason="Revoke",
+            revoke=(version.grant.rights_ref,),
+        )
+        for table in [
+            "source_grant_versions",
+            "source_policy_revisions",
+            "source_policy_transitions",
+            "source_policy_revocations",
+        ]:
+            with pytest.raises(PortError):
+                async with isolated_database.transaction() as cx:
+                    await cx.execute(
+                        psycopg.sql.SQL("DELETE FROM pii.{}").format(psycopg.sql.Identifier(table))
+                    )
+        assert (await service.read()).revoked == (version.grant.rights_ref,)
+
+    asyncio.run(scenario())
+
+
+def test_policy_changes_preserve_capacity_launch_known_spend_and_uncertain_hold(
+    isolated_database, tmp_path, monkeypatch
+):
+    async def scenario():
+        from pib.persistence.research_execution import ResearchTokenCapacity
+        from tests.integration import test_research_storage
+        from tests.integration.test_integrated_research_storage import integrated_fixture
+
+        service, repo, witness, policy, config = await installed(isolated_database, tmp_path)
+        monkeypatch.setattr(test_research_storage, "DSN", isolated_database.dsn)
+        capacity = ResearchTokenCapacity(
+            program_ref=config.program.program_ref,
+            program_fingerprint=fingerprint(config.program.model_dump(mode="json")),
+            approval_ref="synthetic-token-approval",
+            expires_at=config.program.expires_at,
+            max_total_tokens=500000,
+        )
+        values, sessions, launch, _, _ = await integrated_fixture(
+            config.program, token_capacity=capacity
+        )
+        owner = values[1]
+        await sessions.reserve(owner, launch, "known-model", 0.5, "original-model-request")
+        await sessions.settle(owner, launch, "known-model", 0.25)
+        await sessions.reserve(owner, launch, "uncertain-source", 1.25, "original-source-request")
+
+        async def financial_rows():
+            async with isolated_database.transaction() as cx:
+                return {
+                    table: await (
+                        await cx.execute(
+                            psycopg.sql.SQL(
+                                "SELECT to_jsonb(r) AS record FROM pii.{} r "
+                                "ORDER BY to_jsonb(r)::text"
+                            ).format(psycopg.sql.Identifier(table))
+                        )
+                    ).fetchall()
+                    for table in (
+                        "research_programs",
+                        "research_launches",
+                        "research_budget_operations",
+                    )
+                }
+
+        original = await financial_rows()
+        await enroll(service, policy)
+        await service.change(
+            ADMIN,
+            approval_ref="synthetic-source-policy-approval",
+            kind="ACTIVATE",
+            expected_epoch=1,
+            idempotency_key="retire",
+            reason="Future retirement",
+            policy=SourcePolicy(policy_id=policy.policy_id, revision=2),
+        )
+        await service.change(
+            ADMIN,
+            approval_ref="synthetic-source-policy-approval",
+            kind="REVOKE",
+            expected_epoch=2,
+            idempotency_key="revoke",
+            reason="Explicit historical withdrawal",
+            revoke=(policy.rules[0].version.grant.rights_ref,),
+        )
+        await service.change(
+            ADMIN,
+            approval_ref="synthetic-source-policy-approval",
+            kind="ACTIVATE",
+            expected_epoch=3,
+            idempotency_key="rollback",
+            reason="Rollback does not remove revocation",
+            policy=policy,
+        )
+        assert (await service.read()).revoked == (policy.rules[0].version.grant.rights_ref,)
+        assert await financial_rows() == original
+        assert await sessions.launch(owner, launch.admission.run_ref) == launch
+        assert launch.token_capacity == capacity
+        assert await sessions.remaining_budget(owner, launch) == 6.5
+
+    asyncio.run(scenario())
+
+
+def test_concurrent_activation_and_serving_role_cannot_mutate_heads(isolated_database, tmp_path):
+    async def scenario():
+        service, repo, witness, policy, config = await installed(isolated_database, tmp_path)
+        await enroll(service, policy)
+
+        async def activate(revision):
+            return await service.change(
+                ADMIN,
+                approval_ref="synthetic-source-policy-approval",
+                kind="ACTIVATE",
+                expected_epoch=1,
+                idempotency_key="concurrent-" + str(revision),
+                reason="Concurrent activation",
+                policy=SourcePolicy(policy_id=policy.policy_id, revision=revision),
+            )
+
+        results = await asyncio.gather(activate(2), activate(3), return_exceptions=True)
+        assert len([r for r in results if not isinstance(r, Exception)]) == 1
+        assert (await service.read()).epoch == 2
+        async with isolated_database.transaction() as cx:
+            for table in (
+                "source_policy_bindings",
+                "source_policy_transitions",
+                "source_policy_revocations",
+            ):
+                row = await (
+                    await cx.execute(
+                        "SELECT has_table_privilege('pii_app',%s,'UPDATE') AS update, "
+                        "has_table_privilege('pii_app',%s,'INSERT') AS insert",
+                        ("pii." + table, "pii." + table),
+                    )
+                ).fetchone()
+                assert row == {"update": False, "insert": False}
+
+    asyncio.run(scenario())
+
+
+def test_fresh_content_commit_rechecks_policy_while_historical_permit_survives(
+    isolated_database, tmp_path
+):
+    async def scenario():
+        import httpx
+
+        from pib.adapters.postgres.research_content import inspection_permit
+        from pib.adapters.research_tools.http import (
+            ExaSearchAdapter,
+            PublicSourceInspector,
+            ResearchToolProvider,
+        )
+        from pib.application.source_policy import SourcePolicyAccess
+        from pib.bootstrap.research import AuthorizedResearchTools
+        from pib.core.errors import ErrorCategory
+        from pib.tools.research import InspectRequest
+        from tests.unit.test_research_source_tools import page, public_dns
+
+        service, repo, witness, policy, config = await installed(isolated_database, tmp_path)
+        await enroll(service, policy)
+        access = SourcePolicyAccess(service)
+        inspector = PublicSourceInspector(
+            lambda: (),
+            source_policy=access,
+            transport=httpx.MockTransport(page),
+            resolver=public_dns,
+        )
+        grant = policy.rules[0].version.grant
+        result = await inspector.inspect(
+            InspectRequest(url="https://" + grant.host + grant.path_prefix), "synthetic:admission"
+        )
+        assert result.status == "OK"
+        permit = inspection_permit(result)
+        path = tmp_path / "configuration.json"
+        path.write_text(config.model_dump_json())
+        tools = AuthorizedResearchTools(
+            ResearchToolProvider(ExaSearchAdapter(None, lambda: None), inspector),
+            None,
+            path,
+            config,
+            source_policy=access,
+        )
+        async with isolated_database.transaction() as cx:
+            await tools.check_source_admission(cx, permit)
+        await service.change(
+            ADMIN,
+            kind="ACTIVATE",
+            expected_epoch=1,
+            idempotency_key="retire-inflight",
+            approval_ref="synthetic-source-policy-approval",
+            reason="Retire before new content commits",
+            policy=SourcePolicy(policy_id=policy.policy_id, revision=2),
+        )
+        # A source receipt in flight may not grandfather a new durable admission.
+        with pytest.raises(PortError) as error:
+            async with isolated_database.transaction() as cx:
+                await tools.check_source_admission(cx, permit)
+        assert error.value.error.category == ErrorCategory.AUTHORIZATION_DENIED
+        # The same exact version remains valid for content already committed earlier.
+        await tools.check_stored_source(permit)
+        witness.directory.joinpath("head.json").unlink()
+        with pytest.raises(PortError) as error:
+            await tools.check_stored_source(permit)
+        assert error.value.error.category == ErrorCategory.PERSISTENCE_UNAVAILABLE
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("outcome", ["known", "ambiguous"])
+def test_policy_epoch_does_not_rewrite_or_redispatch_original_model_operation(
+    isolated_database, tmp_path, outcome
+):
+    async def scenario():
+        from pib.core.research_review import ResearchReviewResponse
+        from pib.identity.models import Principal
+        from pib.model.models import ModelResponse, ModelUsage
+        from tests.integration.test_model_capacity_runtime import prepared
+        from tests.integration.test_openai_adapter import request
+
+        service, repo, witness, policy, config = await installed(isolated_database, tmp_path)
+        await enroll(service, policy)
+
+        class Provider:
+            calls = 0
+
+            async def generate(self, req, output_type):
+                self.calls += 1
+                if outcome == "ambiguous":
+                    raise TimeoutError("Synthetic unknown provider outcome")
+                return ModelResponse(
+                    output={"verdict": "ACCEPT", "summary": "Synthetic review"},
+                    provider="fixture",
+                    model="fixture",
+                    usage=ModelUsage(input_tokens=20, output_tokens=10),
+                )
+
+        provider = Provider()
+        owner = Principal(user_id="synthetic-model-owner", tenant_id=ADMIN.tenant_id)
+        operations, start, gateway = await prepared(isolated_database, owner, provider)
+        req = request()
+        if outcome == "ambiguous":
+            with pytest.raises(PortError):
+                await gateway.generate(req, ResearchReviewResponse)
+        else:
+            await gateway.generate(req, ResearchReviewResponse)
+        original = await operations.operation(owner, start.agent_run_id, req.operation_ref)
+        assert provider.calls == 1
+        await service.change(
+            ADMIN,
+            kind="ACTIVATE",
+            expected_epoch=1,
+            idempotency_key="after-model",
+            approval_ref="synthetic-source-policy-approval",
+            reason="Policy update after original model operation",
+            policy=SourcePolicy(policy_id=policy.policy_id, revision=2),
+        )
+        # Restart the gateway from the same durable identities, not a new operation.
+        from pib.runtime.model import DurableModelGateway
+
+        resumed = DurableModelGateway(
+            provider=provider,
+            repository=operations,
+            principal=owner,
+            agent_run_id=start.agent_run_id,
+            conversation_id=gateway.conversation_id,
+            versions=gateway.versions,
+            telemetry=gateway.telemetry,
+            input_token_price_usd=gateway.input_token_price_usd,
+            output_token_price_usd=gateway.output_token_price_usd,
+            output_capacity_policy=gateway.output_capacity_policy,
+        )
+        if outcome == "ambiguous":
+            with pytest.raises(PortError):
+                await resumed.generate(req, ResearchReviewResponse)
+        else:
+            await resumed.generate(req, ResearchReviewResponse)
+        assert await operations.operation(owner, start.agent_run_id, req.operation_ref) == original
+        assert provider.calls == 1
+
+    asyncio.run(scenario())

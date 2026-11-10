@@ -1,9 +1,16 @@
 # Issue #165 Phase 2 design checkpoint
 
-**Status: contract drafted; awaiting review; structural implementation not started.**
+**Status: design checkpoint approved; isolated implementation and testing authorized.**
 Recorded 10 November 2026. Baseline `14698431a3d81fec86c6d4aba76a15c85039f92f`.
 The owner authorized Phase 2 subject to a design checkpoint, explicitly requiring
 review of the lifecycle/activation contract before structural implementation.
+
+The [follow-up review](https://github.com/suyog19/personalized-information-brief/pull/166#pullrequestreview-5843554067)
+approved revised contract commit `1c291d6dc6625afc584523d761e18580a1dbe6af` on
+10 November 2026. The owner then explicitly instructed GO for Phase 2 implementation
+and deterministic testing in the session. The earlier HOLD below is retained as
+review history, superseded for the design checkpoint only. See the
+[implementation evidence](issue-165-implementation.md) for actual results and gaps.
 
 Review target: [Source-policy activation and lifecycle v0.1](../contracts/source-policy-lifecycle-v0.1.md).
 This design follows the [consolidated issue proposal](https://github.com/suyog19/personalized-information-brief/issues/165#issuecomment-6769487877).
@@ -68,8 +75,9 @@ remains the register: RES-03 (row 19), PLT-04 (row 71), RES-01 (row 17) and RES-
 (row 24) are the primary mappings. RES-02 and RES-06 cover discovery independence
 and review attribution. No workbook status is promoted by this design.
 
-All candidate results below are **PLANNED / NOT RUN**. Listed tests are proposed
-verification evidence, not existing test names or passing results. Use controlled
+The matrix below records the **original verification plan**, not a blanket pass.
+Actual implemented tests/results and remaining gaps are mapped in the linked
+implementation evidence. Listed methods were proposed at the checkpoint. Use controlled
 transports/model fixtures; no paid calls or Holdout inspection.
 
 | ID / capability | Setup and sequence | Required / prohibited result | Planned verification and evidence |
@@ -164,7 +172,7 @@ This is **not independent review** and does not pass Gate A by itself.
 | Receipt precedes permit; race could grandfather uncommitted content. | Explicit commit fence and exact source-receipt attribution; no lock across I/O. | Pending Product & Platform review. |
 | Archive could become indefinite retention of private data. | Only source authority metadata, no passages/user exports; existing privacy/retention and restore barriers apply. | Pending privacy review. |
 
-Gate A is **NOT READY: targeted revision review pending**, not a finding that
+At the initial checkpoint Gate A was **NOT READY: targeted revision review pending**, not a finding that
 implementation is already permitted. The initial checkpoint review identified
 only the independent-witness clarification as blocking. That gap is addressed
 in this revision for review, not silently delegated to a later coder or treated
@@ -196,7 +204,7 @@ checkpoint is explicitly required by the user's Phase 2 authorization and QA sta
 
 ## Checkpoint verification and subsequent work
 
-This change is documentation only. The repository link/credential-pattern integrity
+The initial checkpoint change was documentation only. The repository link/credential-pattern integrity
 check, focused link validation and `git diff --check` are the relevant current
 checks; record actual commands/results in the draft PR. No runtime, integration,
 browser, lint/type/frontend or semantic result is claimed for unimplemented code.

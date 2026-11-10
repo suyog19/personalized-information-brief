@@ -346,6 +346,22 @@ def live_authority_digest(root: Path, tag: str, *, fresh: bool = False) -> str:
         "-m",
         "pib.bootstrap.cloud_live",
     ]
+    witness = os.environ.get("PIB_SOURCE_POLICY_WITNESS_HOST")
+    if witness:
+        selected = Path(witness)
+        if (
+            not selected.is_absolute()
+            or selected.is_symlink()
+            or selected.resolve(strict=True) != selected
+            or selected == root
+            or root in selected.parents
+            or any(c in witness for c in (",", "\n", "\r"))
+        ):
+            raise ValueError(
+                "Independent source witness must be outside restored application state"
+            )
+        command[2:2] = ["--mount", f"type=bind,src={selected},dst=/source-policy-witness,readonly"]
+        command.extend(["--source-policy-witness", "/source-policy-witness"])
     if fresh:
         if {p.name for p in (root / "research").iterdir()} != {
             "cloud-live-authority.json",

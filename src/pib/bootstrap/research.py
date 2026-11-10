@@ -25,6 +25,8 @@ from pib.adapters.postgres.research_content import (
     SourceDependency,
 )
 from pib.adapters.postgres.research_execution import PostgresResearchSessions
+from pib.adapters.postgres.runtime import Connection
+from pib.adapters.postgres.source_policy import PostgresSourcePolicies
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
 from pib.adapters.postgres.workbench import PostgresConversationHistory
 from pib.adapters.postgres.world import PostgresWorldRepository
@@ -43,13 +45,16 @@ from pib.adapters.research_tools.web_portfolio import (
     PerplexitySearchDiscoveryAdapter,
 )
 from pib.adapters.secrets.configuration import configured_secret_store
+from pib.adapters.source_policy_witness import FileSourcePolicyWitness
 from pib.agents.research.models import ResearchSourceScope
 from pib.application.attention import AttentionIntelligence
+from pib.application.capabilities import CapabilitySettings
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.provider_credentials import SecretStore, SecretUnavailable
 from pib.application.research_history import ResearchHistory
 from pib.application.services.briefs import BriefApplicationService
 from pib.application.services.research import ResearchApplicationService
+from pib.application.source_policy import SourcePolicyAccess, SourcePolicyService
 from pib.application.user_understanding import PrivacyReview
 from pib.application.world import WorldKnowledge
 from pib.bootstrap.durable_runtime import DurableApplication
@@ -75,9 +80,18 @@ from pib.tools.discovery import DiscoveryAdapter, DiscoveryCapability
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.provider_authority import ProviderDiscoveryAuthority
 from pib.tools.research import DiscoveryRightsGrant, SourceRightsGrant
+from pib.tools.source_policy import (
+    PolicyUnavailable,
+    SourceAccessObservation,
+    SourcePolicy,
+    SourcePolicyAuthority,
+)
 
 
 class ResearchConfiguration(Contract):
+    source_policy: SourcePolicyAuthority | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     program: ResearchProgram
     token_capacity: ResearchTokenCapacity | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -105,6 +119,13 @@ class ResearchConfiguration(Contract):
     def capacity_binding(self) -> "ResearchConfiguration":
         if self.token_capacity is not None:
             self.token_capacity.limits_for(self.program)
+        if self.source_policy is not None and (
+            self.source_policy.programme_ref != self.program.program_ref
+            or self.source_policy.programme_fingerprint
+            != fingerprint(self.program.model_dump(mode="json"))
+            or self.source_policy.baseline_digest != self.program.source_policy_ref
+        ):
+            raise ValueError("Source policy must bind the unchanged original programme")
         return self
 
     def same_core(self, other: "ResearchConfiguration") -> bool:
@@ -181,9 +202,11 @@ class AuthorizedResearchTools:
         configuration: ResearchConfiguration,
         controls: PostgresOperatorProviderControls | None = None,
         secret_store: SecretStore | None = None,
+        source_policy: SourcePolicyAccess | None = None,
     ) -> None:
         self.controls = controls
         self.secret_store = secret_store
+        self.source_policy = source_policy
         self.provider, self.sessions = provider, sessions
         self.path, self.configuration = configuration_path, configuration
         self._eligible: ContextVar[frozenset[str]] = ContextVar(
@@ -192,6 +215,8 @@ class AuthorizedResearchTools:
         )
 
     async def refresh(self) -> None:
+        if self.source_policy is not None:
+            await self._policy_ready()
         if self.controls is not None:
             eligible = set()
             for row in await self.controls.eligible():
@@ -208,9 +233,93 @@ class AuthorizedResearchTools:
     def ready(self) -> bool:
         try:
             current = load_research_configuration(self.path)
+            if self.source_policy is not None:
+                self.source_policy.state()
             return self.configuration.same_core(current) and current.valid()
-        except (OSError, ValueError):
+        except (OSError, ValueError, PolicyUnavailable):
             return False
+
+    async def _policy_ready(self) -> None:
+        if self.source_policy is None:
+            return
+        try:
+            await self.source_policy.verify()
+        except PolicyUnavailable:
+            raise fail(ErrorCategory.PERSISTENCE_UNAVAILABLE, "SOURCE_POLICY_UNAVAILABLE") from None
+
+    async def source_access(self, settings: CapabilitySettings) -> SourceAccessObservation:
+        await self._policy_ready()
+        state = self.source_policy.state() if self.source_policy else None
+        return SourceAccessObservation(
+            settings_version=settings.version,
+            observed_at=utc_now(),
+            public_fetch=settings.allow_fetch_all_public,
+            public_inspect=settings.allow_inspect_all_public,
+            public_store=settings.allow_store_all_public,
+            readiness="CURRENT" if self.ready() else "UNAVAILABLE",
+            policy_id=state.policy.policy_id if state else None,
+            policy_revision=state.policy.revision if state else None,
+            activation_epoch=state.epoch if state else None,
+            policy_digest=state.policy.digest if state else None,
+            catalogue="NOT_ENUMERATED"
+            if all(
+                (
+                    settings.allow_fetch_all_public,
+                    settings.allow_inspect_all_public,
+                    settings.allow_store_all_public,
+                )
+            )
+            else "BOUNDED_LOCATORS",
+        )
+
+    def access_scopes(self) -> tuple[ResearchSourceScope, ...]:
+        """New context only: expose partial grants as operation-specific locator hints."""
+        if not self.ready():
+            return ()
+        state = self.source_policy.state() if self.source_policy else None
+        sources = (
+            tuple(
+                r.version.grant
+                for r in state.policy.rules
+                if r.positive and r.version.grant.rights_ref not in state.revoked
+            )
+            if state
+            else self.configuration.source_rights
+        )
+        result = []
+        for grant in sources:
+            if (
+                grant.expires_at <= utc_now()
+                or grant.retention_until <= utc_now()
+                or not (grant.allow_fetch or grant.allow_retain)
+                or not grant.attribution_notice
+                or not (grant.license_url or grant.acquisition_origin == "CONTROLLED_FIXTURE")
+            ):
+                continue
+            operations = tuple(
+                op
+                for op, allowed in (
+                    ("fetch", grant.allow_fetch),
+                    ("inspect", grant.allow_fetch),
+                    ("store", grant.allow_retain),
+                    ("display", grant.allow_display),
+                )
+                if allowed
+            )
+            result.append(
+                ResearchSourceScope(
+                    scope_ref=grant.rights_ref,
+                    rights_ref=grant.rights_ref,
+                    license_ref=str(grant.license_url or grant.rights_ref),
+                    url_prefix="https://" + grant.host + grant.path_prefix,
+                    entrypoints=("https://" + grant.host + grant.path_prefix,),
+                    description="Exact original URL only."
+                    if grant.path_exact
+                    else "Explicit source-path grant; runtime restrictions still apply.",
+                    allowed_operations=operations,
+                )
+            )
+        return tuple(result[:50])
 
     def discovery_catalog(self) -> tuple[DiscoveryCapability, ...]:
         if not self.ready() or self.provider is None:
@@ -237,7 +346,8 @@ class AuthorizedResearchTools:
             timeout_seconds=min(60, self.configuration.program.limits.operation_timeout_seconds),
         )
 
-    def check_stored_source(self, permit: SourceDependency) -> None:
+    async def check_stored_source(self, permit: SourceDependency) -> None:
+        await self._policy_ready()
         if not self.ready():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED)
         try:
@@ -250,10 +360,79 @@ class AuthorizedResearchTools:
         except SourceDenied:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED) from None
 
+    async def check_source_admission(self, cx: Connection, permit: SourceDependency) -> None:
+        if self.source_policy is None:
+            return
+        try:
+            service = self.source_policy.service
+            with service.witness.guard():
+                state = service.witness.state()
+                # Commit linearizes with activation; no lock is held across source I/O.
+                await cx.execute("SELECT pg_advisory_xact_lock_shared(710165)")
+                row = await (
+                    await cx.execute(
+                        "SELECT digest FROM pii.source_policy_bindings WHERE program_ref=%s",
+                        (service.authority.programme_ref,),
+                    )
+                ).fetchone()
+                if (row["digest"] if row else None) != (state.digest if state else None):
+                    raise PolicyUnavailable("Source policy differs at content commitment")
+                if state is not None:
+                    if len(permit.operation_permissions) != 3 * len(permit.source_lineage):
+                        raise PolicyUnavailable("Missing source-policy operation permissions")
+                    active = {
+                        r.version.grant.rights_ref
+                        for r in state.policy.rules
+                        if r.positive and r.version.grant.rights_ref not in state.revoked
+                    }
+                    for permission in permit.operation_permissions:
+                        if permission.source_policy is None:
+                            raise PolicyUnavailable("Missing source-policy admission attribution")
+                        stamp = permission.source_policy
+                        admission = await (
+                            await cx.execute(
+                                "SELECT body->'state'->'policy' AS policy "
+                                "FROM pii.source_policy_transitions "
+                                "WHERE program_ref=%s AND epoch=%s",
+                                (service.authority.programme_ref, stamp.epoch),
+                            )
+                        ).fetchone()
+                        admitted_policy = (
+                            SourcePolicy.model_validate(admission["policy"]) if admission else None
+                        )
+                        if (
+                            admitted_policy is None
+                            or admitted_policy.digest != stamp.digest
+                            or admitted_policy.policy_id != stamp.policy_id
+                            or admitted_policy.revision != stamp.revision
+                        ):
+                            raise PolicyUnavailable("Original source-policy admission differs")
+                        if (
+                            permission.basis == "SOURCE_RIGHTS"
+                            and permission.authorization_ref not in active
+                        ):
+                            raise SourceDenied(
+                                "Admitted source grant retired before content commitment"
+                            )
+        except PolicyUnavailable:
+            raise fail(ErrorCategory.PERSISTENCE_UNAVAILABLE, "SOURCE_POLICY_UNAVAILABLE") from None
+        except SourceDenied:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED) from None
+
     def catalog(self) -> tuple[bool, tuple[ResearchSourceScope, ...]]:
         if not self.ready():
             return False, ()
         now = utc_now()
+        state = self.source_policy.state() if self.source_policy else None
+        sources = (
+            tuple(
+                r.version.grant
+                for r in state.policy.rules
+                if r.positive and r.version.grant.rights_ref not in state.revoked
+            )
+            if state
+            else self.configuration.source_rights
+        )
         scopes = tuple(
             ResearchSourceScope(
                 scope_ref=source.rights_ref,
@@ -265,7 +444,7 @@ class AuthorizedResearchTools:
                 if source.path_exact
                 else "Approved original-source path scope.",
             )
-            for source in self.configuration.source_rights
+            for source in sources
             if source.expires_at > now
             and source.retention_until > now
             and source.allow_fetch
@@ -276,6 +455,7 @@ class AuthorizedResearchTools:
         return bool(self.discovery_catalog()), scopes
 
     async def execute(self, request: ToolRequest) -> ToolResponse:
+        await self._policy_ready()
         if not self.ready():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_RIGHTS_CONFIGURATION_REVOKED")
         if request.tool_name != "research.inspect":
@@ -292,6 +472,7 @@ class AuthorizedResearchTools:
         return response
 
     async def revalidate(self, request: ToolRequest, response: ToolResponse) -> None:
+        await self._policy_ready()
         if not self.ready():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_RIGHTS_CONFIGURATION_REVOKED")
         if request.tool_name != "research.inspect":
@@ -304,6 +485,7 @@ class AuthorizedResearchTools:
             ) from None
 
     async def revalidate_evidence(self, principal: Principal, run_ref: str) -> None:
+        await self._policy_ready()
         if not self.ready():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_RIGHTS_CONFIGURATION_REVOKED")
         await self.sessions.retained_record(principal, run_ref)
@@ -342,6 +524,7 @@ class AuthorizedResearchTools:
             ) from None
 
     async def revalidate_brief(self, brief: PublishedBrief) -> None:
+        await self._policy_ready()
         # Pure current grant checks. Never fetch new evidence or read a revoked run.
         if not self.ready() or brief.expires_at <= utc_now():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_CONFIGURATION_UNAVAILABLE")
@@ -558,6 +741,7 @@ def compose_research(
         provider.discovery["research.search"] = ResolvingDiscoveryAdapter(
             provider.search, "exa", store, controls
         )
+    policy_authority = getattr(configuration, "source_policy", None)
     tools = AuthorizedResearchTools(
         provider,
         sessions,
@@ -565,7 +749,22 @@ def compose_research(
         configuration,
         controls=controls,
         secret_store=store if dynamic_credentials else None,
+        source_policy=(
+            SourcePolicyAccess(
+                SourcePolicyService(
+                    PostgresSourcePolicies(application.database),
+                    FileSourcePolicyWitness(
+                        Path(os.environ.get("PIB_SOURCE_POLICY_WITNESS", "")),
+                        policy_authority,
+                    ),
+                    policy_authority,
+                )
+            )
+            if policy_authority is not None
+            else None
+        ),
     )
+    provider.inspection.source_policy = tools.source_policy
     versions = research_versions(configuration.program)
     if configured_authority:
         versions = versions.model_copy(
@@ -583,6 +782,7 @@ def compose_research(
     sessions.source_storage_check = tools.check_stored_source
     operations = PostgresResearchRuntimeRepository(application.database, versions)
     operations.source_check = tools.check_stored_source
+    operations.source_admission_check = tools.check_source_admission
     runtime = RuntimeService(
         trace_service=execution_trace_service(application.database),
         repository=operations,
