@@ -136,7 +136,7 @@ fenced event lookup and bounded hashes in an existing event (maximum 50 keys ins
 the existing 16 KiB event bound); replay avoids another insertion and reuses exact
 metadata. No timeline/event or financial limit was raised. Per-action snapshot
 lookup latency is additional to the isolated policy-read measurement above;
- old-version lookup is keyed, recovery scans
+old-version lookup is keyed, recovery scans
 journal history only when explicitly invoked. Retained cumulative revocations/history
 must remain operationally manageable; malformed/oversized authority fails closed.
 
@@ -200,19 +200,30 @@ for real UID tests. No DEV source, state, session or volume was adopted.
 - Native Linux unit/evaluation/cloud at `8442b6d`: **4,059 passed, 3 Windows-only
   skips, 22 warnings, 31 subtests passed**, 128.86 s. A preceding clean-clone run
   at `78cdb81` passed 4,055 with the same three platform skips.
-- Later Windows unit/evaluation/cloud checkpoint: **3,902 passed, 162 platform/
-  prerequisite skips, 22 warnings, 27 subtests passed**, 95.45 s. This preceded the
-  final durable-action snapshot addition; latest-head checks are recorded in the PR.
+- Final clean native clone at implementation commit `89b810a6c97e4e34ef81af5066c88edb0eefd385`:
+  Ruff check/format pass (1,667 Python files), mypy passes (315 source files).
+  `python -m pytest -q tests/unit tests/evaluation tests/cloud` completed with
+  **4,066 passed, 1 failed, 3 Windows-only skips, 22 warnings, 31 subtests passed**,
+  84.19 s. The failure was
+  `test_evidence_gap_recovery::test_single_pass_persists_across_serialized_resumption_and_never_restarts[v0.2-finish-0]`,
+  returning `RESEARCH_OUTPUT_INVALID`. An immediate isolated rerun of its whole
+  module passed all 26 tests; 40 diagnostic repetitions of the failing case also
+  passed without reproducing it or establishing its cause. This remains an unresolved intermittent outcome;
+  the broad run is not green and its failure is retained, not superseded by retries.
+- Later Windows unit/evaluation/cloud checkpoint: **3,907 passed, 163 platform/
+  prerequisite skips, 22 warnings, 27 subtests passed**, 94.92 s. This includes the
+  durable-action snapshot addition; final committed Linux checks are recorded below.
 - Actual source-policy PostgreSQL restore/content/funding/model/tool replay and
   contention partition: **14 passed**, including literal `pg_dump`/`pg_restore`
   into separate new databases, restored configurations with no new policy field,
   unchanged original funding, unknown holds, actual serving-role grants after
   repeated bootstrap, and exact retained action metadata/ModelRequest reconstruction.
 - POSIX source-policy/witness/cloud plus unchanged cloud funding checks: **41 passed**
-  at the preceding combined checkpoint. Root/UID and application-role checks are
+  in 46.08 s on the implementation committed as `89b810a`. Root/UID and application-role checks are
   also included explicitly in the existing hosted PostgreSQL job so normal runner
   privilege skips cannot substitute for this evidence.
-- Focused model context/review/correction/gap recovery and privacy cases pass, with
+- Focused model context/review/correction/gap recovery and privacy partition:
+  **219 passed**, 4.19 s, with
   actual context-builder requests and equal call counts. Interrupted admission
   retains byte-identical requests across flag/policy changes; fresh actions read
   current state. Snapshot fingerprints fit the unchanged event bound with 50 large
@@ -223,11 +234,11 @@ The extended native PostgreSQL run (excluding the two Docker-only handoff/upgrad
 modules) completed with **578 passed, 5 failed, 16 prerequisite skips**, 674.87 s.
 It is not a green integration result. Failures were:
 
-1. `test_execution_trace_postgres::test_source_deadline_before_run_expiry_denies_and_physically_purges_trace_copy` ? expiry assertion retained COMPLETE.
-2. `test_product_knowledge_journey::test_background_failure_and_revocation_during_learning_cannot_resurrect[learning-consent]` ? existing source-age admission rejected the fixture.
-3. `test_provider_administration_privileges::test_actual_bootstrap_repairs_table_column_and_public_grants_on_rerun` ? its MAINTAIN privilege probe requires PostgreSQL 17; the local task server is 16.15.
-4. `test_standard_consent::test_persisted_consent_controls_admission_without_turn_flag[True-True]` ? existing source-age admission rejected the fixture.
-5. `test_world_knowledge::test_source_withdrawal_hides_and_purges_all_derived_knowledge_and_research[expire]` ? expiry assertion retained a World revision.
+1. `test_execution_trace_postgres::test_source_deadline_before_run_expiry_denies_and_physically_purges_trace_copy`: expiry assertion retained COMPLETE.
+2. `test_product_knowledge_journey::test_background_failure_and_revocation_during_learning_cannot_resurrect[learning-consent]`: existing source-age admission rejected the fixture.
+3. `test_provider_administration_privileges::test_actual_bootstrap_repairs_table_column_and_public_grants_on_rerun`: its MAINTAIN privilege probe requires PostgreSQL 17; the local task server is 16.15.
+4. `test_standard_consent::test_persisted_consent_controls_admission_without_turn_flag[True-True]`: existing source-age admission rejected the fixture.
+5. `test_world_knowledge::test_source_withdrawal_hides_and_purges_all_derived_knowledge_and_research[expire]`: expiry assertion retained a World revision.
 
 No source-policy-specific test failed in that run. Existing expiry/consent guards
 were preserved, not relaxed to make fixtures pass. Latest isolated reruns and hosted
@@ -239,8 +250,8 @@ Real Dapr 1.18.4/PostgreSQL with synthetic providers completed **174 passed, 3 f
 fixed-revision rerun; the other two cases also failed on unchanged baseline
 `14698431a3d81fec86c6d4aba76a15c85039f92f` in a separate native worktree/database:
 
-- `test_final_brief_workflow::test_durable_final_composition_history_and_withholding[correction-attention-world]` ? baseline structured-output failure; candidate rerun had no evaluation event.
-- `test_integrated_research_workflow::test_api_research_qualified_and_material_review_veto[partial-gap-v2]` ? baseline and candidate rerun both returned unavailable at launch.
+- `test_final_brief_workflow::test_durable_final_composition_history_and_withholding[correction-attention-world]`: baseline structured-output failure; candidate rerun had no evaluation event.
+- `test_integrated_research_workflow::test_api_research_qualified_and_material_review_veto[partial-gap-v2]`: baseline and candidate rerun both returned unavailable at launch.
 
 These are unresolved broader-suite outcomes, not a full Dapr pass or proof that all
 failure manifestations have the same cause. The excluded failure-injection cases
