@@ -1,6 +1,6 @@
 **10 November 2026: source-policy lifecycle candidate (#165).** Application-owned
 source authority now supports immutable grant versions/manifests, an active programme
-binding, append-only transitions and revocation tombstones in PostgreSQL (0060).
+binding, append-only transitions and revocation tombstones in PostgreSQL (0060/0061).
 An independently retained root-owned POSIX journal witnesses prepare/commit outside
 application restores; missing/pending/mismatched authority fails closed. The serving
 role can read or stage, while an authenticated operator alone advances active

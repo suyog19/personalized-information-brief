@@ -118,3 +118,156 @@ def test_partial_grant_hints_describe_only_the_allowed_operations(tmp_path):
     assert len(scopes) == 1
     assert scopes[0].allowed_operations == ("fetch", "inspect")
     assert tools.catalog()[1] == ()  # Legacy context remains unchanged.
+
+
+@pytest.mark.parametrize("public", [False, True])
+def test_actual_context_builder_serializes_access_and_binds_independent_review(
+    monkeypatch, tmp_path, public
+):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from tests.unit.test_research_dialogue_execution import fixture, runtime_record
+
+    async def scenario():
+        execution, launch, history, authorization, model, sessions, observations = fixture(
+            monkeypatch
+        )
+        config = configuration()
+        path = tmp_path / "configuration.json"
+        path.write_text(config.model_dump_json())
+        tools = AuthorizedResearchTools(None, None, path, config)
+        execution.tools.source_access = tools.source_access
+        execution.tools.access_scopes = tools.access_scopes
+        execution.tools.catalog = tools.catalog
+        execution.capabilities = SimpleNamespace(
+            current=AsyncMock(
+                return_value=CapabilitySettings(
+                    allow_fetch_all_public=public,
+                    allow_inspect_all_public=public,
+                    allow_store_all_public=public,
+                )
+            )
+        )
+        start = launch.start.model_copy(
+            update={
+                "versions": launch.start.versions.model_copy(
+                    update={
+                        "capability_versions": {
+                            **launch.start.versions.capability_versions,
+                            "research-source-access": "v0.1",
+                        }
+                    }
+                )
+            }
+        )
+        launch = launch.model_copy(update={"start": start})
+        sessions.value = launch
+        record = await runtime_record(execution, launch, observations)
+        result = await execution.step(record)
+        assert result.result_ref and sessions.finished
+        assert len(model.calls) == 3  # Existing decision, synthesis, independent review.
+        decision, synthesis, review = [json.loads(r.input_json) for r in model.calls]
+        assert decision["source_access"]["public_fetch"] is public
+        assert synthesis["source_access"] == decision["source_access"]
+        assert bool(decision["source_scopes"]) is not public
+        assert review["investigation"]["source_access"] == decision["source_access"]
+        assert model.calls[0].prompt_version.endswith("-source-access-v0.1")
+
+    asyncio.run(scenario())
+
+
+async def _bind_new_access(execution, record, sessions, tmp_path):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    config = configuration()
+    path = tmp_path / "configuration.json"
+    path.write_text(config.model_dump_json())
+    tools = AuthorizedResearchTools(None, None, path, config)
+    execution.tools.source_access = tools.source_access
+    execution.tools.access_scopes = tools.access_scopes
+    execution.tools.catalog = tools.catalog
+    settings = await execution.capabilities.current()
+    execution.capabilities = SimpleNamespace(
+        current=AsyncMock(
+            return_value=settings.model_copy(
+                update={
+                    "allow_fetch_all_public": True,
+                    "allow_inspect_all_public": True,
+                    "allow_store_all_public": True,
+                }
+            )
+        )
+    )
+    start = sessions.value.start
+    versions = start.versions.model_copy(
+        update={
+            "capability_versions": {
+                **start.versions.capability_versions,
+                "research-source-access": "v0.1",
+            }
+        }
+    )
+    data = dict(start.input)
+    if "research_capabilities" in data:
+        pinned = data["research_capabilities"]
+        data["research_capabilities"] = {
+            **pinned,
+            "versions": {**pinned["versions"], "research-source-access": "v0.1"},
+        }
+    sessions.value = sessions.value.model_copy(
+        update={"start": start.model_copy(update={"versions": versions, "input": data})}
+    )
+    return record.model_copy(
+        update={"snapshot": record.snapshot.model_copy(update={"versions": versions})}
+    )
+
+
+@pytest.mark.parametrize("pathway", ["correction", "gap"])
+def test_serialized_correction_and_gap_resumption_keep_access_without_extra_model_stage(
+    monkeypatch, tmp_path, pathway
+):
+    async def scenario():
+        from tests.unit.test_bounded_research_correction import bounded
+        from tests.unit.test_evidence_gap_recovery import configured
+
+        counts = []
+        for enabled in (False, True):
+            if pathway == "correction":
+                execution, record, sessions, model = await bounded(monkeypatch)
+            else:
+                execution, record, sessions, model, _ = await configured(monkeypatch, "finish")
+            if enabled:
+                record = await _bind_new_access(execution, record, sessions, tmp_path)
+            first = await execution.step(record)
+            assert first.result_ref is None
+            result = first
+            for _ in range(6):
+                record = record.model_copy(
+                    update={"working_state": json.loads(json.dumps(result.working_state))}
+                )
+                result = await execution.step(record)
+                if result.result_ref:
+                    break
+            assert result.result_ref and sessions.finished
+            counts.append(len(model.calls))
+            if enabled:
+                requests = [call[0] if isinstance(call, tuple) else call for call in model.calls]
+                payloads = [json.loads(request.input_json) for request in requests]
+                for payload in payloads:
+                    access = payload.get("source_access") or payload.get("investigation", {}).get(
+                        "source_access"
+                    )
+                    assert access is not None and access["public_fetch"] is True
+                assert any(
+                    (
+                        p.get("correction_feedback")
+                        if pathway == "correction"
+                        else p.get("gap_recovery")
+                    )
+                    for p in payloads
+                )
+        assert counts[0] == counts[1]
+
+    asyncio.run(scenario())

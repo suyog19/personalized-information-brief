@@ -1,5 +1,5 @@
 **10 November 2026: #165 Phase 2 source implementation.** The revised design was
-approved at `1c291d6`; additive migration 0060, immutable grant/policy versions,
+approved at `1c291d6`; additive migrations 0060/0061, immutable grant/policy versions,
 explicit operator activation, retirement versus revocation and independent restore
 witness checks are implemented on the feature branch. New research contexts reflect
 the three actual public-source flags and omit routine locators when all are ON.

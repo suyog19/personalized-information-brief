@@ -806,7 +806,7 @@ an outage. The Admin API exposes scoped read and non-operative staging only;
 there is no serving activation endpoint and no new Admin UI.
 
 Do not downgrade an enrolled installation to a witness-unaware binary. Preserve
-migration 0060 and all journal/archive history. Rollback uses a new activation epoch;
+migrations 0060/0061 and all journal/archive history. Rollback uses a new activation epoch;
 it cannot undo historical revocation. Review the
 [implementation evidence and release gaps](../implementation/issue-165-implementation.md)
 before any enrollment. No live enrollment, NOAA retirement, configuration/flag change,

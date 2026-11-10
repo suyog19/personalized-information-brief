@@ -295,6 +295,11 @@ def test_concurrent_activation_and_serving_role_cannot_mutate_heads(isolated_dat
     async def scenario():
         service, repo, witness, policy, config = await installed(isolated_database, tmp_path)
         await enroll(service, policy)
+        from pib.bootstrap.local_dev import migrate_database
+
+        # Actual startup reapplies broad grants; migration-only revokes are insufficient.
+        await migrate_database(isolated_database, migrations_directory=Path("migrations"))
+        await migrate_database(isolated_database, migrations_directory=Path("migrations"))
 
         async def activate(revision):
             return await service.change(
@@ -324,6 +329,14 @@ def test_concurrent_activation_and_serving_role_cannot_mutate_heads(isolated_dat
                     )
                 ).fetchone()
                 assert row == {"update": False, "insert": False}
+            app = Database(psycopg.conninfo.make_conninfo(isolated_database.dsn, user="pii_app"))
+        assert await PostgresSourcePolicies(app).current(service.authority.programme_ref)
+        await PostgresSourcePolicies(app).stage(
+            SourcePolicy(policy_id="synthetic-staged-only", revision=1)
+        )
+        with pytest.raises(PortError):
+            async with app.transaction() as cx:
+                await cx.execute("DELETE FROM pii.source_policy_bindings")
 
     asyncio.run(scenario())
 
@@ -466,5 +479,57 @@ def test_policy_epoch_does_not_rewrite_or_redispatch_original_model_operation(
             await resumed.generate(req, ResearchReviewResponse)
         assert await operations.operation(owner, start.agent_run_id, req.operation_ref) == original
         assert provider.calls == 1
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("crash", ["tool.reserved", "tool.received", "tool.succeeded"])
+def test_tool_crash_recovery_after_epoch_change_preserves_receipt_and_unknown_exposure(
+    isolated_database, tmp_path, monkeypatch, crash
+):
+    async def scenario():
+        from pib.adapters.postgres.runtime import PostgresRuntimeRepository
+        from tests.integration import test_research_storage as storage
+        from tests.integration.test_research_runtime import (
+            Provider,
+            Telemetry,
+            client,
+            prepared,
+            request,
+        )
+
+        service, repo, witness, policy, config = await installed(isolated_database, tmp_path)
+        await enroll(service, policy)
+        monkeypatch.setattr(storage, "DSN", isolated_database.dsn)
+        values, operations, versions = await prepared()
+        provider = Provider()
+        tool = client(values, operations, versions, provider, telemetry=Telemetry(crash))
+        with pytest.raises(RuntimeError, match="synthetic process failure"):
+            await tool.execute(request())
+        owner, run_ref = values[1], values[5].runtime_run_ref
+        original = await operations.operation(owner, run_ref, request().operation_ref)
+        assert original is not None
+        before = await operations.get(owner, run_ref)
+        count = provider.calls
+        await service.change(
+            ADMIN,
+            kind="ACTIVATE",
+            expected_epoch=1,
+            idempotency_key="after-tool-crash",
+            approval_ref="synthetic-source-policy-approval",
+            reason="Epoch change while original tool receipt or charge is unresolved",
+            policy=SourcePolicy(policy_id=policy.policy_id, revision=2),
+        )
+        resumed = client(
+            values, PostgresRuntimeRepository(isolated_database, versions), versions, provider
+        )
+        if crash == "tool.succeeded":
+            assert (await resumed.execute(request())).cost_usd == 0.01
+        else:
+            with pytest.raises(PortError):
+                await resumed.execute(request())
+        assert provider.calls == count
+        assert await operations.operation(owner, run_ref, request().operation_ref) == original
+        assert await operations.get(owner, run_ref) == before
 
     asyncio.run(scenario())

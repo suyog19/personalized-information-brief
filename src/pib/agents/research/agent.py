@@ -1164,7 +1164,11 @@ class ResearchReviewer:
         investigation_digest = None
         authority = None
         if self._sufficiency_review or (
-            investigation is not None and investigation.world_authority_version is not None
+            investigation is not None
+            and (
+                investigation.world_authority_version is not None
+                or investigation.source_access is not None
+            )
         ):
             if investigation is None:
                 raise ValueError("sufficiency review requires the actual investigation context")
@@ -1337,6 +1341,10 @@ class ResearchReviewer:
                         **(
                             {"investigation": investigation_body}
                             if self._sufficiency_review
+                            or (
+                                investigation is not None
+                                and investigation.source_access is not None
+                            )
                             else {}
                         ),
                         **(
@@ -1399,6 +1407,11 @@ class ResearchReviewer:
                 + ("-sufficiency-" + REVIEW_PROMPT_VERSION if self._sufficiency_review else "")
                 + ("-personalization-v0.1" if advisory else "")
                 + ("-attention-boundary-v0.1" if attention_selection_available else "")
+                + (
+                    "-source-access-v0.1"
+                    if investigation is not None and investigation.source_access is not None
+                    else ""
+                )
                 + (
                     f"-qualification-provenance-{qualification_provenance_version}"
                     if qualification_provenance

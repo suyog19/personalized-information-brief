@@ -15,7 +15,7 @@ are copied here. This does not mark #165 complete.
 
 ## Implemented behavior
 
-- Migration 0060 adds five source-authority record families: immutable grant versions,
+- Migrations 0060/0061 add five source-authority record families: immutable grant versions,
   immutable policy manifests, active programme bindings, immutable transitions and
   permanent revocation tombstones. Serving `pii_app` can read and stage; it cannot
   mutate active heads, transition receipts or revocations.
@@ -165,7 +165,7 @@ and sealed Holdout were not used. Browser behavior was unchanged; browser/Docker
 integration evidence depends on the corresponding final/hosted verification results.
 Latest-head Foundation checks remain required, and source review cannot authorize a
 merge or rollout. Do not downgrade an enrolled installation to a binary unaware of
-the witness; retain schema 0060, the journal and all original evidence/accounting.
+the witness; retain schema 0061, the journal and all original evidence/accounting.
 Rollback is an explicit new source-policy epoch with tombstones preserved. Recovery
 requires independent accepted financial/restore state and never releases unknown
 charges or invents a fresh funded programme.
