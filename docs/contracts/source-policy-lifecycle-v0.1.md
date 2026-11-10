@@ -156,6 +156,14 @@ execution, enforce the installation/programme's enrolled tenant/authority scope,
 reuse current Admin role checks, and audit the actual actor. A role, client flag,
 approval string or source URL alone cannot authorize activation.
 
+Enrollment, activation and revocation also require the existing installation
+lifecycle/operator coordinator to persist the independent witness specified in
+section 9. The serving application has read-only access to that protected control
+store; an Admin API request alone cannot directly advance the database head or
+claim activation succeeded. The coordinator calls the same authorized application
+command service, records the real authenticated actor, and is not a new service,
+financial ledger, IAM principal or route around the application checks.
+
 Commands are `ENROLL`, `STAGE`, `ACTIVATE` and `REVOKE`:
 
 - `STAGE` validates and archives immutable versions plus a complete manifest and
@@ -166,10 +174,14 @@ Commands are `ENROLL`, `STAGE`, `ACTIVATE` and `REVOKE`:
 - In one short transaction, lock the binding, check authority/lifecycle/expected
   epoch, validate target membership and restriction deltas, append the activation
   receipt and advance the current epoch. All succeed or none do. Authority/audit
-  failure leaves the previous head intact. Readers never see a partial manifest.
+  failure leaves the previous database head intact. Before this transaction, make
+  the external PREPARED witness durable; after committing, finalize its COMMITTED
+  witness. Section 9 defines that non-atomic boundary and its unavailable states.
+  Readers never serve a partially activated manifest.
 - `REVOKE` immediately records a version-targeted tombstone and advances the same
-  binding epoch in one transaction. It must not wait for a charged run to finish.
-  All later access checks include tombstones, independently of active membership.
+  binding epoch in one transaction, using the same external prepare/commit protocol.
+  Durable PREPARED state already fences affected use; it must not wait for a charged
+  run to finish. All later checks include tombstones, independently of membership.
 - An exact retry returns the original receipt. Reusing the idempotency key with
   changed content, a stale epoch or mismatched programme fails without mutation.
   Concurrent writers serialize through the binding; only one wins the expected epoch.
@@ -178,6 +190,8 @@ Activation applies immediately at commit, using database time. Source additions
 or rights expansions require explicit source authority; funding approval cannot
 be repurposed as source approval. The application audit records the exact delta.
 Existing five review lanes and owner/security approval requirements remain binding.
+Successful activation acknowledgement and serving readiness additionally require
+the external COMMITTED witness; a database commit alone is not success to the caller.
 
 ## 7. Operation boundaries, active runs and concurrency
 
@@ -254,8 +268,10 @@ metadata registry is not authority to retain source passages or private exports.
 
 ## 9. Legacy and rollback behavior
 
-Without an enrolled binding, legacy execution keeps its exact configuration and
-fingerprint rules. Merely deploying readers cannot remove grants or alter history.
+With an authoritative external `LEGACY_UNENROLLED` entry and no conflicting database
+binding, legacy execution keeps its exact configuration and fingerprint rules.
+Database absence alone is never proof of no enrollment. Merely deploying readers
+cannot remove grants or alter history.
 After explicit enrollment, authority resolution may use the imported version archive
 for legacy permits, but must not rewrite original bytes, prompt pins or operation
 identities. Old contexts cannot silently acquire new prompt behavior; use an optional
@@ -264,12 +280,121 @@ new-operation boundaries even if the run has an older semantic pin.
 
 Policy rollback is a new audited activation epoch selecting an eligible older
 manifest; it does not decrement epochs, delete activations or undo revocations.
-Old expiry/restrictions still apply. A stale database restore cannot silently roll
-back policy/revocation authority: use the existing protected restore/erasure/handoff
-fences and require reconciliation to the retained authority witness before reopening
-execution. Schema/source rollback is allowed only to a reader that understands the
-enrolled policy and tombstones. Otherwise fence dispatch and remain unavailable;
-never fall back to the stale legacy grant list after enrollment.
+Old expiry/restrictions still apply. Schema/source rollback is allowed only to a
+reader that understands the enrolled policy, tombstones and witness protocol.
+Otherwise fence dispatch and remain unavailable; never fall back to legacy grants.
+
+### 9.1 Independent monotonic authority
+
+The authority outside PostgreSQL is an **installation-owned, durably retained
+source-policy control journal and head**, on protected operator storage outside
+PostgreSQL/Dapr and the application data/volume backup-and-restore set. Reuse the
+existing installation lifecycle/operator protection, durable file-write and handoff
+facilities, adding this specific non-restored control artifact. Do not infer that
+an existing database table, one-off handoff receipt, process environment value or
+the volatile `/run/lock/pib-dev.lock` already provides this authority. This is
+non-content control metadata, not another financial ledger or a new service.
+
+The protected installation descriptor pins the witness-store identity and
+installation identity. An operator-controlled, persistent directory such as
+`/var/lib/pib-control/source-policy/<installation-id>/` is suitable only if it is
+actually excluded from database and application-volume restores. A path name alone
+is not that guarantee. The installation operator owns writes and durability;
+serving processes receive read-only access. Stage/activate/restore tools must not
+truncate, replace with an older copy, reset, or silently recreate the store.
+
+The independently retained head/catalogue records, for each installed programme:
+
+- Exact programme fingerprint, original baseline digest and policy stream identity.
+- Explicit `LEGACY_UNENROLLED`, `PREPARED` or `COMMITTED` disposition, monotonic epoch,
+  predecessor digest and latest transition identity/digest.
+- Exact policy revision/manifest digest and cumulative revocation-set digest.
+- Sufficient immutable control records to reconstruct missing enrollment,
+  activations and tombstones, including the referenced grant/policy metadata,
+  actor/authority attribution and idempotency identities. No source passages, user
+  narratives, provider bodies, credentials or financial-ledger replacements.
+
+There is an explicit, reviewed initial catalogue for an installation, including
+legacy programmes. Normal startup must not create genesis entries from whatever
+database it finds. Once a PREPARED enrollment exists, loss of the database binding
+cannot return the programme to legacy mode. Missing/unknown catalogue entries,
+wrong store/installation identity, damaged chain, conflicting digests, or lost
+storage mean `POLICY_UNAVAILABLE`, not first use or no previous revocation.
+
+Startup and each source dispatch/content commit, retained-evidence/model-context
+release, final-brief/World release and successful replay must match the database
+binding and revocation-set digest to the current external COMMITTED head. A
+coherent read uses a short shared control-store guard followed by the existing
+database binding/capability/lifecycle fence, in that lock order. PREPARED state or
+either side ahead/behind denies affected work and release. There is no stale-reader
+cache or startup-only exemption; guards are not held across provider/model I/O.
+Pre/post-call checks continue to cover changes during such I/O. A source-authority
+check is required even when a restored database contains no policy row to check.
+
+### 9.2 Durable prepare, database commit, witness commit
+
+Database and filesystem updates are not assumed atomic. The single authorized
+coordinator uses a stable transition ID and expected external/database epoch:
+
+1. Acquire the exclusive control-store guard, then validate current actor authority,
+   installation/programme identity, predecessor, target and current database head.
+   Persist an immutable PREPARED record with the complete intended control delta;
+   flush the record and directory durably before any operative database mutation.
+   Publication of that durable pending transition makes the stream unavailable.
+2. Commit the section 6 database transaction, binding its receipt to the exact
+   prepared transition digest. No head/enrollment/tombstone change is allowed
+   without its already-durable prepare record. Keep existing ledger identities
+   untouched. A timeout/unknown commit outcome remains PREPARED, not an abort.
+3. Verify the exact database receipt, head and cumulative tombstones. Durably append
+   and publish the external COMMITTED head for that same transition using the
+   existing flush/atomic-replace/directory-flush discipline. Only then acknowledge
+   success and release the guard for serving. Atomic rename without durability is
+   insufficient. A crash releases the process lock, not the persistent pending fence.
+
+| Crash or failure boundary | Serving and recovery invariant |
+| --- | --- |
+| Before durable prepare | No database transition occurred; only the previously verified state may serve. |
+| After prepare, before database commit | Pending external authority fences use, including pre-enrollment legacy fallback; reconcile forward from the exact prepared record. |
+| Database commit response lost, or committed before witness finalization | Remain unavailable. Read exact receipts/transition IDs to determine commit; finish the same transition, never invent a new activation or assume rollback. |
+| After witness commit/acknowledgement, then older DB restored | External epoch, enrollment or revocation digest differs; deny startup/work/release until authorized reconciliation. |
+| Witness missing, corrupt, older than DB or temporarily inaccessible | Remain unavailable; never reconstruct permission from the database alone or record permanent rights revocation merely because the witness cannot be read. |
+
+A durable prepared transition cannot be discarded to reopen the prior policy.
+Authorized reconciliation restores/verifies its exact approved control state and
+completes the same transition idempotently. If it cannot do so safely, the stream
+stays unavailable; changing direction requires a subsequent explicit transition,
+not deletion of the pending record. Original expiry, current authentication and
+all other execution gates still apply before reopening. No request is redispatched
+by this reconciliation merely to settle an ambiguous outcome.
+
+### 9.3 Restore and recovery acceptance
+
+Restore procedures must leave the independent witness in place, fence source work
+and all historical releases, and reconcile restored database control state against
+it before reopening. In particular, restore from before ENROLL must recreate the
+already-authorized enrollment, not select legacy mode; restore from before retirement
+must recover the retired membership; restore from before REVOKE must recover the
+targeted tombstone and cumulative revocation digest. Reconciliation uses the same
+application authority checks, records restore attribution and never lowers the
+external epoch, erases a tombstone or rewrites original evidence/financial receipts.
+
+Restoring control metadata does not reconstruct missing charged-operation or
+financial history from zero. Existing financial/restore/erasure/handoff witnesses
+must independently reconcile those records; any missing/ambiguous obligation keeps
+affected execution fenced. The source-policy journal cannot authorize ledger release,
+new programme funding or a new model/source request identity.
+
+Host loss or a restore that would also roll back the control store requires recovery
+from its latest independently retained authoritative copy under the operator's
+disaster-recovery process. If that copy's continuity/currentness cannot be established,
+serving remains unavailable. Restoring both sides to a matching old snapshot is not
+an accepted restore. Durability/permissions, independent retention and crash recovery
+must be demonstrated in isolated tests before this enrollment mode is usable.
+
+A temporary witness outage is distinct from an authenticated revocation. Deny access
+while unavailable without persisting a new brief/run revocation barrier solely for
+that outage. When the same current committed authority is reachable and all other
+checks pass, normal access can resume without recreating grants or source evidence.
 
 Cloud protected funding/configuration bytes remain pinned. Dynamic policy lives in
 the application registry under its enrolled stream; changing its head does not edit

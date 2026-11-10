@@ -31,6 +31,11 @@ The proposed contract makes these choices concrete:
 7. Keep authenticated Admin/application ownership, tenant/programme authority scope,
    current source-safety/privacy/rights gates and independent publication authority.
 8. Rollback is a new epoch; revocations and financial uncertainty cannot be undone.
+9. A durably retained operator control journal outside database/application-volume
+   restores witnesses enrollment, activations and revocations. External PREPARED
+   precedes the DB transaction; external COMMITTED follows verified DB commit.
+   Pending/mismatched/missing authority fences startup, source work and historical
+   release until authorized reconciliation.
 
 No new service, infrastructure product, dependency, semantic classifier or model
 stage is proposed. Five logical durable record families cover archive, manifests,
@@ -79,18 +84,70 @@ transports/model fixtures; no paid calls or Holdout inspection.
 | SP08 / RES-03, RES-01 | Empty policy; all eight flag combinations; valid grant versus no grant. | Independent operation permissions; durable inspection needs all three; zero grants is valid configuration. | Parameterized exact context-to-admission checks; zero-I/O denial witnesses. |
 | SP09 / RES-02 | Cross discovery ON/OFF with inspection availability and budgets. | One never implies the other; provider/credential/financial fences unchanged. | Captured ModelRequest and real tool boundary under fixtures. |
 | SP10 / PLT-04 | Two writers, stale epoch, duplicate key with changed body, failed audit or commit. | Exactly one activation wins; retry stable; no partially visible policy. | Concurrent PostgreSQL tests and transactional failure injection. |
-| SP11 / RES-03 | Decision created, then retirement/revocation before dispatch. | No dispatch under lost authority; no automatic extra LLM call, new ID or rights fallback. | Paused controlled transport/dispatch tests; call and accounting counts. |
-| SP12 / RES-03, PLT-05 | Dispatch, then retire/revoke before receipt/content commit. | Source content withheld; known spend/unknown exposure retained; no replacement attribution. | Storage/Runtime integration failure injection and ledger witness. |
-| SP13 / RES-03 | Commit evidence, then retire; later unrelated policy revision. | Retained use succeeds within original rights; unrelated epoch change alone does not veto it. | Post-commit barrier tests, historical replay and independent review context. |
-| SP14 / PLT-05 | Activate/rollback around settled, failed and unresolved paid-operation fixtures. | Original programme/launch/capacity/ledger bytes and cumulative exposure unchanged; no budget replenishment. | Immutable DB-row digests and recovery tests using synthetic charge receipts. |
+| SP11 / RES-03 | Decision created, then retirement/revocation before dispatch; restart with an incomplete model/source operation. | No dispatch under lost authority; original request fingerprint retained; no automatic extra LLM call, new ID or rights fallback. | Paused transport and model/source recovery tests; call, identity and accounting counts. |
+| SP12 / RES-03, PLT-05 | Model/source dispatch, then retire/revoke and crash before receipt/content commit or known settlement. | Ineligible content withheld; original request fingerprint, known charge/unknown exposure retained; no replacement attribution or fresh dispatch. | Storage/Runtime failure injection across policy epochs; exact request/charge and reservation witnesses. |
+| SP13 / RES-03 | Commit evidence, then retire; replay after unrelated policy revision with a different incomplete/ambiguous operation still present. | Retained use succeeds within original rights; unrelated epoch alone does not veto it; ambiguous operation keeps its identity and charge and cannot be redispatched. | Post-commit, retained-replay and independent-review tests plus unresolved-operation barriers. |
+| SP14 / PLT-05 | Activate/rollback/restore around settled, failed and incomplete/ambiguous model/source operation fixtures. | Programme/launch/capacity/ledger and original request fingerprints/charges unchanged; no replenishment, reserve release or automatic fresh dispatch. | Immutable DB-row digests, independently retained financial witnesses and synthetic-receipt recovery tests. |
 | SP15 / PLT-04 | Missing archive, unavailable database, corrupt manifest or incomplete import. | Fail closed as unavailable; no permanent brief/run revocation solely from outage. | Failure injection through actual brief service; absence of revocation writes. |
-| SP16 / PLT-04 | Restart/restore/schema rollback with stale policy or tombstone state. | Protected witnesses prevent reopening stale authority; no legacy fallback after enrollment. | Isolated migration/handoff/restore tests; exact epoch/witness evidence. |
+| SP16 / PLT-04 | Restore pre-enrollment, pre-retirement or pre-revocation DB; crash at witness/DB boundaries; temporary witness outage. | Independent operator witness prevents startup/release under stale authority; no legacy fallback, tombstone loss or false permanent revocation; authorized reconciliation required. | Isolated subcases SP16a-SP16i below; exact control-journal/DB epochs, digest and release-side-effect evidence. |
 | SP17 / RES-01, RES-08 | All flags ON with unrelated grant; then OFF/mixed; more than locator bound. | No routine unrelated positive list under all-ON; omission distinct from empty; hints non-exhaustive; no rule truncation. | Exact serialized ModelRequest, caps and input-byte measurements. |
-| SP18 / RES-06 | Ordinary/focused/correction/gap-recovery contexts and legacy pins. | New observation/digest binds correctly; old request identities unchanged; reviewer cannot grant permission. | Context-builder, trusted-binding and persisted review-receipt tests. |
+| SP18 / RES-06 | Ordinary/focused/correction/gap-recovery contexts and legacy pins; resume incomplete/ambiguous model or source work after an epoch change. | New observation/digest binds correctly; original request identity/fingerprint/charge unchanged; no automatic fresh dispatch; reviewer cannot grant permission. | Context-builder, trusted-binding, persisted review-receipt and cross-epoch recovery tests. |
 | SP19 / PLT-03, PLT-04 | Wrong Admin scope, ordinary USER, missing IAM, injection in metadata, unsafe URL/DNS/redirect/robots, invalid display request. | Existing denials remain; no policy authority or display rights inferred from model/URL/global flags. | API negatives, real source adapter fixtures and privacy/release integration. |
 | SP20 / PLT-04 | Activate while erasing/restoring/committing a source result; activate revision with unrelated changes. | Correct lock order; no deadlock or post-revocation disclosure; unrelated changes do not erase valid acquisition. | Concurrent DB/Dapr stress/fault tests; timing and ordering witnesses. |
 | SP21 / PLT-04 | Retained ADMIN_PUBLIC evidence, flags later OFF, then positive-grant retirement. | Original bounded historical rules preserved; no passage display or authority relabeling. | Existing public-source regression plus policy-aware historical checks. |
-| SP22 / PLT-01 | Crash after successful source-bearing receipt, before permit persistence; activate, restart and replay. | No redispatch; uncommitted content passes current commit fence before use; financial receipt retained. | Runtime recovery/storage tests across crash/activation orderings. |
+| SP22 / PLT-01 | Crash after source receipt before permit persistence, or with incomplete/ambiguous model/source outcome; activate, restart and replay. | No automatic fresh dispatch; uncommitted content passes current authority fence; original request fingerprint and known charge/unresolved reservation retained. | Runtime recovery/storage tests across crash/activation/witness orderings; no false zero or new operation identity. |
+
+### SP16 restore and witness failure subcases
+
+Each subcase must verify both startup/source-work denial and historical evidence,
+model-context, brief and World release denial before reconciliation. Compare actual
+barrier mutations, exact policy/transition digests and known/unresolved operation
+accounting; do not substitute a stale-config unit assertion for the release path.
+
+| ID | Sequence | Required result |
+| --- | --- | --- |
+| SP16a | Commit enrollment with independent witness, then restore a pre-enrollment DB. | Witness still says enrolled; absent DB binding is unavailable, never legacy mode. Only authorized exact reconciliation can reopen access. |
+| SP16b | Commit retirement, then restore a pre-retirement DB. | Old positive membership cannot authorize acquisition. Recover exact current membership before reopening; original retained rights remain distinct from retirement. |
+| SP16c | Commit revocation, then restore a pre-revocation DB. | External epoch/revocation digest detects missing tombstone; deny release until reconstruction; old manifest/global flags cannot reauthorize old evidence. |
+| SP16d | Crash before durable PREPARED; attempt DB-only mutation. | No operative transition without durable prepare; previous verified state alone may serve. |
+| SP16e | Crash after PREPARED, before DB commit, including first enrollment. | Persistent pending fence survives process-lock release; no source or historical release, and no legacy fallback; replay the same authorized transition. |
+| SP16f | DB commit response is lost, or crash after DB commit before external COMMITTED. | Pending remains unavailable; inspect exact receipt and finalize idempotently; no assumed rollback or fresh activation/model/source dispatch. |
+| SP16g | External COMMITTED is durable; lose acknowledgement/restart coordinator. | Exact retry returns prior result with no duplicate epoch, tombstone, charge or operation; verified serving can resume. |
+| SP16h | Temporary witness read outage; separately corrupt/missing/wrong-store/ahead-or-behind witness. | Fail closed without permanent brief/run revocation merely for unavailability. Same valid current witness can restore normal access after temporary outage; corrupt/missing/mismatched state requires authorized recovery. |
+| SP16i | Restore both DB and application volume; separately lose host/control-store continuity. | Independent operator store is not rolled back with them. Host/control recovery needs latest independently retained authoritative copy; matching old copies or a missing genesis entry never reopen access. |
+
+## Review follow-up: independent restore authority
+
+The [checkpoint review on PR #166](https://github.com/suyog19/personalized-information-brief/pull/166#pullrequestreview-5843436012)
+examined commit `4faf4254ec08e64171d4d415f4e0fd233d5d841f` against the same baseline.
+Its verdict is **HOLD structural implementation pending one targeted clarification**:
+the initial contract named existing restore fences without identifying which
+independent authority remembers lost enrollment/retirement/revocation state.
+No other blocking design concern was identified in that review.
+
+The revised contract's sections 6 and 9 now specify:
+
+- A persistent installation-owned journal/head outside the DB/Dapr and application
+  volume restore set, with operator-only writes and read-only serving access.
+- Explicit independently witnessed enrollment versus legacy disposition, programme
+  binding, policy epoch/digest, cumulative revocation digest and retained control delta.
+- Durable PREPARED before the DB transaction and external COMMITTED only after
+  verified DB commit; all intermediate/unknown states remain unavailable.
+- Checks on startup and every relevant dispatch/commit/release/replay, recovery
+  from pre-enrollment/pre-retirement/pre-revocation restores, and no permanent
+  revocation merely from a temporary witness outage.
+
+Existing volatile locks and one-off handoff receipts are explicitly not claimed
+to be this authority. Reuse their protection and durability mechanisms, not an
+unsupported assumption that they already retain source-policy history. No new
+service, funding ledger or LLM call is proposed. SP11-SP14/SP18/SP22 now explicitly
+cover incomplete/ambiguous model/source operation recovery across an epoch change.
+
+The focused revision is submitted for checkpoint review; conditional support for
+future implementation is not represented as an already-issued GO. Structural
+implementation remains unstarted. The earlier broader review questions below are
+the author's original challenge record, not additional unresolved blockers asserted
+after the review's finding.
 
 ## Author self-challenge and unresolved review
 
@@ -107,12 +164,12 @@ This is **not independent review** and does not pass Gate A by itself.
 | Receipt precedes permit; race could grandfather uncommitted content. | Explicit commit fence and exact source-receipt attribution; no lock across I/O. | Pending Product & Platform review. |
 | Archive could become indefinite retention of private data. | Only source authority metadata, no passages/user exports; existing privacy/retention and restore barriers apply. | Pending privacy review. |
 
-Gate A is **NOT READY: review pending**, not a finding that implementation is
-already permitted. No critical decision is silently delegated to a later coder.
-The owner's checkpoint review should confirm the intended rights semantics and
-funding/activation scope; relevant collaborators should challenge cross-boundary
-details. No mandatory PR-approval policy is being invented: this checkpoint is
-explicitly required by the user's Phase 2 authorization and the QA standard.
+Gate A is **NOT READY: targeted revision review pending**, not a finding that
+implementation is already permitted. The initial checkpoint review identified
+only the independent-witness clarification as blocking. That gap is addressed
+in this revision for review, not silently delegated to a later coder or treated
+as already approved. No mandatory PR-approval policy is being invented: this
+checkpoint is explicitly required by the user's Phase 2 authorization and QA standard.
 
 ## Complexity, performance, cost and reliability assessment
 
@@ -122,7 +179,9 @@ explicitly required by the user's Phase 2 authorization and the QA standard.
   command surface. No new Admin UI or full source-management platform is needed.
 - **Performance:** a bounded current manifest plus batched exact historical-version
   lookup, not a scan of all policy history. Reuse existing settings/transaction
-  boundaries; registry reads may add DB work. Do not promise zero extra DB reads.
+  boundaries; registry reads and control-witness guards add storage work. Do not
+  promise zero extra DB reads. The independent witness creates a deliberate
+  availability dependency and requires durable prepare/commit coordination.
   Measure cold/warm reads, activation/dispatch contention and worst-case input bytes
   after implementation; no latency benchmark has been performed for this design.
 - **Cost:** zero additional model/provider calls for capability determination.
