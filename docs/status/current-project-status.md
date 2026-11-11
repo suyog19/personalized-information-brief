@@ -1,3 +1,14 @@
+**11 November 2026: #168 recovery routing proposal; implementation gated.** The
+[owner decision packet](../implementation/issue-168-recovery-routing-proposal.md)
+maps actual optional-v0.2 routing and proposes separate retained-only, bounded
+acquisition and blocked outcomes. Owner HOLD comments are addressed in a revised
+proposal: PREMATURE representation repair, URL-specific ADMIN_PUBLIC authority
+without exhaustive locator membership, and inert #168 control paths before #169
+feasibility integration. The 197 focused baseline tests and executable regression
+pair pass; new routing is not implemented. Gate A awaits owner contract approval,
+independent challenge and the #169 feasibility decision. Documentation-only draft
+publication is owner-requested. No live calls, DEV changes or deployment.
+
 **11 November 2026: #165 engineering validation.** ACTIVATE now requires an exact
 already-staged revision; ENROLL retains its explicit baseline import. Positive and
 negative tests, restored release-entrypoint checks, clock diagnostics and unchanged
