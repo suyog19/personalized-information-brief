@@ -1,3 +1,13 @@
+**#168 Phase 2A development only:** default research admissions do not emit
+`research-review-remedy:v0.1`. Do not add the opt-in pin to live configuration or
+enable acquisition; #169 feasibility and independent QA/activation approval remain
+pending. Synthetic classification/replay tests and exact verification commands are
+in the [implementation record](../implementation/issue-168-phase2a.md). A bounded
+`source_scopes` list is not an exhaustive URL allowlist: current URL/operation
+permissions and all normal lifecycle/financial/publication guards govern any future
+acquisition. No migration, deployment or model/source call is needed to run the
+focused unit tests.
+
 For populated DEV releases, use the [reviewed operational fence/drain/rollback procedure](../deployment/pib-dev-populated-upgrade.md).
 Do not remove unknown holds, reuse empty-installation commands or invoke a
 populated handoff without exact owner approval. The offline assessment alone

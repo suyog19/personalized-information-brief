@@ -84,6 +84,12 @@ from pib.core.research_correction import (
     research_correction_eligible,
 )
 from pib.core.research_correction_context import CorrectionContextOverflow, correction_context
+from pib.core.research_remedy import (
+    ReviewRemedyCheckpoint,
+    classify_review_remedy,
+    remedy_checkpoint,
+    remedy_fingerprint,
+)
 from pib.core.research_review import (
     research_revision_allowed,
 )
@@ -1352,6 +1358,14 @@ class ResearchExecution:
         ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_UNAVAILABLE")
         optional_versions = component_versions(launch.start)
+        remedy_enabled = optional_versions.get("research-review-remedy") == "v0.1"
+        retained_remedy = (
+            ReviewRemedyCheckpoint.model_validate(working["review_remedy"])
+            if "review_remedy" in working
+            else None
+        )
+        if retained_remedy is not None and not remedy_enabled:
+            raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_VERSION_MISMATCH")
         bounded_correction = (
             optional_versions.get("research-revision") == "v0.2" and launch.focused_scope is None
         )
@@ -1492,6 +1506,123 @@ class ResearchExecution:
             self.artifacts, self.authorization, principal, run_ref, record.snapshot.agent_run_id
         )
         await gate.check()
+        if retained_remedy is not None:
+            remedy_original = ResearchCompletion.model_validate(working["correction_original"])
+            actual_sources = await self.sessions.observations(principal, run_ref)
+            expected_decision = classify_review_remedy(
+                remedy_original,
+                actual_sources,
+                revisions=retained_remedy.revisions,
+                gap_used=retained_remedy.gap_used,
+                focused=retained_remedy.focused,
+            )
+            if (
+                remedy_original.proposal.outcome.run_ref != run_ref
+                or remedy_original.disposition != "WITHHELD"
+                or remedy_original.review.publication_disposition != "WITHHELD"
+                or retained_remedy.original_fingerprint
+                != remedy_fingerprint(remedy_original.model_dump(mode="json"))
+                or retained_remedy.focused != (launch.focused_scope is not None)
+                or retained_remedy.decision != expected_decision
+                or set(retained_remedy.observation_refs)
+                != {o.observation_ref for o in actual_sources}
+                or retained_remedy.observations_fingerprint
+                != remedy_fingerprint(
+                    [
+                        o.model_dump(mode="json")
+                        for o in sorted(actual_sources, key=lambda o: o.observation_ref)
+                    ]
+                )
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CHECKPOINT_MISMATCH")
+            if retained_remedy.decision.route == "RETAINED_ONLY":
+                if (
+                    correction_feedback is None
+                    or int(working["review_attempts"]) != 1
+                    or working.get("gap_recovery_used")
+                ):
+                    raise fail(
+                        ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CHECKPOINT_MISMATCH"
+                    )
+            else:
+                # Phase 2A has no financial feasibility implementation or acquisition
+                # enable switch. This checkpoint can only close the original veto.
+                if (
+                    correction_feedback is not None
+                    or int(working["review_attempts"]) != retained_remedy.revisions
+                    or bool(working.get("gap_recovery_used")) != retained_remedy.gap_used
+                    or record.snapshot.usage.model_calls != retained_remedy.model_calls
+                    or record.snapshot.usage.tool_calls != retained_remedy.tool_calls
+                    or record.snapshot.usage.reserved_tokens
+                    or record.snapshot.usage.reserved_cost_usd
+                ):
+                    raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CLOSURE_UNSAFE")
+                closure = working.get("review_remedy_closure")
+                permitted_closures = (
+                    {
+                        "FEASIBILITY_UNAVAILABLE",
+                        "NO_AUTHORIZED_LEAD",
+                        "SOURCE_PERMISSION_UNAVAILABLE",
+                    }
+                    if retained_remedy.decision.route == "ACQUISITION_CANDIDATE"
+                    else {retained_remedy.decision.reason}
+                )
+                if closure not in permitted_closures:
+                    raise fail(
+                        ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CHECKPOINT_MISMATCH"
+                    )
+                lookup = getattr(self.operations, "operation", None)
+                if lookup is not None:
+                    for suffix in (
+                        ":decide",
+                        ":propose",
+                        ":propose:reference-repair:1",
+                        ":review",
+                        ":review:audit-repair:1",
+                    ):
+                        if (
+                            await lookup(
+                                principal,
+                                record.snapshot.agent_run_id,
+                                run_ref + ":" + self.step_identity(record) + suffix,
+                            )
+                            is not None
+                        ):
+                            raise fail(
+                                ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CLOSURE_UNSAFE"
+                            )
+                original_intent = await self.canonical.get_version(
+                    principal,
+                    str(launch.start.input["conversation_id"]),
+                    launch.admission.intent.canonical_version,
+                )
+                if (
+                    original_intent is None
+                    or original_intent.canonical_ref != launch.admission.intent.canonical_ref
+                    or remedy_original.proposal.outcome.intent != launch.admission.intent
+                ):
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CANONICAL_UNAVAILABLE")
+                await context_check()
+                await self.tools.revalidate_evidence(principal, run_ref)
+                await self.sessions.event(
+                    principal,
+                    run_ref,
+                    ResearchEvent(
+                        event_ref=self.step_identity(record) + ":remedy-closed",
+                        actor="application",
+                        kind="research.remedy.closed",
+                        summary="Original independent veto retained; no corrective dispatch.",
+                        occurred_at=utc_now(),
+                        data={
+                            "route": retained_remedy.decision.route,
+                            "reason": working["review_remedy_closure"],
+                            "original_review_ref": retained_remedy.decision.review_ref,
+                            "tool_actions": 0,
+                        },
+                    ),
+                )
+                await self.sessions.finish(principal, run_ref, original_intent, remedy_original)
+                return StepResult(working_state=working, result_ref="research-result:" + run_ref)
         if working.get("correction_declined"):
             original = ResearchCompletion.model_validate(working["correction_original"])
             if (
@@ -1700,7 +1831,7 @@ class ResearchExecution:
                 actions=int(working.get("gap_recovery_actions", 0)),
                 ordinary_remaining=remaining,
             )
-        await self.sessions.event(
+        allowance = await self.sessions.event(
             principal,
             run_ref,
             ResearchEvent(
@@ -1718,6 +1849,21 @@ class ResearchExecution:
                 },
             ),
         )
+        if remedy_enabled:
+            # A crash after paid completion but before the route checkpoint must
+            # reconstruct identical model inputs. Reuse this action's original
+            # context allowance, never its authority to dispatch: every new
+            # operation still faces live Runtime/financial/source admission.
+            admitted_remaining = allowance.data.get("remaining_actions")
+            if (
+                allowance.kind != "execution.allowance"
+                or allowance.actor != "runtime"
+                or allowance.data.get("limits") != record.limits.model_dump(mode="json")
+                or type(admitted_remaining) is not int
+                or not 0 <= admitted_remaining <= 30
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_ALLOWANCE_MISMATCH")
+            remaining = admitted_remaining
         refresh = getattr(self.tools, "refresh", None)
         if refresh is not None:
             await refresh()
@@ -3204,6 +3350,118 @@ class ResearchExecution:
             ),
         )
         correction_review_pending = False
+        if (
+            remedy_enabled
+            and retained_remedy is None
+            and correction_feedback is None
+            and review.publication_disposition == "WITHHELD"
+        ):
+            original = ResearchCompletion(
+                proposal=proposal,
+                review=review,
+                disposition=review.publication_disposition,
+            )
+            remedy = classify_review_remedy(
+                original,
+                sources,
+                revisions=int(state["review_attempts"]),
+                gap_used=bool(state.get("gap_recovery_used")),
+                focused=launch.focused_scope is not None,
+            )
+            latest = record
+            get_current = getattr(self.operations, "get", None)
+            if get_current is not None:
+                latest = await get_current(principal, record.snapshot.agent_run_id)
+            checkpoint = remedy_checkpoint(
+                remedy,
+                original,
+                sources,
+                revisions=int(state["review_attempts"]),
+                gap_used=bool(state.get("gap_recovery_used")),
+                focused=launch.focused_scope is not None,
+                model_calls=latest.snapshot.usage.model_calls,
+                tool_calls=latest.snapshot.usage.tool_calls,
+            )
+            state["review_remedy"] = checkpoint.model_dump(mode="json")
+            state["correction_original"] = original.model_dump(mode="json")
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":remedy-classified",
+                    actor="application",
+                    kind="research.remedy.classified",
+                    occurred_at=utc_now(),
+                    summary="Independent objections classified; publication authority unchanged.",
+                    data={
+                        "route": remedy.route,
+                        "reason": remedy.reason,
+                        "original_review_ref": remedy.review_ref,
+                        "requirement_refs": list(remedy.requirement_refs),
+                    },
+                ),
+            )
+            if remedy.route != "RETAINED_ONLY":
+                closure_reason = str(remedy.reason)
+                if remedy.route == "ACQUISITION_CANDIDATE":
+                    # Reviewer text and bounded source_scopes cannot mint a lead.
+                    # Cached eligibility is metadata, not current authority.
+                    # A historical denial cannot replace today's URL check.
+                    leads = context.candidates
+                    inspect_available = getattr(self.tools, "inspection_available", None)
+                    closure_reason = "NO_AUTHORIZED_LEAD"
+                    if leads and inspect_available is None:
+                        closure_reason = "SOURCE_PERMISSION_UNAVAILABLE"
+                    elif inspect_available is not None:
+                        for lead in leads:
+                            if await inspect_available(str(lead.url)):
+                                closure_reason = "FEASIBILITY_UNAVAILABLE"
+                                break
+                state["review_remedy_closure"] = closure_reason
+                if record.snapshot.usage.steps >= record.limits.max_steps:
+                    # Closing an inert route must not require a new Runtime step
+                    # beyond the inclusive allowance of this already admitted step.
+                    await context_check()
+                    await self.tools.revalidate_evidence(principal, run_ref)
+                    # This branch has legitimately settled propose/review receipts
+                    # in the current step. Do not reject those; re-read actual
+                    # accounting and fence unsettled or intervening work instead.
+                    closing = (
+                        await get_current(principal, record.snapshot.agent_run_id)
+                        if get_current is not None
+                        else latest
+                    )
+                    usage = closing.snapshot.usage
+                    if (
+                        usage.reserved_tokens
+                        or usage.reserved_cost_usd
+                        or usage.model_calls != checkpoint.model_calls
+                        or usage.tool_calls != checkpoint.tool_calls
+                        or usage.tool_calls != record.snapshot.usage.tool_calls
+                    ):
+                        raise fail(
+                            ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CLOSURE_UNSAFE"
+                        )
+                    await self.sessions.event(
+                        principal,
+                        run_ref,
+                        ResearchEvent(
+                            event_ref=action_ref + ":remedy-closed",
+                            actor="application",
+                            kind="research.remedy.closed",
+                            occurred_at=utc_now(),
+                            summary="Original independent veto retained; no corrective dispatch.",
+                            data={
+                                "route": remedy.route,
+                                "reason": closure_reason,
+                                "original_review_ref": remedy.review_ref,
+                                "tool_actions": 0,
+                            },
+                        ),
+                    )
+                    await self.sessions.finish(principal, run_ref, intent, original)
+                    return StepResult(working_state=state, result_ref="research-result:" + run_ref)
+                return StepResult(working_state=state)
         if correction_feedback is not None:
             await self.sessions.event(
                 principal,
@@ -3354,7 +3612,9 @@ class ResearchExecution:
         if bounded_correction and review.publication_disposition == "WITHHELD":
             correction_reason = None
             feedback = None
-            if not research_correction_eligible(review, revisions=int(state["review_attempts"])):
+            if (
+                remedy_enabled and state.get("gap_recovery_used")
+            ) or not research_correction_eligible(review, revisions=int(state["review_attempts"])):
                 correction_reason = (
                     "ATTEMPT_EXHAUSTED"
                     if int(state["review_attempts"])

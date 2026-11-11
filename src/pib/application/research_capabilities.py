@@ -80,22 +80,44 @@ def research_capability_snapshot(
 def component_versions(start: StartRequest) -> dict[str, str]:
     pinned = start.input.get("research_capabilities")
     result = dict(start.versions.capability_versions)
+    # The remedy is opt-in only in the immutable optional snapshot. Never add it
+    # to the strict Runtime root or infer it from current/default capabilities.
+    if "research-review-remedy" in result:
+        raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED")
     if pinned is not None:
         # Validate the exact legacy snapshot shape as well as new admissions.
         # This copy is for membership validation ONLY: dispatch below reads the
         # original durable pin. Absence must retain the root's v0.1 semantics.
         candidate = pinned
         pinned_versions = pinned.get("versions") if isinstance(pinned, dict) else None
+        remedy = isinstance(pinned_versions, dict) and "research-review-remedy" in pinned_versions
+        if (
+            isinstance(pinned_versions, dict)
+            and remedy
+            and (
+                pinned_versions["research-review-remedy"] != "v0.1"
+                or pinned_versions.get("research-evidence-gap-recovery") != "v0.2"
+                or pinned_versions.get("research-finishing-capacity") != "v0.2"
+                or result.get("research-revision") != "v0.2"
+                or result.get("evidence-sufficiency") != "v0.1"
+            )
+        ):
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+            )
         if isinstance(pinned, dict) and isinstance(pinned_versions, dict):
+            candidate_versions = {
+                "research-source-access": "v0.1",
+                "research-correction-context": "v0.1",
+                "research-evidence-gap-recovery": "v0.2",
+                "research-finishing-capacity": "v0.2",
+                **pinned_versions,
+            }
+            if remedy:
+                candidate_versions.pop("research-review-remedy")
             candidate = {
                 **pinned,
-                "versions": {
-                    "research-source-access": "v0.1",
-                    "research-correction-context": "v0.1",
-                    "research-evidence-gap-recovery": "v0.2",
-                    "research-finishing-capacity": "v0.2",
-                    **pinned_versions,
-                },
+                "versions": candidate_versions,
             }
         if candidate not in tuple(
             research_capability_snapshot(
@@ -153,6 +175,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                     "research-evidence-gap-recovery",
                     "research-finishing-capacity",
                     "research-correction-context",
+                    "research-review-remedy",
                 }
                 else admitted.enable_brief_composition
                 if key == "brief-source-rights-correction"

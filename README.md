@@ -1,3 +1,11 @@
+**11 November 2026: #168 inactive Phase 2A candidate.** The approved reviewer-remedy
+design now has an opt-in classifier and durable original-review/checkpoint handling.
+PREMATURE representation repair retains fresh review; missing-evidence acquisition
+remains fail-closed pending #169 feasibility. Defaults and historic admissions are
+unchanged. No activation, deployment, paid study or issue closure.
+[Contract](docs/contracts/research-review-remedy-v0.1.md) and
+[verification/review limits](docs/implementation/issue-168-phase2a.md).
+
 **10 November 2026: #165 source-policy lifecycle implementation.** Versioned grants,
 explicit activation/revocation, an independent restore witness and conditional
 Research capability context are implemented for isolated review. Historical rights

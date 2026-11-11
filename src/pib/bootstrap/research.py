@@ -510,6 +510,21 @@ class AuthorizedResearchTools:
         except SourceDenied:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED) from None
 
+    async def inspection_available(self, url: str) -> bool:
+        """Read effective URL permissions only; no network call or source permit.
+
+        Locator catalogues are intentionally non-exhaustive. Actual acquisition
+        must still run every normal dispatch/content/lifecycle guard later.
+        """
+        await self._policy_ready()
+        if not self.ready():
+            return False
+        try:
+            await self.provider.inspection.access_for(url)
+        except (SourceDenied, ValueError):
+            return False
+        return True
+
     def catalog(self) -> tuple[bool, tuple[ResearchSourceScope, ...]]:
         if not self.ready():
             return False, ()

@@ -1,3 +1,24 @@
+**11 November 2026: #168 Phase 2A source candidate.** The owner recorded design GO
+at proposal `e4d8230` for an inactive opt-in classifier, route/checkpoint plumbing
+and synthetic validation. Implementation preserves PREMATURE evidence-sufficient
+representation repair, current URL permissions and one shared opportunity.
+Permitted missing-evidence leads still close FEASIBILITY_UNAVAILABLE: #169
+integration and independent implementation QA remain required before activation.
+The default pin remains absent; #168 remains open.
+[Source contract and verification limits](../implementation/issue-168-phase2a.md).
+No live calls, configuration, deployment, merge or paid acceptance.
+
+Historical **11 November 2026: #168 recovery routing proposal; implementation gated.** The
+[owner decision packet](../implementation/issue-168-recovery-routing-proposal.md)
+maps actual optional-v0.2 routing and proposes separate retained-only, bounded
+acquisition and blocked outcomes. Owner HOLD comments are addressed in a revised
+proposal: PREMATURE representation repair, URL-specific ADMIN_PUBLIC authority
+without exhaustive locator membership, and inert #168 control paths before #169
+feasibility integration. The 197 focused baseline tests and executable regression
+pair pass; new routing is not implemented. Gate A awaits owner contract approval,
+independent challenge and the #169 feasibility decision. Documentation-only draft
+publication is owner-requested. No live calls, DEV changes or deployment.
+
 **11 November 2026: #165 engineering validation.** ACTIVATE now requires an exact
 already-staged revision; ENROLL retains its explicit baseline import. Positive and
 negative tests, restored release-entrypoint checks, clock diagnostics and unchanged
