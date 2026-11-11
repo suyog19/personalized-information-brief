@@ -8,6 +8,8 @@
 
 An optional `ResearchProgram.tool_allocation` uses `research-tool-allocation-v0.1`, with positive `initial_tool_calls` and one to three `recovery_tool_calls`. Their sum must equal `limits.max_tool_calls`. Its exact version is pinned in `research_versions`, and the programme fingerprint binds the values. Absent allocation serializes exactly as before. Focused children retain their own smaller limits without reserving a reviewer-acquisition route they cannot execute. It introduces no migration, new financial ledger or automatic recovery entitlement.
 
+PostgreSQL regression exposed a pre-existing privacy false rejection when `original_review_ref` contains card-like digits inside its generated identity. Only the complete `res_<32 hex>:research-action:<step>[:gap-baseline]:review` value is recognized as a typed reference in that field. Literal cards, credentials, malformed references and narrative fields retain the strict scan. Deterministic PostgreSQL cases preserve both successful correction and the original financial refusal; no provider answer or publication decision changes.
+
 Initial decisions see only their phase remainder. Before every new initial tool claim, the existing budget wrapper passes a tool-count tail to the existing programme/Runtime boundaries; the run lock repeats that resource check atomically. Exact existing operations retain their replay/uncertainty ownership. This initial quota is not a full finishing-cost forecast. Genuine recovery still requires the original review/candidacy, retained permitted candidates, complete existing #169 envelope and current per-operation source checks. Recovery actions are bounded by both phase/global limits; unused initial slots do not enlarge the recovery quota.
 
 ## Planned DEV profile
