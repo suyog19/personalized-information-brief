@@ -962,6 +962,16 @@ def fixture_source_directory(mode):
     return SyntheticDirectory()
 
 
+class SequenceResearchModel(ResearchModel):
+    """Explicit known synthetic usage for the sequence-finance regression."""
+
+    async def generate(self, request, output_type):
+        response = await super().generate(request, output_type)
+        return response.model_copy(
+            update={"usage": ModelUsage(input_tokens=100, output_tokens=100)}
+        )
+
+
 def application(
     dsn,
     mode="supported",
@@ -977,7 +987,10 @@ def application(
     database = Database(dsn)
     database.test_tables_precreated = precreated_tables
     authorization = Authorization()
-    model = (model_factory or ResearchModel)(database, mode)
+    model = (
+        model_factory
+        or (SequenceResearchModel if mode == "brief-correction-sequence" else ResearchModel)
+    )(database, mode)
     app = compose_durable(
         database=database,
         dapr_host=dapr_host or os.environ.get("PIB_TEST_DAPR_HOST", "127.0.0.1"),
@@ -1046,6 +1059,21 @@ def application(
     if mode == "brief-attention-correction-resource":
         program = program.model_copy(
             update={"limits": program.limits.model_copy(update={"max_model_calls": 12})}
+        )
+    if mode == "brief-correction-sequence":
+        from pib.model.capacity import OutputCapacityPolicy
+
+        program = program.model_copy(
+            update={
+                "limits": program.limits.model_copy(
+                    update={
+                        "max_total_tokens": 500000,
+                        "max_model_calls": 24,
+                        "max_steps": 4,
+                        "output_capacity_policy": OutputCapacityPolicy(),
+                    }
+                )
+            }
         )
     if mode == "brief-correction-last-step":
         program = program.model_copy(
@@ -1141,6 +1169,7 @@ def application(
     if mode.startswith("isolation-") or mode in {
         "partial-gap-v2",
         "brief-correction-context",
+        "brief-correction-sequence",
         "quote-partial",
         "quote-correction-partial",
     }:
@@ -1153,6 +1182,9 @@ def application(
             html_selection=False,
             pdf_inspection=False,
         )
+        if mode == "brief-correction-sequence":
+            research.research_capabilities["versions"]["research-sequence-feasibility"] = "v0.1"
+
     if "attention-rights" in mode:
         from pib.application.research_capabilities import research_capability_snapshot
 

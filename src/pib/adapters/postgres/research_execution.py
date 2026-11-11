@@ -45,6 +45,7 @@ from pib.persistence.research_execution import (
     SourcePermit,
     utc_now,
 )
+from pib.runtime.feasibility import RemainingSequence, check_sequence_scope
 from pib.runtime.policy import fail, fingerprint
 from pib.runtime.records import (
     AgentRunRecord,
@@ -1215,6 +1216,7 @@ class PostgresResearchSessions:
         operation_ref: str,
         amount: float,
         request_fingerprint: str,
+        sequence: RemainingSequence | None = None,
     ) -> None:
         if amount < 0 or not isfinite(amount):
             raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_RESERVATION_INVALID")
@@ -1264,22 +1266,38 @@ class PostgresResearchSessions:
                 # Even an old reservation may predate provider dispatch. Freeze
                 # every admission; reconciliation reads do not call reserve.
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "RESEARCH_PROGRAM_TARIFF_FROZEN")
+            # Match PostgreSQL's stored float8 -> numeric normalization on replay.
             prior = await (
                 await cx.execute(
-                    "SELECT fingerprint,reserved_usd FROM pii.research_budget_operations "
+                    "SELECT fingerprint,reserved_usd,"
+                    "reserved_usd=%s::double precision::numeric AS reservation_matches "
+                    "FROM pii.research_budget_operations "
                     "WHERE program_ref=%s AND owner_scope=%s AND run_ref=%s AND operation_ref=%s",
-                    (program.program_ref, scope, run_ref, operation_ref),
+                    (amount, program.program_ref, scope, run_ref, operation_ref),
                 )
             ).fetchone()
             if prior:
-                if (
-                    prior["fingerprint"] != request_fingerprint
-                    or float(prior["reserved_usd"]) != amount
-                ):
+                if prior["fingerprint"] != request_fingerprint or not prior["reservation_matches"]:
                     raise fail(
                         ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_BUDGET_OPERATION_CONFLICT"
                     )
                 return
+            tail_cost = 0.0
+            if sequence is not None:
+                sequence = RemainingSequence.model_validate(sequence.model_dump(mode="json"))
+                check_sequence_scope(
+                    sequence,
+                    principal,
+                    launch.start.agent_run_id,
+                    launch.start.limits,
+                    launch.start.versions.model_dump(mode="json"),
+                )
+                if (
+                    sequence.operation_ref != operation_ref
+                    or sequence.funding_fingerprint != fingerprint(program.model_dump(mode="json"))
+                ):
+                    raise fail(ErrorCategory.INVALID_OPERATION, "SEQUENCE_FUNDING_MISMATCH")
+                tail_cost = sequence.tail_cost_usd
             used = await (
                 await cx.execute(
                     "SELECT coalesce(sum("
@@ -1299,7 +1317,7 @@ class PostgresResearchSessions:
             ceiling = program.approved_budget_usd - (
                 program.uat_reserve_usd if released is None else 0
             )
-            if used is None or float(used["exposure"]) + amount > ceiling:
+            if used is None or float(used["exposure"]) + amount + tail_cost > ceiling:
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "RESEARCH_PROJECT_BUDGET_LIMIT")
             await cx.execute(
                 "INSERT INTO pii.research_budget_operations(program_ref,owner_scope,run_ref,"
@@ -1326,15 +1344,15 @@ class PostgresResearchSessions:
             )
             row = await (
                 await cx.execute(
-                    "SELECT reserved_usd,actual_usd FROM pii.research_budget_operations "
+                    "SELECT reserved_usd,actual_usd,"
+                    "actual_usd=%s::double precision::numeric AS actual_matches "
+                    "FROM pii.research_budget_operations "
                     "WHERE program_ref=%s AND owner_scope=%s AND run_ref=%s "
                     "AND operation_ref=%s FOR UPDATE",
-                    (launch.program.program_ref, scope, run_ref, operation_ref),
+                    (amount, launch.program.program_ref, scope, run_ref, operation_ref),
                 )
             ).fetchone()
-            if row is None or (
-                row["actual_usd"] is not None and float(row["actual_usd"]) != amount
-            ):
+            if row is None or (row["actual_usd"] is not None and not row["actual_matches"]):
                 raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_SETTLEMENT_CONFLICT")
             await cx.execute(
                 "UPDATE pii.research_budget_operations SET actual_usd=%s "

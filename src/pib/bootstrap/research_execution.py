@@ -55,6 +55,7 @@ from pib.application.research_capabilities import (
 )
 from pib.application.research_history import ResearchHistoryPort
 from pib.application.research_personalization import PersonalResearchState
+from pib.application.research_sequence import ResearchSequence, finishing_roles
 from pib.application.user_understanding import PrivacyReview, TaskPrivacyReview
 from pib.application.workbench import ConversationHistoryPort
 from pib.application.world import WorldKnowledge, WorldResearchTool
@@ -122,6 +123,7 @@ from pib.model.capacity import input_bytes
 from pib.model.execution import guarded_model_call
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
+from pib.model.reservation import quote_model_request
 from pib.model.schema import structured_schema
 from pib.observability.ports import TelemetryPort
 from pib.persistence.final_briefs import publication_source_catalog
@@ -131,12 +133,14 @@ from pib.persistence.research import ResearchRepository, ResearchStorageRecord
 from pib.persistence.research_execution import (
     ResearchCompletion,
     ResearchEvent,
+    ResearchFinancialStatus,
     ResearchLaunch,
     ResearchProgram,
     SourcePermit,
     utc_now,
 )
 from pib.runtime.execution import Intake, StepResult
+from pib.runtime.feasibility import RemainingSequence, check_sequence_capacity, sequence_scope
 from pib.runtime.model import DurableModelGateway
 from pib.runtime.models import ResumeRequest, StartRequest
 from pib.runtime.persistence import RuntimeOperationRepository
@@ -481,6 +485,11 @@ class ResearchSessionRepository(Protocol):
         completion: ResearchCompletion,
         composition: BriefComposition | None = None,
     ) -> None: ...
+    async def remaining_budget(self, principal: Principal, launch: ResearchLaunch) -> float: ...
+    async def financial_status(
+        self, principal: Principal, run_ref: str
+    ) -> ResearchFinancialStatus: ...
+
     async def reserve(
         self,
         principal: Principal,
@@ -488,6 +497,7 @@ class ResearchSessionRepository(Protocol):
         operation_ref: str,
         amount: float,
         request_fingerprint: str,
+        sequence: RemainingSequence | None = None,
     ) -> None: ...
     async def settle(
         self, principal: Principal, launch: ResearchLaunch, operation_ref: str, amount: float
@@ -536,6 +546,15 @@ class ResearchBudgetOperations:
             operation.operation_ref,
             float(value),
             operation.request_fingerprint,
+            **(
+                {
+                    "sequence": RemainingSequence.model_validate(
+                        operation.attribution["remaining_sequence"]
+                    )
+                }
+                if "remaining_sequence" in operation.attribution
+                else {}
+            ),
         )
         try:
             claimed = await self.repository.begin_operation(principal, operation)
@@ -1336,9 +1355,37 @@ class ResearchExecution:
             # Only our unpaid pre-dispatch checks may return to the original veto.
             # Provider/runtime failures and ambiguous charges retain normal failure semantics.
             if (
-                error.error.code.startswith("CORRECTION_CAPACITY_")
+                error.error.code.startswith(("CORRECTION_CAPACITY_", "CORRECTION_SEQUENCE_"))
                 and record.working_state.get("correction_original") is not None
             ):
+                launch = await self.sessions.launch(
+                    record.principal, str(record.working_state["run_ref"])
+                )
+                if launch is None:
+                    raise
+                if component_versions(launch.start).get("research-sequence-feasibility") == "v0.1":
+                    getter = getattr(self.operations, "get", None)
+                    safe = getattr(self.operations, "authority_wait_safe", None)
+                    if (
+                        getter is None
+                        or safe is None
+                        or not await safe(record.principal, record.snapshot.agent_run_id)
+                    ):
+                        raise
+                    current = await getter(record.principal, record.snapshot.agent_run_id)
+                    baseline = record.working_state.get("correction_sequence_counters")
+                    if (
+                        baseline
+                        != [current.snapshot.usage.model_calls, current.snapshot.usage.tool_calls]
+                        or current.snapshot.usage.reserved_tokens
+                        or current.snapshot.usage.reserved_cost_usd
+                    ):
+                        raise
+                    financial = await self.sessions.financial_status(
+                        record.principal, str(record.working_state["run_ref"])
+                    )
+                    if financial.unresolved_operation_count or financial.unsettled_operation_count:
+                        raise
                 working = dict(record.working_state)
                 working["correction_declined"] = error.error.code
                 return await self._research_step(
@@ -1831,7 +1878,16 @@ class ResearchExecution:
                 actions=int(working.get("gap_recovery_actions", 0)),
                 ordinary_remaining=remaining,
             )
-        allowance = await self.sessions.event(
+        retained_allowance = None
+        if optional_versions.get("research-sequence-feasibility") == "v0.1":
+            # Read the immutable event before attempting to append changed usage.
+            # This is reconstruction only; every new claim uses live accounting.
+            lookup_allowance = getattr(self.sessions, "recorded_event", None)
+            if lookup_allowance is not None:
+                retained_allowance = await lookup_allowance(
+                    principal, run_ref, action_ref + ":allowance"
+                )
+        allowance = retained_allowance or await self.sessions.event(
             principal,
             run_ref,
             ResearchEvent(
@@ -1849,7 +1905,7 @@ class ResearchExecution:
                 },
             ),
         )
-        if remedy_enabled:
+        if remedy_enabled or optional_versions.get("research-sequence-feasibility") == "v0.1":
             # A crash after paid completion but before the route checkpoint must
             # reconstruct identical model inputs. Reuse this action's original
             # context allowance, never its authority to dispatch: every new
@@ -2214,11 +2270,148 @@ class ResearchExecution:
             )
         else:
             personal_model = guarded
+        sequence = None
+        if optional_versions.get("research-sequence-feasibility") == "v0.1" and (
+            correction_feedback is not None or gap_original is not None
+        ):
+            sequence = ResearchSequence(
+                finishing_roles(
+                    reference_repair=optional_versions.get("research-reference-repair")
+                    in {"v0.1", "v0.2"},
+                    audit_repair=optional_versions.get("research-review-audit-repair") == "v0.1",
+                    selectors=selector_calls,
+                    composition=composition_available,
+                    composition_attempts=self.composition_attempts,
+                    attention=settings.enable_attention_intelligence
+                    and optional_versions.get("attention") is not None,
+                    attention_correction=optional_versions.get("attention-correction") == "v0.1",
+                ),
+                record.limits.output_capacity_policy,
+                provider=record.snapshot.versions.model_provider,
+                input_price=launch.program.input_token_price_usd,
+                output_price=launch.program.output_token_price_usd,
+                scope=sequence_scope(
+                    principal,
+                    record.snapshot.agent_run_id,
+                    record.limits,
+                    record.snapshot.versions.model_dump(mode="json"),
+                ),
+                funding=fingerprint(launch.program.model_dump(mode="json")),
+                context=fingerprint(
+                    [context.model_dump(mode="json"), working.get("correction_original")]
+                ),
+                # Acquisition has no approved executable bound yet. #168 stays inert.
+                unknown=advisory_context is not None
+                or launch.focused_scope is not None
+                or gap_original is not None,
+            )
         correction_review_pending = True
 
         async def correction_request_admission(
             request: ModelRequest, output_type: type[BaseModel]
-        ) -> None:
+        ) -> RemainingSequence | None:
+            if sequence is not None:
+                lookup = getattr(self.operations, "operation", None)
+                getter = getattr(self.operations, "get", None)
+                safe = getattr(self.operations, "authority_wait_safe", None)
+                if lookup is None or getter is None or safe is None:
+                    raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_UNKNOWN")
+                prior = await lookup(principal, record.snapshot.agent_run_id, request.operation_ref)
+                if prior is not None:
+                    return None  # Existing durable identities own replay/ambiguity.
+                plan = sequence.demand(request, output_type)
+                current = await getter(principal, record.snapshot.agent_run_id)
+                financial = await self.sessions.financial_status(principal, run_ref)
+                if (
+                    not await safe(principal, record.snapshot.agent_run_id)
+                    or current.snapshot.usage.reserved_tokens
+                    or current.snapshot.usage.reserved_cost_usd
+                    or financial.unresolved_operation_count
+                    or financial.unsettled_operation_count
+                ):
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_UNRESOLVED"
+                    )
+                quote = quote_model_request(
+                    request,
+                    output_type,
+                    record.snapshot.versions.model_provider,
+                    launch.program.input_token_price_usd,
+                    launch.program.output_token_price_usd,
+                )
+                programme_remaining = await self.sessions.remaining_budget(principal, launch)
+                decision_reason = "FIT"
+                try:
+                    check_sequence_capacity(current, plan, quote.tokens, quote.cost_usd)
+                    if quote.cost_usd + plan.tail_cost_usd > programme_remaining:
+                        raise fail(
+                            ErrorCategory.RESOURCE_LIMIT_REACHED, "SEQUENCE_CAPACITY_PROGRAMME"
+                        )
+                except PortError as error:
+                    if not error.error.code.startswith("SEQUENCE_CAPACITY_"):
+                        raise
+                    decision_reason = error.error.code
+                    # Only this preclaim refusal is eligible for unpaid decline.
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED,
+                        "CORRECTION_SEQUENCE_"
+                        + error.error.code.removeprefix("SEQUENCE_CAPACITY_"),
+                    ) from None
+                finally:
+                    usage = current.snapshot.usage
+                    await self.sessions.event(
+                        principal,
+                        run_ref,
+                        ResearchEvent(
+                            event_ref=request.operation_ref + ":sequence-feasibility",
+                            actor="application",
+                            kind="research.sequence.feasibility",
+                            occurred_at=utc_now(),
+                            summary="Conditional sequence feasibility; no future funds held.",
+                            data={
+                                "version": plan.version,
+                                "plan": {"record_fingerprint": plan.plan_fingerprint},
+                                "scope": {"record_fingerprint": plan.scope_fingerprint},
+                                "funding": {"record_fingerprint": plan.funding_fingerprint},
+                                "review_ref": correction_feedback.assessment_ref
+                                if correction_feedback
+                                else None,
+                                "reason": decision_reason,
+                                "estimate_kind": "EXACT_CURRENT_PLUS_ROLE_CEILINGS",
+                                "current": {"tokens": quote.tokens, "cost_usd": quote.cost_usd},
+                                "tail": {
+                                    "tokens": plan.tail_tokens,
+                                    "cost_usd": plan.tail_cost_usd,
+                                    "model_calls": plan.tail_model_calls,
+                                },
+                                "token_shortfall": max(
+                                    0,
+                                    usage.input_tokens
+                                    + usage.output_tokens
+                                    + usage.reserved_tokens
+                                    + quote.tokens
+                                    + plan.tail_tokens
+                                    - current.limits.max_total_tokens,
+                                ),
+                                "run_shortfall": {
+                                    "cost_usd": max(
+                                        0,
+                                        usage.cost_usd
+                                        + usage.reserved_cost_usd
+                                        + quote.cost_usd
+                                        + plan.tail_cost_usd
+                                        - current.limits.max_cost_usd,
+                                    )
+                                },
+                                "programme_shortfall": {
+                                    "cost_usd": max(
+                                        0, quote.cost_usd + plan.tail_cost_usd - programme_remaining
+                                    )
+                                },
+                            },
+                        ),
+                    )
+                return plan
             if (
                 gap_original is not None
                 and not working.get("gap_recovery_declined")
@@ -2238,7 +2431,7 @@ class ResearchExecution:
                     else None
                 )
                 if prior is not None:
-                    return  # Existing durable operation identities own replay/ambiguity.
+                    return None  # Existing durable operation identities own replay/ambiguity.
                 getter = getattr(self.operations, "get", None)
                 current = (
                     await getter(principal, record.snapshot.agent_run_id) if getter else record
@@ -2319,14 +2512,14 @@ class ResearchExecution:
                         "GAP_CAPACITY_" + gap_reason,
                         request.operation_ref,
                     )
-                return
+                return None
             if correction_feedback is None or not correction_review_pending:
-                return
+                return None
             lookup = getattr(self.operations, "operation", None)
             if lookup is not None:
                 prior = await lookup(principal, record.snapshot.agent_run_id, request.operation_ref)
                 if prior is not None:
-                    return  # Durable replay/ambiguity is owned by the existing claim boundary.
+                    return None  # Durable replay/ambiguity is owned by the existing claim boundary.
             current = record
             getter = getattr(self.operations, "get", None)
             if getter is not None:
@@ -2394,6 +2587,8 @@ class ResearchExecution:
             if reason is not None:
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_CAPACITY_" + reason)
 
+            return None
+
         model: ModelPort = DurableModelGateway(
             provider=personal_model,
             repository=operations,
@@ -2410,6 +2605,8 @@ class ResearchExecution:
             input_token_price_usd=launch.program.input_token_price_usd,
             output_token_price_usd=launch.program.output_token_price_usd,
         )
+        if sequence is not None:
+            model = sequence.wrap(model)
         if context.correction_context is not None:
             model = _OptionalCorrectionModel(
                 model, self.operations, principal, record.snapshot.agent_run_id
@@ -3155,6 +3352,8 @@ class ResearchExecution:
             if working.get("gap_recovery_declined") and gap_original is not None
             else await agent.propose(context, operation_ref=action_ref + ":propose")
         )
+        if sequence is not None:
+            sequence.finish_synthesis()
         # An exhausted investigation can first consume expertise during synthesis.
         if specialization is not None:
             binding = next(
@@ -3533,6 +3732,9 @@ class ResearchExecution:
                 + 2
             )  # One decision/tool, then full synthesis and fresh review.
             gap_reason = correction_capacity_reason(current, required, additional_steps=3)
+            if optional_versions.get("research-sequence-feasibility") == "v0.1":
+                # This increment admits no acquisition plan or funding assumption.
+                gap_reason = gap_reason or "FEASIBILITY_UNKNOWN"
             # The finish decision also consumes an iteration. Remaining Runtime
             # steps cannot grant acquisition beyond the inclusive action bound.
             if optional_versions.get(
@@ -3701,6 +3903,11 @@ class ResearchExecution:
             if correction_reason is None:
                 assert feedback is not None
                 state["review_attempts"] = 1
+                if optional_versions.get("research-sequence-feasibility") == "v0.1":
+                    state["correction_sequence_counters"] = [
+                        current.snapshot.usage.model_calls,
+                        current.snapshot.usage.tool_calls,
+                    ]
                 state["correction_feedback"] = feedback.model_dump(mode="json")
                 state["correction_original"] = ResearchCompletion(
                     proposal=proposal, review=review, disposition=review.publication_disposition
