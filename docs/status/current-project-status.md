@@ -1,3 +1,12 @@
+**11 November 2026: #168 Phase 2B local candidate on merged #172/#173 main.**
+Reviewer-driven bounded acquisition now integrates the existing optional remedy
+and sequence-feasibility contracts. Default/live admissions remain inactive;
+#168 stays open. Unpaid local verification, exact revision, remaining limitations
+and the hosted/merge recommendation are recorded in the
+[consolidated report](../implementation/issue-168-phase2b.md).
+Publishing a charge-bearing PR requires fresh monitored CI authorization.
+Earlier entries below are historical checkpoints, including #173's initial failure.
+
 **11 November 2026: #169 approved conditional-lookahead implementation candidate.**
 #172 Phase 2A merged into main at `6e5c2e8`; this work builds on that revision.
 The new optional sequence pin reuses gateway quotes and both existing financial

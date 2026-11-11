@@ -1,3 +1,12 @@
+**11 November 2026: #168 Phase 2B local integration.** An optional acquisition pin
+activates the existing review-bound gap loop only after approved classification,
+current URL authority and #169 sequence feasibility. Application sequencing reuses
+the shared Runtime, financial gateway, source tools and independent evaluator.
+No default activation, new ledger, model role, migration or infrastructure.
+[Current contract](../contracts/research-review-remedy-v0.1.md#phase-2b-conditional-bounded-acquisition),
+[consolidated verification](../implementation/issue-168-phase2b.md).
+Earlier candidate entries below describe their historical scope.
+
 **11 November 2026: #169 conditional sequence-feasibility candidate, after merged #172.**
 Application orchestration describes the bounded corrective continuation; a pure
 gateway quote plus future role ceilings feeds the existing programme/Runtime

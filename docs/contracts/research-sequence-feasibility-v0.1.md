@@ -108,6 +108,11 @@ reservation or accepting a different stored amount.
 
 ## #168 integration boundary
 
+Phase 2B's additional explicit `research-review-acquisition:v0.1` pin now supplies
+the bounded plan described below. Its [contract](research-review-remedy-v0.1.md#phase-2b-conditional-bounded-acquisition)
+retains all financial conditions here. Without that pin the historical behavior
+in this paragraph is unchanged; default/live admissions remain inactive.
+
 Missing-evidence candidacy still closes FEASIBILITY_UNAVAILABLE. The existing
 qualified-gap route under this new pin declines FEASIBILITY_UNKNOWN before any
 additional acquisition. Phase 2B must supply a bounded, attributed acquisition plan
