@@ -27,6 +27,12 @@ retain their existing prerequisites; synthetic consent is explicitly enabled in
 hosted INTEGRATION/FULL. The separate research-local browser fixture still
 requires its dedicated unpaid setup and is not claimed as coverage when skipped.
 
+The Runtime/browser job uses Ubuntu 24.04, matching the cohort's supported
+browser host. It installs the lock-selected Chromium without reinstalling OS
+libraries, then runs the existing launch/render smoke with native dependency
+validation enabled. This avoids optional font downloads consuming the runtime
+job's unchanged 30-minute limit; missing browser dependencies still fail closed.
+
 ## Routing and required checks
 
 The workflow itself has no path filter. `scripts/ci_scope.py` routes jobs using
@@ -62,6 +68,21 @@ timeouts are 2 minutes for scope/gate, 5 for each FAST job, 30 for each INTEGRAT
 Onboarding has cancellation, read-only permission and a 3-minute timeout.
 
 ## Local interface
+
+The pinned Dapr TEST bootstrap first downloads the official release URLs. If
+acquisition fails, it may use the same stable v1.18.4 release's official GitHub
+asset API, validating exact tag/name/origin without new credentials. Mandatory
+SHA-256 verification still precedes extraction; mismatches fail without fallback.
+This changes transport recovery only, not versions, job selection or gates.
+
+Linux FAST on an unprivileged host runs cloud-state and UID/GID ownership tests
+through a required isolated-root partition using `scripts/verify_root_permissions.py`.
+The same unchanged test modules run as actual root with CHOWN/SETUID/SETGID/DAC_OVERRIDE/
+FOWNER capabilities, no network, read-only checkout/root filesystem and disposable
+tmpfs. The normal host partition excludes precisely those modules to avoid duplicate
+execution; either partition failure fails FAST. A root host runs all modules directly.
+Docker is therefore a Linux non-root FAST prerequisite. No ownership check is mocked,
+skipped or bypassed to accommodate hosted runners, and Foundation/timeouts are unchanged.
 
 Install dependencies once in a Python 3.11 venv and run `npm ci` in web.
 Install the local browser/channel per Playwright configuration. Then:
@@ -109,7 +130,7 @@ observations, projections, local evidence and the initial paid-run approval plan
 
 ## Required eight-user cohort witness
 
-Issue #99 adds a separate 8-minute `cohort` job whenever INTEGRATION is selected.
+Issue #99 uses a separate 15-minute `cohort` job whenever INTEGRATION is selected.
 It uses `python -m scripts.ci_cohort`, the existing isolated TEST launcher, Linux
 ACL prerequisites, pinned Dapr TEST images and the cohort Playwright configuration
 with bundled Chromium. Foundation requires its success alongside existing jobs.
@@ -139,3 +160,11 @@ Independent and cross-capability review remain recommended, rather than a mandat
 merge gate. `.github/CODEOWNERS` requests all five collaborators for ready PRs;
 GitHub excludes the PR author. This supersedes the earlier unprotected-state
 observation and mandatory independent-review policy above.
+
+The aggregate cohort test step has a 10-minute bound inside the unchanged
+15-minute job ceiling. It includes owned stack startup, eight journeys, restart
+and browser checks; the existing child test-run (420 seconds), browser and
+readiness deadlines remain unchanged. Two 3 November integration attempts made
+normal assertion-passing progress but exhausted the former 7-minute aggregate
+step before full restart/browser evidence. This timing correction does not reduce
+required selectors, permit skips, waive Foundation or authorize provider calls.

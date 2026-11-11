@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from pib.core.types import Contract
 from pib.model.models import ModelRequest
-from pib.model.schema import structured_schema
+from pib.model.wire_schema import accounting_schema_bytes
 
 Role = Literal[
     "decision",
@@ -84,7 +84,7 @@ class OutputCapacityPolicy(Contract):
 def operation_role(output_type: type[BaseModel]) -> Role:
     """Schema-owned classification, never model-selected or inferred from user text."""
     names = {c.__name__ for c in output_type.__mro__}
-    if names & {"PrivacyDecision", "TaskPrivacyDecision"}:
+    if names & {"PrivacyDecision", "TaskPrivacyDecision", "NarrativePrivacyDecision"}:
         return "privacy"
     if names & {"ResearchDecision", "SkillSelection"}:
         return "decision"
@@ -100,7 +100,7 @@ def operation_role(output_type: type[BaseModel]) -> Role:
         "AttentionReview",
     }:
         return "evaluation"
-    if names & {"FinalBriefContent", "RenderingResponse"}:
+    if names & {"FinalBriefContent", "QualifiedBriefContent", "RenderingResponse"}:
         return "composition"
     if names & {
         "FulfilmentProposal",
@@ -122,7 +122,7 @@ def input_bytes(request: ModelRequest, output_type: type[BaseModel]) -> int:
     return (
         len(request.instructions.encode())
         + len(request.input_json.encode())
-        + len(json.dumps(structured_schema(output_type)).encode())
+        + accounting_schema_bytes(output_type)
         + 1024
     )
 

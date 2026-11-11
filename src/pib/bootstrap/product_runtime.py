@@ -23,6 +23,7 @@ from pib.application.user_understanding import (
 from pib.bootstrap.conversation_budget import ConversationFinancialBinding
 from pib.bootstrap.conversation_learning import ConversationLearningDispatcher, LearningSanitizer
 from pib.bootstrap.durable_runtime import compose_durable, deployed_versions
+from pib.bootstrap.execution_trace import execution_trace_service
 from pib.bootstrap.feedback_execution import (
     FeedbackConfiguration,
     FeedbackDispatcher,
@@ -35,6 +36,7 @@ from pib.bootstrap.retention import RetentionHousekeeper
 from pib.bootstrap.runtime_server import RuntimeAPI, product_api
 from pib.bootstrap.specialization import SpecializationPolicy
 from pib.bootstrap.user_understanding import learning_versions, semantic_learning_versions
+from pib.core.types import VersionEnvelope
 from pib.identity.ports import AuthorizationPort
 from pib.model.ports import ModelPort
 from pib.observability.ports import TelemetryPort
@@ -123,6 +125,13 @@ def compose_product_runtime(
             }
         )
     learning_repository = PostgresFeedbackRuntimeRepository(database, versions)
+    if app.repository.version_resolver is not None:
+        from pib.bootstrap.model_selection import selected_versions
+
+        async def learning_selection() -> VersionEnvelope:
+            return await selected_versions(database, versions)
+
+        learning_repository.version_resolver = learning_selection
     execution = KnowledgeLearningExecution(
         database,
         semantics,
@@ -140,6 +149,7 @@ def compose_product_runtime(
         ),
     )
     learning = RuntimeService(
+        trace_service=execution_trace_service(database),
         repository=learning_repository,
         execution=execution,
         authorization=authorization,
@@ -149,6 +159,7 @@ def compose_product_runtime(
     # RuntimeService supplies durable START/STATUS; the shared Dapr reconciler
     # delivers its admitted outbox alongside Agent #1's accepted commands.
     product = KnowledgeProduct(capability, learning, versions, learning_limits)
+    product.version_resolver = learning_repository.version_resolver
     api = RuntimeAPI(
         app,
         authentication,
@@ -173,6 +184,8 @@ def compose_product_runtime(
         ),
     )
     research = api.product.research if api.product else None
+    if api.learning is not None:
+        api.learning.version_resolver = learning_repository.version_resolver
     sources = None
     if research is not None and research.briefs is not None:
         sources = FeedbackSources(
@@ -196,7 +209,14 @@ def compose_product_runtime(
         if specialization is not None:
             feedback_versions = specialization.versions(feedback_versions)
         feedback_repository = PostgresFeedbackRuntimeRepository(database, feedback_versions)
+        if app.repository.version_resolver is not None:
+
+            async def feedback_selection() -> VersionEnvelope:
+                return await selected_versions(database, feedback_versions)
+
+            feedback_repository.version_resolver = feedback_selection
         feedback_runtime = RuntimeService(
+            trace_service=execution_trace_service(database),
             repository=feedback_repository,
             execution=FeedbackExecution(
                 sources,
@@ -227,6 +247,8 @@ def compose_product_runtime(
             feedback_versions,
             feedback_configuration,
         )
+        api.feedback.version_resolver = feedback_repository.version_resolver
+        api.feedback.effects.learning.version_resolver = learning_repository.version_resolver
     if conversation_binding is not None:
         from pib.bootstrap.conversations import configure_conversations
 

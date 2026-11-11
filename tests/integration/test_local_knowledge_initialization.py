@@ -13,6 +13,7 @@ from psycopg.conninfo import conninfo_to_dict, make_conninfo
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.local_restore_authority import LocalRestoreAuthority
 from pib.bootstrap.local_knowledge_setup import initialize
+from pib.core.errors import PortError
 
 DSN = os.environ.get("PIB_TEST_POSTGRES_DSN")
 pytestmark = pytest.mark.skipif(not DSN, reason="Privileged disposable PostgreSQL required")
@@ -24,8 +25,10 @@ def test_first_initialization_never_recertifies_existing_or_restored_knowledge(t
     parameters = conninfo_to_dict(DSN)
     with psycopg.connect(DSN, autocommit=True) as admin:
         admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+        admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name + "_fresh")))
     parameters["dbname"] = name
     database = Database(make_conninfo(**parameters))
+    fresh_database = Database(make_conninfo(**{**parameters, "dbname": name + "_fresh"}))
     path = tmp_path / "authority.json"
 
     async def exercise():
@@ -38,20 +41,24 @@ def test_first_initialization_never_recertifies_existing_or_restored_knowledge(t
         with pytest.raises(ValueError, match="Existing knowledge"):
             await initialize(database, path)
         assert not path.exists()
-        async with database.transaction() as cx:
-            await cx.execute("DELETE FROM pii.user_knowledge_controls")
-        await initialize(database, path)
+        # Erasure identity is a retained tombstone, never a shortcut to recertify
+        # an existing instance. Test first initialization on a genuinely fresh DB.
+        with pytest.raises(PortError):
+            async with database.transaction() as cx:
+                await cx.execute("DELETE FROM pii.user_knowledge_controls")
+        await fresh_database.migrate_all(Path("migrations"))
+        await initialize(fresh_database, path)
         import json
 
         authority = json.loads(path.read_text())
-        fence = LocalRestoreAuthority(database, authority["epoch"], path)
+        fence = LocalRestoreAuthority(fresh_database, authority["epoch"], path)
         assert await fence.verify()
         with pytest.raises(ValueError, match="already exists"):
-            await initialize(database, path)
+            await initialize(fresh_database, path)
         # Even if an operator loses the external file, the DB gate prevents
         # certifying an old instance as first initialization.
         with pytest.raises(ValueError, match="Existing knowledge"):
-            await initialize(database, tmp_path / "other-authority.json")
+            await initialize(fresh_database, tmp_path / "other-authority.json")
         authority["status"] = "INVALIDATED"
         path.write_text(json.dumps(authority))
         assert not await fence.verify()
@@ -62,3 +69,4 @@ def test_first_initialization_never_recertifies_existing_or_restored_knowledge(t
     finally:
         with psycopg.connect(DSN, autocommit=True) as admin:
             admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(name)))
+            admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(name + "_fresh")))

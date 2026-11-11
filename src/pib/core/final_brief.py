@@ -70,6 +70,13 @@ class BriefBlock(Contract):
     finding_refs: tuple[Reference, ...] = Field(max_length=30)
 
 
+class QualificationRendering(Contract):
+    """Proposed expression of one immutable catalog entry, independently judged by Fidelity."""
+
+    qualification_ref: Reference
+    text: BriefText
+
+
 class FinalBriefContent(Contract):
     title: BriefText
     summary: BriefBlock
@@ -78,6 +85,13 @@ class FinalBriefContent(Contract):
     uncertainties: tuple[BriefText, ...] = Field(default=(), max_length=30)
     limitations: tuple[BriefText, ...] = Field(default=(), max_length=100)
     unresolved_requirements: tuple[BriefText, ...] = Field(default=(), max_length=20)
+
+
+class QualifiedBriefContent(Contract):
+    """New wire schema; legacy content/rendering schemas remain byte-for-byte stable."""
+
+    content: FinalBriefContent
+    qualification_renderings: tuple[QualificationRendering, ...] = Field(max_length=120)
 
 
 class RenderingConflict(Contract):
@@ -245,6 +259,7 @@ class BriefFidelityReview(FidelityResponse):
         "brief-fidelity-v0.11",
         "brief-fidelity-v0.12",
         "brief-fidelity-v0.13",
+        "brief-fidelity-v0.14",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     reviewed_at: AwareDatetime
@@ -253,6 +268,9 @@ class BriefFidelityReview(FidelityResponse):
 
 
 class CompositionAttempt(Contract):
+    qualification_renderings: tuple[QualificationRendering, ...] = Field(
+        default=(), max_length=120, exclude_if=lambda value: not value
+    )
     attempt: Literal[0, 1]
     operation_ref: Reference
     provider: Reference | None = None
@@ -286,9 +304,11 @@ class BriefComposition(Contract):
         "brief-composition-v0.9",
         "brief-composition-v0.10",
         "brief-composition-v0.11",
+        "brief-composition-v0.12",
     ] = COMPOSER_PROMPT
     schema_version: Literal[
         "final-brief-content-v0.1",
+        "final-brief-content-v0.2",
         "selected-brief-content-v0.1",
         "selected-brief-content-v0.2",
         "selected-brief-content-v0.3",
@@ -308,6 +328,7 @@ class BriefComposition(Contract):
         "brief-fidelity-v0.11",
         "brief-fidelity-v0.12",
         "brief-fidelity-v0.13",
+        "brief-fidelity-v0.14",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     attempts: tuple[CompositionAttempt, ...] = Field(min_length=1, max_length=2)
@@ -347,11 +368,17 @@ def composition_input(
 
 
 def fidelity_fingerprint(
-    input: BriefInput, content: FinalBriefContent, selection: BriefSelection | None = None
+    input: BriefInput,
+    content: FinalBriefContent,
+    selection: BriefSelection | None = None,
+    *,
+    qualification_renderings: tuple[QualificationRendering, ...] | None = None,
 ) -> str:
-    values = [input.model_dump(mode="json"), content.model_dump(mode="json")]
+    values: list[object] = [input.model_dump(mode="json"), content.model_dump(mode="json")]
     if selection is not None:
         values.append(selection.model_dump(mode="json"))
+    if qualification_renderings is not None:
+        values.append([r.model_dump(mode="json") for r in qualification_renderings])
     return fingerprint(values)
 
 
@@ -518,6 +545,7 @@ def validate_fidelity_references(
     selection: BriefSelection | None = None,
     *,
     meaning: CommunicationMeaning | None = None,
+    qualification_rendering: bool = False,
 ) -> None:
     if response.verdict == "REJECT" and not response.objections:
         raise ValueError("fidelity rejection lacks a cited objection")
@@ -531,6 +559,8 @@ def validate_fidelity_references(
     known.update({input.intent.canonical_ref, input.outcome.outcome_ref})
     known.update(item.finding_ref for item in input.outcome.findings)
     known.update(item.observation_ref for item in input.observations)
+    if qualification_rendering:
+        known.update(q.qualification_ref for q in catalog(input))
     if meaning is not None:
         # A known policy/assessment citation is not permission or factual support.
         known.add(meaning.need_ref)
@@ -567,8 +597,28 @@ def required_qualifications(
     return uncertainty, limitations, set(input.outcome.unmet_requirements)
 
 
-def validate_content(input: BriefInput, content: FinalBriefContent) -> None:
-    _validate_content(input, content, required_qualifications(input))
+def validate_content(
+    input: BriefInput,
+    content: FinalBriefContent,
+    *,
+    qualification_rendering: bool = False,
+    renderings: tuple[QualificationRendering, ...] = (),
+) -> None:
+    required = required_qualifications(input)
+    if qualification_rendering:
+        rows = {q.qualification_ref: q for q in catalog(input)}
+        rendered = {r.qualification_ref: r.text for r in renderings}
+        if len(rendered) != len(renderings) or not set(rendered) <= rows.keys():
+            raise ValueError("duplicate or foreign qualification rendering")
+        replacements = {(rows[ref].kind, rows[ref].text): text for ref, text in rendered.items()}
+        required = (
+            {replacements.get(("UNCERTAINTY", text), text) for text in required[0]},
+            {replacements.get(("LIMITATION", text), text) for text in required[1]},
+            required[2],
+        )
+    elif renderings:
+        raise ValueError("qualification rendering requires versioned independent Fidelity")
+    _validate_content(input, content, required)
 
 
 def _validate_content(
@@ -635,8 +685,15 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
     ):
         raise ValueError("composition withheld")
     if composition.selection is None:
-        validate_content(input, last.content)
+        validate_content(
+            input,
+            last.content,
+            qualification_rendering=composition.prompt_version == "brief-composition-v0.12",
+            renderings=last.qualification_renderings,
+        )
     else:
+        if last.qualification_renderings:
+            raise ValueError("selected rendering requires its existing reviewed coverage contract")
         validate_selected_content(input, last.content, composition.selection)
     review = last.fidelity
     if (
@@ -714,10 +771,15 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
     if qualified and composition.prompt_version == "brief-composition-v0.11":
         active_prompt = "brief-composition-v0.11"
         active_fidelity = "brief-fidelity-v0.13"
+    if composition.selection is None and composition.prompt_version == "brief-composition-v0.12":
+        active_prompt = "brief-composition-v0.12"
+        active_fidelity = "brief-fidelity-v0.14"
     if composition.prompt_version != active_prompt:
         raise ValueError("composition prompt version is not active for this input")
     if composition.schema_version != (
-        "brief-rendering-response-v0.1"
+        "final-brief-content-v0.2"
+        if active_prompt == "brief-composition-v0.12"
+        else "brief-rendering-response-v0.1"
         if active_prompt
         in {"brief-composition-v0.8", "brief-composition-v0.9", "brief-composition-v0.11"}
         else "selected-brief-content-v0.3"
@@ -731,9 +793,22 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
         raise ValueError("composition schema version does not match selection path")
     if composition.fidelity_version != active_fidelity or review.version != active_fidelity:
         raise ValueError("fidelity version is not active for new publication")
-    validate_fidelity_references(input, review, composition.selection)
+    validate_fidelity_references(
+        input,
+        review,
+        composition.selection,
+        qualification_rendering=active_fidelity == "brief-fidelity-v0.14",
+    )
     if (
-        review.input_fingerprint != fidelity_fingerprint(input, last.content, composition.selection)
+        review.input_fingerprint
+        != fidelity_fingerprint(
+            input,
+            last.content,
+            composition.selection,
+            qualification_renderings=last.qualification_renderings
+            if composition.prompt_version == "brief-composition-v0.12"
+            else None,
+        )
         or review.reviewed_at < input.outcome.evaluated_at
         or review.verdict != "ACCEPT"
         or any(item.severity != "MINOR" for item in review.objections)

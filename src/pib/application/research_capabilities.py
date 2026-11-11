@@ -1,5 +1,7 @@
 """Pinned optional research contracts shared by execution and publication validation."""
 
+from typing import Literal
+
 from pydantic import JsonValue
 
 from pib.agents.research.attention import ATTENTION_PROMPT_VERSION, ATTENTION_REVIEW_PROMPT_VERSION
@@ -10,12 +12,21 @@ from pib.core.world import WORLD_CONTEXT_VERSION, WORLD_RETRIEVAL_VERSION
 from pib.runtime.models import StartRequest
 from pib.runtime.policy import fail
 
+FEEDBACK_VERSIONS: tuple[Literal["v0.1", "v0.2"], ...] = ("v0.1", "v0.2")
+
 
 def research_capability_snapshot(
     *,
     qualified_rendering: bool = True,
     attention_correction: bool = True,
     source_rights_correction: bool = True,
+    inspection_feedback: bool = True,
+    inspection_feedback_version: Literal["v0.1", "v0.2"] = "v0.2",
+    html_selection: bool = True,
+    pdf_inspection: bool = True,
+    checkpoint_references: bool = True,
+    quote_source_span: bool = True,
+    evidence_isolation: bool = True,
 ) -> dict[str, JsonValue]:
     """Supported optional contracts for new admissions; not another enable switch.
 
@@ -25,6 +36,19 @@ def research_capability_snapshot(
     return {
         "version": "research-capabilities-v0.1",
         "versions": {
+            **({"research-evidence-isolation": "v0.1"} if evidence_isolation else {}),
+            **({"research-quote-source-span": "v0.1"} if quote_source_span else {}),
+            **({"research-checkpoint-references": "v0.1"} if checkpoint_references else {}),
+            "research-correction-context": "v0.1",
+            "research-evidence-gap-recovery": "v0.2",
+            "research-finishing-capacity": "v0.2",
+            **({"pdf-inspection": "v0.1"} if pdf_inspection else {}),
+            **({"html-inspection": "v0.2"} if html_selection else {}),
+            **(
+                {"research-inspection-feedback": inspection_feedback_version}
+                if inspection_feedback
+                else {}
+            ),
             **({"brief-source-rights-correction": "v0.1"} if source_rights_correction else {}),
             "attention": "v0.1",
             "brief-rendering": "v0.2",
@@ -55,15 +79,44 @@ def component_versions(start: StartRequest) -> dict[str, str]:
     pinned = start.input.get("research_capabilities")
     result = dict(start.versions.capability_versions)
     if pinned is not None:
-        if pinned not in tuple(
+        # Validate the exact legacy snapshot shape as well as new admissions.
+        # This copy is for membership validation ONLY: dispatch below reads the
+        # original durable pin. Absence must retain the root's v0.1 semantics.
+        candidate = pinned
+        pinned_versions = pinned.get("versions") if isinstance(pinned, dict) else None
+        if isinstance(pinned, dict) and isinstance(pinned_versions, dict):
+            candidate = {
+                **pinned,
+                "versions": {
+                    "research-correction-context": "v0.1",
+                    "research-evidence-gap-recovery": "v0.2",
+                    "research-finishing-capacity": "v0.2",
+                    **pinned_versions,
+                },
+            }
+        if candidate not in tuple(
             research_capability_snapshot(
                 qualified_rendering=rendering,
                 attention_correction=correction,
                 source_rights_correction=rights,
+                inspection_feedback=feedback,
+                inspection_feedback_version=feedback_version,
+                html_selection=html_selection,
+                pdf_inspection=pdf_inspection,
+                checkpoint_references=checkpoint_references,
+                quote_source_span=quote_source_span,
+                evidence_isolation=evidence_isolation,
             )
             for rendering in (False, True)
             for correction in (False, True)
             for rights in (False, True)
+            for feedback in (False, True)
+            for feedback_version in FEEDBACK_VERSIONS
+            for html_selection in (False, True)
+            for pdf_inspection in (False, True)
+            for checkpoint_references in (False, True)
+            for quote_source_span in (False, True)
+            for evidence_isolation in (False, True)
         ):
             raise fail(
                 ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
@@ -73,10 +126,30 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         result.pop("brief-qualified-rendering", None)
         result.pop("attention-correction", None)
         result.pop("brief-source-rights-correction", None)
+        result.pop("research-inspection-feedback", None)
+        result.pop("html-inspection", None)
+        result.pop("pdf-inspection", None)
+        result.pop("research-checkpoint-references", None)
+        result.pop("research-quote-source-span", None)
+        result.pop("research-evidence-isolation", None)
+        result.pop("research-correction-context", None)
         admitted = CapabilitySettings.model_validate(start.input.get("admin_capabilities", {}))
         for key, value in pinned["versions"].items():
             enabled = (
-                admitted.enable_brief_composition
+                True
+                if key
+                in {
+                    "research-inspection-feedback",
+                    "research-checkpoint-references",
+                    "research-quote-source-span",
+                    "research-evidence-isolation",
+                    "html-inspection",
+                    "pdf-inspection",
+                    "research-evidence-gap-recovery",
+                    "research-finishing-capacity",
+                    "research-correction-context",
+                }
+                else admitted.enable_brief_composition
                 if key == "brief-source-rights-correction"
                 else admitted.enable_attention_intelligence
                 if key.startswith("attention")

@@ -1,6 +1,7 @@
 """Actual Dapr Workflow + PostgreSQL tests, with real process termination."""
 
 import asyncio
+import json
 import os
 import subprocess
 import sys
@@ -66,7 +67,9 @@ def wait_worker_ready(process, ready, log_path):
 def worker(tmp_path):
     processes = []
 
-    def start(crash_event=None, extra_environment=None):
+    def start(crash_event=None, extra_environment=None, *, crash_run_id=None):
+        if crash_event and not crash_run_id:
+            raise ValueError("Crash worker requires its target run ID")
         ready = tmp_path / (uuid4().hex + ".ready")
         environment = {
             **os.environ,
@@ -74,8 +77,11 @@ def worker(tmp_path):
             "PIB_TEST_CRASH_MARKER": str(tmp_path / "crash.marker"),
         }
         environment.update(extra_environment or {})
+        environment.pop("PIB_TEST_CRASH_EVENT", None)
+        environment.pop("PIB_TEST_CRASH_RUN_ID", None)
         if crash_event:
             environment["PIB_TEST_CRASH_EVENT"] = crash_event
+            environment["PIB_TEST_CRASH_RUN_ID"] = crash_run_id
         log_path = tmp_path / (uuid4().hex + ".log")
         log = log_path.open("w", encoding="utf-8")
         process = subprocess.Popen(
@@ -122,6 +128,19 @@ def request(expression="direct"):
         versions=deployed_versions("test", "test"),
         limits=ResourceLimits(),
     )
+
+
+def assert_crash_marker(tmp_path, run_id, event, operation_ref=None, *, event_ref=None):
+    marker = json.loads((tmp_path / "crash.marker").read_text(encoding="utf-8"))
+    assert marker["agent_run_id"] == run_id
+    assert marker["event"] == event
+    if event_ref is not None:
+        assert marker["event_ref"] == event_ref
+        assert marker["operation_ref"] is None
+    else:
+        assert isinstance(marker["operation_ref"], str) and marker["operation_ref"]
+    if operation_ref is not None:
+        assert marker["operation_ref"] == operation_ref
 
 
 def wait_status(app, start, status):
@@ -233,18 +252,24 @@ def test_research_revocation_cancels_real_waiting_workflow_and_blocks_late_sourc
     ],
 )
 def test_real_worker_crash_at_tool_boundary_never_repeats_uncertain_dispatch(
-    worker, monkeypatch, event, status, calls
+    worker, monkeypatch, tmp_path, event, status, calls
 ):
     from pib.runtime.tool import tool_operation_ref
 
     monkeypatch.setenv("PIB_TEST_USE_TOOL_RUNTIME", "1")
-    first = worker(event)
     app, start = application(DSN), request()
+    first = worker(event, crash_run_id=start.agent_run_id)
     run(app.runtime.start(start))
     deadline = time.monotonic() + 45
     while first.poll() is None and time.monotonic() < deadline:
         time.sleep(0.1)
     assert first.poll() == 89
+    assert_crash_marker(
+        tmp_path,
+        start.agent_run_id,
+        event,
+        tool_operation_ref(start.agent_run_id + ":synthetic-tool-step", "action:1"),
+    )
     worker()
     completed = wait_status(app, start, status)
     assert completed.usage.model_calls == 0
@@ -373,13 +398,17 @@ def test_A3_actual_process_kill_while_waiting_same_run_resumes(worker):
 
 
 @pytest.mark.parametrize("crash_event", ["model.succeeded", "intent.canonicalization.committed"])
-def test_A1_A5_actual_crash_after_durable_operation(worker, crash_event):
-    process = worker(crash_event)
+def test_A1_A5_actual_crash_after_durable_operation(worker, tmp_path, crash_event):
     app = application(DSN)
     start = request()
+    event_run_id = start.agent_run_id + (
+        ":canonicalize" if crash_event == "intent.canonicalization.committed" else ""
+    )
+    process = worker(crash_event, crash_run_id=event_run_id)
     run(app.runtime.start(start))
     process.wait(timeout=45)
     assert process.returncode == 89
+    assert_crash_marker(tmp_path, event_run_id, crash_event)
     worker()
     completed = wait_status(application(DSN), start, RunStatus.COMPLETED)
     assert completed.usage.model_calls == 2
@@ -398,13 +427,13 @@ def test_A1_A5_actual_crash_after_durable_operation(worker, crash_event):
     run(verify())
 
 
-def test_A2_capability_acknowledgement_lost_replays_recorded_context(worker):
+def test_A2_capability_acknowledgement_lost_replays_recorded_context(worker, tmp_path):
     from pib.adapters.postgres.evidence import PostgresConversationRepository
     from pib.persistence.models import ConversationEvidence
 
-    process = worker("capability.succeeded")
     app = application(DSN)
     start = request()
+    process = worker("capability.succeeded", crash_run_id=start.agent_run_id)
     ref = "turn:" + uuid4().hex
     run(
         PostgresConversationRepository(Database(DSN)).append(
@@ -421,6 +450,7 @@ def test_A2_capability_acknowledgement_lost_replays_recorded_context(worker):
     run(app.runtime.start(start))
     process.wait(timeout=45)
     assert process.returncode == 89
+    assert_crash_marker(tmp_path, start.agent_run_id, "capability.succeeded")
     worker()
     completed = wait_status(application(DSN), start, RunStatus.COMPLETED)
     assert completed.usage.context_calls == 1
@@ -563,13 +593,14 @@ def test_A10_incompatible_deployment_no_silent_resume(worker):
     assert wait_status(app, start, RunStatus.WAITING_FOR_USER) == waiting
 
 
-def test_A11_restart_does_not_reset_model_budget(worker):
-    process = worker("model.succeeded")
+def test_A11_restart_does_not_reset_model_budget(worker, tmp_path):
     app = application(DSN)
     start = request().model_copy(update={"limits": ResourceLimits(max_model_calls=1)})
+    process = worker("model.succeeded", crash_run_id=start.agent_run_id)
     run(app.runtime.start(start))
     process.wait(timeout=45)
     assert process.returncode == 89
+    assert_crash_marker(tmp_path, start.agent_run_id, "model.succeeded")
     worker()
     failed = wait_status(application(DSN), start, RunStatus.FAILED)
     assert failed.error.code == "MODEL_CALL_LIMIT"

@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from pib.application.research_capabilities import research_capability_snapshot
 from pib.bootstrap.research import ResearchConfiguration
 from pib.bootstrap.research_execution import finishing_model_calls, research_versions
 from pib.runtime.models import ResourceLimits
@@ -37,6 +38,8 @@ def test_profile_uses_existing_configuration_without_issuing_authority():
         research_versions(candidate.program).capability_versions["research-finishing-capacity"]
         == "v0.1"
     )
+
+    assert research_capability_snapshot()["versions"]["research-finishing-capacity"] == "v0.2"
 
 
 @pytest.mark.parametrize("attempts", [1, 2])
@@ -112,7 +115,7 @@ def test_research_provider_uses_programme_timeout_without_dispatch(monkeypatch, 
         captured.update(kwargs)
         raise StopBeforeComposition
 
-    monkeypatch.setattr(research, "DatabaseControlledOpenAI", provider)
+    monkeypatch.setattr(research, "DatabaseControlledModel", provider)
     with pytest.raises(StopBeforeComposition):
         research.compose_research(app)
     assert captured["timeout_seconds"] == 300

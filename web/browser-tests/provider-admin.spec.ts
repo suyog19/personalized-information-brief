@@ -1,3 +1,4 @@
+import { independentAdmin, openBuiltFixture, openAdministration } from './fixture-artifact'
 import { test, expect } from '@playwright/test'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -12,10 +13,10 @@ async function start() {
   const root = resolve('..')
   const venv = resolve(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
   const env = { ...process.env }
-  for (const key of ['OPENAI_API_KEY', 'EXA_API_KEY', 'TAVILY_API_KEY', 'PARALLEL_API_KEY',
+  for (const key of ['OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'EXA_API_KEY', 'TAVILY_API_KEY', 'PARALLEL_API_KEY',
     'BRAVE_API_KEY', 'PERPLEXITY_API_KEY', 'FIRECRAWL_API_KEY', 'AWS_ACCESS_KEY_ID',
     'AWS_SECRET_ACCESS_KEY', 'AWS_SESSION_TOKEN']) delete env[key]
-  server = spawn(existsSync(venv) ? venv : 'python', ['-m', 'tests.provider_admin_server'], {
+  server = spawn(process.env.PIB_TEST_PYTHON || (existsSync(venv) ? venv : 'python'), ['-m', 'tests.provider_admin_server'], {
     cwd: root, env, windowsHide: true, stdio: 'pipe',
   })
   server.stdout?.resume(); server.stderr?.resume()
@@ -48,18 +49,23 @@ test('ADMIN configuration persists across actual application restart; regular us
     await page.getByLabel('Email code').fill('123456')
     await page.getByRole('button', { name: 'Verify code' }).click()
   }
-  await page.goto(base)
+  await openBuiltFixture(page, base)
   await login('user@example.test')
-  await expect(page.getByRole('button', { name: 'Manage providers' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Administration' })).toHaveCount(0)
+  if (independentAdmin) {
+    await expect(page.getByRole('status')).toHaveText('Provider administration is unavailable.')
+    await expect(page.getByRole('navigation', { name: 'Administration', exact: true })).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'LLM Providers' })).toHaveCount(0)
+  }
   expect((await request.get(base + '/api/v1/admin/providers')).status()).toBe(401)
   expect((await request.get(base + '/api/v1/admin/providers', {
     headers: { Authorization: 'Bearer synthetic-user', 'X-Roles': 'ADMIN' },
   })).status()).toBe(404)
   await page.getByRole('button', { name: 'Sign out' }).click()
   await login('admin@example.test')
-  await page.getByRole('button', { name: 'Manage providers' }).click()
-  await expect(page.getByRole('heading', { name: 'Provider Administration' })).toBeVisible()
-  await expect(page.getByRole('checkbox', { name: / enabled$/ })).toHaveCount(7)
+  await openAdministration(page)
+  await expect(page.getByRole('heading', { name: 'LLM Providers' })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: / enabled$/ })).toHaveCount(8)
   for (const toggle of await page.getByRole('checkbox').all()) await expect(toggle).not.toBeChecked()
   await expect(page.getByRole('combobox', { name: 'OpenAI model' })).toHaveValue('')
   await expect(page.getByRole('columnheader', { name: 'Budget — not yet enforced (USD)' })).toBeVisible()
@@ -68,12 +74,25 @@ test('ADMIN configuration persists across actual application restart; regular us
   await page.getByRole('spinbutton', { name: 'openai budget USD' }).fill('10')
   await page.getByRole('button', { name: 'Save Changes' }).click()
   await expect(page.getByText('All changes saved.')).toBeVisible()
+  await page.getByLabel('Active LLM provider', { exact: true }).selectOption('anthropic')
+  await page.getByLabel('Anthropic model', { exact: true }).selectOption('claude-sonnet-5-5')
+  await page.getByLabel('anthropic enabled', { exact: true }).check()
+  await page.getByLabel('anthropic budget USD', { exact: true }).fill('20')
+  await page.getByRole('button', { name: 'Save Changes', exact: true }).click()
+  await expect(page.getByText('All changes saved.')).toBeVisible()
   await stop(); await start()
   await page.getByRole('button', { name: 'Refresh saved values', exact: true }).click()
   await expect(page.getByRole('checkbox', { name: 'openai enabled' })).toBeChecked()
   await expect(page.getByRole('spinbutton', { name: 'openai budget USD' })).toHaveValue('10')
-  await expect(page.getByRole('combobox', { name: 'OpenAI model' })).toHaveValue('gpt-6-sol')
+  await expect(page.getByLabel('Active LLM provider', { exact: true })).toHaveValue('anthropic')
+  await expect(page.getByLabel('Anthropic model', { exact: true })).toHaveValue('claude-sonnet-5-5')
+  await expect(page.getByLabel('anthropic budget USD', { exact: true })).toHaveValue('20')
   await page.screenshot({ path: 'test-results/provider-administration.png', fullPage: true })
+  await page.getByLabel('anthropic enabled', { exact: true }).uncheck()
+  await page.getByLabel('anthropic budget USD', { exact: true }).fill('0')
+  await page.getByLabel('Anthropic model', { exact: true }).selectOption('')
+  await page.getByLabel('Active LLM provider', { exact: true }).selectOption('openai')
+  await expect(page.getByLabel('OpenAI model', { exact: true })).toHaveValue('gpt-6-sol')
   await page.getByRole('checkbox', { name: 'openai enabled' }).uncheck()
   await page.getByRole('spinbutton', { name: 'openai budget USD' }).fill('0')
   await page.getByRole('combobox', { name: 'OpenAI model' }).selectOption('')

@@ -14,6 +14,7 @@ import socket
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from html.parser import HTMLParser
+from typing import cast
 from urllib.parse import parse_qsl, unquote, urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
@@ -21,7 +22,10 @@ import httpx
 from pydantic import JsonValue, ValidationError
 
 from pib.adapters.research_tools.discovery_metadata import normalize_candidates
+from pib.adapters.research_tools.html_content import ContentText
+from pib.adapters.research_tools.pdf import PdfFailure, inspect_pdf
 from pib.application.capabilities import CapabilityReader, DisabledCapabilities
+from pib.core.pdf import PdfFailureCategory
 from pib.core.research import RetrievalStatus, SourceObservation
 from pib.core.types import Contract
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
@@ -60,6 +64,16 @@ class SourceDenied(Exception):
 
 class SourceUnavailable(Exception):
     pass
+
+
+class UnsupportedSourceFormat(SourceUnavailable):
+    pass
+
+
+class SourceTooLarge(SourceUnavailable):
+    def __init__(self, pdf: bool) -> None:
+        self.pdf = pdf
+        super().__init__("Source exceeds acquisition size limit")
 
 
 def admitted_url(url: str) -> tuple[str, str]:
@@ -415,12 +429,18 @@ class PublicSourceInspector:
             if response.headers.get("content-encoding", "identity") not in {"identity", ""}:
                 raise SourceUnavailable("Compressed content is not admitted")
             if int(response.headers.get("content-length", "0")) > MAX_BYTES:
-                raise SourceUnavailable("Source exceeds acquisition size limit")
+                raise SourceTooLarge(
+                    response.headers.get("content-type", "").split(";")[0].strip().lower()
+                    == "application/pdf"
+                )
             chunks = bytearray()
             async for chunk in response.aiter_bytes():
                 chunks.extend(chunk)
                 if len(chunks) > MAX_BYTES:
-                    raise SourceUnavailable("Source exceeds acquisition size limit")
+                    raise SourceTooLarge(
+                        response.headers.get("content-type", "").split(";")[0].strip().lower()
+                        == "application/pdf"
+                    )
             if not robots:
                 await self.operation_permission(url, "fetch")
             return response.status_code, response.headers, bytes(chunks)
@@ -446,11 +466,49 @@ class PublicSourceInspector:
             async with asyncio.timeout(self.timeout_seconds):
                 return await self._inspect(request, operation_ref)
         except (SourceDenied, ValueError) as exc:
-            return InspectionResult(status=SourceToolStatus.DENIED, reason=str(exc)[:500])
-        except (SourceUnavailable, httpx.HTTPError, OSError, TimeoutError):
+            return InspectionResult(
+                status=SourceToolStatus.DENIED,
+                reason=str(exc)[:500],
+                failure_category="DENIED" if request.feedback_version else None,
+            )
+        except UnsupportedSourceFormat:
             return InspectionResult(
                 status=SourceToolStatus.UNAVAILABLE,
                 reason="Original-source acquisition unavailable; no evidence admitted",
+                failure_category="UNSUPPORTED_FORMAT" if request.feedback_version else None,
+            )
+        except PdfFailure as exc:
+            category = cast(PdfFailureCategory, str(exc))
+            return InspectionResult(
+                status=SourceToolStatus.UNAVAILABLE,
+                reason=f"PDF inspection unavailable ({category}); no evidence admitted",
+                failure_category=category,
+            )
+        except SourceTooLarge as exc:
+            return InspectionResult(
+                status=SourceToolStatus.UNAVAILABLE,
+                reason=(
+                    "Source exceeds acquisition size limit; no evidence admitted"
+                    if request.pdf_version
+                    else "Original-source acquisition unavailable; no evidence admitted"
+                ),
+                failure_category="PDF_LIMIT"
+                if request.pdf_version and exc.pdf
+                else "UNAVAILABLE"
+                if request.feedback_version
+                else None,
+            )
+        except (httpx.TransportError, OSError, TimeoutError):
+            return InspectionResult(
+                status=SourceToolStatus.UNAVAILABLE,
+                reason="Original-source acquisition unavailable; no evidence admitted",
+                failure_category="TRANSPORT_UNAVAILABLE" if request.feedback_version else None,
+            )
+        except (SourceUnavailable, httpx.HTTPError):
+            return InspectionResult(
+                status=SourceToolStatus.UNAVAILABLE,
+                reason="Original-source acquisition unavailable; no evidence admitted",
+                failure_category="UNAVAILABLE" if request.feedback_version else None,
             )
 
     async def _inspect(self, request: InspectRequest, operation_ref: str) -> InspectionResult:
@@ -497,28 +555,113 @@ class PublicSourceInspector:
         sections: list[tuple[str, int]] = []
         links: list[tuple[str, str | None]] = []
         title: str | None = None
+        extraction_version = None
+        pdf = None
+        pdf_excerpt = None
         if source_type in {"text/html", "application/xhtml+xml"}:
-            parser = _VisibleText()
-            parser.feed(body.decode("utf-8", errors="replace"))
-            text = "".join(parser.parts)
-            sections = parser.sections
-            links = parser.links
-            title = " ".join(parser.title)[:1000] or None
+            html = body.decode("utf-8", errors="replace")
+            if request.extraction_version == "v0.2":
+                content = ContentText()
+                content.feed(html)
+                text, sections, links = content.extract()
+                title = " ".join(content.title)[:1000] or None
+                extraction_version = "v0.2"
+            else:
+                parser = _VisibleText()
+                parser.feed(html)
+                text = "".join(parser.parts)
+                sections = parser.sections
+                links = parser.links
+                title = " ".join(parser.title)[:1000] or None
         elif source_type in {"text/plain", "text/markdown"}:
             text = body.decode("utf-8", errors="replace")
+        elif source_type == "application/pdf" and request.pdf_version == "v0.1":
+            pdf_excerpt, pdf = await inspect_pdf(
+                body, request.section, request.offset, request.max_characters
+            )
+            text = ""  # Only the inspected bounded page window leaves the child.
+            extraction_version = "pdf-text-v0.1"
+            title = f"PDF page {pdf.page_number} of {pdf.page_count} (text layer)"
+            sections = [(f"Page {pdf.page_number}", 0)]
+            if pdf.page_number < pdf.page_count:
+                sections.append((f"Page {pdf.page_number + 1}", 0))
+            # Parsing yields control: revalidate before releasing source-derived content.
+            for prior_url, prior in zip(lineage_urls, lineage_grants, strict=True):
+                current = await self.access_for(prior_url)
+                if (
+                    current.rights_ref != prior.rights_ref
+                    or current.grant != prior.grant
+                    or current.retention_until < prior.retention_until
+                ):
+                    raise SourceDenied("Source lineage grant revoked during acquisition")
         else:
-            raise SourceUnavailable("Unsupported source type; no passage admitted")
+            raise UnsupportedSourceFormat("Unsupported source type; no passage admitted")
         offset = request.offset
-        if request.section:
+        if request.section and pdf is None:
             match = next((pos for name, pos in sections if name == request.section), None)
             if match is None:
-                return InspectionResult(
+                # Failed menus are retained source content, not observations. Legacy
+                # opt-ins without a dependency envelope must not release new menus.
+                menu = (
+                    tuple(
+                        name
+                        for name, _ in sections[:50]
+                        if not contains_research_secret_or_payment_data(name)
+                    )
+                    if request.feedback_version == "v0.2"
+                    else ()
+                )
+                failed = InspectionResult(
+                    extraction_version=extraction_version,
                     status=SourceToolStatus.UNAVAILABLE,
                     reason="Requested section unavailable",
-                    sections=tuple(name for name, _ in sections),
+                    failure_category="SECTION_UNAVAILABLE" if request.feedback_version else None,
+                    sections=menu,
+                    **(
+                        {
+                            "metadata_version": "v0.1",
+                            "display_excerpt": all(
+                                self.display_allowed(item) for item in lineage_urls
+                            ),
+                            "original_url": original,
+                            "final_url": url,
+                            "source_lineage": tuple(lineage_urls),
+                            "lineage_rights_refs": tuple(
+                                item.rights_ref for item in lineage_grants
+                            ),
+                            "rights_ref": access.rights_ref,
+                            "retention_until": min(item.retention_until for item in lineage_grants),
+                            "operation_permissions": tuple(
+                                p for item in lineage_grants for p in item.permissions
+                            ),
+                        }
+                        if menu
+                        else {}
+                    ),
                 )
+                if failed.metadata_version:
+                    while failed.sections and len(failed.model_dump_json().encode()) > 60000:
+                        failed = failed.model_copy(
+                            update={
+                                "sections": failed.sections[:-1],
+                                "sections_omitted": failed.sections_omitted + 1,
+                            }
+                        )
+                    if not failed.sections:
+                        return InspectionResult(
+                            extraction_version=extraction_version,
+                            status=SourceToolStatus.UNAVAILABLE,
+                            reason="Requested section unavailable",
+                            failure_category="SECTION_UNAVAILABLE",
+                            sections_omitted=len(menu),
+                        )
+                return failed
             offset += match
-        excerpt = text[offset : offset + request.max_characters]
+        excerpt = (
+            pdf_excerpt
+            if pdf_excerpt is not None
+            else text[offset : offset + request.max_characters]
+        )
         if not excerpt.strip():
             raise SourceUnavailable("Selected passage is empty or beyond source end")
         if contains_obvious_secret_or_payment_data(excerpt + " " + (title or "")):
@@ -526,9 +669,15 @@ class PublicSourceInspector:
         digest = hashlib.sha256(excerpt.encode("utf-8")).hexdigest()
         observation = SourceObservation(
             observation_ref="obs_"
-            + hashlib.sha256((operation_ref + url + str(offset) + digest).encode()).hexdigest()[
-                :32
-            ],
+            + hashlib.sha256(
+                (
+                    operation_ref
+                    + url
+                    + str(offset)
+                    + digest
+                    + (f":pdf:{pdf.document_sha256}:{pdf.page_number}" if pdf else "")
+                ).encode()
+            ).hexdigest()[:32],
             source_url=url,
             retrieved_at=self.clock(),
             retrieval_status=RetrievalStatus.RETRIEVED,
@@ -537,6 +686,7 @@ class PublicSourceInspector:
             excerpt=excerpt,
             source_title=title,
             source_origin_ref=access.rights_ref,
+            pdf=pdf,
         )
         navigation: list[OriginalNavigationLocator] = []
         seen = {str(httpx.URL(url).copy_with(fragment=None))}
@@ -567,6 +717,8 @@ class PublicSourceInspector:
             except (SourceDenied, ValueError):
                 continue
         result = InspectionResult(
+            pdf=pdf,
+            extraction_version=extraction_version,
             status=SourceToolStatus.OK,
             reason="Authorized original-source passage inspected",
             display_excerpt=all(self.display_allowed(item) for item in lineage_urls),
@@ -576,10 +728,11 @@ class PublicSourceInspector:
             source_lineage=tuple(lineage_urls),
             lineage_rights_refs=tuple(item.rights_ref for item in lineage_grants),
             text_offset=offset,
-            total_characters=len(text),
-            sections=tuple(name for name, _ in sections),
+            total_characters=pdf.page_characters if pdf else len(text),
+            sections=tuple(name for name, _ in sections[:50]),
             source_type=source_type,
-            truncated=offset > 0 or offset + len(excerpt) < len(text),
+            truncated=offset > 0
+            or offset + len(excerpt) < (pdf.page_characters if pdf else len(text)),
             rights_ref=access.rights_ref,
             retention_until=min(item.retention_until for item in lineage_grants),
             attribution_notice=grant.attribution_notice if grant else f"Original source: {url}",
@@ -864,7 +1017,7 @@ class ResearchToolProvider:
                             raise SourceDenied("Cached candidate source rights revoked")
         elif request.tool_name == "research.inspect":
             result_inspect = InspectionResult.model_validate(response.content)
-            if result_inspect.status == SourceToolStatus.OK:
+            if result_inspect.status == SourceToolStatus.OK or result_inspect.metadata_version:
                 if (
                     not result_inspect.source_lineage
                     or len(result_inspect.source_lineage) != len(result_inspect.lineage_rights_refs)

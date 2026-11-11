@@ -30,7 +30,7 @@ def test_defaults_concurrency_audit_persistence_and_no_financial_mutations():
         await db.migrate_all(Path("migrations"))
         controls = PostgresOperatorProviderControls(db)
         rows = (await controls.list(ADMIN))["items"]
-        assert len(rows) == 7
+        assert len(rows) == 8
         # A separate minimal table never inherits legacy operation activation.
         for row in rows:
             if row["version"] == 0:

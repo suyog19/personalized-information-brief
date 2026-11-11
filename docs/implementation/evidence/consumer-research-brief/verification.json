@@ -1,0 +1,88 @@
+{
+  "source_sha": "33b539bcc33b634b4a9a5e24430aaeb72c7beb7e",
+  "stack_base_sha": "53d589fab0dcfb6b092ca1b25b2257ff6cec093a",
+  "owner_clarification": "https://github.com/suyog19/personalized-information-brief/issues/145#issuecomment-6658011047",
+  "live_acceptance": "BLOCKED",
+  "live_direct_http": "7 expected responses; no interception, credentials, raw bodies or paid requests",
+  "live_user_report": {
+    "method": "owner manually signed in to actual consumer at port 5174",
+    "result": "Home is empty",
+    "provenance": "user report in this conversation; authenticated response status not captured by agent",
+    "private_content_retained": false
+  },
+  "browser_tool_blocker": "browser host unavailable; native Chrome automation stopped because current URL could not be determined confidently enough for policy; restriction not bypassed",
+  "funding_blocker": "No finite spending ceiling/scope approved for creating a topic or research run; no existing retained topic/brief supplied in empty account",
+  "commands": [
+    {
+      "command": ".venv-ci/Scripts/python.exe scripts/verify.py fast --part web",
+      "result": "PASS",
+      "legacy_unit": 187,
+      "consumer_unit": 21,
+      "builds": [
+        "legacy",
+        "admin",
+        "consumer"
+      ]
+    },
+    {
+      "command": "PIB_CONSUMER_TEST_PORT=5176 npm --prefix consumer run test:browser",
+      "result": "PASS",
+      "passed": 37,
+      "skipped": 0,
+      "classification": "INTERCEPTED_SYNTHETIC_AUTOMATED_TESTS_ONLY",
+      "live_dev_port_5174_untouched": true
+    },
+    {
+      "command": ".venv-ci/Scripts/python.exe -m pytest tests/unit/test_research_product_service.py tests/unit/test_brief_product.py tests/unit/test_product_tracking.py -q",
+      "result": "PASS",
+      "passed": 133,
+      "classification": "DETERMINISTIC_BACKEND_CONTRACTS_WITH_TEST_PORTS"
+    },
+    {
+      "command": ".venv-ci/Scripts/python.exe -m ruff check .",
+      "result": "PASS"
+    },
+    {
+      "command": ".venv-ci/Scripts/python.exe -m ruff format --check .",
+      "result": "PASS",
+      "files": 1571
+    },
+    {
+      "command": ".venv-ci/Scripts/python.exe -m mypy --platform linux",
+      "result": "PASS",
+      "source_files": 302
+    },
+    {
+      "command": "node scripts/check_frontend_builds.mjs",
+      "result": "PASS",
+      "admin_artifacts_unchanged_from_stack_base": true
+    },
+    {
+      "command": "node consumer/scripts/check-dev.mjs",
+      "result": "PASS",
+      "classification": "LIVE_UNAUTHENTICATED_HTTP_NO_INTERCEPTION"
+    }
+  ],
+  "unrun": [
+    "live capture/clarification/saved projection",
+    "live research start/status/cancel/retry",
+    "live exact retained published brief read",
+    "live refresh/relogin/sign-out observation",
+    "isolated PostgreSQL/Dapr integration/runtime locally",
+    "full legacy browser regression locally",
+    "public/pilot HTTPS/CORS/CSRF and persistent-session acceptance"
+  ],
+  "artifacts": {
+    "consumer": {
+      "assets/index-JLqFF8My.js": "352edf09776dff15ca03e7c472a474edcf0d75b787130d83f7dafe3a4cb6cae0",
+      "assets/index-tCLruM3z.css": "52b6e4d3209a6f96d7609d286f73c8d2c7d5f2ae2746e952e0b786c82c1d2b4f",
+      "index.html": "ed27c64c017ee341b7c5cb592006aa3db1b1a020fe6593fb81f0c382167c604c"
+    },
+    "admin": {
+      "assets/index-Dph7aLc9.js": "78584436639fb84ca95d6f8531089a7d4cafbed6a0a35db1dce862922fe3bce5",
+      "assets/index-DXAx8C_h.css": "5d489212ed375a8e72bbc78219c290395ae1d2da583d559f6c067216236d4d97",
+      "index.html": "0e44d20330ed9d7d480244064cbe0387f3e0a31e592cf7e426a91a506daf0c9a"
+    }
+  },
+  "synthetic_screenshot_sha256": "5f8a3ab35ac89df149751461617dbb57a12452d8777772a1e44defcb4c7997a2"
+}

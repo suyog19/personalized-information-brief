@@ -9,6 +9,7 @@ from pib.application.capabilities import CapabilityReader, DisabledCapabilities
 from pib.application.models import ProductError, TrackingRecord
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.ports import TrackingRepository
+from pib.application.research_capabilities import component_versions
 from pib.application.services.briefs import BriefApplicationService
 from pib.application.world import WorldKnowledge
 from pib.core.errors import ErrorCategory, PortError
@@ -28,6 +29,8 @@ from pib.persistence.research_execution import (
     ResearchFinancialStatus,
     ResearchLaunch,
     ResearchProgram,
+    ResearchTokenCapacity,
+    utc_now,
 )
 from pib.runtime.models import StartRequest
 from pib.runtime.policy import fingerprint
@@ -108,13 +111,35 @@ class ResearchApplicationService:
         final_briefs: BriefDiagnostics | None = None,
         capabilities: CapabilityReader | None = None,
         research_capabilities: dict[str, JsonValue] | None = None,
+        token_capacity: ResearchTokenCapacity | None = None,
     ) -> None:
+        if token_capacity is not None:
+            token_capacity.limits_for(program)
+        self.token_capacity = token_capacity
         self.research_capabilities = research_capabilities
         self.capabilities = capabilities or DisabledCapabilities()
         self.tracking, self.canonical, self.sessions = tracking, canonical, sessions
         self.orchestrator, self.authorization, self.rights = orchestrator, authorization, rights
         self.program, self.versions = program, versions
         self.briefs, self.final_briefs = briefs, final_briefs
+
+    def _recovery_versions(self, start: StartRequest) -> dict[str, str]:
+        if self.research_capabilities is None:
+            return {}
+        prospective = start.model_copy(
+            update={
+                "input": {
+                    **start.input,
+                    "research_capabilities": self.research_capabilities,
+                }
+            }
+        )
+        versions = component_versions(prospective)
+        return {
+            key: versions[key]
+            for key in ("research-quote-source-span", "research-evidence-isolation")
+            if versions.get(key) == "v0.1"
+        }
 
     def _rerun_eligible(
         self, launch: ResearchLaunch, runtime: Any, financial: ResearchFinancialStatus
@@ -142,12 +167,29 @@ class ResearchApplicationService:
                 before.capability_versions.get("platform-iam")
                 != after.capability_versions.get("platform-iam")
             )
+        try:
+            previous_components = component_versions(launch.start)
+            recovery_versions = self._recovery_versions(launch.start)
+        except PortError:
+            return False
+        if any(
+            previous_components.get(key) not in (None, version)
+            for key, version in recovery_versions.items()
+        ):
+            return False
+        if any(previous_components.get(key) is None for key in recovery_versions):
+            return True
         if any(
             after.capability_versions.get(key)
             and before.capability_versions.get(key) != after.capability_versions.get(key)
-            for key in ("discovery-metadata", "supporting-quote-whitespace")
+            for key in (
+                "discovery-metadata",
+                "supporting-quote-whitespace",
+                "research-review-audit-repair",
+                "research-reference-repair",
+            )
         ):
-            # An explicit owner rerun may test a corrected input boundary.
+            # An explicit owner rerun may test a corrected validation/review boundary.
             # Financial settlement and allowed failure class were checked above;
             # the normal start path still checks current owner/version/rights.
             return True
@@ -193,6 +235,7 @@ class ResearchApplicationService:
     async def available(self, principal: Principal, identity: str) -> bool:
         return (
             self.program.execution_supported
+            and (self.token_capacity is None or self.token_capacity.expires_at > utc_now())
             and self.rights.ready()
             and await self.sessions.program_ready(self.program)
             and await self._allowed(principal, "pii.research.execute", identity)
@@ -305,6 +348,11 @@ class ResearchApplicationService:
         )
         recovered = await self.sessions.launch(principal, run_ref)
         if recovered is not None:
+            if (
+                rerun_of is not None
+                and recovered.start.input.get("research_capabilities") != self.research_capabilities
+            ):
+                raise ProductError("CONFLICT")
             if await self.sessions.runtime_record(principal, run_ref) is None:
                 await self.orchestrator.start_research(recovered.start)
             return await self.read(principal, identity, run_ref)
@@ -326,15 +374,36 @@ class ResearchApplicationService:
                 "conversation_id": conversation,
                 "canonical_ref": record.canonical_ref,
                 "canonical_version": record.canonical_version,
+                **(
+                    {
+                        "research_token_capacity": self.token_capacity.model_dump(mode="json"),
+                        "research_token_capacity_fingerprint": fingerprint(
+                            self.token_capacity.model_dump(mode="json")
+                        ),
+                    }
+                    if self.token_capacity is not None
+                    else {}
+                ),
                 **({"execution_key": execution_key, "purpose": purpose} if execution_key else {}),
                 **({"rerun_of": rerun_of} if rerun_of is not None else {}),
             },
             versions=self.versions,
-            limits=self.program.limits,
+            limits=self.token_capacity.limits_for(self.program)
+            if self.token_capacity is not None
+            else self.program.limits,
         )
         launch = await self.sessions.admit(
-            principal, ResearchLaunch(admission=admission, start=start, program=self.program)
+            principal,
+            ResearchLaunch(
+                admission=admission,
+                start=start,
+                program=self.program,
+            ),
         )
+        if rerun_of is not None and launch.start.input.get("research_capabilities") != (
+            self.research_capabilities
+        ):
+            raise ProductError("CONFLICT")
         existing = await self.sessions.runtime_record(principal, run_ref)
         if existing is None:
             await self.orchestrator.start_research(launch.start)
@@ -402,6 +471,9 @@ class ResearchApplicationService:
             view["runtime_error"] = (
                 runtime.snapshot.error.model_dump(mode="json") if runtime.snapshot.error else None
             )
+        if runtime and runtime.snapshot.dependency_wait:
+            view["waiting_for_authority"] = True
+            view["retry_at"] = runtime.snapshot.dependency_wait.not_before.isoformat()
         if (
             record.canonical_ref != launch.admission.intent.canonical_ref
             or record.canonical_version != launch.admission.intent.canonical_version

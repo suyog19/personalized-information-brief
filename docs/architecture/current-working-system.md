@@ -1,3 +1,117 @@
+**8 November 2026: populated cloud handoff.** Existing cloudctl/Compose gain explicit
+prepare/accept/rollback stages. A DB-role read-only default and file-ledger dispatch
+fence survive operator failure; protected witnesses preserve terminal obligations
+and all application history. No agent/runtime admission or financial semantics
+change. [Operating contract](../deployment/pib-dev-populated-upgrade.md).
+
+**8 November 2026: #161 Admin diagnostic discovery.** The existing PostgreSQL trace
+adapter now owns a common server selection for stored identities in the Admin's
+exact tenant, optional Platform userId, title/reference search, run and tracking
+filters. No principal impersonation or directory is involved. Owner/version-bound
+retained presentation metadata supplies diagnostic titles without generation.
+Need/journey keyset pages rank recorded attempts; event detail stays chronological.
+Totals, gaps and financial projections share the selection. Artifact access checks
+the tenant, then locks and validates the stored owner's existing lifecycle; the
+authenticated Admin remains the audit actor. Runtime, agents and ordinary USER
+services are unchanged. No migration or deployment is required by this source
+change. Independent review corrected owner propagation for identical tracking
+references: every card binds its actual user in the URL; ambiguous ownerless
+selections are blocked using a full-index signal. Global search filters remain
+independent of record selection. [Narrow read contract](../contracts/dev-llm-execution-explorer-v0.3.md) and
+[verification](../implementation/issue-161-admin-explorer.md).
+
+**8 November 2026 source/deployment reconciliation:** the [PR #160 owner readiness
+report](../implementation/pr160-owner-merge-readiness-20261108.md) records the
+deployed `e13e840` release and accepted Platform Identity patch, while preserving
+operational gaps. Older candidate/not-deployed checkpoints below are historical;
+source integration does not deploy either repository or waive acceptance gates.
+
+**7 November 2026 admission correction (deployed at `a72ce82`):** trusted research
+configuration may carry an explicit, versioned token-capacity amendment bound to
+the full original programme fingerprint, owner approval and admission expiry.
+Application admission copies only the cumulative token limit into a future primary
+run and durably pins the amendment in its launch/input. Programme funding, other
+limits, Runtime versions, ordinary idempotency and historic records remain intact.
+Focused children retain their original limits. This does not resume terminal runs
+or itself authorize another paid journey. The owner separately authorized continued
+bounded live acceptance within the existing USD50 exposure ceiling. A real run
+completed independent review and publication using the amended admission.
+[Exact scope and evidence](../deployment/pib-dev-personal-use-20261107.md).
+
+Historical checkpoint: **6 November 2026: private empty pib-dev installed and verified.** Draft #160 includes the accepted #155 source. Public authentication, workload IAM changes and funded execution remain gated. [Phase 2 evidence and operating limits](../deployment/pib-dev-phase2-report-20261106.md).
+
+**7 November 2026 cloud candidate:** explicit live mode reuses the existing model
+ledger and Research programme as fixed USD10/USD40 partitions. The release pins
+retained authority; default startup remains unfunded. Separate public Consumer
+mode preserves private Admin/internal services. Agent semantics and publication
+authority are unchanged; nothing is deployed. [Evidence and gates](../deployment/pib-dev-personal-use-20261107.md).
+
+Phase 3 backend credential confinement is prepared offline; no IAM change applied.
+[Exact IAM/private-smoke decision](../deployment/pib-dev-phase3-iam-approval.md).
+
+**5 November 2026: checkpoint-reference schema candidate.** The optional
+`research-checkpoint-references: v0.1` pin constrains evaluator checkpoint identities
+per request through ModelPort; durable schema fingerprints/accounting include it.
+Legacy pins and the exact foreign-reference veto remain unchanged.
+[Design and limits](../implementation/research-checkpoint-references-v0.1.md).
+
+**5 November 2026: Admin frontend candidate.** `Admin.tsx` composes dedicated
+configuration screens and `ExecutionTraceAdmin.tsx`. A pure `trace-model.ts` projection
+groups the existing owner-scoped trace events by execution kind/run/operation and
+invocation/attempt. Tracking bindings supply the all-associated-runs journey; unbound
+records remain separate. `TraceArtifactPanel.tsx` lazily reads originals and formats
+copies for display. Existing APIs, domain contracts, runtime, ledgers and capture
+remain unchanged. [Design and limitations](../implementation/admin-explorer-increment1.md).
+
+**4 November 2026: #134 serving-role lock correction candidate.** Trace persistence
+and artifact reads use a narrow lifecycle-owned restore-lock function in additive
+0059. App gate DML remains denied; lock order, retention, central error containment
+and all execution/financial boundaries remain unchanged.
+[Analysis and actual-role witnesses](../implementation/issue-134-trace-persistence-privileges.md).
+This candidate is not deployed.
+
+**4 November 2026: owner-corrected DEV full-fidelity trace candidate.** Raw HTTP model bodies survive PIB privacy/validation/evaluation rejection. Transport credentials stay excluded; owner access and explicit retention remain enforced. Additive migrations 0055-0058 are uninstalled. [Impact, verification and limits](../implementation/issue-134-dev-full-fidelity.md). Production policy remains separate.
+
+PR #136 follow-up retains the trace architecture: exact persisted relationships replace conversation-based ownership, APPLICATION identifies non-durable calls, and full-payload processing moves to outer-flush worker execution. [Targeted evidence and limits](../implementation/issue-136-targeted-followup.md).
+
+**4 November 2026: issue #134 diagnostic extension.** One composition-bound execution-trace service owns enablement, capture policy, buffering and routing. Shared Runtime/provider boundaries supply events; agents retain their existing semantics. Private PostgreSQL byte copies inherit owner, source, consent, generation, restore and evidence-retention fences. [Versioned contract](../contracts/dev-llm-execution-trace-v0.1.md). No new service infrastructure or production policy is introduced.
+
+**4 November 2026: F03/F07 Correction 6 candidate.** New optional Research admissions receive a bounded view of prior claim, qualification and independent-review relationships during retained-evidence correction. Root Runtime versions and legacy requests remain unchanged. [Contract and verification](../implementation/research-correction-context-v0.1.md). Live semantic acceptance remains pending.
+
+**3 November 2026: F03/F07 Runtime admission correction.** Root versions match merged main; new capacity and stable-reference behavior use existing immutable optional Research pins. Historical root-v0.2 fixtures retain an isolated compatible reader. [Support boundary and verification](../implementation/runtime-admission-compatibility-v0.2.md). No deployment or browser acceptance is claimed.
+
+**3 November 2026: F03/F07 stable gap-reference candidate.** Recovery v0.2 selects requirements by review-bound identities and records truthful closure. Legacy requests and independent publication authority remain unchanged. [Scope and verification](../implementation/evidence-gap-references-v0.2.md). Focused browser acceptance remains pending.
+
+Local IAM-continuation candidate: [bounded waits and preserved operations](../implementation/iam-checkpoint-continuation-20261103.md). Existing failed runs remain terminal; generic 429s require diagnosis.
+
+**3 November 2026: User Knowledge privacy diagnostics candidate.** Opt-in fixed reason categories preserve the existing privacy rules and active-ledger no-replay fence. [Scope and verification](../implementation/knowledge-privacy-diagnostics-20261103.md).
+
+**3 November 2026: browser-first knowledge entry candidate.** Add information reuses reviewed owner correction without enabling learning/use. Pre-write privacy vetoes are explicit; all authority and review gates remain binding. [Boundary note](../implementation/browser-first-knowledge-entry-20261103.md).
+
+**3 November 2026: qualified-delivery local candidate.** Explicit qualification renderings retain independent Fidelity and source-wording vetoes; one producer reference correction and one durable evidence-gap follow-up reuse existing admission and publication controls. Legacy schemas remain pinned. [Implementation, review and precise limits](../implementation/research-reliability-qualified-delivery-20261103.md).
+
+**2 November 2026: Round 2 audit-recovery candidate.** One versioned independent audit correction can repair missing inspected-evidence bindings while preserving prior negative judgments and all publication gates. Finishing capacity includes the extra call; uncertain paid operations remain ineligible for retest. Local verification and remaining contract conflict are recorded in the [implementation note](../implementation/product-reliability-round2-20261102.md).
+
+**2 November 2026: Source-response diagnostic correction (offline).** Runtime retains explicit validation denials, timeouts and unknown failures separately; no unvalidated content or automatic redispatch is permitted. Existing denial code and known-charge settlement remain intact.
+
+**2 November 2026: Local provider recovery wiring.** Existing frozen-prefix budget continuation can be configured explicitly for new operations without releasing uncertain charges. Typed HTTP diagnostics identify provider recovery conditions; automatic paid replay and provider switching remain prohibited. [Scope and verification](../implementation/product-recovery-provider-continuation-20261102.md).
+
+**2 November 2026: development capability-form lifecycle correction.** Each mounted session effect owns its mutation AbortController, including React Strict Mode setup replay. Capability authorization, version checks, immutable audit and all product/research boundaries are unchanged.
+
+**26 October 2026: provider-neutral LLM candidate (#129).** The existing application now has one DB-controlled selector beneath ModelPort, an Anthropic Messages adapter, and a durable ADMIN-selected provider/model. Fresh generic admissions bind selection; existing approved programmes remain pinned and fail closed after an incompatible switch. In-flight receipts retain their original identity. No new service or agent boundary. [Contract](../contracts/llm-provider-selection-v0.1.md) and [candidate evidence](../implementation/issue-129-llm-routing.md).
+
+**27 October 2026:** Local DEV runs reviewed `7a4d5ef` at schema revision 51. Anthropic
+wire-schema v2 encodes nullable container subtrees with their original domain
+schemas in descriptions and prunes unused grammar definitions; exact typed local
+validation, selection, funding and publication authority remain binding. Typed
+outputs use the unchanged production validators and publication vetoes. The
+approved Development comparison is complete: OpenAI and Opus passed seven controls,
+Sonnet five, with two reference failures withheld. Every earlier uncertain
+reservation remains held. Independent architecture review passes; no equivalence
+or formal owner acceptance is inferred. Standalone Anthropic bootstrap requires
+explicit finite provider/model tariffs and cannot replace an inherited binding;
+failure receipts retain known cache counts and provider effort without content.
+
 **26 October 2026: local Composer/publication recovery candidate.** Existing Composer
 attempts now admit one rights correction with fresh Fidelity review and an unchanged
 final storage veto. Existing research events record the actual publication outcome
@@ -649,3 +763,44 @@ The credential extension also routes terminal model bootstrap, research prefligh
 and local DEV readiness through selected-backend metadata. Actual attempts still
 resolve credentials dynamically. The infrastructure verifier guards against losing
 the encrypted overlay. [Correction evidence](../implementation/provider-credential-management-blocker-resolution.md).
+**F03/F07 acquisition feedback candidate:** existing Research history retains safe
+unsuccessful inspection parameters and advisory duplicate identity. Source-derived
+menus stay in authority-bearing tool receipts and pass existing owner, retention,
+rights and capability fences before bounded model projection (12,288 optional
+escaped JSON bytes total). No new execution stage or recovery loop.
+[Boundary and compatibility](../implementation/acquisition-feedback-v0.1.md).
+
+**F03/F07 HTML inspection candidate:** existing inspection uses optional pinned
+`html-inspection:v0.2` for conservative retained-content priority and selection
+before locator caps. Extraction version accompanies result/permit/window offsets;
+navigation fills candidate capacity after established leads at both merge sites.
+[Fidelity, legacy continuation and tradeoffs](../implementation/html-content-selection-v0.2.md).
+
+**F03/F07 PDF candidate:** optional `pdf-inspection:v0.1` retains the same inspection
+action and section interface. Linux-only resource-contained pypdf child extracts
+one page; PIB-owned provenance survives observation/permit/window retention and
+independent review. No new research pipeline or recovery allowance.
+[Bounds and trust assessment](../implementation/bounded-pdf-inspection-v0.1.md).
+
+**F03/F07 capacity candidate:** application-owned `research-finishing-capacity:v0.2`
+uses existing live specialization bindings for unpaid future headroom at targeted-gap
+admission/dispatch. It declines recovery after the inclusive research-action bound.
+Runtime claims, ledgers, independent finishing and the one-pass limit are unchanged.
+[Architecture challenge and compatibility](../implementation/research-capacity-v0.2.md).
+**5 November 2026 — independent frontend candidate (#145 A):** `consumer/` owns
+its React/TypeScript shell, CSS, routing, transport and build. `web` adds a separate
+admin entry/artifact over the unchanged admin screens; the legacy entry remains
+for compatibility. Both call the existing monolith; consumer uses only IAM and
+Product capture routes. No Runtime/agent/backend boundary changes.
+[Topology, isolation, verification and rollback](../implementation/consumer-increment-a.md).
+
+**#145 owner-directed Research/Brief follow-up:** consumer Research, paginated
+brief history and exact publication deep links use the existing monolith routes.
+ETag/admission, run identity, source/retention and publication authority remain
+server-owned. No backend or admin changes. [Live versus fixture evidence](../implementation/consumer-research-brief.md).
+# Browser session transport candidate
+
+The opt-in `/browser` adapter reuses existing Platform IAM session authority for
+the independent consumer. It does not add session storage or alter admin bearer
+authentication. See [Issue #143 transport and acceptance gates](../implementation/issue-143-persistent-browser-session.md).
+This candidate is not deployed or accepted in real DEV.

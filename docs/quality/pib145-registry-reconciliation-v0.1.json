@@ -1,0 +1,92 @@
+{
+  "version": "pib145-registry-reconciliation-v0.1",
+  "date": "2026-11-06",
+  "source_revision": "43b07baf96925c965b700199b323a2e56d520ce6",
+  "scope": "Independently reviewed current source and test mapping digests after PR 154; preserve historical evidence, original digests, selectors, scenario status and acceptance. No new acceptance inferred.",
+  "registry": {
+    "original_sha256": "93ced0f9c6904cc516067f876f13cb7120b372af540e35273f2963f267f71356",
+    "current_sha256": "cb5568ba145b1525b481ac1b57d8d1df019f6881c42ee54b3f42b341f70cb1e9"
+  },
+  "review": "Independent review checked RES-05-B01 through B12 and MAP-RES05-CP1-022 against the current source and test changes; documented behavior and component-only selector meaning remain applicable.",
+  "changes": [
+    {
+      "record_id": "RES-05-B01",
+      "path": "src/pib/core/research_review.py",
+      "original_sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33",
+      "current_sha256": "789c0daef2aa189e1ce26733e51a9fc48e697aa86d6e182893e1c2bb3b451038"
+    },
+    {
+      "record_id": "RES-05-B02",
+      "path": "src/pib/core/research_review.py",
+      "original_sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33",
+      "current_sha256": "789c0daef2aa189e1ce26733e51a9fc48e697aa86d6e182893e1c2bb3b451038"
+    },
+    {
+      "record_id": "RES-05-B03",
+      "path": "src/pib/core/research_review.py",
+      "original_sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33",
+      "current_sha256": "789c0daef2aa189e1ce26733e51a9fc48e697aa86d6e182893e1c2bb3b451038"
+    },
+    {
+      "record_id": "RES-05-B04",
+      "path": "src/pib/core/research_review.py",
+      "original_sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33",
+      "current_sha256": "789c0daef2aa189e1ce26733e51a9fc48e697aa86d6e182893e1c2bb3b451038"
+    },
+    {
+      "record_id": "RES-05-B05",
+      "path": "src/pib/core/research_review.py",
+      "original_sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33",
+      "current_sha256": "789c0daef2aa189e1ce26733e51a9fc48e697aa86d6e182893e1c2bb3b451038"
+    },
+    {
+      "record_id": "RES-05-B06",
+      "path": "src/pib/core/research_review.py",
+      "original_sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33",
+      "current_sha256": "789c0daef2aa189e1ce26733e51a9fc48e697aa86d6e182893e1c2bb3b451038"
+    },
+    {
+      "record_id": "RES-05-B07",
+      "path": "src/pib/core/research_review.py",
+      "original_sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33",
+      "current_sha256": "789c0daef2aa189e1ce26733e51a9fc48e697aa86d6e182893e1c2bb3b451038"
+    },
+    {
+      "record_id": "RES-05-B08",
+      "path": "src/pib/core/research_review.py",
+      "original_sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33",
+      "current_sha256": "789c0daef2aa189e1ce26733e51a9fc48e697aa86d6e182893e1c2bb3b451038"
+    },
+    {
+      "record_id": "RES-05-B09",
+      "path": "src/pib/core/research_review.py",
+      "original_sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33",
+      "current_sha256": "789c0daef2aa189e1ce26733e51a9fc48e697aa86d6e182893e1c2bb3b451038"
+    },
+    {
+      "record_id": "RES-05-B10",
+      "path": "src/pib/core/research_review.py",
+      "original_sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33",
+      "current_sha256": "789c0daef2aa189e1ce26733e51a9fc48e697aa86d6e182893e1c2bb3b451038"
+    },
+    {
+      "record_id": "RES-05-B11",
+      "path": "src/pib/core/research_review.py",
+      "original_sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33",
+      "current_sha256": "789c0daef2aa189e1ce26733e51a9fc48e697aa86d6e182893e1c2bb3b451038"
+    },
+    {
+      "record_id": "RES-05-B12",
+      "path": "src/pib/core/research_review.py",
+      "original_sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33",
+      "current_sha256": "789c0daef2aa189e1ce26733e51a9fc48e697aa86d6e182893e1c2bb3b451038"
+    },
+    {
+      "record_id": "MAP-RES05-CP1-022",
+      "path": "tests/runtime/test_integrated_research_workflow.py",
+      "original_sha256": "41f52358cedb2a2e2846a73d2a74401dca3d4da3095cc2e9baa80335ce7c9dba",
+      "current_sha256": "73053981079628bbd82289cca9dac5634169db0b43560ad078a7cad904811c16"
+    }
+  ],
+  "source_revision_note": "The recorded revision is the reviewed PR head; current reference hashes additionally include the subsequently reviewed formatter-only changes to the test file. The reconciliation and regenerated reports are local pending the next commit."
+}

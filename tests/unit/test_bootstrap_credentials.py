@@ -48,7 +48,11 @@ def stored(tmp_path, monkeypatch):
 def preflight(tmp_path, monkeypatch):
     state = SimpleNamespace(config=configuration(), iam=True, ready=True, enabled=True)
     state.config = state.config.model_copy(
-        update={"program": state.config.program.model_copy(update={"model": "gpt-6-sol"})}
+        update={
+            "program": state.config.program.model_copy(
+                update={"model": "gpt-6-sol", "model_provider": "openai"}
+            )
+        }
     )
 
     class IAM:
@@ -69,6 +73,9 @@ def preflight(tmp_path, monkeypatch):
     class ProviderControls:
         def __init__(self, db):
             pass
+
+        async def active(self):
+            return {"provider": "openai", "enabled": state.enabled, "model_id": "gpt-6-sol"}
 
         async def eligible(self):
             return (
@@ -292,8 +299,8 @@ def test_local_dev_readiness_uses_selected_metadata(stored, monkeypatch, capsys,
         def __init__(self, db):
             pass
 
-        async def current(self, provider):
-            return {"enabled": True, "model_id": "gpt-6-sol"}
+        async def active(self):
+            return {"provider": "openai", "enabled": True, "model_id": "gpt-6-sol"}
 
     monkeypatch.setattr(local_dev, "PostgresOperatorProviderControls", ProviderControls)
     assert asyncio.run(local_dev.diagnostics("synthetic-session")) is available
@@ -318,9 +325,9 @@ def test_cli_legacy_environment_and_pinned_model(stored, monkeypatch):
     async def scenario():
         async with model.configured_model(Settings(model="gpt-6-sol")) as adapter:
             await adapter.generate(request(), Output)
-        async with model.configured_model(Settings(model="incompatible-pin")) as adapter:
-            with pytest.raises(PortError):
-                await adapter.generate(request(), Output)
+        with pytest.raises(ValueError, match="Unsupported provider/model"):
+            async with model.configured_model(Settings(model="incompatible-pin")):
+                pytest.fail("Unsupported models cannot be composed")
         assert calls == ["synthetic-legacy-only"]
 
     asyncio.run(scenario())

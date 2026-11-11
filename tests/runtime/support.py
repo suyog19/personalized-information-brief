@@ -57,10 +57,12 @@ class TestModel:
         value = json.loads(request.input_json)
         run_id = request.operation_ref.split(":turn:")[0]
         async with self.database.transaction() as connection:
-            await connection.execute(
-                "CREATE TABLE IF NOT EXISTS pii.test_provider_calls "
-                "(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, operation_ref text NOT NULL)"
-            )
+            if not getattr(self.database, "test_tables_precreated", False):
+                await connection.execute(
+                    "CREATE TABLE IF NOT EXISTS pii.test_provider_calls "
+                    "(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, "
+                    "operation_ref text NOT NULL)"
+                )
             await connection.execute(
                 "INSERT INTO pii.test_provider_calls(operation_ref) VALUES (%s)",
                 (request.operation_ref,),
@@ -164,14 +166,25 @@ class CrashTelemetry:
     def __init__(self, database: Database):
         self.target = PostgresTelemetry(database.dsn)
         self.event = os.environ.get("PIB_TEST_CRASH_EVENT")
+        self.run_id = os.environ.get("PIB_TEST_CRASH_RUN_ID")
         self.marker = os.environ.get("PIB_TEST_CRASH_MARKER")
+        if self.event and not self.run_id:
+            raise ValueError("Crash injection requires an explicit target run ID")
 
     def emit(self, event):
         self.target.emit(event)
-        if event.name == self.event and self.marker:
+        if event.name == self.event and event.agent_run_id == self.run_id and self.marker:
             try:
-                with Path(self.marker).open("x"):
-                    pass
+                with Path(self.marker).open("x", encoding="utf-8") as marker:
+                    json.dump(
+                        {
+                            "agent_run_id": event.agent_run_id,
+                            "event": event.name,
+                            "operation_ref": event.attributes.get("operation_ref"),
+                            "event_ref": event.attributes.get("event_ref"),
+                        },
+                        marker,
+                    )
             except FileExistsError:
                 return
             os._exit(89)

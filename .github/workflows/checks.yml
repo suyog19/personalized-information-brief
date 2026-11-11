@@ -86,6 +86,8 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
         working-directory: web
+      - run: npm ci
+        working-directory: consumer
       - run: python3 scripts/verify.py fast --part web
 
   postgres-integration:
@@ -149,7 +151,8 @@ jobs:
       (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
       (needs.fast-python.result == 'success' || needs.fast-python.result == 'skipped') &&
       needs.fast-web.result == 'success'
-    runs-on: ubuntu-latest
+    # Match the supported browser host used by the cohort; retain native validation.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       PIB_TEST_POSTGRES_DSN: postgresql://postgres:pib-local@localhost:55432/pib_runtime_tests
@@ -184,7 +187,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('web/package-lock.json') }}
+          key: playwright-ubuntu24.04-${{ runner.arch }}-${{ hashFiles('web/package-lock.json') }}
       - name: Prepare browser regression and synthetic consent boundary
         working-directory: web
         run: |
@@ -192,7 +195,12 @@ jobs:
           python -m venv --system-site-packages ../.venv
           npm ci
           npm run build
-          npx playwright install --with-deps chromium
+          npm run build:admin
+          npm ci --prefix ../consumer
+          npm run build --prefix ../consumer
+          # Use the named runner's libraries; fail closed if native launch fails.
+          npx --no-install playwright install chromium
+          node ../scripts/ci_chromium_smoke.cjs
       - name: Browser regression and synthetic owner HTTP consent (once)
         env:
           PIB_CONSENT_TEST_ID: ci-${{ github.run_id }}-${{ github.run_attempt }}
@@ -210,6 +218,8 @@ jobs:
           test "$ready" = 1
           cd web
           npm run test:browser
+          npm run test:browser:admin
+          npm run test:browser --prefix ../consumer
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -219,6 +229,7 @@ jobs:
             /tmp/pib-dapr/*.log
             /tmp/pib-runtime-pytest/**/*.log
             web/test-results/
+            consumer/test-results/
       - name: Stop owned disposable PostgreSQL and Dapr
         if: always()
         run: |
@@ -329,7 +340,7 @@ jobs:
           node ../scripts/ci_chromium_smoke.cjs
       - name: Require 8 journeys, 64 sessions, 1 restart and 2 browser tests
         id: cohort
-        timeout-minutes: 7
+        timeout-minutes: 10
         run: python -m scripts.ci_cohort
       - uses: actions/upload-artifact@v4
         if: always() && steps.cohort.outputs.directory != ''

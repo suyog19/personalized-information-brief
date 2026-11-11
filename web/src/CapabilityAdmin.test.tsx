@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { StrictMode } from 'react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { CapabilityAdmin } from './CapabilityAdmin'
 
@@ -14,6 +15,7 @@ beforeEach(() => {
     enable_attention_intelligence: false, enable_personalized_research: false, enable_feedback_adaptation: false }
   status = 200; writes = []; expired.mockReset(); navigation.mockReset()
   vi.stubGlobal('fetch', vi.fn(async (_path: string, init: RequestInit) => {
+    if (init.signal?.aborted) throw new DOMException('Request aborted', 'AbortError')
     if (status !== 200) return new Response('{}', { status })
     if (init.method === 'PATCH') {
       const { expected_version, ...patch } = JSON.parse(String(init.body))
@@ -27,6 +29,20 @@ beforeEach(() => {
 function open(token = 'synthetic-admin') {
   return render(<CapabilityAdmin token={token} onExpired={expired} onNavigationState={navigation} />)
 }
+
+it('saves and refreshes after Strict Mode replays effect setup and cleanup', async () => {
+  const user = userEvent.setup()
+  render(<StrictMode><CapabilityAdmin token="synthetic-admin" onExpired={expired} onNavigationState={navigation} /></StrictMode>)
+  await user.click(await screen.findByRole('checkbox', { name: /Enable final brief composition/ }))
+  await user.click(screen.getByRole('button', { name: 'Save capabilities' }))
+  await screen.findByText('Capabilities saved.')
+  expect(writes).toEqual([{ expected_version: 0, enable_brief_composition: true }])
+  values = { ...values, version: 2, enable_world_knowledge: true }
+  await user.click(screen.getByRole('button', { name: 'Refresh saved capabilities' }))
+  await screen.findByText(/Saved capabilities refreshed/)
+  expect(screen.getByRole('checkbox', { name: /Enable World Knowledge/ })).toBeChecked()
+  expect(navigation).toHaveBeenLastCalledWith('clean')
+})
 
 it('shows nine default OFF settings and saves only edited fields with the persisted version', async () => {
   const user = userEvent.setup(); open()
@@ -70,6 +86,24 @@ it('discards the draft on a session change', async () => {
   view.rerender(<CapabilityAdmin token="synthetic-next-admin" onExpired={expired} onNavigationState={navigation} />)
   await waitFor(() => expect(screen.getByRole('checkbox', { name: /Store all public sources/ })).not.toBeChecked())
   expect(writes).toHaveLength(0)
+})
+
+it('aborts an in-flight save on session change and ignores its late response', async () => {
+  const user = userEvent.setup(); const view = open()
+  await user.click(await screen.findByRole('checkbox', { name: /Store all public sources/ }))
+  let pendingSignal: AbortSignal | null | undefined
+  let finish!: (response: Response) => void
+  vi.mocked(fetch).mockImplementationOnce(async (_path, init) => {
+    pendingSignal = init?.signal
+    return new Promise<Response>(resolve => { finish = resolve })
+  })
+  await user.click(screen.getByRole('button', { name: 'Save capabilities' }))
+  view.rerender(<CapabilityAdmin token="synthetic-next-admin" onExpired={expired} onNavigationState={navigation} />)
+  await waitFor(() => expect(screen.getByRole('checkbox', { name: /Store all public sources/ })).not.toBeChecked())
+  expect(pendingSignal?.aborted).toBe(true)
+  await act(async () => { finish(new Response(JSON.stringify({ ...values, allow_store_all_public: true }))) })
+  expect(screen.getByRole('checkbox', { name: /Store all public sources/ })).not.toBeChecked()
+  expect(screen.queryByText('Capabilities saved.')).not.toBeInTheDocument()
 })
 
 it.each([

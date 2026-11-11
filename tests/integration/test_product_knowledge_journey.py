@@ -13,6 +13,7 @@ from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.telemetry import PostgresTelemetry
 from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
 from pib.application.knowledge_capability import KnowledgeContextRequest
+from pib.application.user_knowledge_learning import NarrativeProposal
 from pib.core.errors import ErrorCategory
 from pib.runtime.policy import fail
 from tests.phase7_support import Fence, Learner, complete, pilot
@@ -218,6 +219,84 @@ def test_complete_owner_journey_recovery_and_independent_controls():
                 await api.learning.opportunity(record) == "DISPATCHED"
             )  # Receipt, never fresh admission.
             assert not await cap.service.repository.list_active(p)
+
+    run(exercise())
+
+
+def test_explicit_first_knowledge_storage_and_prewrite_privacy_veto():
+    class FirstInformation:
+        calls = 0
+
+        async def evaluate(self, principal, signal):
+            self.calls += 1
+            assert signal.mode == "CORRECTION"
+            assert not signal.current_narratives
+            assert signal.sanitized_excerpts == ("I prefer practical examples.",)
+            return (
+                NarrativeProposal(
+                    "explicit-first",
+                    "Prefers practical examples.",
+                    None,
+                    fidelity_accepted=True,
+                    operation="CREATE",
+                ),
+            )
+
+    class DenyPrivacy:
+        async def permit_narrative(self, principal, statement):
+            assert statement == "An unchanged declined statement."
+            return False
+
+    async def exercise():
+        db = Database(DSN)
+        await db.migrate_all(Path("migrations"))
+        semantics = FirstInformation()
+        api = pilot(db, PostgresTelemetry(DSN), learner=semantics)
+        headers = {"Authorization": "Bearer explicit-first-" + uuid4().hex}
+        principal = await api.authentication.authenticate(headers["Authorization"][7:])
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=api.product), base_url="http://test"
+        ) as client:
+            before = (await client.get("/api/v1/knowledge", headers=headers)).json()
+            assert before["status"] == "EMPTY"
+            response = await client.post(
+                "/api/v1/knowledge/corrections",
+                headers=headers,
+                json={
+                    "statement": "I prefer practical examples.",
+                    "expected_generation": before["generation"],
+                    "idempotency_key": "first",
+                },
+            )
+            assert response.status_code == 202
+            assert await complete(api, response.json()["id"]) == "COMPLETED"
+            saved = (await client.get("/api/v1/knowledge", headers=headers)).json()
+            assert saved["narratives"][0]["prose"] == "Prefers practical examples."
+            assert saved["controls"] == before["controls"]
+            assert not saved["controls"]["learning_enabled"]
+            assert not saved["controls"]["personalization_enabled"]
+            api.product.knowledge.runtime.execution.privacy = DenyPrivacy()
+            async with db.transaction() as cx:
+                count = await (await cx.execute("SELECT count(*) n FROM pii.runs")).fetchone()
+            denied = await client.post(
+                "/api/v1/knowledge/corrections",
+                headers=headers,
+                json={
+                    "statement": "An unchanged declined statement.",
+                    "expected_generation": saved["generation"],
+                    "idempotency_key": "denied",
+                },
+            )
+            assert denied.status_code == 422
+            assert denied.json()["error"]["code"] == "KNOWLEDGE_PRIVACY_DENIED"
+            assert (await client.get("/api/v1/knowledge", headers=headers)).json() == saved
+            async with db.transaction() as cx:
+                after = await (await cx.execute("SELECT count(*) n FROM pii.runs")).fetchone()
+            assert after == count
+            assert semantics.calls == 1
+            assert (await PostgresUserKnowledgeRepository(db).generation(principal)) == saved[
+                "generation"
+            ]
 
     run(exercise())
 

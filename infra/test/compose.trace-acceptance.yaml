@@ -1,0 +1,105 @@
+# Explicit synthetic acceptance only. Never overlay the existing Local DEV stack.
+name: pib-issue134-trace-acceptance
+services:
+  postgres:
+    image: postgres:17.6-alpine@sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94
+    environment:
+      POSTGRES_USER: pii_migrator
+      POSTGRES_PASSWORD: synthetic-test-only
+      POSTGRES_DB: pib_trace_acceptance_tests
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ${PIB_TRACE_ACCEPTANCE_SOURCE:?}/infra/test/init.sql:/docker-entrypoint-initdb.d/01-test.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U pii_migrator -d pib_trace_acceptance_tests"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  migrate:
+    image: pib-issue134-trace-acceptance:local
+    build: {context: "${PIB_TRACE_ACCEPTANCE_SOURCE:?}"}
+    entrypoint: [python, -m, tests.trace_acceptance_server, initialize]
+    working_dir: /workspace
+    environment:
+      PYTHONPATH: /workspace/src
+      PIB_TEST_TRACE_ACCEPTANCE: "1"
+      PIB_TEST_POSTGRES_DSN: postgresql://pii_migrator:synthetic-test-only@postgres:5432/pib_trace_acceptance_tests
+    volumes:
+      - ${PIB_TRACE_ACCEPTANCE_SOURCE:?}:/workspace:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+  placement:
+    image: pii-dapr-placement:local-dev
+    command: ["./placement", "--port", "50006", "--healthz-port", "8080"]
+    healthcheck:
+      test: [CMD, /busybox, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  scheduler:
+    image: pii-dapr-scheduler:local-dev
+    user: "0:0"
+    command: ["./scheduler", "--port", "50007", "--healthz-port", "8080", "--etcd-data-dir", "/data", "--override-broadcast-host-port", "scheduler:50007"]
+    volumes: [scheduler-data:/data]
+    healthcheck:
+      test: [CMD, /busybox, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  sidecar:
+    image: pii-dapr-sidecar:local-dev
+    command: ["./daprd", "--app-id", "pii-runtime", "--dapr-http-port", "3500", "--dapr-grpc-port", "50001", "--resources-path", "/components", "--placement-host-address", "placement:50006", "--scheduler-host-address", "scheduler:50007"]
+    environment:
+      PIB_DAPR_POSTGRES_DSN: host=postgres port=5432 user=pii_dapr password=synthetic-test-only dbname=pib_trace_acceptance_tests sslmode=disable
+    volumes:
+      - ${PIB_TRACE_ACCEPTANCE_SOURCE:?}/infra/dapr/components:/components:ro
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      placement: {condition: service_healthy}
+      scheduler: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, /busybox, wget, -q, -O, /dev/null, "http://127.0.0.1:3500/v1.0/healthz/outbound"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  app:
+    image: pib-issue134-trace-acceptance:local
+    entrypoint: [python, -m, tests.trace_acceptance_server]
+    working_dir: /workspace
+    networks:
+      default:
+        aliases: [runner]
+    environment:
+      PYTHONPATH: /workspace/src
+      PIB_TEST_TRACE_ACCEPTANCE: "1"
+      PIB_TEST_DAPR: "1"
+      PIB_DEPLOYMENT_ENVIRONMENT: DEV
+      PIB_TEST_POSTGRES_DSN: postgresql://pii_app:synthetic-test-only@postgres:5432/pib_trace_acceptance_tests
+      PIB_DAPR_HTTP_URL: http://sidecar:3500
+      PIB_TRACE_ACCEPTANCE_EVIDENCE: /evidence/http
+    volumes:
+      - ${PIB_TRACE_ACCEPTANCE_SOURCE:?}:/workspace:ro
+      - ${PIB_TRACE_ACCEPTANCE_EVIDENCE_HOST:?}:/evidence
+    depends_on:
+      sidecar: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz',timeout=3)"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  gateway:
+    image: pib-issue134-trace-acceptance:local
+    entrypoint: [python, /workspace/scripts/test_stack_gateway.py]
+    ports: ["127.0.0.1:18159:8000"]
+    volumes:
+      - ${PIB_TRACE_ACCEPTANCE_SOURCE:?}:/workspace:ro
+    networks: [default, ingress]
+    depends_on:
+      app: {condition: service_healthy}
+networks:
+  default:
+    internal: true
+  ingress:
+volumes:
+  postgres-data:
+  scheduler-data:

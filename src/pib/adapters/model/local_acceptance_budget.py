@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import os
+import tempfile
 import time
 from collections.abc import Awaitable, Callable
 from contextvars import ContextVar
@@ -16,11 +17,13 @@ from pydantic import BaseModel
 from pib.adapters.model.local_model_lock import LocalModelLock
 from pib.core.errors import ErrorCategory, ModelFailureDiagnostics, PortError
 from pib.core.types import Contract, PositiveInt, Text
+from pib.model.binding import current_binding
 from pib.model.capacity import OutputCapacityPolicy, check_capacity, input_bytes
+from pib.model.execution_trace import model_call_context, trace
 from pib.model.guarded import has_model_dispatch_scope, revalidate_model_dispatch_scope
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
-from pib.model.schema import structured_schema
+from pib.model.wire_schema import accounting_schema_bytes, wire_schema_evidence
 from pib.runtime.policy import fail, fingerprint
 
 
@@ -144,6 +147,7 @@ class LocalAcceptanceBudget:
         lock_timeout_seconds: float = 300,
     ):
         self.provider, self.path = provider, path
+        self.require_single_attempt = False
         self.input_price, self.output_price = input_price, output_price
         self.continuation = continuation
         self.output_capacity_policy = output_capacity_policy
@@ -160,9 +164,26 @@ class LocalAcceptanceBudget:
         )
 
     def _save(self, ledger: dict[str, Any]) -> None:
-        temporary = self.path.with_suffix(".pending")
-        temporary.write_text(json.dumps(ledger, indent=2) + "\n", encoding="utf-8")
+        # Reservation must be protected and durable before dispatch. A unique
+        # exclusive file avoids following a stale or attacker-created .pending.
+        # On failure retain any private temporary state; never adopt it as a
+        # ledger or silently retry an external operation.
+        descriptor, temporary = tempfile.mkstemp(
+            prefix="." + self.path.name + "-", suffix=".pending", dir=self.path.parent
+        )
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as stream:
+            if os.name == "posix":
+                os.fchmod(stream.fileno(), 0o600)
+            stream.write(json.dumps(ledger, indent=2) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
         os.replace(temporary, self.path)
+        if os.name == "posix":
+            directory = os.open(self.path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
 
     def preflight_bounds(self, request: ModelRequest, output_type: type[BaseModel]) -> None:
         """No reservation or permission; dispatch rechecks the authoritative ledger."""
@@ -178,7 +199,7 @@ class LocalAcceptanceBudget:
             size = (
                 len(request.instructions.encode())
                 + len(request.input_json.encode())
-                + len(json.dumps(structured_schema(output_type)).encode())
+                + accounting_schema_bytes(output_type)
                 + 1024
             )
             if (
@@ -188,6 +209,10 @@ class LocalAcceptanceBudget:
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CONVERSATION_CALL_BOUND")
 
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
+        with model_call_context(request):
+            return await self._generate(request, output_type)
+
+    async def _generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
         if self._conversation_pre_dispatch is not None and not has_model_dispatch_scope():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "CONVERSATION_ACTIVITY_REQUIRED")
         await revalidate_model_dispatch_scope()
@@ -203,6 +228,11 @@ class LocalAcceptanceBudget:
         # persist before provider dispatch; restart retains used/ambiguous slots.
         async with self._lock:
             ledger = json.loads(self.path.read_text(encoding="utf-8-sig"))
+            if (
+                self.require_single_attempt
+                and ledger.get("single_attempt_per_operation") is not True
+            ):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_SINGLE_ATTEMPT_REQUIRED")
             if ledger.get("conversation_binding_fingerprint"):
                 activity = self._conversation_activity.get()
                 admitted = ledger.get("conversation_activities", {}).get(activity)
@@ -232,7 +262,7 @@ class LocalAcceptanceBudget:
                 size = (
                     len(request.instructions.encode())
                     + len(request.input_json.encode())
-                    + len(json.dumps(structured_schema(output_type)).encode())
+                    + accounting_schema_bytes(output_type)
                     + 1024
                 )
                 profile_body = ledger.get("conversation_capacity_policy")
@@ -305,7 +335,7 @@ class LocalAcceptanceBudget:
             reservation = (
                 len(request.instructions.encode())
                 + len(request.input_json.encode())
-                + len(json.dumps(structured_schema(output_type)).encode())
+                + accounting_schema_bytes(output_type)
                 + 1024
             ) * input_price + request.max_output_tokens * output_price
             event = ledger.get("conversation_continuation")
@@ -342,12 +372,46 @@ class LocalAcceptanceBudget:
                 call["reserved_input_bytes"] = size
                 call["reserved_output_tokens"] = request.max_output_tokens
             ledger["calls"].append(call)
+            binding = current_binding()
+            if binding is not None:
+                call.update(provider=binding.provider, model=binding.model)
+                evidence = wire_schema_evidence(output_type, binding.provider)
+                if evidence is not None:
+                    call["provider_schema"] = evidence
             self._save(ledger)
             started = time.monotonic()
+            await trace(
+                "LOCAL_LEDGER_RESERVED",
+                reservation_ceiling_usd=reservation,
+                operation_hash=call["operation_hash"],
+                accounting_source="LOCAL_LEDGER",
+            )
             try:
                 response = await self.provider.generate(request, output_type)
             except BaseException as error:
                 call["status"] = "AMBIGUOUS_OR_FAILED"
+                if isinstance(error, PortError) and error.error.model_execution is not None:
+                    # Preserve known fees/usage independently of the held amount.
+                    # This neither settles a failed call nor releases its reserve;
+                    # omit the raw operation ref to keep this ledger content-free.
+                    evidence = error.error.model_execution.model_dump(mode="json")
+                    call["execution_evidence"] = {
+                        key: evidence[key]
+                        for key in (
+                            "version",
+                            "phase",
+                            "provider",
+                            "model",
+                            "provider_response_ref",
+                            "input_tokens",
+                            "output_tokens",
+                            "cost_usd",
+                            "cache_read_input_tokens",
+                            "cache_write_input_tokens",
+                            "provider_effort",
+                        )
+                        if key in evidence
+                    }
                 if isinstance(error, PortError) and error.error.diagnostics is not None:
                     call["diagnostics"] = error.error.diagnostics.model_dump(mode="json")
                     call["failure_code"] = error.error.code
@@ -376,6 +440,14 @@ class LocalAcceptanceBudget:
                 if ledger.get("conversation_continuation"):
                     ledger["conversation_campaign_stopped"] = "PROVIDER_AMBIGUOUS_OR_FAILED"
                 self._save(ledger)
+                await trace(
+                    "LOCAL_LEDGER_OUTCOME",
+                    accounting_source="LOCAL_LEDGER",
+                    financial_outcome="UNRESOLVED",
+                    settled_accounting_usd=None,
+                    held_reservation_ceiling_usd=reservation,
+                    operation_hash=call["operation_hash"],
+                )
                 raise
             if response.usage.input_tokens is not None and response.usage.output_tokens is not None:
                 call.update(
@@ -393,7 +465,26 @@ class LocalAcceptanceBudget:
             if response.usage.reasoning_tokens is not None:
                 call["reasoning_tokens"] = response.usage.reasoning_tokens
             call["status"] = "COMPLETED"
+            call.update(provider=response.provider, model=response.model)
+            if response.schema_evidence is not None:
+                call["provider_schema"] = response.schema_evidence.model_dump(mode="json")
+            for key in ("cache_read_input_tokens", "cache_write_input_tokens", "provider_effort"):
+                value = getattr(response.usage, key)
+                if value is not None:
+                    call[key] = value
             self._save(ledger)
+            await trace(
+                "LOCAL_LEDGER_OUTCOME",
+                accounting_source="LOCAL_LEDGER",
+                financial_outcome="SETTLED",
+                settled_accounting_usd=call["charged_usd"],
+                held_reservation_ceiling_usd=0.0,
+                operation_hash=call["operation_hash"],
+                cost_basis="USAGE_TARIFF"
+                if response.usage.input_tokens is not None
+                and response.usage.output_tokens is not None
+                else "CONSERVATIVE_CEILING",
+            )
             if self._conversation_output_check:
                 # Charge/usage is already durably recorded. Reject oversize
                 # semantics before privacy loops, critic calls or owner effects.

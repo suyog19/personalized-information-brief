@@ -1,3 +1,71 @@
+For populated DEV releases, use the [reviewed operational fence/drain/rollback procedure](../deployment/pib-dev-populated-upgrade.md).
+Do not remove unknown holds, reuse empty-installation commands or invoke a
+populated handoff without exact owner approval. The offline assessment alone
+never grants deployment permission.
+
+**7 November 2026: existing personal-use PIB DEV is live.** Consumer is
+<https://pib-dev.suyogjoshi.com/>. Real Admin/User authentication, encrypted provider
+configuration and a genuine independently reviewed publication are verified at
+`a72ce82`. Admin remains private through SSM; use the
+[current acceptance and operating instructions](../deployment/pib-dev-personal-use-20261107.md)
+and [existing operator interface](../../infra/cloud/pib-dev/OPERATIONS.md).
+Populated cold shutdown/restoration remains unproven; do not use empty-installation
+procedures on this retained installation. The Phase 2 entries below are historical.
+
+For the 7 November existing-EC2 personal-use candidate, use the separate
+[cloud decision and evidence packet](../deployment/pib-dev-personal-use-20261107.md)
+and [cloud operator commands](../../infra/cloud/pib-dev/OPERATIONS.md). Local
+developer startup does not authorize cloud IAM, deployment or public access.
+
+Phase 3 backend credential confinement is prepared offline; no IAM change applied.
+[Exact IAM/private-smoke decision](../deployment/pib-dev-phase3-iam-approval.md).
+
+**5 November 2026: Admin UX Increment 1 candidate.** After normal authenticated
+sign-in, Administration opens the existing provider editor. Use Monitoring / LLM
+Execution Explorer and Configuration / LLM Providers, Capabilities, Trace Settings.
+Routes are `/admin/executions`, `/admin/providers`, `/admin/capabilities` and
+`/admin/trace-settings`. Explorer selections, retries and filters are bookmarkable;
+refresh requires sign-in again. Old workbench trace bookmarks translate automatically.
+For unpaid browser evidence, run `npx playwright test browser-tests/admin-explorer.spec.ts`
+from `web/` against Vite. All API traffic in that spec is intercepted with synthetic
+fixtures; never substitute owner records. No backend/container rollout is part of
+this candidate. [Walkthrough and evidence](../implementation/admin-explorer-increment1.md).
+
+**4 November 2026: #134 serving-role correction pending rollout approval.** Use the
+packaged migrator/bootstrap through 0059 only after the corrective PR is merged and
+DEV rollout is separately authorized. Never repair tracing by granting the app
+UPDATE on `knowledge_restore_gate`; the new helper only locks that protected row.
+[Failure, permission matrix, tests and rollback](../implementation/issue-134-trace-persistence-privileges.md).
+The acceptance DEV installation remains at schema 58 and its original evidence is retained.
+
+**4 November 2026: owner-corrected DEV full-fidelity trace candidate.** Raw HTTP model bodies survive PIB privacy/validation/evaluation rejection. Transport credentials stay excluded; owner access and explicit retention remain enforced. Additive migrations 0055-0058 are uninstalled. [Impact, verification and limits](../implementation/issue-134-dev-full-fidelity.md). Production policy remains separate.
+
+PR #136 follow-up adds append-only migration 0054 for trace execution-kind and exact correlation; apply only through separately approved setup. No DEV migration was executed during review. [Scope, evidence and remaining risks](../implementation/issue-136-targeted-followup.md).
+
+## DEV execution tracing candidate (#134)
+
+After the reviewed additive migrations 0052-0053 are applied through existing setup, `PIB_DEPLOYMENT_ENVIRONMENT=DEV` enables the owner-scoped LLM Execution Trace section in Provider Administration for authenticated ADMIN users. Capture defaults ON; Save changes the persisted switch with version checking. OFF stops future full-content writes and preserves existing evidence. Inspect distinguishes whole-artifact policy withholding, disabled capture, failures, purged bytes and absent responses. Copy/download returns complete authorized originals; source display rights still apply. Traces never grant authorization to call providers. This candidate has not been deployed. See the [contract](../contracts/dev-llm-execution-trace-v0.1.md) and [verification report](../implementation/issue-134-execution-trace.md) before installing it.
+
+**3 November 2026: F03/F07 stable gap-reference candidate.** Recovery v0.2 selects requirements by review-bound identities and records truthful closure. Legacy requests and independent publication authority remain unchanged. [Scope and verification](../implementation/evidence-gap-references-v0.2.md). Focused browser acceptance remains pending.
+
+Local IAM-continuation candidate: [bounded waits and preserved operations](../implementation/iam-checkpoint-continuation-20261103.md). Existing failed runs remain terminal; generic 429s require diagnosis.
+
+**3 November 2026: User Knowledge privacy diagnostics candidate.** Opt-in fixed reason categories preserve the existing privacy rules and active-ledger no-replay fence. [Scope and verification](../implementation/knowledge-privacy-diagnostics-20261103.md).
+
+**3 November 2026: browser-first knowledge entry candidate.** Add information reuses reviewed owner correction without enabling learning/use. Pre-write privacy vetoes are explicit; all authority and review gates remain binding. [Boundary note](../implementation/browser-first-knowledge-entry-20261103.md).
+
+**3 November 2026: qualified-delivery local candidate.** Explicit qualification renderings retain independent Fidelity and source-wording vetoes; one producer reference correction and one durable evidence-gap follow-up reuse existing admission and publication controls. Legacy schemas remain pinned. [Implementation, review and precise limits](../implementation/research-reliability-qualified-delivery-20261103.md).
+
+**2 November 2026: Round 2 audit-recovery candidate.** One versioned independent audit correction can repair missing inspected-evidence bindings while preserving prior negative judgments and all publication gates. Finishing capacity includes the extra call; uncertain paid operations remain ineligible for retest. Local verification and remaining contract conflict are recorded in the [implementation note](../implementation/product-reliability-round2-20261102.md).
+
+**2 November 2026: Source-response diagnostic correction (offline).** Runtime retains explicit validation denials, timeouts and unknown failures separately; no unvalidated content or automatic redispatch is permitted. Existing denial code and known-charge settlement remain intact.
+
+**2 November 2026: Explicit local continuation.** Existing frozen-prefix budget continuation can be configured explicitly for new operations without releasing uncertain charges. Typed HTTP diagnostics identify provider recovery conditions; automatic paid replay and provider switching remain prohibited. [Scope and verification](../implementation/product-recovery-provider-continuation-20261102.md).
+
+**2 November 2026: capability-save recovery candidate.** The development frontend needs the Strict Mode controller-lifecycle correction when Save capabilities stalls with disabled controls. Reload a verified corrected frontend and read the saved values before retrying; do not assume a stalled save committed or update the database directly. No backend migration is required.
+
+**27 October 2026: issue #129 setup.** Reviewed runtime `7a4d5ef` and migrations through 0051 are installed in owner-approved local DEV. Preserve the full deployment override chain documented in the [installation record](../implementation/issue-129-llm-routing.md) on restarts, including the final-install image override. In Provider Administration, configure each LLM row independently, then choose the active provider and its allowlisted model. Save settings and credentials through the existing staged workflow; credentials remain a separate durability boundary. Environment-only credentials remain non-editable (`OPENAI_API_KEY` / `ANTHROPIC_API_KEY`). Selection, enablement, a saved key and informational budget do not authorize paid execution. Incompatible existing programme/model pins stop; obtain a fresh approved tariff/programme rather than editing a historical ledger. No restart is needed for the per-attempt selection gate. Standalone Anthropic CLI callers must supply both explicit tariff kwargs or `PIB_INPUT_TOKEN_PRICE_USD` / `PIB_OUTPUT_TOKEN_PRICE_USD` (USD per token, finite and covering the model reference rates); this grants no financial authority. An inherited owning pin cannot be replaced. [Contract and failure behavior](../contracts/llm-provider-selection-v0.1.md).
+
 **26 October 2026: subsequent publication-recovery candidate.** See the
 [Composer rights recovery report](../quality/reports/composer-publication-recovery-20261026.md)
 for unpaid deterministic commands and the exact tested source. DEV runtime now runs
@@ -619,3 +687,70 @@ Encrypted credential CLI/readiness checks must run in the approved Linux contain
 with the existing store/key mounts; never export saved keys to host Python.
 Use `-ProviderCredentials` for the infrastructure verifier as well as the launcher.
 See [terminal access and metadata-only diagnostics](../development/provider-credentials-local-dev.md#bootstrap-diagnostics-and-terminal-cli-access).
+Research acquisition feedback requires no new configuration or dependency. New
+admissions pin the opt-in contract; historical executions retain their versions.
+The v0.2 projection withholds legacy menus without source authority and caps
+optional feedback across history. Revoked/expired failed-menu dependencies block
+continued content use; do not bypass those fences to resume a test.
+Use controlled fixtures for [Correction 1 verification](../implementation/acquisition-feedback-v0.1.md);
+do not retry historical operations or use provider credentials for these tests.
+
+HTML selection adds no dependency/configuration. New admissions pin the optional
+extraction version; use [controlled HTML fixtures](../implementation/html-content-selection-v0.2.md).
+Offsets refer to the pinned extracted text, not raw HTML. Keep compatible readers
+for new permits/windows during rollback; never reinterpret historic evidence.
+
+PDF support adds pinned `pypdf==6.21.4` to the existing runtime extra/lock. Actual
+parsing requires Linux resource enforcement; unsupported platforms fail closed.
+Use [synthetic PDF and isolated SQL tests](../implementation/bounded-pdf-inspection-v0.1.md)
+without provider credentials. Rebuild only owned TEST images for verification;
+this change does not authorize a DEV rebuild or deployment.
+
+Capacity accounting v0.2 needs no configuration, dependency or migration. Use
+[controlled capacity fixtures](../implementation/research-capacity-v0.2.md) and
+disposable PostgreSQL/Runtime checks without provider credentials. Existing launches
+keep their admitted version; do not upgrade checkpoints or retry historical operations.
+**Issue #145 Increment A frontend setup:** install both lockfiles with
+`npm ci --prefix web` and `npm ci --prefix consumer`. Start consumer with
+`npm run dev --prefix consumer` at port 5174; it proxies existing Platform DEV IAM
+and the existing local PIB API. Start independent admin with
+`npm run dev:admin --prefix web -- --port 5175`. Existing `web` port 5173 remains
+the legacy compatibility app. Consumer requires authorized email OTP after refresh;
+never test real capture without an approved model/provider budget. Build and
+hosting instructions, topology gaps and rollback are in the
+[Increment A record](../implementation/consumer-increment-a.md).
+
+Consumer Research and Brief reading now use the existing DEV Product routes.
+`npm run check:dev --prefix consumer` checks live reachability/unauthenticated
+boundaries without credentials, interception or response-body exports. Use
+`$env:PIB_CONSUMER_TEST_PORT='5176'` before consumer Playwright to keep fixture
+tests separate from a real signed-in 5174 browser. Do not start paid capture or
+research without explicit scope/ceiling. [Live acceptance limits](../implementation/consumer-research-brief.md).
+# Secure consumer session transport
+
+The independent consumer now targets `/browser` on its own origin. Configure
+`PIB_BROWSER_ORIGIN` to the approved HTTPS origin on the existing runtime, route
+`/browser` there, and retain real Platform IAM. Plain HTTP Vite is insufficient
+for the Secure cookie. Read [Issue #143 setup and acceptance gates](../implementation/issue-143-persistent-browser-session.md)
+before enabling it; do not relax cookie or Origin protections for local tests.
+**8 November 2026: Admin Explorer discovery (#161).** In the Admin application,
+open `/admin/executions`. **User ID** is the exact opaque Platform `userId`, up to
+240 visible characters without whitespace; emails and PIB owner hashes are not
+accepted. Leave it blank for eligible owners in the current tenant/environment.
+Search information needs independently by retained title or tracking reference;
+the server searches before pagination. Clear either input without clearing the
+other. Choose journeys to inspect newest attempts, then a journey/call for
+chronological details and explicitly loaded originals. URLs preserve the selected
+scope across refresh and navigation; refresh still requires sign-in. New attempts
+can change ordering, so refresh begins a new pagination traversal. Missing attempt
+starts use first request time, then first recorded lifecycle time, as labeled.
+Capture gaps and unknown accounting remain visible. This source change needs no
+migration and does not authorize deployment or paid calls. See the
+[read contract](../contracts/dev-llm-execution-explorer-v0.3.md) and
+[unpaid checks](../implementation/issue-161-admin-explorer.md).
+
+The required CI TEST bootstrap retains pinned Dapr v1.18.4 and mandatory SHA-256
+checks. When direct release acquisition fails it can recover through the same
+official GitHub release-asset API, without new credentials or mirrors. A checksum
+mismatch still fails before extraction. See the
+[CI dependency evidence](../implementation/issue-161-independent-review.md#required-ci-bootstrap-dependency).

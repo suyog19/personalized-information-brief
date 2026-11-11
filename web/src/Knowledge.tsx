@@ -9,7 +9,7 @@ export function Knowledge({ token, onExpired, onControlsChanged, controlsRevisio
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const [editing, setEditing] = useState<Narrative | null>(null)
+  const [editing, setEditing] = useState<Narrative | 'new' | null>(null)
   const [statement, setStatement] = useState('')
   const [confirming, setConfirming] = useState<Narrative | 'all' | null>(null)
   const [pending, setPending] = useState<Correction | null>(null)
@@ -21,7 +21,9 @@ export function Knowledge({ token, onExpired, onControlsChanged, controlsRevisio
   function failed(cause: unknown) {
     if (!mounted.current) return
     if (cause instanceof ApiError && cause.status === 401) { onExpired(); return }
-    setError(cause instanceof ApiError && cause.status === 409 ?
+    setError(cause instanceof ApiError && cause.status === 422 ?
+      'This information was not admitted by the privacy review. No knowledge was saved.' :
+      cause instanceof ApiError && cause.status === 409 ?
       'Your knowledge has changed. Refresh before trying again.' : 'Knowledge is unavailable right now. Please try again.')
   }
   useEffect(() => {
@@ -42,9 +44,9 @@ export function Knowledge({ token, onExpired, onControlsChanged, controlsRevisio
         if (controller.signal.aborted) return
         if (['COMPLETED', 'FAILED', 'CANCELLED'].includes(result.status)) {
           setPending(null); setReload(value => value + 1)
-          if (result.outcome === 'COMMITTED') setNotice('Your correction has been reviewed and saved.')
+          if (result.outcome === 'COMMITTED') setNotice('Your information has been reviewed and saved.')
           else if (result.outcome === 'NO_CHANGE') setNotice('Review complete. No knowledge change was needed.')
-          else setError('Your correction could not be saved. Refresh your knowledge and try again.')
+          else setError('Your information could not be saved. Refresh your knowledge to check its current state.')
         } else timer = setTimeout(poll, 1000)
       } catch (cause) { if (!controller.signal.aborted) failed(cause) }
     }
@@ -79,7 +81,7 @@ export function Knowledge({ token, onExpired, onControlsChanged, controlsRevisio
     <p className="note">Interpretations may be incomplete or uncertain. You can correct or remove them.</p>
     {error && <p role="alert" className="error">{error}</p>}
     {notice && <p role="status">{notice}</p>}
-    {pending && <p role="status">Reviewing your correction. You can leave this page; the review continues.</p>}
+    {pending && <p role="status">Reviewing your information. You can leave this page; the review continues.</p>}
     <button className="quiet" disabled={busy} onClick={() => { setError(''); setReload(value => value + 1) }}>Refresh knowledge</button>
     {!view && !error && <p role="status">Loading knowledge…</p>}
     {view?.status === 'UNAVAILABLE' && <p role="status">Knowledge is unavailable in this environment. Learning and personalization are not active here.</p>}
@@ -97,20 +99,23 @@ export function Knowledge({ token, onExpired, onControlsChanged, controlsRevisio
       <p className="note">Turning this off keeps your knowledge but stops its use. These choices are independent.</p>
     </fieldset>}
     {view?.status === 'EMPTY' && <p>There is no active knowledge about you yet.</p>}
+    {view?.generation !== undefined && view.status !== 'UNAVAILABLE' && <button disabled={busy || !!pending}
+      onClick={() => { setEditing('new'); setStatement(''); setConfirming(null); setError('') }}>Add information</button>}
     {view?.narratives?.map(n => <article className="knowledge-card" key={n.id}>
       <p>{n.prose}</p><p className="note">{basis[n.basis]}{n.applicability ? ` · ${n.applicability}` : ''}</p>
       <button disabled={busy || !!pending} onClick={() => { setEditing(n); setStatement(''); setConfirming(null); setError('') }}>Correct</button>
       <button className="quiet" disabled={busy} onClick={() => { setConfirming(n); setEditing(null) }}>Delete</button>
     </article>)}
     {editing && <form onSubmit={event => { event.preventDefault(); void mutate('/api/v1/knowledge/corrections', {
-      statement: `Correct narrative ${editing.id} at version ${editing.version}. My correction: ${statement}`,
+      statement: editing === 'new' ? statement : `Correct narrative ${editing.id} at version ${editing.version}. My correction: ${statement}`,
     }) }}>
-      <h2>Correct this understanding</h2><p>{editing.prose}</p>
-      <label htmlFor="knowledge-correction">What should I understand instead?</label>
+      <h2>{editing === 'new' ? 'Tell PIB about yourself' : 'Correct this understanding'}</h2>
+      {editing === 'new' ? <p>Share interests, preferences or general context you want PIB to review and store. Saving does not turn on automatic learning or use of your knowledge; those choices stay separate.</p> : <p>{editing.prose}</p>}
+      <label htmlFor="knowledge-correction">{editing === 'new' ? 'What would you like PIB to know?' : 'What should I understand instead?'}</label>
       <textarea id="knowledge-correction" autoFocus rows={4} maxLength={4000} disabled={busy} required
         value={statement} onChange={event => setStatement(event.target.value)} />
-      <button disabled={busy || !statement.trim()}>Review correction</button>
-      <button type="button" className="quiet" disabled={busy} onClick={() => setEditing(null)}>Cancel correction</button>
+      <button disabled={busy || !statement.trim()}>{editing === 'new' ? 'Review and save information' : 'Review correction'}</button>
+      <button type="button" className="quiet" disabled={busy} onClick={() => setEditing(null)}>Cancel</button>
     </form>}
     {confirming && <section aria-label="Confirm deletion">
       <h2>{confirming === 'all' ? 'Clear all knowledge?' : 'Delete this understanding?'}</h2>

@@ -94,6 +94,7 @@ services:
       AWS_EC2_METADATA_DISABLED: "true"
       # List entries inherit process values; config --no-env-resolution keeps them absent.
       OPENAI_API_KEY:
+      ANTHROPIC_API_KEY:
       EXA_API_KEY:
       TAVILY_API_KEY:
       PARALLEL_API_KEY:

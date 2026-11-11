@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ApiError, request } from './api'
 
 const groups = [
@@ -62,10 +62,19 @@ export function CapabilityAdmin({ token, onExpired, onNavigationState }: {
   }
 
   // Unmount/session changes abort reads and mutations; ignore late replies.
-  const controller = useMemo(() => new AbortController(), [token])
-  useEffect(() => () => controller.abort(), [controller])
+  const mutationController = useRef<AbortController | null>(null)
+  useEffect(() => {
+    // Each effect setup owns a live controller, including Strict Mode's replay.
+    const controller = new AbortController()
+    mutationController.current = controller
+    return () => {
+      controller.abort()
+      if (mutationController.current === controller) mutationController.current = null
+    }
+  }, [token])
   async function act(save: boolean) {
-    if (!saved || !draft || busy) return
+    const controller = mutationController.current
+    if (!saved || !draft || busy || !controller || controller.signal.aborted) return
     setBusy(true); setError(''); setMessage('')
     try {
       const patch: Record<string, number | boolean> = { expected_version: saved.version }

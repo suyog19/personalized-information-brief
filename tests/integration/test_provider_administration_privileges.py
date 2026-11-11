@@ -188,7 +188,7 @@ def test_application_admin_update_audit_cas_and_failure_rollback(databases):
     async def scenario():
         migrator, app = databases
         controls = PostgresOperatorProviderControls(app)
-        assert len((await controls.list(ADMIN))["items"]) == 7
+        assert len((await controls.list(ADMIN))["items"]) == 8
         with pytest.raises(ProductError):
             await controls.list(Principal(user_id="synthetic-user"))
         before = await controls.current("exa")

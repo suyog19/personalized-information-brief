@@ -5,7 +5,7 @@ import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
-from pib.core.errors import ErrorCategory
+from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import VersionEnvelope
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
@@ -222,12 +222,36 @@ class RuntimeTool:
         if self.revalidate is not None:
             try:
                 await self.revalidate(request, response)
-            except Exception:
-                error = fail(
-                    ErrorCategory.AUTHORIZATION_DENIED,
-                    "TOOL_RESPONSE_REVOKED",
-                    request.operation_ref,
-                )
+            except Exception as cause:
+                # Failed validation never releases content. Preserve owned denial/outage
+                # evidence instead of claiming every network or programming error revoked
+                # authority. Neither classification grants redispatch or settles an
+                # unknown charge: this response's known cost is retained below.
+                if (
+                    isinstance(cause, PortError)
+                    and cause.error.category == ErrorCategory.AUTHORIZATION_DENIED
+                ):
+                    error = fail(
+                        ErrorCategory.AUTHORIZATION_DENIED,
+                        "TOOL_RESPONSE_REVOKED",
+                        request.operation_ref,
+                    )
+                elif isinstance(cause, PortError):
+                    error = PortError(
+                        cause.error.model_copy(update={"operation_ref": request.operation_ref})
+                    )
+                elif isinstance(cause, TimeoutError):
+                    error = fail(
+                        ErrorCategory.TIMEOUT,
+                        "TOOL_RESPONSE_REVALIDATION_TIMEOUT",
+                        request.operation_ref,
+                    )
+                else:
+                    error = fail(
+                        ErrorCategory.INVALID_OPERATION,
+                        "TOOL_RESPONSE_REVALIDATION_UNCONFIRMED",
+                        request.operation_ref,
+                    )
                 await self.repository.finish_operation(
                     self.principal,
                     claimed.model_copy(
@@ -235,6 +259,14 @@ class RuntimeTool:
                             "status": OperationStatus.FAILED,
                             "error": error.error,
                             "error_code": error.error.code,
+                            "attribution": {
+                                **claimed.attribution,
+                                **(
+                                    {"revalidation_error_code": cause.error.code}
+                                    if isinstance(cause, PortError)
+                                    else {}
+                                ),
+                            },
                         }
                     ),
                     {

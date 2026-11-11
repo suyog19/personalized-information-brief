@@ -194,10 +194,10 @@ test('polls retained active run and stops showing progress when it completes', a
   const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify({ available: true, run: { ...researchFixture, status: 'RUNNING', briefing: null, outcome: null } })))
     .mockResolvedValue(new Response(JSON.stringify({ available: true, run: researchFixture })))
   show(); await screen.findByText('Research in progress')
-  await screen.findByText('Fixture briefing', {}, { timeout: 2500 })
+  await screen.findByText('Fixture briefing', {}, { timeout: 6500 })
   expect(fetch.mock.calls).toHaveLength(2)
   expect(screen.queryByText('Research in progress')).not.toBeInTheDocument()
-})
+}, 10000)
 test.each([401, 403, 404, 409, 503])('protected read error %s clears content', async status => {
   vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status }))
   const expired = vi.fn(); show(expired)
@@ -214,4 +214,12 @@ test('reviewed findings blocked at Attention are distinguished from technical fa
   expect(screen.queryByText('Technical failure')).not.toBeInTheDocument()
   expect(screen.queryByText('A bounded claim')).not.toBeInTheDocument()
   expect(screen.queryByText(/no news/i)).not.toBeInTheDocument()
+})
+
+test('temporary authority wait preserves an honest progress message without publication', () => {
+  render(<ResearchSummary run={{ ...researchFixture, status: 'RUNNING', waiting_for_authority: true, outcome: null, briefing: null }} />)
+  expect(screen.getByText('Research paused temporarily')).toBeVisible()
+  expect(screen.getByText(/Your progress is preserved/)).toBeVisible()
+  expect(screen.queryByText('Fixture briefing')).not.toBeInTheDocument()
+  expect(screen.queryByText('Technical failure')).not.toBeInTheDocument()
 })

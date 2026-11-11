@@ -20,7 +20,8 @@ test('Admin settings govern new source evidence and factual cited composition', 
   await page.getByRole('button', { name: 'Verify code' }).click()
   await expect(page.getByRole('heading', { name: 'Saved.', exact: true })).toBeVisible({ timeout: 30000 })
   async function settings(source: boolean, compose: boolean, recurring = false, world = false, personalized = false) {
-    await page.getByRole('button', { name: 'Manage providers' }).click()
+    await page.getByRole('button', { name: 'Administration' }).click()
+    await page.getByRole('link', { name: 'Capabilities', exact: true }).click()
     const section = page.getByRole('region', { name: 'Capability settings' })
     for (const name of ['Fetch all public sources', 'Inspect all public sources', 'Store all public sources']) {
       await section.getByRole('checkbox', { name: new RegExp(name) }).setChecked(source)

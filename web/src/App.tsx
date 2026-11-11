@@ -1,4 +1,4 @@
-import { ProviderAdmin } from './ProviderAdmin'
+import { Admin } from './Admin'
 import { Monitoring } from './Monitoring'
 import { Consent } from './Consent'
 import { Knowledge } from './Knowledge'
@@ -58,7 +58,12 @@ export function App() {
   const [workbenchOpen, setWorkbenchOpen] = useState(location.pathname.endsWith('/research'))
   const [workbenchAllowed, setWorkbenchAllowed] = useState(false)
   const [adminAllowed, setAdminAllowed] = useState(false)
-  const [adminOpen, setAdminOpen] = useState(location.pathname === '/admin/providers')
+  const [traceAllowed, setTraceAllowed] = useState(false)
+  const [adminOpen, setAdminOpen] = useState(location.pathname.startsWith('/admin/'))
+  const [adminPath, setAdminPath] = useState(location.pathname + location.search)
+  const currentUrl = useRef(location.pathname + location.search)
+  const historyIndex = useRef(typeof history.state?.pibIndex === 'number' ? history.state.pibIndex : 0)
+  const restoringHistory = useRef(false)
   const [knowledgeOpen, setKnowledgeOpen] = useState(location.pathname === '/knowledge')
   const [consentReload, setConsentReload] = useState(0)
   const [login, setLogin] = useState(false)
@@ -79,26 +84,55 @@ export function App() {
   const generation = useRef(0)
   const verifiedSession = useRef<Session | null>(null)
   const heading = useRef<HTMLDivElement>(null)
-  const providerNavigation = useRef<'clean' | 'dirty' | 'saving'>('clean')
+  const adminNavigation = useRef<'clean' | 'dirty' | 'saving'>('clean')
 
-  function canLeaveProviders() {
-    if (providerNavigation.current === 'saving') { window.alert('Provider changes are still saving. Please wait.'); return false }
-    return providerNavigation.current !== 'dirty' || window.confirm('Discard unsaved provider changes and leave?')
+  function canLeaveAdmin() {
+    if (adminNavigation.current === 'saving') { window.alert('Administration changes are still saving. Please wait.'); return false }
+    return adminNavigation.current !== 'dirty' || window.confirm('Discard unsaved administration changes and leave?')
   }
 
+  function pushUrl(url: string) {
+    historyIndex.current++
+    history.pushState({ pibIndex: historyIndex.current }, '', url)
+    currentUrl.current = url
+  }
+  function navigateAdmin(url: string, replace = false) {
+    if (!canLeaveAdmin()) return
+    if (replace) { history.replaceState({ pibIndex: historyIndex.current }, '', url); currentUrl.current = url }
+    else pushUrl(url)
+    setAdminPath(url); setAdminOpen(true); setKnowledgeOpen(false); setResource(undefined)
+  }
   function navigate(id?: string) {
-    if (!canLeaveProviders()) return
+    if (!canLeaveAdmin()) return
     setWorkbenchOpen(false)
     setKnowledgeOpen(false)
     setAdminOpen(false)
     setEditing(false); setRemoving(false); setMissing(false)
-    history.pushState(null, '', id ? `/following/${id}` : '/')
+    pushUrl(id ? `/following/${id}` : '/')
     setResource(id)
   }
   useEffect(() => {
+    const legacy = new URLSearchParams(location.search)
+    if (location.pathname === '/admin/providers' && (legacy.has('trace_run') || legacy.has('trace_tracking') || location.hash === '#llm-traces')) {
+      const params = new URLSearchParams()
+      if (legacy.get('trace_tracking')) params.set('need', legacy.get('trace_tracking')!)
+      if (legacy.get('trace_run')) params.set('run', legacy.get('trace_run')!)
+      const url = `/admin/executions${params.size ? `?${params}` : ''}`
+      history.replaceState(null, '', url); currentUrl.current = url; setAdminPath(url)
+    }
+    history.replaceState({ ...history.state, pibIndex: historyIndex.current }, '', location.href)
     const back = () => {
-      if (!canLeaveProviders()) { history.pushState(null, '', '/admin/providers'); return }
-      generation.current++; setBusy(false); setTracking(null); setError(''); setEditing(false); setRemoving(false); setMissing(false); setResource(pathId()); setWorkbenchOpen(location.pathname.endsWith('/research')); setKnowledgeOpen(location.pathname === '/knowledge'); setAdminOpen(location.pathname === '/admin/providers')
+      if (restoringHistory.current) { restoringHistory.current = false; return }
+      const nextIndex = history.state?.pibIndex
+      if (!canLeaveAdmin()) {
+        if (typeof nextIndex === 'number' && nextIndex !== historyIndex.current) { restoringHistory.current = true; history.go(historyIndex.current - nextIndex) }
+        else history.pushState({ pibIndex: historyIndex.current }, '', currentUrl.current)
+        return
+      }
+      if (typeof nextIndex === 'number') historyIndex.current = nextIndex
+      currentUrl.current = location.pathname + location.search
+      setAdminPath(currentUrl.current)
+      generation.current++; setBusy(false); setTracking(null); setError(''); setEditing(false); setRemoving(false); setMissing(false); setResource(pathId()); setWorkbenchOpen(location.pathname.endsWith('/research')); setKnowledgeOpen(location.pathname === '/knowledge'); setAdminOpen(location.pathname.startsWith('/admin/'))
     }
     addEventListener('popstate', back)
     return () => removeEventListener('popstate', back)
@@ -106,10 +140,11 @@ export function App() {
   useEffect(() => {
     setWorkbenchAllowed(false)
     setAdminAllowed(false)
+    setTraceAllowed(false)
     if (!session) return
     const controller = new AbortController()
-    void request<{ research_workbench: boolean; provider_administration?: boolean }>('/api/v1/capabilities', session.accessToken, undefined, controller.signal)
-      .then(value => { if (!controller.signal.aborted) { setWorkbenchAllowed(value.research_workbench === true); setAdminAllowed(value.provider_administration === true) } })
+    void request<{ research_workbench: boolean; provider_administration?: boolean; llm_execution_trace?: boolean }>('/api/v1/capabilities', session.accessToken, undefined, controller.signal)
+      .then(value => { if (!controller.signal.aborted) { setWorkbenchAllowed(value.research_workbench === true); setAdminAllowed(value.provider_administration === true); setTraceAllowed(value.llm_execution_trace === true) } })
       .catch(() => { /* Optional diagnostics stays hidden if policy is unavailable. */ })
     return () => controller.abort()
   }, [session])
@@ -213,11 +248,11 @@ export function App() {
     finally { if (current === generation.current) setBusy(false) }
   }
   async function signOut() {
-    if (!canLeaveProviders()) return
+    if (!canLeaveAdmin()) return
     setBusy(true); setError('')
     try {
       await request('/auth/logout', session!.accessToken, {})
-      providerNavigation.current = 'clean'
+      adminNavigation.current = 'clean'
       clearOwnerDrafts()
       generation.current++; setSession(null); setTracking(null); setRequested(false); navigate(); setBusy(false)
     } catch (cause) { handleError(cause); setBusy(false) }
@@ -248,16 +283,15 @@ export function App() {
   function refresh() { setTracking(null); setEditing(false); setRemoving(false); setMissing(false); setError(''); setReload(value => value + 1) }
   function another() { generation.current++; setBusy(false); setTracking(null); setMessage(''); setError(''); navigate() }
 
-  return <div className="shell">
+  return <div className={`shell${session && adminOpen ? ' admin-shell' : ''}`}>
     <header><a href="/" onClick={event => { event.preventDefault(); another() }} className="brand">Things I follow<span aria-hidden="true"> ·</span></a>
       {session && <nav aria-label="Account"><button className="quiet" disabled={busy} onClick={() => {
-        if (!canLeaveProviders()) return
+        if (!canLeaveAdmin()) return
         generation.current++; setTracking(null); setResource(undefined); setError(''); setKnowledgeOpen(true); setAdminOpen(false)
-        history.pushState(null, '', '/knowledge')
+        pushUrl('/knowledge')
       }}>What I know about you</button>{adminAllowed && <button className="quiet" disabled={busy} onClick={() => {
-        generation.current++; setTracking(null); setResource(undefined); setError(''); setKnowledgeOpen(false); setAdminOpen(true)
-        history.pushState(null, '', '/admin/providers')
-      }}>Manage providers</button>}<button className="quiet" disabled={busy} onClick={() => void signOut()}>Sign out</button></nav>}</header>
+        navigateAdmin('/admin/providers')
+      }}>Administration</button>}<button className="quiet" disabled={busy} onClick={() => void signOut()}>Sign out</button></nav>}</header>
     <main ref={heading} aria-busy={busy}>
       {localLogin && <p role="status">Local development only: simulated Admin/User identity.</p>}
       {localLogin && !simulatedProviders && <p role="status">Live providers selected. Real execution requires Platform DEV IAM and separate financial authorization.</p>}
@@ -291,10 +325,11 @@ export function App() {
         {requested && <button className="quiet" disabled={busy} onClick={() => { verifiedSession.current = null; setRequested(false); setOtp(''); setError('') }}>Use another email or request a new code</button>}
         <button className="quiet" disabled={busy} onClick={() => { setLogin(false); setError('') }}>Back</button>
       </section>}
-      {session && adminOpen && adminAllowed && <ProviderAdmin
+      {session && adminOpen && adminAllowed && <Admin
         key={`providers-${sessionViewKey}`}
         token={session.accessToken} onBack={another}
-        onNavigationState={state => { providerNavigation.current = state }}
+        path={adminPath} navigate={navigateAdmin} traceAllowed={traceAllowed}
+        onNavigationState={state => { adminNavigation.current = state }}
         onExpired={() => handleError(new ApiError(401))} />}
       {session && adminOpen && !adminAllowed && <p role="status">Provider administration is unavailable.</p>}
       {session && !adminOpen && <Consent key={`consent-${sessionViewKey}`} token={session.accessToken} reload={consentReload}
@@ -332,6 +367,7 @@ export function App() {
         question={tracking.question} busy={busy} onAnswer={value => void answer(value)} />}
       {session && !adminOpen && !knowledgeOpen && !missing && tracking?.state === 'saved' && !editing && !removing && workbenchOpen && <ResearchWorkbench
         key={`${sessionViewKey}-${tracking.id}-${tracking.etag}`} token={session.accessToken} id={tracking.id} etag={tracking.etag}
+        traceAdmin={traceAllowed}
         onExpired={() => handleError(new ApiError(401))} onBack={() => navigate(tracking.id)} />}
       {session && !adminOpen && !knowledgeOpen && !missing && tracking?.state === 'saved' && !editing && !removing && !workbenchOpen && <section>
         <p className="eyebrow">Captured for you</p><h1 tabIndex={-1}>Saved.</h1><p>I’ve captured what you’d like to follow.</p>
@@ -350,7 +386,7 @@ export function App() {
         <div className="saved-actions"><button disabled={busy} onClick={() => { setEditing(true); setChange(''); setError('') }}>Edit</button>
         <button className="quiet" onClick={another}>Follow something else</button></div>
         {workbenchAllowed && <button className="quiet" onClick={() => {
-          setWorkbenchOpen(true); history.pushState(null, '', `/following/${tracking.id}/research`)
+          setWorkbenchOpen(true); pushUrl(`/following/${tracking.id}/research`)
         }}>View research details</button>}
       </section>}
       {session && !adminOpen && !knowledgeOpen && !missing && editing && <section>

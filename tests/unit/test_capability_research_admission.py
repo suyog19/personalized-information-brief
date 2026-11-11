@@ -86,6 +86,92 @@ def test_disable_during_reconciliation_does_not_mark_a_valid_schedule_blocked():
     run(scenario())
 
 
+@pytest.mark.parametrize("pinned", [False, True])
+def test_quote_source_span_is_new_admission_only(pinned):
+    from pib.application.research_capabilities import (
+        component_versions,
+        research_capability_snapshot,
+    )
+
+    async def scenario():
+        service, record, _, _, sessions, _, _, _ = service_fixture()
+        service.research_capabilities = research_capability_snapshot(quote_source_span=pinned)
+        service.versions = service.versions.model_copy(
+            update={
+                "capability_versions": {
+                    **service.versions.capability_versions,
+                    "research-quote-source-span": "v0.1",
+                }
+            }
+        )
+        await service.start(OWNER, record.id, record.edit_token)
+        start = sessions.value.start
+        assert (component_versions(start).get("research-quote-source-span") == "v0.1") == pinned
+        invalid = start.model_copy(
+            update={
+                "input": {
+                    **start.input,
+                    "research_capabilities": {
+                        **start.input["research_capabilities"],
+                        "versions": {
+                            **start.input["research_capabilities"]["versions"],
+                            "research-quote-source-span": "v999",
+                        },
+                    },
+                }
+            }
+        )
+        with pytest.raises(Exception, match="RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"):
+            component_versions(invalid)
+
+    run(scenario())
+
+
+@pytest.mark.parametrize("pinned", [False, True])
+def test_checkpoint_reference_pin_is_unconditional_and_legacy_snapshot_cannot_inherit_it(pinned):
+    from pib.application.research_capabilities import (
+        component_versions,
+        research_capability_snapshot,
+    )
+
+    async def scenario():
+        service, record, _, _, sessions, _, _, _ = service_fixture()
+        # Snapshot omission represents an older accepted launch. Even a new
+        # envelope must not silently enable the new response grammar for it.
+        service.research_capabilities = research_capability_snapshot(checkpoint_references=pinned)
+        service.versions = service.versions.model_copy(
+            update={
+                "capability_versions": {
+                    **service.versions.capability_versions,
+                    "research-checkpoint-references": "v0.1",
+                }
+            }
+        )
+        await service.start(OWNER, record.id, record.edit_token)
+        start = sessions.value.start
+        assert not start.input["admin_capabilities"]["enable_world_knowledge"]
+        assert (component_versions(start).get("research-checkpoint-references") == "v0.1") == pinned
+        changed = {
+            **start.input["research_capabilities"]["versions"],
+            "research-checkpoint-references": "v999",
+        }
+        unsupported = start.model_copy(
+            update={
+                "input": {
+                    **start.input,
+                    "research_capabilities": {
+                        **start.input["research_capabilities"],
+                        "versions": changed,
+                    },
+                }
+            }
+        )
+        with pytest.raises(Exception, match="RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"):
+            component_versions(unsupported)
+
+    run(scenario())
+
+
 @pytest.mark.parametrize("correction", [False, True])
 @pytest.mark.parametrize("enabled", [False, True])
 def test_attention_correction_snapshot_preserves_legacy_and_admin_admission(correction, enabled):

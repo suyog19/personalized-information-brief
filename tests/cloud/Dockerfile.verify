@@ -1,0 +1,7 @@
+# Local unpaid verification tool image; never deployed.
+FROM pib-dev-runtime:integration
+USER 0:0
+RUN python -m pip install --no-cache-dir pytest==9.2.0
+WORKDIR /workspace
+ENV PYTHONPATH=/workspace/src AWS_EC2_METADATA_DISABLED=true
+ENTRYPOINT ["python", "-m", "pytest"]

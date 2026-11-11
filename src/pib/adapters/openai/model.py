@@ -1,7 +1,9 @@
 import hashlib
 import json
 import time
+from typing import Any
 
+import httpx
 from openai import (
     APIConnectionError,
     APIError,
@@ -14,10 +16,13 @@ from openai import (
 )
 from pydantic import BaseModel, SecretStr, ValidationError
 
+from pib.adapters.model.trace_http import capture_request, capture_response
+from pib.adapters.openai.http_failure import http_failure
 from pib.application.provider_credentials import contains_credential
 from pib.core.errors import ControlError, ErrorCategory, ModelFailureDiagnostics, PortError
 from pib.model.capacity import check_capacity
 from pib.model.execution import execution_failure
+from pib.model.execution_trace import trace
 from pib.model.models import ModelRequest, ModelResponse, ModelUsage
 from pib.model.schema import structured_schema
 
@@ -44,6 +49,20 @@ class OpenAIModelAdapter:
         self._disable_cache_writes = disable_cache_writes
         self.last_response_metadata: dict[str, object] = {}
         self._client = AsyncOpenAI(api_key=api_key, max_retries=0, timeout=timeout_seconds)
+
+        async def observe_request(request: httpx.Request) -> None:
+            await capture_request(
+                request, provider="openai", model=self._model, api_family="responses"
+            )
+
+        # The pinned SDK uses this HTTP client. Hooks observe the actual encoded
+        # body without changing SDK defaults, credentials, pooling or retries.
+        self._trace_hook_installed = False
+        try:
+            self._client._client.event_hooks["request"].append(observe_request)
+            self._trace_hook_installed = True
+        except Exception:
+            pass  # Diagnostic installation must not prevent provider construction.
 
     async def aclose(self) -> None:
         await self._client.close()
@@ -80,6 +99,7 @@ class OpenAIModelAdapter:
                 max_output_tokens=request.max_output_tokens,
                 latency_ms=round((time.monotonic() - started) * 1000),
                 financial_exposure="UNCERTAIN" if metadata.get("response_id") else "UNCONFIRMED",
+                http_failure=metadata.get("http_failure"),
             )
             return PortError(
                 ControlError(
@@ -93,7 +113,7 @@ class OpenAIModelAdapter:
         try:
             # No SDK parse helper: that helper may rewrite schemas. Submit the
             # exact Pydantic-produced schema and validate locally with the type.
-            response = await self._client.responses.create(
+            payload: dict[str, Any] = dict(
                 model=self._model,
                 instructions=request.instructions,
                 input=request.input_json,
@@ -114,13 +134,28 @@ class OpenAIModelAdapter:
                 if self._disable_cache_writes
                 else None,
             )
+            if not self._trace_hook_installed:
+                await trace(
+                    "REQUEST",
+                    provider="openai",
+                    model=self._model,
+                    capture_status="CAPTURE_FAILED",
+                    capture_reason="TRANSPORT_HOOK_UNAVAILABLE",
+                )
+            raw_response = await self._client.responses.with_raw_response.create(**payload)
+            await capture_response(raw_response)
+            response = raw_response.parse()
         except APITimeoutError:
+            await trace("NO_RESPONSE_RECEIVED", financial_exposure="UNKNOWN")
             raise fail(ErrorCategory.TIMEOUT, "provider_timeout") from None
         except APIConnectionError:
+            await trace("NO_RESPONSE_RECEIVED", financial_exposure="UNKNOWN")
             raise fail(ErrorCategory.MODEL_UNAVAILABLE, "provider_connection") from None
-        except (AuthenticationError, PermissionDeniedError):
+        except (AuthenticationError, PermissionDeniedError) as error:
+            await capture_response(error.response)
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "provider_access_denied") from None
         except BadRequestError as error:
+            await capture_response(error.response)
             code = (
                 "provider_schema_rejected"
                 if error.code == "invalid_json_schema"
@@ -128,6 +163,15 @@ class OpenAIModelAdapter:
             )
             raise fail(ErrorCategory.INVALID_OPERATION, code) from None
         except APIStatusError as error:
+            await capture_response(error.response)
+            self.last_response_metadata = {
+                "http_failure": http_failure(
+                    error.status_code,
+                    error.body,
+                    error.response.headers,
+                    self._credential.get_secret_value(),
+                ).model_dump(mode="json")
+            }
             category = (
                 ErrorCategory.MODEL_UNAVAILABLE
                 if error.status_code == 429 or error.status_code >= 500
@@ -135,6 +179,7 @@ class OpenAIModelAdapter:
             )
             raise fail(category, f"provider_http_{error.status_code}") from None
         except APIError:
+            await trace("NO_RESPONSE_RECEIVED", financial_exposure="UNKNOWN")
             raise fail(ErrorCategory.MODEL_UNAVAILABLE, "provider_api_error") from None
 
         self.last_response_metadata = {
@@ -227,6 +272,9 @@ class OpenAIModelAdapter:
             usage=ModelUsage(
                 input_tokens=response.usage.input_tokens if response.usage else None,
                 output_tokens=response.usage.output_tokens if response.usage else None,
+                cache_read_input_tokens=getattr(
+                    getattr(response.usage, "input_tokens_details", None), "cached_tokens", None
+                ),
                 reasoning_tokens=getattr(
                     getattr(response.usage, "output_tokens_details", None), "reasoning_tokens", None
                 ),

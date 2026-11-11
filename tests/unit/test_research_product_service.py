@@ -1,18 +1,24 @@
 """Research product commands/read authorization; no paid or semantic-quality calls."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
 
+from pib.adapters.postgres.research_execution import PostgresResearchSessions
 from pib.application.models import ProductError
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.services.research import ResearchApplicationService
 from pib.bootstrap.durable_runtime import deployed_versions
 from pib.core.errors import ControlError, ErrorCategory, PortError
 from pib.identity.models import AuthorizationDecision, Principal
-from pib.persistence.research_execution import ResearchFinancialStatus
+from pib.persistence.research_execution import (
+    ResearchFinancialStatus,
+    ResearchLaunch,
+    ResearchTokenCapacity,
+)
 from pib.runtime.models import ResourceUsage
+from pib.runtime.policy import fingerprint
 from tests.integration.test_integrated_research_storage import program
 from tests.presentation_support import OWNER, canonical, run
 from tests.unit.test_research_review import proposal_fixture, review_fixture
@@ -169,7 +175,9 @@ class Orchestrator:
         if not self.no_runtime_ack:
             self.sessions.runtime = SimpleNamespace(
                 working_state={},
-                snapshot=SimpleNamespace(status="RUNNING", usage=ResourceUsage(), error=None),
+                snapshot=SimpleNamespace(
+                    status="RUNNING", usage=ResourceUsage(), error=None, dependency_wait=None
+                ),
                 created_at=datetime.now(UTC),
                 updated_at=datetime.now(UTC),
             )
@@ -208,6 +216,173 @@ def service_fixture():
         versions=versions,
     )
     return service, record, tracking, reader, sessions, orchestrator, authorization, rights
+
+
+@pytest.mark.parametrize("token_limit", [500_000, 2_000_000])
+def test_token_capacity_changes_only_future_run_tokens_and_retains_authority(token_limit):
+    async def exercise():
+        service, record, tracking, reader, sessions, orchestrator, authorization, rights = (
+            service_fixture()
+        )
+        original = service.program.model_dump(mode="json")
+        capacity = ResearchTokenCapacity(
+            program_ref=service.program.program_ref,
+            program_fingerprint=fingerprint(original),
+            approval_ref="fixture-owner-token-amendment",
+            expires_at=service.program.expires_at,
+            max_total_tokens=token_limit,
+        )
+        amended = ResearchApplicationService(
+            tracking=tracking,
+            canonical=reader,
+            sessions=sessions,
+            orchestrator=orchestrator,
+            authorization=authorization,
+            rights=rights,
+            program=service.program,
+            versions=service.versions,
+            token_capacity=capacity,
+        )
+        await amended.start(OWNER, record.id, record.edit_token)
+        launch = sessions.value
+        assert launch.start.limits.max_total_tokens == token_limit
+        assert launch.start.limits.model_dump(exclude={"max_total_tokens"}) == (
+            service.program.limits.model_dump(exclude={"max_total_tokens"})
+        )
+        assert launch.program.model_dump(mode="json") == original
+        assert launch.start.versions == service.versions
+        assert launch.start.input["research_token_capacity"] == capacity.model_dump(mode="json")
+        assert ResearchLaunch.model_validate_json(launch.model_dump_json()) == launch
+        tampered = launch.model_dump(mode="json")
+        tampered["start"]["limits"]["max_cost_usd"] += 1
+        with pytest.raises(ValueError, match="exact token-capacity authority"):
+            ResearchLaunch.model_validate(tampered)
+        await amended.start(OWNER, record.id, record.edit_token)
+        assert len(orchestrator.calls) == 1 and sessions.admits == 1
+
+    run(exercise())
+
+
+def test_token_amendment_does_not_revive_or_retest_failed_legacy_launch():
+    async def exercise():
+        service, record, _, _, sessions, orchestrator, _, _ = service_fixture()
+        first = await service.start(OWNER, record.id, record.edit_token)
+        retained = sessions.value.model_dump_json()
+        sessions.runtime.snapshot.status = "FAILED"
+        sessions.runtime.snapshot.error = ControlError(
+            category=ErrorCategory.RESOURCE_LIMIT_REACHED, code="TOKEN_LIMIT"
+        )
+        service.token_capacity = ResearchTokenCapacity(
+            program_ref=service.program.program_ref,
+            program_fingerprint=fingerprint(service.program.model_dump(mode="json")),
+            approval_ref="fixture-later-owner-token-amendment",
+            expires_at=service.program.expires_at,
+            max_total_tokens=2_000_000,
+        )
+        assert (await service.start(OWNER, record.id, record.edit_token))["run_id"] == first[
+            "run_id"
+        ]
+        assert sessions.value.model_dump_json() == retained
+        assert "token_capacity" not in sessions.value.model_dump(mode="json")
+        with pytest.raises(ProductError, match="CONFLICT"):
+            await service.start(OWNER, record.id, record.edit_token, rerun_of=first["run_id"])
+        assert len(orchestrator.calls) == 1
+
+    run(exercise())
+
+
+@pytest.mark.parametrize("defect", ["program", "fingerprint", "expiry", "no-increase", "money"])
+def test_token_amendment_cannot_expand_other_programme_authority(defect):
+    approved = program()
+    value = {
+        "program_ref": approved.program_ref,
+        "program_fingerprint": fingerprint(approved.model_dump(mode="json")),
+        "approval_ref": "fixture-owner-capacity",
+        "expires_at": approved.expires_at,
+        "max_total_tokens": 2_000_000,
+    }
+    if defect == "program":
+        value["program_ref"] = "different-program"
+    elif defect == "fingerprint":
+        value["program_fingerprint"] = "f" * 64
+    elif defect == "expiry":
+        value["expires_at"] += timedelta(seconds=1)
+    elif defect == "no-increase":
+        value["max_total_tokens"] = approved.limits.max_total_tokens
+    else:
+        value["max_cost_usd"] = 100
+    with pytest.raises(ValueError):
+        ResearchTokenCapacity.model_validate(value).limits_for(approved)
+
+
+@pytest.mark.parametrize(
+    "defect", ["untrusted", "expired", "money", "unamended", "malformed", "orphan-pin"]
+)
+def test_postgres_token_capacity_ingress_denies_before_any_database_access(defect):
+    async def exercise():
+        service, record, _, _, sessions, _, _, _ = service_fixture()
+        await service.start(OWNER, record.id, record.edit_token)
+        capacity = ResearchTokenCapacity(
+            program_ref=service.program.program_ref,
+            program_fingerprint=fingerprint(service.program.model_dump(mode="json")),
+            approval_ref="fixture-owner-token-capacity",
+            expires_at=datetime.now(UTC) - timedelta(seconds=1)
+            if defect == "expired"
+            else service.program.expires_at,
+            max_total_tokens=2_000_000,
+        )
+        payload = sessions.value.model_dump(mode="json")
+        payload["start"]["input"].update(
+            research_token_capacity=capacity.model_dump(mode="json"),
+            research_token_capacity_fingerprint=fingerprint(capacity.model_dump(mode="json")),
+        )
+        payload["start"]["limits"] = capacity.limits_for(service.program).model_dump()
+        launch = ResearchLaunch.model_validate(payload)
+        if defect == "money":
+            launch = launch.model_copy(
+                update={
+                    "start": launch.start.model_copy(
+                        update={
+                            "limits": launch.start.limits.model_copy(update={"max_cost_usd": 99})
+                        }
+                    )
+                }
+            )
+        elif defect == "unamended":
+            launch = launch.model_copy(
+                update={
+                    "start": launch.start.model_copy(
+                        update={
+                            "input": {
+                                key: value
+                                for key, value in launch.start.input.items()
+                                if key
+                                not in {
+                                    "research_token_capacity",
+                                    "research_token_capacity_fingerprint",
+                                }
+                            }
+                        }
+                    )
+                }
+            )
+        elif defect in {"malformed", "orphan-pin"}:
+            changed = dict(launch.start.input)
+            if defect == "malformed":
+                changed["research_token_capacity"] = []
+            else:
+                del changed["research_token_capacity"]
+            launch = launch.model_copy(
+                update={"start": launch.start.model_copy(update={"input": changed})}
+            )
+        # None is a database sentinel: any access would fail this test.
+        store = PostgresResearchSessions(
+            None, token_capacity=None if defect == "untrusted" else capacity
+        )
+        with pytest.raises(PortError, match="RESEARCH_(TOKEN_CAPACITY|LIMITS)_"):
+            await store.admit(OWNER, launch)
+
+    run(exercise())
 
 
 def test_duplicate_start_and_reload_bind_exact_identity_no_second_dispatch():
@@ -708,7 +883,15 @@ def test_failed_attention_retest_needs_explicit_corrected_component_and_settleme
 @pytest.mark.parametrize(
     "defect", [None, "unchanged", "unsettled", "uncertain", "reserved", "different_error"]
 )
-@pytest.mark.parametrize("key", ["discovery-metadata", "supporting-quote-whitespace"])
+@pytest.mark.parametrize(
+    "key",
+    [
+        "discovery-metadata",
+        "supporting-quote-whitespace",
+        "research-review-audit-repair",
+        "research-reference-repair",
+    ],
+)
 def test_metadata_fix_only_enables_explicit_settled_failed_retest(defect, key):
     async def exercise():
         service, record, _, _, sessions, orchestrator, _, _ = service_fixture()

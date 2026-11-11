@@ -17,6 +17,7 @@ from pib.agents.intent_formation.canonicalization import (
     CanonicalizationValidator,
 )
 from pib.agents.intent_formation.prompt_assets import AGENT_VERSION, PROMPT_VERSION, SCHEMA_VERSION
+from pib.bootstrap.execution_trace import execution_trace_service
 from pib.bootstrap.intent_execution import IntentExecution
 from pib.bootstrap.specialization import SpecializationPolicy
 from pib.core.types import VersionEnvelope
@@ -77,9 +78,23 @@ def compose_durable(
     personalization_task: Callable[[Principal, str], Awaitable[str | None]] | None = None,
     specialization: SpecializationPolicy | None = None,
 ) -> DurableApplication:
+    from pib.bootstrap.execution_trace import configure_execution_trace
+
+    configure_execution_trace(database)
     if specialization is not None:
         versions = specialization.versions(versions)
     repository = PostgresRuntimeRepository(database, versions)
+    from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
+    from pib.adapters.model.provider_control import DatabaseControlledModel
+    from pib.bootstrap.model_selection import selected_versions
+
+    raw = model.provider if isinstance(model, LocalAcceptanceBudget) else model
+    if isinstance(raw, DatabaseControlledModel) and raw.expected_model is None:
+
+        async def resolve_versions() -> VersionEnvelope:
+            return await selected_versions(database, versions)
+
+        repository.version_resolver = resolve_versions
     canonical_repository = PostgresCanonicalIntentRepository(database)
     telemetry = telemetry or PostgresTelemetry(database.dsn)
     conversations = PostgresConversationRepository(database)
@@ -112,7 +127,11 @@ def compose_durable(
         ),
     )
     service = RuntimeService(
-        repository=repository, execution=execution, authorization=authorization, telemetry=telemetry
+        trace_service=execution_trace_service(database),
+        repository=repository,
+        execution=execution,
+        authorization=authorization,
+        telemetry=telemetry,
     )
     runtime = DaprAgentRuntimeAdapter(
         service=service, deliveries=repository, host=dapr_host, port=dapr_port
@@ -135,6 +154,7 @@ def production_application(
     dsn: str,
     model: ModelPort,
     model_name: str,
+    provider_name: str = "openai",
     iam_base_url: str,
     aws_region: str,
     input_token_price_usd: float,
@@ -148,7 +168,7 @@ def production_application(
     if input_token_price_usd <= 0 or output_token_price_usd <= 0:
         raise ValueError("production model pricing must be explicitly configured")
     versions = deployed_versions(
-        "openai",
+        provider_name,
         model_name,
         configuration=fingerprint(
             {

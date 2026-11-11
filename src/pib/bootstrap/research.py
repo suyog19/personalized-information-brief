@@ -9,9 +9,9 @@ from pathlib import Path
 from typing import Literal
 
 from psycopg.types.json import Jsonb
-from pydantic import Field, JsonValue, ValidationError, field_validator
+from pydantic import Field, JsonValue, ValidationError, field_validator, model_validator
 
-from pib.adapters.model.provider_control import DatabaseControlledOpenAI
+from pib.adapters.model.provider_control import DatabaseControlledModel
 from pib.adapters.postgres.attention import PostgresAttentionRepository
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
 from pib.adapters.postgres.capabilities import PostgresCapabilities
@@ -19,7 +19,11 @@ from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.final_briefs import PostgresFinalBriefs
 from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
 from pib.adapters.postgres.personal_research import PostgresPersonalResearch
-from pib.adapters.postgres.research_content import STORAGE_DENIED, PostgresResearchRuntimeRepository
+from pib.adapters.postgres.research_content import (
+    STORAGE_DENIED,
+    PostgresResearchRuntimeRepository,
+    SourceDependency,
+)
 from pib.adapters.postgres.research_execution import PostgresResearchSessions
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
 from pib.adapters.postgres.workbench import PostgresConversationHistory
@@ -49,6 +53,7 @@ from pib.application.services.research import ResearchApplicationService
 from pib.application.user_understanding import PrivacyReview
 from pib.application.world import WorldKnowledge
 from pib.bootstrap.durable_runtime import DurableApplication
+from pib.bootstrap.execution_trace import execution_trace_service
 from pib.bootstrap.personalization_budget import require_personalization_budget
 from pib.bootstrap.research_execution import (
     ResearchExecution,
@@ -62,7 +67,7 @@ from pib.memory.personalization import PersonalizationPort
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.model.ports import ModelPort
 from pib.persistence.final_briefs import PublishedBrief
-from pib.persistence.research_execution import ResearchProgram, SourcePermit, utc_now
+from pib.persistence.research_execution import ResearchProgram, ResearchTokenCapacity, utc_now
 from pib.runtime.execution import RuntimeService
 from pib.runtime.policy import fail, fingerprint
 from pib.source_directory import configured_source_directory
@@ -74,6 +79,9 @@ from pib.tools.research import DiscoveryRightsGrant, SourceRightsGrant
 
 class ResearchConfiguration(Contract):
     program: ResearchProgram
+    token_capacity: ResearchTokenCapacity | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     discovery_mode: Literal["EXA_METADATA", "DISABLED"] = "EXA_METADATA"
     discovery_rights: DiscoveryRightsGrant | None = None
     source_rights: tuple[SourceRightsGrant, ...] = Field(default=(), max_length=100)
@@ -92,6 +100,12 @@ class ResearchConfiguration(Contract):
             return DiscoveryRightsGrant.model_validate(value)
         except ValidationError:
             return None  # Original file retained; malformed Exa authority grants nothing.
+
+    @model_validator(mode="after")
+    def capacity_binding(self) -> "ResearchConfiguration":
+        if self.token_capacity is not None:
+            self.token_capacity.limits_for(self.program)
+        return self
 
     def same_core(self, other: "ResearchConfiguration") -> bool:
         excluded = {"provider_discovery_authority", "discovery_rights", "discovery_mode"}
@@ -144,8 +158,11 @@ class ResearchConfiguration(Contract):
 
     def valid(self) -> bool:
         now = utc_now()
-        return self.program.expires_at > now and self.program.source_policy_ref == fingerprint(
-            [source.model_dump(mode="json") for source in self.source_rights]
+        return (
+            self.program.expires_at > now
+            and (self.token_capacity is None or self.token_capacity.expires_at > now)
+            and self.program.source_policy_ref
+            == fingerprint([source.model_dump(mode="json") for source in self.source_rights])
         )
 
 
@@ -220,12 +237,12 @@ class AuthorizedResearchTools:
             timeout_seconds=min(60, self.configuration.program.limits.operation_timeout_seconds),
         )
 
-    def check_stored_source(self, permit: SourcePermit) -> None:
+    def check_stored_source(self, permit: SourceDependency) -> None:
         if not self.ready():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED)
         try:
             self.provider.check_source_lineage(
-                permit.source_lineage,
+                tuple(str(url) for url in permit.source_lineage),
                 permit.lineage_rights_refs,
                 display=permit.display_excerpt,
                 permissions=permit.operation_permissions,
@@ -290,6 +307,9 @@ class AuthorizedResearchTools:
         if not self.ready():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_RIGHTS_CONFIGURATION_REVOKED")
         await self.sessions.retained_record(principal, run_ref)
+        # This reuses the SQL storage fence plus pure current lineage checks;
+        # it does not refetch sources or create evidence for failed menus.
+        await self.sessions.inspection_metadata(principal, run_ref)
         permits = await self.sessions.permits(principal, run_ref)
         sources = await self.sessions.observations(principal, run_ref)
         try:
@@ -404,14 +424,17 @@ def compose_research(
     else:
         # Legacy research keeps its separately funded programme; never inherit
         # an old intent/presentation allowance or any Cluster 4 reserve.
-        research_model = DatabaseControlledOpenAI(
+        research_model = DatabaseControlledModel(
             PostgresOperatorProviderControls(application.database),
             expected_model=configuration.program.model,
+            expected_provider=configuration.program.model_provider,
             standard_pricing=True,
             disable_cache_writes=True,
             timeout_seconds=configuration.program.limits.operation_timeout_seconds,
         )
-    sessions = PostgresResearchSessions(application.database)
+    sessions = PostgresResearchSessions(
+        application.database, token_capacity=configuration.token_capacity
+    )
     personal_state = PostgresPersonalResearch(application.database, personalization)
     sessions.private_context_check = personal_state.authorized_check
 
@@ -561,6 +584,7 @@ def compose_research(
     operations = PostgresResearchRuntimeRepository(application.database, versions)
     operations.source_check = tools.check_stored_source
     runtime = RuntimeService(
+        trace_service=execution_trace_service(application.database),
         repository=operations,
         execution=(
             execution := ResearchExecution(
@@ -601,6 +625,7 @@ def compose_research(
         authorization=application.service.authorization,
         rights=tools,
         program=configuration.program,
+        token_capacity=configuration.token_capacity,
         capabilities=PostgresCapabilities(application.database),
         versions=versions,
         research_capabilities=research_capability_snapshot(),

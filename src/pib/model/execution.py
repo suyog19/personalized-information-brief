@@ -41,6 +41,9 @@ def execution_failure(
                     "input_tokens": response.usage.input_tokens,
                     "output_tokens": response.usage.output_tokens,
                     "cost_usd": response.usage.cost_usd,
+                    "cache_read_input_tokens": response.usage.cache_read_input_tokens,
+                    "cache_write_input_tokens": response.usage.cache_write_input_tokens,
+                    "provider_effort": response.usage.provider_effort,
                 }
                 if response is not None
                 else {}

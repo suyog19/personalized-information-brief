@@ -37,8 +37,8 @@ export type Workbench = {
 }
 const views = ['Conversation', 'Finalized intent', 'Research activity', 'Final result', 'Evaluation', 'Monitoring'] as const
 
-export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
-  token: string; id: string; etag?: string; onExpired: () => void; onBack: () => void
+export function ResearchWorkbench({ token, id, etag, onExpired, onBack, traceAdmin = false }: {
+  token: string; id: string; etag?: string; onExpired: () => void; onBack: () => void; traceAdmin?: boolean
 }) {
   const [value, setValue] = useState<Workbench | null>(null)
   const [error, setError] = useState('')
@@ -63,7 +63,7 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
           setValue(null); setError('The requested saved run is unavailable. No other attempt was substituted.'); return
         }
         setValue(result)
-        if (activeResearch(result.research)) timer = setTimeout(poll, 1500)
+        if (activeResearch(result.research)) timer = setTimeout(poll, 5000)
       } })
       .catch(cause => {
         if (controller.signal.aborted) return
@@ -201,6 +201,11 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
         'No independent evaluation or publication decision is available.' : view === 'Final result' ?
         'No research result is available.' : 'No research execution has been recorded.'}</p></>}
       {value.research && view === 'Research activity' && <>
+        {traceAdmin && <p><a href={`/admin/executions?run=${encodeURIComponent(value.research.run_id)}`} onClick={event => {
+          event.preventDefault(); history.pushState({ pibIndex: (history.state?.pibIndex ?? 0) + 1 }, '', event.currentTarget.href); dispatchEvent(new PopStateEvent('popstate'))
+        }}>Open Admin LLM Execution Trace</a> · <a href={`/admin/executions?need=${encodeURIComponent(id)}`} onClick={event => {
+          event.preventDefault(); history.pushState({ pibIndex: (history.state?.pibIndex ?? 0) + 1 }, '', event.currentTarget.href); dispatchEvent(new PopStateEvent('popstate'))
+        }}>All LLM calls for this information need</a></p>}
         <label htmlFor="research-run">Research run</label>
         <select id="research-run" value={value.research.run_id} disabled><option value={value.research.run_id}>{selectedRun ? 'Selected saved run' : 'Latest attempt'} · {value.research.run_id}</option></select>
         <p role="status">{value.research.status.toLowerCase().replaceAll('_', ' ')}</p>

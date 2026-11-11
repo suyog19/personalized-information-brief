@@ -26,6 +26,7 @@ class OperationKind(StrEnum):
 
 class OperationStatus(StrEnum):
     STARTED = "STARTED"
+    DEFERRED = "DEFERRED"
     SUCCEEDED = "SUCCEEDED"
     FAILED = "FAILED"
 

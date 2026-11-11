@@ -34,7 +34,7 @@ def test_developer_stack_login_owner_isolation_and_zero_paid_configuration():
                 sessions[persona] = headers
             admin, user = sessions["admin"], sessions["user"]
             providers = (await client.get("/api/v1/admin/providers", headers=admin)).json()
-            assert len(providers["items"]) == 7
+            assert len(providers["items"]) == 8
             assert not any(row["enabled"] for row in providers["items"])
             for row in providers["items"]:
                 path = f"/api/v1/admin/providers/{row['provider']}/credential"

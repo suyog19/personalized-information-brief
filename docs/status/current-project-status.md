@@ -1,3 +1,136 @@
+**8 November 2026: approved deployment stopped before fencing.** The reviewed
+tool falsely classified the approved frontend unit test as production. Source
+hashes match; no image build, service handoff or financial mutation occurred.
+The classifier correction preserves exact archive verification and requires a new
+approved tool revision. [Execution detail](../deployment/pib-dev-populated-upgrade.md).
+
+**8 November 2026: populated cloud upgrade preparation.** PR #163 now integrates
+the assessment with an [operational DB/file fence, drain and rollback procedure](../deployment/pib-dev-populated-upgrade.md).
+The USD0.255726 terminal obligation remains unchanged. No live deployment or
+financial mutation occurred; execution awaits owner approval and final CI/review.
+
+**8 November 2026: #161 Admin discovery source implementation.** Admin diagnostics
+can select all eligible owners in the exact authenticated tenant, or an exact
+Platform userId, with independent server title/reference search. Bounded need and
+journey discovery orders by recorded attempt start, with disclosed recorded-time
+fallbacks. Chronological events, capture gaps and separate accounting remain.
+Original reads audit the actual Admin and enforce the record owner's existing
+retention, erasure, consent, rights and restore gates. Ordinary USER access stays
+owner-only. No migration, IAM change, provider call or deployment accompanies this
+source work. The older deployed-scope observations below remain historical.
+[Contract](../contracts/dev-llm-execution-explorer-v0.3.md) and
+[verification matrix](../implementation/issue-161-admin-explorer.md). PR #162
+independent agent reviews identified and corrected same-reference owner selection
+and journey-title defects; see the [review disposition](../implementation/issue-161-independent-review.md).
+
+**8 November 2026: PR #160 source integration under final review.** See the
+[owner readiness report](../implementation/pr160-owner-merge-readiness-20261108.md)
+for deployed/candidate revisions, actual Platform patch, later regular User
+acceptance and source versus operational gates. No new deployment or paid
+acceptance is part of this review. Dated findings/balances below are historical.
+
+**7 November 2026: capacity correction deployed at `e13e840`; paid providers re-enabled.**
+The existing ten-second health command imported much of PIB afresh, consuming
+11.184 CPU-seconds in one measurement versus 0.350 for the final standard-library
+probe. The reviewed backend-only handoff preserved every image ID, the other six
+service processes and financial/secret/settings witnesses. All seven services are
+healthy; credits rose from 0.104380 to 0.582344. Only OpenAI/Exa were re-enabled.
+No resize or surplus-credit billing was used. Real Admin Consumer access to the
+regular User's brief was denied; the User's session/brief restored after refresh.
+Admin-owned monitoring and request/response original inspection now work. A broader
+real run completed using 229,754 tokens and settled USD0.626052, with no new hold.
+It was withheld because review required an inspected-source binding for the
+educational/non-advisory presentation requirement, despite recognizing the proposal
+met that requirement. This conservative review limitation was not bypassed.
+Final Admin index: 87 lifecycle events, GAPS_PRESENT, 17 process capture failures;
+complete diagnostic capture remains PARTIAL. Durable outcome/accounting is retained.
+Current provider totals: USD1.237950 settled plus USD0.313044 historical holds,
+USD1.550994 inclusive exposure. Earlier amounts below are historical checkpoints.
+
+**7 November 2026: the personal-use journey passes; operations remain PARTIAL.**
+At the `a72ce82` publication checkpoint, real Admin/User login, encrypted credentials, OpenAI calls,
+Exa discovery and original-source inspection produced a validated SUPPORTED
+completion, independent review, composition/fidelity checks and a published brief.
+Consumer navigation away and reopening succeeded. The 500,000-token amendment is
+live. Two earlier TOKEN_LIMIT failures and USD0.313044 holds remain retained;
+total provider settled cost is USD0.567976 (USD0.881020 inclusive exposure).
+Natural expiry is owner-deferred; populated cold restoration remains unproven.
+Current database readback proves tracing is enabled: 26 invocations, 143 lifecycle
+events and 44 retained payloads. The Admin trace index is owner-scoped; an empty
+view for a different account does not imply capture is disabled. A known Admin
+accounting presentation discrepancy remains; durable ledgers are authoritative.
+[Current scope](../deployment/pib-dev-personal-use-20261107.md).
+
+Historical checkpoint: **6 November 2026: private empty pib-dev installed and verified.** Draft #160 includes the accepted #155 source. Public authentication, workload IAM changes and funded execution remain gated. [Phase 2 evidence and operating limits](../deployment/pib-dev-phase2-report-20261106.md).
+
+**7 November 2026: personal-use preparation, not acceptance.** Existing host health,
+retained state and encrypted off-instance backup pass; EC2 safely stopped. Actual
+Identity-only Platform preview is ready/unexecuted. Narrower IAM, governed live
+activation and public Consumer source are candidates, with real IAM/provider/user
+acceptance pending. [Exact evidence and decision](../deployment/pib-dev-personal-use-20261107.md).
+
+Phase 3 backend credential confinement is prepared offline; no IAM change applied.
+[Exact IAM/private-smoke decision](../deployment/pib-dev-phase3-iam-approval.md).
+
+**5 November 2026: evaluator checkpoint-reference candidate.** New optional Research
+admissions constrain checkpoint identities to offered observed actions; legacy pins
+retain the previous schema and independent publication vetoes remain unchanged.
+[Scope, versioning and verification limits](../implementation/research-checkpoint-references-v0.1.md).
+No paid retest, deployment or consumer acceptance is claimed.
+
+**5 November 2026: Admin UX modernization Increment 1 candidate.** The frontend
+separates LLM Providers, Capabilities and Trace Settings from the execution explorer.
+Tracking-bound and unbound execution views retain exact attempts, pagination limits,
+raw artifact fidelity and existing authorization. Financial totals remain incomplete;
+no accounting correction or #134/#137 acceptance is implied. Owner review and rollout
+remain pending. [Implementation and deterministic evidence](../implementation/admin-explorer-increment1.md).
+
+**4 November 2026: #134 persistence correction pending review.** Fresh DEV acceptance
+published three briefs but captured no raw trace bytes under the serving login.
+The targeted 0059 lock-only correction preserves restore authority and adds actual
+app-role coverage. [Evidence and limits](../implementation/issue-134-trace-persistence-privileges.md).
+No rollout or paid retest has occurred; #134 live acceptance remains HOLD.
+
+**4 November 2026: owner-corrected DEV full-fidelity trace candidate.** Raw HTTP model bodies survive PIB privacy/validation/evaluation rejection. Transport credentials stay excluded; owner access and explicit retention remain enforced. Additive migrations 0055-0058 are uninstalled. [Impact, verification and limits](../implementation/issue-134-dev-full-fidelity.md). Production policy remains separate.
+
+PR #136 targeted follow-up corrects shared-conversation financial fanout, non-durable capture eligibility and payload CPU timeout coupling. Diagnostic faults remain isolated from PIB execution. [Findings, deterministic evidence and limits](../implementation/issue-136-targeted-followup.md). No deployment or owner acceptance.
+
+**4 November 2026: issue #134 engineering candidate.** DEV execution tracing captures final provider arguments and original response bytes under centralized whole-artifact privacy and retention controls. Dedicated Admin views expose chronology, gaps and authoritative financial projections. Deployment, real-IAM/provider acceptance and merge remain unrun. [Evidence and limitations](../implementation/issue-134-execution-trace.md).
+
+**4 November 2026: F03/F07 Correction 6 candidate.** New optional Research admissions receive a bounded view of prior claim, qualification and independent-review relationships during retained-evidence correction. Root Runtime versions and legacy requests remain unchanged. [Contract and verification](../implementation/research-correction-context-v0.1.md). Live semantic acceptance remains pending.
+
+**3 November 2026: F03/F07 Runtime admission correction.** Root versions match merged main; new capacity and stable-reference behavior use existing immutable optional Research pins. Historical root-v0.2 fixtures retain an isolated compatible reader. [Support boundary and verification](../implementation/runtime-admission-compatibility-v0.2.md). No deployment or browser acceptance is claimed.
+
+**3 November 2026: F03/F07 stable gap-reference candidate.** Recovery v0.2 selects requirements by review-bound identities and records truthful closure. Legacy requests and independent publication authority remain unchanged. [Scope and verification](../implementation/evidence-gap-references-v0.2.md). Focused browser acceptance remains pending.
+
+**3 November 2026: Product Track consolidation.** The source-matched browser A/B pair
+published both supported briefs with Research Review/Fidelity acceptance and saved
+readback after reauthentication. No demonstrated personalization benefit; unequal
+correction paths prevent causal attribution. The canonical
+[product follow-up register](../product/product-reliability-and-personalization-followups-2026-11-03.md)
+records F01-F07 as post-merge work, with evidence, limits and acceptance criteria.
+Integration review and current-head CI remain separate gates; no merge is claimed.
+
+3 November 2026 local acceptance: bounded IAM recovery verified; two qualified partial A/B publications survived reauthentication. Personalization benefit remains inconclusive because Ray evidence was unavailable and execution paths differed. See [implementation evidence](../implementation/iam-checkpoint-continuation-20261103.md).
+
+Local IAM-continuation candidate: [bounded waits and preserved operations](../implementation/iam-checkpoint-continuation-20261103.md). Existing failed runs remain terminal; generic 429s require diagnosis.
+
+**3 November 2026: User Knowledge privacy diagnostics candidate.** Opt-in fixed reason categories preserve the existing privacy rules and active-ledger no-replay fence. [Scope and verification](../implementation/knowledge-privacy-diagnostics-20261103.md).
+
+**3 November 2026: browser-first knowledge entry candidate.** Add information reuses reviewed owner correction without enabling learning/use. Pre-write privacy vetoes are explicit; all authority and review gates remain binding. [Boundary note](../implementation/browser-first-knowledge-entry-20261103.md).
+
+**3 November 2026: qualified-delivery local candidate.** Explicit qualification renderings retain independent Fidelity and source-wording vetoes; one producer reference correction and one durable evidence-gap follow-up reuse existing admission and publication controls. Legacy schemas remain pinned. [Implementation, review and precise limits](../implementation/research-reliability-qualified-delivery-20261103.md).
+
+**2 November 2026: Round 2 audit-recovery candidate.** One versioned independent audit correction can repair missing inspected-evidence bindings while preserving prior negative judgments and all publication gates. Finishing capacity includes the extra call; uncertain paid operations remain ineligible for retest. Local verification and remaining contract conflict are recorded in the [implementation note](../implementation/product-reliability-round2-20261102.md).
+
+**2 November 2026: Source-response diagnostic correction (offline).** Runtime retains explicit validation denials, timeouts and unknown failures separately; no unvalidated content or automatic redispatch is permitted. Existing denial code and known-charge settlement remain intact.
+
+**2 November 2026: Product recovery continuation candidate.** Existing frozen-prefix budget continuation can be configured explicitly for new operations without releasing uncertain charges. Typed HTTP diagnostics identify provider recovery conditions; automatic paid replay and provider switching remain prohibited. [Scope and verification](../implementation/product-recovery-provider-continuation-20261102.md).
+
+**2 November 2026: Product Track capability-save correction (local candidate).** A Strict Mode regression reproduced the capability form remaining disabled without sending its save. Request controllers now belong to each effect setup; session changes still abort outstanding saves and ignore late responses. The focused regression and a Chrome/Vite development-browser witness pass. Integrated live brief delivery and independent code review remain unverified; no remote promotion is claimed.
+
+**27 October 2026: LLM provider selection (#129) implemented and verified locally.** Reviewed runtime `7a4d5ef` is installed at schema revision 51. Independent Gate A PASS; 3,141 Python tests pass, with relevant PostgreSQL/Dapr/UI/browser evidence recorded. Real authenticated Admin switching and the approved three-model comparison are complete: 26 attempts, USD 0.787890 completed-call settled + USD 0.354310 held. OpenAI and Opus passed 7/7 controls; Sonnet passed 5/7, with two production-reference failures withheld. A further USD 0.071262 usage-implied failed fee is nested within the holds, pending reconciliation. OpenAI is restored; all prior reservations remain held. Formal owner acceptance, latest-head hosted CI and merge are separate and unclaimed. [Acceptance matrix, revisions, costs and limits](../implementation/issue-129-llm-routing.md).
+
 **26 October 2026: capstone integration candidate.** Consolidate completed, validated
 boundary resilience on current `origin/main`; defer new productization, agents,
 architecture and supervisory intelligence. Owner merge approval and hosted checks
@@ -853,3 +986,41 @@ restarts, atomic stale-batch denial and truthful mixed-save failure. Baseline
 settings are restored, all providers disabled and all credentials unconfigured.
 Owner confirmed functional acceptance of the real browser checks and documented limitation; no paid call, push, PR, CI or merge.
 [Acceptance record](../implementation/provider-credential-management-local-dev-acceptance.md).
+**F03/F07 Correction 1 candidate:** versioned failed-inspection feedback and advisory
+attempt tracking, cumulatively bounded model projection and failed-menu
+source-authority fences implemented for engineering verification; no live acceptance or
+deployment. [Evidence and limits](../implementation/acquisition-feedback-v0.1.md).
+
+**Consolidated F03/F07 — Correction 2 candidate:** based on PR #133 merge
+`d3f6c22`, deterministic HTML content/locator priority is under engineering
+verification on `fix/f03-f07-product-improvements`. No individual PR, deployment
+or live product acceptance. [Assessment](../implementation/html-content-selection-v0.2.md).
+
+**Consolidated F03/F07 — Correction 3 candidate:** bounded Linux text-PDF inspection
+on the same feature branch, without OCR, semantic table reconstruction, extra model
+calls or action allowances. No PR/deployment/live acceptance.
+[Security, fidelity and verification](../implementation/bounded-pdf-inspection-v0.1.md).
+
+**Consolidated F03/F07 — Correction 4 candidate:** `research-finishing-capacity:v0.2`
+reconciles completed specialization selections at gap admission/dispatch and declines
+known-zero acquisition headroom. No increased ceilings, mandatory calls, prompt tuning,
+PR, deployment or live acceptance. [Assessment](../implementation/research-capacity-v0.2.md).
+**5 November 2026 — #145 Increment A candidate:** independent consumer source/build
+and admin entry preserve the existing monolith/Product API and Platform OTP flow.
+Consumer Home, capture, exact-resource clarification/review and navigation are
+implemented with deterministic/browser fixtures. Live IAM, paid semantic capture,
+separate-host ingress and persistent sessions remain unverified/gated. No deployment,
+merge or Increment B/C is included. [Assessment and evidence](../implementation/consumer-increment-a.md).
+
+**5 November 2026 — #145 owner-directed vertical slice:** a stacked consumer
+candidate adds existing Research and exact published-Brief journeys immediately.
+Nonintercepted endpoint checks pass; the owner reports real OTP sign-in reaching
+empty Home. No paid capture/research or publication was attempted without a cap.
+Live end-to-end acceptance is BLOCKED; [evidence and limits](../implementation/consumer-research-brief.md).
+# Issue #143 implementation candidate
+
+Persistent consumer sign-in is implemented behind an opt-in trusted HTTPS
+bridge. Platform authority freshness/logout integration, final independent
+review, repository checks and real DEV acceptance remain gates. See
+[the delivery note](../implementation/issue-143-persistent-browser-session.md).
+Issue #143 remains open; no deployment was performed.

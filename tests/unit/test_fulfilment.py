@@ -188,7 +188,7 @@ def test_historical_evidence_is_not_promoted_to_current_observations():
         remaining_actions=0,
         observed_at=publication.outcome.evaluated_at,
     )
-    with pytest.raises(ValueError, match="foreign citation evidence"):
+    with pytest.raises(ValueError, match="proposal contains unauthorized evidence references"):
         run(
             ResearchAgent(model=Model(publication.model_dump(mode="json"))).propose(
                 current, operation_ref="current-proposal"
