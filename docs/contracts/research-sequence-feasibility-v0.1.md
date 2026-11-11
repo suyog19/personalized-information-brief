@@ -46,8 +46,11 @@ pending skill selectors, composition/Fidelity attempts and Attention proposal/
 review with its enabled correction pair. Source-rights revision is inside the
 existing composition-attempt bound; rendering conflict terminates that path.
 Mutually exclusive renderings share the composition role rather than being added
-as separate pipelines. Unused optional repair slots conservatively remain in the
-tail until completion; this can cause false refusal. Successful exact receipt
+as separate pipelines. Once synthesis returns (including any reference repair),
+its unused producer slots leave the prospective tail. Cold replay reconstructs
+that same phase after replaying synthesis. Other unused optional repair slots
+conservatively remain in the tail until completion; this can cause false refusal.
+This phase change does not release a reservation or alter consumption. Successful exact receipt
 replays consume their slot without dispatch or double counting.
 
 ## Financial boundaries and uncertainty

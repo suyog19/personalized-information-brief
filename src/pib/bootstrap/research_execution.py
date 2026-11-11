@@ -3352,6 +3352,8 @@ class ResearchExecution:
             if working.get("gap_recovery_declined") and gap_original is not None
             else await agent.propose(context, operation_ref=action_ref + ":propose")
         )
+        if sequence is not None:
+            sequence.finish_synthesis()
         # An exhausted investigation can first consume expertise during synthesis.
         if specialization is not None:
             binding = next(

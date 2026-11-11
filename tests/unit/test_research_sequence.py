@@ -260,7 +260,14 @@ def test_generic_tail_includes_future_tools_and_steps_without_enabling_acquisiti
 
 def test_bounded_size_sweep_measures_false_refusals_separately_from_avoided_waste():
     policy = OutputCapacityPolicy()
-    result = {"admitted": 0, "false_refusals": 0, "avoided_waste": 0, "realized_affordable": 0}
+    result = {
+        "admitted": 0,
+        "false_refusals": 0,
+        "reference_affordable": 0,
+        "baseline_admits": 0,
+        "baseline_refuses": 0,
+        "incremental_avoided_starts": 0,
+    }
     future = policy.prepare(request("review", "x" * 8000), Output)
     future_quote = quote_model_request(future, Output, "fixture", 0.000001, 0.000002)
     for length in (1000, 8000, 24000, 35000):
@@ -270,14 +277,54 @@ def test_bounded_size_sweep_measures_false_refusals_separately_from_avoided_wast
                 current, sequence(current, policy), policy, request(text="x" * length)
             )
             fits = quote.tokens + demand.tail_tokens <= available
-            realized = quote.tokens + future_quote.tokens <= available
+            # This reference uses two constructed quotes, not settled provider usage.
+            reference_fits = quote.tokens + future_quote.tokens <= available
+            baseline_starts = quote.tokens <= available
             result["admitted"] += int(fits)
-            result["realized_affordable"] += int(realized)
-            result["false_refusals"] += int(not fits and realized)
-            result["avoided_waste"] += int(not fits and not realized)
-            assert not fits or realized
-    assert result["admitted"] > 0 and result["false_refusals"] > 0 and result["avoided_waste"] > 0
+            result["reference_affordable"] += int(reference_fits)
+            result["false_refusals"] += int(not fits and reference_fits)
+            result["baseline_admits"] += int(baseline_starts)
+            result["baseline_refuses"] += int(not baseline_starts)
+            result["incremental_avoided_starts"] += int(
+                baseline_starts and not fits and not reference_fits
+            )
+            assert not fits or reference_fits
+    assert result == {
+        "admitted": 5,
+        "false_refusals": 4,
+        "reference_affordable": 9,
+        "baseline_admits": 10,
+        "baseline_refuses": 2,
+        "incremental_avoided_starts": 1,
+    }
     print("synthetic size sweep:", result)
+
+
+def test_completed_synthesis_removes_only_impossible_future_producer_slots():
+    from pib.core.research_review import ResearchReviewResponse
+    from pib.runtime.feasibility import check_sequence_capacity
+
+    policy = OutputCapacityPolicy()
+    req = policy.prepare(request("independent-review"), ResearchReviewResponse)
+    quote = quote_model_request(req, ResearchReviewResponse, "fixture", 0.000001, 0.000002)
+    current = record(available=quote.tokens + 1)
+    # The primary producer returned; one optional producer repair was unused.
+    budget = sequence(current, policy, {"synthesis": 1, "evaluation": 1})
+    conservative = budget.demand(req, ResearchReviewResponse)
+    with pytest.raises(PortError, match="SEQUENCE_CAPACITY_TOKENS"):
+        check_sequence_capacity(current, conservative, quote.tokens, quote.cost_usd)
+    budget.finish_synthesis()
+    remaining = budget.demand(req, ResearchReviewResponse)
+    assert remaining.tail_tokens == remaining.tail_model_calls == 0
+    assert remaining.plan_fingerprint == conservative.plan_fingerprint
+    check_sequence_capacity(current, remaining, quote.tokens, quote.cost_usd)
+    # Closing the producer phase cannot grant a new synthesis call.
+    from pib.core.research import ResearchPublication
+
+    with pytest.raises(PortError, match="CORRECTION_SEQUENCE_UNKNOWN"):
+        budget.demand(
+            policy.prepare(request("extra-producer"), ResearchPublication), ResearchPublication
+        )
 
 
 def test_historical_shaped_quote_pair_is_refused_before_corrective_dispatch():

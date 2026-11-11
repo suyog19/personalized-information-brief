@@ -16,8 +16,10 @@ DSN = os.environ.get("PIB_TEST_POSTGRES_DSN")
 pytestmark = pytest.mark.skipif(not DSN, reason="isolated PostgreSQL required")
 
 
-@pytest.mark.parametrize("affordable", [True, False, "intervening-spend"])
-def test_correction_sequence_uses_real_programme_and_runtime_accounting(affordable):
+@pytest.mark.parametrize(
+    "affordable", [True, False, "intervening-spend", "bounded-spend", "bounded-spend-legacy"]
+)
+def test_correction_sequence_uses_real_programme_and_runtime_accounting(affordable, monkeypatch):
     async def exercise():
         owner = Principal(user_id="runtime-test:" + uuid4().hex)
         values = await setup(principal=owner)
@@ -38,14 +40,14 @@ def test_correction_sequence_uses_real_programme_and_runtime_accounting(affordab
         research.program = program
         await install(app, program)
         other = None
-        if affordable == "intervening-spend":
+        if affordable in {"intervening-spend", "bounded-spend", "bounded-spend-legacy"}:
             from tests.integration.test_integrated_research_storage import integrated_fixture
 
             other_values, other_sessions, other_launch, *_ = await integrated_fixture(program)
             other = (other_values[1], other_sessions, other_launch)
         await set_capabilities(app.database, enable_brief_composition=True)
         service = app.runtime.execution_services[research.versions.agent_definition]
-        if other is not None:
+        if affordable == "intervening-spend":
             import json
 
             provider = service.execution.model
@@ -67,6 +69,55 @@ def test_correction_sequence_uses_real_programme_and_runtime_accounting(affordab
                     return response
 
             service.execution.model = SpendingProvider()
+        if affordable in {"bounded-spend", "bounded-spend-legacy"}:
+            from pib.application.research_sequence import ResearchSequence
+
+            if affordable == "bounded-spend-legacy":
+                # Reproduce e780fad's retained producer slot without changing accounting.
+                monkeypatch.setattr(ResearchSequence, "finish_synthesis", lambda self: None)
+            original_event = research.sessions.event
+
+            async def bounded_spender(principal, run_ref, event):
+                retained = await original_event(principal, run_ref, event)
+                if event.kind == "research.sequence.feasibility" and event.event_ref.endswith(
+                    ":review:sequence-feasibility"
+                ):
+                    # Exact current review plus every still-possible downstream role.
+                    # One audit repair, two composer/Fidelity attempts, no producer.
+                    policy = program.limits.output_capacity_policy
+
+                    def cost(role):
+                        bound = policy.profile(role)
+                        return (
+                            bound.max_input_bytes * program.input_token_price_usd
+                            + bound.max_output_tokens * program.output_token_price_usd
+                        )
+
+                    needed = (
+                        event.data["current"]["cost_usd"]
+                        + cost("evaluation")
+                        + 2 * cost("composition")
+                        + 2 * cost("fidelity")
+                        + 0.01
+                    )
+                    other_owner, other_sessions, other_launch = other
+                    amount = (
+                        await other_sessions.remaining_budget(other_owner, other_launch) - needed
+                    )
+                    assert amount > 0
+                    await other_sessions.reserve(
+                        other_owner,
+                        other_launch,
+                        "bounded-competitor",
+                        amount,
+                        "synthetic-bounded-spender",
+                    )
+                    await other_sessions.settle(
+                        other_owner, other_launch, "bounded-competitor", amount
+                    )
+                return retained
+
+            research.sessions.event = bounded_spender
         research.orchestrator.runtime = service  # Local Runtime drive, no Dapr claim in this test.
         view = await research.start(owner, stored.id, stored.edit_token)
         launch = await research.sessions.launch(owner, view["run_id"])
@@ -95,6 +146,12 @@ def test_correction_sequence_uses_real_programme_and_runtime_accounting(affordab
                     await repo.checkpoint(seeded, current.snapshot.revision)
             await service.advance(launch.start.agent_run_id)
         final = await repo.get(owner, launch.start.agent_run_id)
+        if affordable == "bounded-spend-legacy":
+            assert final.snapshot.status == "FAILED", final.snapshot.error
+            assert final.snapshot.error.code == "RESEARCH_PROJECT_BUDGET_LIMIT"
+            assert final.working_state["correction_original"] == original
+            assert await research.sessions.completion(owner, launch.admission.run_ref) is None
+            return
         if affordable == "intervening-spend":
             assert (
                 final.snapshot.status == "FAILED"

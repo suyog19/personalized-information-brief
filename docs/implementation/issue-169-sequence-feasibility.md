@@ -24,9 +24,12 @@ summary, with its missing historical global-headroom checkpoint limitation.
 
 The deterministic 12-case size sweep uses four synthetic current input sizes and
 three remaining capacities, with a separately constructed concrete future request
-as its realized affordability reference. Results: **5 admitted, 4 false refusals,
-3 avoided futile starts; 9 realized-affordable cases**. Thus 4/9 affordable cases
-were conservatively refused; 3/3 unaffordable cases refused. These constructed
+as its reference affordability quote (not measured settled provider usage).
+Results: **5 admitted, 4 false refusals; 9 reference-affordable cases**.
+All 3 reference-unaffordable cases were refused, but legacy admission already
+refused 2 of them: **only 1 incremental avoidable start was prevented**. The
+earlier label of 3 avoided starts overstated incremental benefit. Thus 4/9
+reference-affordable cases were conservatively refused. These constructed
 denominators are not an empirical population rate. A distinct tighter **pre-existing**
 profile admits the counterexample while retaining all context; the implementation
 does not choose a smaller policy to earn a pass. No semantic-quality gain is claimed.
@@ -139,7 +142,7 @@ patches, staged, and all final verification above reran against the restored sou
 The Windows parity comparison used a source-only archive, with no Git reset or
 worktree mutation. This mistake is retained here, not presented as a clean first run.
 
-No hosted Foundation, real provider/semantic evaluation, browser UI study, live DEV
+At this original local checkpoint, no hosted Foundation, real provider/semantic evaluation, browser UI study, live DEV
 IAM execution, full integration sweep or fresh-clone runtime readiness is claimed.
 All actual programme/Runtime fixtures use synthetic accounting and TEST authority.
 External provider/hosted spend: **USD0**; no real reserves released. Owned test
@@ -152,7 +155,7 @@ across Research Intelligence, Evidence & Independent Evaluation, and Product &
 Platform/Runtime: false acceptance/refusal, finite-profile prerequisites, all
 enabled branches, current rights and immutable financial/event replay.
 
-**HOLD merge** pending independent review and separately authorized exact-head
+The original checkpoint recommended **HOLD merge** pending independent review and separately authorized exact-head
 Foundation. Even draft PR creation runs the existing hosted scope job and docs
 Onboarding workflow. Under the owner's explicit no-hosted-expenditure boundary,
 prepare the complete local commit/PR text first; do not push/open the charge-triggering
@@ -161,4 +164,70 @@ PR without a separate decision. No workflow was modified to bypass this boundary
 Rollback is source/pin rollback; no ledger/data migration. Preserve readers for
 admitted new-pin runs that need continuation. Old source rejects the unsupported
 pin safely. #169 and #168 remain open. No merge, deployment, reserve release,
-hosted execution, paid study or acquisition activation is authorized by this work.
+paid study or acquisition activation is authorized by this work. The subsequent
+owner-authorized hosted cycle and unpublished refinement are recorded below.
+
+## PR #173 investigation and local refinement
+
+The ready-for-review PR publishes exact implementation
+`e780fadd0e0154b3703eae88875a9badb82ac8d4`, parent latest merged main
+`6e5c2e845e08474360cd97d17df1d017c9546ae4` (#172 included). The owner
+authorized one normal Foundation FAST + INTEGRATION cycle including Onboarding,
+monitored to USD1.00, in [this approval](https://github.com/suyog19/personalized-information-brief/issues/169#issuecomment-6791966762).
+Final hosted results and cost exposure are consolidated in [PR #173](https://github.com/suyog19/personalized-information-brief/pull/173).
+No second cycle, FULL run or rerun is authorized.
+
+All four reference false refusals come from the same input uncertainty: a
+48,000-input + 4,096-output future ceiling costs 52,096 tokens, whereas the
+constructed 8,000-character future context quotes 13,609 tokens. The excess is
+38,487 tokens; current requests and output ceilings are unchanged.
+
+| Current characters | Capacity | Current quote | Conservative pair | Reference pair |
+| --- | --- | --- | --- | --- |
+| 1,000 | 25,000 | 6,609 | 58,705 | 20,218 |
+| 8,000 | 60,000 | 13,609 | 65,705 | 27,218 |
+| 24,000 | 60,000 | 29,609 | 81,705 | 43,218 |
+| 35,000 | 60,000 | 40,609 | 92,705 | 54,218 |
+
+The synthetic future value has no schema maximum. Production proposal references
+also lack a maximum; review construction embeds proposal, intent, observations,
+dialogue and correction context. Other strings/arrays have large schema bounds.
+UTF-8 and JSON escaping further separate characters from serialized input bytes.
+The existing profile also admits a 46,000-character constructed future context
+(51,609 total quote). Neither request is a prediction of real generation.
+
+Provider output ceilings count visible and non-visible tokens, not a guaranteed
+serialized JSON byte bound: see [token counting](https://developers.openai.com/api/docs/guides/token-counting)
+and [Responses creation](https://developers.openai.com/api/reference/resources/responses/methods/create).
+An average characters-per-token ratio, hindsight request or extra counting call
+cannot prove the size of a not-yet-generated proposal. No existing PII provider
+contract supplies the missing bound. Therefore the four initial refusals cannot
+be safely removed just by lowering this estimate. Fail-closed UNKNOWN for absent
+profiles remains unchanged. Future refinement needs an enforceable versioned
+request-size bound or owner-approved risk policy, not another model call or a
+blanket ceiling increase.
+
+A smaller, proven refinement removes only the unused synthesis/reference-repair
+slot after `ResearchAgent.propose` returns. That slot is no longer executable;
+independent review, its possible audit repair, composition/Fidelity and Attention
+remain bounded. This does not change first-start admission, solve the four cases,
+change model requests/fingerprints, or release funds. It adds constant-time local
+state pruning, no provider calls, tokens, dependencies or ledger. It can admit
+useful review after competing programme spend reduces headroom. Completion is
+still conditional because future resources are not reserved.
+
+Paired real PostgreSQL/Runtime tests leave enough programme capacity for current
+review and every executable downstream role. Original e780 behavior refuses
+before fresh review; the refinement completes it. A cold-repository crash/replay
+test still reuses the exact synthesis receipt with one provider dispatch. These
+are deterministic accounting/control-path findings, not semantic-quality evidence.
+
+This refinement is local and unpublished: the authorized hosted cycle checks
+e780, not these changes. It must not be pushed to trigger another cycle without
+fresh authorization. Local verification: estimator **23 passed**; combined
+PostgreSQL accounting/application suite **43 passed in 42.62s**; Ruff/check-format
+and Linux-target mypy **319 files passed**. Broad local command
+`python -m pytest tests/unit tests/evaluation tests/cloud -q --tb=short`:
+**4,002 passed, 165 skipped, 15 warnings, 27 subtests in 97.04s**.
+The exact local commit is included in the PR report. No real-model quality gain
+or hosted verification of this follow-up is claimed.

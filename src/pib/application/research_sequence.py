@@ -79,6 +79,15 @@ class ResearchSequence:
         )
         self.completed: set[str] = set()
 
+    def finish_synthesis(self) -> None:
+        """The producer returned, including its optional reference repair.
+
+        No later finishing branch can execute another synthesis. This removes
+        only a prospective slot; receipts, consumption and reservations stay intact.
+        A cold replay reconstructs the same phase after replaying the producer.
+        """
+        self.roles.pop("synthesis", None)
+
     def demand(self, request: ModelRequest, output_type: type[BaseModel]) -> RemainingSequence:
         role = operation_role(output_type)
         if self.unknown or self.policy is None or self.roles.get(role, 0) < 1:
