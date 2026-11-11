@@ -17,10 +17,12 @@ DSN = os.environ.get("PIB_TEST_POSTGRES_DSN")
 pytestmark = pytest.mark.skipif(not DSN, reason="isolated PostgreSQL required")
 
 
-async def start(path, scenario):
+async def start(path, scenario, *, tool_allocation=None):
     owner = Principal(user_id="runtime-test:" + uuid4().hex)
     stored = (await setup(principal=owner))[4]
-    app, research, program, service, calls, grants = acquisition_application(DSN, path, scenario)
+    app, research, program, service, calls, grants = acquisition_application(
+        DSN, path, scenario, tool_allocation=tool_allocation
+    )
     await install(app, program)
     await set_capabilities(
         app.database,

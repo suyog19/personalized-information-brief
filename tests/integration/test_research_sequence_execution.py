@@ -19,7 +19,19 @@ pytestmark = pytest.mark.skipif(not DSN, reason="isolated PostgreSQL required")
 @pytest.mark.parametrize(
     "affordable", [True, False, "intervening-spend", "bounded-spend", "bounded-spend-legacy"]
 )
-def test_correction_sequence_uses_real_programme_and_runtime_accounting(affordable, monkeypatch):
+@pytest.mark.parametrize("cardlike_identity", [False, True])
+def test_correction_sequence_uses_real_programme_and_runtime_accounting(
+    affordable, cardlike_identity, monkeypatch
+):
+    if cardlike_identity:
+        import pib.application.services.research as product
+
+        # A valid opaque run identity can contain Luhn-valid digits. Only TEST
+        # identity generation changes; provider answers and accounting do not.
+        opaque = uuid4().hex[:5] + "a4111111111111111b" + uuid4().hex[-9:]
+        stable = opaque + uuid4().hex
+        monkeypatch.setattr(product, "research_start_fingerprint", lambda *a, **kw: stable)
+
     async def exercise():
         owner = Principal(user_id="runtime-test:" + uuid4().hex)
         values = await setup(principal=owner)

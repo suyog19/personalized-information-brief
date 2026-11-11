@@ -365,6 +365,11 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
         runtime="pii-runtime-v0.1",
         runtime_configuration=fingerprint(program.model_dump(mode="json")),
         capability_versions={
+            **(
+                {"research-tool-allocation": program.tool_allocation.version}
+                if program.tool_allocation is not None
+                else {}
+            ),
             "research-finishing-capacity": "v0.1",
             **(
                 {
@@ -1429,6 +1434,13 @@ class ResearchExecution:
         ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_UNAVAILABLE")
         optional_versions = component_versions(launch.start)
+        pinned_allocation = launch.program.tool_allocation
+        if optional_versions.get("research-tool-allocation") != (
+            pinned_allocation.version if pinned_allocation is not None else None
+        ):
+            raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_TOOL_ALLOCATION_MISMATCH")
+        # Focused children have their own smaller limits and no acquisition route.
+        allocation = pinned_allocation if launch.focused_scope is None else None
         remedy_enabled = optional_versions.get("research-review-remedy") == "v0.1"
         acquisition_enabled = optional_versions.get("research-review-acquisition") == "v0.1"
         acquisition_event = getattr(self.sessions, "recorded_event", None)
@@ -1999,6 +2011,11 @@ class ResearchExecution:
                 record.limits.max_model_calls - record.snapshot.usage.model_calls - finishing_calls,
             ),
         )
+        if allocation is not None and not working.get("gap_recovery_used"):
+            remaining = min(
+                remaining,
+                max(0, allocation.initial_tool_calls - record.snapshot.usage.tool_calls),
+            )
         if correction_feedback is not None:
             remaining = 0  # Retained evidence only; independently enforced below before dispatch.
         gap_original_value = (
@@ -2024,6 +2041,15 @@ class ResearchExecution:
                 actions=int(working.get("gap_recovery_actions", 0)),
                 ordinary_remaining=remaining,
             )
+            if allocation is not None:
+                remaining = min(
+                    remaining,
+                    max(
+                        0,
+                        allocation.recovery_tool_calls
+                        - int(working.get("gap_recovery_actions", 0)),
+                    ),
+                )
             if review_acquisition:
                 remaining = min(
                     remaining,
@@ -2780,6 +2806,41 @@ class ResearchExecution:
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_CAPACITY_" + reason)
 
             return None
+
+        if allocation is not None and not working.get("gap_recovery_used"):
+
+            async def initial_tool_admission(
+                operation: RuntimeOperationRecord,
+            ) -> RemainingSequence | None:
+                # A phase quota, not a financial forecast of the finishing journey.
+                # The existing atomic Runtime claim repeats this tool-headroom check.
+                lookup = getattr(self.operations, "operation", None)
+                getter = getattr(self.operations, "get", None)
+                if lookup is None or getter is None:
+                    raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "TOOL_ALLOCATION_UNAVAILABLE")
+                if await lookup(principal, record.snapshot.agent_run_id, operation.operation_ref):
+                    return None  # Durable receipts own replay and ambiguity.
+                assert allocation is not None
+                plan = RemainingSequence(
+                    scope_fingerprint=sequence_scope(
+                        principal,
+                        record.snapshot.agent_run_id,
+                        record.limits,
+                        record.snapshot.versions.model_dump(mode="json"),
+                    ),
+                    plan_fingerprint=fingerprint([allocation.model_dump(mode="json"), "initial"]),
+                    funding_fingerprint=fingerprint(launch.program.model_dump(mode="json")),
+                    operation_ref=operation.operation_ref,
+                    tail_tokens=0,
+                    tail_cost_usd=0,
+                    tail_model_calls=0,
+                    tail_tool_calls=allocation.recovery_tool_calls,
+                )
+                current = await getter(principal, record.snapshot.agent_run_id)
+                check_sequence_capacity(current, plan, 0, 0, model_calls=0, tool_calls=1)
+                return plan
+
+            operations.tool_admission = initial_tool_admission
 
         if review_acquisition and sequence is not None:
 
@@ -3917,6 +3978,7 @@ class ResearchExecution:
                             closure_reason = "FEASIBILITY_UNKNOWN"
                         action_limit = min(
                             3,
+                            allocation.recovery_tool_calls if allocation is not None else 3,
                             maximum_actions - int(state["iteration"]),
                             latest.limits.max_steps - latest.snapshot.usage.steps - 1,
                             latest.limits.max_tool_calls - latest.snapshot.usage.tool_calls,

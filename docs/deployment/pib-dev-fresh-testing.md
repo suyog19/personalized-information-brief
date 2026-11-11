@@ -1,3 +1,5 @@
+**Later capacity candidate:** [2M-token/USD4 DEV update](pib-dev-capacity-2m.md) adds explicit authority v0.3 and immutable phase tool quotas. It preserves populated state and existing financial records; the fresh-installation sequence below is not a restart/upgrade command.
+
 # Fresh PIB DEV testing configuration
 
 11 November 2026. The owner permits retiring disposable DEV research/application

@@ -1,3 +1,5 @@
+**11 November 2026: bounded DEV capacity candidate.** Explicit cloud authority v0.3 permits USD4/run while legacy versions retain USD3. Optional immutable phase tool quotas retain initial investigation capacity and review-bound additional work inside the global limit. The existing token amendment supports 2M for future admissions; defaults, historical receipts and unapproved capabilities are unchanged. [Configuration and verification](docs/deployment/pib-dev-capacity-2m.md).
+
 **11 November 2026: fresh DEV testing configuration.** Owner-scoped recovery admission and smaller versioned funding partitions support an explicitly authorized fresh DEV programme. Historical financial obligations must remain in the retired installation; defaults and publication safeguards remain unchanged. See the [fresh DEV procedure](docs/deployment/pib-dev-fresh-testing.md). Deployment and live acceptance remain separate evidence.
 
 **11 November 2026: #168 Phase 2B local candidate.** Built on latest merged main,

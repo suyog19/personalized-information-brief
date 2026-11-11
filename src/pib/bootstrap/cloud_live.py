@@ -58,7 +58,12 @@ def validate_live_files(
             "model_usd",
             "research_usd",
         }
-        or authority["version"] not in {"cloud-live-partition-v0.1", "cloud-live-partition-v0.2"}
+        or authority["version"]
+        not in {
+            "cloud-live-partition-v0.1",
+            "cloud-live-partition-v0.2",
+            "cloud-live-partition-v0.3",
+        }
         or not isinstance(authority["approval_ref"], str)
         or not authority["approval_ref"].strip()
         or len(authority["approval_ref"]) > 512
@@ -130,7 +135,8 @@ def validate_live_files(
                 program.communication_meaning_version,
             )
         )
-        or program.limits.max_cost_usd > 3
+        or program.limits.max_cost_usd
+        > (4 if authority["version"] == "cloud-live-partition-v0.3" else 3)
         or program.limits.max_model_calls > 30
         or program.limits.max_tool_calls > 20
         or program.limits.operation_timeout_seconds > 180

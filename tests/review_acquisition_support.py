@@ -252,13 +252,21 @@ class AcquisitionTools(RightsTools):
         return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0.007)
 
 
-def acquisition_application(dsn, path, scenario="accept", *, retained_program=None):
+def acquisition_application(
+    dsn, path, scenario="accept", *, retained_program=None, tool_allocation=None
+):
+    if retained_program is not None:
+        tool_allocation = retained_program.tool_allocation
+
     class Model(AcquisitionModel):
         pass
 
     Model.scenario = scenario
     app, research, program = application(
-        dsn, "brief-supported" if scenario == "composition" else "supported", model_factory=Model
+        dsn,
+        "brief-supported" if scenario == "composition" else "supported",
+        model_factory=Model,
+        tool_allocation=tool_allocation,
     )
     program = program.model_copy(
         update={
@@ -269,7 +277,11 @@ def acquisition_application(dsn, path, scenario="accept", *, retained_program=No
                     "max_total_tokens": 500000,
                     "max_model_calls": 24,
                     "max_steps": 16,
-                    "max_tool_calls": 3 if scenario == "composition" else 12,
+                    "max_tool_calls": (
+                        tool_allocation.initial_tool_calls + tool_allocation.recovery_tool_calls
+                    )
+                    if tool_allocation is not None
+                    else (3 if scenario == "composition" else 12),
                     "output_capacity_policy": None
                     if scenario == "unknown"
                     else OutputCapacityPolicy(),
