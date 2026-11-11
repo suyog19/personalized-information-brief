@@ -186,7 +186,7 @@ def test_semantic_admission_atomic_publication_exposure_commitment_and_safe_proj
                 "Card 4111 1111 1111 1111",
                 "password=synthetic-secret",
                 "api_key=synthetic-secret",
-                "-----BEGIN PRIVATE KEY-----",
+                "-----BEGIN " + "PRIVATE KEY-----",
                 selection.meaning_fingerprint,
             ):
                 last = composition.attempts[-1]

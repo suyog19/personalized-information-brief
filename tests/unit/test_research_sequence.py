@@ -327,6 +327,65 @@ def test_completed_synthesis_removes_only_impossible_future_producer_slots():
         )
 
 
+@pytest.mark.parametrize("producer_calls", [1, 2])
+@pytest.mark.parametrize("audit_repair", [False, True])
+@pytest.mark.parametrize("attention", [False, True])
+def test_completed_producer_and_receipt_reconstruction_preserve_executable_tail(
+    producer_calls,
+    audit_repair,
+    attention,
+):
+    import asyncio
+
+    from pib.core.research import ResearchPublication
+    from pib.core.research_review import ResearchReviewResponse
+    from pib.model.models import ModelResponse, ModelUsage
+
+    async def exercise():
+        policy = OutputCapacityPolicy()
+        current = record()
+        roles = finishing_roles(
+            reference_repair=True,
+            audit_repair=audit_repair,
+            selectors=2,
+            composition=True,
+            composition_attempts=2,
+            attention=attention,
+            attention_correction=attention,
+        )
+
+        class Receipts:
+            async def generate(self, request, output_type):
+                return ModelResponse(
+                    provider="fixture", model="fixture", output={}, usage=ModelUsage()
+                )
+
+        demands = []
+        for _ in range(2):  # Fresh local reconstruction from the same exact receipts.
+            budget = sequence(current, policy, roles)
+            wrapped = budget.wrap(Receipts())
+            for index in range(producer_calls):
+                req = policy.prepare(request("producer:" + str(index)), ResearchPublication)
+                await wrapped.generate(req, ResearchPublication)
+                await wrapped.generate(req, ResearchPublication)  # Same receipt consumes once.
+            assert budget.roles["synthesis"] == 2 - producer_calls
+            budget.finish_synthesis()
+            assert budget.roles == {r: count for r, count in roles.items() if r != "synthesis"}
+            review = policy.prepare(request("review"), ResearchReviewResponse)
+            demand = budget.demand(review, ResearchReviewResponse)
+            expected_calls = 1 + int(audit_repair) + 2 + 2 + 2 + (4 if attention else 0)
+            assert demand.tail_model_calls == expected_calls - 1
+            assert demand.tail_tokens == sum(
+                (count - int(role == "evaluation"))
+                * (policy.profile(role).max_input_bytes + policy.profile(role).max_output_tokens)
+                for role, count in budget.roles.items()
+            )
+            demands.append(demand)
+        assert demands[0] == demands[1]
+
+    asyncio.run(exercise())
+
+
 def test_historical_shaped_quote_pair_is_refused_before_corrective_dispatch():
     from pib.core.research import ResearchPublication
     from pib.core.research_review import ResearchReviewResponse

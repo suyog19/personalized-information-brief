@@ -6,6 +6,9 @@ provider stage or publication authority. The optional pin requires finite existi
 profiles and preserves UNKNOWN, uncertainty and exact replay. #168 acquisition
 remains inactive. [Contract](../contracts/research-sequence-feasibility-v0.1.md),
 [evidence and limitations](../implementation/issue-169-sequence-feasibility.md).
+Publication privacy locally projects only a committed selection's recomputed
+meaning digest and source-rights feedback IDs reconstructed from actual content
+and permits. Original records/requests and strict narrative scanning remain intact.
 
 **11 November 2026: inactive reviewer-remedy candidate (#168 Phase 2A).** A pure
 PIB-owned classifier distinguishes retained-only representation repair, missing

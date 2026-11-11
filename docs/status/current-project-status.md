@@ -7,7 +7,10 @@ measured synthetic false refusals, real PostgreSQL/Dapr evidence and adverse run
 are in the [implementation record](../implementation/issue-169-sequence-feasibility.md).
 Defaults/live configuration and acquisition remain unchanged. Independent QA,
 exact-head hosted Foundation and merge remain separately gated; #169/#168 stay open.
-The earlier #168 candidate/approval entries below are historical checkpoints.
+PR #173's first hosted Foundation run failed. Local corrections bind generated
+privacy metadata to actual content/authority; they do not relax the general scan.
+The latest local evidence and clock instability are in the implementation record.
+No corrected head has been pushed. Earlier entries below are historical checkpoints.
 
 **11 November 2026: #168 Phase 2A source candidate.** The owner recorded design GO
 at proposal `e4d8230` for an inactive opt-in classifier, route/checkpoint plumbing

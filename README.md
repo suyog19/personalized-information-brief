@@ -2,7 +2,9 @@
 #172 (`6e5c2e8`), an explicit optional pin checks the corrective continuation before
 new paid work using existing programme/Runtime accounting. Future funds are not
 held. Finite pre-existing role profiles are required; absent profiles yield UNKNOWN.
-Defaults and #168 acquisition remain inactive. No deployment, hosted run or merge.
+Defaults and #168 acquisition remain inactive. PR #173's first Foundation cycle
+failed; local privacy corrections and verification await a fresh hosted decision.
+No deployment or merge.
 [Contract](docs/contracts/research-sequence-feasibility-v0.1.md) and
 [verification/false-refusal limits](docs/implementation/issue-169-sequence-feasibility.md).
 

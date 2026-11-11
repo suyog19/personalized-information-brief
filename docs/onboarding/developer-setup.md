@@ -6,8 +6,10 @@ Do not change live profiles, ceilings or pins under engineering approval. Run
 counterexamples; isolated PostgreSQL/Dapr commands and limits are in the
 [implementation record](../implementation/issue-169-sequence-feasibility.md).
 #172 is merged, but #168 acquisition still requires separate Phase 2B integration
-and activation. Draft PR creation also triggers hosted work; obtain the separate
-spending decision before publishing this candidate as a PR.
+and activation. PR #173's first cycle is complete; do not push the local corrected
+head or trigger another cycle without a fresh spending decision. Privacy regressions
+include `tests/integration/test_communication_meaning_publication.py` and
+`tests/integration/test_final_briefs.py`; use an explicitly isolated TEST database.
 
 **#168 Phase 2A development only:** default research admissions do not emit
 `research-review-remedy:v0.1`. Do not add the opt-in pin to live configuration or

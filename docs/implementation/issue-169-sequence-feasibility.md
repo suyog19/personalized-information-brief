@@ -231,3 +231,160 @@ and Linux-target mypy **319 files passed**. Broad local command
 **4,002 passed, 165 skipped, 15 warnings, 27 subtests in 97.04s**.
 The exact local commit is included in the PR report. No real-model quality gain
 or hosted verification of this follow-up is claimed.
+
+## Final local owner checkpoint after PR #173 review
+
+This section supersedes the earlier privacy hypothesis. Review:
+[owner technical comment](https://github.com/suyog19/personalized-information-brief/pull/173#issuecomment-6792795549).
+Published head remains `e780fadd0e0154b3703eae88875a9badb82ac8d4`; no PR
+update, push, hosted run, provider call, DEV change or financial release was made.
+Base main remains `6e5c2e845e08474360cd97d17df1d017c9546ae4`.
+
+### Privacy findings and independently reviewable corrections
+
+The failed `attention-rights-repeat` fixture uses **selection v0.3**, not v0.4;
+there is no `meaning_fingerprint` on that path. Thus the separately reproducible
+meaning-digest defect does not explain this CI scenario. Its rejected composition
+was not retained, so attribution of the exact hosted refusal remains unresolved.
+
+The matching v0.3 mechanism is generated finding IDs embedded in the prose of
+`attempts[].withholding_reason`. A decimal substring in an opaque hexadecimal ID
+can satisfy the existing payment-card check. The unchanged Dapr rights-repeat
+test, using an adversarial scripted provider that generates such a finding ID,
+fails with BRIEF_PRIVACY_DENIED on unchanged main and the pre-fix candidate.
+After the correction the same scenario completes **WITHHELD**, preserving source
+rights and independent Fidelity. This confirms a general defect on the actual
+scenario's route; it is not recovery of the original CI bytes.
+
+- `5a893ad`: publication first validates committed Attention selection authority,
+  schema shape and the complete recomputed digest of the accompanying typed
+  communication meaning. Only that bound structural leaf is opaque in a temporary
+  scan projection. A raw field named `meaning_fingerprint` remains strictly scanned.
+- `370fddb`: reuse the unchanged rights-feedback constructor in the existing
+  source-passage module. Reconstruct its generated text from attempted content
+  and actual source permits before applying existing typed-ID projection inside
+  that text. Arbitrary reasons, altered prefixes and all appended text stay strict.
+  The constructor's AST is identical to main: provider feedback, request bytes,
+  fingerprints, receipts and stored composition history remain unchanged.
+- Publication tests cover idempotent accepted v0.4 digests, v0.3 withholding and
+  exact retained bodies; card/credential/secret prose, hash prose, malformed or
+  uncommitted selections, missing/mismatched meaning, altered rights feedback and
+  malicious suffixes fail before publication/exposure. No global regex or
+  field-name whitelist was added. No reader, schema, migration or authority changed.
+
+### Affordability refinement and practical eligibility
+
+`cad5140` remains unchanged in production. `ResearchAgent.propose()` awaits its
+bounded recursive reference repair before returning, so closing synthesis there
+cannot omit an executable producer call. Added reconstruction tests cover one/two
+producer receipts, replay of each receipt, audit repair on/off and Attention on/off,
+including correction, pending selectors and two composition/Fidelity attempts.
+Only synthesis leaves the tail; all other counts and plan bindings remain. Real
+PostgreSQL tests retain the competing-spend old/new comparison and cold-repository
+crash replay, ambiguous claims/unknown charges and exact settlement reuse.
+
+One additional fixture issue was corrected: sequence tests now explicitly disable
+unrequested Attention/World flags in their synthetic capability setup. A preceding
+Attention test had left those flags enabled, legitimately adding 212,480 future
+tokens and making a 500,000-token positive fixture unaffordable. Production
+admission and budgets were correct and unchanged; no ceiling was increased.
+
+| Existing configuration class | Eligibility / consequence |
+| --- | --- |
+| Explicit immutable `OutputCapacityPolicy` matching admitted programme/Runtime/gateway, retained correction and bounded finishing | Can benefit when exact current quote plus all enabled tails fit tokens, calls, USD and programme exposure. Default finite profiles are exercised positively in the real-accounting fixture. |
+| Existing separately admitted role overrides within `OperationCapacity` bounds | Supported; the smaller pre-existing general profile in the unit counterexample fits without clipping context. The gate does not choose or alter a profile. |
+| Default `ResourceLimits` / tracked diagnostic limits JSON without a policy | New opt-in yields UNKNOWN; old/default admissions are unchanged. |
+| Opaque personalization wrapper, focused child or acquisition/gap plan | UNKNOWN despite a policy; #168 stays inactive pending separate integration. |
+| Finite profile with actual wire input overflow or insufficient resources | Refuse safely; a finite envelope is not a forecast or completion guarantee. |
+
+No live DEV programme/configuration was audited or enabled. The source supports
+these admitted profile classes, not a claim that a named live programme is ready.
+The four initial reference false refusals remain **4/9** and incremental avoided
+starts remain **1**. Closing synthesis improves only later admission after the
+producer has returned. No tighter safe first-start bound was established from
+existing schemas/provider constraints. Retain the conservative estimate rather
+than assume average/hindsight output size or reduce context.
+
+### Verification and remaining limits
+
+Python 3.11.18, PostgreSQL 16.15, Dapr 1.18.4; owned loopback TEST cluster/isolated
+databases and synthetic authority only. Unchanged main was extracted without Git
+worktree/reset operations; only regression test overlays were added. Import paths
+verified baseline source isolation. Original adverse databases/receipts are retained.
+
+- `pytest tests/unit tests/evaluation tests/cloud -q --tb=short`:
+  **4,012 passed, 165 skipped, 22 warnings, 27 subtests**, 113.57s. Skips are
+  platform/isolated-operator prerequisites, not financial/privacy exemptions.
+- `pytest tests/unit/test_source_passage_release.py tests/unit/test_research_privacy.py tests/unit/test_research_sequence.py -q --tb=short`:
+  **90 passed**; estimator/reconstruction partition **31 passed**.
+- Nine-module real PostgreSQL collection: communication meaning, final briefs,
+  Attention, sequence execution/finance, financial status/freeze, bounded correction
+  resources and review-remedy checkpoint: **91 passed, 1 failed**, 79.47s. The
+  remaining failure is existing `disclosure-reject-False` Attention context staleness.
+  Focused unchanged-main/candidate comparisons both pass; diagnostic Attention
+  collection alone **34 passed**, 24.74s. All new publication and financial tests pass.
+- Final five Dapr controls: **3 passed, 2 failed** (55.54s). Rights-repeat, sequence
+  and legacy last-step pass; rights-positive hit RESEARCH_OUTPUT_INVALID and the
+  Attention/World correction check observed one completed evaluation. Earlier
+  five-control checkpoint passed before the rights projection. Adversarial
+  rights-repeat after the projection passes, 11.49s. Do not call the entire suite green.
+- Independent 200-second clock probe observed **six backward wall-clock jumps**
+  of 2.35–2.59 seconds with monotonic increments about 5ms. This establishes local
+  clock instability; it is consistent with temporal refusals but does not prove
+  every failed assertion's cause. Main/candidate isolated expiry checks both pass.
+  A diagnostic two-case Dapr comparison passes rights-positive on both revisions;
+  both fail an Attention/World rerun. Main's guard diagnostic shows equal context
+  fingerprints but decision time **6.564ms before** context assembly. This directly
+  confirms one fail-closed temporal refusal on unchanged main. Diagnostics record
+  only field comparisons/time deltas, never source or user text.
+  No time, expiry, Fidelity, publication or rights guard was weakened.
+- Ruff/check-format and Linux-target mypy **PASS, 319 source files**.
+  `python scripts/verify.py fast --part web`: **194 web + 30 consumer tests**,
+  TypeScript and public/Admin/consumer builds pass. Native Windows mypy limitations
+  were rechecked: **43 identical diagnostic lines in six files** on candidate
+  (319 files) and source-only main (316 files), not a green Windows FAST claim.
+  Onboarding: **5,172 tracked paths / 2,145 relative links**, PASS. Its initial
+  private-key-marker warning was an intentional negative-test string; splitting
+  that literal as existing tests do preserves the identical runtime test input
+  without adding a scanner exception. No new full hosted/browser/cohort,
+  FULL packaging, live IAM/provider or semantic quality acceptance is claimed.
+
+Expected impact: no additional model calls/tokens or ledger. Synthesis pruning is
+constant-time. Privacy adds bounded local hashing/reconstruction of at most two
+attempts, reusing the same source-permit query (moved earlier in the transaction),
+with no extra database round trip or network stage. It prevents false technical
+refusals without changing independent semantic judgment or source-release vetoes.
+Financial completion remains conditional under competing spending/context growth.
+
+**GO to request one final normal hosted FAST + INTEGRATION/Onboarding cycle for
+the exact prepared head; HOLD merge and activation.** The hosted Linux run must
+resolve the red gate and exercise the skipped normal browser/consent partition.
+Local clock-adverse evidence and exact-CI attribution uncertainty remain disclosed;
+no result is waived. Obtain a fresh explicit USD ceiling before any push/PR update
+or Actions execution; the previous authorization covered one completed cycle only.
+No acquisition, default/live pin change, paid semantic acceptance, deployment or
+reserve release is part of that decision. Exact prepared head is reported in the
+owner handoff, avoiding a self-referential commit identifier in this file.
+
+Exact PostgreSQL collection command (explicit isolated TEST DSN required):
+
+```sh
+python -m pytest \
+  tests/integration/test_communication_meaning_publication.py \
+  tests/integration/test_final_briefs.py \
+  tests/integration/test_attention.py \
+  tests/integration/test_research_sequence_execution.py \
+  tests/integration/test_research_sequence_finance.py \
+  tests/integration/test_research_financial_status.py \
+  tests/integration/test_research_budget_freeze.py \
+  tests/integration/test_bounded_correction_resources.py \
+  tests/integration/test_review_remedy_checkpoint.py -q --tb=short
+```
+
+Dapr collection: the five parameter selectors of
+`tests/runtime/test_final_brief_workflow.py::test_durable_final_composition_history_and_withholding`
+were `[attention-rights-repeat]`, `[attention-rights]`, `[correction-sequence]`,
+`[correction-last-step]`, `[correction-attention-world]`, with `-q --tb=short`.
+The baseline comparison used the rights-positive and Attention/World selectors.
+Diagnostic hooks observed guard fields or generated adversarial scripted output;
+they never replaced a production validator, verdict, budget or clock value.

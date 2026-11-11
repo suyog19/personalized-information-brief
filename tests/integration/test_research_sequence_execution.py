@@ -45,7 +45,12 @@ def test_correction_sequence_uses_real_programme_and_runtime_accounting(affordab
 
             other_values, other_sessions, other_launch, *_ = await integrated_fixture(program)
             other = (other_values[1], other_sessions, other_launch)
-        await set_capabilities(app.database, enable_brief_composition=True)
+        await set_capabilities(
+            app.database,
+            enable_brief_composition=True,
+            enable_attention_intelligence=False,
+            enable_world_knowledge=False,
+        )
         service = app.runtime.execution_services[research.versions.agent_definition]
         if affordable == "intervening-spend":
             import json
@@ -218,7 +223,12 @@ def test_crash_after_correction_receipt_before_review_replays_exact_work(monkeyp
         program = program.model_copy(update={"program_ref": "sequence-crash:" + uuid4().hex})
         research.program = program
         await install(app, program)
-        await set_capabilities(app.database, enable_brief_composition=True)
+        await set_capabilities(
+            app.database,
+            enable_brief_composition=True,
+            enable_attention_intelligence=False,
+            enable_world_knowledge=False,
+        )
         await PostgresRuntimeRepository(app.database, stored.start.versions).create(
             stored.start,
             str(stored.start.input["conversation_id"]),
