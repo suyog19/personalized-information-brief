@@ -57,6 +57,38 @@ class ReviewRemedyCheckpoint(Contract):
     tool_calls: int = Field(ge=0)
 
 
+def acquisition_requirement_refs(
+    original: ResearchCompletion, decision: ReviewRemedyDecision
+) -> tuple[str | None, ...]:
+    """Exact aligned targets for this classified review, never legacy veto removal."""
+    if (
+        decision.route != "ACQUISITION_CANDIDATE"
+        or decision.review_ref != original.review.assessment_ref
+        or decision.review_fingerprint
+        != remedy_fingerprint(original.review.model_dump(mode="json"))
+        or original.review.sufficiency is None
+    ):
+        raise ValueError("acquisition targets lack original review binding")
+    letters = decision.review_fingerprint.translate(
+        str.maketrans("0123456789abcdef", "abcdefghijklmnop")
+    )
+    refs = tuple(
+        f"gap:{letters}:{index}" for index, _ in enumerate(original.review.sufficiency.requirements)
+    )
+    eligible = {
+        ref
+        for ref, requirement in zip(refs, original.review.sufficiency.requirements, strict=True)
+        if requirement.material and requirement.status in {"UNANSWERED", "UNINSPECTED"}
+    }
+    if (
+        not decision.requirement_refs
+        or len(set(decision.requirement_refs)) != len(decision.requirement_refs)
+        or not set(decision.requirement_refs) <= eligible
+    ):
+        raise ValueError("acquisition target is not a retained review row")
+    return tuple(ref if ref in decision.requirement_refs else None for ref in refs)
+
+
 def classify_review_remedy(
     completion: ResearchCompletion,
     observations: tuple[SourceObservation, ...],

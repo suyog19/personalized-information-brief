@@ -6,6 +6,7 @@ of generated length or a promise that every future input will fit its profile.
 """
 
 from decimal import ROUND_CEILING, Decimal
+from math import isfinite
 
 from pydantic import BaseModel
 
@@ -59,15 +60,27 @@ class ResearchSequence:
         funding: str,
         context: str,
         unknown: bool = False,
+        acquisition_actions: int = 0,
+        tool_cost_usd: float = 0,
     ) -> None:
         self.roles = dict(roles)
         self.policy = policy
         self.provider, self.input_price, self.output_price = provider, input_price, output_price
         self.scope, self.funding = scope, funding
         self.unknown = unknown
+        if not 0 <= acquisition_actions <= 3 or not isfinite(tool_cost_usd) or tool_cost_usd < 0:
+            raise ValueError("invalid bounded acquisition envelope")
+        self.tool_calls = acquisition_actions
+        self.tool_cost_usd = tool_cost_usd
+        self.tail_steps = acquisition_actions
+        # The existing agent returns finish without a model call at zero actions.
+        # An earlier voluntary finish replaces an action decision, not an extra call.
+        self.acquisition_decisions = acquisition_actions
+        if self.acquisition_decisions:
+            self.roles["decision"] = self.roles.get("decision", 0) + self.acquisition_decisions
         self.plan = fingerprint(
             [
-                roles,
+                self.roles,
                 policy.model_dump(mode="json") if policy else None,
                 provider,
                 input_price,
@@ -75,9 +88,37 @@ class ResearchSequence:
                 scope,
                 funding,
                 context,
+                *([acquisition_actions, tool_cost_usd] if acquisition_actions else []),
             ]
         )
         self.completed: set[str] = set()
+        self.claimed_tools: set[str] = set()
+
+    def finish_acquisition_decision(self, tool_actions: int, *, generated: bool = True) -> None:
+        """Prune only decisions/steps excluded by the now-known current action."""
+        if self.acquisition_decisions:
+            self.acquisition_decisions -= int(generated)  # A zero-allowance finish is unpaid.
+            skipped = max(0, tool_actions - 1)  # A parallel batch shares this decision/step.
+            self.roles["decision"] -= skipped
+            self.acquisition_decisions -= skipped
+            self.tail_steps = max(0, self.tail_steps - skipped)
+
+    def finish_acquisition(self) -> None:
+        if self.acquisition_decisions:
+            self.roles["decision"] -= self.acquisition_decisions
+        self.acquisition_decisions = self.tool_calls = self.tail_steps = 0
+
+    def tool_demand(self, operation_ref: str, cost: float) -> RemainingSequence:
+        if self.tool_calls < 1 or cost > self.tool_cost_usd:
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_UNKNOWN")
+        return self._tail(operation_ref, None, current_tool=1)
+
+    def claim_tool(self, operation_ref: str) -> None:
+        if operation_ref not in self.claimed_tools:
+            if self.tool_calls < 1:
+                raise fail(ErrorCategory.INVALID_OPERATION, "SEQUENCE_UNPLANNED_RECEIPT")
+            self.tool_calls -= 1
+            self.claimed_tools.add(operation_ref)
 
     def finish_synthesis(self) -> None:
         """The producer returned, including its optional reference repair.
@@ -104,8 +145,15 @@ class ResearchSequence:
             or quote.output_tokens != profile.max_output_tokens
         ):
             raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_INPUT_BOUND")
+        return self._tail(request.operation_ref, role)
+
+    def _tail(
+        self, operation_ref: str, role: str | None, *, current_tool: int = 0
+    ) -> RemainingSequence:
+        if self.unknown or self.policy is None:
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_UNKNOWN")
         tail_tokens, tail_calls = 0, 0
-        tail_cost = Decimal(0)
+        tail_cost = Decimal(str(self.tool_cost_usd)) * (self.tool_calls - current_tool)
         for pending_role, count in self.roles.items():
             count -= int(pending_role == role)
             bound = self.policy.profile(pending_role)
@@ -119,9 +167,11 @@ class ResearchSequence:
             scope_fingerprint=self.scope,
             plan_fingerprint=self.plan,
             funding_fingerprint=self.funding,
-            operation_ref=request.operation_ref,
+            operation_ref=operation_ref,
             tail_tokens=tail_tokens,
             tail_model_calls=tail_calls,
+            tail_tool_calls=self.tool_calls - current_tool,
+            tail_steps=self.tail_steps,
             tail_cost_usd=float(tail_cost.quantize(Decimal("0.000000001"), rounding=ROUND_CEILING)),
         )
 
