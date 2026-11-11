@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parent
 STATE = ROOT / "local-dev-private" / "launcher"
 LABEL = "com.pib.local-launcher"
 RESOURCES = ("postgres-data", "scheduler-data", "provider-credentials", "provider-key")
+# The runtime lock and pinned base images carry both Linux architectures.
+PLATFORMS = ("linux/amd64", "linux/arm64")
 
 
 class Rejected(RuntimeError):
@@ -93,6 +95,11 @@ def parser() -> argparse.ArgumentParser:
     up.add_argument("--platform-iam", action="store_true")
     up.add_argument("--live-providers", action="store_true")
     up.add_argument("--subnet", help="Optional unused private Docker subnet, e.g. 10.254.240.0/27")
+    up.add_argument(
+        "--platform",
+        choices=PLATFORMS,
+        help="Container architecture; new installations default to the Docker engine's own",
+    )
     up.add_argument(
         "--financial-binding", type=Path, help="Explicit existing governed conversation binding"
     )
@@ -453,10 +460,9 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
         "volumes": {name: {"name": f"{project}-{name}", "external": True} for name in RESOURCES},
     }
     data["volumes"]["local-config"] = {"name": project + "-unused-config"}
-    # Preserve the existing amd64/Python 3.11 wheel lock and pinned Dapr images.
-    # Docker Desktop supplies amd64 emulation on Apple Silicon.
+    # Installations created before platform selection were built for amd64.
     for service in services.values():
-        service["platform"] = "linux/amd64"
+        service["platform"] = state.get("platform", "linux/amd64")
     path = STATE / "compose.json"
     path.write_text(json.dumps(data, indent=2), encoding="utf-8")
     return path
@@ -483,7 +489,34 @@ def compose(state: dict, *args: str, capture: bool = False) -> str:
     )
 
 
+def engine_platform() -> str:
+    architecture = docker("info", "--format", "{{.Architecture}}", capture=True).strip()
+    return "linux/arm64" if architecture in ("aarch64", "arm64") else "linux/amd64"
+
+
+def image_platforms(images: list[str]) -> dict[str, str]:
+    """Map present local image tags to their os/architecture."""
+    present = set(
+        docker("image", "ls", "--format", "{{.Repository}}:{{.Tag}}", capture=True).splitlines()
+    )
+    found = sorted(present.intersection(images))
+    if not found:
+        return {}
+    platforms = docker(
+        "image", "inspect", "--format", "{{.Os}}/{{.Architecture}}", *found, capture=True
+    ).splitlines()
+    return dict(zip(found, platforms, strict=True))
+
+
 def up(state: dict, args: argparse.Namespace) -> None:
+    if args.platform:
+        platform = args.platform
+    elif "platform" in state:
+        platform = state["platform"]
+    elif state["provision"] == "new":
+        platform = engine_platform()
+    else:
+        platform = "linux/amd64"  # Retain what an older installation was built for.
     candidate = dict(
         state,
         iam="platform" if args.platform_iam else "synthetic",
@@ -491,6 +524,7 @@ def up(state: dict, args: argparse.Namespace) -> None:
         live_selected=bool(state.get("live_selected"))
         or state["providers"] == "live"
         or args.live_providers,
+        platform=platform,
     )
     if args.subnet:
         try:
@@ -526,7 +560,7 @@ def up(state: dict, args: argparse.Namespace) -> None:
     environment(candidate, require_iam=True)
     print(
         f"Using launcher-owned {candidate['project']}: "
-        f"{candidate['iam']} IAM, {candidate['providers']} providers.",
+        f"{candidate['iam']} IAM, {candidate['providers']} providers, {platform} containers.",
         flush=True,
     )
     check_resources(state, create=True)
@@ -542,11 +576,12 @@ def up(state: dict, args: argparse.Namespace) -> None:
     if args.build or args.clean_build:
         compose(candidate, "build", *(["--no-cache"] if args.clean_build else []), *build_services)
     else:
-        present = set(
-            docker("image", "ls", "--format", "{{.Repository}}:{{.Tag}}", capture=True).splitlines()
-        )
+        # An image built for the other architecture is treated as missing.
+        present = image_platforms([config["services"][name]["image"] for name in build_services])
         missing = [
-            name for name in build_services if config["services"][name]["image"] not in present
+            name
+            for name in build_services
+            if present.get(config["services"][name]["image"]) != platform
         ]
         if missing:
             compose(candidate, "build", *missing)
@@ -647,7 +682,10 @@ finally:
 
 
 def status(state: dict) -> None:
-    print(f"Local PIB: {state['project']} | IAM: {state['iam']} | providers: {state['providers']}")
+    print(
+        f"Local PIB: {state['project']} | IAM: {state['iam']} | providers: {state['providers']} "
+        f"| containers: {state.get('platform', 'linux/amd64')}"
+    )
     print(
         f"Browser: http://127.0.0.1:{state.get('web_port', 5174)} | "
         f"API health: http://127.0.0.1:{state.get('api_port', 8124)}/healthz"

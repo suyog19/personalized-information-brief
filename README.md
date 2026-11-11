@@ -109,6 +109,14 @@ and explicit downstream withholding diagnostics reuse existing controls.
 [Verification, preservation exception and owner manual guide](docs/quality/reports/e2e-resilience-closure-20261026.md).
 Owner browser/semantic acceptance remains pending; no merge or push.
 
+**25 October 2026: native Apple Silicon containers.** New launcher installations
+build for the Docker engine's architecture (arm64 on Apple Silicon, amd64 on
+Windows/Intel); `python dev.py up --platform linux/amd64|linux/arm64` overrides it.
+The runtime lock adds arm64 hashes for the same package versions, and the Python
+base digest is now the multi-architecture index containing the unchanged amd64 image.
+`infra/postgres/init.sh` is executable so first-start database roles are created on
+macOS Docker Desktop. [Developer guide](docs/development/developer-quickstart.md).
+
 **25 October 2026: World review authority handoff.** New research admissions give
 synthesis and independent review the same application-allocated World identity pool.
 Allocation is not evidence or publication permission; unauthorized IDs and independent
