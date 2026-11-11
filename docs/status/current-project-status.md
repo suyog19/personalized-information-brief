@@ -1,3 +1,5 @@
+**11 November 2026: fresh DEV testing configuration.** Owner-scoped recovery admission and smaller versioned funding partitions support an explicitly authorized fresh DEV programme. Historical financial obligations must remain in the retired installation; defaults and publication safeguards remain unchanged. See the [fresh DEV procedure](../deployment/pib-dev-fresh-testing.md). Deployment and live acceptance remain separate evidence.
+
 **11 November 2026: #168 Phase 2B local candidate on merged #172/#173 main.**
 Reviewer-driven bounded acquisition now integrates the existing optional remedy
 and sequence-feasibility contracts. Default/live admissions remain inactive;

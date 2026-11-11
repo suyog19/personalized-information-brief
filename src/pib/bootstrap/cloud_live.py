@@ -1,6 +1,7 @@
 """Opt-in cloud DEV funding checks; existing ledgers retain all money authority.
 
-The fixed USD10 model / USD40 Research partitions include outstanding holds.
+Legacy USD10 model / USD40 Research partitions include outstanding holds.
+Explicit v0.2 authority may select smaller partitions for a fresh DEV window.
 Research's PostgreSQL programme accounts for its own models and discovery. These
 partitions never borrow from each other or replenish on restart.
 """
@@ -57,15 +58,24 @@ def validate_live_files(
             "model_usd",
             "research_usd",
         }
-        or authority["version"] != "cloud-live-partition-v0.1"
+        or authority["version"] not in {"cloud-live-partition-v0.1", "cloud-live-partition-v0.2"}
         or not isinstance(authority["approval_ref"], str)
         or not authority["approval_ref"].strip()
         or len(authority["approval_ref"]) > 512
-        or authority["model_usd"] != 10
-        or authority["research_usd"] != 40
+        or any(
+            isinstance(authority[key], bool)
+            or not isinstance(authority[key], (int, float))
+            or not math.isfinite(authority[key])
+            or not 0 < authority[key] <= maximum
+            for key, maximum in (("model_usd", 10), ("research_usd", 40))
+        )
+        or (
+            authority["version"] == "cloud-live-partition-v0.1"
+            and (authority["model_usd"], authority["research_usd"]) != (10, 40)
+        )
         or authority["research_sha256"] != hashlib.sha256(configuration_bytes).hexdigest()
     ):
-        raise ValueError("Cloud live authority differs from the inclusive USD50 partition")
+        raise ValueError("Cloud live authority differs from the supported bounded partitions")
     configuration = load_research_configuration(configuration_path)
     program = configuration.program
     try:
@@ -107,7 +117,7 @@ def validate_live_files(
         or not supported_model("openai", program.model)
         or prices != (program.input_token_price_usd, program.output_token_price_usd)
         or program.tariff_ref != TARIFF_VERSION
-        or program.approved_budget_usd != 40
+        or program.approved_budget_usd != authority["research_usd"]
         or program.uat_reserve_usd != 0
         or program.stage != "DEVELOPMENT"
         or not program.brief_composition_approval_ref
@@ -130,7 +140,8 @@ def validate_live_files(
         )
     if (
         ledger.get("approval_ref") != authority["approval_ref"]
-        or ledger.get("max_usd") != 10
+        or isinstance(ledger.get("max_usd"), bool)
+        or ledger.get("max_usd") != authority["model_usd"]
         or isinstance(ledger.get("max_calls"), bool)
         or not isinstance(ledger.get("max_calls"), int)
         or not 1 <= ledger["max_calls"] <= 200
@@ -141,9 +152,13 @@ def validate_live_files(
         or ledger.get("output_token_price_ceiling_usd") != prices[1]
         or any(key.startswith("conversation_") for key in ledger)
     ):
-        raise ValueError("Cloud live requires the retained USD10 single-attempt model ledger")
+        raise ValueError("Cloud live requires the exact single-attempt model ledger partition")
     exposure = conversation_spend(ledger)
-    if not math.isfinite(exposure) or exposure > 10 or (fresh and ledger["calls"]):
+    if (
+        not math.isfinite(exposure)
+        or exposure > authority["model_usd"]
+        or (fresh and ledger["calls"])
+    ):
         raise ValueError("Cloud live model exposure exceeds its retained partition")
     return hashlib.sha256(authority_bytes).hexdigest()
 

@@ -1,3 +1,5 @@
+**11 November 2026: fresh DEV testing configuration.** Owner-scoped recovery admission and smaller versioned funding partitions support an explicitly authorized fresh DEV programme. Historical financial obligations must remain in the retired installation; defaults and publication safeguards remain unchanged. See the [fresh DEV procedure](../../../docs/deployment/pib-dev-fresh-testing.md). Deployment and live acceptance remain separate evidence.
+
 # pib-dev local candidate operations
 
 **8 November populated upgrade preparation:** use the

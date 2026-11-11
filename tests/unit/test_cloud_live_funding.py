@@ -153,6 +153,38 @@ def test_configuration_digest_prevents_implicit_programme_replacement(files):
         validate_live_files(*files)
 
 
+def test_v2_smaller_partitions_bind_the_existing_ledgers_without_refill(files):
+    authority, config, ledger = files
+    data = json.loads(config.read_text())
+    data["program"]["approved_budget_usd"] = 14
+    config.write_text(json.dumps(data))
+    mutate(
+        authority,
+        version="cloud-live-partition-v0.2",
+        model_usd=1,
+        research_usd=14,
+        research_sha256=hashlib.sha256(config.read_bytes()).hexdigest(),
+    )
+    mutate(ledger, max_usd=1)
+    validate_live_files(*files, fresh=True)
+    mutate(ledger, calls=[{"charged_usd": 1.01}])
+    with pytest.raises(ValueError, match="exposure"):
+        validate_live_files(*files)
+
+
+@pytest.mark.parametrize("value", [True, 0, -1, 11, float("nan"), float("inf")])
+def test_v2_invalid_model_partition_refuses_before_reading_programme(files, value):
+    mutate(files[0], version="cloud-live-partition-v0.2", model_usd=value)
+    with pytest.raises(ValueError, match="authority"):
+        validate_live_files(*files)
+
+
+def test_legacy_partition_cannot_be_silently_reinterpreted(files):
+    mutate(files[0], model_usd=1)
+    with pytest.raises(ValueError, match="authority"):
+        validate_live_files(*files)
+
+
 @pytest.mark.parametrize(
     "field,value",
     [

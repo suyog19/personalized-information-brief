@@ -1,5 +1,6 @@
 """Owner-authorized product commands and truthful research read projections."""
 
+from collections.abc import Callable
 from typing import Any, Protocol
 
 from pydantic import JsonValue
@@ -112,10 +113,12 @@ class ResearchApplicationService:
         capabilities: CapabilityReader | None = None,
         research_capabilities: dict[str, JsonValue] | None = None,
         token_capacity: ResearchTokenCapacity | None = None,
+        admission_check: Callable[[Principal], bool] | None = None,
     ) -> None:
         if token_capacity is not None:
             token_capacity.limits_for(program)
         self.token_capacity = token_capacity
+        self.admission_check = admission_check
         self.research_capabilities = research_capabilities
         self.capabilities = capabilities or DisabledCapabilities()
         self.tracking, self.canonical, self.sessions = tracking, canonical, sessions
@@ -235,6 +238,7 @@ class ResearchApplicationService:
     async def available(self, principal: Principal, identity: str) -> bool:
         return (
             self.program.execution_supported
+            and (self.admission_check is None or self.admission_check(principal))
             and (self.token_capacity is None or self.token_capacity.expires_at > utc_now())
             and self.rights.ready()
             and await self.sessions.program_ready(self.program)
