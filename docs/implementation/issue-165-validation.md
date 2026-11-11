@@ -52,6 +52,7 @@ after a backwards clock step. No host clock setting was changed to hide this.
 | D02: correction-attention-world | Baseline passed the current run and had failed a prior comparison; candidate completed the first run but failed its rerun. Durable records show review time earlier than the actual retained proposal time. | Same environmental timestamp-order failure, rather than attribution to a changed review result. Existing review veto preserved. |
 | D03: partial-gap-v2 | Original retained proposal time was later than its actual evaluation-start time. Baseline standalone reproduced the same timestamp ordering; candidate standalone passed. | Environmental timestamp-order failure on the same unchanged review guard. Distinct launch-503 manifestation is classified below, not conflated with this failure. |
 | Additional launch-503 in selected Dapr sequence | Both revisions failed admission with `admitted continuity capability unavailable`. Earlier selected World cases left the shared synthetic Admin World flag ON; this fixture has no World service. Candidate passed when run alone with fresh default settings. | Pre-existing test-order/configuration contamination. The unavailable-capability veto is correct and remains enforced. No runtime or live flag changed to force admission. |
+| CI01: actual serving-UID test in Foundation #854 | Broad PostgreSQL 17 passed 636 cases; the subsequent protected source-policy partition passed 30 and failed one child import with `ModuleNotFoundError: pib`. Reproduced the old test from a private root-owned checkout. | Confirmed PR test-harness defect, corrected using the existing handoff-test pattern: copy public application source to the owned test directory and give the child that explicit import path/cwd. The real UID/GID, protected journal modes, raw write denial and application write denial remain unchanged. All 12 witness tests pass from the same inaccessible private checkout after the correction. |
 
 The five-case PostgreSQL comparison was **3 passed / 2 failed** on each revision
 (39.92 s candidate; 42.06 s baseline). The three-case Dapr comparison was **1 passed /
@@ -74,6 +75,15 @@ remains a bounded unknown even if a subsequent complete suite passes.
 - Final local Ruff check/format, mypy and diff whitespace checks pass. Hosted
   results on the exact final head are recorded in the PR; earlier draft-state
   skipped required jobs are retained separately and cannot satisfy Foundation.
+
+Actual ready-state Foundation #854 at `170b21a` passed Python (4,052 plus 10 root
+permission cases), Web/Consumer (194/30), broad PostgreSQL 17 (636), Runtime (174),
+recurring fulfilment (5), cohort (8 journeys/64 sessions/restart/2 browser tests),
+and browser regressions (99 passed/7 prerequisite skips). It failed the separate
+source-policy partition only on CI01 (30 passed/1 failed), so its gate is not green.
+The corrected import fixture requires a fresh latest-head Foundation run; the PR
+records that final result. No passing job or protected authority assertion was
+removed to resolve the test harness failure.
 
 ## Contract coverage disposition
 

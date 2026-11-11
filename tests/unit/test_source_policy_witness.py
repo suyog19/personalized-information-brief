@@ -152,6 +152,7 @@ def test_root_owned_leaf_under_replaceable_parent_is_not_authority(tmp_path):
 
 
 def test_actual_serving_uid_reads_committed_store_but_cannot_write_it():
+    import shutil
     import subprocess
     import sys
     import tempfile
@@ -168,6 +169,15 @@ def test_actual_serving_uid_reads_committed_store_but_cannot_write_it():
             service.witness = witness
             await enroll(service, policy)
             before = witness.state()
+            # The serving UID must not need traversal through the runner owner's
+            # private checkout. Copy only public application code, as in the
+            # existing populated-handoff UID tests; keep authority permissions strict.
+            public_source = directory / "public-source"
+            shutil.copytree(
+                Path(__file__).resolve().parents[2] / "src",
+                public_source,
+                ignore=shutil.ignore_patterns("__pycache__"),
+            )
             script = """
 import json,os,sys
 from pathlib import Path
@@ -209,9 +219,10 @@ else:
                 capture_output=True,
                 text=True,
                 timeout=15,
+                cwd=public_source,
                 env={
                     "PATH": os.environ["PATH"],
-                    "PYTHONPATH": os.environ.get("PYTHONPATH", ""),
+                    "PYTHONPATH": str(public_source),
                     "PYTHONDONTWRITEBYTECODE": "1",
                     "AWS_EC2_METADATA_DISABLED": "true",
                 },
