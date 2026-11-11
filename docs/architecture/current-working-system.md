@@ -1,3 +1,24 @@
+**10 November 2026: source-policy lifecycle candidate (#165).** Application-owned
+source authority now supports immutable grant versions/manifests, an active programme
+binding, append-only transitions and revocation tombstones in PostgreSQL (0060/0061).
+An independently retained root-owned POSIX journal witnesses prepare/commit outside
+application restores; missing/pending/mismatched authority fails closed. The serving
+role can read or stage, while an authenticated operator alone advances active
+authority. Original funded programme, launch and token-capacity identities remain
+unchanged. Fresh source-content commitment fences activation with a shared SQL lock;
+historical checks resolve exact original rights within original deadlines.
+New admissions pin compact conditional source-access observations from actual Admin
+flags; routine grant locators are omitted when all public operations are enabled.
+Existing action-admission events retain bounded metadata fingerprints for exact
+interrupted replay; new actions refresh observations and live guards stay current.
+Live startup resolves the independent descriptor before legacy selection, including
+restored configurations without the new field. An explicit read-only cloud mount
+overlay is prepared; actual backup exclusion/host continuity remain release gates.
+Models gain no authorization power or additional capability-determination call.
+Legacy prompt identities remain intact. This is source implementation, with no
+deployed policy or mount changes. [Lifecycle contract](../contracts/source-policy-lifecycle-v0.1.md),
+[verification and limitations](../implementation/issue-165-implementation.md).
+
 **8 November 2026: populated cloud handoff.** Existing cloudctl/Compose gain explicit
 prepare/accept/rollback stages. A DB-role read-only default and file-ledger dispatch
 fence survive operator failure; protected witnesses preserve terminal obligations

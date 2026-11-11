@@ -71,6 +71,9 @@ class Sessions:
         self.events.append(event)
         return event
 
+    async def recorded_event(self, principal, run_ref, event_ref):
+        return next((event for event in self.events if event.event_ref == event_ref), None)
+
     async def finish(self, principal, ref, intent, completion):
         self.finished = completion
 

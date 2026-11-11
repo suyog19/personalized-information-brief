@@ -44,6 +44,7 @@ from pib.application.services.conversations import (
 )
 from pib.application.services.research import ResearchApplicationService
 from pib.application.services.tracking import TrackingService
+from pib.application.source_policy import SourcePolicyService
 from pib.application.workbench import ResearchWorkbench
 from pib.core.attention import AttentionFeedback
 from pib.core.errors import ErrorCategory, PortError
@@ -59,6 +60,7 @@ from pib.model.execution_trace import (
 )
 from pib.persistence.research_execution import utc_now
 from pib.runtime.policy import fingerprint
+from pib.tools.source_policy import PolicyConflict, SourcePolicy
 
 Message = dict[str, Any]
 Receive = Callable[[], Awaitable[Message]]
@@ -110,8 +112,10 @@ class ProductAPI:
         request_scope: Callable[[], AbstractAsyncContextManager[None]] | None = None,
         execution_trace: Any = None,
         trace_service: ExecutionTraceService | None = None,
+        source_policy: SourcePolicyService | None = None,
     ) -> None:
         self.trace_service = trace_service
+        self.source_policy = source_policy
         self.execution_trace = execution_trace
         self.capabilities = capabilities
         self.administration = administration
@@ -253,6 +257,27 @@ class ProductAPI:
                     else:
                         raise ProductError("NOT_FOUND")
                     await self.reply(send, 200, settings.model_dump(mode="json"))
+                    return
+                if path in {"/api/v1/admin/source-policy", "/api/v1/admin/source-policy/stage"}:
+                    if self.source_policy is None:
+                        raise ProductError("UNAVAILABLE")
+                    self.source_policy.authorize(principal)
+                    if path.endswith("/stage") and method == "POST":
+                        if (
+                            headers.get(b"content-type", b"").split(b";", 1)[0]
+                            != b"application/json"
+                        ):
+                            raise ProductError("INVALID_REQUEST")
+                        digest = await self.source_policy.stage(
+                            principal, parse(SourcePolicy, await self.body(receive))
+                        )
+                        result = {"staged_digest": digest}
+                    elif path == "/api/v1/admin/source-policy" and method == "GET":
+                        state = await self.source_policy.read()
+                        result = {"state": state.model_dump(mode="json") if state else None}
+                    else:
+                        raise ProductError("NOT_FOUND")
+                    await self.reply(send, 200, result)
                     return
                 credential_route = re.fullmatch(
                     r"/api/v1/admin/providers/([a-z][a-z0-9_]{0,63})/credential", path
@@ -614,7 +639,7 @@ class ProductAPI:
             else:
                 raise ProductError("NOT_FOUND")
             result = view.model_dump(mode="json", exclude_none=True) if view else {}
-        except KnowledgeConflict:
+        except (KnowledgeConflict, PolicyConflict):
             status, message = ERRORS["CONFLICT"]
             result = {"error": {"code": "CONFLICT", "message": message}}
         except KnowledgeDenied:

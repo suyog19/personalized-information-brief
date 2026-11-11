@@ -1,6 +1,7 @@
 """Application-owned research content fences over the domain-neutral Runtime."""
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
+from inspect import isawaitable
 
 from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.database import owner_scope
@@ -16,7 +17,8 @@ from pib.tools.research import InspectionResult
 STORAGE_DENIED = "RESEARCH_CONTENT_STORAGE_DENIED"
 CAPABILITY_DENIED = "RESEARCH_CAPABILITY_DISABLED"
 SourceDependency = SourcePermit | InspectionResult
-SourceCheck = Callable[[SourceDependency], None]
+SourceCheck = Callable[[SourceDependency], Awaitable[None] | None]
+AdmissionCheck = Callable[[Connection, SourceDependency], Awaitable[None]]
 
 
 def metadata_dependency(result: InspectionResult) -> bool:
@@ -32,6 +34,7 @@ async def require_source_storage(
     runtime_run_ref: str | None = None,
     incoming: tuple[SourceDependency, ...] = (),
     source_check: SourceCheck | None = None,
+    admission_check: AdmissionCheck | None = None,
     historical: bool = False,
     metadata_only: bool = False,
 ) -> None:
@@ -115,6 +118,8 @@ async def require_source_storage(
         + incoming
     )
     for permit in permits:
+        if permit in incoming and admission_check is not None:
+            await admission_check(cx, permit)
         metadata = isinstance(permit, InspectionResult)
         deadline = (
             permit.retention_until if isinstance(permit, InspectionResult) else permit.expires_at
@@ -134,7 +139,9 @@ async def require_source_storage(
         ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED)
         if source_check is not None:
-            source_check(permit)
+            checked = source_check(permit)
+            if isawaitable(checked):
+                await checked
         lineage = tuple(str(url) for url in permit.source_lineage)
         stores = tuple(p for p in permit.operation_permissions if p.operation == "store")
         if permit in incoming or metadata:
@@ -205,6 +212,7 @@ def inspection_permit(result: InspectionResult) -> SourcePermit:
 
 
 class PostgresResearchRuntimeRepository(PostgresRuntimeRepository):
+    source_admission_check: AdmissionCheck | None = None
     source_check: SourceCheck | None = None
 
     async def _operation_boundary(
@@ -247,6 +255,7 @@ class PostgresResearchRuntimeRepository(PostgresRuntimeRepository):
             runtime_run_ref=operation.agent_run_id,
             incoming=incoming,
             source_check=self.source_check,
+            admission_check=self.source_admission_check,
         )
 
     async def _checkpoint_boundary(self, connection: Connection, record: AgentRunRecord) -> None:

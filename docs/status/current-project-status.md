@@ -1,3 +1,21 @@
+**11 November 2026: #165 engineering validation.** ACTIVATE now requires an exact
+already-staged revision; ENROLL retains its explicit baseline import. Positive and
+negative tests, restored release-entrypoint checks, clock diagnostics and unchanged
+baseline comparisons are recorded in the [validation follow-up](../implementation/issue-165-validation.md).
+The latest actual Foundation jobs and owner review determine code merge readiness;
+cloud backup/control-store continuity remains required before live activation.
+No merge, deployment, source-policy activation or paid evaluation occurred.
+
+**10 November 2026: #165 Phase 2 source implementation.** The revised design was
+approved at `1c291d6`; additive migrations 0060/0061, immutable grant/policy versions,
+explicit operator activation, retirement versus revocation and independent restore
+witness checks are implemented on the feature branch. New research contexts reflect
+the three actual public-source flags and omit routine locators when all are ON.
+The implementation preserves original programme/launch/capacity and accounting
+records. [Actual tests, measurements and release gaps](../implementation/issue-165-implementation.md)
+remain distinct from deployed behavior and semantic acceptance. No merge, rollout,
+NOAA retirement, live configuration/flag change or paid evaluation was authorized.
+
 **8 November 2026: approved deployment stopped before fencing.** The reviewed
 tool falsely classified the approved frontend unit test as production. Source
 hashes match; no image build, service handoff or financial mutation occurred.

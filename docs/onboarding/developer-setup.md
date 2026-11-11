@@ -754,3 +754,81 @@ checks. When direct release acquisition fails it can recover through the same
 official GitHub release-asset API, without new credentials or mirrors. A checksum
 mismatch still fails before extraction. See the
 [CI dependency evidence](../implementation/issue-161-independent-review.md#required-ci-bootstrap-dependency).
+
+## Source-policy lifecycle (#165, source implementation only)
+
+The [lifecycle contract](../contracts/source-policy-lifecycle-v0.1.md) separates the
+original funded programme and baseline grant snapshot from an optional changing
+source-policy binding. Legacy configurations can omit `source_policy`; actual live
+execution still requires an independently witnessed legacy/enrolled disposition.
+New research admissions pin `research-source-access:v0.1` for
+truthful conditional public fetch/inspect/store context; old launch/request pins
+remain unchanged.
+
+For a future **separately reviewed rollout**, an installation operator must provision
+an independent POSIX control store outside the PostgreSQL/Dapr and application
+volume backup/restore set. Its directory, files and replaceable ancestors must be
+root owned and protected from non-operator writes. Keep the latest authoritative
+journal independently durable across host replacement; a path name or two matching
+stale backups does not prove restore isolation. Stop enrollment if continuity or
+restore isolation cannot be demonstrated. Serving processes receive read-only
+access (normally group 10001, directory 0750 and files 0640); they cannot write heads,
+transition receipts or tombstones. New journal files inherit the selected directory's
+group, including after replacement; actual UID 10001 read/no-write behavior is tested.
+
+An operator-protected configuration copy supplies `source_policy` with installation/store identities,
+exact original `programme_ref`, programme fingerprint, original baseline digest,
+tenant and approval reference. Preserve the original `program`, token capacity and
+`source_rights` baseline. The serving file can remain byte-for-byte unchanged:
+the independently protected descriptor resolves authority before legacy is selected,
+even if a restored configuration omits the optional pin. A present pin must match.
+Updating a cloud-protected envelope still requires its reviewed handoff; policy never
+creates new funding. Set `PIB_SOURCE_POLICY_WITNESS` to the read-only serving mount,
+and retain this deployment binding outside the application restore set. Missing
+catalogue information never implies first use or an unregistered legacy programme.
+The cloud validator accepts `--source-policy-witness`; cloudctl's offline validator
+binds `PIB_SOURCE_POLICY_WITNESS_HOST`, rejecting paths inside the application
+restore root. With that explicit operator setting, the prepared
+`compose.source-policy.yaml` overlay mounts the same directory read-only into the
+backend, refuses path creation, and is included in live release fingerprints.
+Real cloud/live-provider startup requires this catalogue even for legacy
+configuration. Provision explicit legacy genesis with `INITIALIZE`; startup never
+creates it. No mount or rollout was applied. Latest-store continuity, backup
+exclusion and host-loss recovery still require actual topology proof before enrollment.
+
+The authenticated coordinator is `python -m pib.bootstrap.source_policy_operator`
+with `--configuration`, `--witness-directory` and a protected `--command` JSON file.
+It prompts for the operator's own Platform DEV session and uses existing Admin and
+exact tenant checks; never place sessions on the command line. Commands are
+`INITIALIZE` (empty operator store only), `STAGE`, `ENROLL`, `ACTIVATE`, `REVOKE`,
+and `RECONCILE`. Activation/revocation require their own approval reference, expected
+epoch and idempotency key. Enrollment imports the exact original baseline.
+`ACTIVATE` requires the exact policy identity, revision and digest already archived
+by a separate `STAGE`; it cannot stage its own target. Staging alone changes no rights.
+Subsequent manifests may have zero positive grants. Each rule explicitly declares
+`positive` and `restrictions`. Retiring positive membership preserves existing
+negative restrictions unless a restriction change is expressly authorized.
+
+A pending/crashed transition remains unavailable. `RECONCILE` requires separately
+accepted restore/financial recovery through `PIB_SOURCE_POLICY_RESTORE_EPOCH` and
+the existing DB restore fence; the command only replays exact source-control
+history forward. It cannot reconstruct missing financial obligations or release
+unknown charges. Never clear a pending file, reset a store or re-enroll to bypass
+an outage. The Admin API exposes scoped read and non-operative staging only;
+there is no serving activation endpoint and no new Admin UI.
+
+New action admission stores the source observation and up to 50 opaque grant keys
+in the existing `action.started` event. Exact scope metadata is reconstructed from
+immutable versions/the unchanged baseline and checked against its original digest.
+This keeps interrupted request fingerprints stable across policy/flag changes,
+without duplicating URLs/passages or adding timeline events. New actions read fresh
+capabilities; dispatch/commit/release always recheck current authority. A snapshot
+is historical metadata, never a permit. Missing/conflicting snapshots fail closed;
+legacy operations retain their original pins and existing idempotency vetoes.
+
+Do not downgrade an enrolled installation to a witness-unaware binary. Preserve
+migrations 0060/0061 and all journal/archive history. Rollback uses a new activation epoch;
+it cannot undo historical revocation. Review the
+[implementation evidence and release gaps](../implementation/issue-165-implementation.md)
+before any enrollment. No live enrollment, NOAA retirement, configuration/flag change,
+provider call or deployment was authorized or performed during this implementation.

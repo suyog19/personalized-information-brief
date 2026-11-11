@@ -4,7 +4,7 @@ import json
 from datetime import datetime
 from typing import Literal
 
-from pydantic import JsonValue
+from pydantic import BaseModel, JsonValue
 
 from pib.agents.pdf_guidance import PDF_EVIDENCE_GUIDANCE, PDF_INSPECTION_GUIDANCE
 from pib.agents.research.audit_repair import repair_audit
@@ -85,7 +85,7 @@ from pib.core.research_review import (
 )
 from pib.core.research_sufficiency import SUFFICIENCY_VERSION, sufficiency_concerns
 from pib.core.world import WorldProposal
-from pib.model.models import ModelRequest
+from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 from pib.persistence.research import ResearchPublication
 from pib.specialization import selection_guidance, validate_selection
@@ -281,6 +281,52 @@ def research_input_json(input: ResearchInput, *, directory: bool = False) -> str
     return json.dumps(body)
 
 
+def source_access_instructions(input: ResearchInput, instructions: str) -> str:
+    if input.source_access is None:
+        return instructions
+    return instructions.replace(
+        "The supplied discovery_available and source_scopes catalogue describe actual admit"
+        "ted capabilities.\n"
+        "Disabled discovery does not prevent independently licensed original-source investi"
+        "gation: choose\n"
+        "relevant original URLs or source-page navigation links within admitted scopes.",
+        "source_access records conditional public fetch, inspect and store availability observed "
+        "for this durable action. Replays retain that observation; new actions observe current "
+        "settings. "
+        "Durable inspection needs all three permissions; a valid source grant may supply an"
+        " operation "
+        "whose public flag is OFF. CURRENT readiness is required. Discovery/search is independent, "
+        "governed by discovery_available and discovery_capabilities. source_scopes contains"
+        " bounded "
+        "optional entry locators, not an exhaustive allowlist or a recommended reading list. "
+        "NOT_ENUMERATED does not mean no grants or no public-source opportunity. Eligible public "
+        "URLs outside those locators may be attempted when operations are permitted. Explicit "
+        "restrictions, expiry, URL safety, privacy, rights, retention and budgets still apply. "
+        "These observations grant neither unrestricted access nor a website licence or passage "
+        "display/redistribution rights, and can change before dispatch. Runtime admission is "
+        "authoritative; no model decision overrides a denial.",
+    )
+
+
+class _SourceAccessModel:
+    def __init__(self, model: ModelPort, input: ResearchInput) -> None:
+        self.model, self.input = model, input
+
+    async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
+        request = ModelRequest.model_validate(
+            {
+                **request.model_dump(),
+                "instructions": source_access_instructions(self.input, request.instructions),
+                "prompt_version": request.prompt_version + "-source-access-v0.1",
+            }
+        )
+        return await self.model.generate(request, output_type)
+
+
+def source_access_model(model: ModelPort, input: ResearchInput) -> ModelPort:
+    return _SourceAccessModel(model, input) if input.source_access is not None else model
+
+
 INSPECTION_FEEDBACK_GUIDANCE = """
 Inspection feedback v0.1: unsuccessful history.inspection entries are acquisition
 metadata, never evidence or permission. Use returned sections as exact locators.
@@ -384,6 +430,8 @@ def research_investigation_binding(input: ResearchInput) -> tuple[dict[str, Json
         )
     }
     authority = world_authority_context(input)
+    if input.source_access is not None:
+        investigation_body["source_access"] = input.source_access.model_dump(mode="json")
     if input.gap_recovery is not None:
         investigation_body["gap_recovery"] = input.gap_recovery.model_dump(mode="json")
     if input.gap_requirement_refs is not None:
@@ -491,7 +539,7 @@ class ResearchAgent:
 
     def _scoped_model(self, input: ResearchInput, *, synthesis: bool = False) -> ModelPort:
         if self._specialization is None:
-            return self._model
+            return source_access_model(self._model, input)
         model = self._specialization.model(self._model, "understand-world", "investigation")
         if input.world_knowledge_available:
             model = self._specialization.model(model, "understand-world", "world-interpretation")
@@ -499,7 +547,7 @@ class ResearchAgent:
                 model = self._specialization.model(
                     model, "recognize-meaningful-change", "change-interpretation"
                 )
-        return model
+        return source_access_model(model, input)
 
     async def decide(self, input: ResearchInput, *, operation_ref: str) -> ResearchDecision:
         input = ResearchInput.model_validate_json(input.model_dump_json())
@@ -1118,7 +1166,11 @@ class ResearchReviewer:
         investigation_digest = None
         authority = None
         if self._sufficiency_review or (
-            investigation is not None and investigation.world_authority_version is not None
+            investigation is not None
+            and (
+                investigation.world_authority_version is not None
+                or investigation.source_access is not None
+            )
         ):
             if investigation is None:
                 raise ValueError("sufficiency review requires the actual investigation context")
@@ -1291,6 +1343,10 @@ class ResearchReviewer:
                         **(
                             {"investigation": investigation_body}
                             if self._sufficiency_review
+                            or (
+                                investigation is not None
+                                and investigation.source_access is not None
+                            )
                             else {}
                         ),
                         **(
@@ -1353,6 +1409,11 @@ class ResearchReviewer:
                 + ("-sufficiency-" + REVIEW_PROMPT_VERSION if self._sufficiency_review else "")
                 + ("-personalization-v0.1" if advisory else "")
                 + ("-attention-boundary-v0.1" if attention_selection_available else "")
+                + (
+                    "-source-access-v0.1"
+                    if investigation is not None and investigation.source_access is not None
+                    else ""
+                )
                 + (
                     f"-qualification-provenance-{qualification_provenance_version}"
                     if qualification_provenance

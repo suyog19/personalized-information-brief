@@ -16,6 +16,16 @@ from pib.core.types import Contract, NonNegativeInt, Reference
 RESEARCH_TOOL_VERSION = "v0.1"
 AcquisitionOrigin = Literal["INDEPENDENT_ORIGINAL", "CONTROLLED_FIXTURE"]
 SourceOperation = Literal["fetch", "inspect", "store"]
+
+
+class SourcePolicyAttribution(Contract):
+    version: Literal["source-policy-attribution-v0.1"] = "source-policy-attribution-v0.1"
+    policy_id: str
+    revision: int = Field(gt=0, strict=True)
+    epoch: int = Field(gt=0, strict=True)
+    digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
 InspectionFailureCategory = (
     Literal[
         "SECTION_UNAVAILABLE",
@@ -41,6 +51,9 @@ class SourceOperationPermission(Contract):
     basis: Literal["SOURCE_RIGHTS", "ADMIN_PUBLIC"]
     authorization_ref: Reference
     admin_settings_version: NonNegativeInt | None = None
+    source_policy: SourcePolicyAttribution | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def attributable(self) -> "SourceOperationPermission":

@@ -27,6 +27,7 @@ def research_capability_snapshot(
     checkpoint_references: bool = True,
     quote_source_span: bool = True,
     evidence_isolation: bool = True,
+    source_access: bool = True,
 ) -> dict[str, JsonValue]:
     """Supported optional contracts for new admissions; not another enable switch.
 
@@ -36,6 +37,7 @@ def research_capability_snapshot(
     return {
         "version": "research-capabilities-v0.1",
         "versions": {
+            **({"research-source-access": "v0.1"} if source_access else {}),
             **({"research-evidence-isolation": "v0.1"} if evidence_isolation else {}),
             **({"research-quote-source-span": "v0.1"} if quote_source_span else {}),
             **({"research-checkpoint-references": "v0.1"} if checkpoint_references else {}),
@@ -88,6 +90,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             candidate = {
                 **pinned,
                 "versions": {
+                    "research-source-access": "v0.1",
                     "research-correction-context": "v0.1",
                     "research-evidence-gap-recovery": "v0.2",
                     "research-finishing-capacity": "v0.2",
@@ -133,12 +136,14 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         result.pop("research-quote-source-span", None)
         result.pop("research-evidence-isolation", None)
         result.pop("research-correction-context", None)
+        result.pop("research-source-access", None)
         admitted = CapabilitySettings.model_validate(start.input.get("admin_capabilities", {}))
         for key, value in pinned["versions"].items():
             enabled = (
                 True
                 if key
                 in {
+                    "research-source-access",
                     "research-inspection-feedback",
                     "research-checkpoint-references",
                     "research-quote-source-span",
