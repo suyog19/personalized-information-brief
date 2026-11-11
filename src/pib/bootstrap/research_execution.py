@@ -3423,6 +3423,25 @@ class ResearchExecution:
                     # beyond the inclusive allowance of this already admitted step.
                     await context_check()
                     await self.tools.revalidate_evidence(principal, run_ref)
+                    # This branch has legitimately settled propose/review receipts
+                    # in the current step. Do not reject those; re-read actual
+                    # accounting and fence unsettled or intervening work instead.
+                    closing = (
+                        await get_current(principal, record.snapshot.agent_run_id)
+                        if get_current is not None
+                        else latest
+                    )
+                    usage = closing.snapshot.usage
+                    if (
+                        usage.reserved_tokens
+                        or usage.reserved_cost_usd
+                        or usage.model_calls != checkpoint.model_calls
+                        or usage.tool_calls != checkpoint.tool_calls
+                        or usage.tool_calls != record.snapshot.usage.tool_calls
+                    ):
+                        raise fail(
+                            ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CLOSURE_UNSAFE"
+                        )
                     await self.sessions.event(
                         principal,
                         run_ref,

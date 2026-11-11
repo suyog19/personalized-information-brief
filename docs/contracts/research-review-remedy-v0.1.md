@@ -96,7 +96,12 @@ fails closed. Legacy request construction remains exact.
 
 An ordinary inert route checkpoints once and closes on its next Runtime step.
 Inside the final already-admitted step, closure completes immediately rather than
-requiring another step beyond the inclusive ceiling. No closure invokes a model.
+requiring another step beyond the inclusive ceiling. That same-step branch
+re-reads current usage after context/evidence validation and refuses unresolved
+token/cost reservations, model/tool counter drift since classification, or any
+tool-call increase within this finish step. Already-settled current-step synthesis
+and review receipts are allowed. It never releases, rewrites or freezes a charge
+to finish the run. No closure invokes a model.
 Retained correction keeps existing conditional capacity checks; this is not a fix
 for #169 pair affordability.
 

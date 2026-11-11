@@ -135,6 +135,60 @@ No adverse live result, charge, operation ledger or frozen test corpus was remov
 
 ## Review and remaining work
 
+### Response to PR #172 implementation review at ccac717
+
+The [independent implementation review](https://github.com/suyog19/personalized-information-brief/pull/172#pullrequestreview-5855051496)
+records HOLD and identifies a real asymmetry: the final admitted Runtime step
+could finish its inert route without the resumed branch's uncertainty checks.
+The same-step branch now re-reads actual usage after context/evidence guards and
+refuses nonzero token/cost reservations, counters changed since classification,
+or a tool-call increase within the finishing step. It allows legitimate settled
+current-step propose/review receipts. This adds one read on this uncommon closure
+path, no model/tool call, and no settlement, release or history mutation.
+
+The real-PostgreSQL last-step test now covers the happy path plus pending token
+reservation, pending cost reservation, zero-cost STARTED tool after classification,
+and STARTED tool before classification's counter snapshot. Negative cases fail
+with RESEARCH_REMEDY_CLOSURE_UNSAFE, retain their exact STARTED receipt and unresolved
+reservation, preserve the completed review receipts, and never fabricate a completed
+research result. The combined PostgreSQL/checkpoint/version command passed
+**24 tests in 35.83 seconds**; focused unit tests passed **65 in 4.40 seconds**.
+After strengthening exact settled-receipt and retained-veto assertions, the five
+last-step cases passed again in **8.26 seconds** (six other module cases deselected).
+Ruff/format, Linux-target mypy and diff checks passed after the correction.
+
+Native Windows mypy was compared directly using `--no-incremental --platform win32
+src` in a clean detached worktree at `79263505f3cbb2393945bd9878d79811da41a7c0`
+and in the candidate, with the same Python 3.11 interpreter/environment. Both
+returned exactly the same **43 error diagnostics in the same six unchanged files**.
+This is evidence of baseline parity, not a green Windows FAST run. The temporary
+baseline worktree was clean and removed after comparison.
+
+Hosted Foundation [run 858](https://github.com/suyog19/personalized-information-brief/actions/runs/42976382125)
+at `ccac717` was inspected through GitHub's actual jobs API: scope succeeded; Python,
+Web, PostgreSQL, Runtime/browser, recurrence and cohort were skipped; the draft
+Foundation gate failed. Those suites did not run and fail. Latest-head **ready-state**
+Foundation is still outstanding; no ready conversion/dispatch has been performed
+without the explicit hosted cost ceiling required by repository policy.
+
+A fresh isolated PostgreSQL database and checksum-verified official Dapr 1.18.4
+placement/scheduler/sidecar were prepared in WSL. The initial Windows loopback
+readiness probe timed out despite sidecar health inside WSL; an owned loopback-only
+TEST forwarder then made HTTP 204 and gRPC reachable. The actual command
+`python -m pytest tests/runtime/test_final_brief_workflow.py::test_durable_final_composition_history_and_withholding[correction-last-step] -q --tb=short`
+ran real Dapr but **failed** with RESEARCH_OUTPUT_INVALID (15.02 seconds).
+The same unchanged test, executed from the detached `7926350` baseline with its own
+source/test PYTHONPATH and the same isolated stack, reproduced that failure
+(15.07 seconds). No real-Dapr acceptance is claimed, and the cause remains unresolved;
+baseline reproduction does not waive it. The candidate pin was absent in this legacy
+workflow control. Both adverse test runs are retained; no paid operation was involved.
+The owned Dapr/forwarder/PostgreSQL processes were stopped afterward.
+
+This addresses the targeted source defect with positive/negative Runtime evidence.
+It does not turn the review HOLD into acceptance: successful Dapr/continuation,
+ready-state hosted Foundation and independent cross-boundary QA remain required.
+No Phase 2B activation, merge, deployment or issue closure is authorized.
+
 The linked owner review is independent **design** challenge of proposal `e4d8230`.
 Implementation testing and the failure analysis here are author self-challenge,
 not an independent implementation QA verdict. Before any activation, obtain

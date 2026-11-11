@@ -136,7 +136,10 @@ def test_crash_after_review_before_route_checkpoint_reuses_exact_receipts(databa
     run(exercise())
 
 
-def test_inert_route_finishes_inside_last_admitted_step(database, monkeypatch):
+@pytest.mark.parametrize(
+    "pending", [None, "tokens", "cost", "zero_cost_tool", "tool_before_classification"]
+)
+def test_inert_route_finishes_inside_last_admitted_step(database, monkeypatch, pending):
     async def exercise():
         execution, sessions, model, tools, start, repo = await persisted_remedy(
             database,
@@ -162,6 +165,50 @@ def test_inert_route_finishes_inside_last_admitted_step(database, monkeypatch):
             record.snapshot.revision,
         )
         execution.operations = repo
+        original_event = sessions.event
+        injected = []
+        settled = []
+
+        async def event(principal, run_ref, value):
+            # Inject through the actual ledger before or after classification's
+            # counter snapshot; neither path may finalize uncertain work.
+            boundary = (
+                "evaluation.completed"
+                if pending == "tool_before_classification"
+                else "research.remedy.classified"
+            )
+            if pending and value.kind == boundary and not injected:
+                settled.extend(
+                    [
+                        (
+                            request.operation_ref,
+                            await repo.operation(
+                                start.principal,
+                                start.agent_run_id,
+                                request.operation_ref,
+                            ),
+                        )
+                        for request in model.calls
+                    ]
+                )
+                assert settled and all(
+                    receipt.status == OperationStatus.SUCCEEDED for _, receipt in settled
+                )
+                operation = RuntimeOperationRecord(
+                    agent_run_id=start.agent_run_id,
+                    operation_ref="last-step:pending:" + pending,
+                    kind=OperationKind.TOOL if "tool" in pending else OperationKind.MODEL,
+                    status=OperationStatus.STARTED,
+                    request_fingerprint="synthetic-last-step-unknown",
+                    attribution={
+                        "token_reservation": 128 if pending == "tokens" else 0,
+                        "cost_reservation": 0.01 if pending == "cost" else 0,
+                    },
+                )
+                injected.append(await repo.begin_operation(start.principal, operation))
+            return await original_event(principal, run_ref, value)
+
+        sessions.event = event
         runtime = RuntimeService(
             repository=repo,
             execution=execution,
@@ -170,10 +217,32 @@ def test_inert_route_finishes_inside_last_admitted_step(database, monkeypatch):
         )
         result = await runtime.advance(start.agent_run_id)
         final = await repo.get(start.principal, start.agent_run_id)
-        assert result["status"] == "COMPLETED", final.snapshot.error
-        assert sessions.finished.disposition == "WITHHELD"
+        if pending:
+            assert result["status"] == "FAILED"
+            assert final.snapshot.error.code == "RESEARCH_REMEDY_CLOSURE_UNSAFE"
+            assert sessions.finished is None
+            assert (
+                await repo.operation(start.principal, start.agent_run_id, injected[0].operation_ref)
+                == injected[0]
+            )
+            assert final.snapshot.usage.reserved_tokens == (128 if pending == "tokens" else 0)
+            assert final.snapshot.usage.reserved_cost_usd == (0.01 if pending == "cost" else 0)
+            for operation_ref, receipt in settled:
+                assert (
+                    await repo.operation(start.principal, start.agent_run_id, operation_ref)
+                    == receipt
+                )
+            assert any(
+                e.kind == "evaluation.completed" and e.data["disposition"] == "WITHHELD"
+                for e in sessions.events
+            )
+        else:
+            assert result["status"] == "COMPLETED", final.snapshot.error
+            assert sessions.finished.disposition == "WITHHELD"
+            assert (
+                final.working_state["review_remedy"]["decision"]["route"] == "ACQUISITION_CANDIDATE"
+            )
         assert final.snapshot.usage.steps == final.limits.max_steps
-        assert final.working_state["review_remedy"]["decision"]["route"] == "ACQUISITION_CANDIDATE"
         assert not tools and model.reviews == 1
 
     run(exercise())
