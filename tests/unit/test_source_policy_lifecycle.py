@@ -99,7 +99,9 @@ def test_future_and_historical_authority_are_distinct(transition):
                 else "https://source.example/doc",
                 "fetch",
             )
-            assert fresh.authorization_ref == "synthetic-source-v2" and fresh.source_policy.epoch == 2
+            assert (
+                fresh.authorization_ref == "synthetic-source-v2" and fresh.source_policy.epoch == 2
+            )
         if transition == "revoke":
             with pytest.raises(SourceDenied):
                 inspector.retained_permission(
