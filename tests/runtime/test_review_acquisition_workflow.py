@@ -17,12 +17,21 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def test_acquisition_workflow_durable_continuation(tmp_path):
+@pytest.mark.parametrize("phase_allocation", [False, True])
+def test_acquisition_workflow_durable_continuation(tmp_path, phase_allocation):
     import asyncio
 
     async def exercise():
         config = tmp_path / "source-configuration.json"
-        owner, app, research, service, launch, *_ = await start(config, "accept")
+        from pib.persistence.research_execution import ResearchToolAllocation
+
+        owner, app, research, service, launch, *_ = await start(
+            config,
+            "accept",
+            tool_allocation=ResearchToolAllocation(initial_tool_calls=2, recovery_tool_calls=1)
+            if phase_allocation
+            else None,
+        )
         # start() uses the production Runtime service directly for deterministic
         # accounting tests. Now schedule this same admitted run on real Dapr.
         # Its durable START outbox entry is delivered by the worker reconciler.

@@ -16,7 +16,18 @@ from pib.runtime.policy import fingerprint
 from pib.tools.research import SourceOperationPermission
 
 
+class ResearchToolAllocation(Contract):
+    """Immutable ordinary/recovery quotas within the existing global tool limit."""
+
+    version: Literal["research-tool-allocation-v0.1"] = "research-tool-allocation-v0.1"
+    initial_tool_calls: int = Field(ge=1, le=30, strict=True)
+    recovery_tool_calls: int = Field(ge=1, le=3, strict=True)
+
+
 class ResearchProgram(Contract):
+    tool_allocation: ResearchToolAllocation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     specialization_skill_ids: tuple[str, ...] = Field(
         default=(), max_length=8, exclude_if=lambda v: not v
     )
@@ -65,6 +76,11 @@ class ResearchProgram(Contract):
 
     @model_validator(mode="after")
     def coherent(self) -> "ResearchProgram":
+        if self.tool_allocation is not None and (
+            self.tool_allocation.initial_tool_calls + self.tool_allocation.recovery_tool_calls
+            != self.limits.max_tool_calls
+        ):
+            raise ValueError("Phase tool allocation must equal the existing global tool limit")
         if len(set(self.specialization_skill_ids)) != len(self.specialization_skill_ids) or any(
             not item.strip() or len(item) > 80 for item in self.specialization_skill_ids
         ):

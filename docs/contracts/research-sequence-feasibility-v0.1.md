@@ -1,3 +1,5 @@
+**Optional tool allocation (11 November 2026).** A programme's `research-tool-allocation-v0.1` fixes initial and recovery tool quotas summing to the global limit. Before initial tool claims, the existing `RemainingSequence` resource primitive protects the recovery tool-count remainder atomically. Its zero model/token/cost tail is only a phase quota and never a claim that the complete recovery journey is financially feasible. Once recovery is genuinely admitted, the complete #169 envelope below still applies without pruning enabled branches. Existing records without allocation retain their original semantics; exact programme/runtime pins and paid receipts remain unchanged on replay.
+
 # Research sequence feasibility v0.1
 
 11 November 2026. Implements the owner's [conditional-lookahead design GO](https://github.com/suyog19/personalized-information-brief/issues/169#issuecomment-6790993197).

@@ -186,6 +186,32 @@ def test_legacy_partition_cannot_be_silently_reinterpreted(files):
 
 
 @pytest.mark.parametrize(
+    "version,ceiling,accepted",
+    [
+        ("v0.1", 4, False),
+        ("v0.2", 4, False),
+        ("v0.3", 4, True),
+        ("v0.3", 4.000001, False),
+    ],
+)
+def test_v3_only_permits_the_explicit_four_dollar_run_ceiling(files, version, ceiling, accepted):
+    authority, config, _ = files
+    body = json.loads(config.read_text())
+    body["program"]["limits"]["max_cost_usd"] = ceiling
+    config.write_text(json.dumps(body))
+    mutate(
+        authority,
+        version="cloud-live-partition-" + version,
+        research_sha256=hashlib.sha256(config.read_bytes()).hexdigest(),
+    )
+    if accepted:
+        validate_live_files(*files)
+    else:
+        with pytest.raises(ValueError, match="programme"):
+            validate_live_files(*files)
+
+
+@pytest.mark.parametrize(
     "field,value",
     [
         ("approved_budget_usd", 41),

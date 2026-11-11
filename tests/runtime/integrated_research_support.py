@@ -983,6 +983,7 @@ def application(
     input_token_price_usd=0,
     output_token_price_usd=0,
     precreated_tables=False,
+    tool_allocation=None,
 ):
     database = Database(dsn)
     database.test_tables_precreated = precreated_tables
@@ -1101,6 +1102,18 @@ def application(
                 "specialization_skill_ids": tuple(grants),
                 "limits": program.limits.model_copy(
                     update={"max_model_calls": 32, "max_steps": 24}
+                ),
+            }
+        )
+    if tool_allocation is not None:
+        program = program.model_copy(
+            update={
+                "tool_allocation": tool_allocation,
+                "limits": program.limits.model_copy(
+                    update={
+                        "max_tool_calls": tool_allocation.initial_tool_calls
+                        + tool_allocation.recovery_tool_calls
+                    }
                 ),
             }
         )

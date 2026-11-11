@@ -1,3 +1,5 @@
+**11 November 2026: optional research tool allocation.** An immutable programme can separately bound ordinary and review-bound tools while preserving the existing global Runtime limit. Initial tool claims carry only a reserved tool-count tail through the existing atomic resource checks; this is not a full financial finishing forecast. Recovery retains its complete existing #169 sequence and current source checks. [Contract and DEV use](../deployment/pib-dev-capacity-2m.md).
+
 **11 November 2026: fresh DEV testing configuration.** Owner-scoped recovery admission and smaller versioned funding partitions support an explicitly authorized fresh DEV programme. Historical financial obligations must remain in the retired installation; defaults and publication safeguards remain unchanged. See the [fresh DEV procedure](../deployment/pib-dev-fresh-testing.md). Deployment and live acceptance remain separate evidence.
 
 **11 November 2026: #168 Phase 2B local integration.** An optional acquisition pin

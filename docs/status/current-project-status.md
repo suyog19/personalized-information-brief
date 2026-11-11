@@ -1,3 +1,5 @@
+**11 November 2026: DEV capacity update candidate.** Versioned USD4 cloud authority and optional programme-bound initial/recovery tool quotas support the owner's separately approved 2M token amendment. No recovery result or deployment acceptance is implied by configuration. [Scope and checks](../deployment/pib-dev-capacity-2m.md).
+
 **11 November 2026: fresh DEV testing configuration.** Owner-scoped recovery admission and smaller versioned funding partitions support an explicitly authorized fresh DEV programme. Historical financial obligations must remain in the retired installation; defaults and publication safeguards remain unchanged. See the [fresh DEV procedure](../deployment/pib-dev-fresh-testing.md). Deployment and live acceptance remain separate evidence.
 
 **11 November 2026: #168 Phase 2B local candidate on merged #172/#173 main.**

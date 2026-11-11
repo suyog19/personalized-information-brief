@@ -1,3 +1,5 @@
+**11 November 2026: DEV capacity candidate.** Cloud authority v0.3 permits USD4/run; v0.1/v0.2 remain bounded to USD3. Optional initial/recovery tool allocation must sum to the global tool limit and changes the immutable programme fingerprint. Use the existing token-capacity amendment for future-only 2M admissions. [Procedure and focused checks](../deployment/pib-dev-capacity-2m.md). Never mutate funded programmes or replay historical paid work.
+
 **11 November 2026: fresh DEV testing configuration.** Owner-scoped recovery admission and smaller versioned funding partitions support an explicitly authorized fresh DEV programme. Historical financial obligations must remain in the retired installation; defaults and publication safeguards remain unchanged. See the [fresh DEV procedure](../deployment/pib-dev-fresh-testing.md). Deployment and live acceptance remain separate evidence.
 
 **#168 Phase 2B development candidate:** latest main includes merged #172/#173.
