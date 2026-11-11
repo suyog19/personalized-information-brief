@@ -1,3 +1,14 @@
+**11 November 2026: inactive reviewer-remedy candidate (#168 Phase 2A).** A pure
+PIB-owned classifier distinguishes retained-only representation repair, missing
+evidence candidacy and blocked objections behind an explicit optional pin. The
+application binds the existing original completion, review, sources and counters
+through normal Runtime checkpoints; default/root versions and model prompts stay
+unchanged. URL-specific effective permissions remain in the existing tool boundary,
+independent of the bounded grant locator catalogue. Acquisition always closes
+without dispatch until approved #169 feasibility integration. No new service,
+table, ledger or model stage. [Contract](../contracts/research-review-remedy-v0.1.md),
+[evidence, failure analysis and remaining review](../implementation/issue-168-phase2a.md).
+
 **10 November 2026: source-policy lifecycle candidate (#165).** Application-owned
 source authority now supports immutable grant versions/manifests, an active programme
 binding, append-only transitions and revocation tombstones in PostgreSQL (0060/0061).

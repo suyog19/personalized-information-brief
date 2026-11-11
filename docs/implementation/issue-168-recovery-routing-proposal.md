@@ -1,6 +1,13 @@
 # Issue #168: reviewer-driven recovery proposal
 
-11 November 2026. **PROPOSED; owner decision required before implementation.**
+11 November 2026. **Design GO recorded at e4d8230 for inactive Phase 2A only.**
+The [owner decision](https://github.com/suyog19/personalized-information-brief/pull/171#pullrequestreview-5854773206)
+resolves the three design HOLD objections and authorizes focused implementation;
+it does not approve Phase 2B activation, merge or issue closure. The original
+proposal below records the pre-GO decision packet. See the
+[current implementation evidence](issue-168-phase2a.md) and
+[source contract](../contracts/research-review-remedy-v0.1.md) for actual behavior
+and remaining independent implementation/QA and #169 gates.
 Baseline: `79263505f3cbb2393945bd9878d79811da41a7c0` (`main` and `origin/main`).
 Branch: `docs/issue-168-recovery-routing-proposal`.
 
@@ -421,16 +428,27 @@ async def exercise(representation_only):
                 repaired = representation_only and model.reviews == 2
                 audit["stopping"] = "JUSTIFIED" if repaired else "PREMATURE"
                 audit["stopping_reason"] = "Inspect the retained representation objection."
-                response.output["issues"] = [] if repaired else [{
-                    "severity": "MATERIAL",
-                    "category": "missing_recognition" if representation_only else "coverage",
-                    "summary": "Retained representation omitted." if representation_only
-                    else "The comparison needs new inspected evidence.",
-                    "finding_refs": [model.proposal.outcome.findings[0].finding_ref]
-                    if representation_only else [],
-                    "observation_refs": [model.sources[0].observation_ref]
-                    if representation_only else [],
-                }]
+                response.output["issues"] = (
+                    []
+                    if repaired
+                    else [
+                        {
+                            "severity": "MATERIAL",
+                            "category": "missing_recognition"
+                            if representation_only
+                            else "coverage",
+                            "summary": "Retained representation omitted."
+                            if representation_only
+                            else "The comparison needs new inspected evidence.",
+                            "finding_refs": [model.proposal.outcome.findings[0].finding_ref]
+                            if representation_only
+                            else [],
+                            "observation_refs": [model.sources[0].observation_ref]
+                            if representation_only
+                            else [],
+                        }
+                    ]
+                )
             return response
 
         model.generate = generate
@@ -443,18 +461,26 @@ async def exercise(representation_only):
         if representation_only:
             assert all(r.status == "ESTABLISHED" for r in review.sufficiency.requirements)
         else:
-            assert any(r.material and r.status == "UNANSWERED"
-                       for r in review.sufficiency.requirements)
+            assert any(
+                r.material and r.status == "UNANSWERED" for r in review.sufficiency.requirements
+            )
         assert not material_gaps(review) and not any(material_gap_references(review))
         assert first.working_state["correction_feedback"]["issues"]
         before = len(model.calls)
-        second = await execution.step(record.model_copy(update={"working_state": first.working_state}))
+        second = await execution.step(
+            record.model_copy(update={"working_state": first.working_state})
+        )
         assert second.result_ref and model.reviews == 2 and not tools
         assert len(model.calls) - before == 2
         assert second.working_state["correction_original"] == original
         assert sessions.finished.disposition == ("QUALIFIED" if representation_only else "WITHHELD")
-        print("PASS:", "PREMATURE + established representation" if representation_only
-              else "PREMATURE + missing material evidence", "=> retained-only baseline, zero tools, fresh review")
+        print(
+            "PASS:",
+            "PREMATURE + established representation"
+            if representation_only
+            else "PREMATURE + missing material evidence",
+            "=> retained-only baseline, zero tools, fresh review",
+        )
 
 
 async def main():
