@@ -832,6 +832,9 @@ class PostgresRuntimeRepository:
                 )
                 await _save(connection, cleared, record.snapshot.revision)
                 return resumed
+            from pib.runtime.feasibility import check_run_sequence
+
+            check_run_sequence(record, operation)
             attempt = (previous.attempt_count if previous else 0) + 1
             limits = record.limits
             usage = record.snapshot.usage.model_dump()

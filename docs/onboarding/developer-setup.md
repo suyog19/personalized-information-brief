@@ -1,3 +1,14 @@
+**#169 development candidate:** `research-sequence-feasibility:v0.1` is optional
+and absent from default admissions. It requires existing finite output-capacity
+profiles; adding the pin to an unprofiled programme yields UNKNOWN, not funding.
+Do not change live profiles, ceilings or pins under engineering approval. Run
+`python -m pytest tests/unit/test_research_sequence.py -q` for unpaid estimator
+counterexamples; isolated PostgreSQL/Dapr commands and limits are in the
+[implementation record](../implementation/issue-169-sequence-feasibility.md).
+#172 is merged, but #168 acquisition still requires separate Phase 2B integration
+and activation. Draft PR creation also triggers hosted work; obtain the separate
+spending decision before publishing this candidate as a PR.
+
 **#168 Phase 2A development only:** default research admissions do not emit
 `research-review-remedy:v0.1`. Do not add the opt-in pin to live configuration or
 enable acquisition; #169 feasibility and independent QA/activation approval remain

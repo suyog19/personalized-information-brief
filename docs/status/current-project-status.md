@@ -1,3 +1,14 @@
+**11 November 2026: #169 approved conditional-lookahead implementation candidate.**
+#172 Phase 2A merged into main at `6e5c2e8`; this work builds on that revision.
+The new optional sequence pin reuses gateway quotes and both existing financial
+boundaries. It refuses unaffordable/unknown optional starts while retaining exact
+receipts and the independent veto. It holds no future funds. Profile prerequisites,
+measured synthetic false refusals, real PostgreSQL/Dapr evidence and adverse runs
+are in the [implementation record](../implementation/issue-169-sequence-feasibility.md).
+Defaults/live configuration and acquisition remain unchanged. Independent QA,
+exact-head hosted Foundation and merge remain separately gated; #169/#168 stay open.
+The earlier #168 candidate/approval entries below are historical checkpoints.
+
 **11 November 2026: #168 Phase 2A source candidate.** The owner recorded design GO
 at proposal `e4d8230` for an inactive opt-in classifier, route/checkpoint plumbing
 and synthetic validation. Implementation preserves PREMATURE evidence-sufficient

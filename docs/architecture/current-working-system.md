@@ -1,3 +1,12 @@
+**11 November 2026: #169 conditional sequence-feasibility candidate, after merged #172.**
+Application orchestration describes the bounded corrective continuation; a pure
+gateway quote plus future role ceilings feeds the existing programme/Runtime
+admission locks. Only the current operation is reserved. No new ledger/service,
+provider stage or publication authority. The optional pin requires finite existing
+profiles and preserves UNKNOWN, uncertainty and exact replay. #168 acquisition
+remains inactive. [Contract](../contracts/research-sequence-feasibility-v0.1.md),
+[evidence and limitations](../implementation/issue-169-sequence-feasibility.md).
+
 **11 November 2026: inactive reviewer-remedy candidate (#168 Phase 2A).** A pure
 PIB-owned classifier distinguishes retained-only representation repair, missing
 evidence candidacy and blocked objections behind an explicit optional pin. The

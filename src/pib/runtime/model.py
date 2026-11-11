@@ -24,10 +24,12 @@ from pib.model.execution_trace import (
 )
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
+from pib.model.reservation import quote_model_request
 from pib.model.schema import structured_schema
-from pib.model.wire_schema import accounting_schema_bytes, wire_schema_evidence
+from pib.model.wire_schema import wire_schema_evidence
 from pib.observability.models import TelemetryEvent
 from pib.observability.ports import TelemetryPort
+from pib.runtime.feasibility import RemainingSequence
 from pib.runtime.persistence import RuntimeOperationRepository
 from pib.runtime.policy import authority_unavailable, fail, fingerprint, retryable
 from pib.runtime.records import OperationKind, OperationStatus, RuntimeOperationRecord
@@ -49,7 +51,10 @@ class DurableModelGateway:
         input_token_price_usd: float = 0,
         output_token_price_usd: float = 0,
         output_capacity_policy: OutputCapacityPolicy | None = None,
-        admission_check: Callable[[ModelRequest, type[BaseModel]], Awaitable[None]] | None = None,
+        admission_check: Callable[
+            [ModelRequest, type[BaseModel]], Awaitable[RemainingSequence | None]
+        ]
+        | None = None,
     ) -> None:
         self.provider = provider
         self.repository = repository
@@ -120,8 +125,18 @@ class DurableModelGateway:
             request = self.output_capacity_policy.prepare(request, output_type)
         check_capacity(request, output_type)
         request = ModelRequest.model_validate_json(request.model_dump_json())
-        if self.admission_check is not None:
+        sequence = (
             await self.admission_check(request, output_type)
+            if self.admission_check is not None
+            else None
+        )
+        quote = quote_model_request(
+            request,
+            output_type,
+            self.versions.model_provider,
+            self.input_token_price_usd,
+            self.output_token_price_usd,
+        )
         try:
             input_value = json.loads(request.input_json)
         except ValueError:
@@ -163,23 +178,9 @@ class DurableModelGateway:
                     if request.capacity_policy_ref
                     else {}
                 ),
-                "token_reservation": (
-                    len(request.instructions.encode("utf-8"))
-                    + len(request.input_json.encode("utf-8"))
-                    + accounting_schema_bytes(output_type, self.versions.model_provider)
-                    + 1024
-                    + request.max_output_tokens
-                ),
-                "cost_reservation": (
-                    (
-                        len(request.instructions.encode("utf-8"))
-                        + len(request.input_json.encode("utf-8"))
-                        + accounting_schema_bytes(output_type, self.versions.model_provider)
-                        + 1024
-                    )
-                    * self.input_token_price_usd
-                    + request.max_output_tokens * self.output_token_price_usd
-                ),
+                "token_reservation": quote.tokens,
+                "cost_reservation": quote.cost_usd,
+                **({"remaining_sequence": sequence.model_dump(mode="json")} if sequence else {}),
             },
         )
         while True:

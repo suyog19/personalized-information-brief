@@ -1,3 +1,11 @@
+**11 November 2026: #169 sequence-affordability source candidate.** Built on merged
+#172 (`6e5c2e8`), an explicit optional pin checks the corrective continuation before
+new paid work using existing programme/Runtime accounting. Future funds are not
+held. Finite pre-existing role profiles are required; absent profiles yield UNKNOWN.
+Defaults and #168 acquisition remain inactive. No deployment, hosted run or merge.
+[Contract](docs/contracts/research-sequence-feasibility-v0.1.md) and
+[verification/false-refusal limits](docs/implementation/issue-169-sequence-feasibility.md).
+
 **11 November 2026: #168 inactive Phase 2A candidate.** The approved reviewer-remedy
 design now has an opt-in classifier and durable original-review/checkpoint handling.
 PREMATURE representation repair retains fresh review; missing-evidence acquisition

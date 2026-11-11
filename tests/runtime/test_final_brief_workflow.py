@@ -48,6 +48,7 @@ pytestmark = pytest.mark.skipif(
         "correction-persistent",
         "correction-overflow",
         "correction-last-step",
+        "correction-sequence",
     ],
 )
 def test_durable_final_composition_history_and_withholding(research_worker, mode, monkeypatch):
