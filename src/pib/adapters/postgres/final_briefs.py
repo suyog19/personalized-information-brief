@@ -100,7 +100,21 @@ async def store_final_brief(
         raise ValueError("composition has mismatched approved research")
     if composition.selection is not None:
         await validate_persisted_selection(cx, scope, run_ref, composition.selection)
-    if contains_research_secret_or_payment_data(composition.model_dump(mode="json")):
+    privacy_body = composition.model_dump(mode="json")
+    if (
+        composition.selection is not None
+        and composition.selection.version == "brief-selection-v0.4"
+    ):
+        # Authority above binds the exact selection to the committed Attention
+        # decision. Recompute its full digest from the accompanying typed meaning;
+        # only this bound structural leaf is opaque in the scan, never its prose.
+        meaning = composition.communication_meaning
+        if meaning is None or composition.selection.meaning_fingerprint != fingerprint(
+            meaning.model_dump(mode="json")
+        ):
+            raise ValueError("semantic composition lacks bound reviewed meaning")
+        privacy_body["selection"]["meaning_fingerprint"] = "opaque-identity"
+    if contains_research_secret_or_payment_data(privacy_body):
         raise fail(ErrorCategory.INVALID_OPERATION, "BRIEF_PRIVACY_DENIED")
     release_rows = await (
         await cx.execute(

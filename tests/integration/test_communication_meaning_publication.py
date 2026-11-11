@@ -23,6 +23,7 @@ from pib.persistence.final_briefs import publication_source_catalog
 from pib.persistence.research_execution import utc_now
 from tests.integration.test_attention import prepared
 from tests.integration.test_research_storage import RetentionPolicy, run
+from tests.meaning_digest_support import cardlike_meaning_digest
 from tests.unit.test_attention import proposal_for
 from tests.unit.test_brief_rendering import rendered
 from tests.unit.test_final_brief import ScriptedModel
@@ -33,6 +34,9 @@ pytestmark = pytest.mark.skipif(
 
 
 class MeaningFixtureModel:
+    def __init__(self, digest_collision=False):
+        self.digest_collision = digest_collision
+
     async def generate(self, request, output_type):
         data = json.loads(request.input_json)
         if output_type is AttentionReviewV04:
@@ -80,6 +84,14 @@ class MeaningFixtureModel:
                     ],
                 }
             )
+        if self.digest_collision and hasattr(output, "communication_meanings"):
+            output = output.model_copy(
+                update={
+                    "communication_meanings": tuple(
+                        cardlike_meaning_digest(m) for m in output.communication_meanings
+                    )
+                }
+            )
         return ModelResponse(
             provider="fixture",
             model="unpaid",
@@ -88,7 +100,10 @@ class MeaningFixtureModel:
         )
 
 
-def test_semantic_admission_atomic_publication_exposure_commitment_and_safe_projection():
+@pytest.mark.parametrize("digest_collision", [False, True])
+def test_semantic_admission_atomic_publication_exposure_commitment_and_safe_projection(
+    digest_collision,
+):
     async def exercise():
         (
             values,
@@ -108,7 +123,7 @@ def test_semantic_admission_atomic_publication_exposure_commitment_and_safe_proj
             update={"publication_sources": publication_source_catalog((source,), permits)}
         )
         need = need.model_copy(update={"brief": brief})
-        gateway.provider = MeaningFixtureModel()
+        gateway.provider = MeaningFixtureModel(digest_collision)
         decision = await service.evaluate(
             owner,
             (need,),
@@ -156,6 +171,65 @@ def test_semantic_admission_atomic_publication_exposure_commitment_and_safe_proj
             now=utc_now,
         )
         assert composition.disposition == "PUBLISHED"
+        if digest_collision:
+            from pib.core.errors import PortError
+            from pib.core.final_brief import composition_fingerprint
+            from pib.memory.research_privacy import contains_research_secret_or_payment_data
+
+            body = composition.model_dump(mode="json")
+            assert contains_research_secret_or_payment_data(body)
+            body["selection"].pop("meaning_fingerprint")
+            assert not contains_research_secret_or_payment_data(body)
+            # A bound digest does not exempt any neighbouring prose. Failures
+            # roll back publication and Attention exposure in the real transaction.
+            for text in (
+                "Card 4111 1111 1111 1111",
+                "password=synthetic-secret",
+                "api_key=synthetic-secret",
+                "-----BEGIN PRIVATE KEY-----",
+                selection.meaning_fingerprint,
+            ):
+                last = composition.attempts[-1]
+                changed = composition.model_copy(
+                    update={
+                        "attempts": (
+                            last.model_copy(
+                                update={"content": content.model_copy(update={"title": text})}
+                            ),
+                        )
+                    }
+                )
+                with pytest.raises(PortError, match="BRIEF_PRIVACY_DENIED"):
+                    await sessions.finish(owner, admission.run_ref, intent, completion, changed)
+            for changed_meaning in (
+                None,
+                meaning.model_copy(update={"essential_qualifications": ("Changed meaning.",)}),
+            ):
+                with pytest.raises(ValueError, match="bound reviewed meaning"):
+                    await sessions.finish(
+                        owner,
+                        admission.run_ref,
+                        intent,
+                        completion,
+                        composition.model_copy(update={"communication_meaning": changed_meaning}),
+                    )
+            for changed_selection in (
+                selection.model_copy(
+                    update={"meaning_fingerprint": selection.meaning_fingerprint + "x"}
+                ),
+                selection.model_copy(update={"decision_ref": "uncommitted-attention-decision"}),
+            ):
+                changed = composition.model_copy(
+                    update={
+                        "selection": changed_selection,
+                        "input_fingerprint": composition_fingerprint(brief, changed_selection),
+                    }
+                )
+                with pytest.raises(ValueError):
+                    await sessions.finish(owner, admission.run_ref, intent, completion, changed)
+            assert not await PostgresFinalBriefs(db).list(owner, record.id)
+            exposure_before, _, _ = await repository.history(owner, (record.id,))
+            assert not exposure_before
         await sessions.finish(owner, admission.run_ref, intent, completion, composition)
         await sessions.finish(owner, admission.run_ref, intent, completion, composition)
         exposures, pending, _ = await repository.history(owner, (record.id,))
