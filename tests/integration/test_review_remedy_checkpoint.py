@@ -238,7 +238,7 @@ def test_remedy_checkpoint_survives_cold_repository_reload(database, monkeypatch
     run(exercise())
 
 
-@pytest.mark.parametrize("kind", ["started", "succeeded"])
+@pytest.mark.parametrize("kind", ["started", "succeeded", "zero_cost_tool"])
 def test_inert_checkpoint_cannot_discard_a_fresh_operation_receipt(database, monkeypatch, kind):
     async def exercise():
         execution, sessions, model, tools, start, repo = await persisted_remedy(
@@ -257,8 +257,12 @@ def test_inert_checkpoint_cannot_discard_a_fresh_operation_receipt(database, mon
         record = await repo.get(start.principal, start.agent_run_id)
         operation = RuntimeOperationRecord(
             agent_run_id=start.agent_run_id,
-            operation_ref="research:1:" + execution.step_identity(record) + ":propose",
-            kind=OperationKind.MODEL,
+            operation_ref=(
+                "tool:synthetic-zero-cost"
+                if kind == "zero_cost_tool"
+                else "research:1:" + execution.step_identity(record) + ":propose"
+            ),
+            kind=OperationKind.TOOL if kind == "zero_cost_tool" else OperationKind.MODEL,
             status=OperationStatus.STARTED,
             request_fingerprint="synthetic-interrupted-operation",
         )

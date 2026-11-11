@@ -260,19 +260,27 @@ def test_checkpoint_corruption_fails_before_further_model_or_tool_work(monkeypat
     run(exercise())
 
 
-@pytest.mark.parametrize("receipt", ["STARTED", "SUCCEEDED", "FAILED", "reserved"])
+@pytest.mark.parametrize(
+    "receipt", ["STARTED", "SUCCEEDED", "FAILED", "reserved", "tool_count", "model_count"]
+)
 def test_inert_closure_never_rolls_back_attempted_or_unknown_operations(monkeypatch, receipt):
     async def exercise():
         execution, record, sessions, model, tools = await remedy_fixture(monkeypatch, missing=True)
         first = await execution.step(record)
         resumed = restored(record, first)
-        if receipt == "reserved":
+        if receipt in {"reserved", "tool_count", "model_count"}:
             resumed = resumed.model_copy(
                 update={
                     "snapshot": resumed.snapshot.model_copy(
                         update={
                             "usage": resumed.snapshot.usage.model_copy(
-                                update={"reserved_tokens": 1}
+                                update={
+                                    "reserved_tokens"
+                                    if receipt == "reserved"
+                                    else "tool_calls"
+                                    if receipt == "tool_count"
+                                    else "model_calls": 1,
+                                }
                             ),
                         }
                     )

@@ -52,7 +52,18 @@ even a historical DENIED label is rechecked through current effective permission
 The two small fixtures measured 538 bytes (retained-only) and 620 bytes (acquisition
 candidacy) of checkpoint metadata, separately from their existing 3,072/3,253-byte
 original completion. These are fixture byte measurements, not provider token costs
-or worst-case production sizes.
+or worst-case production sizes; these measurements preceded the call-counter
+binding described below.
+
+Post-publication author audit of `b511b0b` found that the inert-closure receipt
+checks covered known current-step model identities but did not by themselves
+exclude an intervening zero-cost tool attempt with no new observation. The compact
+checkpoint now records the latest actual model/tool counters, using one existing
+repository read after review. Inert closure refuses any counter drift as well as
+the existing receipt/reservation fences. A new real PostgreSQL STARTED zero-cost
+tool regression proves the original receipt is retained, no work is redispatched,
+and no completion is fabricated. This is an author safety correction, not an
+independent implementation QA verdict or permission for Phase 2B.
 
 ## Requirement/scenario evidence
 
@@ -77,11 +88,12 @@ Commands use Python 3.11 in `.venv-ci`. No credentials, private reports, Validat
 or sealed Holdout data were inspected. Synthetic providers charge no money.
 
 - `python -m pytest tests/unit/test_research_review_remedy.py -q --tb=short`:
-  **63 passed in 4.62 seconds** (after checkpoint deduplication and the cached-denial
-  refinement).
+  **65 passed in 3.50 seconds** after the call-counter binding audit (previous
+  checkpoint: 63 passed after deduplication and cached-denial refinement).
 - `python -m pytest tests/integration/test_review_remedy_checkpoint.py tests/integration/test_gap_reference_checkpoint.py tests/integration/test_gap_runtime_versions.py -q --tb=short`:
   **19 passed in 28.15 seconds** in the final combined run after checkpoint
-  deduplication. No Dapr or full integration claim.
+  deduplication; **20 passed in 33.04 seconds** after the call-counter audit,
+  including the new zero-cost tool case. No Dapr or full integration claim.
 - `python -m ruff check .`, `python -m ruff format --check .`,
   `python -m mypy --platform linux src` and `git diff --check`: PASS at the
   implementation checkpoint (316 source files for mypy).

@@ -1551,6 +1551,8 @@ class ResearchExecution:
                     correction_feedback is not None
                     or int(working["review_attempts"]) != retained_remedy.revisions
                     or bool(working.get("gap_recovery_used")) != retained_remedy.gap_used
+                    or record.snapshot.usage.model_calls != retained_remedy.model_calls
+                    or record.snapshot.usage.tool_calls != retained_remedy.tool_calls
                     or record.snapshot.usage.reserved_tokens
                     or record.snapshot.usage.reserved_cost_usd
                 ):
@@ -3366,6 +3368,10 @@ class ResearchExecution:
                 gap_used=bool(state.get("gap_recovery_used")),
                 focused=launch.focused_scope is not None,
             )
+            latest = record
+            get_current = getattr(self.operations, "get", None)
+            if get_current is not None:
+                latest = await get_current(principal, record.snapshot.agent_run_id)
             checkpoint = remedy_checkpoint(
                 remedy,
                 original,
@@ -3373,6 +3379,8 @@ class ResearchExecution:
                 revisions=int(state["review_attempts"]),
                 gap_used=bool(state.get("gap_recovery_used")),
                 focused=launch.focused_scope is not None,
+                model_calls=latest.snapshot.usage.model_calls,
+                tool_calls=latest.snapshot.usage.tool_calls,
             )
             state["review_remedy"] = checkpoint.model_dump(mode="json")
             state["correction_original"] = original.model_dump(mode="json")

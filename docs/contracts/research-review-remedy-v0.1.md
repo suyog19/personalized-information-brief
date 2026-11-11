@@ -81,8 +81,11 @@ bars subsequent retained correction. A declined/inert/blocked remedy cannot
 fall through into another remedy. New fresh judgment/evidence can never roll back
 to an earlier qualified result. Inert closure retains the exact WITHHELD original;
 it cannot enter composition. Original receipts and negative review stay retained.
-Current-step model receipts or unresolved reservations bar inert rollback, with
-no new operation identity or reserve release to evade that fence.
+Current-step model receipts, unresolved reservations, or a change in the checkpoint's
+model/tool call counters bar inert rollback, with no new operation identity or
+reserve release to evade that fence. Counter comparison also fences a zero-cost
+STARTED tool operation before it produces an observation; absence of monetary
+reservation or retained content does not prove no attempt occurred.
 
 For the new pin only, model-context remaining allowance is reconstructed from the
 action's immutable `execution.allowance` event on replay. This prevents consumed

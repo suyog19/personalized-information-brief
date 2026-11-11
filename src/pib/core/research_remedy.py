@@ -53,6 +53,8 @@ class ReviewRemedyCheckpoint(Contract):
     revisions: int = Field(ge=0)
     gap_used: bool
     focused: bool
+    model_calls: int = Field(ge=0)
+    tool_calls: int = Field(ge=0)
 
 
 def classify_review_remedy(
@@ -159,6 +161,8 @@ def remedy_checkpoint(
     revisions: int,
     gap_used: bool,
     focused: bool,
+    model_calls: int,
+    tool_calls: int,
 ) -> ReviewRemedyCheckpoint:
     return ReviewRemedyCheckpoint(
         decision=decision,
@@ -173,4 +177,6 @@ def remedy_checkpoint(
         revisions=revisions,
         gap_used=gap_used,
         focused=focused,
+        model_calls=model_calls,
+        tool_calls=tool_calls,
     )
