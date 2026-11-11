@@ -27,7 +27,7 @@ def run(coro):
     return asyncio.run(coro)
 
 
-@pytest.mark.parametrize("transition", ["retire", "update", "revoke"])
+@pytest.mark.parametrize("transition", ["add", "retire", "update", "revoke"])
 def test_future_and_historical_authority_are_distinct(transition):
     async def scenario():
         service, repo, witness, policy = policy_fixture()
@@ -58,14 +58,28 @@ def test_future_and_historical_authority_are_distinct(transition):
                         positive=True,
                         restrictions=True,
                         version=GrantVersion(
-                            grant_id="synthetic-source",
+                            grant_id="synthetic-addition"
+                            if transition == "add"
+                            else "synthetic-source",
                             revision=2,
-                            grant=grant.model_copy(update={"rights_ref": "synthetic-source-v2"}),
+                            grant=grant.model_copy(
+                                update={
+                                    "rights_ref": "synthetic-source-v2",
+                                    "host": "added.example" if transition == "add" else grant.host,
+                                }
+                            ),
                         ),
                     ),
                 )
             )
+            if transition == "add":
+                rules = (*policy.rules, *rules)
             target = SourcePolicy(policy_id=policy.policy_id, revision=2, rules=rules)
+            await service.stage(ADMIN, target)
+            assert (await service.read()).policy == policy
+            if transition == "add":
+                with pytest.raises(SourceDenied):
+                    await inspector.operation_permission("https://added.example/doc", "fetch")
             await service.change(
                 ADMIN,
                 approval_ref="synthetic-source-policy-approval",
@@ -78,6 +92,14 @@ def test_future_and_historical_authority_are_distinct(transition):
         if transition == "retire":
             with pytest.raises(SourceDenied):
                 await inspector.operation_permission("https://source.example/doc", "fetch")
+        elif transition in {"add", "update"}:
+            fresh = await inspector.operation_permission(
+                "https://added.example/doc"
+                if transition == "add"
+                else "https://source.example/doc",
+                "fetch",
+            )
+            assert fresh.authorization_ref == "synthetic-source-v2" and fresh.source_policy.epoch == 2
         if transition == "revoke":
             with pytest.raises(SourceDenied):
                 inspector.retained_permission(
@@ -97,6 +119,7 @@ def test_empty_active_policy_respects_each_public_operation(flags):
     async def scenario():
         service, repo, witness, policy = policy_fixture()
         await enroll(service, policy)
+        await service.stage(ADMIN, SourcePolicy(policy_id=policy.policy_id, revision=2))
         await service.change(
             ADMIN,
             approval_ref="synthetic-source-policy-approval",
@@ -163,6 +186,7 @@ def test_independent_witness_detects_old_database_and_recovers_exact_control(res
         if restore_before != "enroll":
             before = repo.state
             if restore_before == "retire":
+                await service.stage(ADMIN, SourcePolicy(policy_id=policy.policy_id, revision=2))
                 await service.change(
                     ADMIN,
                     approval_ref="synthetic-source-policy-approval",
@@ -249,6 +273,78 @@ def test_authority_idempotency_collisions_and_funding_binding():
     run(scenario())
 
 
+def test_activate_requires_exact_staged_revision_without_implicit_writes():
+    async def scenario():
+        service, repo, witness, policy = policy_fixture()
+        # Enrollment intentionally imports the exact baseline without separate staging.
+        first = await enroll(service, policy)
+        target = SourcePolicy(policy_id=policy.policy_id, revision=2)
+        command = dict(
+            kind="ACTIVATE",
+            expected_epoch=1,
+            idempotency_key="explicit-activation",
+            reason="Retire only after reviewable staging",
+            approval_ref="synthetic-source-policy-approval",
+            policy=target,
+        )
+        before = (dict(repo.policies), dict(repo.versions), dict(repo.transitions))
+        with pytest.raises(PolicyConflict, match="already-staged"):
+            await service.change(ADMIN, **command)
+        assert (repo.policies, repo.versions, repo.transitions) == before
+        assert await service.read() == first.state and witness.pending() is None
+        assert await service.stage(ADMIN, target) == target.digest
+        assert await service.read() == first.state  # Staging alone is not activation.
+
+        # A colliding revision must neither replace the archive nor become activatable.
+        mismatch = target.model_copy(update={"rules": policy.rules})
+        with pytest.raises(PolicyConflict):
+            await service.stage(ADMIN, mismatch)
+        with pytest.raises(PolicyConflict, match="already-staged"):
+            await service.change(ADMIN, **{**command, "policy": mismatch})
+        assert await service.read() == first.state and witness.pending() is None
+        result = await service.change(ADMIN, **command)
+        assert result.state.policy == target and result.state.epoch == 2
+        assert await service.change(ADMIN, **command) == result
+        assert len(repo.transitions) == 2 and len(witness.receipts) == 2
+        with pytest.raises(PolicyConflict, match="Idempotency"):
+            await service.change(ADMIN, **{**command, "reason": "Changed command"})
+        with pytest.raises(PolicyConflict, match="Stale"):
+            await service.change(ADMIN, **{**command, "idempotency_key": "new-stale-key"})
+        assert await service.read() == result.state
+
+    run(scenario())
+
+
+@pytest.mark.parametrize(
+    "principal",
+    (
+        Principal(user_id="ordinary", tenant_id=ADMIN.tenant_id, roles=("USER",)),
+        Principal(user_id="foreign-admin", tenant_id="other", roles=("ADMIN",)),
+        Principal(user_id="unprivileged", tenant_id=ADMIN.tenant_id),
+    ),
+)
+def test_staged_target_does_not_confer_activation_authority(principal):
+    async def scenario():
+        service, repo, witness, policy = policy_fixture()
+        first = await enroll(service, policy)
+        target = SourcePolicy(policy_id=policy.policy_id, revision=2)
+        await service.stage(ADMIN, target)
+        with pytest.raises(ProductError):
+            await service.change(
+                principal,
+                kind="ACTIVATE",
+                expected_epoch=1,
+                idempotency_key="unauthorized-activation",
+                reason="Staging cannot confer operator authority",
+                approval_ref="synthetic-source-policy-approval",
+                policy=target,
+            )
+        assert await service.read() == first.state
+        assert len(repo.transitions) == 1 and witness.pending() is None
+
+    run(scenario())
+
+
 def test_retirement_preserves_negative_bits_and_expired_original_deadline():
     async def scenario():
         service, repo, witness, policy = policy_fixture()
@@ -279,6 +375,7 @@ def test_retirement_preserves_negative_bits_and_expired_original_deadline():
         target = SourcePolicy(
             policy_id="restricted", revision=2, rules=(rule.model_copy(update={"positive": False}),)
         )
+        await service.stage(ADMIN, target)
         await service.change(
             ADMIN,
             approval_ref="synthetic-source-policy-approval",
@@ -323,6 +420,7 @@ def test_future_only_reduced_rights_do_not_become_positive_permission_or_histori
             version=GrantVersion(grant_id="synthetic-source", revision=2, grant=reduced),
         )
         target = SourcePolicy(policy_id=policy.policy_id, revision=2, rules=(rule,))
+        await service.stage(ADMIN, target)
         await service.change(
             ADMIN,
             kind="ACTIVATE",
@@ -373,6 +471,7 @@ def test_activation_during_settings_lookup_cannot_hide_a_new_restriction():
         )
 
         async def current():
+            await service.stage(ADMIN, target)
             await service.change(
                 ADMIN,
                 kind="ACTIVATE",

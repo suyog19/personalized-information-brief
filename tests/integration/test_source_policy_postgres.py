@@ -124,6 +124,7 @@ def test_real_restore_fence_reconciliation_and_financial_identity(
         if restore != "pre_enrollment":
             archive = pg_archive(db)
             if restore == "pre_retirement":
+                await service.stage(ADMIN, SourcePolicy(policy_id=policy.policy_id, revision=2))
                 await service.change(
                     ADMIN,
                     approval_ref="synthetic-source-policy-approval",
@@ -244,6 +245,57 @@ def test_real_versions_cas_and_immutable_tombstones(isolated_database, tmp_path)
     asyncio.run(scenario())
 
 
+@pytest.mark.parametrize("case", ["unstaged", "policy_collision", "grant_collision"])
+def test_activation_requires_exact_prior_stage(isolated_database, tmp_path, case):
+    async def scenario():
+        service, repo, witness, policy, config = await installed(isolated_database, tmp_path)
+        first = await enroll(service, policy)
+        assert await repo.staged(policy.policy_id, policy.revision) == policy
+        target = SourcePolicy(policy_id=policy.policy_id, revision=2)
+        if case == "policy_collision":
+            await service.stage(ADMIN, target)
+            target = target.model_copy(update={"rules": policy.rules})
+            with pytest.raises(PolicyConflict):
+                await service.stage(ADMIN, target)
+        elif case == "grant_collision":
+            rule = policy.rules[0]
+            changed = rule.version.model_copy(
+                update={"grant": rule.version.grant.model_copy(update={"host": "other.example"})}
+            )
+            target = target.model_copy(
+                update={"rules": (rule.model_copy(update={"version": changed}),)}
+            )
+            with pytest.raises(PolicyConflict):
+                await service.stage(ADMIN, target)
+        command = dict(
+            kind="ACTIVATE",
+            expected_epoch=1,
+            idempotency_key="reviewed-activation",
+            reason="Require a separate exact stage",
+            approval_ref="synthetic-source-policy-approval",
+            policy=target,
+        )
+        with pytest.raises(PolicyConflict, match="already-staged"):
+            await service.change(ADMIN, **command)
+        assert await service.read() == first.state and witness.pending() is None
+        if case != "policy_collision":
+            assert await repo.staged(policy.policy_id, 2) is None
+        valid = SourcePolicy(policy_id=policy.policy_id, revision=3)
+        await service.stage(ADMIN, valid)
+        assert await service.read() == first.state
+        command["policy"] = valid
+        result = await service.change(ADMIN, **command)
+        assert await service.change(ADMIN, **command) == result
+        assert result.state.epoch == 2 and result.state.policy == valid
+        async with isolated_database.transaction() as cx:
+            row = await (
+                await cx.execute("SELECT count(*) AS n FROM pii.source_policy_transitions")
+            ).fetchone()
+        assert row == {"n": 2}
+
+    asyncio.run(scenario())
+
+
 def test_policy_changes_preserve_capacity_launch_known_spend_and_uncertain_hold(
     isolated_database, tmp_path, monkeypatch
 ):
@@ -289,6 +341,7 @@ def test_policy_changes_preserve_capacity_launch_known_spend_and_uncertain_hold(
 
         original = await financial_rows()
         await enroll(service, policy)
+        await service.stage(ADMIN, SourcePolicy(policy_id=policy.policy_id, revision=2))
         await service.change(
             ADMIN,
             approval_ref="synthetic-source-policy-approval",
@@ -307,6 +360,7 @@ def test_policy_changes_preserve_capacity_launch_known_spend_and_uncertain_hold(
             reason="Explicit historical withdrawal",
             revoke=(policy.rules[0].version.grant.rights_ref,),
         )
+        await service.stage(ADMIN, policy)
         await service.change(
             ADMIN,
             approval_ref="synthetic-source-policy-approval",
@@ -336,6 +390,7 @@ def test_concurrent_activation_and_serving_role_cannot_mutate_heads(isolated_dat
         await migrate_database(isolated_database, migrations_directory=Path("migrations"))
 
         async def activate(revision):
+            await service.stage(ADMIN, SourcePolicy(policy_id=policy.policy_id, revision=revision))
             return await service.change(
                 ADMIN,
                 approval_ref="synthetic-source-policy-approval",
@@ -419,6 +474,7 @@ def test_fresh_content_commit_rechecks_policy_while_historical_permit_survives(
         )
         async with isolated_database.transaction() as cx:
             await tools.check_source_admission(cx, permit)
+        await service.stage(ADMIN, SourcePolicy(policy_id=policy.policy_id, revision=2))
         await service.change(
             ADMIN,
             kind="ACTIVATE",
@@ -482,6 +538,7 @@ def test_policy_epoch_does_not_rewrite_or_redispatch_original_model_operation(
             await gateway.generate(req, ResearchReviewResponse)
         original = await operations.operation(owner, start.agent_run_id, req.operation_ref)
         assert provider.calls == 1
+        await service.stage(ADMIN, SourcePolicy(policy_id=policy.policy_id, revision=2))
         await service.change(
             ADMIN,
             kind="ACTIVATE",
@@ -545,6 +602,7 @@ def test_tool_crash_recovery_after_epoch_change_preserves_receipt_and_unknown_ex
         assert original is not None
         before = await operations.get(owner, run_ref)
         count = provider.calls
+        await service.stage(ADMIN, SourcePolicy(policy_id=policy.policy_id, revision=2))
         await service.change(
             ADMIN,
             kind="ACTIVATE",
@@ -589,6 +647,7 @@ def test_activation_and_content_transaction_contention_is_bounded_and_fail_close
 
         monkeypatch.setattr(witness, "guard", guard)
         pending = None
+        await service.stage(ADMIN, SourcePolicy(policy_id=policy.policy_id, revision=2))
         async with isolated_database.transaction() as cx:
             # The content boundary has already linearized on the SQL fence.
             await cx.execute("SELECT pg_advisory_xact_lock_shared(710165)")
@@ -670,6 +729,7 @@ def test_real_action_snapshot_replays_identical_context_after_retirement_and_fla
         )
         first = Model({"action": "finish", "skill": "synthesis", "summary": "Synthetic stop"})
         await ResearchAgent(model=first).decide(input, operation_ref="synthetic:source-context")
+        await service.stage(ADMIN, SourcePolicy(policy_id=policy.policy_id, revision=2))
         await service.change(
             ADMIN,
             kind="ACTIVATE",

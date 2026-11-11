@@ -64,6 +64,7 @@ def test_existing_brief_only_records_definitive_revocation(tmp_path, change):
             assert await application._live(ADMIN, brief)
         else:
             if change == "retire":
+                await service.stage(ADMIN, SourcePolicy(policy_id=policy.policy_id, revision=2))
                 await service.change(
                     ADMIN,
                     approval_ref="synthetic-source-policy-approval",

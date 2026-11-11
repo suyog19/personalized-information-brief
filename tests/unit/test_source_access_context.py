@@ -386,6 +386,7 @@ def test_interrupted_action_keeps_exact_request_across_policy_and_flag_changes(
         original = model.calls[0]
         original_payload = json.loads(original.input_json)
         assert original_payload["source_scopes"]
+        await service.stage(ADMIN, SourcePolicy(policy_id=policy.policy_id, revision=2))
         await service.change(
             ADMIN,
             kind="ACTIVATE",

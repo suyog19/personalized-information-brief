@@ -68,6 +68,7 @@ class MemoryPolicies:
         self.state = None
         self.versions = {}
         self.policies = {}
+        self.manifests = {}
         self.transitions = {}
         self.fail = False
         self.programme_ok = True
@@ -87,9 +88,13 @@ class MemoryPolicies:
                     raise PolicyConflict("Grant collision")
             if self.versions.setdefault(v.grant.rights_ref, v) != v:
                 raise PolicyConflict("Reference collision")
+        self.manifests[policy.policy_id, policy.revision] = policy
 
     async def current(self, programme_ref):
         return self.state
+
+    async def staged(self, policy_id, revision):
+        return self.manifests.get((policy_id, revision))
 
     async def archived(self, rights_ref):
         return self.versions.get(rights_ref)

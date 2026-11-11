@@ -52,6 +52,7 @@ def test_empty_committed_policy_does_not_replace_funding_authority(files, tmp_pa
         # An explicit independent legacy genesis is valid; absence is never inferred.
         assert validate_live_files(*files, source_policy_witness=control)
         await enroll(service, policy)
+        await service.stage(ADMIN, SourcePolicy(policy_id=policy.policy_id, revision=2))
         await service.change(
             ADMIN,
             approval_ref="synthetic-source-policy-approval",
@@ -85,6 +86,7 @@ def test_empty_committed_policy_does_not_replace_funding_authority(files, tmp_pa
                 ),
             ),
         )
+        await service.stage(ADMIN, invalid)
         await service.change(
             ADMIN,
             kind="ACTIVATE",
@@ -108,6 +110,7 @@ def test_empty_committed_policy_does_not_replace_funding_authority(files, tmp_pa
         with pytest.raises(PortError) as error:
             await tools.source_access(CapabilitySettings())
         assert error.value.error.category == ErrorCategory.PERSISTENCE_UNAVAILABLE
+        await service.stage(ADMIN, SourcePolicy(policy_id=policy.policy_id, revision=4))
         await service.change(
             ADMIN,
             kind="ACTIVATE",

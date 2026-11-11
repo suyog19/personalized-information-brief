@@ -23,6 +23,7 @@ from pib.tools.source_policy import (
 class SourcePolicyRepository(Protocol):
     async def programme_matches(self, authority: SourcePolicyAuthority) -> bool: ...
     async def stage(self, policy: SourcePolicy) -> None: ...
+    async def staged(self, policy_id: str, revision: int) -> SourcePolicy | None: ...
     async def current(self, programme_ref: str) -> PolicyState | None: ...
     async def transition(self, transition_id: str) -> PolicyTransition | None: ...
     async def commit(self, transition: PolicyTransition) -> None: ...
@@ -153,7 +154,12 @@ class SourcePolicyService:
                     not r.positive or not r.restrictions for r in target.rules
                 ):
                     raise PolicyConflict("Enrollment must exactly import original source authority")
-            await self.repository.stage(target)
+            if kind == "ENROLL":
+                await self.repository.stage(target)
+            elif kind == "ACTIVATE":
+                staged = await self.repository.staged(target.policy_id, target.revision)
+                if staged != target:
+                    raise PolicyConflict("Activation requires the exact already-staged revision")
             state = PolicyState(
                 authority=self.authority,
                 epoch=expected_epoch + 1,

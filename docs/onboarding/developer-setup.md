@@ -803,6 +803,8 @@ exact tenant checks; never place sessions on the command line. Commands are
 `INITIALIZE` (empty operator store only), `STAGE`, `ENROLL`, `ACTIVATE`, `REVOKE`,
 and `RECONCILE`. Activation/revocation require their own approval reference, expected
 epoch and idempotency key. Enrollment imports the exact original baseline;
+`ACTIVATE` requires the exact policy identity, revision and digest already archived
+by a separate `STAGE`; it cannot stage its own target. Staging alone changes no rights.
 subsequent manifests may have zero positive grants. Each rule explicitly declares
 `positive` and `restrictions`. Retiring positive membership preserves existing
 negative restrictions unless a restriction change is expressly authorized.

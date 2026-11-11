@@ -82,6 +82,24 @@ class PostgresSourcePolicies:
                     ),
                 )
 
+    async def staged(self, policy_id: str, revision: int) -> SourcePolicy | None:
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT digest,body FROM pii.source_policy_revisions "
+                    "WHERE policy_id=%s AND revision=%s",
+                    (policy_id, revision),
+                )
+            ).fetchone()
+        if row is None:
+            return None
+        policy = SourcePolicy.model_validate(row["body"])
+        if (policy.policy_id, policy.revision) != (policy_id, revision) or (
+            policy.digest != row["digest"]
+        ):
+            raise PolicyUnavailable("Staged policy corrupted")
+        return policy
+
     async def current(self, programme_ref: str) -> PolicyState | None:
         async with self.database.transaction() as cx:
             row = await (
@@ -170,6 +188,19 @@ class PostgresSourcePolicies:
                 if prior["digest"] != transition.digest:
                     raise PolicyConflict("Transition identity collision")
                 return
+            staged = await (
+                await cx.execute(
+                    "SELECT digest,body FROM pii.source_policy_revisions "
+                    "WHERE policy_id=%s AND revision=%s",
+                    (state.policy.policy_id, state.policy.revision),
+                )
+            ).fetchone()
+            if (
+                staged is None
+                or staged["digest"] != state.policy.digest
+                or SourcePolicy.model_validate(staged["body"]) != state.policy
+            ):
+                raise PolicyConflict("Commit requires the exact staged policy revision")
             old = await (
                 await cx.execute(
                     "SELECT epoch,digest FROM pii.source_policy_bindings WHERE program_ref="
