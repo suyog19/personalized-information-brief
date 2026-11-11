@@ -11,10 +11,53 @@ from typing import Any
 
 from pib.core.final_brief import FinalBriefContent
 from pib.core.research import EvidenceAssessment, ResearchPublication, SourceObservation
+from pib.memory.research_privacy import mask_research_opaque_identities
 from pib.persistence.research_execution import SourcePermit
 
 SOURCE_PASSAGE_RELEASE_VERSION = "source-passage-release-v0.1"
 WITHHELD_PASSAGE = "[Source passage withheld]"
+
+
+def rights_feedback(content: FinalBriefContent, passages: tuple[str, ...]) -> str | None:
+    """Same release validator as storage; no source text or deferred context in feedback."""
+    if not contains_source_passage(brief_narrative(content), passages):
+        return None
+    fields = [
+        name
+        for name, value in content.model_dump(mode="json").items()
+        if name != "findings" and contains_source_passage(value, passages)
+    ]
+    fields += [
+        "finding:" + f.finding_ref
+        for f in content.findings
+        if contains_source_passage(f.text, passages)
+    ]
+    return (
+        "source-passage-release-v0.1: prohibited source wording in "
+        + ", ".join(fields or ["adjacent communication fields"])
+        + ". Independently express the same permitted facts; retain citations and all "
+        "qualifications. No additional source text or rights are authorized."
+    )
+
+
+def rights_feedback_privacy_text(
+    content: FinalBriefContent, passages: tuple[str, ...], reason: str
+) -> str:
+    """Bind generated feedback to actual fields/rights before projecting its IDs.
+
+    Keep arbitrary reasons and appended text strict. This changes only a scan
+    projection; original feedback, requests, receipts and stored history stay exact.
+    """
+    expected = rights_feedback(content, passages)
+    if expected is None or not reason.startswith(expected):
+        return reason
+    projected = expected
+    for finding in content.findings:
+        opaque = mask_research_opaque_identities({"finding_ref": finding.finding_ref})
+        projected = projected.replace(
+            "finding:" + finding.finding_ref, "finding:" + opaque["finding_ref"]
+        )
+    return projected + reason[len(expected) :]
 
 
 def brief_narrative(content: FinalBriefContent) -> tuple[str, ...]:

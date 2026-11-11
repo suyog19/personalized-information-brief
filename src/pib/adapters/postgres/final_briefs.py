@@ -18,7 +18,12 @@ from pib.core.final_brief import (
 from pib.core.research import SourceObservation
 from pib.identity.models import Principal
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
-from pib.memory.source_passages import brief_narrative, contains_source_passage, restricted_passages
+from pib.memory.source_passages import (
+    brief_narrative,
+    contains_source_passage,
+    restricted_passages,
+    rights_feedback_privacy_text,
+)
 from pib.persistence.final_briefs import PublishedBrief, publication_source_catalog
 from pib.persistence.research_execution import (
     ResearchCompletion,
@@ -100,7 +105,20 @@ async def store_final_brief(
         raise ValueError("composition has mismatched approved research")
     if composition.selection is not None:
         await validate_persisted_selection(cx, scope, run_ref, composition.selection)
+    release_rows = await (
+        await cx.execute(
+            "SELECT body FROM pii.research_source_permits WHERE owner_scope=%s AND run_ref=%s",
+            (scope, run_ref),
+        )
+    ).fetchall()
+    release_permits = tuple(SourcePermit.model_validate(item["body"]) for item in release_rows)
+    passages = restricted_passages(sources, release_permits)
     privacy_body = composition.model_dump(mode="json")
+    for index, attempt in enumerate(composition.attempts):
+        if attempt.content is not None and attempt.withholding_reason is not None:
+            privacy_body["attempts"][index]["withholding_reason"] = rights_feedback_privacy_text(
+                attempt.content, passages, attempt.withholding_reason
+            )
     if (
         composition.selection is not None
         and composition.selection.version == "brief-selection-v0.4"
@@ -116,14 +134,6 @@ async def store_final_brief(
         privacy_body["selection"]["meaning_fingerprint"] = "opaque-identity"
     if contains_research_secret_or_payment_data(privacy_body):
         raise fail(ErrorCategory.INVALID_OPERATION, "BRIEF_PRIVACY_DENIED")
-    release_rows = await (
-        await cx.execute(
-            "SELECT body FROM pii.research_source_permits WHERE owner_scope=%s AND run_ref=%s",
-            (scope, run_ref),
-        )
-    ).fetchall()
-    release_permits = tuple(SourcePermit.model_validate(item["body"]) for item in release_rows)
-    passages = restricted_passages(sources, release_permits)
     if (
         composition.disposition == "PUBLISHED"
         and composition.attempts[-1].content is not None

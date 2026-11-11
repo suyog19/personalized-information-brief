@@ -42,7 +42,7 @@ from pib.core.final_brief import (
     validate_selected_content,
 )
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
-from pib.memory.source_passages import brief_narrative, contains_source_passage
+from pib.memory.source_passages import rights_feedback
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 
@@ -228,28 +228,6 @@ substitution. Do not remove findings, citations or qualifications to obtain a pa
 Rights feedback identifies only fields of your own attempted communication; it grants
 no new rights or evidence. If faithful permitted wording is impossible, withhold.
 """
-
-
-def rights_feedback(content: FinalBriefContent, passages: tuple[str, ...]) -> str | None:
-    """Same release validator as storage; no source text or deferred context in feedback."""
-    if not contains_source_passage(brief_narrative(content), passages):
-        return None
-    fields = [
-        name
-        for name, value in content.model_dump(mode="json").items()
-        if name != "findings" and contains_source_passage(value, passages)
-    ]
-    fields += [
-        "finding:" + f.finding_ref
-        for f in content.findings
-        if contains_source_passage(f.text, passages)
-    ]
-    return (
-        "source-passage-release-v0.1: prohibited source wording in "
-        + ", ".join(fields or ["adjacent communication fields"])
-        + ". Independently express the same permitted facts; retain citations and all "
-        "qualifications. No additional source text or rights are authorized."
-    )
 
 
 def pdf_source_context(
