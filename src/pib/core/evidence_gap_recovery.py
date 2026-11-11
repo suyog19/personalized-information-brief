@@ -20,6 +20,8 @@ class GapRecoveryClosure(Contract):
         "MODEL_STOP",
         "UNSUPPORTED_ACTION",
         "ADMISSION_REFUSED",
+        "UNRETAINED_CANDIDATE",
+        "SOURCE_PERMISSION_UNAVAILABLE",
     ]
     unused_actions: int = Field(ge=0, le=3)
     tool_actions: int = Field(ge=0, le=3)

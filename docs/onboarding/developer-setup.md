@@ -1,3 +1,12 @@
+**#168 Phase 2B development candidate:** latest main includes merged #172/#173.
+Only isolated tests explicitly add `research-review-acquisition:v0.1` together
+with remedy and sequence-feasibility pins. Do not add it to default/live admission
+or change financial profiles. Run the focused tests in the
+[consolidated local report](../implementation/issue-168-phase2b.md) with an owned
+isolated TEST PostgreSQL/Dapr stack; model and HTTP fixtures make no paid calls.
+Fresh hosted budget approval is required before publishing this candidate.
+The prior candidate notes below are historical; their default-activation restrictions remain.
+
 **#169 development candidate:** `research-sequence-feasibility:v0.1` is optional
 and absent from default admissions. It requires existing finite output-capacity
 profiles; adding the pin to an unprofiled programme yields UNKNOWN, not funding.

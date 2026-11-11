@@ -1,4 +1,8 @@
-# Research review remedy v0.1 — inactive Phase 2A
+# Research review remedy v0.1 — optional bounded recovery
+
+Phase 2B adds the explicit `research-review-acquisition:v0.1` optional pin below.
+The original Phase 2A-only pin retains its inert acquisition behavior; defaults
+remain unchanged. The following Phase 2A record remains its historical contract.
 
 11 November 2026. Implements the focused Phase 2A scope authorized by the
 [design GO at proposal revision e4d8230](https://github.com/suyog19/personalized-information-brief/pull/171#pullrequestreview-5854773206).
@@ -108,3 +112,58 @@ for #169 pair affordability.
 New `research.remedy.classified` / `.closed` events contain fixed route/reason,
 original review reference and bounded target references/counts. Full originals
 remain under existing private boundaries. Historic events are not relabeled.
+
+## Phase 2B: conditional bounded acquisition
+
+`research-review-acquisition:v0.1` requires both the remedy and
+`research-sequence-feasibility:v0.1` pins in the immutable optional snapshot.
+Their existing sufficiency, revision, gap-v0.2 and finishing-v0.2 dependencies
+remain mandatory. A root pin, unsupported version or absent dependency is rejected.
+No default snapshot, live configuration, role, prompt or historical request changes.
+
+Only ACQUISITION_CANDIDATE can enter the existing ordinary investigation loop.
+Its aligned targets bind the complete exact original review and eligible material
+UNANSWERED/UNINSPECTED rows. Reviewer prose cannot supply targets or candidates.
+Inspection must select an independently retained candidate and recheck current
+effective URL fetch/inspect/store permissions before dispatch. Discovery uses
+only existing authorized capabilities. All source/provider, network, rights,
+privacy, retention, consent, storage and publication checks remain decisive.
+
+An immutable `research.remedy.acquisition-admission` event records the original
+review and the maximum new ordinary tool actions. The limit is at most three,
+bounded further by remaining ordinary actions, tools and steps with a finishing
+step retained. Existing gap-pass counters consume the one shared opportunity;
+the original completion stays in `correction_original`. Resume verifies the
+original review/evidence/checkpoint and admission event. New evidence does not
+change that original binding. No new persistence table or financial ledger exists.
+
+The #169 envelope adds at most N substantive decisions and N tools for N remaining
+actions, plus existing synthesis/review, enabled repairs, selectors and finishing
+roles. At zero actions the existing agent returns finish without a model call.
+A known parallel batch safely prunes decision/step slots shared by its members;
+a finish prunes only the no-longer-executable acquisition tail. Tool cost uses the
+maximum existing tariff across available ordinary source tools. Future model
+inputs/output use the admitted enforced role profiles, with no truncation or
+historical-average forecast. Actual inputs may later exceed a profile: refuse
+rather than omit context. Unprofiled/opaque paths remain UNKNOWN.
+
+Check exact current request plus remaining envelope before each new model/tool
+claim, using existing programme and Runtime locks. Only the actual operation is
+reserved. An exact fixed parallel batch may have its own predispatch sibling
+reservations; unrelated pending/unknown work still blocks admission. Conditional
+feasibility does not escrow future funds or protect against subsequent spending.
+Receipts, STARTED ambiguity, reservations and exact settlement keep their existing
+ownership and fingerprints. No fallback or new identity evades an uncertain charge.
+
+Valid new evidence requires new synthesis and complete fresh independent review;
+the reviewer can ACCEPT, QUALIFY or REJECT and every publication gate still applies.
+No second remedy follows. Valid retention alone is not proof of material usefulness.
+If no acquisition was attempted and no new judgment/evidence exists, safe closure
+may retain the exact original WITHHELD completion. If an acquisition was attempted
+but retained no new evidence, record closure and fail explicitly with
+`RESEARCH_ACQUISITION_NO_NEW_EVIDENCE`; do not record the old completion as a newly
+reviewed outcome. Known paid work stays settled, ambiguity stays unresolved, and
+the original veto/history remain retained. Later financial/authority refusal after
+paid work also retains normal failure semantics without rolling back that work.
+
+See the [consolidated Phase 2B evidence and limitations](../implementation/issue-168-phase2b.md).

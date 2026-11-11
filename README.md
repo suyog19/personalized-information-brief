@@ -1,3 +1,11 @@
+**11 November 2026: #168 Phase 2B local candidate.** Built on latest merged main,
+including #172 and #173. An explicit optional acquisition pin joins the existing
+review-remedy and conditional affordability mechanisms: at most three additional
+ordinary tool actions, new synthesis and fresh independent review. Default/live
+admissions remain inactive. No hosted CI, paid study, deployment or merge is authorized.
+[Consolidated scope, evidence and limits](docs/implementation/issue-168-phase2b.md).
+Earlier candidate entries below are historical checkpoints.
+
 **11 November 2026: #169 sequence-affordability source candidate.** Built on merged
 #172 (`6e5c2e8`), an explicit optional pin checks the corrective continuation before
 new paid work using existing programme/Runtime accounting. Future funds are not

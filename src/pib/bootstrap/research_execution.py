@@ -87,6 +87,7 @@ from pib.core.research_correction import (
 from pib.core.research_correction_context import CorrectionContextOverflow, correction_context
 from pib.core.research_remedy import (
     ReviewRemedyCheckpoint,
+    acquisition_requirement_refs,
     classify_review_remedy,
     remedy_checkpoint,
     remedy_fingerprint,
@@ -147,6 +148,7 @@ from pib.runtime.persistence import RuntimeOperationRepository
 from pib.runtime.policy import fail, fingerprint
 from pib.runtime.records import (
     AgentRunRecord,
+    OperationKind,
     OperationStatus,
     RuntimeOperationRecord,
 )
@@ -515,6 +517,10 @@ class ResearchBudgetOperations:
         gate: ResearchOperationGate,
     ) -> None:
         self.repository, self.sessions, self.launch, self.gate = repository, sessions, launch, gate
+        self.tool_admission: (
+            Callable[[RuntimeOperationRecord], Awaitable[RemainingSequence | None]] | None
+        ) = None
+        self.tool_claimed: Callable[[str], None] | None = None
 
     async def mark_batch_dispatched(
         self,
@@ -530,6 +536,17 @@ class ResearchBudgetOperations:
         self, principal: Principal, operation: RuntimeOperationRecord
     ) -> RuntimeOperationRecord:
         await self.gate.check()
+        if operation.kind == OperationKind.TOOL and self.tool_admission is not None:
+            plan = await self.tool_admission(operation)
+            if plan is not None:
+                operation = operation.model_copy(
+                    update={
+                        "attribution": {
+                            **operation.attribution,
+                            "remaining_sequence": plan.model_dump(mode="json"),
+                        }
+                    }
+                )
         pinned = self.launch.start.input.get("research_capabilities")
         if pinned is not None:
             operation = operation.model_copy(
@@ -598,6 +615,8 @@ class ResearchBudgetOperations:
                     principal, self.launch, operation.operation_ref, float(cost)
                 )
             await self._record_usage(principal, claimed, claimed.usage)
+        if operation.kind == OperationKind.TOOL and self.tool_claimed is not None:
+            self.tool_claimed(operation.operation_ref)
         return claimed
 
     async def _record_usage(
@@ -1387,6 +1406,11 @@ class ResearchExecution:
                     if financial.unresolved_operation_count or financial.unsettled_operation_count:
                         raise
                 working = dict(record.working_state)
+                if working.get("review_acquisition"):
+                    working["review_acquisition_closed"] = error.error.code
+                    return await self._research_step(
+                        record.model_copy(update={"working_state": working})
+                    )
                 working["correction_declined"] = error.error.code
                 return await self._research_step(
                     record.model_copy(update={"working_state": working})
@@ -1406,11 +1430,19 @@ class ResearchExecution:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_UNAVAILABLE")
         optional_versions = component_versions(launch.start)
         remedy_enabled = optional_versions.get("research-review-remedy") == "v0.1"
+        acquisition_enabled = optional_versions.get("research-review-acquisition") == "v0.1"
+        acquisition_event = getattr(self.sessions, "recorded_event", None)
+        acquisition_permission = getattr(self.tools, "inspection_available", None)
+        review_acquisition = working.get("review_acquisition") is True
+        if review_acquisition and not acquisition_enabled:
+            raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_VERSION_MISMATCH")
         retained_remedy = (
             ReviewRemedyCheckpoint.model_validate(working["review_remedy"])
             if "review_remedy" in working
             else None
         )
+        if review_acquisition and retained_remedy is None:
+            raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CHECKPOINT_MISMATCH")
         if retained_remedy is not None and not remedy_enabled:
             raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_VERSION_MISMATCH")
         bounded_correction = (
@@ -1556,6 +1588,15 @@ class ResearchExecution:
         if retained_remedy is not None:
             remedy_original = ResearchCompletion.model_validate(working["correction_original"])
             actual_sources = await self.sessions.observations(principal, run_ref)
+            if review_acquisition:
+                # New evidence may have committed before the Runtime checkpoint.
+                # Original rows must still match exactly; never bind the old
+                # classification to the revised evidence/proposal.
+                actual_sources = tuple(
+                    o
+                    for o in actual_sources
+                    if o.observation_ref in retained_remedy.observation_refs
+                )
             expected_decision = classify_review_remedy(
                 remedy_original,
                 actual_sources,
@@ -1591,6 +1632,100 @@ class ResearchExecution:
                     raise fail(
                         ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CHECKPOINT_MISMATCH"
                     )
+            elif review_acquisition:
+                if acquisition_event is None:
+                    raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_UNKNOWN")
+                acquisition_admission = await acquisition_event(
+                    principal, run_ref, run_ref + ":review-acquisition-admission"
+                )
+                if (
+                    retained_remedy.decision.route != "ACQUISITION_CANDIDATE"
+                    or correction_feedback is not None
+                    or working.get("gap_recovery_used") is not True
+                    or int(working["review_attempts"]) != retained_remedy.revisions
+                    or type(working.get("review_acquisition_limit")) is not int
+                    or not 1 <= working["review_acquisition_limit"] <= 3
+                    or not 0
+                    <= int(working.get("gap_recovery_actions", 0))
+                    <= working["review_acquisition_limit"]
+                    or acquisition_admission is None
+                    or acquisition_admission.kind != "research.remedy.acquisition-admission"
+                    or acquisition_admission.data.get("maximum_new_tool_actions")
+                    != working["review_acquisition_limit"]
+                    or acquisition_admission.data.get("original_review_ref")
+                    != retained_remedy.decision.review_ref
+                ):
+                    raise fail(
+                        ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CHECKPOINT_MISMATCH"
+                    )
+                if working.get("review_acquisition_closed"):
+                    getter = getattr(self.operations, "get", None)
+                    safe = getattr(self.operations, "authority_wait_safe", None)
+                    if (
+                        getter is None
+                        or safe is None
+                        or not await safe(principal, record.snapshot.agent_run_id)
+                    ):
+                        raise fail(
+                            ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CLOSURE_UNSAFE"
+                        )
+                    current = await getter(principal, record.snapshot.agent_run_id)
+                    financial = await self.sessions.financial_status(principal, run_ref)
+                    all_sources = await self.sessions.observations(principal, run_ref)
+                    if (
+                        {o.observation_ref for o in all_sources}
+                        != set(retained_remedy.observation_refs)
+                        or current.snapshot.usage.reserved_tokens
+                        or current.snapshot.usage.reserved_cost_usd
+                        or financial.unresolved_operation_count
+                        or financial.unsettled_operation_count
+                    ):
+                        raise fail(
+                            ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CLOSURE_UNSAFE"
+                        )
+                    original_intent = await self.canonical.get_version(
+                        principal,
+                        str(launch.start.input["conversation_id"]),
+                        launch.admission.intent.canonical_version,
+                    )
+                    if (
+                        original_intent is None
+                        or original_intent.canonical_ref != launch.admission.intent.canonical_ref
+                        or remedy_original.proposal.outcome.intent != launch.admission.intent
+                    ):
+                        raise fail(
+                            ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CANONICAL_UNAVAILABLE"
+                        )
+                    await context_check()
+                    await self.sessions.event(
+                        principal,
+                        run_ref,
+                        ResearchEvent(
+                            event_ref=run_ref + ":review-acquisition-closed",
+                            actor="application",
+                            kind="research.remedy.closed",
+                            occurred_at=utc_now(),
+                            summary="Bounded acquisition closed without new evidence; "
+                            "original veto retained.",
+                            data={
+                                "reason": working["review_acquisition_closed"],
+                                "original_review_ref": retained_remedy.decision.review_ref,
+                                "tool_actions": int(working.get("gap_recovery_actions", 0)),
+                            },
+                        ),
+                    )
+                    if int(working.get("gap_recovery_actions", 0)):
+                        # An attempted investigation is not the original reviewed
+                        # investigation. Stop with its veto/receipts intact; never
+                        # publish that unchanged completion as the new outcome.
+                        raise fail(
+                            ErrorCategory.RESOURCE_LIMIT_REACHED,
+                            "RESEARCH_ACQUISITION_NO_NEW_EVIDENCE",
+                        )
+                    await self.sessions.finish(principal, run_ref, original_intent, remedy_original)
+                    return StepResult(
+                        working_state=working, result_ref="research-result:" + run_ref
+                    )
             else:
                 # Phase 2A has no financial feasibility implementation or acquisition
                 # enable switch. This checkpoint can only close the original veto.
@@ -1610,6 +1745,11 @@ class ResearchExecution:
                         "FEASIBILITY_UNAVAILABLE",
                         "NO_AUTHORIZED_LEAD",
                         "SOURCE_PERMISSION_UNAVAILABLE",
+                        *(
+                            {"FEASIBILITY_UNKNOWN", "FEASIBILITY_UNAFFORDABLE"}
+                            if acquisition_enabled
+                            else set()
+                        ),
                     }
                     if retained_remedy.decision.route == "ACQUISITION_CANDIDATE"
                     else {retained_remedy.decision.reason}
@@ -1835,6 +1975,7 @@ class ResearchExecution:
             composition_attempts=self.composition_attempts,
             correction=bounded_correction
             and advisory_context is None
+            and not review_acquisition
             and not working.get("gap_recovery_original")
             and int(working["review_attempts"]) == 0,
         )
@@ -1860,9 +2001,14 @@ class ResearchExecution:
         )
         if correction_feedback is not None:
             remaining = 0  # Retained evidence only; independently enforced below before dispatch.
+        gap_original_value = (
+            working.get("correction_original")
+            if review_acquisition
+            else working.get("gap_recovery_original")
+        )
         gap_original = (
-            ResearchCompletion.model_validate(working["gap_recovery_original"])
-            if working.get("gap_recovery_original") is not None
+            ResearchCompletion.model_validate(gap_original_value)
+            if gap_original_value is not None
             else None
         )
         if gap_original is not None:
@@ -1870,7 +2016,7 @@ class ResearchExecution:
                 optional_versions.get("research-evidence-gap-recovery") not in {"v0.1", "v0.2"}
                 or working.get("gap_recovery_used") is not True
                 or gap_original.proposal.outcome.run_ref != run_ref
-                or not material_gaps(gap_original.review)
+                or (not review_acquisition and not material_gaps(gap_original.review))
             ):
                 raise fail(ErrorCategory.INVALID_OPERATION, "EVIDENCE_GAP_STATE_MISMATCH")
             remaining = recovery_remaining(
@@ -1878,6 +2024,12 @@ class ResearchExecution:
                 actions=int(working.get("gap_recovery_actions", 0)),
                 ordinary_remaining=remaining,
             )
+            if review_acquisition:
+                remaining = min(
+                    remaining,
+                    working["review_acquisition_limit"]
+                    - int(working.get("gap_recovery_actions", 0)),
+                )
         retained_allowance = None
         if optional_versions.get("research-sequence-feasibility") == "v0.1":
             # Read the immutable event before attempting to append changed usage.
@@ -2057,7 +2209,11 @@ class ResearchExecution:
             if optional_versions.get("research-inspection-feedback") in {"v0.1", "v0.2"}
             else None,
             gap_recovery=gap_original.review.sufficiency if gap_original else None,
-            gap_requirement_refs=material_gap_references(gap_original.review)
+            gap_requirement_refs=(
+                acquisition_requirement_refs(gap_original, retained_remedy.decision)
+                if review_acquisition and retained_remedy is not None
+                else material_gap_references(gap_original.review)
+            )
             if gap_original and optional_versions.get("research-evidence-gap-recovery") == "v0.2"
             else None,
             gap_recovery_closure=GapRecoveryClosure.model_validate(working["gap_recovery_closure"])
@@ -2271,6 +2427,19 @@ class ResearchExecution:
         else:
             personal_model = guarded
         sequence = None
+        acquisition_tool_cost = 0.0
+        acquisition_bound_unknown = False
+        if review_acquisition:
+            try:
+                acquisition_tool_cost = max(
+                    self.tools.policy(name).max_cost_usd
+                    for name in {
+                        "research.inspect",
+                        *(c.tool_name for c in context.discovery_capabilities),
+                    }
+                )
+            except (PortError, ValueError):
+                acquisition_bound_unknown = True
         if optional_versions.get("research-sequence-feasibility") == "v0.1" and (
             correction_feedback is not None or gap_original is not None
         ):
@@ -2300,10 +2469,14 @@ class ResearchExecution:
                 context=fingerprint(
                     [context.model_dump(mode="json"), working.get("correction_original")]
                 ),
-                # Acquisition has no approved executable bound yet. #168 stays inert.
+                # Historical qualified-gap paths remain opaque; only the explicit
+                # reviewer-acquisition pin supplies a bounded executable envelope.
                 unknown=advisory_context is not None
                 or launch.focused_scope is not None
-                or gap_original is not None,
+                or (gap_original is not None and not review_acquisition)
+                or acquisition_bound_unknown,
+                acquisition_actions=remaining if review_acquisition else 0,
+                tool_cost_usd=acquisition_tool_cost,
             )
         correction_review_pending = True
 
@@ -2319,6 +2492,15 @@ class ResearchExecution:
                 prior = await lookup(principal, record.snapshot.agent_run_id, request.operation_ref)
                 if prior is not None:
                     return None  # Existing durable identities own replay/ambiguity.
+                if review_acquisition and sequence.tool_calls:
+                    available = getattr(self.tools, "inspection_available", None)
+                    if available is None or not any(
+                        [await available(str(c.url)) for c in context.candidates]
+                    ):
+                        raise fail(
+                            ErrorCategory.RESOURCE_LIMIT_REACHED,
+                            "CORRECTION_SEQUENCE_NO_AUTHORIZED_LEAD",
+                        )
                 plan = sequence.demand(request, output_type)
                 current = await getter(principal, record.snapshot.agent_run_id)
                 financial = await self.sessions.financial_status(principal, run_ref)
@@ -2375,6 +2557,8 @@ class ResearchExecution:
                                 "funding": {"record_fingerprint": plan.funding_fingerprint},
                                 "review_ref": correction_feedback.assessment_ref
                                 if correction_feedback
+                                else retained_remedy.decision.review_ref
+                                if review_acquisition and retained_remedy
                                 else None,
                                 "reason": decision_reason,
                                 "estimate_kind": "EXACT_CURRENT_PLUS_ROLE_CEILINGS",
@@ -2383,6 +2567,14 @@ class ResearchExecution:
                                     "tokens": plan.tail_tokens,
                                     "cost_usd": plan.tail_cost_usd,
                                     "model_calls": plan.tail_model_calls,
+                                    **(
+                                        {
+                                            "tool_calls": plan.tail_tool_calls,
+                                            "steps": plan.tail_steps,
+                                        }
+                                        if review_acquisition
+                                        else {}
+                                    ),
                                 },
                                 "token_shortfall": max(
                                     0,
@@ -2589,6 +2781,74 @@ class ResearchExecution:
 
             return None
 
+        if review_acquisition and sequence is not None:
+
+            async def tool_sequence_admission(
+                operation: RuntimeOperationRecord,
+            ) -> RemainingSequence | None:
+                lookup = getattr(self.operations, "operation", None)
+                getter = getattr(self.operations, "get", None)
+                safe = getattr(self.operations, "authority_wait_safe", None)
+                if lookup is None or getter is None or safe is None:
+                    raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_UNKNOWN")
+                prior = await lookup(
+                    principal, record.snapshot.agent_run_id, operation.operation_ref
+                )
+                if prior is not None:
+                    return None  # Existing receipts retain replay and ambiguity ownership.
+                assert sequence is not None
+                value = operation.attribution.get("cost_reservation")
+                if not isinstance(value, (int, float)) or isinstance(value, bool):
+                    raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_RESERVATION_INVALID")
+                cost = float(value)
+                plan = sequence.tool_demand(operation.operation_ref, cost)
+                current = await getter(principal, record.snapshot.agent_run_id)
+                financial = await self.sessions.financial_status(principal, run_ref)
+                owned_pending = 0
+                for ref in sequence.claimed_tools:
+                    sibling = await lookup(principal, record.snapshot.agent_run_id, ref)
+                    if (
+                        sibling is not None
+                        and sibling.status == OperationStatus.STARTED
+                        and operation.attribution.get("batch_ref")
+                        and sibling.attribution.get("batch_ref")
+                        == operation.attribution["batch_ref"]
+                        and sibling.attribution.get("batch_operation_refs")
+                        == operation.attribution.get("batch_operation_refs")
+                        and not sibling.attribution.get("dispatch_started")
+                    ):
+                        owned_pending += 1
+                if (
+                    financial.unresolved_operation_count != owned_pending
+                    or financial.unsettled_operation_count != owned_pending
+                    or current.snapshot.usage.reserved_tokens
+                    or (
+                        not owned_pending
+                        and not await safe(principal, record.snapshot.agent_run_id)
+                    )
+                ):
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_UNRESOLVED"
+                    )
+                try:
+                    check_sequence_capacity(current, plan, 0, cost, model_calls=0, tool_calls=1)
+                    if cost + plan.tail_cost_usd > await self.sessions.remaining_budget(
+                        principal, launch
+                    ):
+                        raise fail(
+                            ErrorCategory.RESOURCE_LIMIT_REACHED, "SEQUENCE_CAPACITY_PROGRAMME"
+                        )
+                except PortError as error:
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED,
+                        "CORRECTION_SEQUENCE_"
+                        + error.error.code.removeprefix("SEQUENCE_CAPACITY_"),
+                    ) from None
+                return plan
+
+            operations.tool_admission = tool_sequence_admission
+            operations.tool_claimed = sequence.claim_tool
+
         model: ModelPort = DurableModelGateway(
             provider=personal_model,
             repository=operations,
@@ -2737,7 +2997,7 @@ class ResearchExecution:
                 closure_reason = "UNSUPPORTED_ACTION"
             else:
                 refs = getattr(decision, "requirement_refs", ())
-                allowed = {ref for ref in material_gap_references(gap_original.review) if ref}
+                allowed = {ref for ref in context.gap_requirement_refs or () if ref}
                 if not refs or len(set(refs)) != len(refs) or not set(refs) <= allowed:
                     closure_reason = "INVALID_REQUIREMENT_REFERENCE"
                 elif len(set(action_keys)) != len(action_keys) or any(
@@ -2746,6 +3006,13 @@ class ResearchExecution:
                     closure_reason = "DUPLICATE_ACTION"
                 elif len(action_keys) > remaining:
                     closure_reason = "ACTION_ALLOWANCE_EXHAUSTED"
+                elif review_acquisition and decision.action == "inspect":
+                    if decision.url not in {c.url for c in context.candidates}:
+                        closure_reason = "UNRETAINED_CANDIDATE"
+                    elif acquisition_permission is None or not await acquisition_permission(
+                        str(decision.url)
+                    ):
+                        closure_reason = "SOURCE_PERMISSION_UNAVAILABLE"
             if closure_reason is not None:
                 closure = GapRecoveryClosure.model_validate(
                     {
@@ -2756,7 +3023,11 @@ class ResearchExecution:
                 )
                 working["gap_recovery_closure"] = closure.model_dump(mode="json")
                 context = context.model_copy(update={"gap_recovery_closure": closure})
-                if not closure.tool_actions and not working.get("gap_recovery_declined"):
+                if (
+                    not closure.tool_actions
+                    and not working.get("gap_recovery_declined")
+                    and not review_acquisition
+                ):
                     # No rollback of acquisition or attempted fresh judgment, including
                     # a receipt whose paid outcome is ambiguous after an interruption.
                     actual = await self.sessions.observations(principal, run_ref)
@@ -2811,6 +3082,10 @@ class ResearchExecution:
                 action_keys = []
         if correction_feedback is not None and decision.action != "finish":
             raise fail(ErrorCategory.INVALID_OPERATION, "CORRECTION_TOOL_DISPATCH_DENIED")
+        if review_acquisition and sequence is not None:
+            sequence.finish_acquisition_decision(len(action_keys), generated=remaining > 0)
+            if decision.action == "finish":
+                sequence.finish_acquisition()
         if specialization is not None:
             binding = next(
                 (
@@ -3092,6 +3367,13 @@ class ResearchExecution:
                 return StepResult(working_state=state)
 
             async def check_curated_source() -> None:
+                if review_acquisition and (
+                    acquisition_permission is None
+                    or not await acquisition_permission(str(decision.url))
+                ):
+                    raise fail(
+                        ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_ACQUISITION_SOURCE_DENIED"
+                    )
                 if curated is not None:
                     current_condition = await self._directory_condition(
                         curated, principal, run_ref, action_ref
@@ -3347,6 +3629,13 @@ class ResearchExecution:
                 else tuple(next_history[-40:])
             }
         )
+        if review_acquisition:
+            if {o.observation_ref for o in sources} == set(
+                working["gap_recovery_observation_refs"]
+            ):
+                state["review_acquisition_closed"] = "NO_NEW_EVIDENCE"
+                state["history"] = [item.model_dump(mode="json") for item in next_history[-40:]]
+                return await self._research_step(record.model_copy(update={"working_state": state}))
         proposal = (
             gap_original.proposal
             if working.get("gap_recovery_declined") and gap_original is not None
@@ -3616,6 +3905,81 @@ class ResearchExecution:
                             if await inspect_available(str(lead.url)):
                                 closure_reason = "FEASIBILITY_UNAVAILABLE"
                                 break
+                    if acquisition_enabled:
+                        retained_admission = (
+                            await acquisition_event(
+                                principal, run_ref, run_ref + ":review-acquisition-admission"
+                            )
+                            if acquisition_event is not None
+                            else None
+                        )
+                        if acquisition_event is None:
+                            closure_reason = "FEASIBILITY_UNKNOWN"
+                        action_limit = min(
+                            3,
+                            maximum_actions - int(state["iteration"]),
+                            latest.limits.max_steps - latest.snapshot.usage.steps - 1,
+                            latest.limits.max_tool_calls - latest.snapshot.usage.tool_calls,
+                        )
+                        if retained_admission is not None:
+                            if (
+                                retained_admission.kind != "research.remedy.acquisition-admission"
+                                or retained_admission.data.get("original_review_ref")
+                                != remedy.review_ref
+                                or type(retained_admission.data.get("maximum_new_tool_actions"))
+                                is not int
+                                or not 1 <= retained_admission.data["maximum_new_tool_actions"] <= 3
+                            ):
+                                raise fail(
+                                    ErrorCategory.INVALID_OPERATION,
+                                    "RESEARCH_REMEDY_CHECKPOINT_MISMATCH",
+                                )
+                            action_limit = retained_admission.data["maximum_new_tool_actions"]
+                        elif closure_reason == "FEASIBILITY_UNAVAILABLE":
+                            if (
+                                advisory_context is not None
+                                or record.limits.output_capacity_policy is None
+                            ):
+                                closure_reason = "FEASIBILITY_UNKNOWN"
+                            elif action_limit < 1:
+                                closure_reason = "FEASIBILITY_UNAFFORDABLE"
+                        if retained_admission is not None or (
+                            closure_reason == "FEASIBILITY_UNAVAILABLE" and action_limit > 0
+                        ):
+                            await self.sessions.event(
+                                principal,
+                                run_ref,
+                                retained_admission
+                                or ResearchEvent(
+                                    event_ref=run_ref + ":review-acquisition-admission",
+                                    actor="application",
+                                    kind="research.remedy.acquisition-admission",
+                                    occurred_at=utc_now(),
+                                    summary="One bounded acquisition opportunity; each operation "
+                                    "requires live sequence admission.",
+                                    data={
+                                        "original_review_ref": remedy.review_ref,
+                                        "maximum_new_tool_actions": action_limit,
+                                        "feasibility": "CONDITIONAL_PREDISPATCH_CHECK",
+                                    },
+                                ),
+                            )
+                            state.update(
+                                review_acquisition=True,
+                                review_acquisition_limit=action_limit,
+                                gap_recovery_used=True,
+                                gap_recovery_actions=0,
+                                gap_recovery_start_iteration=state["iteration"],
+                                gap_recovery_observation_refs=[o.observation_ref for o in sources],
+                                correction_sequence_counters=[
+                                    latest.snapshot.usage.model_calls,
+                                    latest.snapshot.usage.tool_calls,
+                                ],
+                                history=[
+                                    item.model_dump(mode="json") for item in next_history[-40:]
+                                ],
+                            )
+                            return StepResult(working_state=state)
                 state["review_remedy_closure"] = closure_reason
                 if record.snapshot.usage.steps >= record.limits.max_steps:
                     # Closing an inert route must not require a new Runtime step

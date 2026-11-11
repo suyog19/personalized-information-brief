@@ -82,7 +82,11 @@ def component_versions(start: StartRequest) -> dict[str, str]:
     result = dict(start.versions.capability_versions)
     # The remedy is opt-in only in the immutable optional snapshot. Never add it
     # to the strict Runtime root or infer it from current/default capabilities.
-    if {"research-review-remedy", "research-sequence-feasibility"} & result.keys():
+    if {
+        "research-review-remedy",
+        "research-sequence-feasibility",
+        "research-review-acquisition",
+    } & result.keys():
         raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED")
     if pinned is not None:
         # Validate the exact legacy snapshot shape as well as new admissions.
@@ -94,6 +98,21 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         sequence = (
             isinstance(pinned_versions, dict) and "research-sequence-feasibility" in pinned_versions
         )
+        acquisition = (
+            isinstance(pinned_versions, dict) and "research-review-acquisition" in pinned_versions
+        )
+        if (
+            acquisition
+            and isinstance(pinned_versions, dict)
+            and (
+                pinned_versions["research-review-acquisition"] != "v0.1"
+                or pinned_versions.get("research-review-remedy") != "v0.1"
+                or pinned_versions.get("research-sequence-feasibility") != "v0.1"
+            )
+        ):
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+            )
         if (
             sequence
             and isinstance(pinned_versions, dict)
@@ -133,6 +152,8 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 candidate_versions.pop("research-review-remedy")
             if sequence:
                 candidate_versions.pop("research-sequence-feasibility")
+            if acquisition:
+                candidate_versions.pop("research-review-acquisition")
             candidate = {
                 **pinned,
                 "versions": candidate_versions,
@@ -195,6 +216,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                     "research-correction-context",
                     "research-review-remedy",
                     "research-sequence-feasibility",
+                    "research-review-acquisition",
                 }
                 else admitted.enable_brief_composition
                 if key == "brief-source-rights-correction"
