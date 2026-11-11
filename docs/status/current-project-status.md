@@ -1,3 +1,11 @@
+**11 November 2026: #165 engineering validation.** ACTIVATE now requires an exact
+already-staged revision; ENROLL retains its explicit baseline import. Positive and
+negative tests, restored release-entrypoint checks, clock diagnostics and unchanged
+baseline comparisons are recorded in the [validation follow-up](../implementation/issue-165-validation.md).
+The latest actual Foundation jobs and owner review determine code merge readiness;
+cloud backup/control-store continuity remains required before live activation.
+No merge, deployment, source-policy activation or paid evaluation occurred.
+
 **10 November 2026: #165 Phase 2 source implementation.** The revised design was
 approved at `1c291d6`; additive migrations 0060/0061, immutable grant/policy versions,
 explicit operator activation, retirement versus revocation and independent restore

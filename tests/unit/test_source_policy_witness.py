@@ -63,6 +63,43 @@ def test_actual_durable_pending_survives_crash_boundaries(tmp_path, monkeypatch,
     asyncio.run(scenario())
 
 
+def test_failure_before_durable_prepare_keeps_verified_legacy_head(tmp_path, monkeypatch):
+    async def scenario():
+        service, repo, witness, policy = install(tmp_path)
+
+        def interrupted(transition):
+            raise PolicyUnavailable("Synthetic failure before durable prepare")
+
+        monkeypatch.setattr(witness, "prepare", interrupted)
+        with pytest.raises(PolicyUnavailable):
+            await enroll(service, policy)
+        assert witness.pending() is None and repo.transitions == {} and repo.state is None
+        assert await service.read() is None  # Explicit verified genesis, not an inferred reset.
+
+    asyncio.run(scenario())
+
+
+def test_lost_ack_after_complete_external_commit_retries_exact_receipt(tmp_path, monkeypatch):
+    async def scenario():
+        service, repo, witness, policy = install(tmp_path)
+        commit = witness.committed
+
+        def lost_ack(transition):
+            commit(transition)
+            raise PolicyUnavailable("Synthetic lost acknowledgement after complete commit")
+
+        monkeypatch.setattr(witness, "committed", lost_ack)
+        with pytest.raises(PolicyUnavailable):
+            await enroll(service, policy)
+        assert witness.pending() is None and (await service.read()).epoch == 1
+        expected = tuple(repo.transitions.values())[0]
+        monkeypatch.undo()
+        assert await enroll(service, policy) == expected
+        assert len(repo.transitions) == len(witness.history()) == 1
+
+    asyncio.run(scenario())
+
+
 @pytest.mark.parametrize(
     "damage", ["missing_head", "wrong_store", "corrupt_archive", "unsafe_permissions", "symlink"]
 )

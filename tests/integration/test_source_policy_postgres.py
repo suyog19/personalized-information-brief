@@ -4,6 +4,7 @@ import asyncio
 import os
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from uuid import uuid4
 
@@ -108,6 +109,59 @@ async def installed(db, tmp_path):
     )
 
 
+async def assert_restored_authority_fences_release(service, config, path):
+    """Real restored SQL/witness authority gates each application entry before content I/O."""
+    from pib.application.capabilities import CapabilitySettings
+    from pib.application.services.briefs import BriefApplicationService
+    from pib.application.source_policy import SourcePolicyAccess
+    from pib.application.world import WorldKnowledge
+    from pib.bootstrap.research import AuthorizedResearchTools
+    from pib.core.errors import ErrorCategory
+    from pib.tools.models import ToolRequest
+
+    path.write_text(config.model_dump_json())
+    provider, sessions = AsyncMock(), AsyncMock()
+    tools = AuthorizedResearchTools(
+        provider, sessions, path, config, source_policy=SourcePolicyAccess(service)
+    )
+    brief_repository = SimpleNamespace(revoke=AsyncMock())
+    briefs = BriefApplicationService(None, brief_repository, None, tools)
+    # Content/repository fixtures are deliberately unreachable: the real authority
+    # must fail before disclosing context, inspecting a URL or changing a brief.
+    brief = SimpleNamespace(expires_at=config.program.expires_at)
+    world_repository = SimpleNamespace(
+        source_runs=AsyncMock(return_value=("synthetic-retained-run",)),
+        tracking_ref=AsyncMock(return_value="synthetic-tracking"),
+    )
+    authorization = SimpleNamespace(authorize=AsyncMock(return_value=SimpleNamespace(allowed=True)))
+    world = WorldKnowledge(world_repository, authorization, tools)
+    settings = CapabilitySettings(
+        allow_fetch_all_public=True, allow_inspect_all_public=True, allow_store_all_public=True
+    )
+    for operation in (
+        lambda: tools.refresh(),
+        lambda: tools.source_access(settings),
+        lambda: tools.execute(
+            ToolRequest(
+                operation_ref="synthetic:restore-source",
+                tool_name="research.inspect",
+                tool_version="v0.1",
+                arguments={"url": "https://source.example/doc"},
+            )
+        ),
+        lambda: tools.revalidate_evidence(ADMIN, "synthetic-retained-run"),
+        lambda: briefs._live(ADMIN, brief),
+        lambda: world.revalidate_run(ADMIN, "synthetic-derived-run"),
+    ):
+        with pytest.raises(PortError) as error:
+            await operation()
+        assert error.value.error.category == ErrorCategory.PERSISTENCE_UNAVAILABLE
+    provider.execute.assert_not_awaited()
+    sessions.retained_record.assert_not_awaited()
+    brief_repository.revoke.assert_not_awaited()
+    return tools
+
+
 @pytest.mark.parametrize("restore", ["pre_enrollment", "pre_retirement", "pre_revocation"])
 def test_real_restore_fence_reconciliation_and_financial_identity(
     isolated_database, tmp_path, restore
@@ -170,8 +224,14 @@ def test_real_restore_fence_reconciliation_and_financial_identity(
             )
             with pytest.raises(PolicyUnavailable):
                 await reader.read()
+            tools = await assert_restored_authority_fences_release(
+                reader, config, tmp_path / "restored-configuration.json"
+            )
             await reader.reconcile(ADMIN)
             assert await reader.read() == expected
+            from pib.application.capabilities import CapabilitySettings
+
+            assert (await tools.source_access(CapabilitySettings())).readiness == "CURRENT"
             async with restored.transaction() as cx:
                 after = await (
                     await cx.execute("SELECT fingerprint,body FROM pii.research_programs")

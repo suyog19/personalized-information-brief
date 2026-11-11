@@ -347,6 +347,98 @@ def test_staged_target_does_not_confer_activation_authority(principal):
     run(scenario())
 
 
+def test_locator_hint_bound_does_not_truncate_active_permission_rules():
+    async def scenario():
+        service, repo, witness, policy = policy_fixture()
+        await enroll(service, policy)
+        grant = policy.rules[0].version.grant
+        rules = tuple(
+            SourceRule(
+                positive=True,
+                restrictions=True,
+                version=GrantVersion(
+                    grant_id=f"synthetic-added-{i}",
+                    revision=1,
+                    grant=grant.model_copy(
+                        update={
+                            "rights_ref": f"synthetic-added-{i}:v1",
+                            "host": f"source{i}.example",
+                        }
+                    ),
+                ),
+            )
+            for i in range(1, 100)
+        )
+        target = SourcePolicy(policy_id=policy.policy_id, revision=2, rules=(*policy.rules, *rules))
+        await service.stage(ADMIN, target)
+        await service.change(
+            ADMIN,
+            kind="ACTIVATE",
+            expected_epoch=1,
+            idempotency_key="large-manifest",
+            reason="All active rules remain operative beyond the model hint bound",
+            approval_ref="synthetic-source-policy-approval",
+            policy=target,
+        )
+        inspector = PublicSourceInspector(lambda: (), source_policy=SourcePolicyAccess(service))
+        permission = await inspector.operation_permission("https://source99.example/doc", "fetch")
+        assert permission.authorization_ref == "synthetic-added-99:v1"
+        assert len((await service.read()).policy.rules) == 100
+
+    run(scenario())
+
+
+def test_admin_retention_survives_flags_off_and_unrelated_positive_retirement():
+    async def scenario():
+        service, repo, witness, policy = policy_fixture()
+        await enroll(service, policy)
+        settings = SimpleNamespace(
+            current=AsyncMock(
+                return_value=CapabilitySettings(
+                    version=7,
+                    allow_fetch_all_public=True,
+                    allow_inspect_all_public=True,
+                    allow_store_all_public=True,
+                )
+            )
+        )
+        inspector = PublicSourceInspector(
+            lambda: (), source_policy=SourcePolicyAccess(service), capabilities=settings
+        )
+        url = "https://unlisted.example/doc"
+        permissions = tuple(
+            [
+                await inspector.operation_permission(url, operation)
+                for operation in ("fetch", "inspect", "store")
+            ]
+        )
+        settings.current.return_value = CapabilitySettings(version=8)
+        target = SourcePolicy(policy_id=policy.policy_id, revision=2)
+        await service.stage(ADMIN, target)
+        await service.change(
+            ADMIN,
+            kind="ACTIVATE",
+            expected_epoch=1,
+            idempotency_key="retire-unrelated",
+            reason="Retirement does not relabel original Admin retention",
+            approval_ref="synthetic-source-policy-approval",
+            policy=target,
+        )
+        original = permissions[-1]
+        inspector.retained_permission(
+            url, original.authorization_ref, display=False, permissions=permissions
+        )
+        assert original.basis == "ADMIN_PUBLIC" and original.source_policy.epoch == 1
+        with pytest.raises(SourceDenied):
+            inspector.retained_permission(
+                url, original.authorization_ref, display=True, permissions=permissions
+            )
+        with pytest.raises(SourceDenied):
+            await inspector.operation_permission(url, "store")
+
+    run(scenario())
+
+
 def test_retirement_preserves_negative_bits_and_expired_original_deadline():
     async def scenario():
         service, repo, witness, policy = policy_fixture()

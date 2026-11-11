@@ -1,5 +1,9 @@
 # Issue #165 Phase 2 implementation evidence
 
+**11 November follow-up:** [engineering validation and failure reconciliation](issue-165-validation.md)
+records the staged-activation correction, baseline comparisons and expanded scenario
+coverage. Original results below remain historical evidence.
+
 Recorded 10 November 2026. Baseline: `14698431a3d81fec86c6d4aba76a15c85039f92f`.
 Design checkpoint: `1c291d6dc6625afc584523d761e18580a1dbe6af`, approved by the
 [owner's follow-up review](https://github.com/suyog19/personalized-information-brief/pull/166#pullrequestreview-5843554067)
