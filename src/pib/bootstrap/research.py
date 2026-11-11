@@ -10,7 +10,14 @@ from pathlib import Path
 from typing import Literal
 
 from psycopg.types.json import Jsonb
-from pydantic import Field, JsonValue, ValidationError, field_validator, model_validator
+from pydantic import (
+    AwareDatetime,
+    Field,
+    JsonValue,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 
 from pib.adapters.model.provider_control import DatabaseControlledModel
 from pib.adapters.postgres.attention import PostgresAttentionRepository
@@ -89,7 +96,24 @@ from pib.tools.source_policy import (
 )
 
 
+class DevRecoveryAdmission(Contract):
+    """Operator-configured DEV programme opt-in; never accepts a user API flag."""
+
+    version: Literal["dev-recovery-admission-v0.1"] = "dev-recovery-admission-v0.1"
+    approval_ref: str = Field(min_length=1, max_length=512)
+    program_ref: str = Field(min_length=1, max_length=128)
+    program_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    expires_at: AwareDatetime
+    owners: tuple[Principal, ...] = Field(min_length=1, max_length=5)
+
+    def permits(self, principal: Principal) -> bool:
+        return self.expires_at > utc_now() and principal in self.owners
+
+
 class ResearchConfiguration(Contract):
+    dev_recovery: DevRecoveryAdmission | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     source_policy: SourcePolicyAuthority | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -118,6 +142,21 @@ class ResearchConfiguration(Contract):
 
     @model_validator(mode="after")
     def capacity_binding(self) -> "ResearchConfiguration":
+        if self.dev_recovery is not None and (
+            self.dev_recovery.program_ref != self.program.program_ref
+            or self.dev_recovery.program_fingerprint
+            != fingerprint(self.program.model_dump(mode="json"))
+            or self.dev_recovery.expires_at > self.program.expires_at
+            or self.program.limits.output_capacity_policy is None
+            or any(
+                profile.max_output_tokens > self.program.limits.max_output_tokens
+                for name in type(self.program.limits.output_capacity_policy).model_fields
+                if name != "version"
+                for profile in (self.program.limits.output_capacity_policy.profile(name),)
+            )
+            or self.program.stage != "DEVELOPMENT"
+        ):
+            raise ValueError("DEV recovery requires the exact finite development programme")
         if self.token_capacity is not None:
             self.token_capacity.limits_for(self.program)
         if self.source_policy is not None and (
@@ -196,6 +235,23 @@ def load_research_configuration(path: Path) -> ResearchConfiguration:
     if path.stat().st_size > 131072:
         raise ValueError("Research configuration exceeds the deployment bound")
     return ResearchConfiguration.model_validate_json(path.read_text(encoding="utf-8"))
+
+
+def configured_research_capabilities(configuration: ResearchConfiguration) -> dict[str, JsonValue]:
+    snapshot = research_capability_snapshot()
+    if configuration.dev_recovery is not None:
+        if os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") != "DEV":
+            raise ValueError("DEV recovery admission requires explicit DEV environment")
+        optional = snapshot["versions"]
+        assert isinstance(optional, dict)
+        optional.update(
+            {
+                "research-review-remedy": "v0.1",
+                "research-sequence-feasibility": "v0.1",
+                "research-review-acquisition": "v0.1",
+            }
+        )
+    return snapshot
 
 
 def source_policy_control(
@@ -921,6 +977,8 @@ def compose_research(
         telemetry=application.telemetry,
     )
     application.runtime.register_execution_service(versions.agent_definition, runtime)
+    recovery = configuration.dev_recovery
+    snapshot = configured_research_capabilities(configuration)
     service = ResearchApplicationService(
         tracking=PostgresTrackingRepository(application.database),
         canonical=PostgresCanonicalIntentRepository(application.database),
@@ -932,7 +990,8 @@ def compose_research(
         token_capacity=configuration.token_capacity,
         capabilities=PostgresCapabilities(application.database),
         versions=versions,
-        research_capabilities=research_capability_snapshot(),
+        research_capabilities=snapshot,
+        admission_check=recovery.permits if recovery is not None else None,
         briefs=BriefApplicationService(
             PostgresTrackingRepository(application.database),
             PostgresFinalBriefs(application.database),

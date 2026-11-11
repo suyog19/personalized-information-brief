@@ -62,8 +62,12 @@ jobs:
       - run: python -m pip install -e '.[dev,openai,runtime,iam]'
       - name: Prepare native Linux TEST permission checks
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends acl
+          if ! command -v setfacl >/dev/null || ! command -v getfacl >/dev/null; then
+            sudo timeout 90s apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update -qq
+            sudo timeout 60s apt-get install -y --no-install-recommends acl
+          fi
+          setfacl --version
+          getfacl --version
       - run: python scripts/verify.py fast --part python
       - name: Packaging compatibility (FULL only; built once)
         if: needs.scope.outputs.full == 'true'
