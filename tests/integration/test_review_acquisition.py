@@ -17,11 +17,35 @@ DSN = os.environ.get("PIB_TEST_POSTGRES_DSN")
 pytestmark = pytest.mark.skipif(not DSN, reason="isolated PostgreSQL required")
 
 
-async def start(path, scenario, *, tool_allocation=None):
+@pytest.fixture(autouse=True)
+def ordered_fixture_events(monkeypatch):
+    """Keep synthetic chronology ordered even when a local VM adjusts wall time."""
+    from datetime import timedelta
+
+    from pib.bootstrap import research_execution
+
+    clock = research_execution.utc_now
+    previous = None
+
+    def now():
+        nonlocal previous
+        actual = clock()
+        previous = max(actual, previous + timedelta(microseconds=1)) if previous else actual
+        return previous
+
+    monkeypatch.setattr(research_execution, "utc_now", now)
+
+
+async def start(path, scenario, *, tool_allocation=None, qualified_gap=False, composition=False):
     owner = Principal(user_id="runtime-test:" + uuid4().hex)
     stored = (await setup(principal=owner))[4]
     app, research, program, service, calls, grants = acquisition_application(
-        DSN, path, scenario, tool_allocation=tool_allocation
+        DSN,
+        path,
+        scenario,
+        tool_allocation=tool_allocation,
+        qualified_gap=qualified_gap,
+        composition=composition,
     )
     await install(app, program)
     await set_capabilities(
@@ -29,7 +53,7 @@ async def start(path, scenario, *, tool_allocation=None):
         allow_fetch_all_public=True,
         allow_inspect_all_public=True,
         allow_store_all_public=True,
-        enable_brief_composition=scenario == "composition",
+        enable_brief_composition=composition or scenario == "composition",
         enable_attention_intelligence=False,
         enable_world_knowledge=False,
     )
@@ -65,10 +89,11 @@ async def start(path, scenario, *, tool_allocation=None):
         "composition",
     ],
 )
-def test_bounded_acquisition_and_fresh_review(tmp_path, scenario):
+@pytest.mark.parametrize("qualified_gap", [False, True])
+def test_bounded_acquisition_and_fresh_review(tmp_path, scenario, qualified_gap):
     async def exercise():
         owner, app, research, service, launch, calls, _ = await start(
-            tmp_path / "research.json", scenario
+            tmp_path / "research.json", scenario, qualified_gap=qualified_gap
         )
         repo = service.repository
         original = None
@@ -129,7 +154,7 @@ def test_bounded_acquisition_and_fresh_review(tmp_path, scenario):
             )
         else:
             assert completion.model_dump(mode="json") == original
-            assert completion.disposition == "WITHHELD"
+            assert completion.disposition == ("QUALIFIED" if qualified_gap else "WITHHELD")
         financial = await research.sessions.financial_status(owner, launch.admission.run_ref)
         assert financial.exact_settlement_complete and financial.unresolved_operation_count == 0
         if scenario in {"accept", "qualify", "reject", "unhelpful", "parallel"}:
@@ -177,6 +202,126 @@ async def at_acquisition(owner, service, launch):
         assert current.snapshot.status not in {"FAILED", "COMPLETED"}, current.snapshot.error
         await service.advance(launch.start.agent_run_id)
     raise AssertionError("acquisition checkpoint not reached")
+
+
+@pytest.mark.parametrize("scenario,cold", [("no-lead", False), ("stop", False), ("stop", True)])
+def test_qualified_baseline_still_passes_composer_fidelity_and_cold_receipt_replay(
+    tmp_path, monkeypatch, scenario, cold
+):
+    import asyncio
+
+    from pib.persistence.research_execution import ResearchToolAllocation
+
+    async def exercise():
+        owner, app, research, service, launch, calls, _ = await start(
+            tmp_path / "research.json",
+            scenario,
+            qualified_gap=True,
+            composition=True,
+            tool_allocation=ResearchToolAllocation(initial_tool_calls=2, recovery_tool_calls=1),
+        )
+        event = research.sessions.event
+        interrupted = False
+
+        async def crash(principal, run_ref, value):
+            nonlocal interrupted
+            retained = await event(principal, run_ref, value)
+            if cold and not interrupted and value.kind == "brief.composition.completed":
+                interrupted = True
+                raise asyncio.CancelledError()
+            return retained
+
+        monkeypatch.setattr(research.sessions, "event", crash)
+        for _ in range(14):
+            current = await service.repository.get(owner, launch.start.agent_run_id)
+            if current.snapshot.status in {"FAILED", "COMPLETED"}:
+                break
+            try:
+                await service.advance(launch.start.agent_run_id)
+            except asyncio.CancelledError:
+                assert cold and interrupted
+                monkeypatch.setattr(research.sessions, "event", event)
+                repo = PostgresRuntimeRepository(app.database, launch.start.versions)
+                repo.source_check = service.repository.source_check
+                service.repository = service.execution.operations = repo
+        final = await service.repository.get(owner, launch.start.agent_run_id)
+        assert final.snapshot.status == "COMPLETED", (
+            final.snapshot.error,
+            service.fixture_failures,
+        )
+        assert interrupted == cold
+        original = final.working_state["correction_original"]
+        completion = await research.sessions.completion(owner, launch.admission.run_ref)
+        assert completion.model_dump(mode="json") == original
+        assert completion.disposition == "QUALIFIED"
+        assert final.working_state["gap_recovery_used"]
+        assert final.snapshot.usage.tool_calls == 2 and SECOND not in calls
+        original_calls = final.working_state["review_remedy"]["model_calls"]
+        assert final.snapshot.usage.model_calls == original_calls + 2 + int(scenario == "stop")
+        events = await research.sessions.events(owner, launch.admission.run_ref)
+        published = [e for e in events if e["kind"] == "brief.publication.completed"]
+        assert published[-1]["data"]["disposition"] == "PUBLISHED", events
+        assert sum(e["kind"] == "evaluation.started" for e in events) == 1
+        async with app.database.transaction() as cx:
+            counts = await (
+                await cx.execute(
+                    "SELECT operation_ref,count(*) n FROM pii.test_integrated_research_calls "
+                    "WHERE operation_ref IN "
+                    "(SELECT operation_ref FROM pii.operations WHERE run_id=%s) "
+                    "GROUP BY operation_ref",
+                    (launch.start.agent_run_id,),
+                )
+            ).fetchall()
+        assert counts and all(row["n"] == 1 for row in counts)
+        assert (
+            await research.sessions.financial_status(owner, launch.admission.run_ref)
+        ).exact_settlement_complete
+
+    run(exercise())
+
+
+def test_qualified_no_admission_finishes_inside_last_runtime_step(tmp_path):
+    async def exercise():
+        owner, _, research, service, launch, _, _ = await start(
+            tmp_path / "research.json", "no-lead", qualified_gap=True, composition=True
+        )
+        for _ in range(4):
+            current = await service.repository.get(owner, launch.start.agent_run_id)
+            if current.working_state["iteration"] == 2:
+                break
+            await service.advance(launch.start.agent_run_id)
+        assert current.working_state["iteration"] == 2
+        # A synthetic consumed-step prefix, keeping the immutable admitted limits.
+        updated = current.model_copy(
+            update={
+                "snapshot": current.snapshot.model_copy(
+                    update={
+                        "revision": current.snapshot.revision + 1,
+                        "usage": current.snapshot.usage.model_copy(
+                            update={"steps": current.limits.max_steps - 1}
+                        ),
+                    }
+                )
+            }
+        )
+        await service.repository.checkpoint(updated, current.snapshot.revision)
+        await service.advance(launch.start.agent_run_id)
+        final = await service.repository.get(owner, launch.start.agent_run_id)
+        assert final.snapshot.status == "COMPLETED", (
+            final.snapshot.error,
+            service.fixture_failures,
+        )
+        assert final.snapshot.usage.steps == current.limits.max_steps
+        assert (
+            await research.sessions.completion(owner, launch.admission.run_ref)
+        ).disposition == "QUALIFIED"
+        events = await research.sessions.events(owner, launch.admission.run_ref)
+        assert any(
+            e["kind"] == "brief.publication.completed" and e["data"]["disposition"] == "PUBLISHED"
+            for e in events
+        )
+
+    run(exercise())
 
 
 def test_retained_evidence_correction_under_acquisition_pin_never_fetches(tmp_path):
@@ -227,7 +372,10 @@ def test_retained_evidence_correction_under_acquisition_pin_never_fetches(tmp_pa
         "tampered-review",
     ],
 )
-def test_changed_authority_and_finance_never_dispatches_acquisition(tmp_path, reason):
+@pytest.mark.parametrize("qualified_gap", [False, True])
+def test_changed_authority_and_finance_never_dispatches_acquisition(
+    tmp_path, reason, qualified_gap
+):
     from datetime import UTC, datetime, timedelta
 
     from pib.runtime.records import RuntimeOperationRecord
@@ -235,7 +383,7 @@ def test_changed_authority_and_finance_never_dispatches_acquisition(tmp_path, re
 
     async def exercise():
         owner, app, research, service, launch, calls, grants = await start(
-            tmp_path / "research.json", "accept"
+            tmp_path / "research.json", "accept", qualified_gap=qualified_gap
         )
         current = await at_acquisition(owner, service, launch)
         before_calls = len(calls)
@@ -366,12 +514,13 @@ def test_changed_authority_and_finance_never_dispatches_acquisition(tmp_path, re
 
 
 @pytest.mark.parametrize("boundary", ["source", "synthesis", "review", "admission"])
-def test_cold_resume_reuses_exact_paid_receipts(tmp_path, monkeypatch, boundary):
+@pytest.mark.parametrize("qualified_gap", [False, True])
+def test_cold_resume_reuses_exact_paid_receipts(tmp_path, monkeypatch, boundary, qualified_gap):
     import asyncio
 
     async def exercise():
         owner, app, research, service, launch, calls, _ = await start(
-            tmp_path / "research.json", "accept"
+            tmp_path / "research.json", "accept", qualified_gap=qualified_gap
         )
         if boundary != "admission":
             await at_acquisition(owner, service, launch)
@@ -458,12 +607,15 @@ def test_cold_resume_reuses_exact_paid_receipts(tmp_path, monkeypatch, boundary)
 
 
 @pytest.mark.parametrize("when", ["before-decision", "after-decision"])
-def test_concurrent_programme_spend_is_rechecked_without_releasing_obligations(tmp_path, when):
+@pytest.mark.parametrize("qualified_gap", [False, True])
+def test_concurrent_programme_spend_is_rechecked_without_releasing_obligations(
+    tmp_path, when, qualified_gap
+):
     from tests.integration.test_integrated_research_storage import integrated_fixture
 
     async def exercise():
         owner, _, research, service, launch, calls, _ = await start(
-            tmp_path / "research.json", "accept"
+            tmp_path / "research.json", "accept", qualified_gap=qualified_gap
         )
         initial = await at_acquisition(owner, service, launch)
         other_values, other_sessions, other_launch, *_ = await integrated_fixture(launch.program)
@@ -508,14 +660,19 @@ def test_concurrent_programme_spend_is_rechecked_without_releasing_obligations(t
 
 
 @pytest.mark.parametrize("change", ["restriction", "configuration", "retention"])
-def test_new_evidence_cannot_publish_after_current_authority_changes(tmp_path, change):
+@pytest.mark.parametrize("qualified_gap", [False, True])
+def test_new_evidence_cannot_publish_after_current_authority_changes(
+    tmp_path, change, qualified_gap
+):
     from datetime import UTC, datetime, timedelta
 
     from tests.unit.test_research_source_tools import source_grant
 
     async def exercise():
         path = tmp_path / "research.json"
-        owner, app, research, service, launch, calls, grants = await start(path, "accept")
+        owner, app, research, service, launch, calls, grants = await start(
+            path, "accept", qualified_gap=qualified_gap
+        )
         await at_acquisition(owner, service, launch)
         await service.advance(launch.start.agent_run_id)
         current = await service.repository.get(owner, launch.start.agent_run_id)

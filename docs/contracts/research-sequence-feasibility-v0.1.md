@@ -1,3 +1,5 @@
+**Qualified integration (12 November 2026).** Explicit [gap-recovery v0.3](qualified-gap-recovery-v0.3.md) supplies a complete bounded qualified acquisition plan through the existing #168/#169 machinery. Historical v0.2 qualified paths still return UNKNOWN; no UNKNOWN guard is removed from an unprofiled or unbound path.
+
 **Optional tool allocation (11 November 2026).** A programme's `research-tool-allocation-v0.1` fixes initial and recovery tool quotas summing to the global limit. Before initial tool claims, the existing `RemainingSequence` resource primitive protects the recovery tool-count remainder atomically. Its zero model/token/cost tail is only a phase quota and never a claim that the complete recovery journey is financially feasible. Once recovery is genuinely admitted, the complete #169 envelope below still applies without pruning enabled branches. Existing records without allocation retain their original semantics; exact programme/runtime pins and paid receipts remain unchanged on replay.
 
 # Research sequence feasibility v0.1

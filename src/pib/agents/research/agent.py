@@ -232,6 +232,30 @@ because it was offered. Summarize actual use/rejection without private reasoning
 """
 
 
+LOCATOR_GUIDANCE = """
+Source locator judgment v0.1: distinguish exact URLs supplied by the user or observed
+in retained source material from authorized discovery/navigation candidates and from
+hypothetical URLs generated from memory. None of these is evidence or source permission.
+Do not describe a guessed locator as an observed or discovered source. When its location
+is uncertain, prefer useful verification through existing authorized discovery or a
+known entrypoint/navigation link instead of guessing a path. Direct inspection of a
+known relevant original URL remains available; no search or source count is mandatory.
+An unsuccessful inspection establishes failure of that exact URL/request only. It does
+not establish absence of the document, answer or evidence across a source or domain.
+Consider distinct retained locators or another authorized tactic before abandoning a
+material requirement. Do not repeat a denied or failed request, invent an alias, infer
+content from titles, or spend an action when useful verification is unavailable.
+"""
+
+
+def locator_guidance(input: ResearchInput) -> str:
+    return LOCATOR_GUIDANCE if input.locator_judgment_version == "v0.1" else ""
+
+
+def locator_suffix(input: ResearchInput) -> str:
+    return "-locator-judgment-v0.1" if input.locator_judgment_version == "v0.1" else ""
+
+
 def research_input_json(input: ResearchInput, *, directory: bool = False) -> str:
     body = input.model_dump(mode="json")
     if input.gap_requirement_refs is not None:
@@ -590,6 +614,7 @@ class ResearchAgent:
                 operation_ref=operation_ref,
                 instructions=DECISION_INSTRUCTIONS
                 + RESEARCH_GUIDANCE
+                + locator_guidance(input)
                 + RESEARCH_CONTRADICTION_GUIDANCE
                 + inspection_feedback_guidance(input)
                 + pdf_inspection_guidance(input)
@@ -610,7 +635,8 @@ class ResearchAgent:
                 + ("-personalization-v0.1" if input.advisory else "")
                 + ("-focused-v0.1" if input.focused_scope else "")
                 + ("-curated-directory-v0.2" if input.curated_sources is not None else "")
-                + gap_recovery_suffix(input),
+                + gap_recovery_suffix(input)
+                + locator_suffix(input),
                 output_schema_version=(
                     "research-decision-directory-gap-v0.3"
                     if input.curated_sources is not None
@@ -724,6 +750,7 @@ class ResearchAgent:
                     )
                     + (GUIDANCE if input.advisory else "")
                     + RESEARCH_GUIDANCE
+                    + locator_guidance(input)
                     + RESEARCH_CONTRADICTION_GUIDANCE
                     + (
                         " Copy every supporting excerpt as an exact continuous substring of its "
@@ -812,6 +839,7 @@ class ResearchAgent:
                         else ""
                     )
                     + gap_recovery_suffix(input)
+                    + locator_suffix(input)
                     + ("-pdf-inspection-v0.1" if pdf_inspection_guidance(input) else "")
                     + (
                         f"-inspection-feedback-{input.inspection_feedback_version}"

@@ -1,3 +1,5 @@
+**Qualified extension:** only explicit [gap-recovery v0.3](qualified-gap-recovery-v0.3.md) additionally permits eligible QUALIFIED/PARTIAL originals to use the same checkpoint and acquisition controls. The historical v0.1 classifier behavior without this opt-in and all WITHHELD vetoes remain intact.
+
 # Research review remedy v0.1 — optional bounded recovery
 
 Phase 2B adds the explicit `research-review-acquisition:v0.1` optional pin below.

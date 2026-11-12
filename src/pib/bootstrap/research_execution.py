@@ -1388,6 +1388,10 @@ class ResearchExecution:
                 if launch is None:
                     raise
                 if component_versions(launch.start).get("research-sequence-feasibility") == "v0.1":
+                    if component_versions(launch.start).get(
+                        "research-evidence-gap-recovery"
+                    ) == "v0.3" and record.working_state.get("gap_recovery_declined"):
+                        raise  # A finishing refusal cannot reopen closed qualified recovery.
                     getter = getattr(self.operations, "get", None)
                     safe = getattr(self.operations, "authority_wait_safe", None)
                     if (
@@ -1443,6 +1447,7 @@ class ResearchExecution:
         allocation = pinned_allocation if launch.focused_scope is None else None
         remedy_enabled = optional_versions.get("research-review-remedy") == "v0.1"
         acquisition_enabled = optional_versions.get("research-review-acquisition") == "v0.1"
+        qualified_gap_enabled = optional_versions.get("research-evidence-gap-recovery") == "v0.3"
         acquisition_event = getattr(self.sessions, "recorded_event", None)
         acquisition_permission = getattr(self.tools, "inspection_available", None)
         review_acquisition = working.get("review_acquisition") is True
@@ -1585,6 +1590,43 @@ class ResearchExecution:
                     ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_HISTORY_EXPIRED_OR_CHANGED"
                 )
 
+        async def retain_qualified_baseline(original: ResearchCompletion, reason: str) -> None:
+            # A known decision may have settled, but never conceal an acquisition,
+            # new judgment, or uncertain operation behind the old partial result.
+            assert retained_remedy is not None
+            getter = getattr(self.operations, "get", None)
+            safe = getattr(self.operations, "authority_wait_safe", None)
+            lookup = getattr(self.operations, "operation", None)
+            if getter is None or safe is None or lookup is None:
+                raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CLOSURE_UNSAFE")
+            current = await getter(principal, record.snapshot.agent_run_id)
+            financial = await self.sessions.financial_status(principal, run_ref)
+            if (
+                not await safe(principal, record.snapshot.agent_run_id)
+                or current.snapshot.usage.tool_calls != retained_remedy.tool_calls
+                or current.snapshot.usage.reserved_tokens
+                or current.snapshot.usage.reserved_cost_usd
+                or financial.unresolved_operation_count
+                or financial.unsettled_operation_count
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CLOSURE_UNSAFE")
+            for suffix in (
+                ":propose",
+                ":propose:reference-repair:1",
+                ":review",
+                ":review:audit-repair:1",
+            ):
+                ref = run_ref + ":" + self.step_identity(record) + suffix
+                if await lookup(principal, record.snapshot.agent_run_id, ref) is not None:
+                    raise fail(ErrorCategory.INVALID_OPERATION, "GAP_BASELINE_JUDGMENT_EXISTS")
+            working.update(
+                gap_recovery_declined=reason,
+                gap_recovery_original=original.model_dump(mode="json"),
+                gap_recovery_observation_refs=list(retained_remedy.observation_refs),
+                gap_recovery_used=True,
+            )
+            working.setdefault("gap_recovery_actions", 0)
+
         await context_check()
         # A publication committed before a Runtime checkpoint is safe to recover.
         await self.tools.revalidate_evidence(principal, run_ref)
@@ -1599,6 +1641,7 @@ class ResearchExecution:
         await gate.check()
         if retained_remedy is not None:
             remedy_original = ResearchCompletion.model_validate(working["correction_original"])
+            qualified_origin = qualified_gap_enabled and remedy_original.disposition == "QUALIFIED"
             actual_sources = await self.sessions.observations(principal, run_ref)
             if review_acquisition:
                 # New evidence may have committed before the Runtime checkpoint.
@@ -1615,11 +1658,12 @@ class ResearchExecution:
                 revisions=retained_remedy.revisions,
                 gap_used=retained_remedy.gap_used,
                 focused=retained_remedy.focused,
+                qualified_gap=qualified_gap_enabled,
             )
             if (
                 remedy_original.proposal.outcome.run_ref != run_ref
-                or remedy_original.disposition != "WITHHELD"
-                or remedy_original.review.publication_disposition != "WITHHELD"
+                or remedy_original.disposition != ("QUALIFIED" if qualified_origin else "WITHHELD")
+                or remedy_original.review.publication_disposition != remedy_original.disposition
                 or retained_remedy.original_fingerprint
                 != remedy_fingerprint(remedy_original.model_dump(mode="json"))
                 or retained_remedy.focused != (launch.focused_scope is not None)
@@ -1717,7 +1761,10 @@ class ResearchExecution:
                             actor="application",
                             kind="research.remedy.closed",
                             occurred_at=utc_now(),
-                            summary="Bounded acquisition closed without new evidence; "
+                            summary="Acquisition closed; original partial and "
+                            "known receipts retained."
+                            if qualified_origin
+                            else "Bounded acquisition closed without new evidence; "
                             "original veto retained.",
                             data={
                                 "reason": working["review_acquisition_closed"],
@@ -1734,10 +1781,34 @@ class ResearchExecution:
                             ErrorCategory.RESOURCE_LIMIT_REACHED,
                             "RESEARCH_ACQUISITION_NO_NEW_EVIDENCE",
                         )
-                    await self.sessions.finish(principal, run_ref, original_intent, remedy_original)
-                    return StepResult(
-                        working_state=working, result_ref="research-result:" + run_ref
+                    if qualified_origin:
+                        await retain_qualified_baseline(
+                            remedy_original, str(working["review_acquisition_closed"])
+                        )
+                    else:
+                        await self.sessions.finish(
+                            principal, run_ref, original_intent, remedy_original
+                        )
+                        return StepResult(
+                            working_state=working, result_ref="research-result:" + run_ref
+                        )
+            elif qualified_origin:
+                closure = working.get("review_remedy_closure")
+                permitted = (
+                    {
+                        "NO_AUTHORIZED_LEAD",
+                        "SOURCE_PERMISSION_UNAVAILABLE",
+                        "FEASIBILITY_UNKNOWN",
+                        "FEASIBILITY_UNAFFORDABLE",
+                    }
+                    if expected_decision.route == "ACQUISITION_CANDIDATE"
+                    else {expected_decision.reason}
+                )
+                if closure not in permitted:
+                    raise fail(
+                        ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CHECKPOINT_MISMATCH"
                     )
+                await retain_qualified_baseline(remedy_original, str(closure))
             else:
                 # Phase 2A has no financial feasibility implementation or acquisition
                 # enable switch. This checkpoint can only close the original veto.
@@ -2030,7 +2101,8 @@ class ResearchExecution:
         )
         if gap_original is not None:
             if (
-                optional_versions.get("research-evidence-gap-recovery") not in {"v0.1", "v0.2"}
+                optional_versions.get("research-evidence-gap-recovery")
+                not in {"v0.1", "v0.2", "v0.3"}
                 or working.get("gap_recovery_used") is not True
                 or gap_original.proposal.outcome.run_ref != run_ref
                 or (not review_acquisition and not material_gaps(gap_original.review))
@@ -2228,6 +2300,9 @@ class ResearchExecution:
             for item in working.get("inspection_windows", [])
         )
         context = ResearchInput(
+            locator_judgment_version="v0.1"
+            if optional_versions.get("research-locator-judgment") == "v0.1"
+            else None,
             pdf_inspection_version="v0.1"
             if optional_versions.get("pdf-inspection") == "v0.1"
             else None,
@@ -2240,7 +2315,8 @@ class ResearchExecution:
                 if review_acquisition and retained_remedy is not None
                 else material_gap_references(gap_original.review)
             )
-            if gap_original and optional_versions.get("research-evidence-gap-recovery") == "v0.2"
+            if gap_original
+            and optional_versions.get("research-evidence-gap-recovery") in {"v0.2", "v0.3"}
             else None,
             gap_recovery_closure=GapRecoveryClosure.model_validate(working["gap_recovery_closure"])
             if working.get("gap_recovery_closure")
@@ -2452,6 +2528,7 @@ class ResearchExecution:
             )
         else:
             personal_model = guarded
+        qualified_baseline = qualified_gap_enabled and bool(working.get("gap_recovery_declined"))
         sequence = None
         acquisition_tool_cost = 0.0
         acquisition_bound_unknown = False
@@ -2499,10 +2576,19 @@ class ResearchExecution:
                 # reviewer-acquisition pin supplies a bounded executable envelope.
                 unknown=advisory_context is not None
                 or launch.focused_scope is not None
-                or (gap_original is not None and not review_acquisition)
+                or (gap_original is not None and not review_acquisition and not qualified_baseline)
                 or acquisition_bound_unknown,
-                acquisition_actions=remaining if review_acquisition else 0,
+                acquisition_actions=remaining
+                if review_acquisition and not qualified_baseline
+                else 0,
                 tool_cost_usd=acquisition_tool_cost,
+            )
+        if sequence is not None and qualified_baseline:
+            # No producer/review can execute when the exact original completion is retained.
+            # Attention evaluation and every other enabled finishing role remain.
+            sequence.finish_synthesis()
+            sequence.roles["evaluation"] -= 1 + int(
+                optional_versions.get("research-review-audit-repair") == "v0.1"
             )
         correction_review_pending = True
 
@@ -3018,7 +3104,10 @@ class ResearchExecution:
             decision = ResearchDecision(
                 action="finish",
                 skill="synthesis",
-                summary="Unpaid recovery admission refused; deliver the original independently "
+                summary="Recovery closed before acquisition; retain the original review and all "
+                "known receipts for normal publication checks."
+                if qualified_baseline
+                else "Unpaid recovery admission refused; deliver the original independently "
                 "reviewed qualified result with its original evidence.",
                 specializations=context.selected_specializations,
             )
@@ -3045,10 +3134,10 @@ class ResearchExecution:
             if decision.action == "inspect"
             else []
         )
-        if (
-            gap_original is not None
-            and optional_versions.get("research-evidence-gap-recovery") == "v0.2"
-        ):
+        if gap_original is not None and optional_versions.get("research-evidence-gap-recovery") in {
+            "v0.2",
+            "v0.3",
+        }:
             closure_reason = None
             if working.get("gap_recovery_declined"):
                 closure_reason = "ADMISSION_REFUSED"
@@ -3212,7 +3301,8 @@ class ResearchExecution:
                                 ),
                             }
                             if gap_original
-                            and optional_versions.get("research-evidence-gap-recovery") == "v0.2"
+                            and optional_versions.get("research-evidence-gap-recovery")
+                            in {"v0.2", "v0.3"}
                             else {}
                         ),
                     }
@@ -3220,7 +3310,7 @@ class ResearchExecution:
             ),
         )
         state: dict[str, Any] = dict(working)
-        if optional_versions.get("research-evidence-gap-recovery") in {"v0.1", "v0.2"}:
+        if optional_versions.get("research-evidence-gap-recovery") in {"v0.1", "v0.2", "v0.3"}:
             state["investigation_action_keys"] = list(
                 dict.fromkeys(
                     [
@@ -3690,7 +3780,7 @@ class ResearchExecution:
                 else tuple(next_history[-40:])
             }
         )
-        if review_acquisition:
+        if review_acquisition and not qualified_baseline:
             if {o.observation_ref for o in sources} == set(
                 working["gap_recovery_observation_refs"]
             ):
@@ -3903,7 +3993,15 @@ class ResearchExecution:
             remedy_enabled
             and retained_remedy is None
             and correction_feedback is None
-            and review.publication_disposition == "WITHHELD"
+            and (
+                review.publication_disposition == "WITHHELD"
+                or (
+                    qualified_gap_enabled
+                    and review.publication_disposition == "QUALIFIED"
+                    and material_gaps(review)
+                    and not state.get("gap_recovery_used")
+                )
+            )
         ):
             original = ResearchCompletion(
                 proposal=proposal,
@@ -3916,6 +4014,7 @@ class ResearchExecution:
                 revisions=int(state["review_attempts"]),
                 gap_used=bool(state.get("gap_recovery_used")),
                 focused=launch.focused_scope is not None,
+                qualified_gap=qualified_gap_enabled,
             )
             latest = record
             get_current = getattr(self.operations, "get", None)
@@ -4043,7 +4142,16 @@ class ResearchExecution:
                             )
                             return StepResult(working_state=state)
                 state["review_remedy_closure"] = closure_reason
-                if record.snapshot.usage.steps >= record.limits.max_steps:
+                if original.disposition == "QUALIFIED":
+                    # No acquisition was admitted. Preserve the same-step finishing
+                    # opportunity, including Composer/Fidelity, at the inclusive limit.
+                    return await self._research_step(
+                        record.model_copy(update={"working_state": state})
+                    )
+                if (
+                    record.snapshot.usage.steps >= record.limits.max_steps
+                    and original.disposition == "WITHHELD"
+                ):
                     # Closing an inert route must not require a new Runtime step
                     # beyond the inclusive allowance of this already admitted step.
                     await context_check()
@@ -4123,7 +4231,7 @@ class ResearchExecution:
                 ),
             )
         if (
-            optional_versions.get("research-evidence-gap-recovery") in {"v0.1", "v0.2"}
+            optional_versions.get("research-evidence-gap-recovery") in {"v0.1", "v0.2", "v0.3"}
             and not state.get("gap_recovery_used")
             and launch.focused_scope is None
             and correction_feedback is None
@@ -4217,7 +4325,8 @@ class ResearchExecution:
                     occurred_at=utc_now(),
                     summary=(
                         "Original qualified review retained without new acquisition or judgment."
-                        if optional_versions.get("research-evidence-gap-recovery") == "v0.2"
+                        if optional_versions.get("research-evidence-gap-recovery")
+                        in {"v0.2", "v0.3"}
                         else "Original qualified review retained after unpaid admission refusal."
                     )
                     if working.get("gap_recovery_declined")
