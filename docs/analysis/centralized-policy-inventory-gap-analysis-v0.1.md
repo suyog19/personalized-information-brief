@@ -1,17 +1,45 @@
-# PIB Existing Policy Inventory & Gap Analysis — v0.1
+# PIB Existing Policy Inventory & Gap Analysis - v0.2
 
-**Status:** Read-only static inventory and preliminary gap assessment; **not** an architecture decision or live-policy attestation.  
-**Date:** 12 November 2026  
-**Repository baseline:** `main` at [`4f5c0dce94b8fcb5833f1fd2b30e8b36f68b11e6`](https://github.com/suyog19/personalized-information-brief/tree/4f5c0dce94b8fcb5833f1fd2b30e8b36f68b11e6).  
-**Tracking:** [Epic #179](https://github.com/suyog19/personalized-information-brief/issues/179), requirements [draft PR #180](https://github.com/suyog19/personalized-information-brief/pull/180) (POL-001–POL-012).  
+**Status:** Revised bounded static inventory and evidence-backed gap assessment; **not** an architecture decision or live-policy attestation.
+**Date:** 12 November 2026
+**Repository baseline:** `main` at [`4f5c0dce94b8fcb5833f1fd2b30e8b36f68b11e6`](https://github.com/suyog19/personalized-information-brief/tree/4f5c0dce94b8fcb5833f1fd2b30e8b36f68b11e6).
+**Tracking:** [Epic #179](https://github.com/suyog19/personalized-information-brief/issues/179), requirements [draft PR #180](https://github.com/suyog19/personalized-information-brief/pull/180) (POL-001–POL-012).
 **Scope of access:** Repository code, SQL migrations, Admin UI and checked-in deployment/contract documentation **only**. No direct DEV PostgreSQL, running Admin APIs, protected research configuration, source-policy witness, cloud authority, file ledger, provider secrets, IAM session, historical original payloads, private run records or deployment shell was accessed. **No writes to applications, databases, environments or existing finances; no provider/LLM calls.** This document is a static census of known policy-related mechanisms, not a claim that each is installed or active in `pib-dev`.
+
+## Revision v0.2 - scope, change summary and navigation
+
+This revision addresses the independent [review](https://github.com/suyog19/personalized-information-brief/pull/181#issuecomment-6823888458) and [appendix](https://github.com/suyog19/personalized-information-brief/pull/181#issuecomment-6823884440). Both were read in full; findings were rechecked against the application tree, including nested financial wrappers, focused child sessions, privacy composition, schedule control, source-policy transitions and provider contract/API semantics.
+
+- [Complete bounded Attribute Register](policy-attribute-register-v0.2.md) and [Attribute CSV](policy-attribute-register-v0.2.csv): 114 classes plus 294 SQL column declarations (1,011 total register rows), exact field declarations/defaults/class validators, owner/scope/storage/confidentiality/enforcement/update/reload/history/test mapping; non-model controls and explicit exclusions.
+- [Charge Ownership & Financial Boundaries, Programme Lifecycle & Expiry, Requirements-to-Evidence and Review Resolution matrices](policy-evidence-matrices-v0.2.md): CF01-CF13, LC01-LC13, all POL-001-012 and F1-F11/P0-P2.
+- The original 21 families below are retained as an **overview**, not the attribute register or an assertion that every field is editable.
+
+**Revision separation:** main remains `4f5c0dce94b8fcb5833f1fd2b30e8b36f68b11e6`; #181 initially `4678d70b578e61a4e605b0ed825203368cb47625` differs only in this documentation. #180 requirements at `4965ccbd9e34c0de5a587d4266b5cbc2075948a0` are unchanged. The unrelated local `fix/terminal-financial-liability-review` tree and migration0062 are **excluded**. No application behavior has changed.
+
+### Material corrections to v0.1
+
+1. **Finance:** Programme SQL reservations, Runtime operations and inclusive local JSON charges can constrain the same provider bill. Ordinary Research uses P+R; shared/personalized/focused durable Research uses P+R+L, conversation adds whole-activity C, privacy calls use the independently composed privacy model. Presentation directly uses application.model and does not inherit the Intent run's gateway. Generic composition without L does not establish an installation-wide approved aggregate allowance. A separately approved historical composer evaluation uses SQLite and is outside integrated Programme credit.
+2. **Expiry:** Programme expiry also bounds grants, amendments, accepted plans, cancellation and evidence purge. Grant retirement is reversible selection; permanent revocation, purged content and terminal Runtime work cannot be revived by adding funds. Owner monitoring schedule reactivation is a separate existing function.
+3. **Scopes:** providers/active selector/capabilities/trace settings are installation-wide; an audit tenant label does not partition the settings. Source authority checks tenant; knowledge consent/generation is owner/tenant scoped.
+4. **Immutable vs mutable:** preserve immutable bodies/identities, mutable active heads, one-time NULL-to-known monetary settlement and lawful privacy/source purge separately. Pydantic frozen assignment is not deep collection immutability.
+5. **Caches/reload:** privacy has bounded owner/content decision and excerpt caches; skill controls reload; directory rereads compare a captured SHA; provider selector is uncached per attempt. File equality rechecks may disable work rather than adopt a new authority.
+6. **Provenance:** independent Research assessment and composer/Fidelity versions/input fingerprints/attempts are retained objects, not merely optional DEV traces. Positive IAM decision values are not universally retained. Exact historic reconstruction is limited by lawful erasure and legacy unknowns.
+7. **Provider discrepancy:** contract allows decimal budget up to 12 places; current API requires whole dollars; SQL retains historical fractional values. The applicable approved amendment is NOT VERIFIED; no contract/API change is made. Provider **final successful revalidation already defines attempt admission** and admitted work may finish across a selection change. Preserve that rule.
+8. **Requirements vs preference:** POL-006/011 require common ownership/resolution and exact attributable outcomes, not a chosen registry schema, universal policy-set ID, new service or particular cache implementation. Earlier prescriptive next-design suggestions are removed.
+
+Evidence for 7: [contract budget domain](https://github.com/suyog19/personalized-information-brief/blob/4f5c0dce94b8fcb5833f1fd2b30e8b36f68b11e6/docs/contracts/provider-administration-v0.1.md#L34-L35), [API](https://github.com/suyog19/personalized-information-brief/blob/4f5c0dce94b8fcb5833f1fd2b30e8b36f68b11e6/src/pib/application/provider_administration.py#L16-L33), [accepted attempt boundary](https://github.com/suyog19/personalized-information-brief/blob/4f5c0dce94b8fcb5833f1fd2b30e8b36f68b11e6/docs/contracts/llm-provider-selection-v0.1.md#L43-L65). Other corrections link exact source/enforcement/tests in the companion matrices.
+
+**Evidence standard:** IMPLEMENTED (static path), TEST PRESENT (inspected test exists), TEST PASSED (only an actually executed result), DOCUMENTED ONLY, NOT IMPLEMENTED and DEPLOYED NOT VERIFIED are distinct. No behavioral test pass or deployed effectiveness is claimed. Python3.11 is available but its pytest/Pydantic/runtime dependencies are absent; no dependencies installed or developer environment altered. Only standard-library structural/documentation checks run for this revision; results are recorded in the matrices.
+
+**Recommendation:** CONDITIONAL GO for owner review and subsequent architecture alternatives, subject to acceptance of this investigation scope and resolution of financial sharing/authority/editability questions. P2 runtime/deployment evidence remains open and is required before migration readiness or deployed effectiveness claims. No design, implementation, policy activation, funds, rights, semantic contract, deployment or merge is authorized by this inventory.
+
 
 ## 1. Executive findings
 
 1. **No single Policy Management capability exists.** Current authority is distributed across installed Research Programme records, protected configuration files and ledgers, live Admin settings, versioned source policy, run envelopes, security/rights services and environment composition.
 2. **Three Admin-managed setting families are already runtime-editable and PostgreSQL-persisted:** provider configuration + active LLM selection; nine application capability switches; and DEV LLM trace capture. They have optimistic versions and audit history. Replacing their edit screens or duplicating values would introduce regression risk.
 3. **A real source-policy lifecycle already exists in `main`**: immutable grant versions and policy revisions, an active programme binding, transitions, permanent revocation records and an independently retained witness. It supports stage/activate/revoke semantics and avoids rewriting the funded programme. The browser has no source-policy management page; the Admin API has GET and STAGE, whereas activation/enrollment/revocation require a separate authenticated operator coordinator. Enrollment and live deployment were **not** verified.
-4. **The current `ResearchProgram` is the principal obstruction to POL-001/POL-012.** It has a fixed `approved_budget_usd`, optional UAT reserve, a DEVELOPMENT/UAT `stage`, expiry, model/tariff and resource limits. The programme is stored with an immutable fingerprint; reserve checks compare the original body and deduct settled/reserved exposure from that fixed approved ceiling. There is no identified canonical append-only Programme funding-allocation/top-up table or general low-balance/suspension/resumption workflow in the inspected sources.
+4. **Current fixed funding, expiry/lifecycle coupling and absent funding checkpoint are material obstructions to POL-001/POL-012.** ResearchProgram has a fixed `approved_budget_usd`, optional UAT reserve, a DEVELOPMENT/UAT `stage`, expiry, model/tariff and resource limits. The programme is stored with an immutable fingerprint; reserve checks compare the original body and deduct settled/reserved exposure from that fixed approved ceiling. There is no identified canonical append-only Programme funding-allocation/top-up table or general low-balance/suspension/resumption workflow in the inspected sources.
 5. **Not every named policy should be editable Admin data.** IAM, consent/rights, source licence provenance, privacy/retention, independent publication review, model/prompt semantics and immutable receipts are separate authorities or versioned code/domain contracts. Central *visibility and attribution* must not imply Admin may fabricate or override them.
 6. **Historical attribution is already partly present but fragmented** across programme/launch fingerprints, runtime version envelopes/operations, source-operation policy stamps, Admin audit tables and DEV model traces. There is no unified effective-policy-set snapshot, decision-time policy reconstruction API, or general Admin transaction-policy view.
 7. **Some critical checks deliberately read authority at operation time,** including provider selection and source/funding guards. Replacing those with a potentially stale cache would weaken safety. Low-overhead immutable-body caching is plausible, but correct invalidation and authoritative safety checks require design.
@@ -27,7 +55,7 @@
 
 `pib-dev` must be audited independently **read-only** before any actual active-policy claim. Older 7–11 November documentation is historical, and the 11 November 2M-token/USD4 cloud material explicitly describes a candidate requiring separate deployment/acceptance.
 
-## 3. Attribute-level inventory — existing authority families
+## 3. Existing authority-family overview (expanded register linked above)
 
 In this table **storage** names current authority, not desired future destination. **Change** is the current general mechanism. **Attribution** identifies what is already retained and what is missing.
 
@@ -70,7 +98,7 @@ In this table **storage** names current authority, not desired future destinatio
 
 | Area | Primary tables | Current immutable history / caveat |
 | --- | --- | --- |
-| Programme and research finance | `research_programs`, `research_launches`, `research_budget_operations`, `research_uat_releases`, `research_events`, `research_source_permits` | Programme identity + launches protected; financial reservations/settlement preserved. No additive, general-purpose Programme allocation/top-up table identified. |
+| Programme and research finance | `research_programs`, `research_launches`, `research_budget_operations`, `research_uat_releases`, `research_events`, `research_source_permits` | Programme identity + launches protected; reservation identities and one-time settlement preserved; private artifacts remain subject to lawful purge. No additive, general-purpose Programme allocation/top-up table identified. |
 | Provider administration | `provider_administration`, `active_llm_configuration`, `operator_provider_control_audit`, `provider_credential_audit` | Mutable current rows with version and audit. `operator_provider_controls` is an earlier, distinct schema/operational history; avoid creating a *third* provider authority. |
 | Application capabilities | `admin_capabilities`, `admin_capability_audit` | Versioned mutable singleton; append-only before/after audit. |
 | Source policy | `source_grant_versions`, `source_policy_revisions`, `source_policy_bindings`, `source_policy_transitions`, `source_policy_revocations` | Genuine immutable revisions and independently witnessed head; serving role cannot activate/revoke. |
@@ -103,7 +131,10 @@ Frontend navigation is explicitly listed in [`web/src/Admin.tsx`](../../web/src/
 | Admin capabilities | Before/after audit snapshots by settings version; some downstream uses record settings version | Not a uniform reference on every relevant decision, especially before policy lifecycle rollout. |
 | Provider model selection | Provider/version rows and audit; model/provider in version envelopes; per-attempt revalidation | No assured complete per-operation reference to original provider Admin revision and dependent credential/approval status. |
 | DEV trace | Prompt/schema/version and response metadata, diagnostic payloads | Capture can fail, be disabled, withheld or expire; cannot be sole historical evidence store. |
-| Finance | Programme approval/body, immutable budget operations, settled and unresolved receipts | No top-up allocation IDs because continuous funding is not yet implemented. |
+| Independent review | assessment_ref/version, input fingerprint/time/disposition; optional isolation, quote reconciliation, sufficiency/focused/personalization/history fingerprints | Exact reviewed artifact lineage exists; it is not every consulted IAM/funding/Admin decision. See pinned core/research_review.py:108-158 in matrices. |
+| Composition / publication | composer/prompt/schema/Fidelity versions, input/attempt/provider/model/content or withholding; deterministic source-passage/application veto | Durable provenance subject to lawful retention; policy editing cannot bypass independent publication authority. See core/final_brief.py:246-337 and postgres/final_briefs.py:37-149. |
+| IAM / consent / privacy | External AuthorizationDecision carries allowed/policy_version/reason; owner consent revisions/generations and optional privacy logs/caches | Runtime ingress/tool paths do not universally persist successful decision values. Roles are transient; logs may expire. Unknown historic decision values must remain UNKNOWN; no reconstruction of erased secrets/private content. |
+| Finance | Programme approval/body, immutable reservation identity, monotonic settlement, settled and unresolved receipts | No top-up allocation IDs because continuous funding is not yet implemented. |
 
 ## 5. Requirements gap matrix
 
@@ -122,15 +153,15 @@ Frontend navigation is explicitly listed in [`web/src/Admin.tsx`](../../web/src/
 | **POL-009** Safe caching | **PARTIAL** | Some immutable run snapshots and in-memory provider eligibility projection; DB/current witness checks | No general version-aware cache or coherent invalidation protocol. Retain per-operation authoritative critical checks; test multi-worker, outages and revoked rights. |
 | **POL-010** No duplicated attributes | **PARTIAL** | Existing canonical Admin DB rows and routes are reusable | No consolidated attribute ownership/migration contract. Distinguish informational provider budget vs spend authority; avoid duplicate editors and authority sources. |
 | **POL-011** Historic tracing | **PARTIAL** | Run envelopes/receipts, source policy stamps, Admin audits, DEV trace | Unified run/operation effective revision attribution, reconstruction with exact values and finance allocations; explicit legacy unknowns and retention-aware access. |
-| **POL-012** Continuous Programme funding | **MISSING** | Fixed programme + reliable SQL reservation/settlement, narrow continuation amendments | Long-lived Programme independent of UAT/DEV campaign; approved append-only allocations, active balance, alerts, suspended admission, safe resumption without restart/new programme, old identity conservation. |
+| **POL-012** Continuous Programme funding | **MISSING** | Fixed programme + implemented SQL reservation/settlement (runtime efficacy unverified), narrow continuation amendments | Long-lived Programme independent of UAT/DEV campaign; approved append-only allocations, active balance, alerts, suspended admission, safe resumption without restart/new programme, old identity conservation. |
 
-## 6. Hardest engineering and migration gaps (ordered by prerequisite/risk, not implementation order)
+## 6. Current outcome gaps and preservation constraints (no design selected)
 
-**G-01 — Programme identity vs funding authority (critical, POL-001/POL-012/FIN-01).** Today's `research_programs` body is immutable and its fingerprint covers budget, expiry, stage, provider, tariff and limits. Reserve checks under programme lock against that body. A mutable `approved_budget_usd` field would be wrong: it would rewrite past authority and break receipts. Design must separate ongoing Programme identity, *immutable approved allocations*, policy-controlled consumption parameters and run-level admitted ceilings, with exact historical compatibility. Existing `ResearchTokenCapacity` demonstrates a narrow same-programme amendment but is not money top-up.
+**G-01 — Programme identity vs funding authority (critical, POL-001/POL-012/FIN-01).** Today's `research_programs` body is immutable and its fingerprint covers budget, expiry, stage, provider, tariff and limits. Reserve checks under programme lock against that body. A mutable `approved_budget_usd` field would be wrong: it would rewrite past authority and break receipts. The future operating model must permit ongoing identity and new approved allocations while preserving original bodies, receipts, limits and exact historical compatibility; no replacement schema is selected. Existing `ResearchTokenCapacity` demonstrates a narrow same-programme amendment but is not money top-up.
 
 **G-02 — Multiple financial surfaces (critical).** Research SQL budget, local/capture model ledger, ConversationFinancialBinding/continuations, model tariff and cloud partitions do not have one interchangeable “balance”. Establish explicit owner for each funding source, boundary and charged operation; no double credit, no hidden borrowing, no charge reset, no fabricated settlement for `UNRESOLVED`.
 
-**G-03 — Safe suspend/resume semantics (critical).** No general state machine for `FUNDS_LOW`, `FUNDING_BLOCKED`, `FUNDED`/resume was identified. Define paid dispatch admission versus existing dispatched/unknown work, resumable waiting work versus terminal failures, reauthorization after top-up, claim locks and notifications. A top-up must not auto-retry an ambiguous provider call or create another operation identity.
+**G-03 — Safe suspend/resume semantics (critical).** No general funding state machine was identified. Existing bounded transient-IAM dependency waits and owner monitoring pause/resume must be distinguished from a funding checkpoint. Define paid dispatch admission versus existing dispatched/unknown work, resumable waiting work versus terminal failures, reauthorization after top-up, claim locks and notifications. A top-up must not auto-retry an ambiguous provider call or create another operation identity.
 
 **G-04 — Authority boundaries and source witness (critical).** Source policy activation uses a protected witness deliberately outside normal SQL restore. A “DB only” implementation must store all policy revisions in DB **without** discarding independent witness/restore safety or treating an Admin role alone as authority to grant source rights. Source retirement, revocation and historical permit rights need different paths.
 
@@ -157,19 +188,11 @@ Before design claims “actual active policy values”, an authorized operator s
 
 **Outcome standard:** label each result `VERIFIED_ACTIVE`, `VERIFIED_INACTIVE`, `NOT_DEPLOYED`, `UNAVAILABLE`, or `NOT_CHECKED`; keep private values in the approved operator store. No assumption that a read-only evidence request authorizes host access or a live deployment.
 
-## 8. Recommended next design checkpoint (not implementation authorization)
+## 8. Readiness boundary (no architecture selected)
 
-Prepare an **Architecture & Migration Design** against this inventory, with explicit alternatives for:
+Use the companion matrices to identify reuse and constraints. Common ownership/resolution, preserved ledgers/evidence, restart-free supported value activation, exact decision attribution and safe approved funding are required outcomes. Storage shape, grouping, cache implementation and orchestration mechanics are deferred. No new registry, universal policy-set ID, facade implementation, service or detailed funding design is selected here.
 
-1. Stable ongoing Programme identity, independent append-only funding allocations, budget monitor and safe state transitions, while retaining old `ResearchProgram` run snapshots and existing SQL finance guards.
-2. A minimal central **application-owned** policy facade, immutable-revision registry and scoped active bindings; clarify whether existing Admin tables stay authoritative behind adapters during transition.
-3. Source-policy-specific activation using the existing witnessed coordinator, with full Admin experience but no authority bypass.
-4. Effective-policy version snapshots and operation-level attribution; legacy reconstruction and privacy/retention.
-5. Version-aware caching with explicit DB/witness authoritative exceptions; multi-process invalidation and outage behavior.
-6. Zero-duplication Admin migration, API-compatible rollout, verification matrix and recovery plan.
-7. A separate, **approved read-only** live DEV evidence checkpoint before describing deployed effectiveness.
-
-**No merge/deploy/live change is authorized by this report.** Do not create implementation sub-issues until owner review accepts the inventory/gaps and an architecture/design checkpoint is completed.
+Owner decisions and external evidence gaps are listed in matrix sections 5-6. Documentation correction does not close P2 deployment/concurrency/recovery verification. Cross-boundary review across all five existing capability lanes remains recommended.
 
 ## 9. Core evidence links
 
