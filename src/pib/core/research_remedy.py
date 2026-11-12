@@ -96,6 +96,7 @@ def classify_review_remedy(
     revisions: int,
     gap_used: bool,
     focused: bool = False,
+    qualified_gap: bool = False,
 ) -> ReviewRemedyDecision:
     """Classify validated reviewer fields; no prose classifier or new evidence claim.
 
@@ -117,7 +118,16 @@ def classify_review_remedy(
             requirement_refs=refs,
         )
 
-    if completion.disposition != "WITHHELD" or review.publication_disposition != "WITHHELD":
+    qualified = (
+        qualified_gap
+        and completion.disposition == review.publication_disposition == "QUALIFIED"
+        and proposal.outcome.assessment == "PARTIAL"
+        and review.verdict != "REJECT"
+        and not any(i.severity in {"MATERIAL", "CRITICAL"} for i in review.issues)
+    )
+    if not qualified and (
+        completion.disposition != "WITHHELD" or review.publication_disposition != "WITHHELD"
+    ):
         return decision("BLOCKED", "NOT_WITHHELD")
     if revisions != 0 or gap_used:
         return decision("BLOCKED", "OPPORTUNITY_EXHAUSTED")
@@ -140,7 +150,11 @@ def classify_review_remedy(
     missing = tuple(r for r in material if r.status not in established)
     if missing:
         if (
-            audit.stopping == "PREMATURE"
+            (
+                audit.stopping in {"LIMITED", "JUSTIFIED"}
+                if qualified
+                else audit.stopping == "PREMATURE"
+            )
             and all(r.status in {"UNANSWERED", "UNINSPECTED"} for r in missing)
             and all(i.category == "coverage" for i in review.issues)
             and all(c.supported for c in audit.claims)
@@ -156,6 +170,8 @@ def classify_review_remedy(
                 if r.material and r.status not in established
             )
             return decision("ACQUISITION_CANDIDATE", "MISSING_MATERIAL_EVIDENCE", refs)
+        return decision("BLOCKED", "AMBIGUOUS_REMEDY")
+    if qualified:
         return decision("BLOCKED", "AMBIGUOUS_REMEDY")
     inspected = {o.observation_ref for o in observations if o.excerpt}
     findings = {f.finding_ref for f in proposal.outcome.findings}

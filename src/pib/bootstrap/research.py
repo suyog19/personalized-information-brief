@@ -99,7 +99,9 @@ from pib.tools.source_policy import (
 class DevRecoveryAdmission(Contract):
     """Operator-configured DEV programme opt-in; never accepts a user API flag."""
 
-    version: Literal["dev-recovery-admission-v0.1"] = "dev-recovery-admission-v0.1"
+    version: Literal["dev-recovery-admission-v0.1", "dev-recovery-admission-v0.2"] = (
+        "dev-recovery-admission-v0.1"
+    )
     approval_ref: str = Field(min_length=1, max_length=512)
     program_ref: str = Field(min_length=1, max_length=128)
     program_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -251,6 +253,13 @@ def configured_research_capabilities(configuration: ResearchConfiguration) -> di
                 "research-review-acquisition": "v0.1",
             }
         )
+        if configuration.dev_recovery.version == "dev-recovery-admission-v0.2":
+            optional.update(
+                {
+                    "research-evidence-gap-recovery": "v0.3",
+                    "research-locator-judgment": "v0.1",
+                }
+            )
     return snapshot
 
 

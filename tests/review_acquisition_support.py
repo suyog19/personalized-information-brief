@@ -37,6 +37,7 @@ SECOND = "https://other-source.example/measurement"
 
 class AcquisitionModel(ResearchModel):
     scenario = "accept"
+    qualified_gap = False
 
     async def generate(self, request, output_type):
         value = json.loads(request.input_json)
@@ -159,6 +160,10 @@ class AcquisitionModel(ResearchModel):
                         }
                     ]
                     audit["stopping"] = "PREMATURE"
+                    if self.qualified_gap and len(observed) < 2:
+                        output["verdict"] = "QUALIFY"
+                        output["issues"] = []
+                        audit["stopping"] = "LIMITED"
                 elif self.scenario == "qualify":
                     output["verdict"] = "QUALIFY"
                 response = response.model_copy(
@@ -174,7 +179,7 @@ class AcquisitionModel(ResearchModel):
             "observations": sorted(value["observations"], key=lambda o: o["source_url"] != FIRST),
         }
         output = super().proposal(value, operation_ref)
-        if self.scenario == "qualify":
+        if self.scenario == "qualify" or (self.qualified_gap and len(value["observations"]) < 2):
             output["outcome"].update(
                 assessment="PARTIAL",
                 stop_reason="EVIDENCE_INSUFFICIENT",
@@ -253,8 +258,16 @@ class AcquisitionTools(RightsTools):
 
 
 def acquisition_application(
-    dsn, path, scenario="accept", *, retained_program=None, tool_allocation=None
+    dsn,
+    path,
+    scenario="accept",
+    *,
+    retained_program=None,
+    tool_allocation=None,
+    qualified_gap=False,
+    composition=False,
 ):
+    composition = composition or scenario == "composition"
     if retained_program is not None:
         tool_allocation = retained_program.tool_allocation
 
@@ -262,9 +275,10 @@ def acquisition_application(
         pass
 
     Model.scenario = scenario
+    Model.qualified_gap = qualified_gap
     app, research, program = application(
         dsn,
-        "brief-supported" if scenario == "composition" else "supported",
+        "brief-supported" if composition else "supported",
         model_factory=Model,
         tool_allocation=tool_allocation,
     )
@@ -292,7 +306,7 @@ def acquisition_application(
     if retained_program is not None:
         program = retained_program
     calls, grants = [], []
-    if scenario == "composition":
+    if composition:
         from tests.unit.test_research_source_tools import source_grant
 
         grants.extend(
@@ -381,6 +395,9 @@ def acquisition_application(
             "research-review-acquisition": "v0.1",
         }
     )
+    if qualified_gap:
+        snapshot["versions"]["research-evidence-gap-recovery"] = "v0.3"
+        snapshot["versions"]["research-locator-judgment"] = "v0.1"
     research.research_capabilities = snapshot
     research.orchestrator.runtime = service
     return app, research, program, service, calls, grants
@@ -397,7 +414,10 @@ def main():
     path = Path(os.environ["PIB_TEST_ACQUISITION_CONFIG"])
     program = ResearchConfiguration.model_validate_json(path.read_bytes()).program
     app, *_ = acquisition_application(
-        os.environ["PIB_TEST_POSTGRES_DSN"], path, retained_program=program
+        os.environ["PIB_TEST_POSTGRES_DSN"],
+        path,
+        retained_program=program,
+        qualified_gap=os.environ.get("PIB_TEST_ACQUISITION_QUALIFIED") == "1",
     )
     app.runtime.start_worker()
     Path(os.environ["PIB_TEST_WORKER_READY"]).write_text("ready")

@@ -82,11 +82,16 @@ def component_versions(start: StartRequest) -> dict[str, str]:
     result = dict(start.versions.capability_versions)
     # The remedy is opt-in only in the immutable optional snapshot. Never add it
     # to the strict Runtime root or infer it from current/default capabilities.
-    if {
-        "research-review-remedy",
-        "research-sequence-feasibility",
-        "research-review-acquisition",
-    } & result.keys():
+    if (
+        result.get("research-evidence-gap-recovery") == "v0.3"
+        or {
+            "research-review-remedy",
+            "research-sequence-feasibility",
+            "research-review-acquisition",
+            "research-locator-judgment",
+        }
+        & result.keys()
+    ):
         raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED")
     if pinned is not None:
         # Validate the exact legacy snapshot shape as well as new admissions.
@@ -101,6 +106,20 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         acquisition = (
             isinstance(pinned_versions, dict) and "research-review-acquisition" in pinned_versions
         )
+        qualified_gap = (
+            isinstance(pinned_versions, dict)
+            and pinned_versions.get("research-evidence-gap-recovery") == "v0.3"
+        )
+        locator = (
+            isinstance(pinned_versions, dict) and "research-locator-judgment" in pinned_versions
+        )
+        if isinstance(pinned_versions, dict) and (
+            (locator and pinned_versions["research-locator-judgment"] != "v0.1")
+            or (qualified_gap and not (acquisition and sequence and remedy))
+        ):
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+            )
         if (
             acquisition
             and isinstance(pinned_versions, dict)
@@ -118,7 +137,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             and isinstance(pinned_versions, dict)
             and (
                 pinned_versions["research-sequence-feasibility"] != "v0.1"
-                or pinned_versions.get("research-evidence-gap-recovery") != "v0.2"
+                or pinned_versions.get("research-evidence-gap-recovery") not in {"v0.2", "v0.3"}
                 or pinned_versions.get("research-finishing-capacity") != "v0.2"
                 or result.get("research-revision") != "v0.2"
             )
@@ -131,7 +150,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             and remedy
             and (
                 pinned_versions["research-review-remedy"] != "v0.1"
-                or pinned_versions.get("research-evidence-gap-recovery") != "v0.2"
+                or pinned_versions.get("research-evidence-gap-recovery") not in {"v0.2", "v0.3"}
                 or pinned_versions.get("research-finishing-capacity") != "v0.2"
                 or result.get("research-revision") != "v0.2"
                 or result.get("evidence-sufficiency") != "v0.1"
@@ -154,6 +173,10 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 candidate_versions.pop("research-sequence-feasibility")
             if acquisition:
                 candidate_versions.pop("research-review-acquisition")
+            if qualified_gap:
+                candidate_versions["research-evidence-gap-recovery"] = "v0.2"
+            if locator:
+                candidate_versions.pop("research-locator-judgment")
             candidate = {
                 **pinned,
                 "versions": candidate_versions,
@@ -217,6 +240,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                     "research-review-remedy",
                     "research-sequence-feasibility",
                     "research-review-acquisition",
+                    "research-locator-judgment",
                 }
                 else admitted.enable_brief_composition
                 if key == "brief-source-rights-correction"

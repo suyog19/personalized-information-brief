@@ -43,8 +43,10 @@ def configured():
 
 
 @pytest.mark.parametrize("kind", ["funding", "unprofiled", "programme", "uat", "output"])
-def test_dev_admission_cannot_attach_to_a_different_or_unbounded_programme(kind):
+@pytest.mark.parametrize("version", ["dev-recovery-admission-v0.1", "dev-recovery-admission-v0.2"])
+def test_dev_admission_cannot_attach_to_a_different_or_unbounded_programme(kind, version):
     data = configured().model_dump(mode="json")
+    data["dev_recovery"]["version"] = version
     if kind == "funding":
         data["program"]["approved_budget_usd"] += 1
     elif kind == "unprofiled":
@@ -59,12 +61,14 @@ def test_dev_admission_cannot_attach_to_a_different_or_unbounded_programme(kind)
         ResearchConfiguration.model_validate(data)
 
 
-def test_owner_tenant_and_expiry_close_new_admission_without_changing_history():
+def test_owner_tenant_and_expiry_close_new_admission_without_changing_history(monkeypatch):
+    now = utc_now()
+    monkeypatch.setattr("pib.bootstrap.research.utc_now", lambda: now)
     admission = configured().dev_recovery
     assert admission is not None and admission.permits(OWNER)
     assert not admission.permits(Principal(user_id="other"))
     assert not admission.permits(OWNER.model_copy(update={"tenant_id": "other-tenant"}))
-    expired = admission.model_copy(update={"expires_at": utc_now()})
+    expired = admission.model_copy(update={"expires_at": now})
     assert not expired.permits(OWNER)
 
     async def exercise():
@@ -79,8 +83,15 @@ def test_owner_tenant_and_expiry_close_new_admission_without_changing_history():
     asyncio.run(exercise())
 
 
-def test_pins_are_dev_only_validate_dependencies_and_do_not_change_defaults(monkeypatch):
+@pytest.mark.parametrize("version", ["dev-recovery-admission-v0.1", "dev-recovery-admission-v0.2"])
+def test_pins_are_dev_only_validate_dependencies_and_do_not_change_defaults(monkeypatch, version):
     value = configured()
+    value = ResearchConfiguration.model_validate(
+        {
+            **value.model_dump(),
+            "dev_recovery": {**value.dev_recovery.model_dump(), "version": version},
+        }
+    )
     baseline = research_capability_snapshot()
     monkeypatch.delenv("PIB_DEPLOYMENT_ENVIRONMENT", raising=False)
     with pytest.raises(ValueError, match="DEV environment"):
@@ -102,3 +113,9 @@ def test_pins_are_dev_only_validate_dependencies_and_do_not_change_defaults(monk
     ):
         assert versions[name] == "v0.1"
         assert name not in baseline["versions"]
+    if version == "dev-recovery-admission-v0.2":
+        assert versions["research-evidence-gap-recovery"] == "v0.3"
+        assert versions["research-locator-judgment"] == "v0.1"
+    else:
+        assert versions["research-evidence-gap-recovery"] == "v0.2"
+        assert "research-locator-judgment" not in versions

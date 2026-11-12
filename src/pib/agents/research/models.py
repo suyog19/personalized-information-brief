@@ -174,6 +174,9 @@ class SourceAccessSnapshot(Contract):
 
 
 class ResearchInput(Contract):
+    locator_judgment_version: Literal["v0.1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     source_access: SourceAccessObservation | None = Field(
         default=None, exclude_if=lambda value: value is None
     )

@@ -18,7 +18,8 @@ pytestmark = pytest.mark.skipif(
 
 
 @pytest.mark.parametrize("phase_allocation", [False, True])
-def test_acquisition_workflow_durable_continuation(tmp_path, phase_allocation):
+@pytest.mark.parametrize("qualified_gap", [False, True])
+def test_acquisition_workflow_durable_continuation(tmp_path, phase_allocation, qualified_gap):
     import asyncio
 
     async def exercise():
@@ -28,6 +29,7 @@ def test_acquisition_workflow_durable_continuation(tmp_path, phase_allocation):
         owner, app, research, service, launch, *_ = await start(
             config,
             "accept",
+            qualified_gap=qualified_gap,
             tool_allocation=ResearchToolAllocation(initial_tool_calls=2, recovery_tool_calls=1)
             if phase_allocation
             else None,
@@ -45,6 +47,7 @@ def test_acquisition_workflow_durable_continuation(tmp_path, phase_allocation):
                     **os.environ,
                     "PIB_TEST_ACQUISITION_CONFIG": str(config),
                     "PIB_TEST_WORKER_READY": str(ready),
+                    "PIB_TEST_ACQUISITION_QUALIFIED": "1" if qualified_gap else "0",
                 },
                 stdout=log,
                 stderr=subprocess.STDOUT,
