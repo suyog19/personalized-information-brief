@@ -165,7 +165,10 @@ def test_output_membership_is_independent_of_schema_shape(defect):
         assert doc.technical_denied() is (defect is not None)
 
 
-def test_conversation_fixture_keeps_model_ids_local_when_admitted_turn_contains_card_like_digits():
+@pytest.mark.parametrize("focused", [False, True])
+def test_conversation_fixture_keeps_model_ids_local_when_admitted_turn_contains_card_like_digits(
+    focused,
+):
     from pib.agents.conversation.semantic import (
         SelectedContext,
         conversation_output_document,
@@ -173,6 +176,7 @@ def test_conversation_fixture_keeps_model_ids_local_when_admitted_turn_contains_
     )
     from pib.core.conversation import ConversationProposal
     from tests.integration.test_conversation_execution import ConversationFixtureModel
+    from tests.integration.test_focused_investigations import InvestigationModel
     from tests.unit.test_conversation import context_fixture
 
     _, old = context_fixture()
@@ -181,9 +185,15 @@ def test_conversation_fixture_keeps_model_ids_local_when_admitted_turn_contains_
         manifest=old.manifest.model_copy(update={"turn_ref": turn_ref}), content=old.content
     )
     request = understanding_request("Explain", context, operation_ref="fixture:understand")
-    response = asyncio.run(ConversationFixtureModel().generate(request, ConversationProposal))
+    model = ConversationFixtureModel()
+    if focused:
+        model = InvestigationModel(model)
+    response = asyncio.run(model.generate(request, ConversationProposal))
     value = ConversationProposal.model_validate(response.output)
-    assert value.outcomes[0].origin_refs == (turn_ref,)
+    if focused:
+        assert value.handoffs[0].original_turn_ref == turn_ref
+    else:
+        assert value.outcomes[0].origin_refs == (turn_ref,)
     assert not conversation_output_document(
         ConversationProposal, response.output, context
     ).technical_denied()
@@ -191,7 +201,10 @@ def test_conversation_fixture_keeps_model_ids_local_when_admitted_turn_contains_
     # Origin is an exact admitted reference. A new model-generated identity that
     # copies it still has no structural attestation and must remain screened.
     unsafe = value.model_dump(mode="json")
-    unsafe["outcomes"][0]["outcome_ref"] = turn_ref + ":answer"
+    if focused:
+        unsafe["handoffs"][0]["proposal_ref"] = turn_ref + ":child"
+    else:
+        unsafe["outcomes"][0]["outcome_ref"] = turn_ref + ":answer"
     assert conversation_output_document(ConversationProposal, unsafe, context).technical_denied()
 
 

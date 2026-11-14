@@ -47,7 +47,9 @@ class InvestigationModel:
                         "outcomes": [],
                         "handoffs": [
                             {
-                                "proposal_ref": ref + ":child",
+                                # Model-local IDs are narrative to privacy checks;
+                                # retain the admitted turn only in its origin field.
+                                "proposal_ref": "child:fixture",
                                 "capability": "FOCUSED_INVESTIGATION",
                                 "original_turn_ref": ref,
                                 "objective": "What is the measured result?",

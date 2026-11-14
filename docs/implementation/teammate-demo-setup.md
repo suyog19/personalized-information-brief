@@ -165,3 +165,37 @@ documented CLI argument compatibility and `git diff --check`; implementation/tes
 sources retain the hashes and prior results above. No application suite is rerun
 solely for these prose changes. PR publication is separate from this local
 verification checkpoint; merge and deployment remain separate actions.
+
+## First hosted Foundation failure and fixture correction
+
+The first hosted run for head `9a0932e75ba48db18735b18cf6338ea20df55fa7`,
+[Foundation 43608205733](https://github.com/suyog19/personalized-information-brief/actions/runs/43608205733),
+passed fast Python/web, recurring, runtime/browser and the eight-user cohort.
+PostgreSQL finished with 738 passed, 24 skipped and one failure after 1748.57s;
+this was an assertion failure, not a job timeout. The independent operator step
+therefore did not run and Foundation correctly vetoed merge. The failed case was
+`test_completed_child_lease_uses_final_permits_after_pending_read`; its synthetic
+parent Runtime returned FAILED before the test reached the permit-lease assertion.
+The original logs record only that status, not the underlying proposal payload.
+
+Investigation found a reproducible existing fixture defect: `InvestigationModel`
+copied the admitted random turn ID into a model-authored `proposal_ref`. Such model
+IDs are intentionally treated as narrative by the typed privacy guard. A valid
+application ID containing payment-like digits therefore caused the synthetic
+proposal to be correctly rejected. The adjacent conversation fixture already kept
+its model-local answer IDs separate; the focused fixture now follows that same
+rule. It uses a local proposal identity and preserves the exact admitted turn in
+`original_turn_ref`. No production privacy rule, model semantics, rights, resource
+limit, financial record or assertion is relaxed.
+
+Extended the existing adversarial unit test to cover both answer and focused
+fixtures. Before the correction, the new focused case failed deterministically
+while the answer case passed. Afterward all 76 typed-privacy/conversation unit
+tests passed, including the negative checks that copied IDs are still denied.
+All seven focused-investigation integration cases then passed against a newly
+created disposable PostgreSQL 17.6 instance in 183.09s, including the original
+failed case. Provider/AWS environment variables were removed from that process;
+all model/source/financial behavior was synthetic. The owned test container was
+stopped after verification, preserving its data. Ruff check/format and diff checks
+also passed. The new commit requires a fresh latest-head Foundation result before
+merge; the original failed run and its artifact remain retained.
