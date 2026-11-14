@@ -82,6 +82,7 @@ from pib.model.ports import ModelPort
 from pib.persistence.final_briefs import PublishedBrief
 from pib.persistence.research_execution import ResearchProgram, ResearchTokenCapacity, utc_now
 from pib.runtime.execution import RuntimeService
+from pib.runtime.models import ResourceLimits
 from pib.runtime.policy import fail, fingerprint
 from pib.source_directory import configured_source_directory
 from pib.tools.discovery import DiscoveryAdapter, DiscoveryCapability
@@ -131,6 +132,14 @@ class ResearchConfiguration(Contract):
         max_length=5,
         exclude_if=lambda v: not v,
     )
+
+    @property
+    def effective_limits(self) -> ResourceLimits:
+        return (
+            self.token_capacity.limits_for(self.program)
+            if self.token_capacity
+            else self.program.limits
+        )
 
     @field_validator("discovery_rights", mode="before")
     @classmethod
@@ -740,7 +749,16 @@ def compose_research(
 ) -> ResearchApplicationService | None:
     if os.environ.get("PIB_DEV_LAUNCHER") == "1" and (
         os.environ.get("PIB_DEV_PROVIDERS") != "live"
-        or os.environ.get("PIB_DEV_AUTH") != "platform"
+        or not (
+            os.environ.get("PIB_DEV_AUTH") == "platform"
+            or (
+                os.environ.get("PIB_DEV_AUTH") == "simulated_email"
+                and os.environ.get("PIB_ACADEMIC_DEMO") == "1"
+                and os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") == "DEV"
+                and not os.environ.get("PIB_CLOUD_WORKLOAD")
+                and not os.environ.get("PIB_CLOUD_LIVE")
+            )
+        )
     ):
         return None
     specialization = getattr(application, "specialization", None)
@@ -934,7 +952,21 @@ def compose_research(
         ),
     )
     provider.inspection.source_policy = tools.source_policy
-    versions = research_versions(configuration.program)
+    from pib.bootstrap.developer_auth import identity_versions
+
+    versions = identity_versions(
+        research_versions(configuration.program), application.service.authorization
+    )
+    if configuration.token_capacity and configuration.token_capacity.tool_allocation:
+        allocation_version = configuration.token_capacity.tool_allocation.version
+        versions = versions.model_copy(
+            update={
+                "capability_versions": {
+                    **versions.capability_versions,
+                    "research-tool-allocation": allocation_version,
+                }
+            }
+        )
     if configured_authority:
         versions = versions.model_copy(
             update={

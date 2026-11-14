@@ -24,10 +24,17 @@ def validate_local_mode(*, dedicated: bool) -> None:
         raise ValueError("Developer modes require the dedicated local DEV entrypoint")
     if dedicated and (
         not requested
-        or os.environ.get("PIB_DEV_AUTH") not in {"synthetic", "platform"}
+        or os.environ.get("PIB_DEV_AUTH") not in {"synthetic", "platform", "simulated_email"}
         or os.environ.get("PIB_DEV_PROVIDERS") not in {"simulated", "live"}
     ):
         raise ValueError("Explicit local IAM and provider modes required")
+    if os.environ.get("PIB_DEV_AUTH") == "simulated_email" and (
+        os.environ.get("PIB_ACADEMIC_DEMO") != "1"
+        or os.environ.get("PIB_CLOUD_LIVE")
+        or os.environ.get("PIB_CLOUD_WORKLOAD")
+        or os.environ.get("PIB_BROWSER_ORIGIN")
+    ):
+        raise ValueError("Simulated email requires the isolated academic demo launcher")
 
 
 class UnavailableLocalModel:
@@ -53,6 +60,12 @@ def main() -> None:
     from pib.bootstrap.runtime_server import main as serve
 
     validate_local_mode(dedicated=True)
+    if os.environ.get("PIB_DEV_AUTH") == "simulated_email":
+        from pathlib import Path
+
+        from pib.bootstrap.demo_setup import validate_serving
+
+        validate_serving(Path(os.environ["PIB_DEMO_DIRECTORY"]), os.environ["PIB_DEV_INSTANCE"])
     verify_secrets()  # Also fail closed on Docker-managed restarts that bypass the launcher.
     sys.argv = ["pib-local-developer", "--local", "--host", "0.0.0.0", "--port", "8000"]
     serve(local_developer=True)

@@ -133,10 +133,12 @@ jobs:
       - name: Independent source-policy operator and restore checks
         run: |
           sudo env PYTHONPATH="$PWD/src:$PWD" \
+            PIB_TEST_POSTGRES_DSN="$PIB_TEST_POSTGRES_DSN" \
             PIB_SOURCE_POLICY_TEST_DSN="$PIB_TEST_POSTGRES_DSN" \
             PIB_TEST_POSTGRES_CONTAINER="$PIB_TEST_POSTGRES_CONTAINER" \
             "$(command -v python)" -m pytest -q \
             tests/integration/test_source_policy_postgres.py \
+            tests/integration/test_academic_demo_initialization.py \
             tests/unit/test_source_policy_witness.py \
             tests/unit/test_source_policy_cloud.py \
             --junitxml=/tmp/source-policy-results.xml --basetemp=/tmp/pib-source-policy-pytest

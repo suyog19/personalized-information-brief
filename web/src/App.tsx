@@ -11,6 +11,7 @@ import type { Answer, Question, Session, Tracking, User } from './api'
 
 const friendlyError = 'Something went wrong. Please try again.'
 const localLogin = import.meta.env.VITE_PIB_LOCAL_AUTH === '1'
+const academicDemo = localLogin && import.meta.env.VITE_PIB_ACADEMIC_DEMO === '1'
 const simulatedProviders = import.meta.env.VITE_PIB_SIMULATED === '1'
 const pathId = () => /^\/following\/(trk_[a-f0-9]{32})(?:\/research)?$/.exec(location.pathname)?.[1]
 
@@ -53,6 +54,7 @@ export function App() {
   // Local-only: credentials live only in memory, never browser storage or URLs.
   // Refresh asks for sign-in again and then restores the opaque resource URL.
   const [session, setSession] = useState<Session | null>(null)
+  const [executionIssue, setExecutionIssue] = useState('')
   // Remount protected views per session without exposing credentials in React keys.
   const sessionViewKey = useMemo(() => crypto.randomUUID(), [session])
   const [workbenchOpen, setWorkbenchOpen] = useState(location.pathname.endsWith('/research'))
@@ -149,6 +151,14 @@ export function App() {
     return () => controller.abort()
   }, [session])
   useEffect(() => {
+    if (!academicDemo || simulatedProviders || !session || adminOpen) return
+    const controller = new AbortController()
+    void request<{ execution_issue?: string | null }>('/api/v1/capabilities', session.accessToken, undefined, controller.signal)
+      .then(value => { if (!controller.signal.aborted) setExecutionIssue(value.execution_issue || '') })
+      .catch(() => { if (!controller.signal.aborted) setExecutionIssue('Provider readiness unavailable. Check Administration and try again.') })
+    return () => controller.abort()
+  }, [session, adminOpen])
+  useEffect(() => {
     heading.current?.querySelector<HTMLElement>('h1')?.focus()
   }, [login, requested, session, resource, editing, removing, missing, tracking?.state, tracking?.question?.id])
 
@@ -217,10 +227,10 @@ export function App() {
     } finally { setBusy(false) }
   }
 
-  async function selectLocalPersona(persona: 'admin' | 'user') {
+  async function selectLocalPersona(persona: string) {
     setBusy(true); setError('')
     try {
-      const verified = await request<{ accessToken: string }>('/auth/local/login', undefined, { persona })
+      const verified = await request<{ accessToken: string }>('/auth/local/login', undefined, academicDemo ? { emailId: persona } : { persona })
       const me = await request<{ user: User }>('/me', verified.accessToken)
       if (me.user.status !== 'ACTIVE' || !me.user.roles.includes('USER')) throw new Error('Unavailable')
       setSession({ accessToken: verified.accessToken, user: me.user }); setLogin(false)
@@ -229,7 +239,9 @@ export function App() {
   }
 
   async function create(event: FormEvent) {
-    event.preventDefault(); setBusy(true); setError('')
+    event.preventDefault()
+    if (executionIssue) return
+    setBusy(true); setError('')
     const current = ++generation.current
     try {
       const view = await request<Tracking>('/api/v1/tracking', session!.accessToken, { message })
@@ -293,8 +305,10 @@ export function App() {
         navigateAdmin('/admin/providers')
       }}>Administration</button>}<button className="quiet" disabled={busy} onClick={() => void signOut()}>Sign out</button></nav>}</header>
     <main ref={heading} aria-busy={busy}>
-      {localLogin && <p role="status">Local development only: simulated Admin/User identity.</p>}
-      {localLogin && !simulatedProviders && <p role="status">Live providers selected. Real execution requires Platform DEV IAM and separate financial authorization.</p>}
+      {academicDemo ? <p role="status">Academic localhost demo: email ownership is not verified. Every user is an Admin; use throwaway data.</p> : localLogin && <p role="status">Local development only: simulated Admin/User identity.</p>}
+      {academicDemo && !simulatedProviders && <p role="status">Real providers selected. Add your own API key in Administration. Internal demo allowances do not fund your provider account.</p>}
+      {localLogin && !academicDemo && !simulatedProviders && <p role="status">Live providers selected. Real execution requires Platform DEV IAM and separate financial authorization.</p>}
+      {session && !adminOpen && executionIssue && <p role="status">{executionIssue}</p>}
       {simulatedProviders && <p role="status">Simulated providers: no external requests. Intent formation, research and model-based knowledge are unavailable. Provider settings and credentials can be developed without spending.</p>}
       {error && <div className="error" role="alert"><p>{error}</p>
         {session && !adminOpen && <button className="quiet" onClick={refresh} disabled={busy}>Refresh</button>}</div>}
@@ -307,10 +321,13 @@ export function App() {
           <ul><li>Important developments in deep learning</li><li>Marathi plays coming to Pune</li><li>Changes in home loan interest rates</li></ul></div>
       </section>}
       {!session && login && localLogin && <section>
-        <h1>Local development sign in</h1>
-        <p>Select a simulated persona. No email or OTP is used.</p>
+        <h1>{academicDemo ? 'Academic demo sign in' : 'Local development sign in'}</h1>
+        {academicDemo ? <form onSubmit={event => { event.preventDefault(); void selectLocalPersona(email) }}>
+          <label htmlFor="demo-email">Email</label><input id="demo-email" type="email" autoComplete="email" value={email} required disabled={busy} onChange={event => setEmail(event.target.value)} />
+          <button disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        </form> : <><p>Select a simulated persona. No email or OTP is used.</p>
         <button disabled={busy} onClick={() => void selectLocalPersona('admin')}>Local Admin</button>
-        <button disabled={busy} onClick={() => void selectLocalPersona('user')}>Local User</button>
+        <button disabled={busy} onClick={() => void selectLocalPersona('user')}>Local User</button></>}
       </section>}
       {!session && login && !localLogin && <section>
         <h1 tabIndex={-1}>{requested ? 'Check your email' : 'Sign in'}</h1>
@@ -345,7 +362,7 @@ export function App() {
           <textarea id="message" rows={6} maxLength={8000} value={message} disabled={busy}
             placeholder="For example, important developments in deep learning…"
             onChange={event => setMessage(event.target.value)} required />
-          <button disabled={busy || !message.trim() || simulatedProviders}>{busy ? 'Working on it…' : 'Continue'}</button>
+          <button disabled={busy || !message.trim() || simulatedProviders || !!executionIssue}>{busy ? 'Working on it…' : 'Continue'}</button>
         </form>
         <p className="note">We’ll capture what you want to know. Research can be requested after saving when available.</p>
         <section className="following" aria-labelledby="following-heading">

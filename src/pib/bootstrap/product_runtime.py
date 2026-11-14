@@ -96,6 +96,9 @@ def compose_product_runtime(
     versions = (
         learning_versions() if semantics else semantic_learning_versions(provider_name, model_name)
     )
+    from pib.bootstrap.developer_auth import identity_versions
+
+    versions = identity_versions(versions, authorization)
     if specialization is not None:
         versions = specialization.versions(versions)
     if feedback_configuration:

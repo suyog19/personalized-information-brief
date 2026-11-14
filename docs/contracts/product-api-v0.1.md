@@ -60,7 +60,17 @@ Those are server-side concerns.
 
 ## 3. Authentication and identity
 
-All protected operations require authentication through the existing shared platform IAM.
+All protected operations require authentication through the existing shared platform IAM,
+except the explicit owner-approved localhost Academic Demo Mode (#184). Its dedicated
+developer entrypoint reuses LocalIdentity: `POST /auth/local/login` accepts only
+`{"emailId":"user@example.test"}` and returns the existing random, expiring in-memory
+bearer. `/me` returns the installation-scoped Principal projection with USER and ADMIN;
+logout revokes that bearer. No OTP/account verification or Platform/AWS call occurs.
+The browser still cannot supply a trusted Principal or owner. All ordinary ownership,
+tenant, consent, evidence and publication checks below remain unchanged. This mode
+permits impersonation and global Admin access; it is excluded from public DEV and
+production. Existing persona/Platform contracts are unchanged. See the
+[approved design and defaults](../architecture/academic-demo-mode-v0.1.md).
 
 The browser must never supply trusted identity fields such as:
 

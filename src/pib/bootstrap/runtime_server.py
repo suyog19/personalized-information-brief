@@ -126,6 +126,25 @@ def product_api(
     orchestrator.version_resolver = application.repository.version_resolver
     from pib.bootstrap.model_selection import selection_scope
 
+    async def demo_readiness() -> str | None:
+        from pib.adapters.secrets.configuration import credential_configured
+
+        selected = await PostgresOperatorProviderControls(application.database).active()
+        if not selected["enabled"] or not selected["model_id"]:
+            return "Enable the demo LLM in Administration before creating a request."
+        from pib.bootstrap.research import load_research_configuration
+
+        program = load_research_configuration(
+            Path(os.environ["PIB_RESEARCH_CONFIGURATION"])
+        ).program
+        if (selected["provider"], selected["model_id"]) != (program.model_provider, program.model):
+            return "Select the demo programme's OpenAI / gpt-6-sol LLM in Administration."
+        if not await credential_configured(selected["provider"]):
+            return "Add your own provider API key in Administration before creating a request."
+        return None
+
+    from pib.bootstrap.developer_auth import LocalIdentity
+
     return ProductAPI(
         TrackingService(
             PostgresTrackingRepository(application.database),
@@ -183,6 +202,11 @@ def product_api(
             application.input_token_price_usd,
             application.output_token_price_usd,
         ),
+        execution_readiness=demo_readiness
+        if isinstance(authentication, LocalIdentity)
+        and authentication.email_mode
+        and os.environ.get("PIB_DEV_PROVIDERS") == "live"
+        else None,
     )
 
 
@@ -474,7 +498,10 @@ def main(*, local_developer: bool = False) -> None:
     validate_local_mode(dedicated=local_developer)
     if local_developer and not args.local:
         raise ValueError("Dedicated developer composition must be local")
-    base_url, region = os.environ["PIB_IAM_BASE_URL"], os.environ["AWS_REGION"]
+    demo = local_developer and os.environ.get("PIB_DEV_AUTH") == "simulated_email"
+    base_url, region = (
+        ("", "") if demo else (os.environ["PIB_IAM_BASE_URL"], os.environ["AWS_REGION"])
+    )
     from pib.adapters.postgres.database import Database
     from pib.adapters.postgres.pool import PoolSettings
     from pib.adapters.postgres.telemetry import PostgresTelemetry
@@ -493,10 +520,10 @@ def main(*, local_developer: bool = False) -> None:
     provider_name = selection["provider"]
     model = selection["model_id"] or MODELS_BY_PROVIDER[provider_name][0]
     authentication: Any
-    if local_developer and os.environ["PIB_DEV_AUTH"] == "synthetic":
+    if local_developer and os.environ["PIB_DEV_AUTH"] in {"synthetic", "simulated_email"}:
         from pib.bootstrap.developer_auth import LocalIdentity
 
-        authentication = LocalIdentity(os.environ["PIB_DEV_INSTANCE"])
+        authentication = LocalIdentity(os.environ["PIB_DEV_INSTANCE"], email_mode=demo)
     else:
         authentication = PlatformIAM(base_url, region)
     input_price = float(os.environ["PIB_INPUT_TOKEN_PRICE_USD"])
@@ -550,7 +577,7 @@ def main(*, local_developer: bool = False) -> None:
                 )
                 configured_capacity = load_research_configuration(
                     Path(research_path)
-                ).program.limits.output_capacity_policy
+                ).effective_limits.output_capacity_policy
                 if output_capacity_policy not in (None, configured_capacity):
                     raise ValueError("Runtime and conversation output capacities differ")
                 output_capacity_policy = configured_capacity
@@ -571,6 +598,7 @@ def main(*, local_developer: bool = False) -> None:
                 expected_model=conversation_binding.model if conversation_binding else None,
                 standard_pricing=True,
                 disable_cache_writes=True,
+                timeout_seconds=180 if demo else 120,
             )
         if budget_path:
             provider = LocalAcceptanceBudget(
@@ -593,7 +621,7 @@ def main(*, local_developer: bool = False) -> None:
                 raise ValueError(
                     "Live developer mode requires explicit governed configuration and ledger"
                 )
-            elif os.environ["PIB_DEV_AUTH"] != "platform":
+            elif os.environ["PIB_DEV_AUTH"] != "platform" and not demo:
                 from pib.bootstrap.developer_runtime import PlatformRequiredLocalModel
 
                 provider = PlatformRequiredLocalModel()
@@ -615,6 +643,18 @@ def main(*, local_developer: bool = False) -> None:
             output_token_price_usd=output_price,
             feedback_configuration=feedback_configuration,
             conversation_binding=conversation_binding,
+            learning_limits=ResourceLimits(
+                max_steps=10,
+                max_model_calls=4,
+                max_tool_calls=0,
+                max_attempts=1,
+                max_output_tokens=4096,
+                max_total_tokens=250000,
+                max_cost_usd=1,
+                operation_timeout_seconds=180,
+            )
+            if demo
+            else None,
             privacy=knowledge_configuration.privacy,
             sanitizer=knowledge_configuration.sanitizer,
             restore_fence=knowledge_configuration.restore_fence,
@@ -653,7 +693,7 @@ def main(*, local_developer: bool = False) -> None:
         from pib.api.browser_session import BrowserSession
 
         surface = BrowserSession(surface, origin=browser_origin, iam_base_url=base_url)
-    if local_developer and os.environ["PIB_DEV_AUTH"] == "synthetic":
+    if local_developer and os.environ["PIB_DEV_AUTH"] in {"synthetic", "simulated_email"}:
         from pib.bootstrap.developer_auth import LocalLogin
 
         surface = LocalLogin(api, authentication)

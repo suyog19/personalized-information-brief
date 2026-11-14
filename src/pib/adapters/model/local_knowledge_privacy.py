@@ -169,9 +169,14 @@ class TaskPrivacyDecision(Contract):
 
 class LocalKnowledgePrivacy:
     def __init__(
-        self, model: ModelPort, *, narrative_telemetry: TelemetryPort | None = None
+        self,
+        model: ModelPort,
+        *,
+        narrative_telemetry: TelemetryPort | None = None,
+        review_scope: str | None = None,
     ) -> None:
         self.model = model
+        self.review_scope = review_scope
         self.trace_service: ExecutionTraceService | None = None
         self.narrative_telemetry = narrative_telemetry
         if narrative_telemetry is not None and isinstance(model, LocalAcceptanceBudget):
@@ -191,6 +196,8 @@ class LocalKnowledgePrivacy:
         operation_ref = "local-privacy:" + fingerprint(
             [principal.model_dump(), mode, text, *([TASK_POLICY_VERSION] if task_mode else [])]
         )
+        if self.review_scope:
+            operation_ref += ":review:" + self.review_scope
 
         def narrative_diagnostic(
             outcome: str, reason: str, request: ModelRequest | None = None
@@ -350,7 +357,9 @@ class LocalKnowledgePrivacy:
             part_ordinals: tuple[int, ...] = ()
             code, reason, permitted = "TYPED_PRIVACY_TECHNICAL_DENIED", "SECRET_OR_PAYMENT", False
             request = ModelRequest(
-                operation_ref="typed-privacy:" + key,
+                operation_ref="typed-privacy:"
+                + key
+                + (":review:" + self.review_scope if self.review_scope else ""),
                 instructions=TASK_INSTRUCTIONS
                 + """\nTyped task review v0.2: apply TASK_OUTPUT rules to every typed purpose.
 Only each direct part.boundary is application-issued provenance/processing/audience
@@ -547,4 +556,14 @@ sanitizer = LocalKnowledgePrivacy
 
 
 def create_policy(model: ModelPort) -> LocalKnowledgePrivacy:
-    return LocalKnowledgePrivacy(model)
+    import os
+    from uuid import uuid4
+
+    # Demo restarts lose the existing in-memory verdict cache. New independently
+    # requested reviews get a fresh execution identity; every old call remains
+    # in the inclusive ledger, whose global unresolved-charge veto still applies.
+    demo = (
+        os.environ.get("PIB_DEV_AUTH") == "simulated_email"
+        and os.environ.get("PIB_ACADEMIC_DEMO") == "1"
+    )
+    return LocalKnowledgePrivacy(model, review_scope=uuid4().hex if demo else None)

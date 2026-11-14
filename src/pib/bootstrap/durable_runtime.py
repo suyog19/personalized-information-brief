@@ -78,9 +78,11 @@ def compose_durable(
     personalization_task: Callable[[Principal, str], Awaitable[str | None]] | None = None,
     specialization: SpecializationPolicy | None = None,
 ) -> DurableApplication:
+    from pib.bootstrap.developer_auth import identity_versions
     from pib.bootstrap.execution_trace import configure_execution_trace
 
     configure_execution_trace(database)
+    versions = identity_versions(versions, authorization)
     if specialization is not None:
         versions = specialization.versions(versions)
     repository = PostgresRuntimeRepository(database, versions)

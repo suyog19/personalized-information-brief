@@ -158,6 +158,14 @@ execution, enforce the installation/programme's enrolled tenant/authority scope,
 reuse current Admin role checks, and audit the actual actor. A role, client flag,
 approval string or source URL alone cannot authorize activation.
 
+The owner-approved [Academic Demo Mode](../architecture/academic-demo-mode-v0.1.md)
+is a narrowly scoped localhost exception: its one-time operator initializer may
+authenticate the explicitly simulated bootstrap actor through the existing local
+identity adapter and call these same services for a new/empty demo installation.
+It preserves the enrolled tenant, immutable programme, source restrictions,
+independent witness and audit actor. Public-operation defaults manufacture no
+website licences or passage-display grants. Platform/cloud behavior is unchanged.
+
 Enrollment, activation and revocation also require the existing installation
 lifecycle/operator coordinator to persist the independent witness specified in
 section 9. The serving application has read-only access to that protected control

@@ -1438,7 +1438,7 @@ class ResearchExecution:
         ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_UNAVAILABLE")
         optional_versions = component_versions(launch.start)
-        pinned_allocation = launch.program.tool_allocation
+        pinned_allocation = launch.tool_allocation
         if optional_versions.get("research-tool-allocation") != (
             pinned_allocation.version if pinned_allocation is not None else None
         ):

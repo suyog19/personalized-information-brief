@@ -52,6 +52,7 @@ def compose_local_runtime(
     semantics: SemanticLearningPort | None = None,
     feedback_configuration: FeedbackConfiguration | None = None,
     conversation_binding: ConversationFinancialBinding | None = None,
+    learning_limits: ResourceLimits | None = None,
     dapr_host: str = "127.0.0.1",
     dapr_port: str = "50001",
 ) -> RuntimeAPI:
@@ -77,7 +78,8 @@ def compose_local_runtime(
         conversation_binding=conversation_binding,
         learning_limits=feedback_configuration.learning_limits
         if feedback_configuration
-        else ResourceLimits(
+        else learning_limits
+        or ResourceLimits(
             max_model_calls=1,
             max_attempts=1,
             max_output_tokens=2500,
