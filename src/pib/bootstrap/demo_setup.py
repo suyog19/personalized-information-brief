@@ -414,17 +414,7 @@ async def upgrade_capacity(
     source witness, owner data, credentials and accounting are never rewritten.
     A crash leaves a marker that prevents startup; no automatic repair/retry.
     """
-    async with database.transaction() as cx:
-        active = await (
-            await cx.execute(
-                "SELECT 1 FROM pii.runs WHERE status NOT IN ('COMPLETED','FAILED','CANCELLED') "
-                "UNION ALL SELECT 1 FROM pii.research_budget_operations WHERE actual_usd IS NULL"
-            )
-        ).fetchone()
-    if active:
-        raise ValueError(
-            "Drain active work and reconcile unresolved accounting before amending limits"
-        )
+    await require_idle(database)
     updated = settings.model_copy(update={"capacity_profile": CAPACITY_PROFILE})
     configuration = updated.configuration()
     previous = settings.configuration()
@@ -462,6 +452,32 @@ async def upgrade_capacity(
     print("Demo limits amended for future runs; original programme, charges and data preserved.")
 
 
+async def require_idle(database: Database) -> None:
+    """Read-only operator check after the serving runtime has been stopped."""
+    async with database.transaction() as cx:
+        active = await (
+            await cx.execute(
+                "SELECT 1 FROM pii.runs WHERE status NOT IN ('COMPLETED','FAILED','CANCELLED') "
+                "UNION ALL SELECT 1 FROM pii.research_budget_operations WHERE actual_usd IS NULL"
+            )
+        ).fetchone()
+    if active:
+        raise ValueError("Drain active work and reconcile unresolved accounting before updating")
+
+
+async def check_retained(
+    database: Database, instance: str, budget_usd: float, *, idle: bool
+) -> None:
+    """Never initializes stores, including if the setup marker is absent."""
+    settings = validate_serving(DIRECTORY, instance)
+    if settings.budget_usd != budget_usd:
+        raise ValueError("Retained demo allowance differs; no overwrite or refill")
+    await verify(database, settings)
+    if idle:
+        await require_idle(database)
+    print("Retained demo authority verified" + ("; no active/unsettled work." if idle else "."))
+
+
 def validate_serving(root: Path, instance: str) -> DemoSettings:
     """Offline startup guard, also on Docker restart; never recreates anything."""
     if (root / "limits-upgrade.pending").exists():
@@ -497,7 +513,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--installation", required=True)
     parser.add_argument("--budget-usd", type=float, default=100)
-    parser.add_argument(
+    operations = parser.add_mutually_exclusive_group()
+    operations.add_argument("--check-only", action="store_true", help="Verify; never initialize")
+    operations.add_argument(
+        "--check-idle", action="store_true", help="Verify drained update readiness"
+    )
+    operations.add_argument(
         "--upgrade-limits",
         action="store_true",
         help="Explicit local operator amendment; never resets or funds an installation",
@@ -509,14 +530,24 @@ def main() -> None:
     if os.environ.get("PIB_ACADEMIC_DEMO") != "1":
         raise SystemExit("Explicit academic demo required")
     try:
-        asyncio.run(
-            setup(
-                Database(os.environ["PIB_POSTGRES_DSN"]),
-                args.installation,
-                args.budget_usd,
-                upgrade_limits=args.upgrade_limits,
+        if args.check_only or args.check_idle:
+            asyncio.run(
+                check_retained(
+                    Database(os.environ["PIB_POSTGRES_DSN"]),
+                    args.installation,
+                    args.budget_usd,
+                    idle=args.check_idle,
+                )
             )
-        )
+        else:
+            asyncio.run(
+                setup(
+                    Database(os.environ["PIB_POSTGRES_DSN"]),
+                    args.installation,
+                    args.budget_usd,
+                    upgrade_limits=args.upgrade_limits,
+                )
+            )
     except Exception as error:
         # No credential, model payload or SQL body in startup output.
         raise SystemExit(f"Academic demo setup refused ({type(error).__name__}): {error}") from None

@@ -1,3 +1,5 @@
+**Teammate setup (Windows/macOS):** use the [standalone setup guide](teammate-demo-setup.md) for automatic checkout selection (`main` by default), Academic Demo Mode defaults, readiness checks and retained daily commands. The direct checkout launcher commands below remain supported.
+
 ## Academic Demo Mode
 
 For the academic demonstration, use a **fresh checkout** with Python 3.11+ and Docker Desktop's Linux engine:

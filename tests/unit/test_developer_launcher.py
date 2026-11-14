@@ -36,6 +36,51 @@ def test_commands_and_independent_modes():
 
 
 @pytest.mark.parametrize(
+    "arguments",
+    [
+        ["up", "--web-port", "0"],
+        ["up", "--api-port", "65536"],
+        ["up", "--web-port", "9000", "--api-port", "9000"],
+        ["up", "--web-port", "9000"],
+    ],
+)
+def test_invalid_or_changed_ports_refused_before_resource_mutations(
+    monkeypatch, installation, arguments
+):
+    monkeypatch.setattr(dev, "check_resources", lambda *a, **kw: pytest.fail("No resource changes"))
+    with pytest.raises(dev.Rejected, match="[Pp]orts|ports|differ"):
+        dev.up(installation, dev.parser().parse_args(arguments))
+
+
+def test_initial_ports_reach_both_services_and_are_retained(monkeypatch, installation):
+    installation["provision"] = "new"
+    monkeypatch.setattr(dev, "check_resources", lambda *a, **kw: None)
+    monkeypatch.setattr(dev, "docker", lambda *a, **kw: "")
+    monkeypatch.setattr(dev, "status", lambda *a: None)
+    monkeypatch.setattr(
+        dev, "compose", lambda state, *a, **kw: '{"services":{}}' if a[0] == "config" else ""
+    )
+    dev.up(
+        installation, dev.parser().parse_args(["up", "--web-port", "15174", "--api-port", "18124"])
+    )
+    saved = dev.load(create=False)
+    assert saved["web_port"] == 15174 and saved["api_port"] == 18124
+    assert dev.environment(saved)["PIB_HTTP_PORT"] == "18124"
+    value = json.loads(dev.overlay(saved).read_text())
+    assert value["services"]["web"]["ports"] == ["127.0.0.1:15174:5173"]
+
+
+def test_demo_update_stops_serving_before_read_only_idle_check(monkeypatch, installation):
+    installation.update(demo=True, demo_budget_usd=100)
+    calls = []
+    monkeypatch.setattr(dev, "check_resources", lambda *a: None)
+    monkeypatch.setattr(dev, "compose", lambda state, *a: calls.append(a))
+    dev.prepare_demo_update(installation)
+    assert calls[0] == ("stop", "web", "pii-runtime")
+    assert calls[1][-1] == "--check-idle" and "demo-setup" in calls[1]
+
+
+@pytest.mark.parametrize(
     "arguments,images,expected",
     [
         (["up"], "runtime:local\nweb:local", None),
