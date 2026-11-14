@@ -199,3 +199,22 @@ all model/source/financial behavior was synthetic. The owned test container was
 stopped after verification, preserving its data. Ruff check/format and diff checks
 also passed. The new commit requires a fresh latest-head Foundation result before
 merge; the original failed run and its artifact remain retained.
+
+The next hosted fast check on `d175d57` correctly detected a stale current-source
+reference for the corrected fixture: 36 dependent integrity tests failed while
+4259 passed and 17 skipped. The repository's documented current-reference
+reconciliation procedure was then applied to `MAP-RES05-CP1-021`, and only current
+static coverage snapshots were regenerated. The [reconciliation record](../quality/pr186-registry-reconciliation-v0.1.json)
+retains both old/new source and registry digests. All scenario/mapping semantics,
+acceptance states, 38 existing warnings and zero current-registry passes are
+unchanged. Checkpoint 1/final-validation receipts, original hashes and evidence
+remain byte-exact. No frozen evaluation policy, corpus, rubric, validator or
+assertion is changed to bypass this failure.
+
+After reconciliation, 158 focused traceability/privacy checks passed. The full
+Python 3.11 unit/evaluation-fixture/cloud regression then passed with 4144 tests,
+178 platform/environment skips, 15 existing warnings and 27 passing subtests in
+135.56s. Commands used `-q -p no:cacheprovider --tb=short` with separate private
+basetemp directories `pr186-registry-checks` and `pr186-reconciled-regression`.
+Source mypy (320 files), changed-test Ruff check/format and `git diff --check`
+passed. Hosted Foundation must still succeed on the reconciled latest head.
