@@ -258,3 +258,17 @@ in 174.15 seconds. It used `-q -p no:cacheprovider --tb=short`, private basetemp
 gate tests are recorded separately above rather than counted as Windows passes.
 Hosted matrix success and measured duration remain separate required evidence
 before merge; the local fixture checks do not establish real Runtime behavior.
+
+The first parallel hosted attempt on `d85aa11` correctly failed the Runtime
+shards: the new runner passed a nested pytest `--basetemp` before creating its
+parent evidence directory. Existing `tmp_path` fixtures therefore failed with
+`FileNotFoundError`. The original tiny subprocess fixture did not request
+`tmp_path`, so its passing result did not detect this setup defect. Extending it
+to request and check a real temporary directory reproduced the same failure
+locally before the correction. The runner now creates the parent before pytest
+starts. The superseded hosted attempt was cancelled; its artifacts remain
+retained and are not claimed as Runtime success or timing evidence.
+After the correction, the expanded partition/cohort checks passed 31 cases on
+Windows (21 native Linux skips), and all 39 selected Linux partition/Bash checks
+passed. Ruff check/format and diff checks passed; full hosted verification is
+required on the corrected latest head.

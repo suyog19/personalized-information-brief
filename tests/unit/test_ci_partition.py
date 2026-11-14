@@ -42,7 +42,8 @@ def receipts(tmp_path_factory):
         path.write_text(
             "import pytest\n"
             f"@pytest.mark.parametrize('number', range({count}))\n"
-            "def test_sample(number):\n"
+            "def test_sample(number, tmp_path):\n"
+            "    assert tmp_path.is_dir()\n"
             "    if number == 0: pytest.skip('Explicit environment fixture')\n"
             "    assert number > 0\n",
             encoding="utf-8",

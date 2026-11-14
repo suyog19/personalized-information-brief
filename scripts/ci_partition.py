@@ -135,6 +135,9 @@ def run(suite, index, directory):
     import pytest
 
     receipt = Receipt(suite, index, directory)
+    # pytest creates basetemp itself, but requires its parent to already exist.
+    # Create it before any fixture asks for tmp_path, not only at session finish.
+    receipt.directory.mkdir(parents=True, exist_ok=True)
     arguments = [
         ROOTS[suite],
         "-q",
