@@ -1,3 +1,34 @@
+## Academic Demo Mode
+
+For the academic demonstration, use a **fresh checkout** with Python 3.11+ and Docker Desktop's Linux engine:
+
+```sh
+git clone https://github.com/suyog19/personalized-information-brief.git pib-demo
+cd pib-demo
+python dev.py up --demo
+```
+
+Open http://127.0.0.1:5174 and choose **Sign in**. Enter any syntactically valid email; no OTP/account registration. Case and surrounding whitespace are normalized. Every email has USER and ADMIN capabilities. The same email recovers the same installation-scoped history after re-login/restart; another email has separate ordinary history and knowledge. Email ownership is unverified: anyone with access can impersonate another email or change global Admin settings. Use only your own localhost installation and throwaway data. No public hosting or tunnels.
+
+In **Administration → LLM Providers**, add your own OpenAI API key. Startup and credential storage make no provider calls. The initial complete demo programme is pinned to the repository's OpenAI `gpt-6-sol` model and tariff. Existing provider administration remains available; changing the active model/provider can make that immutable programme incompatible. No automatic programme replacement or allowance refill occurs.
+
+Create a short request with a **direct public HTTPS original-source URL**. Clarify as requested, save the canonical request, open Research and start it. Discovery is disabled. Original-source inspection still checks source restrictions, DNS/SSRF, robots, redirects, provenance and retention. Independent review, brief composition and Fidelity must permit publication; a supplied URL does not guarantee a brief. Restricted/unsupported sources, insufficient evidence and denied outcomes remain visible. Avoid paid discovery and private URLs.
+
+In **Knowledge**, explicitly enable learning and personalization (both initially OFF). Enable learning for an eligible conversation and disclose a permissible preference, such as “I prefer concise explanations.” Existing independent minimization/privacy and the Learning Agent decide what to retain. A later request can retrieve eligible advisory context; it does not override the user's current intent. Revocation/generation checks remain active.
+
+Default internal allowance: **USD100 total model spend / 1000 calls**, Research **USD4/run**, one attempt, 90-day programme. This is PIB accounting, **not provider credit or an external billing cap**. Your provider account pays its own charges. Set `--demo-budget-usd 50` only on first initialization if desired (USD4 minimum). No manual approval command is needed inside the demo. Exhausted, uncertain or expired authority is never replenished automatically.
+
+```sh
+python dev.py up --demo --providers simulated  # no model dispatch; truthful unavailable state
+python dev.py up --demo --providers live       # existing data and controls retained
+python dev.py down                            # stop; keep all stores
+python dev.py up --demo                       # verify retained authority and start
+python dev.py up --demo --build               # rebuild after source changes
+python dev.py knowledge-preflight             # unpaid wiring/restore check
+```
+
+Simulation is an unavailable provider, not fake successful research. It supports login and administration, not the AI journey. Browser refresh and backend restart require sign-in again; bearer sessions live in memory for one hour. Logout invalidates that bearer. Tabs hold independent memory-only sessions. Keep `local-dev-private/launcher` and **all six** named volumes together. Never transplant credentials/volumes, delete ledgers or authority files, or reinitialize a partially retained installation. Missing/partial/inconsistent authority fails clearly. Existing non-demo installations cannot be adopted; use a separate fresh directory. The normal persona/Platform procedures below are unchanged. [Approved design and exact bounds](../architecture/academic-demo-mode-v0.1.md).
+
 **25 October 2026: World review authority handoff.** New research admissions give
 synthesis and independent review the same application-allocated World identity pool.
 Allocation is not evidence or publication permission; unauthorized IDs and independent

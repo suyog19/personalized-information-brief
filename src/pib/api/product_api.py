@@ -80,6 +80,10 @@ class Authentication(Protocol):
 
 
 ERRORS = {
+    "PROVIDER_CONFIGURATION_REQUIRED": (
+        503,
+        "Configure an enabled LLM and your own provider credential in Administration.",
+    ),
     "KNOWLEDGE_PRIVACY_DENIED": (
         422,
         "This information was not admitted by the privacy review. No knowledge was saved.",
@@ -113,8 +117,10 @@ class ProductAPI:
         execution_trace: Any = None,
         trace_service: ExecutionTraceService | None = None,
         source_policy: SourcePolicyService | None = None,
+        execution_readiness: Callable[[], Awaitable[str | None]] | None = None,
     ) -> None:
         self.trace_service = trace_service
+        self.execution_readiness = execution_readiness
         self.source_policy = source_policy
         self.execution_trace = execution_trace
         self.capabilities = capabilities
@@ -420,6 +426,11 @@ class ProductAPI:
                     {
                         "research_workbench": allowed,
                         **(
+                            {"execution_issue": await self.execution_readiness()}
+                            if self.execution_readiness is not None
+                            else {}
+                        ),
+                        **(
                             {"provider_administration": True}
                             if self.administration is not None and is_admin(principal)
                             else {}
@@ -584,6 +595,11 @@ class ProductAPI:
                     ):
                         raise ProductError("INVALID_REQUEST")
                     if run_ref is None:
+                        if (
+                            self.execution_readiness is not None
+                            and await self.execution_readiness()
+                        ):
+                            raise ProductError("PROVIDER_CONFIGURATION_REQUIRED")
                         token = headers.get(b"if-match", b"").decode("ascii", errors="ignore")
                         if not re.fullmatch(r'"[a-f0-9]{32}"', token):
                             raise ProductError("INVALID_REQUEST")
@@ -607,6 +623,8 @@ class ProductAPI:
                 await self.reply(send, status, result)
                 return
             if method == "POST" and path == "/api/v1/tracking":
+                if self.execution_readiness is not None and await self.execution_readiness():
+                    raise ProductError("PROVIDER_CONFIGURATION_REQUIRED")
                 view = await self.service.create(
                     principal, parse(CreateTracking, await self.body(receive))
                 )
@@ -725,6 +743,8 @@ class ProductAPI:
                 idempotency_key=controls.idempotency_key,
             )
         elif path == "/api/v1/knowledge/corrections":
+            if self.execution_readiness is not None and await self.execution_readiness():
+                raise ProductError("PROVIDER_CONFIGURATION_REQUIRED")
             try:
                 return await product.correct(principal, parse(CorrectionMutation, value)), 202
             except PortError as error:

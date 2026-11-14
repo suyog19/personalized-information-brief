@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import ipaddress
 import json
+import math
 import os
 import secrets
 import shutil
@@ -91,7 +92,13 @@ def parser() -> argparse.ArgumentParser:
     builds.add_argument("--build", action="store_true")
     builds.add_argument("--clean-build", action="store_true")
     up.add_argument("--platform-iam", action="store_true")
-    up.add_argument("--live-providers", action="store_true")
+    providers = up.add_mutually_exclusive_group()
+    providers.add_argument("--live-providers", action="store_true")
+    providers.add_argument("--providers", choices=("live", "simulated"))
+    up.add_argument("--demo", action="store_true", help="Academic localhost demo with email login")
+    up.add_argument(
+        "--demo-budget-usd", type=float, help="Initial internal demo allowance (default 100)"
+    )
     up.add_argument("--subnet", help="Optional unused private Docker subnet, e.g. 10.254.240.0/27")
     up.add_argument(
         "--financial-binding", type=Path, help="Explicit existing governed conversation binding"
@@ -184,8 +191,12 @@ def project_name() -> str:
     return "pib-dev-" + hashlib.sha256(str(ROOT).encode()).hexdigest()[:12]
 
 
+def resources(state: dict) -> tuple[str, ...]:
+    return RESOURCES + (("demo-state", "demo-source-policy") if state.get("demo") else ())
+
+
 def volume_names(state: dict) -> list[str]:
-    return [f"{state['project']}-{name}" for name in RESOURCES]
+    return [f"{state['project']}-{name}" for name in resources(state)]
 
 
 def check_resources(state: dict, *, create: bool = False) -> None:
@@ -275,6 +286,7 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
         "PIB_DEV_INSTANCE": state["owner"],
         "PIB_DEV_AUTH": state["iam"],
         "PIB_DEV_PROVIDERS": state["providers"],
+        "PIB_ACADEMIC_DEMO": "1" if state.get("demo") else "",
         "PIB_LOCAL_ACCEPTANCE_LEDGER": "",
         "PIB_LOCAL_CONVERSATION_CONFIG": "",
         "PIB_LOCAL_FEEDBACK_CONFIG": "",
@@ -301,7 +313,34 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
             "read_only": True,
         },
     ]
-    if state["providers"] == "live" and args is not None:
+    if state.get("demo"):
+        runtime_env.update(
+            {
+                "PIB_DEMO_DIRECTORY": "/demo",
+                "PIB_DEV_INSTALLATION_ID": state["owner"],
+                "PIB_LOCAL_KNOWLEDGE_AUTHORITY": "/demo/knowledge/authority.json",
+                "PIB_SOURCE_POLICY_WITNESS": "/source-policy-witness",
+            }
+        )
+        if state["providers"] == "live":
+            runtime_env.update(
+                {
+                    "PIB_LOCAL_ACCEPTANCE_LEDGER": "/demo/accounting/model-ledger.json",
+                    "PIB_RESEARCH_CONFIGURATION": "/demo/research.json",
+                }
+            )
+        mounts.extend(
+            [
+                {"type": "volume", "source": "demo-state", "target": "/demo"},
+                {
+                    "type": "volume",
+                    "source": "demo-source-policy",
+                    "target": "/source-policy-witness",
+                    "read_only": True,
+                },
+            ]
+        )
+    if state["providers"] == "live" and args is not None and not state.get("demo"):
         if not args.ledger or not (args.financial_binding or args.research_config):
             raise Rejected(
                 "--live-providers requires --ledger FILE and --financial-binding FILE "
@@ -400,6 +439,27 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
             {"type": "bind", "source": str(authority_directory), "target": "/local-knowledge"},
         ],
     }
+    if state.get("demo"):
+        services["demo-setup"] = {
+            "image": project + "-runtime:local",
+            "pull_policy": "never",
+            "labels": labels,
+            "profiles": ["operator"],
+            "user": "0:0",
+            "entrypoint": ["python", "-m", "pib.bootstrap.demo_setup"],
+            "command": [
+                "--installation",
+                state["owner"],
+                "--budget-usd",
+                str(state["demo_budget_usd"]),
+            ],
+            "environment": {
+                **runtime_env,
+                "PIB_DEPLOYMENT_ENVIRONMENT": "DEV",
+                "PIB_POSTGRES_DSN": "postgresql://pii_migrator:${PIB_LOCAL_POSTGRES_PASSWORD}@postgres:5432/pii_dev",
+            },
+            "volumes": ["demo-state:/demo", "demo-source-policy:/source-policy-witness"],
+        }
     services["web"] = {
         "image": project + "-web:local",
         "build": {"context": str(ROOT / "web")},
@@ -411,7 +471,8 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
             "PIB_AUTH_TARGET": "https://api-dev.suyogjoshi.com"
             if state["iam"] == "platform"
             else "http://pii-runtime:8000",
-            "VITE_PIB_LOCAL_AUTH": "1" if state["iam"] == "synthetic" else "0",
+            "VITE_PIB_LOCAL_AUTH": "1" if state["iam"] in {"synthetic", "simulated_email"} else "0",
+            "VITE_PIB_ACADEMIC_DEMO": "1" if state.get("demo") else "0",
             "VITE_PIB_SIMULATED": "1" if state["providers"] == "simulated" else "0",
         },
         "volumes": [
@@ -450,7 +511,9 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
     data = {
         "services": services,
         "networks": networks,
-        "volumes": {name: {"name": f"{project}-{name}", "external": True} for name in RESOURCES},
+        "volumes": {
+            name: {"name": f"{project}-{name}", "external": True} for name in resources(state)
+        },
     }
     data["volumes"]["local-config"] = {"name": project + "-unused-config"}
     # Preserve the existing amd64/Python 3.11 wheel lock and pinned Dapr images.
@@ -484,14 +547,49 @@ def compose(state: dict, *args: str, capture: bool = False) -> str:
 
 
 def up(state: dict, args: argparse.Namespace) -> None:
+    demo = bool(args.demo or state.get("demo"))
+    if args.demo and not state.get("demo") and state["provision"] != "new":
+        raise Rejected(
+            "Demo requires a new/empty installation; existing installations are not adopted."
+        )
+    if demo and (
+        args.platform_iam or args.ledger or args.financial_binding or args.research_config
+    ):
+        raise Rejected(
+            "Demo uses its own retained local configuration; "
+            "cannot combine Platform or funding files."
+        )
+    if args.demo_budget_usd is not None and not demo:
+        raise Rejected("--demo-budget-usd requires --demo")
+    budget = (
+        args.demo_budget_usd
+        if args.demo_budget_usd is not None
+        else state.get("demo_budget_usd", 100)
+    )
+    if not math.isfinite(budget) or not 4 <= budget <= 1000000:
+        raise Rejected("Demo internal budget must be finite and between 4 and 1000000 USD.")
+    if state.get("demo") and budget != state["demo_budget_usd"]:
+        raise Rejected("Retained demo allowance cannot be replaced or replenished.")
+    selected = args.providers or (
+        "live"
+        if args.live_providers or demo and not state.get("demo")
+        else state["providers"]
+        if demo
+        else "simulated"
+    )
+    args.live_providers = selected == "live"
     candidate = dict(
         state,
-        iam="platform" if args.platform_iam else "synthetic",
-        providers="live" if args.live_providers else "simulated",
+        iam="simulated_email" if demo else "platform" if args.platform_iam else "synthetic",
+        providers=selected,
         live_selected=bool(state.get("live_selected"))
         or state["providers"] == "live"
         or args.live_providers,
     )
+    if demo:
+        state.update(demo=True, demo_budget_usd=budget)
+        candidate.update(demo=True, demo_budget_usd=budget)
+        save(state)  # Persist profile intent before creating any protected volume.
     if args.subnet:
         try:
             subnet = ipaddress.ip_network(args.subnet)
@@ -538,6 +636,12 @@ def up(state: dict, args: argparse.Namespace) -> None:
         compose(state, "stop", "pii-runtime", "web")
     overlay(candidate, args)
     config = json.loads(compose(candidate, "config", "--format", "json", capture=True))
+    if demo:
+        for service in config["services"].values():
+            if service.get("network_mode") == "host" or any(
+                port.get("host_ip") not in {"127.0.0.1", "::1"} for port in service.get("ports", [])
+            ):
+                raise Rejected("Academic demo requires loopback-only service publications.")
     build_services = [name for name, service in config["services"].items() if "build" in service]
     if args.build or args.clean_build:
         compose(candidate, "build", *(["--no-cache"] if args.clean_build else []), *build_services)
@@ -550,7 +654,7 @@ def up(state: dict, args: argparse.Namespace) -> None:
         ]
         if missing:
             compose(candidate, "build", *missing)
-    if args.live_providers:
+    if args.live_providers and not demo:
         check_live_access(candidate)
     if state["provision"] == "new":
         state["provision"] = "started"
@@ -565,6 +669,14 @@ def up(state: dict, args: argparse.Namespace) -> None:
     compose(candidate, "run", "--rm", "--no-deps", "secret-check")
     candidate["provision"] = "ready"
     save(candidate)
+    if demo:
+        compose(candidate, "up", "-d", "--no-build", "--wait", "postgres")
+        # --wait accepts a running one-shot container; await migrations' exit
+        # before testing whether the protected installation is empty.
+        compose(candidate, "run", "--rm", "--no-deps", "migrate")
+        compose(candidate, "run", "--rm", "--no-deps", "demo-setup")
+        if args.live_providers:
+            check_live_access(candidate)
     compose(
         candidate,
         "up",
@@ -656,6 +768,11 @@ def status(state: dict) -> None:
 
 
 def knowledge_command(state: dict, command: str) -> None:
+    if state.get("demo") and command != "knowledge-preflight":
+        raise Rejected(
+            "Academic demo knowledge authority is managed by the one-time demo initializer. "
+            "Preserve retained authority; manual changes need separate review."
+        )
     # Use the saved overlay, retaining live mounts and the exact installation.
     # Never regenerate it without the operator's explicit live funding files.
     config = json.loads((STATE / "compose.json").read_text(encoding="utf-8"))

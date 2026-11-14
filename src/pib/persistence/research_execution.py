@@ -10,6 +10,7 @@ from pib.core.pdf import PdfPageProvenance
 from pib.core.research_review import ResearchCompletion as ResearchCompletion
 from pib.core.types import Contract, PositiveInt, Reference
 from pib.identity.models import Principal
+from pib.model.capacity import OutputCapacityPolicy
 from pib.persistence.research import ResearchAdmission, ResearchStorageRecord
 from pib.runtime.models import ResourceLimits, StartRequest
 from pib.runtime.policy import fingerprint
@@ -97,7 +98,15 @@ class ResearchProgram(Contract):
 class ResearchTokenCapacity(Contract):
     """Owner-approved admission capacity; never a new financial programme."""
 
-    version: Literal["research-token-capacity-v0.1"] = "research-token-capacity-v0.1"
+    version: Literal["research-token-capacity-v0.1", "research-capacity-v0.2"] = (
+        "research-token-capacity-v0.1"
+    )
+    output_capacity_policy: OutputCapacityPolicy | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    tool_allocation: ResearchToolAllocation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     program_ref: Reference
     program_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     approval_ref: Reference
@@ -109,13 +118,46 @@ class ResearchTokenCapacity(Contract):
             self.program_ref != program.program_ref
             or self.program_fingerprint != fingerprint(program.model_dump(mode="json"))
             or self.expires_at > program.expires_at
-            or self.max_total_tokens <= program.limits.max_total_tokens
+            or (
+                self.version == "research-token-capacity-v0.1"
+                and (
+                    self.max_total_tokens <= program.limits.max_total_tokens
+                    or self.output_capacity_policy is not None
+                    or self.tool_allocation is not None
+                )
+            )
+            or (
+                self.version == "research-capacity-v0.2"
+                and (
+                    self.max_total_tokens < program.limits.max_total_tokens
+                    or self.output_capacity_policy is None
+                    or any(
+                        self.output_capacity_policy.profile(role).max_output_tokens
+                        > program.limits.max_output_tokens
+                        for role in OutputCapacityPolicy.model_fields
+                        if role != "version"
+                    )
+                )
+            )
         ):
             raise ValueError(
-                "Token capacity must bind the original programme and increase only tokens"
+                "Capacity must bind the original programme, expiry and bounded output authority"
             )
+        if self.tool_allocation is not None and (
+            self.tool_allocation.initial_tool_calls + self.tool_allocation.recovery_tool_calls
+            != program.limits.max_tool_calls
+        ):
+            raise ValueError("Capacity amendment must preserve the total tool allowance")
         return ResourceLimits.model_validate(
-            {**program.limits.model_dump(), "max_total_tokens": self.max_total_tokens}
+            {
+                **program.limits.model_dump(),
+                "max_total_tokens": self.max_total_tokens,
+                **(
+                    {"output_capacity_policy": self.output_capacity_policy}
+                    if self.output_capacity_policy is not None
+                    else {}
+                ),
+            }
         )
 
 
@@ -131,6 +173,15 @@ class ResearchLaunch(Contract):
     def token_capacity(self) -> ResearchTokenCapacity | None:
         value = self.start.input.get("research_token_capacity")
         return ResearchTokenCapacity.model_validate(value) if value is not None else None
+
+    @property
+    def tool_allocation(self) -> ResearchToolAllocation | None:
+        capacity = self.token_capacity
+        return (
+            capacity.tool_allocation
+            if capacity and capacity.tool_allocation
+            else self.program.tool_allocation
+        )
 
     @model_validator(mode="after")
     def capacity_binding(self) -> "ResearchLaunch":
