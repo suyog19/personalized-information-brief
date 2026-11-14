@@ -218,3 +218,43 @@ Python 3.11 unit/evaluation-fixture/cloud regression then passed with 4144 tests
 basetemp directories `pr186-registry-checks` and `pr186-reconciled-regression`.
 Source mypy (320 files), changed-test Ruff check/format and `git diff --check`
 passed. Hosted Foundation must still succeed on the reconciled latest head.
+
+## CI ten-minute target follow-up
+
+The reconciled head's PostgreSQL job reached 96% before the 30-minute job limit;
+the corrected focused-investigation cases passed. Its other Foundation groups
+passed. A failed-job-only retry was cancelled when the owner requested a normal
+complete CI run within ten minutes, so the superseded retry is not passing
+evidence. Original attempts and their artifacts remain retained.
+
+The [parallel scheduling design](../development/ci-ten-minute-target-v0.1.md)
+uses six isolated PostgreSQL and three isolated Runtime shards, separate browser,
+recurring and complete cohort jobs, and independent FAST execution after scope.
+No individual test body is split, removed or relaxed. The privileged operator
+checks remain once on PostgreSQL shard 0. Foundation still requires every selected
+group and now verifies nine source/run-attributed manifests for exact-once current
+collection and complete pytest execution phases. Explicit environment skips
+remain skips; the cohort still requires all journeys, sessions, restart and
+browser checks without skips.
+
+The peak is 14 Foundation jobs and its configured bound is 111 runner-minutes,
+compared with the previous 119. No larger runner, paid provider allowance or
+automatic FULL dispatch is added. The normal wall-clock target is under ten
+minutes; account-wide runner queues and cold-start variation prevent a hard SLA.
+Current collection assigns all 763 PostgreSQL and 179 ordinary Runtime cases,
+including parameter values, without relying on a historical test allowlist.
+
+Final Linux validation used a disposable `python:3.11-slim-bookworm` container with
+the repository mounted read-only: `tests/unit/test_ci_partition.py` plus
+`tests/unit/test_ci_cohort.py::test_foundation_executes_every_required_partition_gate`
+passed all 39 cases. These include real tiny pytest subprocesses for all nine
+partitions, negative receipt tests, partial rerun history and native Bash rejection
+of each failed/cancelled/skipped required group. Ruff check and format (1715 files),
+mypy (320 source files), workflow YAML/matrix checks and `git diff --check` passed.
+The full Python 3.11 Windows unit/evaluation-fixture/cloud regression passed:
+4163 passed, 182 platform/environment skips, 22 warnings and 27 passing subtests
+in 174.15 seconds. It used `-q -p no:cacheprovider --tb=short`, private basetemp
+`pr186-parallel-ci-regression-final` and a private JUnit/log capture. Native Linux
+gate tests are recorded separately above rather than counted as Windows passes.
+Hosted matrix success and measured duration remain separate required evidence
+before merge; the local fixture checks do not establish real Runtime behavior.

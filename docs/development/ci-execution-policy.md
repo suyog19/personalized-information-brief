@@ -15,23 +15,41 @@ not current verification requirements.
 
 The profiles compose within one run: unit/evaluation tests belong to FAST,
 integration/runtime tests belong to INTEGRATION, and packaging belongs to FULL.
-FULL does not repeat FAST or INTEGRATION. Hosted INTEGRATION uses three required
-30-minute jobs: PostgreSQL (`tests/integration`); Runtime (`tests/runtime`, excluding
-`test_recurring_fulfilment_workflow.py` and `test_admin_recurring_workflow.py`) followed
-by the existing browser/consent regression; and those two recurring Runtime modules.
-Each job starts its own disposable PostgreSQL and real Dapr stack. Foundation gate
-requires all three and the separate cohort to succeed; cancellation, timeout or an
-unexpected skip cannot satisfy it. The selectors partition the existing test roots;
-no module is duplicated or dropped. Environment-gated browser fixtures
+FULL does not repeat FAST or INTEGRATION. Hosted INTEGRATION uses six required
+PostgreSQL shards (`tests/integration`), three Runtime shards (`tests/runtime`,
+excluding `test_recurring_fulfilment_workflow.py` and `test_admin_recurring_workflow.py`),
+and separate recurring, browser/consent and cohort jobs. Integration and FAST start
+independently after scope selection. Foundation requires every selected group to
+succeed; faster scheduling does not waive FAST, review or publication checks.
+Each integration job starts its own disposable PostgreSQL and real Dapr stack.
+Tests remain sequential within a stack; individual parameterized cases are atomic.
+Cancellation, timeout or an unexpected job skip cannot satisfy Foundation.
+Environment-gated browser fixtures
 retain their existing prerequisites; synthetic consent is explicitly enabled in
 hosted INTEGRATION/FULL. The separate research-local browser fixture still
 requires its dedicated unpaid setup and is not claimed as coverage when skipped.
 
-The Runtime/browser job uses Ubuntu 24.04, matching the cohort's supported
-browser host. It installs the lock-selected Chromium without reinstalling OS
-libraries, then runs the existing launch/render smoke with native dependency
-validation enabled. This avoids optional font downloads consuming the runtime
-job's unchanged 30-minute limit; missing browser dependencies still fail closed.
+The Runtime and separate browser jobs use Ubuntu 24.04, matching the cohort's
+supported browser host. The browser job installs lock-selected Chromium without
+reinstalling OS libraries and runs the existing launch/render smoke with native
+dependency validation. Missing browser dependencies still fail closed.
+
+`scripts/ci_partition.py` collects all current tests and assigns them deterministically
+using versioned historical timing estimates, including cases absent from those
+estimates. Timing affects scheduling only. Every shard records its complete
+collection, selected cases, execution phases, head/tested revision, run/attempt and
+planner/timing digests. Foundation verifies the nine receipts: full collections must
+agree, assignments must match, and every collected case must appear exactly once.
+Missing, duplicate, failed or foreign receipts fail the gate. Explicit pytest
+environment skips remain visible; no skipped case is represented as a passed call.
+Successful partial reruns use the latest receipt for that shard while retaining
+prior attempts and successful sibling receipts from the same head/run.
+
+The privileged source-policy/restore and academic-demo operator partition runs
+once in PostgreSQL shard 0, after its ordinary cases. The recurring modules and
+the cohort's 8 journeys/64 sessions/restart/2-browser checks remain intact. No
+test, fixture assertion, frozen corpus, acceptance rule or provider authorization
+is removed or weakened. See the [ten-minute target design](ci-ten-minute-target-v0.1.md).
 
 ## Routing and required checks
 
@@ -64,7 +82,13 @@ merge-authorized); readiness launches verification. There are no Foundation push
 triggers, including after merge. Manual dispatch is separate from PR concurrency;
 avoid dispatching alongside an active PR run. Explicit FULL requires a separately
 approved hosted budget. Cancellation supersedes old runs for the same PR/event;
-timeouts are 2 minutes for scope/gate, 5 for each FAST job, 30 for each INTEGRATION partition.
+timeouts are 2 minutes for scope/gate, 5 for each FAST job, 8 for each database,
+Runtime, recurring or browser job, and 9 for the cohort. The target is a complete
+normal run within ten minutes; runner queueing and variable cold starts prevent a
+hard wall-clock guarantee. Peak Foundation parallelism is 14 standard Linux jobs.
+Its configured maximum is 111 runner-minutes, below the previous 119, despite
+additional per-job bootstrap overhead. These bounds do not authorize paid model
+calls, bigger runners, FULL dispatch or new provider spending.
 Onboarding has cancellation, read-only permission and a 3-minute timeout.
 
 ## Local interface
@@ -130,7 +154,7 @@ observations, projections, local evidence and the initial paid-run approval plan
 
 ## Required eight-user cohort witness
 
-Issue #99 uses a separate 15-minute `cohort` job whenever INTEGRATION is selected.
+Issue #99 uses a separate nine-minute `cohort` job whenever INTEGRATION is selected.
 It uses `python -m scripts.ci_cohort`, the existing isolated TEST launcher, Linux
 ACL prerequisites, pinned Dapr TEST images and the cohort Playwright configuration
 with bundled Chromium. Foundation requires its success alongside existing jobs.
@@ -161,10 +185,12 @@ merge gate. `.github/CODEOWNERS` requests all five collaborators for ready PRs;
 GitHub excludes the PR author. This supersedes the earlier unprotected-state
 observation and mandatory independent-review policy above.
 
-The aggregate cohort test step has a 10-minute bound inside the unchanged
-15-minute job ceiling. It includes owned stack startup, eight journeys, restart
-and browser checks; the existing child test-run (420 seconds), browser and
-readiness deadlines remain unchanged. Two 3 November integration attempts made
-normal assertion-passing progress but exhausted the former 7-minute aggregate
-step before full restart/browser evidence. This timing correction does not reduce
-required selectors, permit skips, waive Foundation or authorize provider calls.
+Historically, two 3 November integration attempts made normal assertion-passing
+progress but exhausted the former seven-minute aggregate step before full
+restart/browser evidence; its limit was then raised to ten minutes within a
+15-minute job. The 14 November parallel layout now uses an eight-minute aggregate
+step within the nine-minute job, informed by the latest successful 363-second
+aggregate execution. It includes owned stack startup, eight journeys, restart
+and browser checks; child test-run (420 seconds), browser and readiness deadlines
+remain unchanged. Required selectors, no-skip enforcement and Foundation remain
+mandatory; this scheduling change authorizes no provider calls.
