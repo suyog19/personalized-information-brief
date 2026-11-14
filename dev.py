@@ -96,6 +96,8 @@ def parser() -> argparse.ArgumentParser:
     providers.add_argument("--live-providers", action="store_true")
     providers.add_argument("--providers", choices=("live", "simulated"))
     up.add_argument("--demo", action="store_true", help="Academic localhost demo with email login")
+    up.add_argument("--web-port", type=int, help="Initial loopback web port (default 5174)")
+    up.add_argument("--api-port", type=int, help="Initial loopback API port (default 8124)")
     up.add_argument(
         "--demo-budget-usd", type=float, help="Initial internal demo allowance (default 100)"
     )
@@ -547,6 +549,17 @@ def compose(state: dict, *args: str, capture: bool = False) -> str:
 
 
 def up(state: dict, args: argparse.Namespace) -> None:
+    for key, default in (("web_port", 5174), ("api_port", 8124)):
+        selected_port = getattr(args, key, None)
+        if selected_port is not None:
+            if not 1 <= selected_port <= 65535:
+                raise Rejected("Ports must be between 1 and 65535.")
+            if state["provision"] != "new" and selected_port != state.get(key, default):
+                raise Rejected("Retained installation ports cannot change; use a fresh directory.")
+    web_port = args.web_port if args.web_port is not None else state.get("web_port", 5174)
+    api_port = args.api_port if args.api_port is not None else state.get("api_port", 8124)
+    if web_port == api_port:
+        raise Rejected("Web and API ports must differ.")
     demo = bool(args.demo or state.get("demo"))
     if args.demo and not state.get("demo") and state["provision"] != "new":
         raise Rejected(
@@ -580,6 +593,8 @@ def up(state: dict, args: argparse.Namespace) -> None:
     args.live_providers = selected == "live"
     candidate = dict(
         state,
+        web_port=web_port,
+        api_port=api_port,
         iam="simulated_email" if demo else "platform" if args.platform_iam else "synthetic",
         providers=selected,
         live_selected=bool(state.get("live_selected"))
@@ -694,6 +709,31 @@ def up(state: dict, args: argparse.Namespace) -> None:
         "web",
     )
     status(candidate)
+
+
+def prepare_demo_update(state: dict) -> None:
+    """Stop serving before the operator proves idle state; never release charges.
+
+    The caller holds installation_lock through this check and source replacement.
+    A refusal leaves serving stopped and protected state intact for inspection.
+    """
+    if not state.get("demo") or state["provision"] != "ready":
+        raise Rejected("Only a ready academic demo can be updated by the setup command.")
+    check_resources(state)
+    compose(state, "stop", "web", "pii-runtime")
+    compose(
+        state,
+        "run",
+        "--rm",
+        "--no-deps",
+        "-T",
+        "demo-setup",
+        "--installation",
+        state["owner"],
+        "--budget-usd",
+        str(state["demo_budget_usd"]),
+        "--check-idle",
+    )
 
 
 def check_live_access(state: dict) -> None:

@@ -1,0 +1,88 @@
+{
+  "version": "pr186-registry-reconciliation-v0.1",
+  "date": "2026-11-14",
+  "source_revision": "d175d577978667b7eb4c79a751ded120540a449e",
+  "scope": "Reconcile one current component-fixture source reference after a deterministic model-local-ID fixture correction. No evidence, selector, assertion, coverage, acceptance or validation-policy change.",
+  "registry": {
+    "original_sha256": "cb5568ba145b1525b481ac1b57d8d1df019f6881c42ee54b3f42b341f70cb1e9",
+    "current_sha256": "e9ed073132eb5cd68af2ed400ddaf13855dd385060c212eb416d44d75de8fc01"
+  },
+  "changes": [
+    {
+      "record_id": "MAP-RES05-CP1-021",
+      "path": "tests/integration/test_focused_investigations.py",
+      "original_sha256": "47582ca967081a34b68b8d20102f58f8aec2219b118154a9ad5c963870faeb19",
+      "current_sha256": "d8278fd4e2927394a42b946a8fe490089be7a230fd6d0087ee161a0813f6c27a"
+    }
+  ],
+  "reviewed_source_delta": "InvestigationModel uses a local proposal ID instead of copying the admitted turn ID into narrative-scanned output. Exact original_turn_ref and every mapped assertion are unchanged; production privacy is untouched.",
+  "preserved": [
+    {
+      "path": "docs/quality/reports/res05-checkpoint1-execution.json",
+      "sha256": "f6ce607b0d86ee879c7eb1be06f9c4746352ba879a8aacff49169cee022af493",
+      "unchanged_from_revision": "d175d577978667b7eb4c79a751ded120540a449e"
+    },
+    {
+      "path": "docs/quality/reports/res05-checkpoint1.md",
+      "sha256": "28cf734b2dbc4a2e859cc75824e8fe7e0839c2f6f202022a7767cfd55627c38f",
+      "unchanged_from_revision": "d175d577978667b7eb4c79a751ded120540a449e"
+    },
+    {
+      "path": "docs/quality/reports/res05-final-validation-execution.json",
+      "sha256": "d08a7ed292a237b7b5516e9388a99727dc114a12b76cfed6558b96a088f8bb01",
+      "unchanged_from_revision": "d175d577978667b7eb4c79a751ded120540a449e"
+    },
+    {
+      "path": "docs/quality/res05-checkpoint1-cases.json",
+      "sha256": "297b3bdd9aec12e3562b86867ce466ede819e7843798cc52ede405fb60090e08",
+      "unchanged_from_revision": "d175d577978667b7eb4c79a751ded120540a449e"
+    },
+    {
+      "path": "docs/quality/res05-checkpoint1-specification.md",
+      "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83",
+      "unchanged_from_revision": "d175d577978667b7eb4c79a751ded120540a449e"
+    }
+  ],
+  "unchanged_registry_sections": [
+    "capabilities",
+    "behaviors",
+    "scenarios",
+    "evidence",
+    "reviews",
+    "mapping IDs/selectors/purposes/roles/edges",
+    "schema_revision"
+  ],
+  "current_derived_reports": {
+    "replaced_prior_sha256": {
+      "docs/quality/reports/coverage-v0.1.json": "5a1803b1ca69a46260ef6d068c4fddae613f8f307fbc95a73824011266bf609a",
+      "docs/quality/reports/coverage-v0.1.md": "fbafbc2486dd4b5f052e3f85ccfe64ec23a2dbf68632b7a99759de05192caf00"
+    },
+    "disposition": "Regenerated current static coverage only; original report bytes remain in source_revision Git objects."
+  },
+  "verification": {
+    "valid": true,
+    "metrics_unchanged": true,
+    "current_registry_passes": 0,
+    "warnings_unchanged": true,
+    "warning_count": 38
+  },
+  "acceptance": "No scenario PASS, owner acceptance, independent approval or semantic-quality promotion inferred. Historical receipt versions and original hashes remain unchanged.",
+  "local_verification": [
+    {
+      "command": "python -m pytest tests/unit/test_quality_traceability.py tests/unit/test_quality_execution.py tests/unit/test_res05_traceability.py tests/unit/test_cohort_scope.py tests/unit/test_typed_task_privacy.py -q -p no:cacheprovider --tb=short",
+      "result": "158 passed"
+    },
+    {
+      "command": "python -m pytest tests/unit tests/evaluation tests/cloud -q -p no:cacheprovider --tb=short",
+      "result": "4144 passed, 178 platform/environment skips, 15 existing warnings, 27 subtests passed"
+    },
+    {
+      "command": "python -m mypy --platform linux src",
+      "result": "320 source files passed"
+    },
+    {
+      "command": "Ruff check/format on changed test files; git diff --check",
+      "result": "passed"
+    }
+  ]
+}
