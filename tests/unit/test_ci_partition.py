@@ -23,6 +23,27 @@ def test_balancing_is_order_independent_and_keeps_new_parameter_cases():
         ci.assign(nodes + [nodes[0]], 6, timing)
 
 
+def test_serial_overhead_reserves_capacity_without_omitting_cases():
+    nodes = [f"tests/integration/test_new.py::test_new[{i}]" for i in range(72)]
+    timing = {"default_seconds": 10, "module_case_seconds": {}}
+    overhead = [90, 0, 0, 0, 0, 0]
+    groups, totals = ci.assign(nodes, 6, timing, overhead=overhead)
+    assert ci.assign(list(reversed(nodes)), 6, timing, overhead=overhead) == (groups, totals)
+    assert overhead == [90, 0, 0, 0, 0, 0]
+    assert all(groups) and len(groups[0]) < min(map(len, groups[1:]))
+    assert Counter(n for group in groups for n in group) == Counter(nodes)
+    assert max(totals) - min(totals) <= 10
+    assert sum(totals) == 810
+
+
+@pytest.mark.parametrize(
+    "overhead", [[0], [-1] * 6, [float("nan")] * 6, [float("inf")] * 6, [True] * 6]
+)
+def test_invalid_serial_overhead_fails_closed(overhead):
+    with pytest.raises(ValueError, match="overhead"):
+        ci.assign(["tests/integration/test_new.py::test_new"], 6, overhead=overhead)
+
+
 @pytest.mark.parametrize("dsn,dapr", [("", "1"), ("synthetic-test-only", "0")])
 def test_run_refuses_missing_test_environment_before_collection(monkeypatch, tmp_path, dsn, dapr):
     monkeypatch.setenv("PIB_TEST_POSTGRES_DSN", dsn)
@@ -38,7 +59,8 @@ def receipts(tmp_path_factory):
     for suite, root in ci.ROOTS.items():
         path = directory / root / "test_sample.py"
         path.parent.mkdir(parents=True)
-        count = 12 if suite == "postgres" else 9
+        # Enough estimated work to populate all shards after the real serial reserve.
+        count = 72 if suite == "postgres" else 9
         path.write_text(
             "import pytest\n"
             f"@pytest.mark.parametrize('number', range({count}))\n"
@@ -105,7 +127,7 @@ def write_receipts(directory, rows):
 
 def test_real_pytest_partitions_cover_all_cases_and_preserve_explicit_skips(receipts, tmp_path):
     write_receipts(tmp_path, receipts)
-    assert ci.verify(tmp_path, expected()) == {"postgres": 12, "runtime": 9}
+    assert ci.verify(tmp_path, expected()) == {"postgres": 72, "runtime": 9}
     assert sum(p["outcome"] == "skipped" for r in receipts for p in r["phases"]) == 2
 
 
@@ -164,7 +186,7 @@ def test_partial_rerun_retains_old_attempt_but_requires_latest_success(receipts,
     retry["source"]["attempt"] = 2
     rows.append(retry)
     write_receipts(tmp_path, rows)
-    assert ci.verify(tmp_path, expected(2)) == {"postgres": 12, "runtime": 9}
+    assert ci.verify(tmp_path, expected(2)) == {"postgres": 72, "runtime": 9}
     retry["exit_code"] = 1
     write_receipts(tmp_path, rows)
     with pytest.raises(ValueError, match="failed"):
