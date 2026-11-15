@@ -16,7 +16,7 @@ export function SourceReferences({ run, refs, diagnostic = false, citationOnly =
       {!citationOnly && source && <small> Retrieved {new Date(source.retrieved_at).toLocaleString()}</small>}
       {!citationOnly && source?.attribution_notice && <small className="utterance">{source.attribution_notice}</small>}
       {!citationOnly && (license || mapping) && <small>{license && <a href={license} target="_blank" rel="noopener noreferrer">Source licence</a>}
-        {license && mapping && ' · '}{mapping && <a href={mapping} target="_blank" rel="noopener noreferrer">Original-source mapping</a>}</small>}
+        {license && mapping && ' · '}{mapping && (source?.snapshot ? `Original source (attribution only): ${mapping}` : <a href={mapping} target="_blank" rel="noopener noreferrer">Original-source mapping</a>)}</small>}
       {!citationOnly && diagnostic && source?.acquisition_origin && <small>Acquisition: {source.acquisition_origin === 'CONTROLLED_FIXTURE' ? 'Controlled fixture' : source.acquisition_origin === 'INDEPENDENT_ORIGINAL' ? 'Independently acquired original source' : 'Unavailable'}</small>}</li>
   })}</ul>
 }

@@ -75,7 +75,7 @@ export function BriefContent({ brief }: { brief: FinalBrief }) {
           <small> Checked {new Date(source.retrieved_at).toLocaleString()}</small>
           {source.attribution_notice && <small className="utterance">{source.attribution_notice}</small>}
           {license && <small><a href={license} target="_blank" rel="noopener noreferrer">Source licence</a></small>}
-          {mapping && <small><a href={mapping} target="_blank" rel="noopener noreferrer">Original source</a></small>}
+          {mapping && <small>{source.snapshot ? `Original source (attribution only): ${mapping}` : <a href={mapping} target="_blank" rel="noopener noreferrer">Original source</a>}</small>}
         </li>
       })}</ul></section>}
   </article>

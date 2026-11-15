@@ -27,6 +27,8 @@ test('snapshot research publishes a replay-attributed brief and switches modes i
   await expect(page.getByRole('article', { name: 'Published brief' }).getByText(t0 ? /local authorized_excerpt replay/ : /local synthetic_fixture replay/).first()).toBeVisible()
   expect((await (await request.get(`${api}/__academic_demo_fixture`)).json()).live_source_requests || 0).toBe(sourceRequestsBefore)
   await expect(page.locator('a[href*="pib-snapshot.invalid"]')).toHaveCount(0)
+  await expect(page.getByRole('article', { name: 'Published brief' }).getByRole('link', { name: 'Original source', exact: true })).toHaveCount(0)
+  if (t0) await expect(page.getByRole('article', { name: 'Published brief' }).getByText(/Original source \(attribution only\)/)).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('snapshot-published.png'), fullPage: true })
   await selector.selectOption('LIVE')
   const again = page.waitForResponse(r => r.request().method() === 'POST' && /\/research$/.test(r.url()))

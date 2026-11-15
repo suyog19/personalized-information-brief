@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { ResearchResult, SourceReferences } from './ResearchResult'
 import { researchFixture } from './research-fixtures'
+import { BriefContent, type FinalBrief } from './BriefInbox'
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllEnvs() })
 
@@ -54,4 +55,22 @@ test('replay citations disclose fixture provenance without navigating to replay 
   render(<SourceReferences run={{ ...researchFixture, observations: [source] }} refs={[source.observation_ref]} />)
   expect(screen.getByText(/local synthetic_fixture replay/)).toBeVisible()
   expect(screen.queryByRole('link', { name: source.source_title! })).not.toBeInTheDocument()
+})
+
+test('captured snapshot attribution cannot navigate to changed original pages', () => {
+  const source = { ...researchFixture.observations[0], source_url: 'https://pib-snapshot.invalid/releases/a/documents/b',
+    source_mapping_url: 'https://docs.python.org/3.14/howto/free-threading-python.html',
+    snapshot: { kind: 'authorized_excerpt', release_sha256: 'a'.repeat(64), version_id: 'b' } }
+  render(<SourceReferences run={{ ...researchFixture, observations: [source] }} refs={[source.observation_ref]} />)
+  expect(screen.getByText(`Original source (attribution only): ${source.source_mapping_url}`)).toBeVisible()
+  expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  cleanup()
+  const brief = { brief_id: 'fixture', title: 'Fixture', published_at: source.retrieved_at,
+    evidence_cutoff: source.retrieved_at, retention_until: source.retrieved_at, need_version: 1,
+    current_need: true, assessment: 'SUFFICIENT', sources: [source],
+    content: { title: 'Fixture', summary: { text: 'Test only', finding_refs: [] }, findings: [],
+      explanation: [], uncertainties: [], limitations: [], unresolved_requirements: [] } } as FinalBrief
+  render(<BriefContent brief={brief} />)
+  expect(screen.getByText(`Original source (attribution only): ${source.source_mapping_url}`)).toBeVisible()
+  expect(screen.queryByRole('link')).not.toBeInTheDocument()
 })
