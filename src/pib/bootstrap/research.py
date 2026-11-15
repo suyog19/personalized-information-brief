@@ -773,8 +773,13 @@ class AuthorizedResearchTools:
         # This reuses the SQL storage fence plus pure current lineage checks;
         # it does not refetch sources or create evidence for failed menus.
         await self.sessions.inspection_metadata(principal, run_ref)
-        permits = await self.sessions.permits(principal, run_ref)
+        # Acquired observations/permits append atomically, but these reader calls
+        # use separate transactions. Read observations first so a concurrent
+        # append cannot appear without its later-read permit. A disappearing
+        # permit remains a rights denial, never an unchecked lookup/HTTP 503.
         sources = await self.sessions.observations(principal, run_ref)
+        permits = await self.sessions.permits(principal, run_ref)
+        by_ref = {permit.observation_ref: permit for permit in permits}
         try:
             for permit in permits:
                 if permit.expires_at <= utc_now():
@@ -786,18 +791,13 @@ class AuthorizedResearchTools:
                     permissions=permit.operation_permissions,
                 )
             for source in sources:
+                source_permit = by_ref.get(source.observation_ref)
+                if source_permit is None:
+                    raise SourceDenied("Evidence source permit missing")
                 await self.provider.revalidate_observation(
                     source,
-                    display=next(
-                        p.display_excerpt
-                        for p in permits
-                        if p.observation_ref == source.observation_ref
-                    ),
-                    permissions=next(
-                        p.operation_permissions
-                        for p in permits
-                        if p.observation_ref == source.observation_ref
-                    ),
+                    display=source_permit.display_excerpt,
+                    permissions=source_permit.operation_permissions,
                 )
         except SourceDenied:
             raise fail(

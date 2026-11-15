@@ -47,6 +47,12 @@ class SnapshotInspector(PublicSourceInspector):
         )
         self.library = library
 
+    def text(self, document: SnapshotDocument) -> str:
+        try:
+            return self.library.text(document)
+        except (OSError, ValueError):
+            raise SourceDenied("Snapshot asset missing or changed") from None
+
     def document(self, url: str) -> SnapshotDocument:
         admitted_url(url)
         try:
@@ -83,7 +89,7 @@ class SnapshotInspector(PublicSourceInspector):
             return InspectionResult(
                 status=SourceToolStatus.UNAVAILABLE, reason="Snapshot section/format unavailable"
             )
-        text = self.library.text(document)
+        text = self.text(document)
         excerpt = text[request.offset : request.offset + request.max_characters]
         if not excerpt.strip():
             return InspectionResult(
@@ -141,7 +147,7 @@ class SnapshotInspector(PublicSourceInspector):
             or observation.content_sha256 is None
         ):
             raise SourceDenied("Snapshot observation content/provenance differs")
-        text = self.library.text(document)
+        text = self.text(document)
         # Final briefs retain metadata + assessed supporting passages, not full
         # acquired excerpts. Their owning reader validates the immutable record
         # and permit. Do not restore the intentionally omitted excerpt here.
@@ -202,7 +208,13 @@ class SnapshotSearchAdapter:
                 continue
             permitted.append(document)
         candidates = []
-        for document in self.inspector.library.search(request.query, tuple(permitted)):
+        try:
+            matches = self.inspector.library.search(request.query, tuple(permitted))
+        except (OSError, ValueError):
+            return ExaSearchAdapter._result(
+                SourceToolStatus.DENIED, "Snapshot asset missing or changed"
+            )
+        for document in matches:
             locator = document.provenance(self.inspector.library.digest).locator
             candidates.append(
                 DiscoveryCandidate(
@@ -237,7 +249,7 @@ class SnapshotSearchAdapter:
                 raise SourceDenied("Snapshot discovery rights expired or revoked")
             for candidate in result.candidates:
                 await self.inspector.access_for(str(candidate.url))
-                self.inspector.library.text(self.inspector.document(str(candidate.url)))
+                self.inspector.text(self.inspector.document(str(candidate.url)))
 
 
 class SnapshotToolProvider(ResearchToolProvider):

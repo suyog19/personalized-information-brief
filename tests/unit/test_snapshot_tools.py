@@ -152,16 +152,28 @@ def test_denied_documents_are_not_read_or_used_in_search_ranking(monkeypatch):
     assert response.content["status"] == "OK" and response.content["candidates"] == []
 
 
-def test_tampered_asset_and_manifest_fail_closed(tmp_path):
+@pytest.mark.parametrize("damage", ["changed", "missing"])
+def test_tampered_asset_and_manifest_fail_closed(tmp_path, damage):
     import shutil
 
     shutil.copytree(ROOT, tmp_path / "library")
     root = tmp_path / "library"
     provider, library, _ = tools(root)
     document = library.release.documents[0]
-    (root / "assets" / f"{document.asset_sha256}.txt").write_text("changed")
-    with pytest.raises(ValueError, match="changed"):
+    inspection = request("research.inspect", {"url": document.provenance(library.digest).locator})
+    receipt = asyncio.run(provider.execute(inspection))
+    asset = root / "assets" / f"{document.asset_sha256}.txt"
+    if damage == "changed":
+        asset.write_text("changed")
+    else:
+        asset.unlink()
+    with pytest.raises((ValueError, OSError)):
         library.validate()
+    for operation in (inspection, request(SNAPSHOT_TOOL, {"query": "Cedar"})):
+        denied = asyncio.run(provider.execute(operation))
+        assert denied.content["status"] == "DENIED" and denied.cost_usd == 0
+    with pytest.raises(SourceDenied, match="missing or changed"):
+        asyncio.run(provider.revalidate(inspection, receipt))
     manifest = root / "releases" / f"{library.digest}.json"
     manifest.write_text(manifest.read_text().replace(document.title, "Tampered title"))
     with pytest.raises(ValueError, match="differs"):
