@@ -39,6 +39,9 @@ def main() -> int:
     parser.add_argument("--run-id", help="Explicit retained TEST UUID; launcher guards still apply")
     parser.add_argument("--users", action="store_true", help="Combined #193 cohort acceptance")
     parser.add_argument(
+        "--t0", action="store_true", help="Reviewed eligible #194 partial T0 bundle"
+    )
+    parser.add_argument(
         "--keep-serving",
         action="store_true",
         help="Keep this TEST project for browser verification",
@@ -67,6 +70,7 @@ def main() -> int:
         str(args.api_port),
         "--web-port",
         str(args.web_port),
+        *(["--demo-snapshot-library", "t0-v1"] if args.t0 else []),
     ]
     # The UUID directory starts empty; no retained installations are adopted.
     result = dev.main()
@@ -111,6 +115,7 @@ def main() -> int:
                 "PIB_TEST_ACADEMIC_DEMO_URL": f"http://127.0.0.1:{args.api_port}",
                 "PIB_TEST_DEMO_RESTART_CONTAINER": state["project"] + "-pii-runtime-1",
                 "PIB_TEST_DEMO_USERS": "1" if args.users else "",
+                "PIB_TEST_SNAPSHOT_T0": "1" if args.t0 else "",
             },
             check=False,
         ).returncode

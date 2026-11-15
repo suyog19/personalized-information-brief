@@ -96,6 +96,11 @@ def parser() -> argparse.ArgumentParser:
     providers.add_argument("--live-providers", action="store_true")
     providers.add_argument("--providers", choices=("live", "simulated"))
     up.add_argument("--demo", action="store_true", help="Academic localhost demo with email login")
+    up.add_argument(
+        "--demo-snapshot-library",
+        choices=("pilot-v1", "t0-v1"),
+        help="Initial reviewed snapshot bundle; new isolated Academic Demo only",
+    )
     up.add_argument("--web-port", type=int, help="Initial loopback web port (default 5174)")
     up.add_argument("--api-port", type=int, help="Initial loopback API port (default 8124)")
     up.add_argument(
@@ -454,6 +459,11 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
                 state["owner"],
                 "--budget-usd",
                 str(state["demo_budget_usd"]),
+                *(
+                    ["--snapshot-library", state["demo_snapshot_library"]]
+                    if state.get("demo_snapshot_library")
+                    else []
+                ),
             ],
             "environment": {
                 **runtime_env,
@@ -574,6 +584,11 @@ def up(state: dict, args: argparse.Namespace) -> None:
         )
     if args.demo_budget_usd is not None and not demo:
         raise Rejected("--demo-budget-usd requires --demo")
+    if args.demo_snapshot_library and not demo:
+        raise Rejected("--demo-snapshot-library requires --demo")
+    snapshot_choice = args.demo_snapshot_library or state.get("demo_snapshot_library", "pilot-v1")
+    if state.get("demo") and snapshot_choice != state.get("demo_snapshot_library", "pilot-v1"):
+        raise Rejected("Retained snapshot selection cannot change; use a new installation.")
     budget = (
         args.demo_budget_usd
         if args.demo_budget_usd is not None
@@ -602,8 +617,8 @@ def up(state: dict, args: argparse.Namespace) -> None:
         or args.live_providers,
     )
     if demo:
-        state.update(demo=True, demo_budget_usd=budget)
-        candidate.update(demo=True, demo_budget_usd=budget)
+        state.update(demo=True, demo_budget_usd=budget, demo_snapshot_library=snapshot_choice)
+        candidate.update(demo=True, demo_budget_usd=budget, demo_snapshot_library=snapshot_choice)
         save(state)  # Persist profile intent before creating any protected volume.
     if args.subnet:
         try:

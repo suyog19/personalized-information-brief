@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test'
 test('snapshot research publishes a replay-attributed brief and switches modes in the ordinary UI', async ({ page, request }, testInfo) => {
   test.setTimeout(240000)
   const api = process.env.PIB_TEST_ACADEMIC_DEMO_URL
+  const t0 = process.env.PIB_TEST_SNAPSHOT_T0 === '1'
   test.skip(!api, 'Explicit isolated academic TEST fixture required')
   expect((await (await request.get(`${api}/__academic_demo_fixture`)).json()).fixture).toBe(true)
   // The fresh API witness configured a fictitious provider key, never source policy.
@@ -10,7 +11,7 @@ test('snapshot research publishes a replay-attributed brief and switches modes i
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await page.getByLabel('Email', { exact: true }).fill(`snapshot-browser-${Date.now()}@example.test`)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
-  await page.getByLabel(/Tell me what/).fill('Explain Cedar runtime concurrency and extension compatibility.')
+  await page.getByLabel(/Tell me what/).fill(t0 ? 'Explain Python free threading and extension compatibility.' : 'Explain Cedar runtime concurrency and extension compatibility.')
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Saved.', exact: true })).toBeVisible({ timeout: 90000 })
   const selector = page.getByRole('combobox', { name: 'Research source' })
@@ -23,7 +24,7 @@ test('snapshot research publishes a replay-attributed brief and switches modes i
   const run = await (await launched).json()
   expect(run.source_binding.mode).toBe('SNAPSHOT')
   await expect(page.getByRole('article', { name: 'Published brief' })).toBeVisible({ timeout: 90000 })
-  await expect(page.getByRole('article', { name: 'Published brief' }).getByText(/local synthetic_fixture replay/).first()).toBeVisible()
+  await expect(page.getByRole('article', { name: 'Published brief' }).getByText(t0 ? /local authorized_excerpt replay/ : /local synthetic_fixture replay/).first()).toBeVisible()
   expect((await (await request.get(`${api}/__academic_demo_fixture`)).json()).live_source_requests || 0).toBe(sourceRequestsBefore)
   await expect(page.locator('a[href*="pib-snapshot.invalid"]')).toHaveCount(0)
   await page.screenshot({ path: testInfo.outputPath('snapshot-published.png'), fullPage: true })

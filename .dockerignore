@@ -20,6 +20,22 @@ src/pib/evaluation/
 !evals/capstone-demo/assets/170d3ecbd28d11ffb3adca14934705463851150a76ccf8ca7abbfd5e9c8d1ede.txt
 !evals/capstone-demo/assets/2a21ee0bb5b8b8c1dd0bfb395f78d38a336c082466118f0d5b42b7d7d7c281ca.txt
 !evals/capstone-demo/assets/dc4050bbf013b0e65c5c32dc0aad98723436f8c4df21359d460eb4c21ab3f248.txt
+# Exact #194 eligible release only. Curator ledgers/originals/drafts stay outside images.
+!evals/capstone-demo/t0/
+!evals/capstone-demo/t0/releases/
+!evals/capstone-demo/t0/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4.json
+!evals/capstone-demo/t0/assets/
+!evals/capstone-demo/t0/assets/a690561ae0271b119e4c5bfc225d26dffc4341be06ba80baea72dc0c2da4d07c.txt
+!evals/capstone-demo/t0/assets/959869881b103a5701291e74b2a4bae235a96c2aaa3da4c7f3c18071b4866e7d.txt
+!evals/capstone-demo/t0/assets/0f6e8c90f2339d488b797bafc50ba00e979f4725c28d3fca670d6d38122b9229.txt
+!evals/capstone-demo/t0/assets/4b655b23e87bf90af18e84d72775b63ee3b8ac968dd581de53168e193e15ad7d.txt
+!evals/capstone-demo/t0/assets/fb3655d82f40aa7c5a680e87b7d2b486ef6856da2b69d701e0b75ca11a29d804.txt
+!evals/capstone-demo/t0/assets/96b750b41efa5914d6cfdf3a4f95c8166ad80452b73ef0b7ada2d7e6cb4d6afa.txt
+!evals/capstone-demo/t0/assets/601cab955a075deb6a3188af6c253ed1bba8259b3bceb3bce7bb3aa1e794f833.txt
+!evals/capstone-demo/t0/assets/99da8554757db77c39a791112f80e018552504378daa2e2ae8dbd7e5501f4ada.txt
+!evals/capstone-demo/t0/assets/252e751697d2124df8133cab4343014dd4e742d36be792557e2898c1ff0e845b.txt
+!evals/capstone-demo/t0/assets/569cc38e54ec5ec91b3faf99b99ee97ec5ec879aa980366028ccb89b6bc4c19b.txt
+!evals/capstone-demo/t0/assets/2a9a6759a01b88ed7dd1906be699c84746c5ef5e2f65bcf822cf6a920164d932.txt
 !infra/
 !infra/dapr/
 !infra/dapr/Dockerfile

@@ -1,8 +1,9 @@
-"""Preapproved project-authored replay, prepared only by the existing empty-demo initializer."""
+"""Pinned reviewed replay, prepared only by the existing empty-demo initializer."""
 
 import os
 from datetime import datetime
 from pathlib import Path
+from typing import Literal
 
 from pib.application.source_policy import SourcePolicyService
 from pib.identity.models import Principal
@@ -14,6 +15,9 @@ PILOT_RELEASE = "2adde6d08ad2a539b0d56570e4c60ac8a127e5fc740c19b692ac141a56b6bb8
 # The Docker application owns /app as WORKDIR; installed packages live elsewhere.
 # Source execution follows the existing repository-root launcher convention.
 BUNDLED_LIBRARY = Path("evals/capstone-demo")
+T0_RELEASE = "5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4"
+SnapshotChoice = Literal["pilot-v1", "t0-v1"]
+APPROVED_RELEASES = {"pilot-v1": PILOT_RELEASE, "t0-v1": T0_RELEASE}
 
 
 def academic_snapshot_environment() -> bool:
@@ -34,6 +38,16 @@ def pilot_library() -> SnapshotLibrary:
     library.validate()
     if any(d.kind != "synthetic_fixture" for d in library.release.documents):
         raise ValueError("Automatic setup admits only the preapproved authored pilot")
+    return library
+
+
+def approved_library(choice: SnapshotChoice) -> SnapshotLibrary:
+    if choice == "pilot-v1":
+        return pilot_library()
+    library = SnapshotLibrary(BUNDLED_LIBRARY / "t0", APPROVED_RELEASES[choice])
+    library.validate()
+    if any(d.kind != "authorized_excerpt" for d in library.release.documents):
+        raise ValueError("Reviewed T0 release requires authorized extracts")
     return library
 
 
@@ -84,8 +98,9 @@ async def prepare_replay_policy(
     state = await service.read()
     if state is None or state.epoch != 1 or state.policy.rules:
         raise ValueError("Snapshot initialization requires the newly enrolled empty baseline")
-    if library.digest != PILOT_RELEASE:
-        raise ValueError("Automatic setup requires the exact approved synthetic pilot")
+    if library.digest not in APPROVED_RELEASES.values():
+        raise ValueError("Automatic setup requires an exact reviewed bundled release")
+    library.validate()
     policy = SourcePolicy(
         policy_id=state.policy.policy_id, revision=2, rules=replay_rules(library, deadline)
     )
@@ -94,8 +109,12 @@ async def prepare_replay_policy(
         actor,
         kind="ACTIVATE",
         expected_epoch=1,
-        idempotency_key="academic-snapshot-pilot-v1",
+        idempotency_key="academic-snapshot-pilot-v1"
+        if library.digest == PILOT_RELEASE
+        else "academic-snapshot-t0-v1",
         policy=policy,
-        approval_ref="epic-187:owner-approved-authored-local-pilot-v1",
-        reason="Automatic clean academic-demo setup; authored synthetic replay only",
+        approval_ref="epic-187:owner-approved-authored-local-pilot-v1"
+        if library.digest == PILOT_RELEASE
+        else "issue-194:reviewed-licensed-t0-eligible-v1",
+        reason="Automatic clean academic-demo setup; exact reviewed local replay release",
     )

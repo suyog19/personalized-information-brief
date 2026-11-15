@@ -51,7 +51,11 @@ def test_automatically_prepared_library_two_users_research_review_brief_and_swit
             create = client.post(
                 "/api/v1/tracking",
                 headers=headers,
-                json={"message": "Explain Cedar runtime concurrency and extension compatibility."},
+                json={
+                    "message": "Explain Python free threading and extension compatibility."
+                    if os.environ.get("PIB_TEST_SNAPSHOT_T0") == "1"
+                    else "Explain Cedar runtime concurrency and extension compatibility."
+                },
             )
             assert create.status_code == 202, create.text
             path = "/api/v1/tracking/" + create.json()["id"]
@@ -104,6 +108,14 @@ def test_automatically_prepared_library_two_users_research_review_brief_and_swit
                     pinned = run["source_binding"]["release_sha256"]
                     assert cohort_release is None or cohort_release == pinned
                     cohort_release = pinned
+                    if os.environ.get("PIB_TEST_SNAPSHOT_T0") == "1":
+                        from pib.bootstrap.demo_snapshots import T0_RELEASE
+
+                        assert pinned == T0_RELEASE
+                        assert all(
+                            s["snapshot"]["kind"] == "authorized_excerpt"
+                            for s in run["observations"]
+                        )
                     if first_snapshot is None:
                         first_snapshot = run
                 if first_snapshot:

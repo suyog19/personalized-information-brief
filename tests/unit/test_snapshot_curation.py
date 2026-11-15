@@ -8,7 +8,7 @@ import pytest
 from pib.adapters.research_tools.http import PublicSourceInspector
 from pib.adapters.research_tools.snapshots import SnapshotInspector
 from pib.application.source_policy import SourcePolicyAccess
-from pib.bootstrap.demo_snapshots import pilot_library, prepare_replay_policy
+from pib.bootstrap.demo_snapshots import approved_library, pilot_library, prepare_replay_policy
 from pib.runtime.policy import fingerprint
 from pib.snapshots import SnapshotLibrary
 from pib.tools.source_policy import SourcePolicy
@@ -47,7 +47,10 @@ def test_cli_draft_crud_freeze_validate_activate_and_immutable_update(tmp_path):
     assert command("validate") == 1
 
 
-def test_automatic_preapproved_replay_uses_existing_enrollment_activation_and_witness():
+@pytest.mark.parametrize("choice,count", [("pilot-v1", 3), ("t0-v1", 11)])
+def test_automatic_preapproved_replay_uses_existing_enrollment_activation_and_witness(
+    choice, count
+):
     async def exercise():
         service, repo, witness, _ = policy_fixture()
         # Same unchanged empty-baseline contract as a fresh Academic Demo.
@@ -62,11 +65,11 @@ def test_automatic_preapproved_replay_uses_existing_enrollment_activation_and_wi
             reason="Fixture empty academic setup",
             approval_ref="fixture",
         )
-        library = pilot_library()
+        library = approved_library(choice)
         deadline = datetime.now(UTC) + timedelta(days=1)
         await prepare_replay_policy(service, ADMIN, library, deadline)
         state = await service.read()
-        assert state.epoch == 2 and len(state.policy.rules) == 3
+        assert state.epoch == 2 and len(state.policy.rules) == count
         assert witness.head == repo.state and witness.pending() is None
         access = SourcePolicyAccess(service)
         await access.verify()
