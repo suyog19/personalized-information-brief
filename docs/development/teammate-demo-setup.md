@@ -1,5 +1,7 @@
 # Teammate demo setup
 
+**Issue #194 developer-only partial T0 candidate:** in a separate new developer checkout/installation, `python dev.py up --demo --demo-snapshot-library t0-v1` selects the reviewed 11-record eligible subset and automatically prepares only its pinned permissions. This flag is not a managed-install upgrade command. Default setup remains Cedar; never run this to change an existing installation. The normal Research source selector and workflow are unchanged. All six cricket records and one AI record remain BLOCKED. [Status and reproducible commands](../implementation/issue-194-t0-ingestion.md).
+
 **Optional reviewed synthetic users (#193, draft #192):** after normal setup, open
 this installation's `source/` checkout and run `python scripts/demo_users.py seed`,
 then `python scripts/demo_users.py verify` (Windows: `py -3.11`; macOS:

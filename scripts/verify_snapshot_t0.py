@@ -95,10 +95,10 @@ def verify(root: Path = ROOT, captured_originals: Path | None = None) -> dict[st
 
 def rebuild(destination: Path, root: Path = ROOT) -> str:
     """Delegate registration/freeze to the existing CLI in a genuinely new directory."""
-    verify(root)
+    verified = verify(root)
     if destination.exists():
         raise ValueError("Reproduction destination must be new; existing libraries are preserved")
-    library = SnapshotLibrary.active(root)
+    library = SnapshotLibrary(root, str(verified["release_sha256"]))
     for document in library.release.documents:
         if curate(
             [

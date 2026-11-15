@@ -61,7 +61,8 @@
       "eligibility_evidence": "Pinned tree and file revision timestamps from original GitHub repository, each at or before cutoff.",
       "retained_source_path_sha256": "f4019976fedbe3027d8a73254773f8ad279841d4839cec5fbc95bebc380df477",
       "licence_notice_path_sha256": "2bd2e08df7147f67a69b42c10efae09bd4bf119df397371036187d5dd1b02f57",
-      "capture_filename": "swe-README.md"
+      "capture_filename": "swe-README.md",
+      "source_tree_committed_at": "2025-12-18T04:57:15Z"
     },
     {
       "id": "AI-02",
@@ -112,7 +113,8 @@
       "eligibility_evidence": "Pinned tree and file revision timestamps from original GitHub repository, each at or before cutoff.",
       "retained_source_path_sha256": "d44632cc0689197dab526b3850d387d907f1cbba6b39b3c69b91237646279a5e",
       "licence_notice_path_sha256": "2bd2e08df7147f67a69b42c10efae09bd4bf119df397371036187d5dd1b02f57",
-      "capture_filename": "swe-docs_guides_datasets.md"
+      "capture_filename": "swe-docs_guides_datasets.md",
+      "source_tree_committed_at": "2025-12-18T04:57:15Z"
     },
     {
       "id": "AI-03",
@@ -163,7 +165,8 @@
       "eligibility_evidence": "Pinned tree and file revision timestamps from original GitHub repository, each at or before cutoff.",
       "retained_source_path_sha256": "92b9dcc6b6a099719e7b8a2fa9ca2bc9d672577f90dfb2981724e841dc0672e7",
       "licence_notice_path_sha256": "12d3a82a7d1378e6f597ec23d63a081aeb6ec4bc8de2a76ee9dc96c34c6d7a1b",
-      "capture_filename": "github-review-content_copilot_tutorials_review-ai-generated-code.md"
+      "capture_filename": "github-review-content_copilot_tutorials_review-ai-generated-code.md",
+      "source_tree_committed_at": "2025-10-29T18:30:03Z"
     },
     {
       "id": "AI-04",
@@ -647,7 +650,8 @@
       "eligibility_evidence": "Pinned tree and file revision timestamps from original GitHub repository, each at or before cutoff.",
       "retained_source_path_sha256": "6dab9469486c1ef88c8d8107060a1a8e0d8eeee241fa438f406e119a68369a7b",
       "licence_notice_path_sha256": "c369ecb8f1ec8c327bd6c00e69cb7e3a2f1fefc6de1976b705692540261f24a7",
-      "capture_filename": "peps-peps_pep-0703.rst"
+      "capture_filename": "peps-peps_pep-0703.rst",
+      "source_tree_committed_at": "2025-12-27T18:19:14Z"
     },
     {
       "id": "PY-02",
@@ -696,7 +700,8 @@
       "eligibility_evidence": "Pinned tree and file revision timestamps from original GitHub repository, each at or before cutoff.",
       "retained_source_path_sha256": "8f63872c90074ae8a73ae75ad1954ac5a5ba9cbd4e1bd4f1b7733fce73faf513",
       "licence_notice_path_sha256": "c369ecb8f1ec8c327bd6c00e69cb7e3a2f1fefc6de1976b705692540261f24a7",
-      "capture_filename": "peps-peps_pep-0779.rst"
+      "capture_filename": "peps-peps_pep-0779.rst",
+      "source_tree_committed_at": "2025-12-27T18:19:14Z"
     },
     {
       "id": "PY-03",
@@ -763,7 +768,8 @@
       "eligibility_evidence": "Pinned tree and file revision timestamps from original GitHub repository, each at or before cutoff.",
       "retained_source_path_sha256": "d5a79fb4fa3f12e5bac613ca5d6e8f02d0762159ab715167bd8f0aef88571bb9",
       "licence_notice_path_sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
-      "capture_filename": "cpython-Doc_whatsnew_3.14.rst"
+      "capture_filename": "cpython-Doc_whatsnew_3.14.rst",
+      "source_tree_committed_at": "2025-12-31T20:51:31Z"
     },
     {
       "id": "PY-04",
@@ -821,7 +827,8 @@
       "eligibility_evidence": "Pinned tree and file revision timestamps from original GitHub repository, each at or before cutoff.",
       "retained_source_path_sha256": "35501a1fb89c6c44ad05d3ea4aae31a33be84b08c9322dcca1edf572c57b324a",
       "licence_notice_path_sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
-      "capture_filename": "cpython-Doc_howto_free-threading-python.rst"
+      "capture_filename": "cpython-Doc_howto_free-threading-python.rst",
+      "source_tree_committed_at": "2025-12-31T20:51:31Z"
     },
     {
       "id": "PY-05",
@@ -879,7 +886,8 @@
       "eligibility_evidence": "Pinned tree and file revision timestamps from original GitHub repository, each at or before cutoff.",
       "retained_source_path_sha256": "ff26d5b3199945c7de3a02969076ec363be06b6d328f2899948ff2d32f2491d4",
       "licence_notice_path_sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
-      "capture_filename": "cpython-Doc_howto_free-threading-extensions.rst"
+      "capture_filename": "cpython-Doc_howto_free-threading-extensions.rst",
+      "source_tree_committed_at": "2025-12-31T20:51:31Z"
     },
     {
       "id": "PY-06",
@@ -930,8 +938,48 @@
       "eligibility_evidence": "Pinned tree and file revision timestamps from original GitHub repository, each at or before cutoff.",
       "retained_source_path_sha256": "39773c64985c715eccea3dd738f52a5588223ecf70de2dcb5e0aeb0a8bec0401",
       "licence_notice_path_sha256": "1be1df33863f97a7bc1c4d67980bd6c69c9a6fef0a5ee76e6ad6cb91e56e8491",
-      "capture_filename": "numpy-doc_source_reference_thread_safety.rst"
+      "capture_filename": "numpy-doc_source_reference_thread_safety.rst",
+      "source_tree_committed_at": "2025-06-07T11:57:13Z",
+      "edition_note": "File text last changed 2024-08-16; NumPy v2.3.0 edition tree is dated 2025-06-07T11:57:13Z. Do not infer that NumPy 2.3 was released in 2024 from the unchanged file revision timestamp."
     }
   ],
-  "release_sha256": "5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4"
+  "release_sha256": "5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4",
+  "historical_archive_lookups": [
+    {
+      "target": "cricsheet.org/downloads/2023_male_json.zip",
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=cricsheet.org%2Fdownloads%2F2023_male_json.zip&output=json&filter=statuscode%3A200&to=20251231235959&collapse=digest",
+      "checked_at": "2026-11-15T11:38:55.410643+00:00",
+      "cdx_result": []
+    },
+    {
+      "target": "cricsheet.org/downloads/2024_male_json.zip",
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=cricsheet.org%2Fdownloads%2F2024_male_json.zip&output=json&filter=statuscode%3A200&to=20251231235959&collapse=digest",
+      "checked_at": "2026-11-15T11:38:55.416374+00:00",
+      "cdx_result": []
+    },
+    {
+      "target": "cricsheet.org/downloads/2025_female_json.zip",
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=cricsheet.org%2Fdownloads%2F2025_female_json.zip&output=json&filter=statuscode%3A200&to=20251231235959&collapse=digest",
+      "checked_at": "2026-11-15T11:38:55.417679+00:00",
+      "cdx_result": []
+    },
+    {
+      "target": "cricsheet.org/downloads/2023_json.zip",
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=cricsheet.org%2Fdownloads%2F2023_json.zip&output=json&filter=statuscode%3A200&to=20251231235959&collapse=digest",
+      "checked_at": "2026-11-15T11:38:55.419610+00:00",
+      "cdx_result": []
+    },
+    {
+      "target": "cricsheet.org/downloads/2024_json.zip",
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=cricsheet.org%2Fdownloads%2F2024_json.zip&output=json&filter=statuscode%3A200&to=20251231235959&collapse=digest",
+      "checked_at": "2026-11-15T11:38:55.420794+00:00",
+      "cdx_result": []
+    },
+    {
+      "target": "cricsheet.org/downloads/2025_json.zip",
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=cricsheet.org%2Fdownloads%2F2025_json.zip&output=json&filter=statuscode%3A200&to=20251231235959&collapse=digest",
+      "checked_at": "2026-11-15T11:38:55.422346+00:00",
+      "cdx_result": []
+    }
+  ]
 }

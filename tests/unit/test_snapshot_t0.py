@@ -15,7 +15,7 @@ import dev
 from pib.bootstrap.demo_snapshots import T0_RELEASE, approved_library
 from pib.snapshots import SnapshotLibrary, SnapshotRelease
 from scripts.snapshot_t0_content import cricket_text
-from scripts.verify_snapshot_t0 import ROOT, verify
+from scripts.verify_snapshot_t0 import ROOT, rebuild, verify
 from tests.unit.test_snapshot_tools import request, tools
 
 
@@ -32,6 +32,15 @@ def test_original_component_tamper_prevents_reproduction(tmp_path):
     (root / "originals/PY-02.txt").write_text("changed", encoding="utf-8")
     with pytest.raises(ValueError, match="original component"):
         verify(root)
+
+
+def test_reproduction_uses_manifest_pin_even_if_curator_active_pointer_changes(tmp_path):
+    root = tmp_path / "source"
+    shutil.copytree(ROOT, root)
+    (root / "active.json").write_text(json.dumps({"release_sha256": "0" * 64}))
+    assert rebuild(tmp_path / "reproduced", root) == T0_RELEASE
+    with pytest.raises(ValueError, match="destination must be new"):
+        rebuild(tmp_path / "reproduced", root)
 
 
 def test_thirty_documents_roundtrip_and_seven_result_bound(tmp_path):

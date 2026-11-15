@@ -1,5 +1,5 @@
 # Allowlist: secrets, local caches, tests and evaluation evidence cannot enter builds.
-# Exception: exact project-authored #187 pilot only; no drafts/private/evaluation outputs.
+# Exceptions: exact reviewed #187 pilot and #194 eligible subset; no curator/test outputs.
 **
 !Dockerfile
 !pyproject.toml

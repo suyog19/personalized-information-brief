@@ -1,5 +1,7 @@
 # Academic Demo Mode v0.1
 
+**Issue #194 implementation candidate:** a setup-only choice of `pilot-v1` (default) or `t0-v1` selects an exact reviewed bundled release for a genuinely new isolated developer demo. `t0-v1` currently contains 11 eligible licensed extracts, with seven selected records blocked; it is not complete T0 acceptance. Setup uses the existing baseline enrollment, staged exact-path grants, activation and independent witness. Retained setup rejects a different choice and never imports new rights. No topic/T0 Research control, restart or user-specific routing is introduced. [Ingestion and rights review](../implementation/issue-194-t0-ingestion.md).
+
 ## Reviewed synthetic baseline exception (#193)
 
 The owner-approved [Issue #193](https://github.com/suyog19/personalized-information-brief/issues/193)
