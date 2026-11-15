@@ -124,6 +124,23 @@ class ReviewedDemoUsers:
         principal = self.identity.email_principal(selected.email)
         scope = PostgresUserKnowledgeRepository._scope(principal)
         async with self.database.transaction() as cx:
+            if operation == "reset":
+                # Runtime uses this owner retention lock before admission. Refuse
+                # existing active work; never revoke/change its retained outcome
+                # merely to restore demo knowledge.
+                await cx.execute(
+                    "SELECT pg_advisory_xact_lock(hashtextextended(%s||':retention',0))",
+                    (scope[1],),
+                )
+                active = await (
+                    await cx.execute(
+                        "SELECT 1 FROM pii.runs WHERE owner_scope=%s AND "
+                        "status NOT IN ('COMPLETED','FAILED','CANCELLED') LIMIT 1",
+                        (scope[1],),
+                    )
+                ).fetchone()
+                if active:
+                    raise KnowledgeConflict("Fixture owner has active work; wait before resetting")
             bound = TransactionDatabase(cx)
             capability = self.capability(bound)
             await capability._authorize(principal, "pii.knowledge.manage", "knowledge:owner")

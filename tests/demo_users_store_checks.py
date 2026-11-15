@@ -29,6 +29,13 @@ async def checks():
 
     async def protected():
         async with database.transaction() as cx:
+            active = await (
+                await cx.execute(
+                    "SELECT 1 FROM pii.runs WHERE "
+                    "status NOT IN ('COMPLETED','FAILED','CANCELLED') LIMIT 1"
+                )
+            ).fetchone()
+            assert not active, "Combined research must finish before preservation comparison"
             rows = await (
                 await cx.execute(
                     "SELECT tablename FROM pg_tables WHERE schemaname='pii' AND "

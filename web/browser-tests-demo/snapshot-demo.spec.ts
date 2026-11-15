@@ -33,7 +33,7 @@ test('snapshot research publishes a replay-attributed brief and switches modes i
   const next = await (await again).json()
   expect(next.source_binding.mode).toBe('LIVE')
   expect(next.run_id).not.toBe(run.run_id)
-  await expect(page.getByText('Research source: Live Internet. This attribution belongs to the retained run.')).toBeVisible()
+  await expect(page.getByText('Research source: Live Internet. This attribution belongs to the retained run.')).toBeVisible({ timeout: 90000 })
   await expect(page.getByRole('button', { name: 'Research again', exact: true })).toBeVisible({ timeout: 90000 })
   await page.screenshot({ path: testInfo.outputPath('live-after-switch.png'), fullPage: true })
 })
