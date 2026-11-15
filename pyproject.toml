@@ -24,6 +24,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 pib = ["py.typed"]
+"pib.demo_fixtures" = ["*.json"]
 "pib.agents.intent_formation.prompts" = ["*.txt"]
 "pib.agents.knowledge_learning.prompts" = ["*.txt"]
 "pib.core.semantic_contract" = ["*.txt", "*.json"]

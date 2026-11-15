@@ -70,6 +70,21 @@ def test_initial_ports_reach_both_services_and_are_retained(monkeypatch, install
     assert value["services"]["web"]["ports"] == ["127.0.0.1:15174:5173"]
 
 
+def test_legacy_demo_start_does_not_invent_a_bundle_selection(monkeypatch, installation):
+    installation.update(demo=True, demo_budget_usd=100, iam="simulated_email")
+    monkeypatch.setattr(dev, "check_resources", lambda *a, **kw: None)
+    monkeypatch.setattr(dev, "docker", lambda *a, **kw: "")
+    monkeypatch.setattr(dev, "status", lambda *a: None)
+    monkeypatch.setattr(
+        dev, "compose", lambda state, *a, **kw: '{"services":{}}' if a[0] == "config" else ""
+    )
+    dev.up(installation, dev.parser().parse_args(["up"]))
+    saved = dev.load(create=False)
+    assert "demo_snapshot_library" not in saved
+    setup = json.loads(dev.overlay(saved).read_text())["services"]["demo-setup"]
+    assert "--snapshot-library" not in setup["command"]
+
+
 def test_demo_update_stops_serving_before_read_only_idle_check(monkeypatch, installation):
     installation.update(demo=True, demo_budget_usd=100)
     calls = []

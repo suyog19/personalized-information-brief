@@ -41,6 +41,9 @@ def brief_projection(brief: PublishedBrief, record: TrackingRecord) -> dict[str,
                 "observation_ref": source.observation_ref,
                 "source_url": str(source.source_url),
                 "source_title": source.source_title,
+                **(
+                    {"snapshot": source.snapshot.model_dump(mode="json")} if source.snapshot else {}
+                ),
                 "retrieved_at": source.retrieved_at.isoformat(),
                 "attribution_notice": permit.attribution_notice,
                 "license_url": str(permit.license_url) if permit.license_url else None,

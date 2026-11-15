@@ -9,6 +9,7 @@ from pib.core.research import (
     SourceObservation,
 )
 from pib.core.research import ResearchPublication as ResearchPublication
+from pib.core.snapshots import ResearchSourceBinding
 from pib.core.types import Contract, Reference
 from pib.identity.models import Principal
 
@@ -16,6 +17,10 @@ StorageRef = Annotated[Reference, Field(max_length=256)]
 
 
 class ResearchAdmission(Contract):
+    source_binding: ResearchSourceBinding | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    previous_run: StorageRef | None = Field(default=None, exclude_if=lambda v: v is None)
     focused_scope_ref: StorageRef | None = Field(default=None, exclude_if=lambda v: v is None)
     focused_scope_fingerprint: str | None = Field(
         default=None, pattern=r"^[a-f0-9]{64}$", exclude_if=lambda v: v is None

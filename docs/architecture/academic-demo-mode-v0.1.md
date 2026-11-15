@@ -1,5 +1,36 @@
 # Academic Demo Mode v0.1
 
+**Issue #194 implementation candidate:** a setup-only choice of `pilot-v1` (default) or `t0-v1` selects an exact reviewed bundled release for a genuinely new isolated developer demo. `t0-v1` currently contains 11 eligible licensed extracts, with seven selected records blocked; it is not complete T0 acceptance. Setup uses the existing baseline enrollment, staged exact-path grants, activation and independent witness. Retained setup rejects a different choice and never imports new rights. No topic/T0 Research control, restart or user-specific routing is introduced. [Ingestion and rights review](../implementation/issue-194-t0-ingestion.md).
+
+## Reviewed synthetic baseline exception (#193)
+
+The owner-approved [Issue #193](https://github.com/suyog19/personalized-information-brief/issues/193)
+authorizes a separate explicit `python scripts/demo_users.py seed` after ordinary
+startup. Only the frozen v1 ten-user/45-statement bytes, hash and scoped synthetic
+assertions are admitted without semantic learning/privacy calls. Existing knowledge
+ownership, authorization, restore/generation, consent and tombstone controls remain.
+Dedicated receipts truthfully identify synthetic fixture import; no reviewer verdict
+or conversation evidence is fabricated. Users 1–9 explicitly receive personalization
+ON/learning OFF; user 10 remains empty/OFF. Other emails retain normal OFF defaults
+and remain valid logins. This exception does not alter ordinary owner corrections,
+learning, source rights, independent Research review, publication or financial holds.
+Safe reset refuses active owner work or unknown knowledge, preserves histories and
+creates new incarnation IDs. [Commands, control arms and limitations](../development/demo-users.md).
+
+
+**15 November 2026, #187 owner-directed local candidate:** clean installations also
+prepare the exact bundled project-authored synthetic snapshot pilot. The existing
+initializer first enrolls its unchanged empty baseline, then stages/activates narrow
+local replay grants through SourcePolicyService and the independent witness. This
+requires no demo-user policy/configuration steps and grants no third-party licence.
+Retained installations verify rather than acquire new authority implicitly.
+Research adds one Live Internet (default) / Snapshot Library selector, independent
+of authentication and model simulation. Snapshot search/inspection never falls back
+to Internet acquisition; source-mode/release identity persists per run. No restart
+is needed to select modes or change users. Existing paid-call, consent, privacy,
+source, publication, accounting and unknown-charge guards remain. Full integration
+acceptance is pending; see [the pilot report](../implementation/epic-187-snapshot-pilot-v0.1.md).
+
 Status: owner-approved implementation scope, 14 November 2026. [Issue #184](https://github.com/suyog19/personalized-information-brief/issues/184), [academic clarification](https://github.com/suyog19/personalized-information-brief/issues/184#issuecomment-6877119656), and the owner's subsequent implementation instruction authorize this isolated exception. They do not authorize paid verification, public deployment, or changes to Agent semantics.
 
 ## Selected approach and impact

@@ -31,6 +31,7 @@ from pib.application.provider_administration import (
     ProviderConfigurationPatch,
 )
 from pib.application.source_policy import SourcePolicyService
+from pib.bootstrap.demo_snapshots import APPROVED_RELEASES, SnapshotChoice
 from pib.bootstrap.developer_auth import LocalIdentity
 from pib.bootstrap.local_knowledge_setup import initialize as initialize_knowledge
 from pib.bootstrap.personalization_budget import require_personalization_budget
@@ -73,6 +74,7 @@ def cloud_capacity() -> OutputCapacityPolicy:
 
 
 class DemoSettings(Contract):
+    snapshot_library: SnapshotChoice | None = Field(default=None, exclude_if=lambda v: v is None)
     version: Literal["academic-demo-v1"] = "academic-demo-v1"
     installation: str = Field(pattern=r"^[a-f0-9]{32}$")
     created_at: AwareDatetime
@@ -271,6 +273,13 @@ async def verify(
     )
     if await service.read() is None:
         raise ValueError("Retained source enrollment missing; no re-enrollment")
+    if settings.snapshot_library:
+        from pib.snapshots import SnapshotLibrary
+
+        # Active release may be changed by developer tooling, never repaired on startup.
+        library = SnapshotLibrary(root / "snapshots", APPROVED_RELEASES[settings.snapshot_library])
+        library.validate()
+        SnapshotLibrary.active(root / "snapshots").validate()
 
 
 async def setup(
@@ -281,6 +290,7 @@ async def setup(
     witness: Path = WITNESS,
     *,
     upgrade_limits: bool = False,
+    snapshot_library: SnapshotChoice | None = None,
 ) -> None:
     if os.name != "posix" or getattr(os, "geteuid", lambda: -1)() != 0:
         raise ValueError("Demo initialization requires the isolated container operator")
@@ -289,6 +299,7 @@ async def setup(
         created_at=datetime.now(UTC),
         budget_usd=budget_usd,
         capacity_profile=CAPACITY_PROFILE,
+        snapshot_library=snapshot_library or "pilot-v1",
     )
     for path in (root, witness):
         if path.is_symlink() or not path.is_dir():
@@ -300,6 +311,8 @@ async def setup(
         settings = DemoSettings.model_validate_json(settings_path.read_text())
         if settings.installation != instance or settings.budget_usd != budget_usd:
             raise ValueError("Retained demo settings differ; no overwrite or refill")
+        if snapshot_library is not None and snapshot_library != settings.snapshot_library:
+            raise ValueError("Retained snapshot selection differs; use a new isolated installation")
         await verify(database, settings, root, witness)
         if upgrade_limits and settings.capacity_profile != CAPACITY_PROFILE:
             await upgrade_capacity(database, settings, root, witness)
@@ -311,6 +324,9 @@ async def setup(
     if upgrade_limits:
         raise ValueError("Limits amendment requires an already initialized demo")
     await require_empty(database)
+    from pib.bootstrap.demo_snapshots import approved_library, prepare_replay_policy
+
+    library = approved_library(snapshot_library or "pilot-v1")  # Before protected authority.
     directory(root)
     directory(witness)
     write_new(settings_path, proposed.model_dump(mode="json"))
@@ -341,15 +357,35 @@ async def setup(
     service = SourcePolicyService(
         PostgresSourcePolicies(database), control, configuration.source_policy
     )
+    directory(root / "snapshots")
+    for name in ("assets", "releases"):
+        directory(root / "snapshots" / name)
+    # Existing exclusive operator writes, no provider acquisition or policy ceremony.
+    for document in library.release.documents:
+        write_new_snapshot_asset = root / "snapshots/assets" / f"{document.asset_sha256}.txt"
+        with write_new_snapshot_asset.open("xb") as asset:
+            asset.write(library.text(document).encode("utf-8"))
+            asset.flush()
+            os.fsync(asset.fileno())
+        os.chown(write_new_snapshot_asset, 0, 10001)
+        write_new_snapshot_asset.chmod(0o640)
+    write_new(
+        root / f"snapshots/releases/{library.digest}.json", library.release.model_dump(mode="json")
+    )
+    write_new(root / "snapshots/active.json", {"release_sha256": library.digest})
     await service.change(
         actor,
         kind="ENROLL",
         expected_epoch=0,
         idempotency_key="academic-demo-initialize-v1",
-        reason="Automatic empty academic-demo setup; public operations are not website licences",
+        reason="Empty demo setup; exact reviewed replay; baseline enrollment grants no rights",
         approval_ref=proposed.reference,
-        policy=SourcePolicy(policy_id=f"academic-demo-{instance}", revision=1),
+        policy=SourcePolicy(
+            policy_id=f"academic-demo-{instance}",
+            revision=1,
+        ),
     )
+    await prepare_replay_policy(service, actor, library, configuration.program.expires_at)
     # A restrictive host umask must not hide operator-owned files from serving UID10001.
     for path in witness.iterdir():
         if path.is_file():
@@ -513,6 +549,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--installation", required=True)
     parser.add_argument("--budget-usd", type=float, default=100)
+    parser.add_argument("--snapshot-library", choices=tuple(APPROVED_RELEASES))
     operations = parser.add_mutually_exclusive_group()
     operations.add_argument("--check-only", action="store_true", help="Verify; never initialize")
     operations.add_argument(
@@ -546,6 +583,7 @@ def main() -> None:
                     args.installation,
                     args.budget_usd,
                     upgrade_limits=args.upgrade_limits,
+                    snapshot_library=args.snapshot_library,
                 )
             )
     except Exception as error:

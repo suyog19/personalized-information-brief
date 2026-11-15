@@ -11,12 +11,12 @@ export function SourceReferences({ run, refs, diagnostic = false, citationOnly =
     const url = source && safeSourceUrl(source.source_url)
     const license = source?.license_url && safeSourceUrl(source.license_url)
     const mapping = source?.source_mapping_url && safeSourceUrl(source.source_mapping_url)
-    return <li key={ref}>{source && url ? <a href={url} target="_blank" rel="noopener noreferrer">{source.source_title || new URL(url).hostname}</a> : 'Source unavailable'}
+    return <li key={ref}>{source && url ? <a href={url} target="_blank" rel="noopener noreferrer">{source.source_title || new URL(url).hostname}</a> : source?.snapshot ? `${source.source_title || 'Snapshot'} (local ${source.snapshot.kind} replay)` : 'Source unavailable'}
       {citationOnly && source && <details><summary>Evidence window reference</summary><small>{ref}</small></details>}
       {!citationOnly && source && <small> Retrieved {new Date(source.retrieved_at).toLocaleString()}</small>}
       {!citationOnly && source?.attribution_notice && <small className="utterance">{source.attribution_notice}</small>}
       {!citationOnly && (license || mapping) && <small>{license && <a href={license} target="_blank" rel="noopener noreferrer">Source licence</a>}
-        {license && mapping && ' · '}{mapping && <a href={mapping} target="_blank" rel="noopener noreferrer">Original-source mapping</a>}</small>}
+        {license && mapping && ' · '}{mapping && (source?.snapshot ? `Original source (attribution only): ${mapping}` : <a href={mapping} target="_blank" rel="noopener noreferrer">Original-source mapping</a>)}</small>}
       {!citationOnly && diagnostic && source?.acquisition_origin && <small>Acquisition: {source.acquisition_origin === 'CONTROLLED_FIXTURE' ? 'Controlled fixture' : source.acquisition_origin === 'INDEPENDENT_ORIGINAL' ? 'Independently acquired original source' : 'Unavailable'}</small>}</li>
   })}</ul>
 }
@@ -126,6 +126,8 @@ export function ResearchResult({ token, id, etag, onExpired }: { token: string; 
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [refresh, setRefresh] = useState(0)
+  const [sourceMode, setSourceMode] = useState<'LIVE' | 'SNAPSHOT'>('LIVE')
+  const sourceSelection = import.meta.env.VITE_PIB_ACADEMIC_DEMO === '1' && value?.source_selection === true
   const inFlight = useRef(false)
   const commandController = useRef<AbortController | null>(null)
   const expired = useRef(onExpired)
@@ -159,24 +161,26 @@ export function ResearchResult({ token, id, etag, onExpired }: { token: string; 
     commandController.current = controller
     try {
       const path = action === 'cancel' ? `${researchPath(id)}/${encodeURIComponent(value!.run!.run_id)}/cancel` : researchPath(id)
-      const body = action === 'rerun' ? { rerun_of: value!.run!.run_id } : {}
+      const body = action !== 'cancel' && sourceSelection ? { source_mode: sourceMode, previous_run: value?.run?.run_id ?? null } : action === 'rerun' ? { rerun_of: value!.run!.run_id } : {}
       const run = await request<ResearchView>(path, token, body, controller.signal, action === 'cancel' ? undefined : { etag })
       if (controller.signal.aborted) return
-      setValue(previous => ({ available: previous?.available || false, briefs_available: previous?.briefs_available, run })); setRefresh(current => current + 1)
+      setValue(previous => ({ available: previous?.available || false, briefs_available: previous?.briefs_available, source_selection: previous?.source_selection, run })); setRefresh(current => current + 1)
     } catch (cause) { if (!controller.signal.aborted) { setValue(null); failure(cause) } }
     finally { inFlight.current = false; if (!controller.signal.aborted) setBusy(false) }
   }
   return <>{value?.briefs_available && <BriefInbox token={token} id={id} refreshKey={`${etag}-${value?.run?.status}-${refresh}`} onExpired={onExpired} />}
     <section className="research-result" aria-labelledby="research-heading" aria-busy={busy}>
     <h2 id="research-heading">Research</h2>
+    {sourceSelection && <label>Research source <select aria-label="Research source" value={sourceMode} disabled={busy || activeResearch(value?.run)} onChange={event => setSourceMode(event.target.value as 'LIVE' | 'SNAPSHOT')}><option value="LIVE">Live Internet</option><option value="SNAPSHOT">Snapshot Library</option></select></label>}
+    {value?.run?.source_binding && <p className="note">Research source: {value.run.source_binding.mode === 'SNAPSHOT' ? 'Snapshot Library' : 'Live Internet'}. This attribution belongs to the retained run.</p>}
     {error ? <><p role="alert">{error}</p><button className="quiet" disabled={busy} onClick={() => setRefresh(current => current + 1)}>Refresh research</button></> :
       !value ? <p role="status">Loading research…</p> : value.run ? <>
         {value.run.final_brief_status === 'PUBLISHED' ? <details><summary>Research result</summary><ResearchSummary run={value.run} /></details> : <ResearchSummary run={value.run} />}
         {value.available && value.run.scheduled && ['COMPLETED', 'FAILED', 'CANCELLED', 'REVOKED'].includes(value.run.status) &&
           <button disabled={busy || !etag} onClick={() => void command()}>Research now</button>}
         {activeResearch(value.run) && <button className="quiet" disabled={busy} onClick={() => void command('cancel')}>Cancel research</button>}
-        {value.available && !value.run.scheduled && value.run.rerun_eligible === true && (value.run.status === 'COMPLETED' || value.run.status === 'FAILED') && <div className="research-rerun">
-          {value.run.status === 'FAILED' && <p className="note">The server has confirmed that this failed run is settled and eligible for a new attempt.</p>}
+        {value.available && !value.run.scheduled && (value.run.rerun_eligible === true || sourceSelection && value.run.demo_again_eligible === true) && (value.run.status === 'COMPLETED' || value.run.status === 'FAILED' || sourceSelection && value.run.status === 'CANCELLED') && <div className="research-rerun">
+          {value.run.status === 'FAILED' && !sourceSelection && <p className="note">The server has confirmed that this failed run is settled and eligible for a new attempt.</p>}
           <p className="note" id="research-rerun-notice">This starts a new research run within your approved budget.</p>
           <button className="quiet" disabled={busy || !etag} aria-describedby="research-rerun-notice" onClick={() => void command('rerun')}>Research again</button>
         </div>}</> :

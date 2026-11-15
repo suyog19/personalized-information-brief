@@ -8,6 +8,7 @@ from datetime import datetime
 from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from psycopg.types.json import Jsonb
 from pydantic import (
@@ -65,6 +66,7 @@ from pib.application.services.research import ResearchApplicationService
 from pib.application.source_policy import SourcePolicyAccess, SourcePolicyService
 from pib.application.user_understanding import PrivacyReview
 from pib.application.world import WorldKnowledge
+from pib.bootstrap.demo_snapshots import academic_snapshot_environment
 from pib.bootstrap.durable_runtime import DurableApplication
 from pib.bootstrap.execution_trace import execution_trace_service
 from pib.bootstrap.personalization_budget import require_personalization_budget
@@ -74,13 +76,19 @@ from pib.bootstrap.research_execution import (
     research_versions,
 )
 from pib.core.errors import ErrorCategory, PortError
+from pib.core.snapshots import SNAPSHOT_HOST
 from pib.core.types import Contract
 from pib.identity.models import Principal
 from pib.memory.personalization import PersonalizationPort
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.model.ports import ModelPort
 from pib.persistence.final_briefs import PublishedBrief
-from pib.persistence.research_execution import ResearchProgram, ResearchTokenCapacity, utc_now
+from pib.persistence.research_execution import (
+    ResearchLaunch,
+    ResearchProgram,
+    ResearchTokenCapacity,
+    utc_now,
+)
 from pib.runtime.execution import RuntimeService
 from pib.runtime.models import ResourceLimits
 from pib.runtime.policy import fail, fingerprint
@@ -320,16 +328,63 @@ class AuthorizedResearchTools:
         controls: PostgresOperatorProviderControls | None = None,
         secret_store: SecretStore | None = None,
         source_policy: SourcePolicyAccess | None = None,
+        snapshot_root: Path | None = None,
+        snapshot_release: str | None = None,
     ) -> None:
         self.controls = controls
         self.secret_store = secret_store
         self.source_policy = source_policy
+        self.snapshot_root, self.snapshot_release = snapshot_root, snapshot_release
         self.provider, self.sessions = provider, sessions
         self.path, self.configuration = configuration_path, configuration
         self._eligible: ContextVar[frozenset[str]] = ContextVar(
             "admin_search_eligibility",
             default=frozenset(),
         )
+
+    def for_run(self, launch: ResearchLaunch) -> "AuthorizedResearchTools":
+        binding = launch.admission.source_binding
+        if binding is None or binding.mode == "LIVE":
+            return self
+        if binding.release_sha256 is None:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SNAPSHOT_COMPOSITION_UNAVAILABLE")
+        return self._snapshot_tools(binding.release_sha256)
+
+    def _snapshot_tools(self, release_sha256: str) -> "AuthorizedResearchTools":
+        if self.snapshot_root is None:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SNAPSHOT_COMPOSITION_UNAVAILABLE")
+        from pib.adapters.research_tools.snapshots import SnapshotInspector, SnapshotToolProvider
+        from pib.bootstrap.demo_snapshots import local_discovery_grant
+        from pib.snapshots import SnapshotLibrary
+
+        try:
+            library = SnapshotLibrary(self.snapshot_root, release_sha256)
+            library.validate()
+        except (OSError, ValueError):
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SNAPSHOT_RELEASE_UNAVAILABLE") from None
+        provider = SnapshotToolProvider(
+            SnapshotInspector(library, self.provider.inspection),
+            lambda: local_discovery_grant(self.configuration.program.expires_at),
+            environment="ACADEMIC_DEMO",
+        )
+        return AuthorizedResearchTools(
+            provider,
+            self.sessions,
+            self.path,
+            self.configuration,
+            source_policy=self.source_policy,
+            snapshot_root=self.snapshot_root,
+            snapshot_release=library.digest,
+        )
+
+    def _source_eligible(self, grant: SourceRightsGrant) -> bool:
+        if self.snapshot_release:
+            return (
+                grant.acquisition_origin == "CONTROLLED_FIXTURE"
+                and grant.host == SNAPSHOT_HOST
+                and grant.path_prefix.startswith(f"/releases/{self.snapshot_release}/")
+            )
+        return grant.acquisition_origin == "INDEPENDENT_ORIGINAL" or self.snapshot_root is None
 
     async def refresh(self) -> None:
         if self.source_policy is not None:
@@ -374,6 +429,12 @@ class AuthorizedResearchTools:
                 )
                 and any(
                     r.version.grant.acquisition_origin != "INDEPENDENT_ORIGINAL"
+                    and not (
+                        self.snapshot_root is not None
+                        and r.version.grant.host == SNAPSHOT_HOST
+                        and r.version.grant.acquisition_origin == "CONTROLLED_FIXTURE"
+                        and r.version.grant.path_exact
+                    )
                     for r in state.policy.rules
                 )
             ):
@@ -395,16 +456,17 @@ class AuthorizedResearchTools:
         return SourceAccessObservation(
             settings_version=settings.version,
             observed_at=utc_now(),
-            public_fetch=settings.allow_fetch_all_public,
-            public_inspect=settings.allow_inspect_all_public,
-            public_store=settings.allow_store_all_public,
+            public_fetch=settings.allow_fetch_all_public and not self.snapshot_release,
+            public_inspect=settings.allow_inspect_all_public and not self.snapshot_release,
+            public_store=settings.allow_store_all_public and not self.snapshot_release,
             readiness="CURRENT" if self.ready() else "UNAVAILABLE",
             policy_id=state.policy.policy_id if state else None,
             policy_revision=state.policy.revision if state else None,
             activation_epoch=state.epoch if state else None,
             policy_digest=state.policy.digest if state else None,
             catalogue="NOT_ENUMERATED"
-            if all(
+            if not self.snapshot_release
+            and all(
                 (
                     settings.allow_fetch_all_public,
                     settings.allow_inspect_all_public,
@@ -428,7 +490,9 @@ class AuthorizedResearchTools:
             if state
             else self.configuration.source_rights
         )
-        return self._scope_projection(sources, utc_now())
+        return self._scope_projection(
+            tuple(s for s in sources if self._source_eligible(s)), utc_now()
+        )
 
     def replay_scopes(
         self, keys: tuple[str, ...], observed_at: datetime
@@ -478,7 +542,10 @@ class AuthorizedResearchTools:
                     license_ref=str(grant.license_url or grant.rights_ref),
                     url_prefix="https://" + grant.host + grant.path_prefix,
                     entrypoints=("https://" + grant.host + grant.path_prefix,),
-                    description="Exact original URL only."
+                    description="Exact local replay locator; not live original retrieval."
+                    if grant.acquisition_origin == "CONTROLLED_FIXTURE"
+                    and grant.host == SNAPSHOT_HOST
+                    else "Exact original URL only."
                     if grant.path_exact
                     else "Explicit source-path grant; runtime restrictions still apply.",
                     allowed_operations=operations,
@@ -492,7 +559,13 @@ class AuthorizedResearchTools:
         return tuple(
             c
             for c in self.provider.discovery_catalog()
-            if c.execution_kind == "LIVE_ADAPTER"
+            if (
+                c.execution_kind == "LIVE_ADAPTER"
+                and not self.snapshot_release
+                or c.execution_kind == "CONTROLLED_SIMULATION"
+                and self.snapshot_release
+                and c.provider_ref == "pib-snapshot"
+            )
             and (self.controls is None or c.provider_ref in self._eligible.get())
         )
 
@@ -516,7 +589,18 @@ class AuthorizedResearchTools:
         if not self.ready():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED)
         try:
-            self.provider.check_source_lineage(
+            provider = self.provider
+            if permit.snapshot is not None:
+                from pib.snapshots import SnapshotLibrary
+
+                provider = self._snapshot_tools(permit.snapshot.release_sha256).provider
+                assert self.snapshot_root is not None
+                library = SnapshotLibrary(self.snapshot_root, permit.snapshot.release_sha256)
+                document = library.resolve(permit.snapshot.locator)
+                if permit.snapshot != document.provenance(library.digest):
+                    raise SourceDenied("Stored snapshot attribution differs")
+                library.text(document)
+            provider.check_source_lineage(
                 tuple(str(url) for url in permit.source_lineage),
                 permit.lineage_rights_refs,
                 display=permit.display_excerpt,
@@ -590,6 +674,8 @@ class AuthorizedResearchTools:
         Locator catalogues are intentionally non-exhaustive. Actual acquisition
         must still run every normal dispatch/content/lifecycle guard later.
         """
+        if not self.snapshot_release and urlsplit(url).hostname == "pib-snapshot.invalid":
+            return False
         await self._policy_ready()
         if not self.ready():
             return False
@@ -620,11 +706,15 @@ class AuthorizedResearchTools:
                 entrypoints=("https://" + source.host + source.path_prefix,),
                 rights_ref=source.rights_ref,
                 license_ref=str(source.license_url or source.rights_ref),
-                description="Exact original URL only."
+                description="Exact local replay locator; not live original retrieval."
+                if source.acquisition_origin == "CONTROLLED_FIXTURE"
+                and source.host == SNAPSHOT_HOST
+                else "Exact original URL only."
                 if source.path_exact
                 else "Approved original-source path scope.",
             )
             for source in sources
+            if self._source_eligible(source)
             if source.expires_at > now
             and source.retention_until > now
             and source.allow_fetch
@@ -646,6 +736,9 @@ class AuthorizedResearchTools:
                     c for c in self.discovery_catalog() if c.tool_name == request.tool_name
                 )
                 await self.controls.require_enabled(capability.provider_ref)
+        elif not self.snapshot_release and self.snapshot_root is not None:
+            if urlsplit(str(request.arguments.get("url", ""))).hostname == SNAPSHOT_HOST:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "REPLAY_REQUIRES_SNAPSHOT_MODE")
         response = await self.provider.execute(request)
         if contains_research_secret_or_payment_data(response.model_dump(mode="json")):
             raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_TOOL_TECHNICAL_PRIVACY_DENIED")
@@ -665,6 +758,14 @@ class AuthorizedResearchTools:
             ) from None
 
     async def revalidate_evidence(self, principal: Principal, run_ref: str) -> None:
+        if self.snapshot_root is not None and not self.snapshot_release:
+            launch = await self.sessions.launch(principal, run_ref)
+            if (
+                launch
+                and launch.admission.source_binding
+                and launch.admission.source_binding.mode == "SNAPSHOT"
+            ):
+                return await self.for_run(launch).revalidate_evidence(principal, run_ref)
         await self._policy_ready()
         if not self.ready():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_RIGHTS_CONFIGURATION_REVOKED")
@@ -672,8 +773,13 @@ class AuthorizedResearchTools:
         # This reuses the SQL storage fence plus pure current lineage checks;
         # it does not refetch sources or create evidence for failed menus.
         await self.sessions.inspection_metadata(principal, run_ref)
-        permits = await self.sessions.permits(principal, run_ref)
+        # Acquired observations/permits append atomically, but these reader calls
+        # use separate transactions. Read observations first so a concurrent
+        # append cannot appear without its later-read permit. A disappearing
+        # permit remains a rights denial, never an unchecked lookup/HTTP 503.
         sources = await self.sessions.observations(principal, run_ref)
+        permits = await self.sessions.permits(principal, run_ref)
+        by_ref = {permit.observation_ref: permit for permit in permits}
         try:
             for permit in permits:
                 if permit.expires_at <= utc_now():
@@ -685,18 +791,13 @@ class AuthorizedResearchTools:
                     permissions=permit.operation_permissions,
                 )
             for source in sources:
+                source_permit = by_ref.get(source.observation_ref)
+                if source_permit is None:
+                    raise SourceDenied("Evidence source permit missing")
                 await self.provider.revalidate_observation(
                     source,
-                    display=next(
-                        p.display_excerpt
-                        for p in permits
-                        if p.observation_ref == source.observation_ref
-                    ),
-                    permissions=next(
-                        p.operation_permissions
-                        for p in permits
-                        if p.observation_ref == source.observation_ref
-                    ),
+                    display=source_permit.display_excerpt,
+                    permissions=source_permit.operation_permissions,
                 )
         except SourceDenied:
             raise fail(
@@ -704,6 +805,12 @@ class AuthorizedResearchTools:
             ) from None
 
     async def revalidate_brief(self, brief: PublishedBrief) -> None:
+        if self.snapshot_root is not None and not self.snapshot_release:
+            releases = {p.snapshot.release_sha256 for p in brief.permits if p.snapshot}
+            if releases:
+                if len(releases) != 1 or any(p.snapshot is None for p in brief.permits):
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_SNAPSHOT_BINDING_DIFFERS")
+                return await self._snapshot_tools(next(iter(releases))).revalidate_brief(brief)
         await self._policy_ready()
         # Pure current grant checks. Never fetch new evidence or read a revoked run.
         if not self.ready() or brief.expires_at <= utc_now():
@@ -937,6 +1044,9 @@ def compose_research(
         sessions,
         path,
         configuration,
+        snapshot_root=(Path(os.environ["PIB_DEMO_DIRECTORY"]) / "snapshots")
+        if academic_snapshot_environment()
+        else None,
         controls=controls,
         secret_store=store if dynamic_credentials else None,
         source_policy=(
@@ -1027,6 +1137,7 @@ def compose_research(
         orchestrator=ApplicationOrchestrator(application.runtime, versions),
         authorization=application.service.authorization,
         rights=tools,
+        demo_source_root=tools.snapshot_root,
         program=configuration.program,
         token_capacity=configuration.token_capacity,
         capabilities=PostgresCapabilities(application.database),

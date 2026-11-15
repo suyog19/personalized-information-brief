@@ -1,0 +1,40 @@
+SWE-bench – Original benchmark definition and project README
+SWE-bench project authors; historical source revision 2025-12-01T18:31:12Z.
+Original: https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/README.md
+Captured: 2026-11-15T11:22:07.967586+00:00.
+Extraction: t0-text-v1, rst-ranges. Benchmark Overview excerpt only; News, setup, other projects and promotional material omitted. Project-authored README only; third-party issues, datasets, patches, images and linked websites are not acquired. Benchmark solvability is not human developer productivity.
+
+SWE-bench is a benchmark for evaluating large language models on real world software issues collected from GitHub.
+Given a *codebase* and an *issue*, a language model is tasked with generating a *patch* that resolves the described problem.
+
+<img src="docs/assets/figures/teaser.png">
+
+To access SWE-bench, copy and run the following code:
+```python
+from datasets import load_dataset
+swebench = load_dataset('princeton-nlp/SWE-bench', split='test')
+```
+
+Attribution and licence
+SWE-bench project authors. SWE-bench – Original benchmark definition and project README. https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/README.md . Licence: MIT, https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/LICENSE . Text extraction by PIB; omissions/format changes indicated; no endorsement.
+MIT License
+
+Copyright (c) 2023 Carlos E Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, Karthik R Narasimhan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

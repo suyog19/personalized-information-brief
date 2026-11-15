@@ -143,6 +143,7 @@ def product_api(
             return "Add your own provider API key in Administration before creating a request."
         return None
 
+    from pib.bootstrap.demo_snapshots import academic_snapshot_environment
     from pib.bootstrap.developer_auth import LocalIdentity
 
     return ProductAPI(
@@ -202,6 +203,7 @@ def product_api(
             application.input_token_price_usd,
             application.output_token_price_usd,
         ),
+        academic_source_selection=academic_snapshot_environment(),
         execution_readiness=demo_readiness
         if isinstance(authentication, LocalIdentity)
         and authentication.email_mode

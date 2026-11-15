@@ -80,6 +80,10 @@ class Authentication(Protocol):
 
 
 ERRORS = {
+    "SNAPSHOT_UNAVAILABLE": (
+        503,
+        "The approved local snapshot library is unavailable or ineligible.",
+    ),
     "PROVIDER_CONFIGURATION_REQUIRED": (
         503,
         "Configure an enabled LLM and your own provider credential in Administration.",
@@ -118,9 +122,11 @@ class ProductAPI:
         trace_service: ExecutionTraceService | None = None,
         source_policy: SourcePolicyService | None = None,
         execution_readiness: Callable[[], Awaitable[str | None]] | None = None,
+        academic_source_selection: bool = False,
     ) -> None:
         self.trace_service = trace_service
         self.execution_readiness = execution_readiness
+        self.academic_source_selection = academic_source_selection
         self.source_policy = source_policy
         self.execution_trace = execution_trace
         self.capabilities = capabilities
@@ -575,7 +581,19 @@ class ProductAPI:
                 if self.research is None:
                     await self.service.owned(principal, identity)
                     if method == "GET" and run_ref is None:
-                        await self.reply(send, 200, {"available": False, "run": None})
+                        await self.reply(
+                            send,
+                            200,
+                            {
+                                "available": False,
+                                "run": None,
+                                **(
+                                    {"source_selection": True}
+                                    if self.academic_source_selection
+                                    else {}
+                                ),
+                            },
+                        )
                         return
                     raise ProductError("UNAVAILABLE")
                 if method == "GET" and run_ref is None:
@@ -587,11 +605,29 @@ class ProductAPI:
                         raise ProductError("INVALID_REQUEST")
                     command_body = await self.body(receive)
                     rerun_of = command_body.get("rerun_of")
-                    if command_body != {} and (
+                    source_command = "source_mode" in command_body
+                    if source_command and (
                         run_ref is not None
-                        or set(command_body) != {"rerun_of"}
-                        or not isinstance(rerun_of, str)
-                        or not re.fullmatch(r"res_[a-f0-9]{32}", rerun_of)
+                        or getattr(self.research, "demo_source_root", None) is None
+                        or set(command_body) != {"source_mode", "previous_run"}
+                        or not isinstance(command_body["source_mode"], str)
+                        or command_body["source_mode"] not in {"LIVE", "SNAPSHOT"}
+                        or command_body["previous_run"] is not None
+                        and (
+                            not isinstance(command_body["previous_run"], str)
+                            or not re.fullmatch(r"res_[a-f0-9]{32}", command_body["previous_run"])
+                        )
+                    ):
+                        raise ProductError("INVALID_REQUEST")
+                    if (
+                        not source_command
+                        and command_body != {}
+                        and (
+                            run_ref is not None
+                            or set(command_body) != {"rerun_of"}
+                            or not isinstance(rerun_of, str)
+                            or not re.fullmatch(r"res_[a-f0-9]{32}", rerun_of)
+                        )
                     ):
                         raise ProductError("INVALID_REQUEST")
                     if run_ref is None:
@@ -603,9 +639,18 @@ class ProductAPI:
                         token = headers.get(b"if-match", b"").decode("ascii", errors="ignore")
                         if not re.fullmatch(r'"[a-f0-9]{32}"', token):
                             raise ProductError("INVALID_REQUEST")
-                        research_result = await self.research.start(
-                            principal, identity, token[1:-1], rerun_of
-                        )
+                        if source_command:
+                            research_result = await self.research.start(
+                                principal,
+                                identity,
+                                token[1:-1],
+                                source_mode=command_body["source_mode"],
+                                previous_run=command_body["previous_run"],
+                            )
+                        else:
+                            research_result = await self.research.start(
+                                principal, identity, token[1:-1], rerun_of
+                            )
                     else:
                         research_result = await self.research.cancel(principal, identity, run_ref)
                     status = 202

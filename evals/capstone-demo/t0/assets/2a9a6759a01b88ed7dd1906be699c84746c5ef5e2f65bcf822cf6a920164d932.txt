@@ -1,0 +1,90 @@
+NumPy 2.3 – Thread Safety and Free-threaded Python
+NumPy Developers; historical source revision 2024-08-16T16:58:23Z.
+Original: https://numpy.org/doc/2.3/reference/thread_safety.html
+Captured: 2026-11-15T11:22:07.934309+00:00.
+Extraction: t0-text-v1, verbatim-utf8. Source from v2.3.0 tree; full copyright/disclaimer retained. Experimental support, shared mutable array data races and object-dtype caveats retained.
+
+.. _thread_safety:
+
+*************
+Thread Safety
+*************
+
+NumPy supports use in a multithreaded context via the `threading` module in the
+standard library. Many NumPy operations release the GIL, so unlike many
+situations in Python, it is possible to improve parallel performance by
+exploiting multithreaded parallelism in Python.
+
+The easiest performance gains happen when each worker thread owns its own array
+or set of array objects, with no data directly shared between threads. Because
+NumPy releases the GIL for many low-level operations, threads that spend most of
+the time in low-level code will run in parallel.
+
+It is possible to share NumPy arrays between threads, but extreme care must be
+taken to avoid creating thread safety issues when mutating arrays that are
+shared between multiple threads. If two threads simultaneously read from and
+write to the same array, they will at best produce inconsistent, racey results that
+are not reproducible, let alone correct. It is also possible to crash the Python
+interpreter by, for example, resizing an array while another thread is reading
+from it to compute a ufunc operation.
+
+In the future, we may add locking to ndarray to make writing multithreaded
+algorithms using NumPy arrays safer, but for now we suggest focusing on
+read-only access of arrays that are shared between threads, or adding your own
+locking if you need to mutation and multithreading.
+
+Note that operations that *do not* release the GIL will see no performance gains
+from use of the `threading` module, and instead might be better served with
+`multiprocessing`. In particular, operations on arrays with ``dtype=object`` do
+not release the GIL.
+
+Free-threaded Python
+--------------------
+
+.. versionadded:: 2.1
+
+Starting with NumPy 2.1 and CPython 3.13, NumPy also has experimental support
+for python runtimes with the GIL disabled. See
+https://py-free-threading.github.io for more information about installing and
+using free-threaded Python, as well as information about supporting it in
+libraries that depend on NumPy.
+
+Because free-threaded Python does not have a global interpreter lock to
+serialize access to Python objects, there are more opportunities for threads to
+mutate shared state and create thread safety issues. In addition to the
+limitations about locking of the ndarray object noted above, this also means
+that arrays with ``dtype=object`` are not protected by the GIL, creating data
+races for python objects that are not possible outside free-threaded python.
+
+Attribution and licence
+NumPy Developers. NumPy 2.3 – Thread Safety and Free-threaded Python. https://numpy.org/doc/2.3/reference/thread_safety.html . Licence: BSD-3-Clause, https://numpy.org/doc/2.3/license.html . Text extraction by PIB; omissions/format changes indicated; no endorsement.
+Copyright (c) 2005-2025, NumPy Developers.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+       notice, this list of conditions and the following disclaimer.
+
+    * Redistributions in binary form must reproduce the above
+       copyright notice, this list of conditions and the following
+       disclaimer in the documentation and/or other materials provided
+       with the distribution.
+
+    * Neither the name of the NumPy Developers nor the names of any
+       contributors may be used to endorse or promote products derived
+       from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

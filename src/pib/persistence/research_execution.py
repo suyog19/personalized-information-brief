@@ -8,6 +8,7 @@ from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 from pib.core.conversation import FocusedInvestigationScope
 from pib.core.pdf import PdfPageProvenance
 from pib.core.research_review import ResearchCompletion as ResearchCompletion
+from pib.core.snapshots import SnapshotProvenance
 from pib.core.types import Contract, PositiveInt, Reference
 from pib.identity.models import Principal
 from pib.model.capacity import OutputCapacityPolicy
@@ -185,6 +186,13 @@ class ResearchLaunch(Contract):
 
     @model_validator(mode="after")
     def capacity_binding(self) -> "ResearchLaunch":
+        binding = self.admission.source_binding
+        if (
+            self.start.input.get("source_binding")
+            != (binding.model_dump(mode="json") if binding else None)
+            or self.start.input.get("previous_run") != self.admission.previous_run
+        ):
+            raise ValueError("Research launch source binding differs from admission")
         if self.token_capacity is not None:
             capacity = self.token_capacity.model_dump(mode="json")
             if (
@@ -227,6 +235,7 @@ class ResearchEvent(Contract):
 
 
 class SourcePermit(Contract):
+    snapshot: SnapshotProvenance | None = Field(default=None, exclude_if=lambda v: v is None)
     pdf: PdfPageProvenance | None = Field(default=None, exclude_if=lambda v: v is None)
     extraction_version: Literal["v0.2", "pdf-text-v0.1"] | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -250,6 +259,17 @@ class SourcePermit(Contract):
 
     @model_validator(mode="after")
     def pdf_coordinates(self) -> "SourcePermit":
+        if self.snapshot is not None and (
+            self.acquisition_origin != "CONTROLLED_FIXTURE"
+            or self.source_lineage != (self.snapshot.locator,)
+            or len(self.operation_permissions) != 3
+            or {p.operation for p in self.operation_permissions} != {"fetch", "inspect", "store"}
+            or any(
+                p.basis != "SOURCE_RIGHTS" or str(p.source_url) != self.snapshot.locator
+                for p in self.operation_permissions
+            )
+        ):
+            raise ValueError("Snapshot permit lacks exact replay source authority")
         if self.pdf is not None or self.extraction_version == "pdf-text-v0.1":
             if (
                 self.pdf is None

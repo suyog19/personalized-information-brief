@@ -11,6 +11,7 @@ from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 
 from pib.core.pdf import PdfFailureCategory, PdfPageProvenance
 from pib.core.research import SourceObservation
+from pib.core.snapshots import SnapshotProvenance
 from pib.core.types import Contract, NonNegativeInt, Reference
 
 RESEARCH_TOOL_VERSION = "v0.1"
@@ -136,6 +137,7 @@ class OriginalNavigationLocator(Contract):
 
 
 class InspectionResult(Contract):
+    snapshot: SnapshotProvenance | None = Field(default=None, exclude_if=lambda v: v is None)
     pdf: PdfPageProvenance | None = Field(default=None, exclude_if=lambda v: v is None)
     extraction_version: Literal["v0.2", "pdf-text-v0.1"] | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -174,6 +176,13 @@ class InspectionResult(Contract):
 
     @model_validator(mode="after")
     def pdf_provenance(self) -> "InspectionResult":
+        if self.snapshot is not None and (
+            self.acquisition_origin != "CONTROLLED_FIXTURE"
+            or self.observation is None
+            or self.observation.snapshot != self.snapshot
+            or str(self.observation.source_url) != self.snapshot.locator
+        ):
+            raise ValueError("Snapshot observation/provenance differs")
         if (
             self.pdf is not None
             or self.extraction_version == "pdf-text-v0.1"

@@ -8,7 +8,7 @@ import pytest
 
 from pib.api.product_api import ProductAPI
 from pib.application.models import ProductError
-from pib.application.services.briefs import BriefApplicationService
+from pib.application.services.briefs import BriefApplicationService, brief_projection
 from pib.core.errors import ErrorCategory
 from pib.identity.models import Principal
 from pib.persistence.final_briefs import PublishedBrief
@@ -87,6 +87,23 @@ def product_fixture():
     service = BriefApplicationService(tracking, repository, authorization, rights)
     research.briefs = service
     return research, service, record, tracking, repository, rights, authorization
+
+
+def test_brief_projection_preserves_optional_replay_provenance():
+    from pib.bootstrap.demo_snapshots import pilot_library
+
+    _, _, record, _, repository, _, _ = product_fixture()
+    brief = repository.value
+    library = pilot_library()
+    provenance = library.release.documents[0].provenance(library.digest)
+    observation = brief.observations[0].model_copy(
+        update={"snapshot": provenance, "source_url": provenance.locator}
+    )
+    # Pure projection test; schema/permit authority is exercised by snapshot tools
+    # and the real-store journey, rather than this in-memory product fixture.
+    projected = brief_projection(brief.model_copy(update={"observations": (observation,)}), record)
+    assert projected["sources"][0]["snapshot"] == provenance.model_dump(mode="json")
+    assert "snapshot" not in brief_projection(brief, record)["sources"][0]
 
 
 def test_current_and_historical_versions_and_no_sensitive_projection():

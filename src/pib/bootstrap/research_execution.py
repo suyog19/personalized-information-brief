@@ -931,7 +931,12 @@ class ResearchExecution:
             else ()
         )
         continuity: dict[str, Any] = {}
-        directory, lookup_status = self.source_directory.lookup()
+        directory, lookup_status = (
+            SourceDirectory().lookup()
+            if launch.admission.source_binding
+            and launch.admission.source_binding.mode == "SNAPSHOT"
+            else self.source_directory.lookup()
+        )
         directory = DirectorySnapshot.model_validate(
             {
                 **directory.model_dump(),
@@ -939,7 +944,11 @@ class ResearchExecution:
             }
         )
         directory_state: dict[str, Any] = {
-            "directory_enabled": self.source_directory.enabled,
+            "directory_enabled": self.source_directory.enabled
+            and not (
+                launch.admission.source_binding
+                and launch.admission.source_binding.mode == "SNAPSHOT"
+            ),
             "directory_lookup_at_admission": lookup_status,
         }
         if directory.sources:
@@ -1037,6 +1046,21 @@ class ResearchExecution:
         return "research-action:" + str(record.working_state["iteration"])
 
     async def step(self, record: AgentRunRecord) -> StepResult:
+        bind = getattr(self.tools, "for_run", None)
+        if bind is not None:
+            from copy import copy
+
+            launch = await self.sessions.launch(
+                record.principal, str(record.working_state["run_ref"])
+            )
+            if launch is None:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_LAUNCH_UNAVAILABLE")
+            execution = copy(self)
+            execution.tools = bind(launch)
+            return await execution._bound_step(record)
+        return await self._bound_step(record)
+
+    async def _bound_step(self, record: AgentRunRecord) -> StepResult:
         if (
             self.focused_check is not None
             and record.snapshot.versions.capability_versions.get("focused-investigation") == "v0.1"
@@ -3622,6 +3646,7 @@ class ResearchExecution:
                 ):
                     raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_SOURCE_PERMIT_MISSING")
                 permit = SourcePermit(
+                    snapshot=result_inspection.snapshot,
                     pdf=result_inspection.pdf,
                     extraction_version=result_inspection.extraction_version,
                     observation_ref=observation.observation_ref,
@@ -3631,6 +3656,7 @@ class ResearchExecution:
                         (await self.sessions.live_record(principal, run_ref)).expires_at,
                     )
                     if launch.focused_scope
+                    or result_inspection.snapshot is not None
                     or any(
                         p.basis == "ADMIN_PUBLIC" for p in result_inspection.operation_permissions
                     )

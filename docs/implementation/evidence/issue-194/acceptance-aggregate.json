@@ -1,0 +1,19 @@
+{
+  "runs": {
+    "COMPLETED": 14
+  },
+  "final_briefs": 10,
+  "unsettled_research_operations": 0,
+  "project": "pib-snapshot-test-e77987e54777",
+  "runtime_image": "sha256:82b96fbdb5e7269fe17ca2f8d82ee37319f06d82243a645f4e504b3c7c7236cc",
+  "runtime_module_sha256": {
+    "pib.bootstrap.demo_setup": "a411064ae0a15cecb7ca0df7bd3d427047e6cd4d751abbefb87f49d9396d6aab",
+    "pib.bootstrap.demo_snapshots": "3a4a0a1d8e964bddd99d84f48815c5578f1c9ad5ace4e67171f6ea00863f0c7b",
+    "pib.snapshots": "634938e70d78a174122ace438a42a90a9b767f9ce1b5324dcb5b3b120212930d"
+  },
+  "scope": "Isolated synthetic TEST data and deterministic transports only; not semantic quality evidence",
+  "release_sha256": "5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4",
+  "paid_provider_spend_usd": 0,
+  "cohort_size": 10,
+  "scripted_provider_limitation": "All model/privacy/reviewer judgments are TEST-scripted. Live source transport is also TEST-scripted; production authorization, witness, PostgreSQL/Dapr/accounting paths are real."
+}

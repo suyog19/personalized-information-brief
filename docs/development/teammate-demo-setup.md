@@ -1,5 +1,26 @@
 # Teammate demo setup
 
+**Issue #194 developer-only partial T0 candidate:** in a separate new developer checkout/installation, `python dev.py up --demo --demo-snapshot-library t0-v1` selects the reviewed 11-record eligible subset and automatically prepares only its pinned permissions. This flag is not a managed-install upgrade command. Default setup remains Cedar; never run this to change an existing installation. The normal Research source selector and workflow are unchanged. All six cricket records and one AI record remain BLOCKED. [Status and reproducible commands](../implementation/issue-194-t0-ingestion.md).
+
+**Optional reviewed synthetic users (#193, draft #192):** after normal setup, open
+this installation's `source/` checkout and run `python scripts/demo_users.py seed`,
+then `python scripts/demo_users.py verify` (Windows: `py -3.11`; macOS:
+`python3.11`). All ten users seed without login, provider calls, manual source-policy
+operations or restart. [Profiles, offline inspection, safe reset and controls](demo-users.md).
+
+
+**Epic #187 feature-branch candidate:** clean Academic Demo startup automatically
+prepares the bundled synthetic Snapshot Library and its narrow local source rights.
+On Research, choose Live Internet (default) or Snapshot Library, enter an ordinary
+need and use Research now / Research again. No topic/release/round control, policy
+loading, manual grant activation, configuration edit or restart is required between
+runs or users. The Cedar runtime sources are explicitly fictional. Live discovery
+retains its actual configuration (initially disabled); it is not enabled by the
+selector. Model simulation still reports unavailable AI rather than invented briefs.
+Use your own funded key only for separately authorized real model execution.
+Retained earlier installations are not silently upgraded. [Verification and remaining
+acceptance](../implementation/epic-187-snapshot-pilot-v0.1.md).
+
 The standalone `pib-local.py` command prepares and starts the existing Academic
 Demo Mode on Windows, macOS and Linux. Fresh setup selects **main** unless
 `--branch` is supplied. It creates its own checkout and delegates policy, funding,

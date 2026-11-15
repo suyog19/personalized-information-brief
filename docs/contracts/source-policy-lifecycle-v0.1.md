@@ -1,5 +1,17 @@
 # Source-policy activation and lifecycle contract v0.1
 
+**15 November 2026, #187 local demo amendment:** the owner directed automatic
+preparation of the exact project-authored synthetic replay pilot in genuinely new
+Academic Demo installations. The existing operator initializer enrolls the empty
+original baseline, stages the approved replay revision and activates it through
+the same service/witness protocol. No manual user policy step, new rights store,
+third-party licensing authority, retained-installation repair or witness bypass
+is introduced. Concrete HTTPS-shaped `.invalid` locators identify local replay
+only; their exact CONTROLLED_FIXTURE grants authorize bounded file materialization,
+not public network acquisition. Existing restrictions, revocation, deadlines,
+permit lineage, privacy and independent publication authority apply. Ordinary
+DEV/cloud do not admit this exception. [Candidate evidence and pending gates](../implementation/epic-187-snapshot-pilot-v0.1.md).
+
 **Status: design checkpoint approved for isolated implementation and deterministic tests.**
 Recorded 10 November 2026 for [issue #165](https://github.com/suyog19/personalized-information-brief/issues/165).
 The [owner's follow-up review](https://github.com/suyog19/personalized-information-brief/pull/166#pullrequestreview-5843554067)

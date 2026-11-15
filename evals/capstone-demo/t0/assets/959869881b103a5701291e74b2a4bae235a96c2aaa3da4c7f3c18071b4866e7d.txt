@@ -1,0 +1,129 @@
+SWE-bench datasets – Verified definition in project guide
+SWE-bench project authors; historical source revision 2025-05-07T00:24:58Z.
+Original: https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/docs/guides/datasets.md
+Captured: 2026-11-15T11:22:07.967586+00:00.
+Extraction: t0-text-v1, verbatim-utf8. Historical project-authored guide only, including its original dataset-size claims; no independent correction or dataset ingestion. Verified solvability is not field productivity; website overview excluded.
+
+# SWE-bench Datasets
+
+SWE-bench offers multiple datasets for evaluating language models on software engineering tasks. This guide explains the different datasets and how to use them.
+
+## Available Datasets
+
+SWE-bench provides several dataset variants:
+
+| Dataset | Description | Size | Use Case |
+|---------|-------------|------|----------|
+| **SWE-bench** | Full benchmark with diverse repositories | 2,294 instances | Comprehensive evaluation |
+| **SWE-bench Lite** | Smaller subset for quick evaluations | 534 instances | Faster iteration, development |
+| **SWE-bench Verified** | Expert-verified solvable problems | 500 instances | High-quality evaluation |
+| **SWE-bench Multimodal** | Includes screenshots and UI elements | 100 dev instances (500 test) | Testing multimodal capabilities |
+| **SWE-bench Multilingual** | 9 programming languages, 42 repositories | 300 instances | Cross-lingual evaluation |
+
+## Accessing Datasets
+
+All datasets are available on Hugging Face:
+
+```python
+from datasets import load_dataset
+
+# Load main dataset
+sbf = load_dataset('SWE-bench/SWE-bench')
+
+# Load lite variant
+sbl = load_dataset('SWE-bench/SWE-bench_Lite')
+
+# Load verified variant
+sbv = load_dataset('SWE-bench/SWE-bench_Verified', split='test')
+
+# Load multimodal variant
+sbm_dev = load_dataset('SWE-bench/SWE-bench_Multimodal', split='dev')
+sbm_test = load_dataset('SWE-bench/SWE-bench_Multimodal', split='test')
+
+# Load multilingual variant
+sbml = load_dataset('SWE-bench/SWE-bench_Multilingual', split='test')
+```
+
+## Dataset Structure
+
+Each instance in the datasets has the following structure:
+
+```python
+{
+    "instance_id": "owner__repo-pr_number",
+    "repo": "owner/repo",
+    "issue_id": issue_number,
+    "base_commit": "commit_hash",
+    "problem_statement": "Issue description...",
+    "version": "Repository package version",
+    "issue_url": "GitHub issue URL",
+    "pr_url": "GitHub pull request URL",
+    "patch": "Gold solution patch (don't look at this if you're trying to solve the problem)",
+    "test_patch": "Test patch",
+    "created_at": "Date of creation",
+    "FAIL_TO_PASS": "Fail to pass test cases",
+    "PASS_TO_PASS": "Pass test cases"
+}
+```
+
+SWE-bench Verified also includes:
+
+```python
+{
+    # ... standard fields above ...
+    "difficulty": "Difficulty level"
+}
+```
+
+The multimodal dataset also includes:
+
+```python
+{
+    # ... standard fields above ...
+    "image_assets": {
+        "problem_statement": ["url1", "url2", ...],
+        "patch": ["url1", "url2", ...],
+        "test_patch": ["url1", "url2", ...]
+    }
+}
+```
+
+Note that for the `test` split of the multimodal dataset, the `patch`, `test_patch`, and `image_assets` fields will be empty.
+
+## Paper's Retrieval Datasets
+
+For the BM25 retrieval datasets used in the SWE-bench paper, you can load the datasets as follows:
+
+```python
+# Load oracle retrieval dataset
+oracle_retrieval = load_dataset('princeton-nlp/SWE-bench_oracle', split='test')
+
+# Load BM25 retrieval dataset
+sbf_bm25_13k = load_dataset('princeton-nlp/SWE-bench_bm25_13K', split='test')
+sbf_bm25_27k = load_dataset('princeton-nlp/SWE-bench_bm25_27K', split='test')
+sbf_bm25_40k = load_dataset('princeton-nlp/SWE-bench_bm25_40K', split='test')
+```
+
+Attribution and licence
+SWE-bench project authors. SWE-bench datasets – Verified definition in project guide. https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/docs/guides/datasets.md . Licence: MIT, https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/LICENSE . Text extraction by PIB; omissions/format changes indicated; no endorsement.
+MIT License
+
+Copyright (c) 2023 Carlos E Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, Karthik R Narasimhan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

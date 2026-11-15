@@ -1,0 +1,23 @@
+{
+  "allow_display": true,
+  "allow_model_processing": true,
+  "asset_sha256": "569cc38e54ec5ec91b3faf99b99ee97ec5ec879aa980366028ccb89b6bc4c19b",
+  "attribution": "Python Software Foundation and contributors. Python 3.14 – C API extension support for free threading. https://docs.python.org/3.14/howto/free-threading-extensions.html . Licence: PSF-2.0, https://docs.python.org/3.14/license.html . Text extraction by PIB; omissions/format changes indicated; no endorsement.",
+  "captured_at": "2026-11-15T11:22:07.342575Z",
+  "content_type": "text/plain",
+  "date_note": "Historical version eligible by 2025-12-31T23:59:59Z; source revision 2025-11-06T10:25:50Z. Actual capture 2026-11-15T11:22:07.342575+00:00; replay is not original retrieval in 2025.",
+  "document_id": "py-05",
+  "effective_at": null,
+  "expires_at": "2027-12-31T23:59:59Z",
+  "kind": "authorized_excerpt",
+  "original_url": "https://docs.python.org/3.14/howto/free-threading-extensions.html",
+  "published_at": "2025-11-06T10:25:50Z",
+  "publisher": "Python Software Foundation and contributors",
+  "rights_basis": "PSF-2.0: copying, modification, retention, model inference processing and attributed excerpt display permitted under the linked licence; preserve notices. Local replay expires 2027-12-31; licence itself is not asserted to expire.",
+  "size_bytes": 32261,
+  "status": "eligible",
+  "supersedes": null,
+  "tags": [],
+  "title": "Python 3.14 – C API extension support for free threading",
+  "version_id": "py-05-t0-v1"
+}

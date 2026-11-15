@@ -522,6 +522,16 @@ def test_historical_item_lazy_backfill_and_http_reads_have_zero_model_calls(setu
     assert len(model.calls) == 2
 
 
+@pytest.mark.parametrize("academic", [False, True])
+def test_source_selector_is_independent_of_simulated_research_availability(setup, academic):
+    service = setup[0]
+    created = run(service.create(PRINCIPAL, CreateTracking(message="A local demo request")))
+    api = ProductAPI(service, Authentication(), academic_source_selection=academic)
+    status, value, _ = http(api, path=f"/api/v1/tracking/{created.id}/research", method="GET")
+    assert status == 200 and value["available"] is False
+    assert value.get("source_selection", False) is academic
+
+
 def test_saved_read_rejects_edit_race_instead_of_returning_stale_presentation(setup):
     service, repository, _, domain = setup
     created = run(service.create(PRINCIPAL, CreateTracking(message="Private transcript")))

@@ -6,8 +6,9 @@ Fixture judgments establish wiring, not semantic quality/provider acceptance.
 """
 
 import json
-import os
 from collections import Counter
+from contextlib import asynccontextmanager
+from types import SimpleNamespace
 
 import httpx
 
@@ -17,7 +18,6 @@ from pib.adapters.model.local_knowledge_privacy import (
     TaskPrivacyDecision,
 )
 from pib.adapters.openai.scoped_model import ScopedOpenAIModel
-from pib.adapters.postgres.database import Database
 from pib.agents.knowledge_learning.models import LearningResponse
 from pib.agents.research.models import ResearchDecision
 from pib.bootstrap import research
@@ -61,16 +61,87 @@ def learning_output():
 
 
 def install():
+    from pib.application.services.research import ResearchApplicationService
+
+    original_read = ResearchApplicationService.read
+    original_current = ResearchApplicationService.current
+
+    async def diagnosed_read(self, *args, **kwargs):
+        try:
+            return await original_read(self, *args, **kwargs)
+        except Exception as error:
+            # Synthetic TEST-only stack locations; no request bodies or credentials.
+            import traceback
+
+            print("academic-read-error:", type(error).__name__, flush=True)
+            for frame in traceback.extract_tb(error.__traceback__):
+                print(frame.filename, frame.lineno, frame.name, flush=True)
+            raise
+
+    ResearchApplicationService.read = diagnosed_read
+
+    async def diagnosed_current(self, *args, **kwargs):
+        try:
+            return await original_current(self, *args, **kwargs)
+        except Exception as error:
+            import traceback
+
+            print("academic-current-error:", type(error).__name__, flush=True)
+            for frame in traceback.extract_tb(error.__traceback__):
+                print(frame.filename, frame.lineno, frame.name, flush=True)
+            raise
+
+    ResearchApplicationService.current = diagnosed_current
+
     class DirectSourceModel(ResearchModel):
         def proposal(self, value, operation_ref):
             result = super().proposal(value, operation_ref)
+            snapshots = [s for s in value["observations"] if s.get("snapshot")]
+            if snapshots:
+                # A generic quotation fixture, never a semantic-effectiveness witness.
+                claim = snapshots[0]["excerpt"].splitlines()[1]
+                for assessment in result["assessments"]:
+                    assessment.update(claim=claim, supporting_excerpt=claim)
+                for finding in result["outcome"]["findings"]:
+                    finding["claim"] = claim
+                for finding in result["briefing"]["findings"]:
+                    finding["text"] = claim
+                result["briefing"]["summary"] = claim
+                return result
             for assessment in result["assessments"]:
                 assessment["supporting_excerpt"] = ORIGINAL
             return result
 
-    fixture = DirectSourceModel(Database(os.environ["PIB_POSTGRES_DSN"]), "supported")
-    fixture.database.test_tables_precreated = True
+    class FixtureCallCounts:
+        """Only the scripted provider's attempt counter; application DB is unchanged."""
+
+        def __init__(self):
+            self.counts = Counter()
+
+        @asynccontextmanager
+        async def transaction(self):
+            yield self
+
+        async def execute(self, query, parameters=None):
+            if query.startswith("INSERT"):
+                self.counts[parameters[0]] += 1
+
+            async def fetchone():
+                return {"attempts": self.counts[parameters[0]] if parameters else 0}
+
+            return SimpleNamespace(fetchone=fetchone)
+
+    fixture = DirectSourceModel(FixtureCallCounts(), "supported")
     calls = Counter()
+
+    # TEST bookkeeping only. The real Runtime/evidence/financial stores remain in
+    # PostgreSQL; the fixture must not require a manual DDL seed on a clean demo.
+    from tests.runtime import integrated_research_support as support
+
+    async def count_fixture_call(database, kind, operation_ref, run_ref):
+        calls["fixture:" + kind] += 1
+
+    support.count_call = count_fixture_call
     from pib.bootstrap.developer_auth import LocalLogin
 
     normal_login = LocalLogin.__call__
@@ -118,6 +189,28 @@ def install():
                 result["changes"][0]["supporting_evidence_refs"] = refs
                 draft = result["changes"][0]["proposed_narratives"][0]
                 draft.update(prose="Prefers concise explanations.", evidence_refs=refs)
+        elif issubclass(output_type, ResearchDecision) and any(
+            c["provider_ref"] == "pib-snapshot" for c in value.get("discovery_capabilities", [])
+        ):
+            if value["observations"]:
+                result = {"action": "finish", "skill": "synthesis", "summary": "Finish fixture"}
+            elif value["candidates"]:
+                result = {
+                    "action": "inspect",
+                    "skill": "inspection",
+                    "summary": "Inspect a snapshot candidate",
+                    "url": value["candidates"][0]["url"],
+                }
+            else:
+                result = {
+                    "action": "search",
+                    "skill": "discovery",
+                    "summary": "Search the pinned library",
+                    "query": value["intent"]["semantic_payload"]["goal"]["text"][:1000],
+                    "discovery_capability_ref": value["discovery_capabilities"][0][
+                        "capability_ref"
+                    ],
+                }
         elif issubclass(output_type, ResearchDecision) and not value["history"]:
             assert value["discovery_available"] is False
             assert not value["source_scopes"]  # No grant invented for fixture URL.
@@ -130,6 +223,11 @@ def install():
         else:
             response = await fixture.generate(request, output_type)
             result = response.output
+            content = result.get("content", result)
+            if isinstance(content.get("summary"), dict) and "approved_research" in value:
+                findings = value["approved_research"]["outcome"]["findings"]
+                if findings:
+                    content["summary"]["text"] = findings[0]["claim"]
             # The deterministic Agent #1 fixture normally uses a generic goal.
             # Retain the actual user expression, including their direct locator.
             if "working_intent" in result:
@@ -144,7 +242,22 @@ def install():
             usage=ModelUsage(input_tokens=10, output_tokens=10, cost_usd=0.00012),
         )
 
-    ScopedOpenAIModel.generate = generate
+    async def checked_generate(self, request, output_type):
+        try:
+            return await generate(self, request, output_type)
+        except Exception as error:
+            # This entrypoint is exclusively synthetic TEST data. Retain the
+            # fixture failure class/key, never provider request bodies or keys.
+            print(
+                "academic-fixture-error:",
+                output_type.__name__,
+                type(error).__name__,
+                str(error) if isinstance(error, (KeyError, AssertionError)) else "",
+                flush=True,
+            )
+            raise
+
+    ScopedOpenAIModel.generate = checked_generate
     original = research.create_research_tool_provider
 
     def source_provider(**kwargs):
@@ -155,6 +268,7 @@ def install():
             return ("93.184.216.34",)
 
         async def source(request):
+            calls["live_source_requests"] += 1
             assert request.url.host == "93.184.216.34"
             assert request.headers["Host"] == "source.example"
             print("academic-fixture-source:", request.url.path, flush=True)

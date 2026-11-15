@@ -1,6 +1,7 @@
 """Owner-authorized product commands and truthful research read projections."""
 
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any, Protocol
 
 from pydantic import JsonValue
@@ -15,6 +16,7 @@ from pib.application.services.briefs import BriefApplicationService
 from pib.application.world import WorldKnowledge
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.research import CanonicalIntentLink
+from pib.core.snapshots import ResearchSourceBinding
 from pib.core.types import VersionEnvelope
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
@@ -114,11 +116,13 @@ class ResearchApplicationService:
         research_capabilities: dict[str, JsonValue] | None = None,
         token_capacity: ResearchTokenCapacity | None = None,
         admission_check: Callable[[Principal], bool] | None = None,
+        demo_source_root: Path | None = None,
     ) -> None:
         if token_capacity is not None:
             token_capacity.limits_for(program)
         self.token_capacity = token_capacity
         self.admission_check = admission_check
+        self.demo_source_root = demo_source_root
         self.research_capabilities = research_capabilities
         self.capabilities = capabilities or DisabledCapabilities()
         self.tracking, self.canonical, self.sessions = tracking, canonical, sessions
@@ -261,6 +265,7 @@ class ResearchApplicationService:
         return {
             "available": available,
             "run": view,
+            **({"source_selection": True} if self.demo_source_root is not None else {}),
             **({"briefs_available": True} if self.briefs is not None else {}),
             **(
                 {"brief_history": await self.briefs.diagnostic_history(principal, identity)}
@@ -278,6 +283,8 @@ class ResearchApplicationService:
         *,
         execution_key: str | None = None,
         purpose: str = "research",
+        source_mode: str | None = None,
+        previous_run: str | None = None,
     ) -> dict[str, Any]:
         if self.external_activity_only:
             raise ProductError("UNAVAILABLE")
@@ -293,9 +300,66 @@ class ResearchApplicationService:
             raise ProductError("NOT_FOUND")
         if not await self.available(principal, identity):
             raise ProductError("UNAVAILABLE")
+        source_binding = None
+        demo_stable = None
+        if source_mode is not None:
+            if (
+                self.demo_source_root is None
+                or source_mode not in {"LIVE", "SNAPSHOT"}
+                or execution_key is not None
+                or rerun_of is not None
+            ):
+                raise ProductError("INVALID_REQUEST")
+            demo_stable = fingerprint(
+                [
+                    principal.model_dump(mode="json"),
+                    identity,
+                    record.canonical_ref,
+                    record.canonical_version,
+                    token,
+                    "academic-source-command-v0.1",
+                    source_mode,
+                    previous_run,
+                ]
+            )
+            recovered = await self.sessions.launch(principal, "res_" + demo_stable[:32])
+            if recovered is not None:
+                if (
+                    await self.sessions.runtime_record(principal, recovered.admission.run_ref)
+                    is None
+                ):
+                    await self.orchestrator.start_research(recovered.start)
+                return await self.read(principal, identity, recovered.admission.run_ref)
+            latest = await self.sessions.latest(principal, identity, on_demand_only=True)
+            if previous_run != (latest.admission.run_ref if latest else None):
+                raise ProductError("CONFLICT")
+            if latest:
+                runtime = await self.sessions.runtime_record(principal, latest.admission.run_ref)
+                financial = await self.sessions.financial_status(
+                    principal, latest.admission.run_ref
+                )
+                if (
+                    runtime is None
+                    or runtime.snapshot.status not in {"COMPLETED", "FAILED", "CANCELLED"}
+                    or runtime.snapshot.usage.reserved_cost_usd > 0
+                    or financial.unsettled_operation_count
+                    or financial.unresolved_operation_count
+                ):
+                    raise ProductError("CONFLICT")
+            release = None
+            if source_mode == "SNAPSHOT":
+                from pib.snapshots import SnapshotLibrary
+
+                try:
+                    library = SnapshotLibrary.active(self.demo_source_root)
+                    library.validate()
+                    release = library.digest
+                except (OSError, ValueError):
+                    raise ProductError("SNAPSHOT_UNAVAILABLE") from None
+            source_binding = ResearchSourceBinding(mode=source_mode, release_sha256=release)
         prior = (
             await self.sessions.latest(principal, identity, on_demand_only=True)
-            if rerun_of is None and execution_key is None
+            if rerun_of is None and execution_key is None and source_mode is None
             else None
         )
         if rerun_of is not None:
@@ -328,7 +392,7 @@ class ResearchApplicationService:
         intent = await self.canonical.get_version(principal, conversation, record.canonical_version)
         if intent is None or intent.canonical_ref != record.canonical_ref:
             raise ProductError("NOT_FOUND")
-        stable = research_start_fingerprint(
+        stable = demo_stable or research_start_fingerprint(
             principal,
             identity,
             record.canonical_ref,
@@ -341,6 +405,8 @@ class ResearchApplicationService:
         )
         run_ref, runtime_ref = "res_" + stable[:32], "research-runtime:" + stable
         admission = ResearchAdmission(
+            source_binding=source_binding,
+            previous_run=previous_run,
             run_ref=run_ref,
             tracking_ref=identity,
             intent=CanonicalIntentLink(
@@ -367,6 +433,14 @@ class ResearchApplicationService:
             agent_definition=self.versions.agent_definition,
             idempotency_key=admission.idempotency_key,
             input={
+                **(
+                    {
+                        "source_binding": source_binding.model_dump(mode="json"),
+                        "previous_run": previous_run,
+                    }
+                    if source_binding
+                    else {}
+                ),
                 "run_ref": run_ref,
                 "admin_capabilities": capability_settings.model_dump(mode="json"),
                 **(
@@ -440,6 +514,11 @@ class ResearchApplicationService:
             }
         )
         view: dict[str, Any] = {
+            **(
+                {"source_binding": launch.admission.source_binding.model_dump(mode="json")}
+                if launch.admission.source_binding
+                else {}
+            ),
             "run_id": run_ref,
             "rerun_of": launch.start.input.get("rerun_of"),
             "scheduled": bool(launch.start.input.get("execution_key"))
@@ -500,6 +579,15 @@ class ResearchApplicationService:
             if self.world_knowledge:
                 await self.world_knowledge.revalidate_run(principal, run_ref)
             financial = await self.sessions.financial_status(principal, run_ref)
+            if self.demo_source_root is not None:
+                view["demo_again_eligible"] = bool(
+                    runtime
+                    and runtime.snapshot.status in {"COMPLETED", "FAILED", "CANCELLED"}
+                    and not runtime.snapshot.usage.reserved_cost_usd
+                    and not financial.unsettled_operation_count
+                    and not financial.unresolved_operation_count
+                    and execution_allowed
+                )
             usage.update(
                 programme_actual_cost_usd=financial.actual_cost_usd,
                 programme_unresolved_cost_usd=financial.unresolved_cost_usd,
@@ -524,6 +612,11 @@ class ResearchApplicationService:
                     "observation_ref": source.observation_ref,
                     "source_url": str(source.source_url),
                     "source_title": source.source_title,
+                    **(
+                        {"snapshot": source.snapshot.model_dump(mode="json")}
+                        if source.snapshot
+                        else {}
+                    ),
                     "retrieved_at": source.retrieved_at.isoformat(),
                     "attribution_notice": permits[source.observation_ref].attribution_notice
                     if source.observation_ref in permits
