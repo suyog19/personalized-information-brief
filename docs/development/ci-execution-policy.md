@@ -51,6 +51,14 @@ the cohort's 8 journeys/64 sessions/restart/2-browser checks remain intact. No
 test, fixture assertion, frozen corpus, acceptance rule or provider authorization
 is removed or weakened. See the [ten-minute target design](ci-ten-minute-target-v0.1.md).
 
+The planner reserves 90 estimated seconds on PostgreSQL shard 0 for that serial
+operator command before assigning ordinary cases. PostgreSQL module averages were
+refreshed from the complete JUnit files in run 43719067601 attempt 1; original
+timing provenance remains retained. Execution and receipt verification use the
+same reserve and timing digest. This is scheduling capacity within the existing
+eight-minute job, not an increased timeout or spending allowance. See the
+[PR #196 scheduling investigation](../implementation/pr196-ci-scheduling.md).
+
 ## Routing and required checks
 
 The workflow itself has no path filter. `scripts/ci_scope.py` routes jobs using
