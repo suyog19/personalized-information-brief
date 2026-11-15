@@ -36,6 +36,15 @@ src/pib/evaluation/
 !evals/capstone-demo/t0/assets/252e751697d2124df8133cab4343014dd4e742d36be792557e2898c1ff0e845b.txt
 !evals/capstone-demo/t0/assets/569cc38e54ec5ec91b3faf99b99ee97ec5ec879aa980366028ccb89b6bc4c19b.txt
 !evals/capstone-demo/t0/assets/2a9a6759a01b88ed7dd1906be699c84746c5ef5e2f65bcf822cf6a920164d932.txt
+# Exact complete #194 baseline; original eleven-source release remains packaged.
+!evals/capstone-demo/t0/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9.json
+!evals/capstone-demo/t0/assets/34352b5d8aaa2a4cd55147d0a7768d6d3448c0cbf8ed5c81cb9d0b1c3d2d746a.txt
+!evals/capstone-demo/t0/assets/2eacdc3e6b68a4690ebd4ec6c8c926f50b2c440b5168ad55d0fce9816dc60b69.txt
+!evals/capstone-demo/t0/assets/6b46037c45b94086bc341902ea9726e040b450d453ee08b16fd6e9ed09c42837.txt
+!evals/capstone-demo/t0/assets/7b8075a52820ae55ea71c39bb06902702233ce6ca858e9f4a84e5d471b197c62.txt
+!evals/capstone-demo/t0/assets/2c50e4b52ca11beade61cb38518277b190193e51af9eb5f0c29fc16ed5adaba6.txt
+!evals/capstone-demo/t0/assets/1c25e3e571450a86ba5f855a823fd6f305ea711f894b29a5716abcf0e468770e.txt
+!evals/capstone-demo/t0/assets/552a2373b99f45935108ebf0e2245d7b0e476825dc64892f07ee1b3291567a90.txt
 !infra/
 !infra/dapr/
 !infra/dapr/Dockerfile

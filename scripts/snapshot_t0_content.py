@@ -74,13 +74,20 @@ def article_text(html: str, start: str, end: str) -> str:
     return "\n".join(line for line in lines if line) + "\n"
 
 
-def extract(text: str, method: str, ranges: tuple[tuple[str, str], ...] = ()) -> str:
+def extract(
+    text: str,
+    method: str,
+    ranges: tuple[tuple[str, str], ...] = (),
+    match_id: str | None = None,
+) -> str:
     if method == "verbatim-utf8":
         return text.rstrip() + "\n"
     if method == "rst-ranges":
         return rst_sections(text, ranges)
     if method == "arxiv-html-ranges":
         return "\n[Other sections omitted]\n\n".join(article_text(text, a, b) for a, b in ranges)
+    if method == CRICKET_VERSION and match_id:
+        return cricket_text(text.encode("utf-8"), match_id)
     raise ValueError("Unsupported extraction method")
 
 

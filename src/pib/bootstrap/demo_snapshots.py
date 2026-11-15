@@ -16,8 +16,14 @@ PILOT_RELEASE = "2adde6d08ad2a539b0d56570e4c60ac8a127e5fc740c19b692ac141a56b6bb8
 # Source execution follows the existing repository-root launcher convention.
 BUNDLED_LIBRARY = Path("evals/capstone-demo")
 T0_RELEASE = "5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4"
-SnapshotChoice = Literal["pilot-v1", "t0-v1"]
-APPROVED_RELEASES = {"pilot-v1": PILOT_RELEASE, "t0-v1": T0_RELEASE}
+COMPLETE_T0_RELEASE = "f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9"
+SnapshotChoice = Literal["pilot-v1", "t0-v1", "t0-v2"]
+DEFAULT_SNAPSHOT_CHOICE: SnapshotChoice = "t0-v2"
+APPROVED_RELEASES = {
+    "pilot-v1": PILOT_RELEASE,
+    "t0-v1": T0_RELEASE,
+    "t0-v2": COMPLETE_T0_RELEASE,
+}
 
 
 def academic_snapshot_environment() -> bool:
@@ -101,6 +107,7 @@ async def prepare_replay_policy(
     if library.digest not in APPROVED_RELEASES.values():
         raise ValueError("Automatic setup requires an exact reviewed bundled release")
     library.validate()
+    choice = next(name for name, digest in APPROVED_RELEASES.items() if digest == library.digest)
     policy = SourcePolicy(
         policy_id=state.policy.policy_id, revision=2, rules=replay_rules(library, deadline)
     )
@@ -111,10 +118,12 @@ async def prepare_replay_policy(
         expected_epoch=1,
         idempotency_key="academic-snapshot-pilot-v1"
         if library.digest == PILOT_RELEASE
-        else "academic-snapshot-t0-v1",
+        else f"academic-snapshot-{choice}",
         policy=policy,
         approval_ref="epic-187:owner-approved-authored-local-pilot-v1"
         if library.digest == PILOT_RELEASE
-        else "issue-194:reviewed-licensed-t0-eligible-v1",
+        else "issue-194:reviewed-licensed-t0-eligible-v1"
+        if choice == "t0-v1"
+        else "issue-194:owner-revised-initial-baseline-reviewed-v2",
         reason="Automatic clean academic-demo setup; exact reviewed local replay release",
     )

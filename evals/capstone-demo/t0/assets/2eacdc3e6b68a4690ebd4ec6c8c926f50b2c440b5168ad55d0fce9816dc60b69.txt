@@ -1,0 +1,22 @@
+India vs South Africa — ICC Men's T20 World Cup Final 2024-06-29
+Cricsheet current data revision 2; event date 2024-06-29.
+Archive: https://cricsheet.org/downloads/2024_male_json.zip; member: 1415755.json.
+Captured: 2026-11-15T12:25:28.609294+00:00.
+Historical match played 2024-06-29; current JSON 1.3.0 revision 2, initially created 2024-06-30. Revision publication timestamp is unknown. ZIP member modified 2026-11-03T18:21:38, timezone unspecified. Captured 2026-11-15T12:25:28.609294+00:00; not claimed to be the exact match-day record. URL fragment identifies the archive member.
+Extraction: cricsheet-scorecard-v1. Innings totals/overs and recorded player-of-match only. No individual batting/bowling statistics, full scorecard completeness, tactics or current-form inference. Historical event; current data revision. Amendment details and exact revision publication time are not supplied.
+
+Cricsheet match 1415755: India vs South Africa
+Dates: 2024-06-29. Gender: male. Format: T20.
+Competition: ICC Men's T20 World Cup. Stage: Final.
+Venue: Kensington Oval.
+Outcome (recorded): {"by": {"runs": 7}, "winner": "India"}
+Innings 1: India 176/7, 20.0 overs (120 legal balls).
+Innings 2: South Africa 169/8, 20.0 overs (120 legal balls).
+Player of match (recorded): V Kohli.
+Transform: cricsheet-scorecard-v1. No selected player statistics, tactical commentary or full-scorecard completeness claim.
+Coverage: only supplied deliveries; wides/no-balls excluded from legal-ball count; retired hurt excluded from wickets; innings penalty runs included. Missing/special innings fail closed.
+Data: Cricsheet (Stephen Rushe), https://cricsheet.org/; Open Data Commons Attribution License 1.0, https://opendatacommons.org/licenses/by/1-0/ . Derived scorecard text; no endorsement.
+
+Attribution and licence
+Cricsheet (Stephen Rushe), https://cricsheet.org/ . Match 1415755, https://cricsheet.org/downloads/2024_male_json.zip member 1415755.json. ODC-BY 1.0, https://opendatacommons.org/licenses/by/1-0/ . Deterministic derived scorecard; no endorsement.
+Contains information from Cricsheet (Stephen Rushe), https://cricsheet.org/ , which is made available under the Open Data Commons Attribution License 1.0, https://opendatacommons.org/licenses/by/1-0/ . Derived scorecard text; no endorsement.

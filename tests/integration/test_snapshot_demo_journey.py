@@ -109,9 +109,10 @@ def test_automatically_prepared_library_two_users_research_review_brief_and_swit
                     assert cohort_release is None or cohort_release == pinned
                     cohort_release = pinned
                     if os.environ.get("PIB_TEST_SNAPSHOT_T0") == "1":
-                        from pib.bootstrap.demo_snapshots import T0_RELEASE
+                        from pib.bootstrap.demo_snapshots import APPROVED_RELEASES
 
-                        assert pinned == T0_RELEASE
+                        choice = os.environ.get("PIB_TEST_SNAPSHOT_LIBRARY", "t0-v1")
+                        assert pinned == APPROVED_RELEASES[choice]
                         assert all(
                             s["snapshot"]["kind"] == "authorized_excerpt"
                             for s in run["observations"]
@@ -149,3 +150,61 @@ def test_automatically_prepared_library_two_users_research_review_brief_and_swit
             assert historical.json()["source_binding"] == first_snapshot["source_binding"]
             assert historical.json()["observations"] == first_snapshot["observations"]
             assert client.get(path + "/briefs", headers=headers).json()["briefs"]
+
+
+@pytest.mark.skipif(
+    os.environ.get("PIB_TEST_SNAPSHOT_LIBRARY") != "t0-v2", reason="Complete T0 fixture required"
+)
+@pytest.mark.parametrize(
+    "email,intent,prefix",
+    [
+        (
+            "user2@demo.test",
+            "Explain coding agent command execution permissions and security mitigations.",
+            "ai-",
+        ),
+        ("user8@demo.test", "Who won the India South Africa cricket final in 2024?", "cr-"),
+        (
+            "user9@demo.test",
+            "Rodrigues India Australia women semifinal player of match and innings totals.",
+            "cr-",
+        ),
+    ],
+)
+def test_complete_baseline_other_areas_publish_with_actual_replay_sources(email, intent, prefix):
+    from pib.bootstrap.demo_snapshots import COMPLETE_T0_RELEASE
+
+    with httpx.Client(base_url=URL, timeout=30) as client:
+        login = client.post("/auth/local/login", json={"emailId": email})
+        assert login.status_code == 200
+        headers = {"Authorization": "Bearer " + login.json()["accessToken"]}
+        before = client.get("/__academic_demo_fixture").json().get("live_source_requests", 0)
+        created = client.post("/api/v1/tracking", headers=headers, json={"message": intent})
+        assert created.status_code == 202, created.text
+        path = "/api/v1/tracking/" + created.json()["id"]
+        saved = poll(client, path, headers, lambda v: v["state"] in {"saved", "failed"})
+        assert saved.json()["state"] == "saved", saved.text
+        launched = client.post(
+            path + "/research",
+            headers={**headers, "If-Match": saved.headers["etag"]},
+            json={"source_mode": "SNAPSHOT", "previous_run": None},
+        )
+        assert launched.status_code == 202, launched.text
+        response = poll(
+            client,
+            path + "/research",
+            headers,
+            lambda v: v["run"] and v["run"]["status"] in {"COMPLETED", "FAILED"},
+            timeout=240,
+        )
+        run = response.json()["run"]
+        assert run["status"] == "COMPLETED" and run["publication"]["eligible"], response.text
+        assert run["source_binding"]["release_sha256"] == COMPLETE_T0_RELEASE
+        assert run["observations"] and all(
+            o["snapshot"]["document_id"].startswith(prefix) for o in run["observations"]
+        )
+        brief = poll(client, path + "/briefs", headers, lambda v: bool(v["briefs"]))
+        assert brief.json()["briefs"]
+        assert before == client.get("/__academic_demo_fixture").json().get(
+            "live_source_requests", 0
+        )

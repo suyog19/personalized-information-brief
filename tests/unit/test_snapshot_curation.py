@@ -47,7 +47,7 @@ def test_cli_draft_crud_freeze_validate_activate_and_immutable_update(tmp_path):
     assert command("validate") == 1
 
 
-@pytest.mark.parametrize("choice,count", [("pilot-v1", 3), ("t0-v1", 11)])
+@pytest.mark.parametrize("choice,count", [("pilot-v1", 3), ("t0-v1", 11), ("t0-v2", 18)])
 def test_automatic_preapproved_replay_uses_existing_enrollment_activation_and_witness(
     choice, count
 ):

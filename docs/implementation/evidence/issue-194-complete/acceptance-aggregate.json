@@ -1,0 +1,27 @@
+{
+  "snapshot_library": "t0-v2",
+  "release_sha256": "f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9",
+  "documents": 18,
+  "runtime_module_sha256": {
+    "pib.bootstrap.demo_setup": "1e6a3546e8c9eab2855c20f4cbd5cfee860aa854d798c88b6975b6360d4e7e87",
+    "pib.bootstrap.demo_snapshots": "c8b45f172cf9082edc216e359f8ce5d1cc1b16f6eed737ee954cbfb99a003c87",
+    "pib.snapshots": "634938e70d78a174122ace438a42a90a9b767f9ce1b5324dcb5b3b120212930d"
+  },
+  "runs": {
+    "COMPLETED": 19
+  },
+  "final_briefs": 12,
+  "unsettled_research_operations": 0,
+  "project": "pib-snapshot-test-8c702369af64",
+  "runtime_image": "sha256:6a179412c2fbc2945fa8fddb49f014ec5773c5ef07326ce493f6d5f846a27f37",
+  "cohort_size": 10,
+  "paid_provider_spend_usd": 0,
+  "initialization": "Fresh empty UUID installation, no --library flag: initializer default t0-v2",
+  "scope": "Isolated TEST data. Model/privacy/reviewer and Live HTTP transports scripted; PostgreSQL/Dapr/auth/witness/accounting paths real. No semantic quality claim.",
+  "api_results": {
+    "initial_passed": 5,
+    "initial_failed": 1,
+    "failure": "HTTP status GET ReadTimeout (30s); background run completed; unchanged isolated failing-case retry passed (63.17s)",
+    "browser_passed": 3
+  }
+}
