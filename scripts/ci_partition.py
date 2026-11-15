@@ -42,10 +42,23 @@ def estimates():
     for seconds in [value["default_seconds"], *value["module_case_seconds"].values()]:
         if type(seconds) not in (float, int) or not math.isfinite(seconds) or seconds <= 0:
             raise ValueError("CI estimates must be finite and positive")
+    for suite, count in PARTITIONS.items():
+        overhead = value["partition_overhead_seconds"][suite]
+        validate_overhead(overhead, count)
     return value
 
 
-def assign(nodes, count, timing=None):
+def validate_overhead(overhead, count):
+    if len(overhead) != count or any(
+        type(seconds) not in (float, int) or not math.isfinite(seconds) or seconds < 0
+        for seconds in overhead
+    ):
+        raise ValueError(
+            "CI partition overhead must be finite, nonnegative and match partition count"
+        )
+
+
+def assign(nodes, count, timing=None, *, overhead=None):
     """Longest-estimated-first, stable ties; exhaustive even without old timings."""
     if not nodes or len(set(nodes)) != len(nodes) or count < 1:
         raise ValueError("Empty/duplicate CI collection or invalid partition count")
@@ -55,7 +68,11 @@ def assign(nodes, count, timing=None):
         return timing["module_case_seconds"].get(node.split("::", 1)[0], timing["default_seconds"])
 
     groups = [[] for _ in range(count)]
-    totals = [0.0] * count
+    # Reserve capacity for required serial work outside ordinary pytest collection.
+    # This affects placement only; every collected item is still assigned once.
+    overhead = [0.0] * count if overhead is None else overhead
+    validate_overhead(overhead, count)
+    totals = list(overhead)
     for node in sorted(nodes, key=lambda n: (-seconds(n), hashlib.sha256(n.encode()).hexdigest())):
         index = min(range(count), key=lambda i: (totals[i], i))
         groups[index].append(node)
@@ -89,7 +106,12 @@ class Receipt:
         self.nodes = sorted(item.nodeid for item in items)
         if any(not n.startswith(ROOTS[self.suite] + "/") for n in self.nodes):
             raise ValueError("CI collection contains a foreign test root")
-        groups, totals = assign(self.nodes, PARTITIONS[self.suite], self.timing)
+        groups, totals = assign(
+            self.nodes,
+            PARTITIONS[self.suite],
+            self.timing,
+            overhead=self.timing["partition_overhead_seconds"][self.suite],
+        )
         self.selected = groups[self.index]
         if not self.selected:
             raise ValueError("Empty CI partition cannot satisfy Foundation")
@@ -196,7 +218,10 @@ def verify(directory, expected_source):
     for suite, count in PARTITIONS.items():
         records = [latest[suite, i] for i in range(count)]
         nodes = records[0]["collected"]
-        groups, _ = assign(nodes, count)
+        timing = estimates()
+        groups, _ = assign(
+            nodes, count, timing, overhead=timing["partition_overhead_seconds"][suite]
+        )
         if any(not n.startswith(ROOTS[suite] + "/") for n in nodes):
             raise ValueError("Foreign CI collection root")
         if suite == "runtime" and any(n.split("::", 1)[0] in RECURRING for n in nodes):

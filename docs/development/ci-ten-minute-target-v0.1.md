@@ -51,6 +51,17 @@ No new paid provider allowance or automatic FULL run is authorized.
 
 ## Test assignment and isolation
 
+**15 November scheduling correction:** PostgreSQL estimates now use the complete
+771-case JUnit collection from run 43719067601 attempt 1. Before longest-first
+placement, shard 0 reserves 90 estimated seconds for its unchanged serial
+source-policy/restore/academic-demo operator command (48.824 seconds in that
+attempt). The current assignments contain 122/130/130/130/129/130 cases, with
+approximately 322.6 estimated seconds per shard including the reserve. These are
+estimates, not hosted passes. Runtime timing inputs, job counts, timeouts, the
+111 runner-minute ceiling and Foundation requirements are unchanged. The counts
+and estimates below describe the original layout. See the
+[investigation and verification](../implementation/pr196-ci-scheduling.md).
+
 Each shard receives its own runner, PostgreSQL, Dapr sidecar/placement/scheduler
 and filesystem. Never run these mutable installation-level fixtures concurrently
 inside one shared database. Each pytest item, including its longitudinal sequence
