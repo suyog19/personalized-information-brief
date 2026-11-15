@@ -164,7 +164,7 @@ Actual Windows host / Python 3.11.9 verification:
 
 | Scope | Observed result |
 | --- | --- |
-| Focused snapshot, curation, admission, runner, cohort, demo and launcher tests | **118 passed**. `pytest tests/unit/test_snapshot_t0.py tests/unit/test_snapshot_curation.py tests/unit/test_snapshot_tools.py tests/unit/test_snapshot_admission.py tests/unit/test_snapshot_demo_runner.py tests/unit/test_snapshot_demo_fixture.py tests/unit/test_developer_launcher.py tests/unit/test_academic_demo.py tests/unit/test_demo_users.py -q --tb=short -p no:cacheprovider --basetemp <new private path>` |
+| Focused snapshot, curation, admission, runner, cohort, demo and launcher tests | **119 passed in 13.87s**. `pytest tests/unit/test_snapshot_t0.py tests/unit/test_snapshot_curation.py tests/unit/test_snapshot_tools.py tests/unit/test_snapshot_admission.py tests/unit/test_snapshot_demo_runner.py tests/unit/test_snapshot_demo_fixture.py tests/unit/test_developer_launcher.py tests/unit/test_academic_demo.py tests/unit/test_demo_users.py -q --tb=short -p no:cacheprovider --basetemp <new private path>` |
 | Repository Ruff lint and format | Passed: `python -m ruff check .` and `python -m ruff format --check .`; 1,749 Python files formatted at that check. |
 | Production typing | `python -m mypy src/pib scripts/pib_snapshot.py --platform linux`: passed, 328 modules. Linux typing on Windows is not Linux execution evidence. |
 | Actual original payloads, components, licence notices, extraction and frozen bytes | `python -m scripts.verify_snapshot_t0 --captured-originals local-dev-private/t0-curation/raw`: passed; eleven admitted, seven blocked, `complete=false`. |
@@ -173,14 +173,17 @@ Actual Windows host / Python 3.11.9 verification:
 | Fresh combined PostgreSQL/Dapr/API/cohort journey | **3 passed in 467.98s**, first complete startup/journey in `pib-snapshot-test-e77987e54777`. Command below. |
 | Final Chrome journey after the navigation repair | **1 passed, about 1.3 minutes**. Ordinary intent, Snapshot publication, visible authorized-extract provenance, no replay/original navigation links, then Live Research again without restart. Screenshots visually inspected. |
 | Affected UI suites after the navigation repair | **62 passed across 3 files**: `npm test -- --maxWorkers=1 src/SnapshotResearch.test.tsx src/BriefInbox.test.tsx src/ResearchResult.test.tsx`. |
+| Final full web suite | **201 passed across 17 files**, `npm test -- --maxWorkers=1`, 111.16s after the interrupted attempts. |
 | TypeScript/Vite | `npm run build`: passed after the source-attribution change. |
 
 The initial full frontend run passed 200 tests before the additional navigation
 regression test. An intervening concurrent run of 201 tests had nine failures,
 principally timeouts and related assertions. A serial run during clone work also
 timed out in Provider Administration and was interrupted. These attempts are not
-passes; no assertions or timeouts were weakened. Two further broad retries were
-interrupted while ordinary host commands stalled; these are incomplete runs.
+passes; no assertions or timeouts were weakened. The two interrupted broad retries
+are incomplete runs; ordinary host commands also stalled during these attempts.
+The final unchanged serial run subsequently passed all 201 tests; the exact cause
+of the earlier stalls is not claimed to be diagnosed.
 
 A fresh local **sparse clone** of the source/scripts/library paths at
 `e3451d49d53e29dd6ed98013158a1f5643ecf9c3`, with `core.longpaths=true`, had a clean
@@ -190,6 +193,9 @@ new registration/freeze to the CLI. It reproduced the same exact release digest.
 The clone used a local shared Git object store; no private capture files or host
 source imports were needed. This is scoped clean-checkout snapshot reproduction,
 not a complete independent-object clone or fresh macOS installation.
+The subsequent `077182f` helper guard pins reproduction to the manifest even when
+a curator changes `active.json`; its regression test is included in the final
+119-test run. It changes neither frozen bytes nor serving Runtime code.
 
 An earlier complete Windows checkout hit existing repository path-length limits.
 The separate long-path full-clone retry was interrupted during host stalls. Failed
