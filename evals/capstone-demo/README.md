@@ -36,3 +36,8 @@ No source or expected answer is forced into the Research Agent's choices.
 Later change/feedback/composition scenarios reuse these controls; they do not
 automatically enable World/Attention/feedback. No Validation/Holdout cases are
 included or modified. Scripted transport tests prove control paths only.
+
+The separate [Part 1 personalization evaluation package](personalization/part1-v0.1/README.md)
+defines staged real-model comparisons using the reviewed #193 profiles. It awaits
+#194's complete T0 release and separate paid authorization; this Cedar pilot is
+not its evidence baseline.
