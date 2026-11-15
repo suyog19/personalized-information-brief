@@ -8,6 +8,10 @@ authorization are still required. Attention and Part 2 remain excluded.
 This preparation package can merge independently of #194. Its merge does **not**
 authorize Stage A, provider spending or changes to the T0 ingestion work.
 
+The completed T0 source ingestion was merged into `main` via PR #195 while this
+preparation PR was under review. Stage A still requires checking its exact frozen
+release, installed binding, assessor and funded approval before execution.
+
 ## Package and stages
 
 | Artifact | Use |
