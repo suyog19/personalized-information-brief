@@ -587,7 +587,14 @@ def up(state: dict, args: argparse.Namespace) -> None:
     if args.demo_snapshot_library and not demo:
         raise Rejected("--demo-snapshot-library requires --demo")
     snapshot_choice = args.demo_snapshot_library or state.get("demo_snapshot_library", "pilot-v1")
-    if state.get("demo") and snapshot_choice != state.get("demo_snapshot_library", "pilot-v1"):
+    if (
+        state.get("demo")
+        and args.demo_snapshot_library
+        and (
+            "demo_snapshot_library" not in state
+            or snapshot_choice != state["demo_snapshot_library"]
+        )
+    ):
         raise Rejected("Retained snapshot selection cannot change; use a new installation.")
     budget = (
         args.demo_budget_usd
@@ -617,8 +624,11 @@ def up(state: dict, args: argparse.Namespace) -> None:
         or args.live_providers,
     )
     if demo:
-        state.update(demo=True, demo_budget_usd=budget, demo_snapshot_library=snapshot_choice)
-        candidate.update(demo=True, demo_budget_usd=budget, demo_snapshot_library=snapshot_choice)
+        demo_options = dict(demo=True, demo_budget_usd=budget)
+        if not state.get("demo") or "demo_snapshot_library" in state:
+            demo_options["demo_snapshot_library"] = snapshot_choice
+        state.update(demo_options)
+        candidate.update(demo_options)
         save(state)  # Persist profile intent before creating any protected volume.
     if args.subnet:
         try:
