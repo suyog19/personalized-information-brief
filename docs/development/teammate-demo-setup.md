@@ -1,5 +1,12 @@
 # Teammate demo setup
 
+**Optional reviewed synthetic users (#193, draft #192):** after normal setup, open
+this installation's `source/` checkout and run `python scripts/demo_users.py seed`,
+then `python scripts/demo_users.py verify` (Windows: `py -3.11`; macOS:
+`python3.11`). All ten users seed without login, provider calls, manual source-policy
+operations or restart. [Profiles, offline inspection, safe reset and controls](demo-users.md).
+
+
 **Epic #187 feature-branch candidate:** clean Academic Demo startup automatically
 prepares the bundled synthetic Snapshot Library and its narrow local source rights.
 On Research, choose Live Internet (default) or Snapshot Library, enter an ordinary

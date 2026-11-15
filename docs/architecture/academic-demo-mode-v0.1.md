@@ -1,5 +1,21 @@
 # Academic Demo Mode v0.1
 
+## Reviewed synthetic baseline exception (#193)
+
+The owner-approved [Issue #193](https://github.com/suyog19/personalized-information-brief/issues/193)
+authorizes a separate explicit `python scripts/demo_users.py seed` after ordinary
+startup. Only the frozen v1 ten-user/45-statement bytes, hash and scoped synthetic
+assertions are admitted without semantic learning/privacy calls. Existing knowledge
+ownership, authorization, restore/generation, consent and tombstone controls remain.
+Dedicated receipts truthfully identify synthetic fixture import; no reviewer verdict
+or conversation evidence is fabricated. Users 1–9 explicitly receive personalization
+ON/learning OFF; user 10 remains empty/OFF. Other emails retain normal OFF defaults
+and remain valid logins. This exception does not alter ordinary owner corrections,
+learning, source rights, independent Research review, publication or financial holds.
+Safe reset refuses active owner work or unknown knowledge, preserves histories and
+creates new incarnation IDs. [Commands, control arms and limitations](../development/demo-users.md).
+
+
 **15 November 2026, #187 owner-directed local candidate:** clean installations also
 prepare the exact bundled project-authored synthetic snapshot pilot. The existing
 initializer first enrolls its unchanged empty baseline, then stages/activates narrow
