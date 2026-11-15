@@ -1,0 +1,81 @@
+{
+  "version": "snapshot-library-v0.1",
+  "retrieval_version": "snapshot-lexical-v0.1",
+  "documents": [
+    {
+      "document_id": "cedar-compatibility",
+      "version_id": "cedar-compatibility-v1",
+      "title": "Cedar runtime extension compatibility notice",
+      "publisher": "PIB capstone synthetic-source authors",
+      "kind": "synthetic_fixture",
+      "original_url": null,
+      "captured_at": null,
+      "published_at": null,
+      "effective_at": null,
+      "date_note": "Authored for the PIB demo on 15 November 2026. No real publication, capture or release date is asserted.",
+      "asset_sha256": "170d3ecbd28d11ffb3adca14934705463851150a76ccf8ca7abbfd5e9c8d1ede",
+      "size_bytes": 592,
+      "content_type": "text/plain",
+      "attribution": "PIB capstone authored synthetic fixture; Cedar is fictional.",
+      "rights_basis": "Project-authored synthetic text, permitted for local development/academic replay and model processing; no third-party licence asserted.",
+      "allow_model_processing": true,
+      "allow_display": true,
+      "expires_at": "2099-01-01T00:00:00Z",
+      "supersedes": null,
+      "tags": [
+        "Programming Languages & Runtime Evolution"
+      ],
+      "status": "eligible"
+    },
+    {
+      "document_id": "cedar-concurrency",
+      "version_id": "cedar-concurrency-v1",
+      "title": "Cedar runtime concurrency proposal",
+      "publisher": "PIB capstone synthetic-source authors",
+      "kind": "synthetic_fixture",
+      "original_url": null,
+      "captured_at": null,
+      "published_at": null,
+      "effective_at": null,
+      "date_note": "Authored for the PIB demo on 15 November 2026. No real publication, capture or release date is asserted.",
+      "asset_sha256": "2a21ee0bb5b8b8c1dd0bfb395f78d38a336c082466118f0d5b42b7d7d7c281ca",
+      "size_bytes": 656,
+      "content_type": "text/plain",
+      "attribution": "PIB capstone authored synthetic fixture; Cedar is fictional.",
+      "rights_basis": "Project-authored synthetic text, permitted for local development/academic replay and model processing; no third-party licence asserted.",
+      "allow_model_processing": true,
+      "allow_display": true,
+      "expires_at": "2099-01-01T00:00:00Z",
+      "supersedes": null,
+      "tags": [
+        "Programming Languages & Runtime Evolution"
+      ],
+      "status": "eligible"
+    },
+    {
+      "document_id": "cedar-review",
+      "version_id": "cedar-review-v1",
+      "title": "Cedar runtime independent proposal commentary",
+      "publisher": "PIB capstone synthetic-source authors",
+      "kind": "synthetic_fixture",
+      "original_url": null,
+      "captured_at": null,
+      "published_at": null,
+      "effective_at": null,
+      "date_note": "Authored for the PIB demo on 15 November 2026. No real publication, capture or release date is asserted.",
+      "asset_sha256": "dc4050bbf013b0e65c5c32dc0aad98723436f8c4df21359d460eb4c21ab3f248",
+      "size_bytes": 579,
+      "content_type": "text/plain",
+      "attribution": "PIB capstone authored synthetic fixture; Cedar is fictional.",
+      "rights_basis": "Project-authored synthetic text, permitted for local development/academic replay and model processing; no third-party licence asserted.",
+      "allow_model_processing": true,
+      "allow_display": true,
+      "expires_at": "2099-01-01T00:00:00Z",
+      "supersedes": null,
+      "tags": [
+        "Programming Languages & Runtime Evolution"
+      ],
+      "status": "eligible"
+    }
+  ]
+}

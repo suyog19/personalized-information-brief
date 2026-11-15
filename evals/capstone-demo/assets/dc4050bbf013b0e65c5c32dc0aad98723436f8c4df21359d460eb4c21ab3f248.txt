@@ -1,0 +1,3 @@
+SYNTHETIC DEMO SOURCE: This is authored fictional commentary about the fictional Cedar runtime.
+The concurrent interpreter proposal creates an opportunity for parallel language execution but gives no benchmark measurements. An earlier workshop suggestion that concurrency guarantees faster programs is not supported by the proposal.
+Compatibility review, synchronization overhead and workload characteristics remain unresolved. The commentary recommends testing representative workloads before choosing a mode. It neither rejects the proposal nor promises a performance benefit.

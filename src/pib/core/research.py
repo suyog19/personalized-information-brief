@@ -13,6 +13,7 @@ from typing import Annotated
 from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 
 from pib.core.pdf import PdfPageProvenance
+from pib.core.snapshots import SnapshotProvenance
 from pib.core.types import Contract, PositiveInt, Reference
 from pib.core.world import WorldProposal
 
@@ -89,6 +90,7 @@ class ResearchRun(Contract):
 
 
 class SourceObservation(Contract):
+    snapshot: SnapshotProvenance | None = Field(default=None, exclude_if=lambda v: v is None)
     pdf: PdfPageProvenance | None = Field(default=None, exclude_if=lambda v: v is None)
     observation_ref: Reference
     source_url: HttpUrl
@@ -103,6 +105,11 @@ class SourceObservation(Contract):
 
     @model_validator(mode="after")
     def coherent(self) -> "SourceObservation":
+        if self.snapshot is not None and (
+            str(self.source_url) != self.snapshot.locator
+            or self.retrieval_status != RetrievalStatus.RETRIEVED
+        ):
+            raise ValueError("Snapshot source identity differs from replay provenance")
         if self.pdf is not None and (
             self.retrieval_status != RetrievalStatus.RETRIEVED
             or not self.excerpt

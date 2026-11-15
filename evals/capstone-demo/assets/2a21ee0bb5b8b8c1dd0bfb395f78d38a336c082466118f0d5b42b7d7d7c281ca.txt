@@ -1,0 +1,3 @@
+SYNTHETIC DEMO SOURCE: Cedar is a fictional programming language runtime. These statements are not claims about Python, Java or any real product.
+The Cedar laboratory proposes an optional concurrent interpreter mode for its fictional runtime. In this mode, independent workers may execute language code concurrently. Existing single-worker execution remains supported. The proposal does not establish that every workload becomes faster.
+The laboratory has not published measured throughput or latency results. A brief should preserve that evidence limit. Concurrent execution introduces synchronization responsibilities for shared mutable extension state.

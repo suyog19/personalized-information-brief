@@ -1,0 +1,3 @@
+SYNTHETIC DEMO SOURCE: Cedar and its extension interface are fictional.
+The Cedar extension interface currently assumes serialized access to shared mutable module state. Extensions using that assumption need review before enabling the proposed concurrent interpreter mode. Isolated per-worker state and explicit synchronization are candidate migration approaches; the notice does not certify any extension as safe.
+The compatibility notice is a proposal, not a released runtime guarantee. Existing serialized mode remains available. No retirement date for serialized mode has been announced.
