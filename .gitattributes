@@ -1,4 +1,7 @@
 # Preserve exact bytes for the new dated atlas closure only.
+# Preserve the reviewed #193 fixture and append-only import migration on every host.
+/src/pib/demo_fixtures/users-v1.json -text
+/migrations/0062_reviewed_demo_fixtures.sql -text
 /.gitattributes -text
 /.github/workflows/atlas-closure-checks.yml -text
 /docs/research/search-provider-atlas/closure-20261010/** -text
