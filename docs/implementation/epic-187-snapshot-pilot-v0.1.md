@@ -1,5 +1,10 @@
 # Epic #187: minimal local snapshot pilot candidate
 
+**Pre-merge follow-up:** [PR #192 engineering review](epic-187-premerge-engineering-review-v0.1.md)
+records the reproduced HTTP 503 race, its repair, additional integrity/recovery
+tests, the complete skip audit and the current release recommendation. The results
+below describe the original `09590f2` review baseline and are retained as history.
+
 15 November 2026. Owner accepted [G0](../development/epic-187-g0-design-v0.1.md) in
 principle and directed automatic preparation through existing Academic Demo startup.
 Branch `feat/epic-187-snapshot-pilot`, based on documentation revision `34ba8fe`
