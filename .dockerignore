@@ -1,4 +1,5 @@
 # Allowlist: secrets, local caches, tests and evaluation evidence cannot enter builds.
+# Exception: exact project-authored #187 pilot only; no drafts/private/evaluation outputs.
 **
 !Dockerfile
 !pyproject.toml
@@ -10,6 +11,15 @@ src/**/*.pyc
 src/pib/evaluation/
 !migrations/
 !migrations/*.sql
+!evals/
+!evals/capstone-demo/
+!evals/capstone-demo/active.json
+!evals/capstone-demo/releases/
+!evals/capstone-demo/releases/2adde6d08ad2a539b0d56570e4c60ac8a127e5fc740c19b692ac141a56b6bb88.json
+!evals/capstone-demo/assets/
+!evals/capstone-demo/assets/170d3ecbd28d11ffb3adca14934705463851150a76ccf8ca7abbfd5e9c8d1ede.txt
+!evals/capstone-demo/assets/2a21ee0bb5b8b8c1dd0bfb395f78d38a336c082466118f0d5b42b7d7d7c281ca.txt
+!evals/capstone-demo/assets/dc4050bbf013b0e65c5c32dc0aad98723436f8c4df21359d460eb4c21ab3f248.txt
 !infra/
 !infra/dapr/
 !infra/dapr/Dockerfile

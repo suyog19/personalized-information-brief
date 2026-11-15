@@ -158,14 +158,19 @@ class SnapshotLibrary:
                 raise ValueError("Snapshot retention/rights expired")
             self.text(document)
 
-    def search(self, query: str) -> tuple[SnapshotDocument, ...]:
+    def search(
+        self, query: str, documents: tuple[SnapshotDocument, ...] | None = None
+    ) -> tuple[SnapshotDocument, ...]:
         """Stable content/title relevance; no topics, user profiles or authored query rules."""
 
         def tokens(text: str) -> Counter[str]:
             return Counter(w for w in re.findall(r"[\w]+", text.casefold()) if w not in STOP_WORDS)
 
         terms = tokens(query)
-        corpus = [(d, tokens(self.text(d)), tokens(d.title)) for d in self.release.documents]
+        corpus = [
+            (d, tokens(self.text(d)), tokens(d.title))
+            for d in (self.release.documents if documents is None else documents)
+        ]
         scores = []
         for document, content, title in corpus:
             score = sum(

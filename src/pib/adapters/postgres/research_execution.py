@@ -428,10 +428,25 @@ class PostgresResearchSessions:
             )
         ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FOCUSED_SCOPE_MISMATCH")
-        await self.artifacts.admit(principal, launch.admission)
+        if launch.admission.source_binding is None:
+            await self.artifacts.admit(principal, launch.admission)
         body = launch.model_dump(mode="json")
         digest, scope = fingerprint(body), owner_scope(principal)
         async with self.database.transaction() as cx:
+            if launch.admission.source_binding is not None:
+                # Demo command and immutable launch commit atomically under the item lock.
+                admitted = await self.artifacts.admit_in_transaction(
+                    cx, principal, launch.admission
+                )
+                if admitted.admission != launch.admission:
+                    original_binding = admitted.admission.source_binding
+                    assert original_binding is not None
+                    body["admission"] = admitted.admission.model_dump(mode="json")
+                    body["start"]["input"]["source_binding"] = original_binding.model_dump(
+                        mode="json"
+                    )
+                    launch = ResearchLaunch.model_validate(body)
+                    digest = fingerprint(body)
             if launch.start.input.get("execution_key"):
                 if not (
                     await PostgresCapabilities.in_transaction(cx, fence=True)
@@ -595,6 +610,7 @@ class PostgresResearchSessions:
     ) -> None:
         if (
             permit.observation_ref != observation.observation_ref
+            or permit.snapshot != observation.snapshot
             or permit.expires_at <= utc_now()
             or permit.pdf != observation.pdf
         ):

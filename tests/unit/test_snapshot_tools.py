@@ -78,15 +78,31 @@ def test_search_inspect_replay_has_no_source_network(monkeypatch):
         assert result.status == "OK" and len(result.candidates) == 3
         assert all(not c.evidence_eligible for c in result.candidates)
         await provider.revalidate(query, response)
-        inspection = request("research.inspect", {"url": str(result.candidates[0].url)})
+        inspection = request(
+            "research.inspect",
+            {
+                "url": str(result.candidates[0].url),
+                "pdf_version": "v0.1",
+                "extraction_version": "v0.2",
+                "feedback_version": "v0.2",
+            },
+        )
         response = await provider.execute(inspection)
         inspected = InspectionResult.model_validate(response.content)
         assert inspected.status == "OK" and inspected.acquisition_origin == "CONTROLLED_FIXTURE"
         assert inspected.snapshot.release_sha256 == library.digest
         assert inspected.observation.snapshot == inspected.snapshot
+        from pib.memory.research_privacy import contains_research_secret_or_payment_data
+
+        assert not contains_research_secret_or_payment_data(response.model_dump(mode="json"))
         assert inspected.snapshot.captured_at is None  # Never fabricate original capture.
         assert inspected.observation.retrieved_at >= datetime.now(UTC) - timedelta(seconds=5)
         await provider.revalidate(inspection, response)
+        metadata_only = inspected.observation.model_copy(update={"excerpt": None})
+        await provider.revalidate_observation(
+            metadata_only, permissions=inspected.operation_permissions
+        )
+        assert metadata_only.excerpt is None  # Keep the final-brief retention contract.
         for url in [
             "https://example.com/",
             "https://127.0.0.1/",
@@ -124,6 +140,18 @@ def test_rights_denial_and_retained_revocation():
     asyncio.run(exercise())
 
 
+def test_denied_documents_are_not_read_or_used_in_search_ranking(monkeypatch):
+    provider, library, state = tools()
+    state["rights"] = ()
+
+    def forbidden(document):
+        pytest.fail("Denied snapshot text was read for retrieval")
+
+    monkeypatch.setattr(library, "text", forbidden)
+    response = asyncio.run(provider.execute(request(SNAPSHOT_TOOL, {"query": "Cedar"})))
+    assert response.content["status"] == "OK" and response.content["candidates"] == []
+
+
 def test_tampered_asset_and_manifest_fail_closed(tmp_path):
     import shutil
 
@@ -145,6 +173,17 @@ def test_source_binding_does_not_allow_ambiguous_modes():
         ResearchSourceBinding(mode="SNAPSHOT")
     with pytest.raises(ValueError):
         ResearchSourceBinding(mode="LIVE", release_sha256="a" * 64)
+
+
+def test_only_complete_typed_snapshot_hashes_are_structural_not_narrative():
+    from pib.memory.research_privacy import contains_research_secret_or_payment_data as denied
+
+    digest = "a" * 24 + "4111111111111111" + "b" * 24
+    for field in ("asset_sha256", "release_sha256"):
+        assert not denied({field: digest})
+        assert denied({field: "4111111111111111"})
+        assert denied({field: digest, "excerpt": "Card 4111111111111111"})
+    assert denied({"attribution_notice": digest})
 
 
 def test_lexical_retrieval_shared_vocabulary_conflicts_and_stable_ties():

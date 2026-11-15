@@ -19,7 +19,7 @@ export type FinalBrief = BriefHeader & {
     uncertainties: string[]; limitations: string[]; unresolved_requirements: string[]
   }
   sources: {
-    observation_ref: string; source_url: string; source_title?: string | null; retrieved_at: string
+    snapshot?: { kind: string; release_sha256: string }; observation_ref: string; source_url: string; source_title?: string | null; retrieved_at: string
     attribution_notice?: string | null; license_url?: string | null; source_mapping_url?: string | null
   }[]
 }
@@ -34,7 +34,7 @@ export function BriefContent({ brief }: { brief: FinalBrief }) {
       const source = brief.sources.find(item => item.observation_ref === ref)
       const url = source && safeSourceUrl(source.source_url)
       return <li key={ref}>{source && url ? <a href={url} target="_blank" rel="noopener noreferrer">
-        {source.source_title || new URL(url).hostname}</a> : 'Source unavailable'}</li>
+        {source.source_title || new URL(url).hostname}</a> : source?.snapshot ? `${source.source_title || 'Snapshot'} (local ${source.snapshot.kind} replay)` : 'Source unavailable'}</li>
     })}</ul>
   }
   function block(value: Block) {
@@ -71,7 +71,7 @@ export function BriefContent({ brief }: { brief: FinalBrief }) {
         const license = source.license_url && safeSourceUrl(source.license_url)
         const mapping = source.source_mapping_url && safeSourceUrl(source.source_mapping_url)
         return <li key={source.observation_ref}>{url ? <a href={url} target="_blank" rel="noopener noreferrer">
-          {source.source_title || new URL(url).hostname}</a> : 'Source unavailable'}
+          {source.source_title || new URL(url).hostname}</a> : source?.snapshot ? `${source.source_title || 'Snapshot'} (local ${source.snapshot.kind} replay)` : 'Source unavailable'}
           <small> Checked {new Date(source.retrieved_at).toLocaleString()}</small>
           {source.attribution_notice && <small className="utterance">{source.attribution_notice}</small>}
           {license && <small><a href={license} target="_blank" rel="noopener noreferrer">Source licence</a></small>}

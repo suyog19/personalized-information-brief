@@ -26,6 +26,7 @@ def publication_source_catalog(
         raise ValueError("publication metadata lacks exact source permits")
     return tuple(
         PublicationSource(
+            snapshot=o.snapshot,
             observation_ref=o.observation_ref,
             source_url=str(o.source_url),
             source_title=o.source_title,

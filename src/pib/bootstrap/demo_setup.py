@@ -73,6 +73,9 @@ def cloud_capacity() -> OutputCapacityPolicy:
 
 
 class DemoSettings(Contract):
+    snapshot_library: Literal["pilot-v1"] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     version: Literal["academic-demo-v1"] = "academic-demo-v1"
     installation: str = Field(pattern=r"^[a-f0-9]{32}$")
     created_at: AwareDatetime
@@ -271,6 +274,14 @@ async def verify(
     )
     if await service.read() is None:
         raise ValueError("Retained source enrollment missing; no re-enrollment")
+    if settings.snapshot_library:
+        from pib.bootstrap.demo_snapshots import PILOT_RELEASE
+        from pib.snapshots import SnapshotLibrary
+
+        # Active release may be changed by developer tooling, never repaired on startup.
+        library = SnapshotLibrary(root / "snapshots", PILOT_RELEASE)
+        library.validate()
+        SnapshotLibrary.active(root / "snapshots").validate()
 
 
 async def setup(
@@ -289,6 +300,7 @@ async def setup(
         created_at=datetime.now(UTC),
         budget_usd=budget_usd,
         capacity_profile=CAPACITY_PROFILE,
+        snapshot_library="pilot-v1",
     )
     for path in (root, witness):
         if path.is_symlink() or not path.is_dir():
@@ -311,6 +323,9 @@ async def setup(
     if upgrade_limits:
         raise ValueError("Limits amendment requires an already initialized demo")
     await require_empty(database)
+    from pib.bootstrap.demo_snapshots import pilot_library, prepare_replay_policy
+
+    library = pilot_library()  # Validate bundled bytes before creating protected authority.
     directory(root)
     directory(witness)
     write_new(settings_path, proposed.model_dump(mode="json"))
@@ -341,15 +356,35 @@ async def setup(
     service = SourcePolicyService(
         PostgresSourcePolicies(database), control, configuration.source_policy
     )
+    directory(root / "snapshots")
+    for name in ("assets", "releases"):
+        directory(root / "snapshots" / name)
+    # Existing exclusive operator writes, no provider acquisition or policy ceremony.
+    for document in library.release.documents:
+        write_new_snapshot_asset = root / "snapshots/assets" / f"{document.asset_sha256}.txt"
+        with write_new_snapshot_asset.open("xb") as asset:
+            asset.write(library.text(document).encode("utf-8"))
+            asset.flush()
+            os.fsync(asset.fileno())
+        os.chown(write_new_snapshot_asset, 0, 10001)
+        write_new_snapshot_asset.chmod(0o640)
+    write_new(
+        root / f"snapshots/releases/{library.digest}.json", library.release.model_dump(mode="json")
+    )
+    write_new(root / "snapshots/active.json", {"release_sha256": library.digest})
     await service.change(
         actor,
         kind="ENROLL",
         expected_epoch=0,
         idempotency_key="academic-demo-initialize-v1",
-        reason="Automatic empty academic-demo setup; public operations are not website licences",
+        reason="Empty demo setup; preapproved authored replay; no third-party licence",
         approval_ref=proposed.reference,
-        policy=SourcePolicy(policy_id=f"academic-demo-{instance}", revision=1),
+        policy=SourcePolicy(
+            policy_id=f"academic-demo-{instance}",
+            revision=1,
+        ),
     )
+    await prepare_replay_policy(service, actor, library, configuration.program.expires_at)
     # A restrictive host umask must not hide operator-owned files from serving UID10001.
     for path in witness.iterdir():
         if path.is_file():

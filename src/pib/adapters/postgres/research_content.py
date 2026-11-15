@@ -8,6 +8,7 @@ from pib.adapters.postgres.database import owner_scope
 from pib.adapters.postgres.runtime import Connection, PostgresRuntimeRepository
 from pib.application.models import ProductError
 from pib.core.errors import ErrorCategory
+from pib.core.snapshots import ResearchSourceBinding
 from pib.identity.models import Principal
 from pib.persistence.research_execution import SourcePermit, utc_now
 from pib.runtime.policy import fail
@@ -49,7 +50,8 @@ async def require_source_storage(
             "WHERE b.owner_scope=r.owner_scope AND b.run_ref=r.run_ref) AS personal, "
             "EXISTS(SELECT 1 FROM pii.world_dependencies d WHERE d.owner_scope=r.owner_scope "
             "AND d.consumer_run_ref=r.run_ref) AS world, "
-            "a.capability_dependencies AS attention "
+            "a.capability_dependencies AS attention, "
+            "r.admission->'source_binding' AS source_binding "
             "FROM pii.research_runs r LEFT JOIN pii.attention_admissions a "
             "ON a.owner_scope=r.owner_scope AND a.runtime_run_ref=r.runtime_run_ref "
             "WHERE r.owner_scope=%s AND (r.run_ref=%s OR r.runtime_run_ref=%s)",
@@ -118,6 +120,20 @@ async def require_source_storage(
         + incoming
     )
     for permit in permits:
+        binding_data = dependencies[0].get("source_binding") if dependencies else None
+        binding = ResearchSourceBinding.model_validate(binding_data) if binding_data else None
+        if (
+            permit.snapshot is not None
+            and (
+                binding is None
+                or binding.mode != "SNAPSHOT"
+                or permit.snapshot.release_sha256 != binding.release_sha256
+            )
+            or binding is not None
+            and binding.mode == "SNAPSHOT"
+            and permit.snapshot is None
+        ):
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SOURCE_BINDING_DIFFERS")
         if permit in incoming and admission_check is not None:
             await admission_check(cx, permit)
         metadata = isinstance(permit, InspectionResult)
@@ -192,6 +208,7 @@ def inspection_permit(result: InspectionResult) -> SourcePermit:
     if result.observation is None or result.retention_until is None or result.rights_ref is None:
         raise fail(ErrorCategory.AUTHORIZATION_DENIED, STORAGE_DENIED)
     return SourcePermit(
+        snapshot=result.snapshot,
         pdf=result.pdf,
         extraction_version=result.extraction_version,
         observation_ref=result.observation.observation_ref,

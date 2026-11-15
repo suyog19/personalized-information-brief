@@ -77,7 +77,9 @@ class SnapshotInspector(PublicSourceInspector):
         document = self.document(str(request.url))
         provenance = document.provenance(self.library.digest)
         access = await self.access_for(provenance.locator)
-        if request.pdf_version or request.section:
+        # The existing caller attaches format capability pins to every inspect
+        # request. A PDF opt-in is not a claim that these plain-text bytes are PDF.
+        if request.section:
             return InspectionResult(
                 status=SourceToolStatus.UNAVAILABLE, reason="Snapshot section/format unavailable"
             )
@@ -124,8 +126,7 @@ class SnapshotInspector(PublicSourceInspector):
             rights_ref=access.rights_ref,
             retention_until=min(access.retention_until, document.expires_at),
             attribution_notice=(
-                f"Local {document.kind} replay. {document.attribution} "
-                f"Asset SHA256 {document.asset_sha256}. {document.date_note}"
+                f"Local {document.kind} replay. {document.attribution} {document.date_note}"
             ),
             source_mapping_url=document.original_url,
             operation_permissions=access.permissions,
@@ -137,10 +138,16 @@ class SnapshotInspector(PublicSourceInspector):
         document = self.document(str(observation.source_url))
         if (
             observation.snapshot != document.provenance(self.library.digest)
-            or not observation.excerpt
-            or observation.content_sha256
-            != hashlib.sha256(observation.excerpt.encode()).hexdigest()
-            or observation.excerpt not in self.library.text(document)
+            or observation.content_sha256 is None
+        ):
+            raise SourceDenied("Snapshot observation content/provenance differs")
+        text = self.library.text(document)
+        # Final briefs retain metadata + assessed supporting passages, not full
+        # acquired excerpts. Their owning reader validates the immutable record
+        # and permit. Do not restore the intentionally omitted excerpt here.
+        if observation.excerpt is not None and (
+            observation.content_sha256 != hashlib.sha256(observation.excerpt.encode()).hexdigest()
+            or observation.excerpt not in text
         ):
             raise SourceDenied("Snapshot observation content/provenance differs")
 
@@ -186,13 +193,17 @@ class SnapshotSearchAdapter:
             return ExaSearchAdapter._result(
                 SourceToolStatus.DENIED, "Snapshot discovery authority unavailable"
             )
-        candidates = []
-        for document in self.inspector.library.search(request.query):
+        permitted = []
+        for document in self.inspector.library.release.documents:
             try:
                 locator = document.provenance(self.inspector.library.digest).locator
                 await self.inspector.access_for(locator)
             except SourceDenied:
                 continue
+            permitted.append(document)
+        candidates = []
+        for document in self.inspector.library.search(request.query, tuple(permitted)):
+            locator = document.provenance(self.inspector.library.digest).locator
             candidates.append(
                 DiscoveryCandidate(
                     url=locator,
@@ -254,6 +265,7 @@ class SnapshotToolProvider(ResearchToolProvider):
             return
         if (
             result.observation is None
+            or not result.observation.excerpt
             or result.retention_until is None
             or result.retention_until <= self.inspection.clock()
         ):

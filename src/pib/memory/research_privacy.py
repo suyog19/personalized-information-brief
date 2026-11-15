@@ -28,6 +28,9 @@ _REVIEW_DIGESTS = frozenset(
         "source_scope_fingerprints",
         "source_scopes_fingerprint",
         "policy_digest",
+        # Application-computed, typed snapshot integrity fields; never prose.
+        "release_sha256",
+        "asset_sha256",
     }
 )
 _IDENTITIES = frozenset(
