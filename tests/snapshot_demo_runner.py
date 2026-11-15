@@ -41,12 +41,16 @@ def main() -> int:
     parser.add_argument(
         "--t0", action="store_true", help="Reviewed eligible #194 partial T0 bundle"
     )
+    parser.add_argument("--library", choices=("pilot-v1", "t0-v1", "t0-v2"))
     parser.add_argument(
         "--keep-serving",
         action="store_true",
         help="Keep this TEST project for browser verification",
     )
     args = parser.parse_args()
+    if args.t0 and args.library:
+        parser.error("Use --library or legacy --t0, not both")
+    library_choice = "t0-v1" if args.t0 else args.library
     identity = args.run_id or uuid4().hex
     if not re.fullmatch(r"[a-f0-9]{32}", identity):
         parser.error("run-id must be an existing TEST UUID")
@@ -70,7 +74,7 @@ def main() -> int:
         str(args.api_port),
         "--web-port",
         str(args.web_port),
-        *(["--demo-snapshot-library", "t0-v1"] if args.t0 else []),
+        *(["--demo-snapshot-library", library_choice] if library_choice else []),
     ]
     # The UUID directory starts empty; no retained installations are adopted.
     result = dev.main()
@@ -115,7 +119,8 @@ def main() -> int:
                 "PIB_TEST_ACADEMIC_DEMO_URL": f"http://127.0.0.1:{args.api_port}",
                 "PIB_TEST_DEMO_RESTART_CONTAINER": state["project"] + "-pii-runtime-1",
                 "PIB_TEST_DEMO_USERS": "1" if args.users else "",
-                "PIB_TEST_SNAPSHOT_T0": "1" if args.t0 else "",
+                "PIB_TEST_SNAPSHOT_T0": "" if library_choice == "pilot-v1" else "1",
+                "PIB_TEST_SNAPSHOT_LIBRARY": library_choice or "t0-v2",
             },
             check=False,
         ).returncode

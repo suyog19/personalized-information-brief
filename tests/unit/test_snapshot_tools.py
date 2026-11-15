@@ -27,8 +27,10 @@ from pib.tools.research import (
 ROOT = Path(__file__).resolve().parents[2] / "evals/capstone-demo"
 
 
-def tools(root=ROOT):
-    library = SnapshotLibrary.active(root)
+def tools(root=ROOT, release_sha256=None):
+    library = (
+        SnapshotLibrary(root, release_sha256) if release_sha256 else SnapshotLibrary.active(root)
+    )
     deadline = datetime.now(UTC) + timedelta(days=1)
     rights = tuple(
         SourceRightsGrant(

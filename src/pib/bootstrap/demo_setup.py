@@ -31,7 +31,11 @@ from pib.application.provider_administration import (
     ProviderConfigurationPatch,
 )
 from pib.application.source_policy import SourcePolicyService
-from pib.bootstrap.demo_snapshots import APPROVED_RELEASES, SnapshotChoice
+from pib.bootstrap.demo_snapshots import (
+    APPROVED_RELEASES,
+    DEFAULT_SNAPSHOT_CHOICE,
+    SnapshotChoice,
+)
 from pib.bootstrap.developer_auth import LocalIdentity
 from pib.bootstrap.local_knowledge_setup import initialize as initialize_knowledge
 from pib.bootstrap.personalization_budget import require_personalization_budget
@@ -299,7 +303,7 @@ async def setup(
         created_at=datetime.now(UTC),
         budget_usd=budget_usd,
         capacity_profile=CAPACITY_PROFILE,
-        snapshot_library=snapshot_library or "pilot-v1",
+        snapshot_library=snapshot_library or DEFAULT_SNAPSHOT_CHOICE,
     )
     for path in (root, witness):
         if path.is_symlink() or not path.is_dir():
@@ -326,7 +330,7 @@ async def setup(
     await require_empty(database)
     from pib.bootstrap.demo_snapshots import approved_library, prepare_replay_policy
 
-    library = approved_library(snapshot_library or "pilot-v1")  # Before protected authority.
+    library = approved_library(snapshot_library or DEFAULT_SNAPSHOT_CHOICE)  # Before authority.
     directory(root)
     directory(witness)
     write_new(settings_path, proposed.model_dump(mode="json"))

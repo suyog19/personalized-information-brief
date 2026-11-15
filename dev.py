@@ -98,7 +98,7 @@ def parser() -> argparse.ArgumentParser:
     up.add_argument("--demo", action="store_true", help="Academic localhost demo with email login")
     up.add_argument(
         "--demo-snapshot-library",
-        choices=("pilot-v1", "t0-v1"),
+        choices=("pilot-v1", "t0-v1", "t0-v2"),
         help="Initial reviewed snapshot bundle; new isolated Academic Demo only",
     )
     up.add_argument("--web-port", type=int, help="Initial loopback web port (default 5174)")
@@ -586,7 +586,7 @@ def up(state: dict, args: argparse.Namespace) -> None:
         raise Rejected("--demo-budget-usd requires --demo")
     if args.demo_snapshot_library and not demo:
         raise Rejected("--demo-snapshot-library requires --demo")
-    snapshot_choice = args.demo_snapshot_library or state.get("demo_snapshot_library", "pilot-v1")
+    snapshot_choice = args.demo_snapshot_library or state.get("demo_snapshot_library")
     if (
         state.get("demo")
         and args.demo_snapshot_library
@@ -625,7 +625,9 @@ def up(state: dict, args: argparse.Namespace) -> None:
     )
     if demo:
         demo_options = dict(demo=True, demo_budget_usd=budget)
-        if not state.get("demo") or "demo_snapshot_library" in state:
+        # Unspecified fresh defaults belong to the initializer. Retained launches
+        # without this field keep verifying their stored settings, never a new default.
+        if snapshot_choice is not None:
             demo_options["demo_snapshot_library"] = snapshot_choice
         state.update(demo_options)
         candidate.update(demo_options)
