@@ -1,0 +1,937 @@
+{
+  "version": "t0-ingestion-v1",
+  "issue": 194,
+  "cutoff": "2025-12-31T23:59:59Z",
+  "target_count": 18,
+  "admitted_count": 11,
+  "complete": false,
+  "recommendation": "HOLD",
+  "records": [
+    {
+      "id": "AI-01",
+      "status": "PASS",
+      "title": "SWE-bench – Original benchmark definition and project README",
+      "source_url": "https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/README.md",
+      "acquisition": {
+        "url": "https://raw.githubusercontent.com/SWE-bench/SWE-bench/6551c55bb4075b8dcc35369ec8d331580dda47b9/README.md",
+        "final_url": "https://raw.githubusercontent.com/SWE-bench/SWE-bench/6551c55bb4075b8dcc35369ec8d331580dda47b9/README.md",
+        "captured_at": "2026-11-15T11:22:07.967586+00:00",
+        "sha256": "f4019976fedbe3027d8a73254773f8ad279841d4839cec5fbc95bebc380df477",
+        "size_bytes": 11825
+      },
+      "original_sha256": "f4019976fedbe3027d8a73254773f8ad279841d4839cec5fbc95bebc380df477",
+      "retained_source_path": "originals/AI-01.txt",
+      "retained_source_sha256": "f4019976fedbe3027d8a73254773f8ad279841d4839cec5fbc95bebc380df477",
+      "source_tree_sha": "6551c55bb4075b8dcc35369ec8d331580dda47b9",
+      "source_revision_at": "2025-12-01T18:31:12Z",
+      "file_revision_sha": "2f106b56ffc9e73f7179a962d4d0f45673319ac5",
+      "licence": "MIT",
+      "licence_url": "https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/LICENSE",
+      "licence_notice_path": "notices/MIT.txt",
+      "allow_copy": true,
+      "allow_model_processing": true,
+      "allow_retention": true,
+      "allow_display": true,
+      "rights_limitations": "Attribution, licence notices, change indication, no endorsement; no separately licensed datasets or figures acquired.",
+      "extraction": {
+        "version": "t0-text-v1",
+        "method": "rst-ranges",
+        "ranges": [
+          [
+            "SWE-bench is a benchmark",
+            "## 🚀 Set Up"
+          ]
+        ],
+        "preface": "SWE-bench – Original benchmark definition and project README\nSWE-bench project authors; historical source revision 2025-12-01T18:31:12Z.\nOriginal: https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/README.md\nCaptured: 2026-11-15T11:22:07.967586+00:00.\nExtraction: t0-text-v1, rst-ranges. Benchmark Overview excerpt only; News, setup, other projects and promotional material omitted. Project-authored README only; third-party issues, datasets, patches, images and linked websites are not acquired. Benchmark solvability is not human developer productivity.\n\n",
+        "attribution": "SWE-bench project authors. SWE-bench – Original benchmark definition and project README. https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/README.md . Licence: MIT, https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/LICENSE . Text extraction by PIB; omissions/format changes indicated; no endorsement."
+      },
+      "limitations": "Benchmark Overview excerpt only; News, setup, other projects and promotional material omitted. Project-authored README only; third-party issues, datasets, patches, images and linked websites are not acquired. Benchmark solvability is not human developer productivity.",
+      "version_id": "ai-01-t0-v1",
+      "derived_sha256": "a690561ae0271b119e4c5bfc225d26dffc4341be06ba80baea72dc0c2da4d07c",
+      "size_bytes": 2602,
+      "source_date_precision": "source-file revision timestamp, not first publication",
+      "licence_evidence": {
+        "url": "https://raw.githubusercontent.com/SWE-bench/SWE-bench/6551c55bb4075b8dcc35369ec8d331580dda47b9/LICENSE",
+        "final_url": "https://raw.githubusercontent.com/SWE-bench/SWE-bench/6551c55bb4075b8dcc35369ec8d331580dda47b9/LICENSE",
+        "captured_at": "2026-11-15T11:22:08.352942+00:00",
+        "sha256": "2bd2e08df7147f67a69b42c10efae09bd4bf119df397371036187d5dd1b02f57",
+        "size_bytes": 1159
+      },
+      "revision_url": "https://raw.githubusercontent.com/SWE-bench/SWE-bench/6551c55bb4075b8dcc35369ec8d331580dda47b9/README.md",
+      "eligibility_evidence": "Pinned tree and file revision timestamps from original GitHub repository, each at or before cutoff.",
+      "retained_source_path_sha256": "f4019976fedbe3027d8a73254773f8ad279841d4839cec5fbc95bebc380df477",
+      "licence_notice_path_sha256": "2bd2e08df7147f67a69b42c10efae09bd4bf119df397371036187d5dd1b02f57",
+      "capture_filename": "swe-README.md"
+    },
+    {
+      "id": "AI-02",
+      "status": "PASS",
+      "title": "SWE-bench datasets – Verified definition in project guide",
+      "source_url": "https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/docs/guides/datasets.md",
+      "acquisition": {
+        "url": "https://raw.githubusercontent.com/SWE-bench/SWE-bench/6551c55bb4075b8dcc35369ec8d331580dda47b9/docs/guides/datasets.md",
+        "final_url": "https://raw.githubusercontent.com/SWE-bench/SWE-bench/6551c55bb4075b8dcc35369ec8d331580dda47b9/docs/guides/datasets.md",
+        "captured_at": "2026-11-15T11:22:07.967586+00:00",
+        "sha256": "d44632cc0689197dab526b3850d387d907f1cbba6b39b3c69b91237646279a5e",
+        "size_bytes": 3210
+      },
+      "original_sha256": "d44632cc0689197dab526b3850d387d907f1cbba6b39b3c69b91237646279a5e",
+      "retained_source_path": "originals/AI-02.txt",
+      "retained_source_sha256": "d44632cc0689197dab526b3850d387d907f1cbba6b39b3c69b91237646279a5e",
+      "source_tree_sha": "6551c55bb4075b8dcc35369ec8d331580dda47b9",
+      "source_revision_at": "2025-05-07T00:24:58Z",
+      "file_revision_sha": "af0938cfc35e21e9b8153cbabfe4ad8d824bb3d7",
+      "licence": "MIT",
+      "licence_url": "https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/LICENSE",
+      "licence_notice_path": "notices/MIT.txt",
+      "allow_copy": true,
+      "allow_model_processing": true,
+      "allow_retention": true,
+      "allow_display": true,
+      "rights_limitations": "Attribution, licence notices, change indication, no endorsement; no separately licensed datasets or figures acquired.",
+      "extraction": {
+        "version": "t0-text-v1",
+        "method": "verbatim-utf8",
+        "ranges": [],
+        "preface": "SWE-bench datasets – Verified definition in project guide\nSWE-bench project authors; historical source revision 2025-05-07T00:24:58Z.\nOriginal: https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/docs/guides/datasets.md\nCaptured: 2026-11-15T11:22:07.967586+00:00.\nExtraction: t0-text-v1, verbatim-utf8. Historical project-authored guide only, including its original dataset-size claims; no independent correction or dataset ingestion. Verified solvability is not field productivity; website overview excluded.\n\n",
+        "attribution": "SWE-bench project authors. SWE-bench datasets – Verified definition in project guide. https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/docs/guides/datasets.md . Licence: MIT, https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/LICENSE . Text extraction by PIB; omissions/format changes indicated; no endorsement."
+      },
+      "limitations": "Historical project-authored guide only, including its original dataset-size claims; no independent correction or dataset ingestion. Verified solvability is not field productivity; website overview excluded.",
+      "version_id": "ai-02-t0-v1",
+      "derived_sha256": "959869881b103a5701291e74b2a4bae235a96c2aaa3da4c7f3c18071b4866e7d",
+      "size_bytes": 5324,
+      "source_date_precision": "source-file revision timestamp, not first publication",
+      "licence_evidence": {
+        "url": "https://raw.githubusercontent.com/SWE-bench/SWE-bench/6551c55bb4075b8dcc35369ec8d331580dda47b9/LICENSE",
+        "final_url": "https://raw.githubusercontent.com/SWE-bench/SWE-bench/6551c55bb4075b8dcc35369ec8d331580dda47b9/LICENSE",
+        "captured_at": "2026-11-15T11:22:08.352942+00:00",
+        "sha256": "2bd2e08df7147f67a69b42c10efae09bd4bf119df397371036187d5dd1b02f57",
+        "size_bytes": 1159
+      },
+      "revision_url": "https://raw.githubusercontent.com/SWE-bench/SWE-bench/6551c55bb4075b8dcc35369ec8d331580dda47b9/docs/guides/datasets.md",
+      "eligibility_evidence": "Pinned tree and file revision timestamps from original GitHub repository, each at or before cutoff.",
+      "retained_source_path_sha256": "d44632cc0689197dab526b3850d387d907f1cbba6b39b3c69b91237646279a5e",
+      "licence_notice_path_sha256": "2bd2e08df7147f67a69b42c10efae09bd4bf119df397371036187d5dd1b02f57",
+      "capture_filename": "swe-docs_guides_datasets.md"
+    },
+    {
+      "id": "AI-03",
+      "status": "PASS",
+      "title": "GitHub Docs – Review AI-generated code",
+      "source_url": "https://docs.github.com/en/copilot/tutorials/review-ai-generated-code",
+      "acquisition": {
+        "url": "https://raw.githubusercontent.com/github/docs/164e19962b83dce2b27cbfed0c03fc2b6dbed893/content/copilot/tutorials/review-ai-generated-code.md",
+        "final_url": "https://raw.githubusercontent.com/github/docs/164e19962b83dce2b27cbfed0c03fc2b6dbed893/content/copilot/tutorials/review-ai-generated-code.md",
+        "captured_at": "2026-11-15T11:22:08.391232+00:00",
+        "sha256": "92b9dcc6b6a099719e7b8a2fa9ca2bc9d672577f90dfb2981724e841dc0672e7",
+        "size_bytes": 8562
+      },
+      "original_sha256": "92b9dcc6b6a099719e7b8a2fa9ca2bc9d672577f90dfb2981724e841dc0672e7",
+      "retained_source_path": "originals/AI-03.txt",
+      "retained_source_sha256": "92b9dcc6b6a099719e7b8a2fa9ca2bc9d672577f90dfb2981724e841dc0672e7",
+      "source_tree_sha": "164e19962b83dce2b27cbfed0c03fc2b6dbed893",
+      "source_revision_at": "2025-10-29T18:30:03Z",
+      "file_revision_sha": "164e19962b83dce2b27cbfed0c03fc2b6dbed893",
+      "licence": "CC-BY-4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "licence_notice_path": "notices/CC-BY-4.0.txt",
+      "allow_copy": true,
+      "allow_model_processing": true,
+      "allow_retention": true,
+      "allow_display": true,
+      "rights_limitations": "Attribution, licence notices, change indication, no endorsement; no separately licensed datasets or figures acquired.",
+      "extraction": {
+        "version": "t0-text-v1",
+        "method": "verbatim-utf8",
+        "ranges": [],
+        "preface": "GitHub Docs – Review AI-generated code\nGitHub Docs contributors; historical source revision 2025-10-29T18:30:03Z.\nOriginal: https://docs.github.com/en/copilot/tutorials/review-ai-generated-code\nCaptured: 2026-11-15T11:22:08.391232+00:00.\nExtraction: t0-text-v1, verbatim-utf8. Vendor-authored guidance, not independent research. Pinned Markdown includes unrendered Liquid variables; no current includes, linked pages or datasets acquired.\n\n",
+        "attribution": "GitHub Docs contributors. GitHub Docs – Review AI-generated code. https://docs.github.com/en/copilot/tutorials/review-ai-generated-code . Licence: CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/ . Text extraction by PIB; omissions/format changes indicated; no endorsement."
+      },
+      "limitations": "Vendor-authored guidance, not independent research. Pinned Markdown includes unrendered Liquid variables; no current includes, linked pages or datasets acquired.",
+      "version_id": "ai-03-t0-v1",
+      "derived_sha256": "0f6e8c90f2339d488b797bafc50ba00e979f4725c28d3fca670d6d38122b9229",
+      "size_bytes": 27932,
+      "source_date_precision": "source-file revision timestamp, not first publication",
+      "licence_evidence": {
+        "url": "https://raw.githubusercontent.com/github/docs/164e19962b83dce2b27cbfed0c03fc2b6dbed893/LICENSE",
+        "final_url": "https://raw.githubusercontent.com/github/docs/164e19962b83dce2b27cbfed0c03fc2b6dbed893/LICENSE",
+        "captured_at": "2026-11-15T11:22:08.557773+00:00",
+        "sha256": "12d3a82a7d1378e6f597ec23d63a081aeb6ec4bc8de2a76ee9dc96c34c6d7a1b",
+        "size_bytes": 18620
+      },
+      "revision_url": "https://raw.githubusercontent.com/github/docs/164e19962b83dce2b27cbfed0c03fc2b6dbed893/content/copilot/tutorials/review-ai-generated-code.md",
+      "eligibility_evidence": "Pinned tree and file revision timestamps from original GitHub repository, each at or before cutoff.",
+      "retained_source_path_sha256": "92b9dcc6b6a099719e7b8a2fa9ca2bc9d672577f90dfb2981724e841dc0672e7",
+      "licence_notice_path_sha256": "12d3a82a7d1378e6f597ec23d63a081aeb6ec4bc8de2a76ee9dc96c34c6d7a1b",
+      "capture_filename": "github-review-content_copilot_tutorials_review-ai-generated-code.md"
+    },
+    {
+      "id": "AI-04",
+      "status": "BLOCKED",
+      "title": "GitHub Docs – Responsible Use of Copilot Agents",
+      "source_url": "https://docs.github.com/en/copilot/responsible-use/agents",
+      "reason": "Selected agents.md is absent from the complete pre-cutoff tree a93e027d33b716740231f52ce5d659ac1044dc63 (2025-12-22T15:36:55Z); path commit query through cutoff returns []. Current file history starts 2026-06-04T20:15:19Z. No pre-cutoff revision of this selected identity verified.",
+      "proposed_alternative": "Owner may separately consider pre-cutoff content/copilot/responsible-use/copilot-coding-agent.md; not substituted or admitted.",
+      "original_sha256": null,
+      "derived_sha256": null,
+      "captured_at": null,
+      "licence": "CC-BY-4.0 repository coverage exists; selected historical content unavailable"
+    },
+    {
+      "id": "AI-05",
+      "status": "PASS",
+      "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+      "source_url": "https://arxiv.org/abs/2507.09089v2",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2507.09089v2",
+        "final_url": "https://arxiv.org/html/2507.09089v2",
+        "captured_at": "2026-11-15T11:22:09.173094+00:00",
+        "sha256": "519acfc333bee9b4fe912924563a58df33891995fbc7bbcf69a3e40ac9d843db",
+        "size_bytes": 600246
+      },
+      "original_sha256": "519acfc333bee9b4fe912924563a58df33891995fbc7bbcf69a3e40ac9d843db",
+      "retained_source_path": "originals/AI-05.html",
+      "retained_source_sha256": "7184cced0e0066c0b57960d8fc587c4ac5fe48cd56c673d12541245026b056a2",
+      "source_tree_sha": null,
+      "source_revision_at": "2025-07-25T00:43:07Z",
+      "file_revision_sha": null,
+      "licence": "CC-BY-4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "licence_notice_path": "notices/CC-BY-4.0.txt",
+      "allow_copy": true,
+      "allow_model_processing": true,
+      "allow_retention": true,
+      "allow_display": true,
+      "rights_limitations": "Attribution, licence notices, change indication, no endorsement; no separately licensed datasets or figures acquired.",
+      "extraction": {
+        "version": "t0-text-v1",
+        "method": "arxiv-html-ranges",
+        "ranges": [
+          [
+            "<div id=\"abstract1\" class=\"ltx_abstract\">",
+            "<section id=\"S5\""
+          ],
+          [
+            "<section id=\"A2\"",
+            "<section id=\"A3\""
+          ]
+        ],
+        "preface": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity\nJoel Becker, Nate Rush, Elizabeth Barnes, David Rein; historical source revision 2025-07-25T00:43:07Z.\nOriginal: https://arxiv.org/abs/2507.09089v2\nCaptured: 2026-11-15T11:22:09.173094+00:00.\nExtraction: t0-text-v1, arxiv-html-ranges. arXiv v2: abstract, main sections 1–4 and Appendix B extended discussion. Figures/images omitted; math formatting flattened. Includes methodology, setting-specific caveats and potential misreadings. No METR blog acquired.\n\n",
+        "attribution": "Joel Becker, Nate Rush, Elizabeth Barnes, David Rein. Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity. https://arxiv.org/abs/2507.09089v2 . Licence: CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/ . Text extraction by PIB; omissions/format changes indicated; no endorsement."
+      },
+      "limitations": "arXiv v2: abstract, main sections 1–4 and Appendix B extended discussion. Figures/images omitted; math formatting flattened. Includes methodology, setting-specific caveats and potential misreadings. No METR blog acquired.",
+      "version_id": "ai-05-t0-v1",
+      "derived_sha256": "4b655b23e87bf90af18e84d72775b63ee3b8ac968dd581de53168e193e15ad7d",
+      "size_bytes": 56783,
+      "source_date_precision": "arXiv version submission timestamp",
+      "licence_evidence": {
+        "url": "https://arxiv.org/abs/2507.09089v2",
+        "captured_at": "2026-11-15T11:22:08.105341+00:00",
+        "sha256": "1d5d9d93b3c858fff1179b519ee8b3294ff336116cce39b955442de4d5bff9f6",
+        "article_licence_href": "http://creativecommons.org/licenses/by/4.0/",
+        "retained_component": "article element only; site chrome omitted; original HTTP payload retained in private curation storage"
+      },
+      "eligibility_evidence": "Version-specific arXiv submission history on original abs page, confirmed during capture.",
+      "retained_source_path_sha256": "7184cced0e0066c0b57960d8fc587c4ac5fe48cd56c673d12541245026b056a2",
+      "licence_notice_path_sha256": "12d3a82a7d1378e6f597ec23d63a081aeb6ec4bc8de2a76ee9dc96c34c6d7a1b",
+      "capture_filename": "metr-html"
+    },
+    {
+      "id": "AI-07",
+      "status": "PASS",
+      "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
+      "source_url": "https://arxiv.org/abs/2310.02059v4",
+      "acquisition": {
+        "url": "https://arxiv.org/html/2310.02059v4",
+        "final_url": "https://arxiv.org/html/2310.02059v4",
+        "captured_at": "2026-11-15T11:22:09.196329+00:00",
+        "sha256": "80c6f270767140fa631f5e9b380b12de77f81a056a221744a8c40bcaa9787ee9",
+        "size_bytes": 375720
+      },
+      "original_sha256": "80c6f270767140fa631f5e9b380b12de77f81a056a221744a8c40bcaa9787ee9",
+      "retained_source_path": "originals/AI-07.html",
+      "retained_source_sha256": "3f1e67c0c73c5e356456f0e544944848a334fc38df4abe5e0001686c886757c1",
+      "source_tree_sha": null,
+      "source_revision_at": "2025-02-06T15:17:46Z",
+      "file_revision_sha": null,
+      "licence": "CC-BY-4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "licence_notice_path": "notices/CC-BY-4.0.txt",
+      "allow_copy": true,
+      "allow_model_processing": true,
+      "allow_retention": true,
+      "allow_display": true,
+      "rights_limitations": "Attribution, licence notices, change indication, no endorsement; no separately licensed datasets or figures acquired.",
+      "extraction": {
+        "version": "t0-text-v1",
+        "method": "arxiv-html-ranges",
+        "ranges": [
+          [
+            "<div id=\"abstract1\" class=\"ltx_abstract\">",
+            "<section id=\"S2\""
+          ],
+          [
+            "<section id=\"S3\"",
+            "<section id=\"S4\""
+          ],
+          [
+            "<section id=\"S5\"",
+            "<section id=\"bib\""
+          ]
+        ],
+        "preface": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study\nYujia Fu, Peng Liang, Amjed Tahir, Zengyang Li, Mojtaba Shahin, Jiaxin Yu, Jinfu Chen; historical source revision 2025-02-06T15:17:46Z.\nOriginal: https://arxiv.org/abs/2310.02059v4\nCaptured: 2026-11-15T11:22:09.196329+00:00.\nExtraction: t0-text-v1, arxiv-html-ranges. arXiv v4: abstract/introduction, research design, discussion, threats to validity and conclusions. Detailed results tables, figures, code exhibits and bibliography omitted; main abstract results retained. Observational sampled snippets and tool/population limits do not estimate all current AI-generated code.\n\n",
+        "attribution": "Yujia Fu, Peng Liang, Amjed Tahir, Zengyang Li, Mojtaba Shahin, Jiaxin Yu, Jinfu Chen. Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study. https://arxiv.org/abs/2310.02059v4 . Licence: CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/ . Text extraction by PIB; omissions/format changes indicated; no endorsement."
+      },
+      "limitations": "arXiv v4: abstract/introduction, research design, discussion, threats to validity and conclusions. Detailed results tables, figures, code exhibits and bibliography omitted; main abstract results retained. Observational sampled snippets and tool/population limits do not estimate all current AI-generated code.",
+      "version_id": "ai-07-t0-v1",
+      "derived_sha256": "fb3655d82f40aa7c5a680e87b7d2b486ef6856da2b69d701e0b75ca11a29d804",
+      "size_bytes": 83225,
+      "source_date_precision": "arXiv version submission timestamp",
+      "licence_evidence": {
+        "url": "https://arxiv.org/abs/2310.02059v4",
+        "captured_at": "2026-11-15T11:22:08.557773+00:00",
+        "sha256": "f596ff23b87dfdd1d8d1e0a411507bbaca6ea3a25b599e58fe5c189b2b0ff8fe",
+        "article_licence_href": "http://creativecommons.org/licenses/by/4.0/",
+        "retained_component": "article element only; site chrome omitted; original HTTP payload retained in private curation storage"
+      },
+      "eligibility_evidence": "Version-specific arXiv submission history on original abs page, confirmed during capture.",
+      "retained_source_path_sha256": "3f1e67c0c73c5e356456f0e544944848a334fc38df4abe5e0001686c886757c1",
+      "licence_notice_path_sha256": "12d3a82a7d1378e6f597ec23d63a081aeb6ec4bc8de2a76ee9dc96c34c6d7a1b",
+      "capture_filename": "security-html"
+    },
+    {
+      "id": "CR-01",
+      "status": "BLOCKED",
+      "title": "India vs South Africa — ICC Men's T20 World Cup Final",
+      "source_url": "https://cricsheet.org/downloads/2024_male_json.zip",
+      "match_id": "1415755",
+      "event_date": [
+        "2024-06-29"
+      ],
+      "meta": {
+        "data_version": "1.3.0",
+        "created": "2024-06-30",
+        "revision": 2
+      },
+      "archive": {
+        "url": "https://cricsheet.org/downloads/2024_male_json.zip",
+        "captured_at": "2026-11-15T11:22:56.768603+00:00",
+        "sha256": "9caa8eaeddb86c2f1323548411e1abe214b93ae908d2d08e4d3707e4fbbb3394",
+        "size_bytes": 10867905
+      },
+      "original_sha256": "60274b49839f59ead128c31dac6ae93b61a2d3bd6750b3547a0103f2aa3803c2",
+      "captured_at": "2026-11-15T11:22:56.768603+00:00",
+      "derived_sha256": "409a97be56bb2d049402da530fb7ccf74ce2de1dd73395d5db3cdc85e520c995",
+      "transform": "cricsheet-scorecard-v1",
+      "licence": "ODC-BY-1.0",
+      "licence_url": "https://cricsheet.org/licensing/",
+      "rights": "Factual JSON dataset copying, transformation, retention, inference processing and attributed produced-work display permitted subject to ODC-BY; no editorial copying.",
+      "reason": "Current archive member is data_version 1.3.0, revision 2, ZIP modification timestamp 2026-11-03. meta.created is initial creation, not revision publication. No defensible pre-cutoff revision bytes or amendment history recovered; 2025 female archive Wayback CDX lookup returned []. Current-data diagnostic projection retained privately only; excluded from T0 membership, assets, search and aliases.",
+      "diagnostic_projection": "Cricsheet match 1415755: India vs South Africa\nDates: 2024-06-29. Gender: male. Format: T20.\nCompetition: ICC Men's T20 World Cup. Stage: Final.\nVenue: Kensington Oval.\nOutcome (recorded): {\"by\": {\"runs\": 7}, \"winner\": \"India\"}\nInnings 1: India 176/7, 20.0 overs (120 legal balls).\nInnings 2: South Africa 169/8, 20.0 overs (120 legal balls).\nPlayer of match (recorded): V Kohli.\nTransform: cricsheet-scorecard-v1. No selected player statistics, tactical commentary or full-scorecard completeness claim.\nCoverage: only supplied deliveries; wides/no-balls excluded from legal-ball count; retired hurt excluded from wickets; innings penalty runs included. Missing/special innings fail closed.\nData: Cricsheet (Stephen Rushe), https://cricsheet.org/; Open Data Commons Attribution License 1.0, https://opendatacommons.org/licenses/by/1-0/ . Derived scorecard text; no endorsement.\n",
+      "capture_filename": "1415755.json",
+      "capture_archive_filename": "2024_male.zip",
+      "official_cross_check": {
+        "url": "https://www.icc-cricket.com/tournaments/t20cricketworldcup/matches",
+        "checked_at": "2026-11-15T11:33:46.338534+00:00",
+        "innings_score_and_overs": [
+          "India 176/7, 20.0",
+          "South Africa 169/8, 20.0"
+        ],
+        "result": "MATCH for current diagnostic projection only; does not establish pre-cutoff record bytes. Factual result comparison; no ICC editorial text copied."
+      },
+      "licence_evidence": {
+        "url": "https://cricsheet.org/licensing/",
+        "final_url": "https://cricsheet.org/licensing/",
+        "captured_at": "2026-11-15T11:22:09.062950+00:00",
+        "sha256": "79127cfeb762aabfbcd10e8b2a15b52ddac5a981268ddd105ed3ba99685f93c8",
+        "size_bytes": 6147
+      }
+    },
+    {
+      "id": "CR-02",
+      "status": "BLOCKED",
+      "title": "India vs England — ICC Men's T20 World Cup Semi Final",
+      "source_url": "https://cricsheet.org/downloads/2024_male_json.zip",
+      "match_id": "1415754",
+      "event_date": [
+        "2024-06-27"
+      ],
+      "meta": {
+        "data_version": "1.3.0",
+        "created": "2024-06-27",
+        "revision": 2
+      },
+      "archive": {
+        "url": "https://cricsheet.org/downloads/2024_male_json.zip",
+        "captured_at": "2026-11-15T11:22:56.768603+00:00",
+        "sha256": "9caa8eaeddb86c2f1323548411e1abe214b93ae908d2d08e4d3707e4fbbb3394",
+        "size_bytes": 10867905
+      },
+      "original_sha256": "929d7fe29747dd9e4e7ad7f71e4c0a2b0a4f686b3f338c2b701164c555bf5db6",
+      "captured_at": "2026-11-15T11:22:56.768603+00:00",
+      "derived_sha256": "acc76a0e821bcaf75e7ef12c900cc54d24061b11893e65fa6af6fa11a368aa2a",
+      "transform": "cricsheet-scorecard-v1",
+      "licence": "ODC-BY-1.0",
+      "licence_url": "https://cricsheet.org/licensing/",
+      "rights": "Factual JSON dataset copying, transformation, retention, inference processing and attributed produced-work display permitted subject to ODC-BY; no editorial copying.",
+      "reason": "Current archive member is data_version 1.3.0, revision 2, ZIP modification timestamp 2026-11-03. meta.created is initial creation, not revision publication. No defensible pre-cutoff revision bytes or amendment history recovered; 2025 female archive Wayback CDX lookup returned []. Current-data diagnostic projection retained privately only; excluded from T0 membership, assets, search and aliases.",
+      "diagnostic_projection": "Cricsheet match 1415754: India vs England\nDates: 2024-06-27. Gender: male. Format: T20.\nCompetition: ICC Men's T20 World Cup. Stage: Semi Final.\nVenue: Providence Stadium, Guyana.\nOutcome (recorded): {\"by\": {\"runs\": 68}, \"winner\": \"India\"}\nInnings 1: India 171/7, 20.0 overs (120 legal balls).\nInnings 2: England 103/10, 16.4 overs (100 legal balls).\nPlayer of match (recorded): AR Patel.\nTransform: cricsheet-scorecard-v1. No selected player statistics, tactical commentary or full-scorecard completeness claim.\nCoverage: only supplied deliveries; wides/no-balls excluded from legal-ball count; retired hurt excluded from wickets; innings penalty runs included. Missing/special innings fail closed.\nData: Cricsheet (Stephen Rushe), https://cricsheet.org/; Open Data Commons Attribution License 1.0, https://opendatacommons.org/licenses/by/1-0/ . Derived scorecard text; no endorsement.\n",
+      "capture_filename": "1415754.json",
+      "capture_archive_filename": "2024_male.zip",
+      "official_cross_check": {
+        "url": "https://www.icc-cricket.com/tournaments/t20cricketworldcup/matches",
+        "checked_at": "2026-11-15T11:33:46.338534+00:00",
+        "innings_score_and_overs": [
+          "India 171/7, 20.0",
+          "England 103/10, 16.4"
+        ],
+        "result": "MATCH for current diagnostic projection only; does not establish pre-cutoff record bytes. Factual result comparison; no ICC editorial text copied."
+      },
+      "licence_evidence": {
+        "url": "https://cricsheet.org/licensing/",
+        "final_url": "https://cricsheet.org/licensing/",
+        "captured_at": "2026-11-15T11:22:09.062950+00:00",
+        "sha256": "79127cfeb762aabfbcd10e8b2a15b52ddac5a981268ddd105ed3ba99685f93c8",
+        "size_bytes": 6147
+      }
+    },
+    {
+      "id": "CR-03",
+      "status": "BLOCKED",
+      "title": "India vs Australia — ICC Cricket World Cup Final",
+      "source_url": "https://cricsheet.org/downloads/2023_male_json.zip",
+      "match_id": "1384439",
+      "event_date": [
+        "2023-11-19"
+      ],
+      "meta": {
+        "data_version": "1.3.0",
+        "created": "2023-11-21",
+        "revision": 2
+      },
+      "archive": {
+        "url": "https://cricsheet.org/downloads/2023_male_json.zip",
+        "captured_at": "2026-11-15T11:22:54.524893+00:00",
+        "sha256": "a1adf9076fd6cae47ef151ec5a96be20ddcc52275af87906fce7e627e1ae8ce4",
+        "size_bytes": 9360446
+      },
+      "original_sha256": "2c43dcd54e8cf846d4319b134641df757a80d0b9f77abaac3c361481bbc53991",
+      "captured_at": "2026-11-15T11:22:54.524893+00:00",
+      "derived_sha256": "769f9915f841a58d4689f6e5a22fb40d1b4c402aa26cd1d5d58ca3fe97e61188",
+      "transform": "cricsheet-scorecard-v1",
+      "licence": "ODC-BY-1.0",
+      "licence_url": "https://cricsheet.org/licensing/",
+      "rights": "Factual JSON dataset copying, transformation, retention, inference processing and attributed produced-work display permitted subject to ODC-BY; no editorial copying.",
+      "reason": "Current archive member is data_version 1.3.0, revision 2, ZIP modification timestamp 2026-11-03. meta.created is initial creation, not revision publication. No defensible pre-cutoff revision bytes or amendment history recovered; 2025 female archive Wayback CDX lookup returned []. Current-data diagnostic projection retained privately only; excluded from T0 membership, assets, search and aliases.",
+      "diagnostic_projection": "Cricsheet match 1384439: India vs Australia\nDates: 2023-11-19. Gender: male. Format: ODI.\nCompetition: ICC Cricket World Cup. Stage: Final.\nVenue: Narendra Modi Stadium, Ahmedabad.\nOutcome (recorded): {\"by\": {\"wickets\": 6}, \"winner\": \"Australia\"}\nInnings 1: India 240/10, 50.0 overs (300 legal balls).\nInnings 2: Australia 241/4, 43.0 overs (258 legal balls).\nPlayer of match (recorded): TM Head.\nTransform: cricsheet-scorecard-v1. No selected player statistics, tactical commentary or full-scorecard completeness claim.\nCoverage: only supplied deliveries; wides/no-balls excluded from legal-ball count; retired hurt excluded from wickets; innings penalty runs included. Missing/special innings fail closed.\nData: Cricsheet (Stephen Rushe), https://cricsheet.org/; Open Data Commons Attribution License 1.0, https://opendatacommons.org/licenses/by/1-0/ . Derived scorecard text; no endorsement.\n",
+      "capture_filename": "1384439.json",
+      "capture_archive_filename": "2023_male.zip",
+      "official_cross_check": {
+        "url": "https://www.icc-cricket.com/news/awesome-australia-beat-india-to-win-the-icc-mens-cricket-world-cup",
+        "checked_at": "2026-11-15T11:33:46.338534+00:00",
+        "innings_score_and_overs": [
+          "India 240/10, 50.0",
+          "Australia 241/4, 43.0"
+        ],
+        "result": "MATCH for current diagnostic projection only; does not establish pre-cutoff record bytes. Factual result comparison; no ICC editorial text copied."
+      },
+      "licence_evidence": {
+        "url": "https://cricsheet.org/licensing/",
+        "final_url": "https://cricsheet.org/licensing/",
+        "captured_at": "2026-11-15T11:22:09.062950+00:00",
+        "sha256": "79127cfeb762aabfbcd10e8b2a15b52ddac5a981268ddd105ed3ba99685f93c8",
+        "size_bytes": 6147
+      }
+    },
+    {
+      "id": "CR-04",
+      "status": "BLOCKED",
+      "title": "India vs South Africa — ICC Women's World Cup Final",
+      "source_url": "https://cricsheet.org/downloads/2025_female_json.zip",
+      "match_id": "1490443",
+      "event_date": [
+        "2025-11-02"
+      ],
+      "meta": {
+        "data_version": "1.3.0",
+        "created": "2025-11-04",
+        "revision": 2
+      },
+      "archive": {
+        "url": "https://cricsheet.org/downloads/2025_female_json.zip",
+        "captured_at": "2026-11-15T11:22:40.120339+00:00",
+        "sha256": "410ff931172ca2c01094ff7c209fb3645ef432e3d49778f3b20a6411df89ffee",
+        "size_bytes": 3408032
+      },
+      "original_sha256": "149336960c149a6004e93a563ee208825a5f341768e190b90927f309cb005957",
+      "captured_at": "2026-11-15T11:22:40.120339+00:00",
+      "derived_sha256": "822f145f45cecc99df9bc9c777ac16ebf4567324e441f9090038b2a7ba0dea34",
+      "transform": "cricsheet-scorecard-v1",
+      "licence": "ODC-BY-1.0",
+      "licence_url": "https://cricsheet.org/licensing/",
+      "rights": "Factual JSON dataset copying, transformation, retention, inference processing and attributed produced-work display permitted subject to ODC-BY; no editorial copying.",
+      "reason": "Current archive member is data_version 1.3.0, revision 2, ZIP modification timestamp 2026-11-03. meta.created is initial creation, not revision publication. No defensible pre-cutoff revision bytes or amendment history recovered; 2025 female archive Wayback CDX lookup returned []. Current-data diagnostic projection retained privately only; excluded from T0 membership, assets, search and aliases.",
+      "diagnostic_projection": "Cricsheet match 1490443: India vs South Africa\nDates: 2025-11-02. Gender: female. Format: ODI.\nCompetition: ICC Women's World Cup. Stage: Final.\nVenue: Dr DY Patil Sports Academy, Navi Mumbai.\nOutcome (recorded): {\"by\": {\"runs\": 52}, \"winner\": \"India\"}\nInnings 1: India 298/7, 50.0 overs (300 legal balls).\nInnings 2: South Africa 246/10, 45.3 overs (273 legal balls).\nPlayer of match (recorded): Shafali Verma.\nTransform: cricsheet-scorecard-v1. No selected player statistics, tactical commentary or full-scorecard completeness claim.\nCoverage: only supplied deliveries; wides/no-balls excluded from legal-ball count; retired hurt excluded from wickets; innings penalty runs included. Missing/special innings fail closed.\nData: Cricsheet (Stephen Rushe), https://cricsheet.org/; Open Data Commons Attribution License 1.0, https://opendatacommons.org/licenses/by/1-0/ . Derived scorecard text; no endorsement.\n",
+      "capture_filename": "1490443.json",
+      "capture_archive_filename": "2025_female.zip",
+      "official_cross_check": {
+        "url": "https://www.icc-cricket.com/tournaments/womens-cricket-worldcup-2025/matches/index",
+        "checked_at": "2026-11-15T11:33:46.338534+00:00",
+        "innings_score_and_overs": [
+          "India 298/7, 50.0",
+          "South Africa 246/10, 45.3"
+        ],
+        "result": "MATCH for current diagnostic projection only; does not establish pre-cutoff record bytes. Factual result comparison; no ICC editorial text copied."
+      },
+      "licence_evidence": {
+        "url": "https://cricsheet.org/licensing/",
+        "final_url": "https://cricsheet.org/licensing/",
+        "captured_at": "2026-11-15T11:22:09.062950+00:00",
+        "sha256": "79127cfeb762aabfbcd10e8b2a15b52ddac5a981268ddd105ed3ba99685f93c8",
+        "size_bytes": 6147
+      }
+    },
+    {
+      "id": "CR-05",
+      "status": "BLOCKED",
+      "title": "Australia vs India — ICC Women's World Cup Semi Final",
+      "source_url": "https://cricsheet.org/downloads/2025_female_json.zip",
+      "match_id": "1490442",
+      "event_date": [
+        "2025-10-30"
+      ],
+      "meta": {
+        "data_version": "1.3.0",
+        "created": "2025-10-31",
+        "revision": 2
+      },
+      "archive": {
+        "url": "https://cricsheet.org/downloads/2025_female_json.zip",
+        "captured_at": "2026-11-15T11:22:40.120339+00:00",
+        "sha256": "410ff931172ca2c01094ff7c209fb3645ef432e3d49778f3b20a6411df89ffee",
+        "size_bytes": 3408032
+      },
+      "original_sha256": "ed0c0c0a54425185efc743b8931d41da3b6a5f69c29ceb7ebe58b5adcda0aecc",
+      "captured_at": "2026-11-15T11:22:40.120339+00:00",
+      "derived_sha256": "26ff69c5ec16395b6af0f94009d676e0d92f4623ad1021c54e23ad0fdf9b251f",
+      "transform": "cricsheet-scorecard-v1",
+      "licence": "ODC-BY-1.0",
+      "licence_url": "https://cricsheet.org/licensing/",
+      "rights": "Factual JSON dataset copying, transformation, retention, inference processing and attributed produced-work display permitted subject to ODC-BY; no editorial copying.",
+      "reason": "Current archive member is data_version 1.3.0, revision 2, ZIP modification timestamp 2026-11-03. meta.created is initial creation, not revision publication. No defensible pre-cutoff revision bytes or amendment history recovered; 2025 female archive Wayback CDX lookup returned []. Current-data diagnostic projection retained privately only; excluded from T0 membership, assets, search and aliases.",
+      "diagnostic_projection": "Cricsheet match 1490442: Australia vs India\nDates: 2025-10-30. Gender: female. Format: ODI.\nCompetition: ICC Women's World Cup. Stage: Semi Final.\nVenue: Dr DY Patil Sports Academy, Navi Mumbai.\nOutcome (recorded): {\"by\": {\"wickets\": 5}, \"winner\": \"India\"}\nInnings 1: Australia 338/10, 49.5 overs (299 legal balls).\nInnings 2: India 341/5, 48.3 overs (291 legal balls).\nPlayer of match (recorded): JI Rodrigues.\nTransform: cricsheet-scorecard-v1. No selected player statistics, tactical commentary or full-scorecard completeness claim.\nCoverage: only supplied deliveries; wides/no-balls excluded from legal-ball count; retired hurt excluded from wickets; innings penalty runs included. Missing/special innings fail closed.\nData: Cricsheet (Stephen Rushe), https://cricsheet.org/; Open Data Commons Attribution License 1.0, https://opendatacommons.org/licenses/by/1-0/ . Derived scorecard text; no endorsement.\n",
+      "capture_filename": "1490442.json",
+      "capture_archive_filename": "2025_female.zip",
+      "official_cross_check": {
+        "url": "https://www.icc-cricket.com/tournaments/womens-cricket-worldcup-2025/matches/index",
+        "checked_at": "2026-11-15T11:33:46.338534+00:00",
+        "innings_score_and_overs": [
+          "Australia 338/10, 49.5",
+          "India 341/5, 48.3"
+        ],
+        "result": "MATCH for current diagnostic projection only; does not establish pre-cutoff record bytes. Factual result comparison; no ICC editorial text copied."
+      },
+      "licence_evidence": {
+        "url": "https://cricsheet.org/licensing/",
+        "final_url": "https://cricsheet.org/licensing/",
+        "captured_at": "2026-11-15T11:22:09.062950+00:00",
+        "sha256": "79127cfeb762aabfbcd10e8b2a15b52ddac5a981268ddd105ed3ba99685f93c8",
+        "size_bytes": 6147
+      }
+    },
+    {
+      "id": "CR-06",
+      "status": "BLOCKED",
+      "title": "South Africa vs England — ICC Women's World Cup Semi Final",
+      "source_url": "https://cricsheet.org/downloads/2025_female_json.zip",
+      "match_id": "1490441",
+      "event_date": [
+        "2025-10-29"
+      ],
+      "meta": {
+        "data_version": "1.3.0",
+        "created": "2025-10-31",
+        "revision": 2
+      },
+      "archive": {
+        "url": "https://cricsheet.org/downloads/2025_female_json.zip",
+        "captured_at": "2026-11-15T11:22:40.120339+00:00",
+        "sha256": "410ff931172ca2c01094ff7c209fb3645ef432e3d49778f3b20a6411df89ffee",
+        "size_bytes": 3408032
+      },
+      "original_sha256": "985602fa58774516b5ce4dfb2db832d77c8a4f2cfdf51dd5ab9a796f11b1b3fe",
+      "captured_at": "2026-11-15T11:22:40.120339+00:00",
+      "derived_sha256": "b27db8fdabd52f0844d5b99f89b89d4b3d4b784c5bf734c68a961acf38b30af8",
+      "transform": "cricsheet-scorecard-v1",
+      "licence": "ODC-BY-1.0",
+      "licence_url": "https://cricsheet.org/licensing/",
+      "rights": "Factual JSON dataset copying, transformation, retention, inference processing and attributed produced-work display permitted subject to ODC-BY; no editorial copying.",
+      "reason": "Current archive member is data_version 1.3.0, revision 2, ZIP modification timestamp 2026-11-03. meta.created is initial creation, not revision publication. No defensible pre-cutoff revision bytes or amendment history recovered; 2025 female archive Wayback CDX lookup returned []. Current-data diagnostic projection retained privately only; excluded from T0 membership, assets, search and aliases.",
+      "diagnostic_projection": "Cricsheet match 1490441: South Africa vs England\nDates: 2025-10-29. Gender: female. Format: ODI.\nCompetition: ICC Women's World Cup. Stage: Semi Final.\nVenue: Barsapara Cricket Stadium, Guwahati.\nOutcome (recorded): {\"by\": {\"runs\": 125}, \"winner\": \"South Africa\"}\nInnings 1: South Africa 319/7, 50.0 overs (300 legal balls).\nInnings 2: England 194/10, 42.3 overs (255 legal balls).\nPlayer of match (recorded): L Wolvaardt.\nTransform: cricsheet-scorecard-v1. No selected player statistics, tactical commentary or full-scorecard completeness claim.\nCoverage: only supplied deliveries; wides/no-balls excluded from legal-ball count; retired hurt excluded from wickets; innings penalty runs included. Missing/special innings fail closed.\nData: Cricsheet (Stephen Rushe), https://cricsheet.org/; Open Data Commons Attribution License 1.0, https://opendatacommons.org/licenses/by/1-0/ . Derived scorecard text; no endorsement.\n",
+      "capture_filename": "1490441.json",
+      "capture_archive_filename": "2025_female.zip",
+      "official_cross_check": {
+        "url": "https://www.icc-cricket.com/tournaments/womens-cricket-worldcup-2025/matches/index",
+        "checked_at": "2026-11-15T11:33:46.338534+00:00",
+        "innings_score_and_overs": [
+          "South Africa 319/7, 50.0",
+          "England 194/10, 42.3"
+        ],
+        "result": "MATCH for current diagnostic projection only; does not establish pre-cutoff record bytes. Factual result comparison; no ICC editorial text copied."
+      },
+      "licence_evidence": {
+        "url": "https://cricsheet.org/licensing/",
+        "final_url": "https://cricsheet.org/licensing/",
+        "captured_at": "2026-11-15T11:22:09.062950+00:00",
+        "sha256": "79127cfeb762aabfbcd10e8b2a15b52ddac5a981268ddd105ed3ba99685f93c8",
+        "size_bytes": 6147
+      }
+    },
+    {
+      "id": "PY-01",
+      "status": "PASS",
+      "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+      "source_url": "https://peps.python.org/pep-0703/",
+      "acquisition": {
+        "url": "https://raw.githubusercontent.com/python/peps/152a687059b899e69f9e2a866c331c3cb86949e9/peps/pep-0703.rst",
+        "final_url": "https://raw.githubusercontent.com/python/peps/152a687059b899e69f9e2a866c331c3cb86949e9/peps/pep-0703.rst",
+        "captured_at": "2026-11-15T11:22:07.446258+00:00",
+        "sha256": "6dab9469486c1ef88c8d8107060a1a8e0d8eeee241fa438f406e119a68369a7b",
+        "size_bytes": 86345
+      },
+      "original_sha256": "6dab9469486c1ef88c8d8107060a1a8e0d8eeee241fa438f406e119a68369a7b",
+      "retained_source_path": "originals/PY-01.txt",
+      "retained_source_sha256": "6dab9469486c1ef88c8d8107060a1a8e0d8eeee241fa438f406e119a68369a7b",
+      "source_tree_sha": "152a687059b899e69f9e2a866c331c3cb86949e9",
+      "source_revision_at": "2025-02-01T09:51:18Z",
+      "file_revision_sha": "b990d0599141b030e68d1a1bb91aac9981d1fd56",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licence_notice_path": "notices/CC0-1.0.txt",
+      "allow_copy": true,
+      "allow_model_processing": true,
+      "allow_retention": true,
+      "allow_display": true,
+      "rights_limitations": "Attribution, licence notices, change indication, no endorsement; no separately licensed datasets or figures acquired.",
+      "extraction": {
+        "version": "t0-text-v1",
+        "method": "rst-ranges",
+        "ranges": [
+          [
+            "PEP: 703",
+            "Motivation\n=========="
+          ],
+          [
+            "Specification\n=============",
+            "Rationale\n========="
+          ],
+          [
+            "Backwards Compatibility\n=======================",
+            "References\n=========="
+          ]
+        ],
+        "preface": "PEP 703 – Making the Global Interpreter Lock Optional in CPython\nSam Gross / Python PEP authors; historical source revision 2025-02-01T09:51:18Z.\nOriginal: https://peps.python.org/pep-0703/\nCaptured: 2026-11-15T11:22:07.446258+00:00.\nExtraction: t0-text-v1, rst-ranges. Proposal text and historical predictions, not a claim that every proposal is implemented. Motivation quotations and references omitted; header, abstract, specification, compatibility, performance, alternatives and open issues retained.\n\n",
+        "attribution": "Sam Gross / Python PEP authors. PEP 703 – Making the Global Interpreter Lock Optional in CPython. https://peps.python.org/pep-0703/ . Licence: CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/ . Text extraction by PIB; omissions/format changes indicated; no endorsement."
+      },
+      "limitations": "Proposal text and historical predictions, not a claim that every proposal is implemented. Motivation quotations and references omitted; header, abstract, specification, compatibility, performance, alternatives and open issues retained.",
+      "version_id": "py-01-t0-v1",
+      "derived_sha256": "96b750b41efa5914d6cfdf3a4f95c8166ad80452b73ef0b7ada2d7e6cb4d6afa",
+      "size_bytes": 63533,
+      "source_date_precision": "source-file revision timestamp, not first publication",
+      "licence_evidence": {
+        "url": "https://raw.githubusercontent.com/python/peps/152a687059b899e69f9e2a866c331c3cb86949e9/peps/pep-0703.rst",
+        "sha256": "6dab9469486c1ef88c8d8107060a1a8e0d8eeee241fa438f406e119a68369a7b",
+        "statement": "Public domain or CC0-1.0 statement in the selected PEP Copyright section."
+      },
+      "revision_url": "https://raw.githubusercontent.com/python/peps/152a687059b899e69f9e2a866c331c3cb86949e9/peps/pep-0703.rst",
+      "eligibility_evidence": "Pinned tree and file revision timestamps from original GitHub repository, each at or before cutoff.",
+      "retained_source_path_sha256": "6dab9469486c1ef88c8d8107060a1a8e0d8eeee241fa438f406e119a68369a7b",
+      "licence_notice_path_sha256": "c369ecb8f1ec8c327bd6c00e69cb7e3a2f1fefc6de1976b705692540261f24a7",
+      "capture_filename": "peps-peps_pep-0703.rst"
+    },
+    {
+      "id": "PY-02",
+      "status": "PASS",
+      "title": "PEP 779 – Criteria for supported free-threaded Python",
+      "source_url": "https://peps.python.org/pep-0779/",
+      "acquisition": {
+        "url": "https://raw.githubusercontent.com/python/peps/152a687059b899e69f9e2a866c331c3cb86949e9/peps/pep-0779.rst",
+        "final_url": "https://raw.githubusercontent.com/python/peps/152a687059b899e69f9e2a866c331c3cb86949e9/peps/pep-0779.rst",
+        "captured_at": "2026-11-15T11:22:07.416369+00:00",
+        "sha256": "8f63872c90074ae8a73ae75ad1954ac5a5ba9cbd4e1bd4f1b7733fce73faf513",
+        "size_bytes": 9071
+      },
+      "original_sha256": "8f63872c90074ae8a73ae75ad1954ac5a5ba9cbd4e1bd4f1b7733fce73faf513",
+      "retained_source_path": "originals/PY-02.txt",
+      "retained_source_sha256": "8f63872c90074ae8a73ae75ad1954ac5a5ba9cbd4e1bd4f1b7733fce73faf513",
+      "source_tree_sha": "152a687059b899e69f9e2a866c331c3cb86949e9",
+      "source_revision_at": "2025-10-06T13:57:21Z",
+      "file_revision_sha": "0f2f346145f89d68252585769deea772010d6787",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licence_notice_path": "notices/CC0-1.0.txt",
+      "allow_copy": true,
+      "allow_model_processing": true,
+      "allow_retention": true,
+      "allow_display": true,
+      "rights_limitations": "Attribution, licence notices, change indication, no endorsement; no separately licensed datasets or figures acquired.",
+      "extraction": {
+        "version": "t0-text-v1",
+        "method": "verbatim-utf8",
+        "ranges": [],
+        "preface": "PEP 779 – Criteria for supported free-threaded Python\nThomas Wouters, Matt Page, Sam Gross / Python PEP authors; historical source revision 2025-10-06T13:57:21Z.\nOriginal: https://peps.python.org/pep-0779/\nCaptured: 2026-11-15T11:22:07.416369+00:00.\nExtraction: t0-text-v1, verbatim-utf8. Complete pinned RST proposal; supported optional phase is distinct from default free-threading.\n\n",
+        "attribution": "Thomas Wouters, Matt Page, Sam Gross / Python PEP authors. PEP 779 – Criteria for supported free-threaded Python. https://peps.python.org/pep-0779/ . Licence: CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/ . Text extraction by PIB; omissions/format changes indicated; no endorsement."
+      },
+      "limitations": "Complete pinned RST proposal; supported optional phase is distinct from default free-threading.",
+      "version_id": "py-02-t0-v1",
+      "derived_sha256": "601cab955a075deb6a3188af6c253ed1bba8259b3bceb3bce7bb3aa1e794f833",
+      "size_bytes": 9898,
+      "source_date_precision": "source-file revision timestamp, not first publication",
+      "licence_evidence": {
+        "url": "https://raw.githubusercontent.com/python/peps/152a687059b899e69f9e2a866c331c3cb86949e9/peps/pep-0779.rst",
+        "sha256": "8f63872c90074ae8a73ae75ad1954ac5a5ba9cbd4e1bd4f1b7733fce73faf513",
+        "statement": "Public domain or CC0-1.0 statement in the selected PEP Copyright section."
+      },
+      "revision_url": "https://raw.githubusercontent.com/python/peps/152a687059b899e69f9e2a866c331c3cb86949e9/peps/pep-0779.rst",
+      "eligibility_evidence": "Pinned tree and file revision timestamps from original GitHub repository, each at or before cutoff.",
+      "retained_source_path_sha256": "8f63872c90074ae8a73ae75ad1954ac5a5ba9cbd4e1bd4f1b7733fce73faf513",
+      "licence_notice_path_sha256": "c369ecb8f1ec8c327bd6c00e69cb7e3a2f1fefc6de1976b705692540261f24a7",
+      "capture_filename": "peps-peps_pep-0779.rst"
+    },
+    {
+      "id": "PY-03",
+      "status": "PASS",
+      "title": "What’s New in Python 3.14 – Free-threaded improvements and supported phase",
+      "source_url": "https://docs.python.org/3.14/whatsnew/3.14.html",
+      "acquisition": {
+        "url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/Doc/whatsnew/3.14.rst",
+        "final_url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/Doc/whatsnew/3.14.rst",
+        "captured_at": "2026-11-15T11:22:07.446258+00:00",
+        "sha256": "d5a79fb4fa3f12e5bac613ca5d6e8f02d0762159ab715167bd8f0aef88571bb9",
+        "size_bytes": 130874
+      },
+      "original_sha256": "d5a79fb4fa3f12e5bac613ca5d6e8f02d0762159ab715167bd8f0aef88571bb9",
+      "retained_source_path": "originals/PY-03.txt",
+      "retained_source_sha256": "d5a79fb4fa3f12e5bac613ca5d6e8f02d0762159ab715167bd8f0aef88571bb9",
+      "source_tree_sha": "8680b18f265975e9578c2b85673b08b080bd1eaa",
+      "source_revision_at": "2025-12-30T13:03:03Z",
+      "file_revision_sha": "acd2846b9bb2b491df2c53524a525f9dc37e1f7c",
+      "licence": "PSF-2.0",
+      "licence_url": "https://docs.python.org/3.14/license.html",
+      "licence_notice_path": "notices/PSF-2.0.txt",
+      "allow_copy": true,
+      "allow_model_processing": true,
+      "allow_retention": true,
+      "allow_display": true,
+      "rights_limitations": "Attribution, licence notices, change indication, no endorsement; no separately licensed datasets or figures acquired.",
+      "extraction": {
+        "version": "t0-text-v1",
+        "method": "rst-ranges",
+        "ranges": [
+          [
+            ".. _whatsnew314-free-threaded-cpython:",
+            ".. _whatsnew314-improved-error-messages:"
+          ],
+          [
+            ".. _whatsnew314-free-threaded-now-supported:",
+            ".. _whatsnew314-jit-compiler:"
+          ]
+        ],
+        "preface": "What’s New in Python 3.14 – Free-threaded improvements and supported phase\nPython Software Foundation and contributors; historical source revision 2025-12-30T13:03:03Z.\nOriginal: https://docs.python.org/3.14/whatsnew/3.14.html\nCaptured: 2026-11-15T11:22:07.446258+00:00.\nExtraction: t0-text-v1, rst-ranges. Only the two complete free-threading sections are extracted, retaining performance and optional/default qualifications. RST cross-references are unrendered; no linked pages acquired.\n\n",
+        "attribution": "Python Software Foundation and contributors. What’s New in Python 3.14 – Free-threaded improvements and supported phase. https://docs.python.org/3.14/whatsnew/3.14.html . Licence: PSF-2.0, https://docs.python.org/3.14/license.html . Text extraction by PIB; omissions/format changes indicated; no endorsement."
+      },
+      "limitations": "Only the two complete free-threading sections are extracted, retaining performance and optional/default qualifications. RST cross-references are unrendered; no linked pages acquired.",
+      "version_id": "py-03-t0-v1",
+      "derived_sha256": "99da8554757db77c39a791112f80e018552504378daa2e2ae8dbd7e5501f4ada",
+      "size_bytes": 18243,
+      "source_date_precision": "source-file revision timestamp, not first publication",
+      "licence_evidence": {
+        "url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/LICENSE",
+        "final_url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/LICENSE",
+        "captured_at": "2026-11-15T11:22:07.773368+00:00",
+        "sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
+        "size_bytes": 13804
+      },
+      "documentation_coverage_evidence": {
+        "url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/Doc/license.rst",
+        "final_url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/Doc/license.rst",
+        "captured_at": "2026-11-15T11:22:07.967586+00:00",
+        "sha256": "c695d550b135e53e38807e76496d1db17d22c40e461d1f3f354c86188d3305dd",
+        "size_bytes": 57595
+      },
+      "revision_url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/Doc/whatsnew/3.14.rst",
+      "eligibility_evidence": "Pinned tree and file revision timestamps from original GitHub repository, each at or before cutoff.",
+      "retained_source_path_sha256": "d5a79fb4fa3f12e5bac613ca5d6e8f02d0762159ab715167bd8f0aef88571bb9",
+      "licence_notice_path_sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
+      "capture_filename": "cpython-Doc_whatsnew_3.14.rst"
+    },
+    {
+      "id": "PY-04",
+      "status": "PASS",
+      "title": "Python 3.14 – Python support for free threading",
+      "source_url": "https://docs.python.org/3.14/howto/free-threading-python.html",
+      "acquisition": {
+        "url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/Doc/howto/free-threading-python.rst",
+        "final_url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/Doc/howto/free-threading-python.rst",
+        "captured_at": "2026-11-15T11:22:07.341576+00:00",
+        "sha256": "35501a1fb89c6c44ad05d3ea4aae31a33be84b08c9322dcca1edf572c57b324a",
+        "size_bytes": 6240
+      },
+      "original_sha256": "35501a1fb89c6c44ad05d3ea4aae31a33be84b08c9322dcca1edf572c57b324a",
+      "retained_source_path": "originals/PY-04.txt",
+      "retained_source_sha256": "35501a1fb89c6c44ad05d3ea4aae31a33be84b08c9322dcca1edf572c57b324a",
+      "source_tree_sha": "8680b18f265975e9578c2b85673b08b080bd1eaa",
+      "source_revision_at": "2025-12-02T06:06:15Z",
+      "file_revision_sha": "b053c2abf0a4547ee1a1417cfa5eadc685ea72a6",
+      "licence": "PSF-2.0",
+      "licence_url": "https://docs.python.org/3.14/license.html",
+      "licence_notice_path": "notices/PSF-2.0.txt",
+      "allow_copy": true,
+      "allow_model_processing": true,
+      "allow_retention": true,
+      "allow_display": true,
+      "rights_limitations": "Attribution, licence notices, change indication, no endorsement; no separately licensed datasets or figures acquired.",
+      "extraction": {
+        "version": "t0-text-v1",
+        "method": "verbatim-utf8",
+        "ranges": [],
+        "preface": "Python 3.14 – Python support for free threading\nPython Software Foundation and contributors; historical source revision 2025-12-02T06:06:15Z.\nOriginal: https://docs.python.org/3.14/howto/free-threading-python.html\nCaptured: 2026-11-15T11:22:07.341576+00:00.\nExtraction: t0-text-v1, verbatim-utf8. Complete pinned RST HOWTO, including enabling, GIL fallback, thread safety, performance and limitations. No linked pages acquired.\n\n",
+        "attribution": "Python Software Foundation and contributors. Python 3.14 – Python support for free threading. https://docs.python.org/3.14/howto/free-threading-python.html . Licence: PSF-2.0, https://docs.python.org/3.14/license.html . Text extraction by PIB; omissions/format changes indicated; no endorsement."
+      },
+      "limitations": "Complete pinned RST HOWTO, including enabling, GIL fallback, thread safety, performance and limitations. No linked pages acquired.",
+      "version_id": "py-04-t0-v1",
+      "derived_sha256": "252e751697d2124df8133cab4343014dd4e742d36be792557e2898c1ff0e845b",
+      "size_bytes": 20798,
+      "source_date_precision": "source-file revision timestamp, not first publication",
+      "licence_evidence": {
+        "url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/LICENSE",
+        "final_url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/LICENSE",
+        "captured_at": "2026-11-15T11:22:07.773368+00:00",
+        "sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
+        "size_bytes": 13804
+      },
+      "documentation_coverage_evidence": {
+        "url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/Doc/license.rst",
+        "final_url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/Doc/license.rst",
+        "captured_at": "2026-11-15T11:22:07.967586+00:00",
+        "sha256": "c695d550b135e53e38807e76496d1db17d22c40e461d1f3f354c86188d3305dd",
+        "size_bytes": 57595
+      },
+      "revision_url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/Doc/howto/free-threading-python.rst",
+      "eligibility_evidence": "Pinned tree and file revision timestamps from original GitHub repository, each at or before cutoff.",
+      "retained_source_path_sha256": "35501a1fb89c6c44ad05d3ea4aae31a33be84b08c9322dcca1edf572c57b324a",
+      "licence_notice_path_sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
+      "capture_filename": "cpython-Doc_howto_free-threading-python.rst"
+    },
+    {
+      "id": "PY-05",
+      "status": "PASS",
+      "title": "Python 3.14 – C API extension support for free threading",
+      "source_url": "https://docs.python.org/3.14/howto/free-threading-extensions.html",
+      "acquisition": {
+        "url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/Doc/howto/free-threading-extensions.rst",
+        "final_url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/Doc/howto/free-threading-extensions.rst",
+        "captured_at": "2026-11-15T11:22:07.342575+00:00",
+        "sha256": "ff26d5b3199945c7de3a02969076ec363be06b6d328f2899948ff2d32f2491d4",
+        "size_bytes": 17677
+      },
+      "original_sha256": "ff26d5b3199945c7de3a02969076ec363be06b6d328f2899948ff2d32f2491d4",
+      "retained_source_path": "originals/PY-05.txt",
+      "retained_source_sha256": "ff26d5b3199945c7de3a02969076ec363be06b6d328f2899948ff2d32f2491d4",
+      "source_tree_sha": "8680b18f265975e9578c2b85673b08b080bd1eaa",
+      "source_revision_at": "2025-11-06T10:25:50Z",
+      "file_revision_sha": "6d5636c7c6f59ad04f2bf1374854f246b3679cc2",
+      "licence": "PSF-2.0",
+      "licence_url": "https://docs.python.org/3.14/license.html",
+      "licence_notice_path": "notices/PSF-2.0.txt",
+      "allow_copy": true,
+      "allow_model_processing": true,
+      "allow_retention": true,
+      "allow_display": true,
+      "rights_limitations": "Attribution, licence notices, change indication, no endorsement; no separately licensed datasets or figures acquired.",
+      "extraction": {
+        "version": "t0-text-v1",
+        "method": "verbatim-utf8",
+        "ranges": [],
+        "preface": "Python 3.14 – C API extension support for free threading\nPython Software Foundation and contributors; historical source revision 2025-11-06T10:25:50Z.\nOriginal: https://docs.python.org/3.14/howto/free-threading-extensions.html\nCaptured: 2026-11-15T11:22:07.342575+00:00.\nExtraction: t0-text-v1, verbatim-utf8. Complete pinned RST HOWTO. Extension compatibility declarations do not guarantee thread safety; warnings and limitations retained.\n\n",
+        "attribution": "Python Software Foundation and contributors. Python 3.14 – C API extension support for free threading. https://docs.python.org/3.14/howto/free-threading-extensions.html . Licence: PSF-2.0, https://docs.python.org/3.14/license.html . Text extraction by PIB; omissions/format changes indicated; no endorsement."
+      },
+      "limitations": "Complete pinned RST HOWTO. Extension compatibility declarations do not guarantee thread safety; warnings and limitations retained.",
+      "version_id": "py-05-t0-v1",
+      "derived_sha256": "569cc38e54ec5ec91b3faf99b99ee97ec5ec879aa980366028ccb89b6bc4c19b",
+      "size_bytes": 32261,
+      "source_date_precision": "source-file revision timestamp, not first publication",
+      "licence_evidence": {
+        "url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/LICENSE",
+        "final_url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/LICENSE",
+        "captured_at": "2026-11-15T11:22:07.773368+00:00",
+        "sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
+        "size_bytes": 13804
+      },
+      "documentation_coverage_evidence": {
+        "url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/Doc/license.rst",
+        "final_url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/Doc/license.rst",
+        "captured_at": "2026-11-15T11:22:07.967586+00:00",
+        "sha256": "c695d550b135e53e38807e76496d1db17d22c40e461d1f3f354c86188d3305dd",
+        "size_bytes": 57595
+      },
+      "revision_url": "https://raw.githubusercontent.com/python/cpython/8680b18f265975e9578c2b85673b08b080bd1eaa/Doc/howto/free-threading-extensions.rst",
+      "eligibility_evidence": "Pinned tree and file revision timestamps from original GitHub repository, each at or before cutoff.",
+      "retained_source_path_sha256": "ff26d5b3199945c7de3a02969076ec363be06b6d328f2899948ff2d32f2491d4",
+      "licence_notice_path_sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
+      "capture_filename": "cpython-Doc_howto_free-threading-extensions.rst"
+    },
+    {
+      "id": "PY-06",
+      "status": "PASS",
+      "title": "NumPy 2.3 – Thread Safety and Free-threaded Python",
+      "source_url": "https://numpy.org/doc/2.3/reference/thread_safety.html",
+      "acquisition": {
+        "url": "https://raw.githubusercontent.com/numpy/numpy/0532af47d6a815298b7841de00bdbc547104b237/doc/source/reference/thread_safety.rst",
+        "final_url": "https://raw.githubusercontent.com/numpy/numpy/0532af47d6a815298b7841de00bdbc547104b237/doc/source/reference/thread_safety.rst",
+        "captured_at": "2026-11-15T11:22:07.934309+00:00",
+        "sha256": "39773c64985c715eccea3dd738f52a5588223ecf70de2dcb5e0aeb0a8bec0401",
+        "size_bytes": 2510
+      },
+      "original_sha256": "39773c64985c715eccea3dd738f52a5588223ecf70de2dcb5e0aeb0a8bec0401",
+      "retained_source_path": "originals/PY-06.txt",
+      "retained_source_sha256": "39773c64985c715eccea3dd738f52a5588223ecf70de2dcb5e0aeb0a8bec0401",
+      "source_tree_sha": "0532af47d6a815298b7841de00bdbc547104b237",
+      "source_revision_at": "2024-08-16T16:58:23Z",
+      "file_revision_sha": "26cba7515cd06dc48b504ff92b57c44bb31857dc",
+      "licence": "BSD-3-Clause",
+      "licence_url": "https://numpy.org/doc/2.3/license.html",
+      "licence_notice_path": "notices/BSD-3-Clause.txt",
+      "allow_copy": true,
+      "allow_model_processing": true,
+      "allow_retention": true,
+      "allow_display": true,
+      "rights_limitations": "Attribution, licence notices, change indication, no endorsement; no separately licensed datasets or figures acquired.",
+      "extraction": {
+        "version": "t0-text-v1",
+        "method": "verbatim-utf8",
+        "ranges": [],
+        "preface": "NumPy 2.3 – Thread Safety and Free-threaded Python\nNumPy Developers; historical source revision 2024-08-16T16:58:23Z.\nOriginal: https://numpy.org/doc/2.3/reference/thread_safety.html\nCaptured: 2026-11-15T11:22:07.934309+00:00.\nExtraction: t0-text-v1, verbatim-utf8. Source from v2.3.0 tree; full copyright/disclaimer retained. Experimental support, shared mutable array data races and object-dtype caveats retained.\n\n",
+        "attribution": "NumPy Developers. NumPy 2.3 – Thread Safety and Free-threaded Python. https://numpy.org/doc/2.3/reference/thread_safety.html . Licence: BSD-3-Clause, https://numpy.org/doc/2.3/license.html . Text extraction by PIB; omissions/format changes indicated; no endorsement."
+      },
+      "limitations": "Source from v2.3.0 tree; full copyright/disclaimer retained. Experimental support, shared mutable array data races and object-dtype caveats retained.",
+      "version_id": "py-06-t0-v1",
+      "derived_sha256": "2a9a6759a01b88ed7dd1906be699c84746c5ef5e2f65bcf822cf6a920164d932",
+      "size_bytes": 4766,
+      "source_date_precision": "source-file revision timestamp, not first publication",
+      "licence_evidence": {
+        "url": "https://raw.githubusercontent.com/numpy/numpy/0532af47d6a815298b7841de00bdbc547104b237/LICENSE.txt",
+        "final_url": "https://raw.githubusercontent.com/numpy/numpy/0532af47d6a815298b7841de00bdbc547104b237/LICENSE.txt",
+        "captured_at": "2026-11-15T11:22:07.967586+00:00",
+        "sha256": "1be1df33863f97a7bc1c4d67980bd6c69c9a6fef0a5ee76e6ad6cb91e56e8491",
+        "size_bytes": 1543
+      },
+      "revision_url": "https://raw.githubusercontent.com/numpy/numpy/0532af47d6a815298b7841de00bdbc547104b237/doc/source/reference/thread_safety.rst",
+      "eligibility_evidence": "Pinned tree and file revision timestamps from original GitHub repository, each at or before cutoff.",
+      "retained_source_path_sha256": "39773c64985c715eccea3dd738f52a5588223ecf70de2dcb5e0aeb0a8bec0401",
+      "licence_notice_path_sha256": "1be1df33863f97a7bc1c4d67980bd6c69c9a6fef0a5ee76e6ad6cb91e56e8491",
+      "capture_filename": "numpy-doc_source_reference_thread_safety.rst"
+    }
+  ],
+  "release_sha256": "5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4"
+}

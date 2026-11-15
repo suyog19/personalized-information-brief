@@ -1,0 +1,23 @@
+{
+  "allow_display": true,
+  "allow_model_processing": true,
+  "asset_sha256": "4b655b23e87bf90af18e84d72775b63ee3b8ac968dd581de53168e193e15ad7d",
+  "attribution": "Joel Becker, Nate Rush, Elizabeth Barnes, David Rein. Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity. https://arxiv.org/abs/2507.09089v2 . Licence: CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/ . Text extraction by PIB; omissions/format changes indicated; no endorsement.",
+  "captured_at": "2026-11-15T11:22:09.173094Z",
+  "content_type": "text/plain",
+  "date_note": "Historical version eligible by 2025-12-31T23:59:59Z; source revision 2025-07-25T00:43:07Z. Actual capture 2026-11-15T11:22:09.173094+00:00; replay is not original retrieval in 2025.",
+  "document_id": "ai-05",
+  "effective_at": null,
+  "expires_at": "2027-12-31T23:59:59Z",
+  "kind": "authorized_excerpt",
+  "original_url": "https://arxiv.org/abs/2507.09089v2",
+  "published_at": "2025-07-25T00:43:07Z",
+  "publisher": "Joel Becker, Nate Rush, Elizabeth Barnes, David Rein",
+  "rights_basis": "CC-BY-4.0: copying, modification, retention, model inference processing and attributed excerpt display permitted under the linked licence; preserve notices. Local replay expires 2027-12-31; licence itself is not asserted to expire.",
+  "size_bytes": 56783,
+  "status": "eligible",
+  "supersedes": null,
+  "tags": [],
+  "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+  "version_id": "ai-05-t0-v1"
+}

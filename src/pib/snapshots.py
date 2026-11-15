@@ -72,7 +72,7 @@ class SnapshotDocument(Contract):
 class SnapshotRelease(Contract):
     version: Literal["snapshot-library-v0.1"] = "snapshot-library-v0.1"
     retrieval_version: Literal["snapshot-lexical-v0.1"] = "snapshot-lexical-v0.1"
-    documents: tuple[SnapshotDocument, ...] = Field(min_length=1, max_length=10)
+    documents: tuple[SnapshotDocument, ...] = Field(min_length=1, max_length=30)
 
     @model_validator(mode="after")
     def membership(self) -> "SnapshotRelease":

@@ -1,6 +1,11 @@
 # Preserve exact bytes for the new dated atlas closure only.
 # Preserve the reviewed #193 fixture and append-only import migration on every host.
 /src/pib/demo_fixtures/users-v1.json -text
+# #194 frozen release, permitted source components and provenance are byte-exact.
+/evals/capstone-demo/t0/** -text
+# Captured arXiv formatting and RST heading underlines are original source bytes.
+/evals/capstone-demo/t0/originals/*.html whitespace=-blank-at-eol
+/evals/capstone-demo/t0/originals/PY-03.txt conflict-marker-size=1000
 /migrations/0062_reviewed_demo_fixtures.sql -text
 /.gitattributes -text
 /.github/workflows/atlas-closure-checks.yml -text

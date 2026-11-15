@@ -1,0 +1,23 @@
+{
+  "allow_display": true,
+  "allow_model_processing": true,
+  "asset_sha256": "0f6e8c90f2339d488b797bafc50ba00e979f4725c28d3fca670d6d38122b9229",
+  "attribution": "GitHub Docs contributors. GitHub Docs – Review AI-generated code. https://docs.github.com/en/copilot/tutorials/review-ai-generated-code . Licence: CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/ . Text extraction by PIB; omissions/format changes indicated; no endorsement.",
+  "captured_at": "2026-11-15T11:22:08.391232Z",
+  "content_type": "text/plain",
+  "date_note": "Historical version eligible by 2025-12-31T23:59:59Z; source revision 2025-10-29T18:30:03Z. Actual capture 2026-11-15T11:22:08.391232+00:00; replay is not original retrieval in 2025.",
+  "document_id": "ai-03",
+  "effective_at": null,
+  "expires_at": "2027-12-31T23:59:59Z",
+  "kind": "authorized_excerpt",
+  "original_url": "https://docs.github.com/en/copilot/tutorials/review-ai-generated-code",
+  "published_at": "2025-10-29T18:30:03Z",
+  "publisher": "GitHub Docs contributors",
+  "rights_basis": "CC-BY-4.0: copying, modification, retention, model inference processing and attributed excerpt display permitted under the linked licence; preserve notices. Local replay expires 2027-12-31; licence itself is not asserted to expire.",
+  "size_bytes": 27932,
+  "status": "eligible",
+  "supersedes": null,
+  "tags": [],
+  "title": "GitHub Docs – Review AI-generated code",
+  "version_id": "ai-03-t0-v1"
+}

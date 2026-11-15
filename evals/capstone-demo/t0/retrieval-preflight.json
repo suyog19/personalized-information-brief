@@ -1,0 +1,1020 @@
+{
+  "version": "t0-retrieval-preflight-v1",
+  "release_sha256": "5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4",
+  "kind": "deterministic engineering observations; profiles are test context only, never passed to search",
+  "results": [
+    {
+      "profile_context": "user1",
+      "query": "What does SWE-bench measure about software issue resolution?",
+      "status": "OK",
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-02-t0-v1",
+          "title": "SWE-bench datasets – Verified definition in project guide",
+          "published_at": "2025-05-07T00:24:58+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-02-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-01-t0-v1",
+          "title": "SWE-bench – Original benchmark definition and project README",
+          "published_at": "2025-12-01T18:31:12+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-05-t0-v1",
+          "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+          "published_at": "2025-07-25T00:43:07+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-07-t0-v1",
+          "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
+          "published_at": "2025-02-06T15:17:46+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-07-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-05-t0-v1",
+          "title": "Python 3.14 – C API extension support for free threading",
+          "published_at": "2025-11-06T10:25:50+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-06-t0-v1",
+          "title": "NumPy 2.3 – Thread Safety and Free-threaded Python",
+          "published_at": "2024-08-16T16:58:23+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-06-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        }
+      ],
+      "document_ids": [
+        "ai-02",
+        "ai-01",
+        "ai-05",
+        "py-01",
+        "ai-07",
+        "py-05",
+        "py-06"
+      ]
+    },
+    {
+      "profile_context": "user2",
+      "query": "How should I review AI-generated code for vulnerabilities and maintainability?",
+      "status": "OK",
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-03-t0-v1",
+          "title": "GitHub Docs – Review AI-generated code",
+          "published_at": "2025-10-29T18:30:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-07-t0-v1",
+          "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
+          "published_at": "2025-02-06T15:17:46+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-07-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-05-t0-v1",
+          "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+          "published_at": "2025-07-25T00:43:07+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-05-t0-v1",
+          "title": "Python 3.14 – C API extension support for free threading",
+          "published_at": "2025-11-06T10:25:50+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-02-t0-v1",
+          "title": "PEP 779 – Criteria for supported free-threaded Python",
+          "published_at": "2025-10-06T13:57:21+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-02-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-04-t0-v1",
+          "title": "Python 3.14 – Python support for free threading",
+          "published_at": "2025-12-02T06:06:15+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-04-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        }
+      ],
+      "document_ids": [
+        "ai-03",
+        "ai-07",
+        "ai-05",
+        "py-01",
+        "py-05",
+        "py-02",
+        "py-04"
+      ]
+    },
+    {
+      "profile_context": "user3",
+      "query": "Compare benchmark solvability with experienced developer productivity in the randomized trial.",
+      "status": "OK",
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-05-t0-v1",
+          "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+          "published_at": "2025-07-25T00:43:07+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-01-t0-v1",
+          "title": "SWE-bench – Original benchmark definition and project README",
+          "published_at": "2025-12-01T18:31:12+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-02-t0-v1",
+          "title": "SWE-bench datasets – Verified definition in project guide",
+          "published_at": "2025-05-07T00:24:58+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-02-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-07-t0-v1",
+          "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
+          "published_at": "2025-02-06T15:17:46+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-07-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-04-t0-v1",
+          "title": "Python 3.14 – Python support for free threading",
+          "published_at": "2025-12-02T06:06:15+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-04-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-03-t0-v1",
+          "title": "GitHub Docs – Review AI-generated code",
+          "published_at": "2025-10-29T18:30:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        }
+      ],
+      "document_ids": [
+        "ai-05",
+        "ai-01",
+        "ai-02",
+        "py-01",
+        "ai-07",
+        "py-04",
+        "ai-03"
+      ]
+    },
+    {
+      "profile_context": "user4",
+      "query": "Can Python 3.14 run threads without the GIL by default?",
+      "status": "OK",
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-04-t0-v1",
+          "title": "Python 3.14 – Python support for free threading",
+          "published_at": "2025-12-02T06:06:15+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-04-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-05-t0-v1",
+          "title": "Python 3.14 – C API extension support for free threading",
+          "published_at": "2025-11-06T10:25:50+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-03-t0-v1",
+          "title": "What’s New in Python 3.14 – Free-threaded improvements and supported phase",
+          "published_at": "2025-12-30T13:03:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-02-t0-v1",
+          "title": "PEP 779 – Criteria for supported free-threaded Python",
+          "published_at": "2025-10-06T13:57:21+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-02-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-06-t0-v1",
+          "title": "NumPy 2.3 – Thread Safety and Free-threaded Python",
+          "published_at": "2024-08-16T16:58:23+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-06-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-07-t0-v1",
+          "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
+          "published_at": "2025-02-06T15:17:46+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-07-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        }
+      ],
+      "document_ids": [
+        "py-04",
+        "py-05",
+        "py-03",
+        "py-01",
+        "py-02",
+        "py-06",
+        "ai-07"
+      ]
+    },
+    {
+      "profile_context": "user5",
+      "query": "What must my C extensions do for free-threaded Python and thread safety?",
+      "status": "OK",
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-05-t0-v1",
+          "title": "Python 3.14 – C API extension support for free threading",
+          "published_at": "2025-11-06T10:25:50+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-06-t0-v1",
+          "title": "NumPy 2.3 – Thread Safety and Free-threaded Python",
+          "published_at": "2024-08-16T16:58:23+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-06-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-04-t0-v1",
+          "title": "Python 3.14 – Python support for free threading",
+          "published_at": "2025-12-02T06:06:15+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-04-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-02-t0-v1",
+          "title": "PEP 779 – Criteria for supported free-threaded Python",
+          "published_at": "2025-10-06T13:57:21+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-02-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-03-t0-v1",
+          "title": "What’s New in Python 3.14 – Free-threaded improvements and supported phase",
+          "published_at": "2025-12-30T13:03:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-07-t0-v1",
+          "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
+          "published_at": "2025-02-06T15:17:46+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-07-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        }
+      ],
+      "document_ids": [
+        "py-05",
+        "py-06",
+        "py-01",
+        "py-04",
+        "py-02",
+        "py-03",
+        "ai-07"
+      ]
+    },
+    {
+      "profile_context": "user6",
+      "query": "What are the free-threading performance tradeoffs and NumPy object array data races?",
+      "status": "OK",
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-06-t0-v1",
+          "title": "NumPy 2.3 – Thread Safety and Free-threaded Python",
+          "published_at": "2024-08-16T16:58:23+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-06-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-05-t0-v1",
+          "title": "Python 3.14 – C API extension support for free threading",
+          "published_at": "2025-11-06T10:25:50+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-04-t0-v1",
+          "title": "Python 3.14 – Python support for free threading",
+          "published_at": "2025-12-02T06:06:15+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-04-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-03-t0-v1",
+          "title": "What’s New in Python 3.14 – Free-threaded improvements and supported phase",
+          "published_at": "2025-12-30T13:03:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-02-t0-v1",
+          "title": "PEP 779 – Criteria for supported free-threaded Python",
+          "published_at": "2025-10-06T13:57:21+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-02-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-03-t0-v1",
+          "title": "GitHub Docs – Review AI-generated code",
+          "published_at": "2025-10-29T18:30:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        }
+      ],
+      "document_ids": [
+        "py-06",
+        "py-01",
+        "py-05",
+        "py-04",
+        "py-03",
+        "py-02",
+        "ai-03"
+      ]
+    },
+    {
+      "profile_context": "user7",
+      "query": "Who won the India South Africa cricket final in 2024?",
+      "status": "OK",
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-05-t0-v1",
+          "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+          "published_at": "2025-07-25T00:43:07+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-02-t0-v1",
+          "title": "PEP 779 – Criteria for supported free-threaded Python",
+          "published_at": "2025-10-06T13:57:21+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-02-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-07-t0-v1",
+          "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
+          "published_at": "2025-02-06T15:17:46+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-07-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-06-t0-v1",
+          "title": "NumPy 2.3 – Thread Safety and Free-threaded Python",
+          "published_at": "2024-08-16T16:58:23+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-06-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-03-t0-v1",
+          "title": "What’s New in Python 3.14 – Free-threaded improvements and supported phase",
+          "published_at": "2025-12-30T13:03:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-04-t0-v1",
+          "title": "Python 3.14 – Python support for free threading",
+          "published_at": "2025-12-02T06:06:15+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-04-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        }
+      ],
+      "document_ids": [
+        "ai-05",
+        "py-02",
+        "ai-07",
+        "py-01",
+        "py-06",
+        "py-03",
+        "py-04"
+      ]
+    },
+    {
+      "profile_context": "user8",
+      "query": "Compare the India Australia ODI final with the India England T20 semifinal.",
+      "status": "OK",
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-02-t0-v1",
+          "title": "PEP 779 – Criteria for supported free-threaded Python",
+          "published_at": "2025-10-06T13:57:21+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-02-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-05-t0-v1",
+          "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+          "published_at": "2025-07-25T00:43:07+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-07-t0-v1",
+          "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
+          "published_at": "2025-02-06T15:17:46+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-07-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        }
+      ],
+      "document_ids": [
+        "py-01",
+        "py-02",
+        "ai-05",
+        "ai-07"
+      ]
+    },
+    {
+      "profile_context": "user9",
+      "query": "What were the innings totals and legal-ball counts in the women?s World Cup semifinals?",
+      "status": "OK",
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-05-t0-v1",
+          "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+          "published_at": "2025-07-25T00:43:07+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-07-t0-v1",
+          "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
+          "published_at": "2025-02-06T15:17:46+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-07-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-03-t0-v1",
+          "title": "GitHub Docs – Review AI-generated code",
+          "published_at": "2025-10-29T18:30:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-03-t0-v1",
+          "title": "What’s New in Python 3.14 – Free-threaded improvements and supported phase",
+          "published_at": "2025-12-30T13:03:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-04-t0-v1",
+          "title": "Python 3.14 – Python support for free threading",
+          "published_at": "2025-12-02T06:06:15+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-04-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-05-t0-v1",
+          "title": "Python 3.14 – C API extension support for free threading",
+          "published_at": "2025-11-06T10:25:50+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        }
+      ],
+      "document_ids": [
+        "py-01",
+        "ai-05",
+        "ai-07",
+        "ai-03",
+        "py-03",
+        "py-04",
+        "py-05"
+      ]
+    },
+    {
+      "profile_context": "user10",
+      "query": "Compare Python concurrency and AI coding productivity evidence.",
+      "status": "OK",
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-05-t0-v1",
+          "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+          "published_at": "2025-07-25T00:43:07+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-07-t0-v1",
+          "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
+          "published_at": "2025-02-06T15:17:46+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-07-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-03-t0-v1",
+          "title": "GitHub Docs – Review AI-generated code",
+          "published_at": "2025-10-29T18:30:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-04-t0-v1",
+          "title": "Python 3.14 – Python support for free threading",
+          "published_at": "2025-12-02T06:06:15+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-04-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-02-t0-v1",
+          "title": "PEP 779 – Criteria for supported free-threaded Python",
+          "published_at": "2025-10-06T13:57:21+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-02-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-03-t0-v1",
+          "title": "What’s New in Python 3.14 – Free-threaded improvements and supported phase",
+          "published_at": "2025-12-30T13:03:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        }
+      ],
+      "document_ids": [
+        "ai-05",
+        "ai-07",
+        "ai-03",
+        "py-01",
+        "py-04",
+        "py-02",
+        "py-03"
+      ]
+    },
+    {
+      "profile_context": "unrelated",
+      "query": "glaciovolcanic volcanology",
+      "status": "OK",
+      "candidates": [],
+      "document_ids": []
+    },
+    {
+      "profile_context": "cricket-exact",
+      "query": "Cricsheet cricket Wolvaardt Rodrigues",
+      "status": "OK",
+      "candidates": [],
+      "document_ids": []
+    },
+    {
+      "profile_context": "future-python",
+      "query": "https://docs.python.org/3.15/whatsnew/3.15.html",
+      "status": "OK",
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-03-t0-v1",
+          "title": "What’s New in Python 3.14 – Free-threaded improvements and supported phase",
+          "published_at": "2025-12-30T13:03:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-04-t0-v1",
+          "title": "Python 3.14 – Python support for free threading",
+          "published_at": "2025-12-02T06:06:15+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-04-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-05-t0-v1",
+          "title": "Python 3.14 – C API extension support for free threading",
+          "published_at": "2025-11-06T10:25:50+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-06-t0-v1",
+          "title": "NumPy 2.3 – Thread Safety and Free-threaded Python",
+          "published_at": "2024-08-16T16:58:23+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-06-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-02-t0-v1",
+          "title": "PEP 779 – Criteria for supported free-threaded Python",
+          "published_at": "2025-10-06T13:57:21+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-02-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-07-t0-v1",
+          "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
+          "published_at": "2025-02-06T15:17:46+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-07-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-03-t0-v1",
+          "title": "GitHub Docs – Review AI-generated code",
+          "published_at": "2025-10-29T18:30:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        }
+      ],
+      "document_ids": [
+        "py-03",
+        "py-04",
+        "py-05",
+        "py-06",
+        "py-02",
+        "ai-07",
+        "ai-03"
+      ]
+    },
+    {
+      "profile_context": "future-metr",
+      "query": "https://metr.org/blog/2026-02-24-uplift-update/",
+      "status": "OK",
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-05-t0-v1",
+          "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+          "published_at": "2025-07-25T00:43:07+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-07-t0-v1",
+          "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
+          "published_at": "2025-02-06T15:17:46+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-07-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/ai-03-t0-v1",
+          "title": "GitHub Docs – Review AI-generated code",
+          "published_at": "2025-10-29T18:30:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-02-t0-v1",
+          "title": "PEP 779 – Criteria for supported free-threaded Python",
+          "published_at": "2025-10-06T13:57:21+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-02-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-03-t0-v1",
+          "title": "What’s New in Python 3.14 – Free-threaded improvements and supported phase",
+          "published_at": "2025-12-30T13:03:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4/documents/py-04-t0-v1",
+          "title": "Python 3.14 – Python support for free threading",
+          "published_at": "2025-12-02T06:06:15+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-04-t0-v1",
+          "source_rights_expires_at": "2026-11-16T11:29:15.479633Z"
+        }
+      ],
+      "document_ids": [
+        "ai-05",
+        "py-01",
+        "ai-07",
+        "ai-03",
+        "py-02",
+        "py-03",
+        "py-04"
+      ]
+    }
+  ]
+}
