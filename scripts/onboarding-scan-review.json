@@ -111,6 +111,14 @@
     "evals/capstone-demo/t0/assets/fb3655d82f40aa7c5a680e87b7d2b486ef6856da2b69d701e0b75ca11a29d804.txt": {
       "raw_sha256": "fb3655d82f40aa7c5a680e87b7d2b486ef6856da2b69d701e0b75ca11a29d804",
       "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/originals/AI-04-t0-v2.md": {
+      "raw_sha256": "a712fa7485f693a1911b3fdb4ca6d70bcb2f96bc2de52337c0ccb6dfdfb55805",
+      "reason": "Issue #194 owner-revised T0. Exact licensed pinned upstream GitHub Docs Markdown/extract; relative references belong to upstream, not this checkout. No includes are resolved; credential checks remain active."
+    },
+    "evals/capstone-demo/t0/assets/34352b5d8aaa2a4cd55147d0a7768d6d3448c0cbf8ed5c81cb9d0b1c3d2d746a.txt": {
+      "raw_sha256": "34352b5d8aaa2a4cd55147d0a7768d6d3448c0cbf8ed5c81cb9d0b1c3d2d746a",
+      "reason": "Issue #194 owner-revised T0. Exact licensed pinned upstream GitHub Docs Markdown/extract; relative references belong to upstream, not this checkout. No includes are resolved; credential checks remain active."
     }
   },
   "non_secret_patterns": [

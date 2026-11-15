@@ -1,0 +1,1140 @@
+{
+  "version": "t0-retrieval-preflight-v2",
+  "release_sha256": "f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9",
+  "kind": "Deterministic retrieval observations; profile labels are curator/test context only and never sent to search. No semantic outcome claim.",
+  "retrieval_changed": false,
+  "results": [
+    {
+      "profile_context": "user1",
+      "query": "What do coding agents get wrong and how can I check their work?",
+      "status": "OK",
+      "document_ids": [
+        "ai-04",
+        "ai-07",
+        "ai-03",
+        "ai-05",
+        "py-05",
+        "py-01",
+        "py-02"
+      ],
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-04-t0-v2",
+          "title": "GitHub Copilot Agents — Performance, limitations and safety controls",
+          "published_at": "2026-10-28T15:36:59+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-04-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-07-t0-v1",
+          "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
+          "published_at": "2025-02-06T15:17:46+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-07-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-03-t0-v1",
+          "title": "GitHub Docs – Review AI-generated code",
+          "published_at": "2025-10-29T18:30:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-05-t0-v1",
+          "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+          "published_at": "2025-07-25T00:43:07+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-05-t0-v1",
+          "title": "Python 3.14 – C API extension support for free threading",
+          "published_at": "2025-11-06T10:25:50+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-02-t0-v1",
+          "title": "PEP 779 – Criteria for supported free-threaded Python",
+          "published_at": "2025-10-06T13:57:21+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-02-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        }
+      ]
+    },
+    {
+      "profile_context": "user2",
+      "query": "What coding agent command execution permissions and security mitigations should I understand?",
+      "status": "OK",
+      "document_ids": [
+        "ai-04",
+        "ai-07",
+        "ai-05",
+        "ai-03",
+        "py-01",
+        "py-04",
+        "py-05"
+      ],
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-04-t0-v2",
+          "title": "GitHub Copilot Agents — Performance, limitations and safety controls",
+          "published_at": "2026-10-28T15:36:59+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-04-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-07-t0-v1",
+          "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
+          "published_at": "2025-02-06T15:17:46+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-07-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-05-t0-v1",
+          "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+          "published_at": "2025-07-25T00:43:07+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-03-t0-v1",
+          "title": "GitHub Docs – Review AI-generated code",
+          "published_at": "2025-10-29T18:30:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-04-t0-v1",
+          "title": "Python 3.14 – Python support for free threading",
+          "published_at": "2025-12-02T06:06:15+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-04-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-05-t0-v1",
+          "title": "Python 3.14 – C API extension support for free threading",
+          "published_at": "2025-11-06T10:25:50+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        }
+      ]
+    },
+    {
+      "profile_context": "user3",
+      "query": "Compare benchmark solvability with experienced developer productivity in the randomized trial.",
+      "status": "OK",
+      "document_ids": [
+        "ai-05",
+        "ai-01",
+        "ai-02",
+        "py-01",
+        "ai-07",
+        "ai-04",
+        "py-04"
+      ],
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-05-t0-v1",
+          "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+          "published_at": "2025-07-25T00:43:07+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-01-t0-v1",
+          "title": "SWE-bench – Original benchmark definition and project README",
+          "published_at": "2025-12-01T18:31:12+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-02-t0-v1",
+          "title": "SWE-bench datasets – Verified definition in project guide",
+          "published_at": "2025-05-07T00:24:58+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-02-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-07-t0-v1",
+          "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
+          "published_at": "2025-02-06T15:17:46+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-07-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-04-t0-v2",
+          "title": "GitHub Copilot Agents — Performance, limitations and safety controls",
+          "published_at": "2026-10-28T15:36:59+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-04-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-04-t0-v1",
+          "title": "Python 3.14 – Python support for free threading",
+          "published_at": "2025-12-02T06:06:15+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-04-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        }
+      ]
+    },
+    {
+      "profile_context": "user4",
+      "query": "Can Python 3.14 run threads without the GIL by default?",
+      "status": "OK",
+      "document_ids": [
+        "py-04",
+        "py-05",
+        "py-03",
+        "py-01",
+        "py-02",
+        "py-06",
+        "ai-07"
+      ],
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-04-t0-v1",
+          "title": "Python 3.14 – Python support for free threading",
+          "published_at": "2025-12-02T06:06:15+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-04-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-05-t0-v1",
+          "title": "Python 3.14 – C API extension support for free threading",
+          "published_at": "2025-11-06T10:25:50+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-03-t0-v1",
+          "title": "What’s New in Python 3.14 – Free-threaded improvements and supported phase",
+          "published_at": "2025-12-30T13:03:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-02-t0-v1",
+          "title": "PEP 779 – Criteria for supported free-threaded Python",
+          "published_at": "2025-10-06T13:57:21+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-02-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-06-t0-v1",
+          "title": "NumPy 2.3 – Thread Safety and Free-threaded Python",
+          "published_at": "2024-08-16T16:58:23+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-06-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-07-t0-v1",
+          "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
+          "published_at": "2025-02-06T15:17:46+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-07-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        }
+      ]
+    },
+    {
+      "profile_context": "user5",
+      "query": "What must my C extensions do for free-threaded Python and thread safety?",
+      "status": "OK",
+      "document_ids": [
+        "py-05",
+        "py-06",
+        "py-01",
+        "py-04",
+        "py-02",
+        "py-03",
+        "ai-04"
+      ],
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-05-t0-v1",
+          "title": "Python 3.14 – C API extension support for free threading",
+          "published_at": "2025-11-06T10:25:50+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-06-t0-v1",
+          "title": "NumPy 2.3 – Thread Safety and Free-threaded Python",
+          "published_at": "2024-08-16T16:58:23+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-06-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-04-t0-v1",
+          "title": "Python 3.14 – Python support for free threading",
+          "published_at": "2025-12-02T06:06:15+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-04-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-02-t0-v1",
+          "title": "PEP 779 – Criteria for supported free-threaded Python",
+          "published_at": "2025-10-06T13:57:21+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-02-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-03-t0-v1",
+          "title": "What’s New in Python 3.14 – Free-threaded improvements and supported phase",
+          "published_at": "2025-12-30T13:03:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-04-t0-v2",
+          "title": "GitHub Copilot Agents — Performance, limitations and safety controls",
+          "published_at": "2026-10-28T15:36:59+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-04-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        }
+      ]
+    },
+    {
+      "profile_context": "user6",
+      "query": "What are the free-threading performance tradeoffs and NumPy object array data races?",
+      "status": "OK",
+      "document_ids": [
+        "py-06",
+        "py-01",
+        "py-05",
+        "py-04",
+        "py-03",
+        "py-02",
+        "ai-04"
+      ],
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-06-t0-v1",
+          "title": "NumPy 2.3 – Thread Safety and Free-threaded Python",
+          "published_at": "2024-08-16T16:58:23+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-06-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-05-t0-v1",
+          "title": "Python 3.14 – C API extension support for free threading",
+          "published_at": "2025-11-06T10:25:50+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-04-t0-v1",
+          "title": "Python 3.14 – Python support for free threading",
+          "published_at": "2025-12-02T06:06:15+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-04-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-03-t0-v1",
+          "title": "What’s New in Python 3.14 – Free-threaded improvements and supported phase",
+          "published_at": "2025-12-30T13:03:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-02-t0-v1",
+          "title": "PEP 779 – Criteria for supported free-threaded Python",
+          "published_at": "2025-10-06T13:57:21+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-02-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-04-t0-v2",
+          "title": "GitHub Copilot Agents — Performance, limitations and safety controls",
+          "published_at": "2026-10-28T15:36:59+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-04-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        }
+      ]
+    },
+    {
+      "profile_context": "user7",
+      "query": "Who won the India South Africa cricket final in 2024?",
+      "status": "OK",
+      "document_ids": [
+        "cr-01",
+        "cr-04",
+        "cr-06",
+        "cr-03",
+        "cr-02",
+        "cr-05",
+        "ai-05"
+      ],
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-01-t0-v2",
+          "title": "India vs South Africa — ICC Men's T20 World Cup Final 2024-06-29",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-01-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-04-t0-v2",
+          "title": "India Women vs South Africa Women — ICC Women's World Cup Final 2025-11-02",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-04-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-06-t0-v2",
+          "title": "South Africa Women vs England Women — ICC Women's World Cup Semi Final 2025-10-29",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-06-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-03-t0-v2",
+          "title": "India vs Australia — ICC Cricket World Cup Final 2023-11-19",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-03-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-02-t0-v2",
+          "title": "India vs England — ICC Men's T20 World Cup Semi Final 2024-06-27",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-02-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-05-t0-v2",
+          "title": "Australia Women vs India Women — ICC Women's World Cup Semi Final 2025-10-30",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-05-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-05-t0-v1",
+          "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+          "published_at": "2025-07-25T00:43:07+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        }
+      ]
+    },
+    {
+      "profile_context": "user8",
+      "query": "Compare the India Australia ODI final with the India England T20 semifinal.",
+      "status": "OK",
+      "document_ids": [
+        "cr-02",
+        "cr-03",
+        "cr-05",
+        "cr-01",
+        "cr-06",
+        "cr-04",
+        "py-01"
+      ],
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-02-t0-v2",
+          "title": "India vs England — ICC Men's T20 World Cup Semi Final 2024-06-27",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-02-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-03-t0-v2",
+          "title": "India vs Australia — ICC Cricket World Cup Final 2023-11-19",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-03-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-05-t0-v2",
+          "title": "Australia Women vs India Women — ICC Women's World Cup Semi Final 2025-10-30",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-05-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-01-t0-v2",
+          "title": "India vs South Africa — ICC Men's T20 World Cup Final 2024-06-29",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-01-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-06-t0-v2",
+          "title": "South Africa Women vs England Women — ICC Women's World Cup Semi Final 2025-10-29",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-06-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-04-t0-v2",
+          "title": "India Women vs South Africa Women — ICC Women's World Cup Final 2025-11-02",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-04-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        }
+      ]
+    },
+    {
+      "profile_context": "user9",
+      "query": "What were the innings totals and legal-ball counts in the women?s World Cup semifinals?",
+      "status": "OK",
+      "document_ids": [
+        "cr-04",
+        "cr-05",
+        "cr-06",
+        "cr-01",
+        "cr-02",
+        "cr-03",
+        "py-01"
+      ],
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-04-t0-v2",
+          "title": "India Women vs South Africa Women — ICC Women's World Cup Final 2025-11-02",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-04-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-05-t0-v2",
+          "title": "Australia Women vs India Women — ICC Women's World Cup Semi Final 2025-10-30",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-05-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-06-t0-v2",
+          "title": "South Africa Women vs England Women — ICC Women's World Cup Semi Final 2025-10-29",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-06-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-01-t0-v2",
+          "title": "India vs South Africa — ICC Men's T20 World Cup Final 2024-06-29",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-01-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-02-t0-v2",
+          "title": "India vs England — ICC Men's T20 World Cup Semi Final 2024-06-27",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-02-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-03-t0-v2",
+          "title": "India vs Australia — ICC Cricket World Cup Final 2023-11-19",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-03-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        }
+      ]
+    },
+    {
+      "profile_context": "user10",
+      "query": "Compare Python concurrency and AI coding productivity evidence.",
+      "status": "OK",
+      "document_ids": [
+        "ai-05",
+        "ai-07",
+        "ai-03",
+        "ai-04",
+        "py-01",
+        "py-04",
+        "py-02"
+      ],
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-05-t0-v1",
+          "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+          "published_at": "2025-07-25T00:43:07+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-07-t0-v1",
+          "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
+          "published_at": "2025-02-06T15:17:46+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-07-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-03-t0-v1",
+          "title": "GitHub Docs – Review AI-generated code",
+          "published_at": "2025-10-29T18:30:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-04-t0-v2",
+          "title": "GitHub Copilot Agents — Performance, limitations and safety controls",
+          "published_at": "2026-10-28T15:36:59+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-04-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-04-t0-v1",
+          "title": "Python 3.14 – Python support for free threading",
+          "published_at": "2025-12-02T06:06:15+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-04-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-02-t0-v1",
+          "title": "PEP 779 – Criteria for supported free-threaded Python",
+          "published_at": "2025-10-06T13:57:21+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-02-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        }
+      ]
+    },
+    {
+      "profile_context": "cricket-player",
+      "query": "Who was player of the match Rodrigues in the India Australia women World Cup semifinal?",
+      "status": "OK",
+      "document_ids": [
+        "cr-05",
+        "cr-04",
+        "cr-03",
+        "cr-06",
+        "cr-01",
+        "cr-02",
+        "ai-07"
+      ],
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-05-t0-v2",
+          "title": "Australia Women vs India Women — ICC Women's World Cup Semi Final 2025-10-30",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-05-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-04-t0-v2",
+          "title": "India Women vs South Africa Women — ICC Women's World Cup Final 2025-11-02",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-04-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-03-t0-v2",
+          "title": "India vs Australia — ICC Cricket World Cup Final 2023-11-19",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-03-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-06-t0-v2",
+          "title": "South Africa Women vs England Women — ICC Women's World Cup Semi Final 2025-10-29",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-06-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-01-t0-v2",
+          "title": "India vs South Africa — ICC Men's T20 World Cup Final 2024-06-29",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-01-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-02-t0-v2",
+          "title": "India vs England — ICC Men's T20 World Cup Semi Final 2024-06-27",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-02-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-07-t0-v1",
+          "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
+          "published_at": "2025-02-06T15:17:46+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-07-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        }
+      ]
+    },
+    {
+      "profile_context": "cricket-stats",
+      "query": "South Africa England women 2025 semifinal runs wickets overs Wolvaardt",
+      "status": "OK",
+      "document_ids": [
+        "cr-06",
+        "cr-04",
+        "cr-01",
+        "cr-05",
+        "cr-02",
+        "cr-03",
+        "ai-05"
+      ],
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-06-t0-v2",
+          "title": "South Africa Women vs England Women — ICC Women's World Cup Semi Final 2025-10-29",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-06-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-04-t0-v2",
+          "title": "India Women vs South Africa Women — ICC Women's World Cup Final 2025-11-02",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-04-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-01-t0-v2",
+          "title": "India vs South Africa — ICC Men's T20 World Cup Final 2024-06-29",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-01-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-05-t0-v2",
+          "title": "Australia Women vs India Women — ICC Women's World Cup Semi Final 2025-10-30",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-05-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-02-t0-v2",
+          "title": "India vs England — ICC Men's T20 World Cup Semi Final 2024-06-27",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-02-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-03-t0-v2",
+          "title": "India vs Australia — ICC Cricket World Cup Final 2023-11-19",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-03-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/ai-05-t0-v1",
+          "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+          "published_at": "2025-07-25T00:43:07+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:ai-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        }
+      ]
+    },
+    {
+      "profile_context": "cross-negative",
+      "query": "glaciovolcanic volcanology",
+      "status": "OK",
+      "document_ids": [],
+      "candidates": []
+    },
+    {
+      "profile_context": "absent-event",
+      "query": "Zanzibar Kerguelen championship",
+      "status": "OK",
+      "document_ids": [],
+      "candidates": []
+    },
+    {
+      "profile_context": "multi-area",
+      "query": "Python thread safety and cricket innings totals",
+      "status": "OK",
+      "document_ids": [
+        "py-06",
+        "py-04",
+        "cr-03",
+        "py-05",
+        "py-02",
+        "py-01",
+        "py-03"
+      ],
+      "candidates": [
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-06-t0-v1",
+          "title": "NumPy 2.3 – Thread Safety and Free-threaded Python",
+          "published_at": "2024-08-16T16:58:23+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-06-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-04-t0-v1",
+          "title": "Python 3.14 – Python support for free threading",
+          "published_at": "2025-12-02T06:06:15+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-04-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/cr-03-t0-v2",
+          "title": "India vs Australia — ICC Cricket World Cup Final 2023-11-19",
+          "published_at": null,
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:cr-03-t0-v2",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-05-t0-v1",
+          "title": "Python 3.14 – C API extension support for free threading",
+          "published_at": "2025-11-06T10:25:50+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-05-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-02-t0-v1",
+          "title": "PEP 779 – Criteria for supported free-threaded Python",
+          "published_at": "2025-10-06T13:57:21+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-02-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-01-t0-v1",
+          "title": "PEP 703 – Making the Global Interpreter Lock Optional in CPython",
+          "published_at": "2025-02-01T09:51:18+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-01-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        },
+        {
+          "url": "https://pib-snapshot.invalid/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9/documents/py-03-t0-v1",
+          "title": "What’s New in Python 3.14 – Free-threaded improvements and supported phase",
+          "published_at": "2025-12-30T13:03:03+00:00",
+          "evidence_eligible": false,
+          "source_rights_eligible": true,
+          "admission_reason": "Operation admitted; DNS and robots remain unchecked",
+          "source_rights_ref": "snapshot-test:py-03-t0-v1",
+          "source_rights_expires_at": "2026-11-16T12:30:10.211885Z"
+        }
+      ]
+    }
+  ]
+}
