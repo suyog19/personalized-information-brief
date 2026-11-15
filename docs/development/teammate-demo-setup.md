@@ -1,5 +1,17 @@
 # Teammate demo setup
 
+**Epic #187 feature-branch candidate:** clean Academic Demo startup automatically
+prepares the bundled synthetic Snapshot Library and its narrow local source rights.
+On Research, choose Live Internet (default) or Snapshot Library, enter an ordinary
+need and use Research now / Research again. No topic/release/round control, policy
+loading, manual grant activation, configuration edit or restart is required between
+runs or users. The Cedar runtime sources are explicitly fictional. Live discovery
+retains its actual configuration (initially disabled); it is not enabled by the
+selector. Model simulation still reports unavailable AI rather than invented briefs.
+Use your own funded key only for separately authorized real model execution.
+Retained earlier installations are not silently upgraded. [Verification and remaining
+acceptance](../implementation/epic-187-snapshot-pilot-v0.1.md).
+
 The standalone `pib-local.py` command prepares and starts the existing Academic
 Demo Mode on Windows, macOS and Linux. Fresh setup selects **main** unless
 `--branch` is supplied. It creates its own checkout and delegates policy, funding,

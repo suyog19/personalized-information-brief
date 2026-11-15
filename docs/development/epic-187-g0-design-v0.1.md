@@ -1,6 +1,7 @@
 # Epic #187 G0: Controlled Evidence & Evaluation Foundation
 
-**Status: proposed for owner review; no implementation authorization or acceptance.**
+**Status: G0 accepted in principle by owner; minimal implementation authorized with
+the refinements below. Pilot/semantic acceptance remains pending.**
 Recorded 15 November 2026. Investigation baseline: `main`
 `b9f584aea5aa5c21a1a30d6c772ffc5308e59dec`, independently confirmed against
 GitHub's `main` branch. Feature branch: `docs/epic-187-g0-design`.
@@ -14,6 +15,33 @@ running service. No model/search/source-provider calls, deployment, DEV operatio
 Validation/Holdout inspection or semantic evaluation were performed. GitHub reads
 and local source inspection are the investigation evidence. Review method is
 author self-challenge against the epic and contracts, **not independent review**.
+
+## Owner-directed operational refinement, 15 November 2026
+
+The owner accepted G0 in principle and authorized the minimal local implementation,
+with these refinements superseding manual operational steps proposed below:
+
+- Clean Academic Demo startup automatically installs the exact preapproved authored
+  synthetic pilot and invokes existing empty-baseline enrollment followed by staged
+  source-policy activation through the independent witness. There is no user policy,
+  grant, configuration or authorization ceremony. Retained startup verifies; it does
+  not repair, regrant, refill or replace prior installations.
+- The eventual curation areas are AI-Assisted Software Engineering; Programming
+  Languages & Runtime Evolution; and International Cricket. They are curator data,
+  never routing categories. The first pilot uses three explicitly fictional Cedar
+  runtime documents in Programming Languages & Runtime Evolution. No external source
+  acquisition or third-party licensing claim is involved.
+- Research source is the only new UI input. Ordinary Research again uses an internal
+  predecessor-bound command; no extra request-ID input/storage or release UI is needed.
+  Demo admission and launch commit atomically in the existing PostgreSQL transaction.
+- Existing Task Privacy screening and independent Research/Fidelity vetoes remain.
+  Paid calls, running pib-dev changes, hosted deployment/CI and external source
+  acquisition remain unauthorized. A clean-install API/DB/Dapr witness plus switching
+  without manual policy operations is required before acceptance.
+
+The remainder preserves the original G0 proposal and its investigation attribution;
+implementation deviations and actual evidence are recorded separately in
+[the pilot report](../implementation/epic-187-snapshot-pilot-v0.1.md).
 
 ## 1. Recommendation and pilot boundary
 

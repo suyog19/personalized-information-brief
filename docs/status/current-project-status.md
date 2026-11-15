@@ -1,3 +1,5 @@
+**15 November 2026: Epic #187 minimal snapshot implementation candidate.** G0 accepted in principle with automatic clean-demo preparation. Offline search/inspection, replay provenance, per-run source selection, internal Research again identities and curator tooling are implemented on the feature branch. An unpaid two-user PostgreSQL/Dapr journey passed, including source switching and restart; the report records final clean-install/browser checks, retained failures and remaining acceptance work. Genuine-model acceptance remains separately gated. [Evidence, deviations and remaining work](../implementation/epic-187-snapshot-pilot-v0.1.md).
+
 **15 November 2026: Epic #187 G0 proposal.** Read-only investigation and a minimum
 snapshot-library/search/replay design are recorded for owner review. No capability,
 source admission, running DEV configuration or acceptance status changed.

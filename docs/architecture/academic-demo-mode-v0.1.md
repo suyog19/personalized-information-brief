@@ -1,5 +1,18 @@
 # Academic Demo Mode v0.1
 
+**15 November 2026, #187 owner-directed local candidate:** clean installations also
+prepare the exact bundled project-authored synthetic snapshot pilot. The existing
+initializer first enrolls its unchanged empty baseline, then stages/activates narrow
+local replay grants through SourcePolicyService and the independent witness. This
+requires no demo-user policy/configuration steps and grants no third-party licence.
+Retained installations verify rather than acquire new authority implicitly.
+Research adds one Live Internet (default) / Snapshot Library selector, independent
+of authentication and model simulation. Snapshot search/inspection never falls back
+to Internet acquisition; source-mode/release identity persists per run. No restart
+is needed to select modes or change users. Existing paid-call, consent, privacy,
+source, publication, accounting and unknown-charge guards remain. Full integration
+acceptance is pending; see [the pilot report](../implementation/epic-187-snapshot-pilot-v0.1.md).
+
 Status: owner-approved implementation scope, 14 November 2026. [Issue #184](https://github.com/suyog19/personalized-information-brief/issues/184), [academic clarification](https://github.com/suyog19/personalized-information-brief/issues/184#issuecomment-6877119656), and the owner's subsequent implementation instruction authorize this isolated exception. They do not authorize paid verification, public deployment, or changes to Agent semantics.
 
 ## Selected approach and impact

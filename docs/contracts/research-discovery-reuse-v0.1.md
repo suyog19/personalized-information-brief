@@ -1,5 +1,20 @@
 # Research discovery and reuse engineering contract v0.1
 
+## Isolated Academic Demo replay amendment (#187), 15 November 2026
+
+Owner-directed development/demo scope permits the preapproved snapshot provider
+(`CONTROLLED_SIMULATION`, `metadata-query-v0.1`, zero source-provider cost) only
+in the explicit localhost Academic Demo composition or TEST injection. It uses
+existing query/result/operation budgets and current source-policy rights. Funded
+model selection does not turn it into live discovery or enable paid search.
+Normal DEV/cloud retain the LIVE_ADAPTER-only policy described below. Each new
+demo run pins its source mode and exact immutable library release; retries recover
+the same launch. Direct URL, navigation, continuation, revalidation and finishing
+use the pinned local path without DNS/HTTP/robots fallback. Provenance remains
+controlled replay and candidate metadata remains unevaluated. No canonical intent,
+Agent #1, independent review, privacy, funding or generic Runtime authority changes.
+See [implementation and acceptance limits](../implementation/epic-187-snapshot-pilot-v0.1.md).
+
 20 October 2026 accelerated portfolio extension. Owner-approved v0.1 development
 behavior baselines: [RES-02](../implementation/cluster7-res02-behaviors-v0.1.md) and
 [RES-08](../implementation/cluster7-res08-behaviors-v0.1.md). Final functional
