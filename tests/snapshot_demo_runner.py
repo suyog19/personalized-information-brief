@@ -37,6 +37,7 @@ def main() -> int:
     parser.add_argument("--api-port", type=int, default=18174)
     parser.add_argument("--web-port", type=int, default=15174)
     parser.add_argument("--run-id", help="Explicit retained TEST UUID; launcher guards still apply")
+    parser.add_argument("--users", action="store_true", help="Combined #193 cohort acceptance")
     parser.add_argument(
         "--keep-serving",
         action="store_true",
@@ -73,12 +74,32 @@ def main() -> int:
         return result
     state = dev.load(create=False)
     try:
+        if args.users:
+            from urllib.request import urlopen
+
+            from scripts.demo_users import main as demo_users
+
+            def counters():
+                with urlopen(
+                    f"http://127.0.0.1:{args.api_port}/__academic_demo_fixture"
+                ) as response:
+                    return json.load(response)
+
+            before_seed = counters()
+
+            for command in ("seed", "verify", "seed"):
+                sys.argv = ["demo_users.py", command]
+                if demo_users():
+                    return 1
+            if counters() != before_seed:
+                raise AssertionError("Seeding dispatched a model/source provider")
         return subprocess.run(
             [
                 sys.executable,
                 "-m",
                 "pytest",
                 "tests/integration/test_snapshot_demo_journey.py",
+                *(["tests/integration/test_demo_users_journey.py"] if args.users else []),
                 "-q",
                 "--tb=short",
                 "-p",
@@ -89,6 +110,7 @@ def main() -> int:
                 **os.environ,
                 "PIB_TEST_ACADEMIC_DEMO_URL": f"http://127.0.0.1:{args.api_port}",
                 "PIB_TEST_DEMO_RESTART_CONTAINER": state["project"] + "-pii-runtime-1",
+                "PIB_TEST_DEMO_USERS": "1" if args.users else "",
             },
             check=False,
         ).returncode

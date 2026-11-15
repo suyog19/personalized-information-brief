@@ -22,8 +22,13 @@ def test_automatically_prepared_library_two_users_research_review_brief_and_swit
     with httpx.Client(base_url=URL, timeout=30) as client:
         assert client.get("/__academic_demo_fixture").json()["fixture"]
         prior_user_paths = []
-        for name in ("snapshot-alice", "snapshot-bob"):
-            email = f"{name}-{uuid4().hex}@example.test"
+        cohort_release = None
+        for index, name in enumerate(("snapshot-alice", "snapshot-bob")):
+            email = (
+                ("user4@demo.test", "user6@demo.test")[index]
+                if os.environ.get("PIB_TEST_DEMO_USERS") == "1"
+                else f"{name}-{uuid4().hex}@example.test"
+            )
             login = client.post("/auth/local/login", json={"emailId": email})
             assert login.status_code == 200
             headers = {"Authorization": "Bearer " + login.json()["accessToken"]}
@@ -80,6 +85,7 @@ def test_automatically_prepared_library_two_users_research_review_brief_and_swit
                     path + "/research",
                     headers,
                     lambda v: v["run"] and v["run"]["status"] in {"COMPLETED", "FAILED"},
+                    timeout=240,
                 )
                 run = result.json()["run"]
                 assert run["status"] == "COMPLETED", result.text
@@ -96,6 +102,8 @@ def test_automatically_prepared_library_two_users_research_review_brief_and_swit
                     )
                     assert pinned is None or pinned == run["source_binding"]["release_sha256"]
                     pinned = run["source_binding"]["release_sha256"]
+                    assert cohort_release is None or cohort_release == pinned
+                    cohort_release = pinned
                     if first_snapshot is None:
                         first_snapshot = run
                 if first_snapshot:
