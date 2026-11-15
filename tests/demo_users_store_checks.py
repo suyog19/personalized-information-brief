@@ -19,13 +19,29 @@ from pib.runtime.policy import fingerprint
 
 
 async def checks():
+    attempt = uuid4().hex
     database = Database(os.environ["PIB_POSTGRES_DSN"])
     service = ReviewedDemoUsers(database, Path("/demo"), os.environ["PIB_DEV_INSTANCE"])
     repo = PostgresUserKnowledgeRepository(database)
     identity = service.identity
     outsider = identity.email_principal("unseeded-store-" + uuid4().hex + "@demo.test")
     await repo.set_controls(outsider, learning=False, personalization=True)
-    outsider_before = (await repo.generation(outsider), await repo.controls(outsider))
+    await repo.commit_batch(
+        outsider,
+        changes=(
+            KnowledgeChange(
+                "CREATE", proposed=(Narrative("outside-fixture", 1, "I enjoy astronomy."),)
+            ),
+        ),
+        expected_generation=await repo.generation(outsider),
+        idempotency_key="test-unrelated-owner",
+        explicit_authority=True,
+    )
+    outsider_before = (
+        await repo.generation(outsider),
+        await repo.controls(outsider),
+        await repo.list_active(outsider),
+    )
 
     async def protected():
         async with database.transaction() as cx:
@@ -40,7 +56,8 @@ async def checks():
                 await cx.execute(
                     "SELECT tablename FROM pg_tables WHERE schemaname='pii' AND "
                     "tablename NOT LIKE 'user_knowledge_%' AND tablename NOT LIKE 'learning_%' "
-                    "AND tablename <> 'reviewed_demo_fixture_imports' ORDER BY tablename"
+                    "AND tablename NOT IN ('reviewed_demo_fixture_imports','llm_trace_erasure') "
+                    "ORDER BY tablename"
                 )
             ).fetchall()
             from psycopg import sql
@@ -56,6 +73,11 @@ async def checks():
                 ).fetchall()
                 snapshots[row["tablename"]] = sorted(fingerprint(r["body"]) for r in records)
             return snapshots
+
+    async def erasure_epochs():
+        async with database.transaction() as cx:
+            rows = await (await cx.execute("SELECT * FROM pii.llm_trace_erasure")).fetchall()
+            return {r["owner_scope"]: r["epoch"] for r in rows}
 
     await protected()  # Assert that the preceding combined Research is idle.
     ledger = Path("/demo/accounting/model-ledger.json").read_bytes()
@@ -113,13 +135,27 @@ async def checks():
                 owner, KnowledgeContextRequest(binding["tracking_ref"], "research")
             )
             assert len(context.narratives) == 5 and context.outcome == "AVAILABLE"
+            async with database.transaction() as cx:
+                imported = await (
+                    await cx.execute(
+                        "SELECT incarnation FROM pii.reviewed_demo_fixture_imports "
+                        "WHERE owner_scope=%s AND generation=%s",
+                        (owner_scope(owner), binding["generation"]),
+                    )
+                ).fetchone()
+            assert imported is not None
+            profile = next(u for u in profiles() if u.email == email)
+            expected = profile.narratives(imported["incarnation"])
+            stored = {n.id: n for n in (*await repo.history(owner), *await repo.list_active(owner))}
+            admitted = tuple(stored[n.id] for n in expected)
+            assert admitted == expected
             advisory = AdvisoryContext(
                 binding["tracking_ref"],
                 "research",
                 context.outcome,
-                context.narratives,
-                context.generation,
-                context.snapshot_ref,
+                admitted,
+                binding["generation"],
+                binding["snapshot_ref"],
             )
             assert fingerprint(advisory.model_payload()) == binding["context_fingerprint"]
             foreign = identity.email_principal(
@@ -143,17 +179,21 @@ async def checks():
     original = await repo.list_active(principal)
     # Normal owner deletion: tombstone one reviewed identity, then recover baseline.
     await repo.delete(
-        principal, original[0].id, expected_generation=generation, idempotency_key="store-delete"
+        principal,
+        original[0].id,
+        expected_generation=generation,
+        idempotency_key="store-delete-" + attempt,
     )
     # Ordinary deletion intentionally enqueues trace erasure; measure the import
     # and reset separately from those established owner-deletion side effects.
     before = await protected()
+    erasures_before = await erasure_epochs()
     await repo.set_controls(
         principal,
         learning=True,
         personalization=False,
         expected_generation=await repo.generation(principal),
-        idempotency_key="test-control-drift",
+        idempotency_key="test-control-drift-" + attempt,
     )
     try:
         await service.operate("user1", "verify")
@@ -208,7 +248,10 @@ async def checks():
 
     for cohort in ("user2-off", "user2-on", "user2-maintenance"):
         for user in profiles(cohort):
-            if cohort == "user2-off":
+            if (
+                cohort == "user2-off"
+                and await repo.generation(identity.email_principal(user.email)) == 0
+            ):
 
                 async def interrupted_seed(self, principal, **kwargs):
                     raise RuntimeError("deliberately interrupted first seed")
@@ -231,15 +274,14 @@ async def checks():
 
     # An unrecognized narrative causes a safe refusal. Preserve it: no cleanup SQL.
     neutral = identity.email_principal("user10@demo.test")
+    extra_id = "ordinary-extra-" + attempt
     await repo.commit_batch(
         neutral,
         changes=(
-            KnowledgeChange(
-                "CREATE", proposed=(Narrative("ordinary-extra", 1, "I prefer astronomy."),)
-            ),
+            KnowledgeChange("CREATE", proposed=(Narrative(extra_id, 1, "I prefer astronomy."),)),
         ),
         expected_generation=await repo.generation(neutral),
-        idempotency_key="test-explicit-extra",
+        idempotency_key="test-explicit-extra-" + attempt,
         explicit_authority=True,
     )
     try:
@@ -250,19 +292,27 @@ async def checks():
         raise AssertionError("Unknown narrative silently overwritten")
     # A deliberately partial cohort is reported PARTIAL, with earlier no-ops.
     assert await run("seed", "primary") == 1
-    assert (await repo.list_active(neutral))[0].id == "ordinary-extra"
+    assert (await repo.list_active(neutral))[0].id == extra_id
     after = await protected()
     assert after == before, [name for name in before if before[name] != after[name]]
+    # Migration 0055 MUST advance the privacy erasure epoch for the two explicit
+    # consent withdrawals above. All other owners' epochs must stay unchanged.
+    erasures_before[owner_scope(principal)] = erasures_before.get(owner_scope(principal), 0) + 2
+    assert await erasure_epochs() == erasures_before
     await repo.delete(
         neutral,
-        "ordinary-extra",
+        extra_id,
         expected_generation=await repo.generation(neutral),
-        idempotency_key="remove-test-created-extra",
+        idempotency_key="remove-test-created-extra-" + attempt,
     )
     before = await protected()
     await service.operate("user10", "reset")
     assert await run("verify", "primary") == 0
-    assert (await repo.generation(outsider), await repo.controls(outsider)) == outsider_before
+    assert (
+        await repo.generation(outsider),
+        await repo.controls(outsider),
+        await repo.list_active(outsider),
+    ) == outsider_before
     after = await protected()
     assert after == before, [name for name in before if before[name] != after[name]]
     assert Path("/demo/accounting/model-ledger.json").read_bytes() == ledger
