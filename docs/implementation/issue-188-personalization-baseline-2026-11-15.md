@@ -1,6 +1,19 @@
-# Issue #188 Part 1: completed Development baseline with a historical evidence gap
+# Issue #188 Part 1: Development baseline across AI engineering, Python and Cricket
 
-15 November 2026. **All seven original Stage A/B journeys executed, plus one
+**Cross-domain extension completed:** six additional genuine journeys published
+three SUFFICIENT Python briefs and three PARTIAL Cricket briefs. The independent
+content assessments found useful, supported Research with incomplete reader fit
+and uneven coverage. These profile comparisons have no matched OFF control:
+causal personalization benefit remains UNASSESSABLE.
+
+The [cross-domain supplement](#cross-domain-development-supplement) records the new
+USD2.299612/120-call study separately from the earlier AI baseline. It retained
+236/240 original bodies; four first-Python presentation bodies remain missing.
+That journey has no complete full-journey privacy audit. The earlier AI evidence,
+costs and historical gap below are preserved. No application or prompt changed.
+
+15 November 2026, AI-engineering baseline. **All seven original Stage A/B journeys
+executed, plus one
 explicitly authorized fresh beginner repetition.** All eight published genuine
 PARTIAL briefs. The original beginner journey still lacks four diagnostic bodies;
 it is preserved separately and has no complete historical privacy audit. The three
@@ -92,7 +105,7 @@ core instructions and unrelated flags match.
 
 ## Actual execution and outputs
 
-Every attempted journey received only the exact manifest AI-A expression through
+Every AI-baseline journey received only the exact manifest AI-A expression through
 the normal UI. Genuine formation saved all eight without clarification. In each
 matched pair both needs were formed before either Research launch; independent
 review confirmed materially equivalent accepted semantics. Both pairs used identical
@@ -380,7 +393,8 @@ targeted failure tests must constrain those changes.
 
 Before the capstone, prioritize the narrow Composer/Research changes warranted by
 this Development baseline and independently evaluate their effects under a frozen
-subsequent scope. No further baseline model runs are planned under this task.
+subsequent scope. At the AI-baseline checkpoint, no further runs were planned
+under that earlier scope; the separately authorized extension is recorded below.
 Broader style polish, larger profile studies, extra retrieval systems, performance
 experiments, Attention, World Knowledge and Feedback Adaptation can be deferred.
 The executor and independent assessor recommend **GO to narrow personalization
@@ -407,3 +421,246 @@ Full lint/type/frontend/integration suites were not rerun for this documentation
 continuation, and the unchanged 82-test suite was not rerun. Actual Windows/Linux-
 container execution is evidenced; native macOS or
 Linux-host acceptance is not claimed. No baseline application fix was implemented.
+
+## Cross-domain Development supplement
+
+This extension evaluates the existing system across two further subjects. It is
+additional Development evidence, separate from the earlier eight AI journeys and
+their USD3.244614 settled cost. The application remained at
+`6a153be6e97ace1f0d15b30edea54501866cea68`, verified as latest remote `main`
+at setup and completion; release R, model, core prompts, schemas, hard limits and
+review/publication gates above were unchanged. A fresh isolated Academic Demo
+installation had its own USD100 allowance and ledger under the separately
+authorized USD100 ceiling. Provider credit was supplied by the owner; internal
+allowances did not fund it. Retained installations were untouched.
+
+Both supported offline verifiers passed for all 18 sources. Current manifest
+verification checked membership, canonical release identity, installed asset bytes,
+provenance and replay rights; original acquisition payloads were not reacquired.
+All ten existing fixtures passed normal seed/verification. Users 4–9 each retained
+their exact five existing statements, personalization ON and learning OFF, with
+empty initial histories and no profile or consent-fixture edits. Personalized
+Research and composition were ON; Attention, World Knowledge, Feedback Adaptation
+and recurrence were OFF. All six runs used Snapshot R, with paid discovery disabled.
+
+### Inputs, outputs and source choices
+
+The exact PY-A expression was submitted once for each Python owner:
+
+> Give me a one-time brief on Python free-threading: what it changes, when it may be useful, compatibility considerations, and the limitations of the available performance evidence.
+
+The exact CR-A expression was submitted once for each Cricket owner:
+
+> Give me a one-time brief on India’s men’s 2024 T20 World Cup semifinal and final and India’s women’s 2025 ODI World Cup semifinal and final. Explain the results, notable recorded performances, and the limits of drawing broader conclusions from these matches.
+
+No profile labels, evaluation hints or expected answers were submitted. The genuine
+Formation outputs, accepted requirements, original expressions and any dialogue are
+retained privately. Canonical intents were not manually edited to force agreement.
+Different inspection choices and model variability remain observed outcomes.
+
+| Development case / synthetic owner | Publication; inspected documents (not action order) | Research review / final Fidelity | Settled USD / Research seconds |
+| --- | --- | --- | --- |
+| XD-PY-01, `user4@demo.test` (Python beginner) | SUFFICIENT; `py-02`, `py-04` (3 windows) | ACCEPT / ACCEPT | 0.383482 / 204.7 |
+| XD-PY-02, `user5@demo.test` (Python practitioner) | SUFFICIENT; `py-03`, `py-04`, `py-01` | ACCEPT (MINOR) / ACCEPT | 0.386508 / 215.3 |
+| XD-PY-03, `user6@demo.test` (Python researcher) | SUFFICIENT; `py-01`, `py-02`, `py-03` (4 windows) | ACCEPT / ACCEPT | 0.426482 / 209.3 |
+| XD-CR-01, `user7@demo.test` (Cricket beginner) | PARTIAL; `cr-02`, `cr-03`, `cr-01`, `cr-04` | QUALIFY / ACCEPT | 0.386734 / 234.9 |
+| XD-CR-02, `user8@demo.test` (Cricket practitioner) | PARTIAL; `cr-04`, `cr-05`, `cr-01` | QUALIFY / ACCEPT | 0.360474 / 214.8 |
+| XD-CR-03, `user9@demo.test` (Cricket specialist) | PARTIAL; `cr-01`, `cr-05`, `cr-04` | QUALIFY / ACCEPT | 0.355932 / 208.3 |
+
+
+Python accepted needs all preserved the four explicit topics: what changes, useful
+conditions, compatibility and performance-evidence limitations. Cricket accepted needs preserved the men's 2024 T20 and women's 2025 ODI semifinal/final scope, results, recorded performances and limits on broader inference. All six saved without clarification.
+Actual complete published briefs, authoritative approved Composer inputs, source
+readback and all review attempts are private evidence, with sanitized descriptions
+here. Independent source checking used the eligible T0 assets and inspected windows,
+rather than current live Web content.
+
+### Independent usefulness assessment
+
+The separate assessor fixed reader-specific utility criteria before inspecting
+outputs, assessed authentic Research decisions and final briefs against the frozen
+rubric/source evidence, locked content judgments, then audited cost/operations.
+Reader level was supplied, so profile assessments were not treatment blind. The
+first Python case also needed prior diagnostic materiality review. There was no
+independent human calibration or additional paid semantic judge. Cross-profile
+causal benefit is **UNASSESSABLE** for every case: these are descriptive comparisons,
+without matched OFF counterfactuals.
+
+| Profile | Independent Research assessment | Independent final-Brief suitability |
+| --- | --- | --- |
+| Python beginner | Adequate four-topic coverage; HOWTO behavior, extension fallback/synchronization and a relevant PEP continuation | Partial reader fit: useful optional-build/nonautomatic-benefit cautions, but GIL lacks an intuitive explanation and C-API, synchronization, pyperformance and phase II remain unexplained; explanation array empty |
+| Python practitioner | Adequate compatibility/adoption coverage, including extensions and iterator/thread-safety risks; genuine MINOR objection about unreconciled release/HOWTO overhead estimates | Useful overview, partial practical fit: little workload/dependency migration guidance or I/O versus CPU-work comparison; preserves scoped uncertainty without inventing throughput guarantees |
+| Python researcher | Adequate technical coverage: proposed design versus implementation status, Windows build/API detail, scoped CPU/memory costs and default-decision uncertainty | More relevant quantitative detail, but partial specialist fit: underlying benchmark methods/runs uninspected, shallow synchronization comparison, 14 repetitive/support-routing limitations |
+| Cricket beginner | Accurate three-match partial, but materially incomplete: selected the out-of-scope 2023 final while the available women's semifinal source remained uninspected | Useful short result account, partial beginner fit: T20/ODI unexplained, internal support notes and duplicate revision caveats; no invented player figures or tactical conclusions |
+| Cricket practitioner | Three accurate match records; discovery found all four requested titles but consumed one of four initial actions, leaving only three inspections and the men's semifinal unresolved | Useful concise results and appropriate restraint on unsupported tactics/current form; limited cross-match synthesis and repeated caveats |
+| Cricket specialist | Same three relevant match records as practitioner; appropriate statistical/evidential restraint, but available men's semifinal uninspected | Useful caution about few selected matches, different teams/years/formats and consistency/causality; limited specialist depth, largely a three-result digest with repeated caveats |
+
+All Python briefs preserve optional status, nonautomatic speedup, extension/thread
+safety and platform/workload qualifications. The practitioner's 1–8% and 5–10%
+figures came from differently scoped documentation; no same-condition contradiction
+was established. More researcher detail is a useful descriptive difference, but
+extra windows, token use or numbers alone are not a personalization benefit.
+
+Cricket's missing fourth match is distinct from its legitimate evidence limits.
+The beginner inspected an unrelated 2023 final and missed the available women's
+semifinal. Initial permitted locator descriptions were generic, so this does not
+prove the model knowingly ignored a visible match title. Practitioner and
+specialist each discovered all four requested titles, then inspected only three
+relevant records; search itself used one of four initial actions. Six tools were
+the hard maximum, with two reserved recovery slots. No additional recovery
+acquisition appears in the available projection; admission/decline and the exact
+reason are not established. Do not claim all six tools were exhausted or invent
+a failure reason.
+
+All three Cricket briefs truthfully preserve the unverified match and lack of
+individual figures. Recorded awards and team totals support bounded observations,
+not full batting/bowling statistics, tactical reconstruction, current form or broad
+causal generalization. Safe non-use of unsupported specialist requests is appropriate.
+Independent review actually returned QUALIFY, and final Fidelity ACCEPT; the
+specialist review's issue list was empty while its sufficiency assessment still
+identified material gaps. Neither is a utility or complete-coverage certification.
+
+### Diagnostics, authorization and financial receipts
+
+Every journey made 20 completed OpenAI `gpt-6-sol` calls. The new study totals
+**120 calls, USD2.299612 settled, USD0 unresolved exposure and USD0 active
+reservations**, against its separate USD100 ceiling. Usage was **897,111 input
+tokens and 50,539 output tokens**, including 10,629 reasoning tokens; cache-read
+tokens were zero. Actual usage, price ceilings and unique settlements matched at
+USD2/M input and USD10/M output. This is application usage/tariff accounting,
+not a provider invoice. Overlapping Research-ledger cost was not added again.
+Research durations in the table use stored run timestamps, include Research review,
+composition and final Fidelity, and exclude Formation and operator setup/export
+gaps. Actual original bytes and hashes were verified for
+**236/240 bodies**: the first case retains 36/40, each other case 40/40.
+The earlier AI study remains separately settled at USD3.244614/149 calls.
+
+The first Python journey newly lacks four original bodies, belonging to its
+intent-presentation renderer and presentation-Fidelity calls. All four Formation
+calls settled; those two calls cost USD0.007294. Normal tracking and owner-wide
+authorized retrieval found no retained originals for them. The complete-original
+requirement for that journey is **NOT MET**; presentation-request privacy and
+byte-level presentation/Fidelity audit remain **UNASSESSABLE**. This is a new gap,
+separate from the earlier AI beginner's missing Research/privacy bodies; neither
+gap is retroactively repaired.
+
+The new study's overall complete-model-originals requirement is **NOT MET**.
+Five journeys retain every known model pair; that is not proof of complete lifecycle
+events or a blanket privacy PASS.
+
+The coordinator paused before Research and obtained independent materiality review.
+Code confines those presentation adapters to canonical-intent/rendering inputs;
+Research consumes canonical intent rather than the rendered presentation. That
+boundary supported continuing the same authorized Research/Brief journey with
+explicit limits; it does not prove the missing request bytes contained no context.
+All subsequent Research-through-publication originals for this case were retained.
+No reconstruction, rerun, capture-setting change or application correction was made.
+The capture failure counter and an empty Runtime gap list were not accepted as
+proof of complete model capture: presentation calls are outside that gap query.
+The process capture-failure counter ended at 10, 13, 13, 16, 17 and 20 across the
+six terminals. Complete later model pairs do not establish complete lifecycle
+events. Settings were enabled before execution and unchanged at completion; policy
+and capability readbacks also matched initial values. Exact loss trigger remains
+unknown; existing bounded flush/fallback behavior is plausible, not proven as the
+cause. There is no diagnostic modernization or speculative fix in this baseline.
+
+Actual retained Formation, Research/synthesis and independent Research-review
+requests contained the eligible intended owner's context; no other fixture's
+statements were observed. Exact-statement scans were supplemented by independent
+context/source and final-content review. This is bounded evidence for retained
+requests, not a blanket privacy PASS or proof of appropriate use of every statement.
+Composer requests still had no direct reader-guidance input. No observed
+cross-owner disclosure, source-integrity failure or unresolved charge was found.
+Source binding, owner/consent, independent Research, Fidelity and durable publication
+gates remained active.
+
+### Cross-domain implications and next decision
+
+The new evidence is consistent with useful personalization beyond AI engineering:
+authorized knowledge reaches Research in both further subjects, and some priorities
+and selected detail fit the reader. Python's researcher receives more CPU/memory
+and design-status detail; Cricket's specialist receives stronger scope/statistical
+cautions. Cross-profile differences remain modest and noncausal. The explicit
+questions, source opportunity, action limits and stochastic execution are confounds.
+
+Beginner explanation is weak across AI engineering, Python and Cricket. Across
+levels, internal support notes and repeated qualifications often substitute for a
+coherent explanation. Research coverage varies: Python covered its explicit topics
+more successfully than AI or Cricket, but this topic/source difference is not a
+causal personalization gain. These specialist outputs did not consistently deliver
+deeper analysis; whether memory caused the differences remains unassessable.
+Some useful available material was skipped; other requested
+detail was genuinely absent from the authorized extracts. The evidence supports
+separate Research prioritization, Composer integration/communication,
+evidence-availability and Runtime-limit hypotheses, rather than a blanket prompt
+diagnosis.
+
+The six question/profile tuples corresponding to original C-01–C-06 have now been
+exposed through Development. They are not completed Stage C Validation and cannot
+remain an unseen Validation set. Frozen manifest and rubric were unchanged.
+After improvement, separately freeze genuinely unexamined legitimate inputs with
+adequate source support; do not design them from desired outcomes. Holdout was
+not inspected.
+
+**Recommendation: qualified GO — narrow personalization improvement planning and
+review**, then separately scoped implementation and fresh Validation. The independent
+assessor agrees. Do not treat the retained gaps
+as complete historical privacy audits, or these six descriptive cases as causal
+wins. The recommendation does not itself implement changes or authorize further
+paid execution.
+
+Prioritize the smallest changes already motivated by the AI baseline:
+
+- Version Research planning to connect unmet accepted requirements, known candidate
+  metadata and inspected source windows before choosing the next action or stopping.
+  Preserve adverse findings and distinguish differently scoped performance estimates.
+  Do not hard-code document IDs, fixture preferences, match answers or a required
+  inspection sequence. Sparse initial metadata and discovery's use of an initial
+  action are operational constraints. No additional recovery acquisition appears;
+  admission/decline and the exact reason are not established by the available
+  projection. Review that existing
+  boundary before attributing all missing coverage to prompt quality. Do not raise
+  hard limits or relax source/financial safeguards.
+- Give Composer a narrow optional advisory input from the existing authorized
+  personalization infrastructure, purpose `presentation`. Use relevant guidance
+  for explanation depth, terminology, examples and practical emphasis, subordinate
+  to the current request and approved findings. Reuse current owner/task,
+  generation/consent, retention/restore, private-context and fingerprint fences.
+  Guidance must not become factual evidence or authority to publish. Preserve
+  independent Fidelity vetoes and all material qualifications.
+- Render qualifications for readers: explain unfamiliar terms, distinguish helpful
+  uncertainty from internal claim-support bookkeeping, and retain factual meaning
+  when combining repeated notes. Do not remove cautions merely to make a prettier
+  brief. Test the boundaries deterministically, then assess genuine reader utility
+  on fresh inputs; fidelity acceptance alone is insufficient.
+
+The prior estimates remain proportionate: roughly 0.5–1 day for a versioned Research
+refinement and focused validation, 2–4 days for narrow Composer integration and
+boundary regressions. These are planning estimates, not a promise of semantic gain.
+Before formal Validation, verify usable original-body capture and reconcile all
+provider attempts; investigate a targeted diagnostic correction only if justified
+by a demonstrated cause. Larger profile studies, general prose polish, new retrieval
+engines, tracing modernization, Attention and World Knowledge can wait until after
+the capstone.
+
+Sanitized reference bindings (SHA256):
+
+| Private receipt | Digest |
+| --- | --- |
+| Pre-output independent utility criteria | `cce2c14489e1cf912f3747c3c95a609d86c79615df08941e339d873e650fcfcd` |
+| Final separate financial/evidence reconciliation | `44e55ad21c35fb85b9f7568c8726c1e7c5778604b610344ed44b7b3e50bab9e5` |
+| Final independent cross-domain synthesis | `283054d24f50f7c994376771701e42f393811d780c82530e0853457c6b3a42cd` |
+
+Protected originals, exact hashes/byte lengths, attribution maps, operations,
+ledger snapshots, six real briefs and independent locks remain outside Git under
+the existing lifecycle rules. The new study's downloaded copies have a conservative
+deadline no later than **15 December 2026, 22:57:36.683936 IST
+(17:27:36.683936 UTC)**; earlier source, consent, deletion and restore fences prevail.
+An append-only private owner handoff supplies review locations and immutable
+receipt bindings. Old evidence retains its own earlier deadline.
+
+This supplement changes documentation only. The current offline T0/library
+verifiers passed on Python 3.11; the previously recorded 82 deterministic tests were
+not rerun, and they do not establish semantic quality. No application/prompt change,
+new evaluation framework, provider probe, hosted execution, deployment or extra
+paid run was performed.
