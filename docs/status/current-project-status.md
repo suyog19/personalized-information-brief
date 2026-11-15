@@ -1,3 +1,8 @@
+**15 November 2026: Epic #187 G0 proposal.** Read-only investigation and a minimum
+snapshot-library/search/replay design are recorded for owner review. No capability,
+source admission, running DEV configuration or acceptance status changed.
+[Findings, proposed design and review decisions](../development/epic-187-g0-design-v0.1.md).
+
 **14 November 2026: CI ten-minute target candidate.** Verification is partitioned into six PostgreSQL and three Runtime shards with separate browser/recurring/cohort jobs, all required by Foundation. Exact-once manifests preserve every current test and retained attempts. Peak parallelism is 14 and the configured Foundation ceiling is 111 runner-minutes (previously 119). Hosted elapsed-time verification remains pending. [Design and evidence](../development/ci-ten-minute-target-v0.1.md).
 
 **14 November 2026 — Teammate setup candidate.** `pib-local.py setup` prepares `main` by default, starts the existing demo and reports credential readiness without provider calls. Windows/macOS instructions, retained settings, explicit branch/update behavior and failure safeguards are implemented. [Guide](../development/teammate-demo-setup.md) · [verification and platform limits](../implementation/teammate-demo-setup.md). This source candidate is not yet published on `main`.
