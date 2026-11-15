@@ -4,6 +4,7 @@ test('snapshot research publishes a replay-attributed brief and switches modes i
   test.setTimeout(240000)
   const api = process.env.PIB_TEST_ACADEMIC_DEMO_URL
   const t0 = process.env.PIB_TEST_SNAPSHOT_T0 === '1'
+  const complete = process.env.PIB_TEST_SNAPSHOT_LIBRARY === 't0-v2'
   test.skip(!api, 'Explicit isolated academic TEST fixture required')
   expect((await (await request.get(`${api}/__academic_demo_fixture`)).json()).fixture).toBe(true)
   // The fresh API witness configured a fictitious provider key, never source policy.
@@ -11,7 +12,7 @@ test('snapshot research publishes a replay-attributed brief and switches modes i
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await page.getByLabel('Email', { exact: true }).fill(`snapshot-browser-${Date.now()}@example.test`)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
-  await page.getByLabel(/Tell me what/).fill(t0 ? 'Explain Python free threading and extension compatibility.' : 'Explain Cedar runtime concurrency and extension compatibility.')
+  await page.getByLabel(/Tell me what/).fill(complete ? 'Who won the India South Africa cricket final in 2024?' : t0 ? 'Explain Python free threading and extension compatibility.' : 'Explain Cedar runtime concurrency and extension compatibility.')
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Saved.', exact: true })).toBeVisible({ timeout: 90000 })
   const selector = page.getByRole('combobox', { name: 'Research source' })
@@ -29,6 +30,7 @@ test('snapshot research publishes a replay-attributed brief and switches modes i
   await expect(page.locator('a[href*="pib-snapshot.invalid"]')).toHaveCount(0)
   await expect(page.getByRole('article', { name: 'Published brief' }).getByRole('link', { name: 'Original source', exact: true })).toHaveCount(0)
   if (t0) await expect(page.getByRole('article', { name: 'Published brief' }).getByText(/Original source \(attribution only\)/)).toBeVisible()
+  if (complete) await expect(page.getByRole('article', { name: 'Published brief' }).getByText(/historical match|Historical match/)).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('snapshot-published.png'), fullPage: true })
   await selector.selectOption('LIVE')
   const again = page.waitForResponse(r => r.request().method() === 'POST' && /\/research$/.test(r.url()))
