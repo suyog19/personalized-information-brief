@@ -57,7 +57,7 @@ async def checks():
                 snapshots[row["tablename"]] = sorted(fingerprint(r["body"]) for r in records)
             return snapshots
 
-    before = await protected()
+    await protected()  # Assert that the preceding combined Research is idle.
     ledger = Path("/demo/accounting/model-ledger.json").read_bytes()
     witness = {
         p.name: p.read_bytes() for p in Path("/source-policy-witness").iterdir() if p.is_file()
@@ -88,6 +88,50 @@ async def checks():
         assert replay["status"] == "UNCHANGED" and replay["generation"] == saved["generation"]
         receipts.append(saved)
 
+    # Separately inspect actual Research task consumption and durable owner-bound
+    # context fingerprints, rather than equating stored rows with consumption.
+    from pib.adapters.postgres.database import owner_scope
+    from pib.adapters.postgres.tracking import PostgresTrackingRepository
+    from pib.application.knowledge_capability import KnowledgeContextRequest, TrackingTaskScope
+    from pib.memory.personalization import AdvisoryContext
+
+    research_contexts = []
+    for email in ("user4@demo.test", "user6@demo.test"):
+        owner = identity.email_principal(email)
+        async with database.transaction() as cx:
+            bindings = await (
+                await cx.execute(
+                    "SELECT * FROM pii.personal_research_bindings WHERE owner_scope=%s",
+                    (owner_scope(owner),),
+                )
+            ).fetchall()
+        assert len(bindings) >= 3
+        capability = service.capability(database)
+        capability.task_scope = TrackingTaskScope(PostgresTrackingRepository(database))
+        for binding in bindings:
+            context = await capability.retrieve(
+                owner, KnowledgeContextRequest(binding["tracking_ref"], "research")
+            )
+            assert len(context.narratives) == 5 and context.outcome == "AVAILABLE"
+            advisory = AdvisoryContext(
+                binding["tracking_ref"],
+                "research",
+                context.outcome,
+                context.narratives,
+                context.generation,
+                context.snapshot_ref,
+            )
+            assert fingerprint(advisory.model_payload()) == binding["context_fingerprint"]
+            foreign = identity.email_principal(
+                "user6@demo.test" if email.startswith("user4") else "user4@demo.test"
+            )
+            assert (
+                await capability.retrieve(
+                    foreign, KnowledgeContextRequest(binding["tracking_ref"], "research")
+                )
+            ).outcome == "UNAVAILABLE"
+        research_contexts.append(email)
+
     principal = identity.email_principal("user1@demo.test")
     generation = await repo.generation(principal)
     try:
@@ -100,6 +144,16 @@ async def checks():
     # Normal owner deletion: tombstone one reviewed identity, then recover baseline.
     await repo.delete(
         principal, original[0].id, expected_generation=generation, idempotency_key="store-delete"
+    )
+    # Ordinary deletion intentionally enqueues trace erasure; measure the import
+    # and reset separately from those established owner-deletion side effects.
+    before = await protected()
+    await repo.set_controls(
+        principal,
+        learning=True,
+        personalization=False,
+        expected_generation=await repo.generation(principal),
+        idempotency_key="test-control-drift",
     )
     try:
         await service.operate("user1", "verify")
@@ -154,6 +208,24 @@ async def checks():
 
     for cohort in ("user2-off", "user2-on", "user2-maintenance"):
         for user in profiles(cohort):
+            if cohort == "user2-off":
+
+                async def interrupted_seed(self, principal, **kwargs):
+                    raise RuntimeError("deliberately interrupted first seed")
+
+                PostgresUserKnowledgeRepository.set_controls = interrupted_seed
+                try:
+                    try:
+                        await service.operate(user.id, "seed", cohort=cohort)
+                    except RuntimeError:
+                        pass
+                    else:
+                        raise AssertionError("First seed failure not surfaced")
+                finally:
+                    PostgresUserKnowledgeRepository.set_controls = ordinary
+                experimental_owner = identity.email_principal(user.email)
+                assert await repo.generation(experimental_owner) == 0
+                assert await repo.list_active(experimental_owner) == ()
             await service.operate(user.id, "seed", cohort=cohort)
             await service.operate(user.id, "verify", cohort=cohort)
 
@@ -179,12 +251,15 @@ async def checks():
     # A deliberately partial cohort is reported PARTIAL, with earlier no-ops.
     assert await run("seed", "primary") == 1
     assert (await repo.list_active(neutral))[0].id == "ordinary-extra"
+    after = await protected()
+    assert after == before, [name for name in before if before[name] != after[name]]
     await repo.delete(
         neutral,
         "ordinary-extra",
         expected_generation=await repo.generation(neutral),
         idempotency_key="remove-test-created-extra",
     )
+    before = await protected()
     await service.operate("user10", "reset")
     assert await run("verify", "primary") == 0
     assert (await repo.generation(outsider), await repo.controls(outsider)) == outsider_before
@@ -199,6 +274,7 @@ async def checks():
             {
                 "store_checks": "PASS",
                 "verified": receipts,
+                "research_consumption_verified": research_contexts,
                 "negative_state": "unknown narrative preserved on refusal; "
                 "test owner subsequently deleted its test-created narrative and reset",
             }

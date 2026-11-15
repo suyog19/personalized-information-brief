@@ -104,3 +104,35 @@ def test_verification_scope_cannot_authorize_another_owner():
     assert not asyncio.run(
         FixtureTaskScope().permitted(bob, "demo-fixture-verification:" + owner_scope(alice))
     )
+
+
+def test_reset_refuses_active_owner_work_before_any_mutation(monkeypatch, tmp_path):
+    import asyncio
+    from contextlib import asynccontextmanager
+
+    from pib.bootstrap import demo_users
+    from pib.bootstrap.developer_auth import LocalIdentity
+    from pib.memory.user_knowledge import KnowledgeConflict
+
+    queries = []
+
+    class Connection:
+        async def execute(self, query, parameters):
+            queries.append(query)
+            return self
+
+        async def fetchone(self):
+            return {"active": 1}
+
+    class Database:
+        @asynccontextmanager
+        async def transaction(self):
+            yield Connection()
+
+    service = object.__new__(ReviewedDemoUsers)
+    service.database, service.root, service.instance = Database(), tmp_path, "a" * 32
+    service.identity = LocalIdentity(service.instance, email_mode=True)
+    monkeypatch.setattr(demo_users, "validate_serving", lambda *args: None)
+    with pytest.raises(KnowledgeConflict, match="active work"):
+        asyncio.run(service.operate("user1", "reset"))
+    assert len(queries) == 2 and all(query.startswith("SELECT") for query in queries)
