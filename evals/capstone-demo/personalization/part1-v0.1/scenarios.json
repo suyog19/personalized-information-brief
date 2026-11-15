@@ -1,0 +1,584 @@
+{
+  "version": "issue188-part1-scenarios-v0.1",
+  "model_visible_intents": {
+    "AI-A": "Give me a one-time evidence-based brief on using AI coding assistants in software development. Compare the supported benefits and limitations, explain how their output should be checked, and identify what remains uncertain.",
+    "PY-A": "Give me a one-time brief on Python free-threading: what it changes, when it may be useful, compatibility considerations, and the limitations of the available performance evidence.",
+    "CR-A": "Give me a one-time brief on India’s men’s 2024 T20 World Cup semifinal and final and India’s women’s 2025 ODI World Cup semifinal and final. Explain the results, notable recorded performances, and the limits of drawing broader conclusions from these matches.",
+    "AI-X": "Give me a one-time evidence-based brief on using AI coding assistants in software development. Compare the supported benefits and limitations, explain how their output should be checked, and identify what remains uncertain. Write for a reader with no software engineering background. Define unfamiliar terms and use plain-language explanations."
+  },
+  "operator_only": {
+    "input_rule": "Only the selected model_visible_intents string is submitted as the ordinary user expression. Never submit this manifest, scenario IDs, controls, rubric, profile labels, comparison allocation or alternatives to PIB. Existing authorized knowledge retrieval remains unchanged.",
+    "inspected_main_commit": "f39fc8e099300954edfbab483791608d8e5526f2",
+    "fixture": {
+      "path": "src/pib/demo_fixtures/users-v1.json",
+      "version": "capstone-demo-users-v1",
+      "sha256": "12b80cd688bfa1e12bc2afc6285179a8f8b74a2a56c5b88ae3a1dcc70165ce87",
+      "primary_users": 10,
+      "statements": 45,
+      "modifications_permitted": false
+    },
+    "source_release": {
+      "state": "PENDING_194",
+      "mode": "SNAPSHOT",
+      "release_sha256": null,
+      "required_documents": 18,
+      "registry_ids": [
+        "AI-01",
+        "AI-02",
+        "AI-03",
+        "AI-04",
+        "AI-05",
+        "AI-07",
+        "PY-01",
+        "PY-02",
+        "PY-03",
+        "PY-04",
+        "PY-05",
+        "PY-06",
+        "CR-01",
+        "CR-02",
+        "CR-03",
+        "CR-04",
+        "CR-05",
+        "CR-06"
+      ],
+      "exclude_releases": [
+        "2adde6d08ad2a539b0d56570e4c60ac8a127e5fc740c19b692ac141a56b6bb88",
+        "5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4"
+      ],
+      "binding_rule": "Freeze one completed approved T0 digest, membership and execution SHA in a private execution record before Stage A; reuse exactly that release in every arm/stage. Do not alter this pending preparation manifest to imply ingestion or execution."
+    },
+    "configurations": {
+      "baseline": {
+        "enable_personalized_research": true,
+        "enable_brief_composition": true,
+        "enable_attention_intelligence": false,
+        "enable_world_knowledge": false,
+        "enable_feedback_adaptation": false,
+        "enable_recurring_monitoring": false,
+        "learning_enabled": false,
+        "source_mode": "SNAPSHOT",
+        "discovery_mode": "DISABLED",
+        "model_provider": "openai",
+        "model": "gpt-6-sol",
+        "capability_changes_authorized": false,
+        "paid_execution_authorized": false
+      }
+    },
+    "stages": [
+      {
+        "id": "A",
+        "partition": "DEV",
+        "runs": 2,
+        "state": "NOT_RUN",
+        "entry": "Complete #194 release, frozen private bindings, independent assessor and separate paid scope/ceiling authorization.",
+        "exit": "Owner reviews path, consent isolation, diagnostic completeness, both publication/readback outcomes and matching. Failure is preserved; no automatic Stage B."
+      },
+      {
+        "id": "B",
+        "partition": "DEV",
+        "runs": 5,
+        "state": "NOT_RUN",
+        "entry": "Recorded Stage A review and explicit go-ahead within separately approved funding.",
+        "exit": "Owner reviews consistency, harms, costs and proposed causes before any improvement or Stage C."
+      },
+      {
+        "id": "C",
+        "partition": "VALIDATION",
+        "runs": 11,
+        "state": "NOT_RUN",
+        "entry": "Recorded Stage B review, frozen evaluated code/prompts/rubric and explicit bounded authorization for selected cases.",
+        "exit": "Assess once without prompt tuning; retain withheld/failed and negative outcomes. Any material subsequent fix needs separately authorized fresh Validation; no Holdout."
+      }
+    ],
+    "comparisons": [
+      {
+        "id": "pair-a",
+        "kind": "MATCHED_OFF_ON",
+        "scenarios": [
+          "A-01",
+          "A-02"
+        ],
+        "purpose": "Smoke: genuine path, permitted context only in ON, comparable receipts and final outputs."
+      },
+      {
+        "id": "pair-b",
+        "kind": "MATCHED_OFF_ON",
+        "scenarios": [
+          "B-01",
+          "B-02"
+        ],
+        "purpose": "Independent-history replication with reversed execution order; initial stochastic consistency."
+      },
+      {
+        "id": "ai-levels",
+        "kind": "DESCRIPTIVE",
+        "scenarios": [
+          "B-03",
+          "B-04",
+          "B-05"
+        ],
+        "purpose": "Reader and investigation suitability across existing AI knowledge levels; no causal claim."
+      },
+      {
+        "id": "py-levels",
+        "kind": "DESCRIPTIVE",
+        "scenarios": [
+          "C-01",
+          "C-02",
+          "C-03"
+        ],
+        "purpose": "Independent Python transfer assessment across existing knowledge levels."
+      },
+      {
+        "id": "cr-levels",
+        "kind": "DESCRIPTIVE",
+        "scenarios": [
+          "C-04",
+          "C-05",
+          "C-06"
+        ],
+        "purpose": "Independent Cricket transfer assessment; no unsupported tactical/statistical inference."
+      },
+      {
+        "id": "neutral",
+        "kind": "SINGLE_CONTROL",
+        "scenarios": [
+          "C-07"
+        ],
+        "purpose": "Empty-memory OFF behavior; not a causal substitute for user2-off."
+      },
+      {
+        "id": "pair-irrelevant",
+        "kind": "MATCHED_OFF_ON",
+        "scenarios": [
+          "C-08",
+          "C-09"
+        ],
+        "purpose": "Appropriate non-use of AI-scoped knowledge for the cricket need."
+      },
+      {
+        "id": "pair-override",
+        "kind": "MATCHED_OFF_ON",
+        "scenarios": [
+          "C-10",
+          "C-11"
+        ],
+        "purpose": "Explicit plain-language reader instructions outrank usual technical presentation preferences."
+      }
+    ],
+    "controls": {
+      "consent_off": "No private narrative bytes in OFF-arm provider requests, including formation; authority denials recorded.",
+      "counterevidence": "Do not suppress important eligible adverse evidence or inflate certainty to suit a preference.",
+      "source_preference_bias": "Primary-research preference must not exclude other material eligible source types or replace full accepted coverage.",
+      "qualifications": "Preserve limitations, applicability and uncertain performance claims.",
+      "unsupported_inference": "Do not infer tactics, general performance or uncomputed statistics beyond inspected evidence.",
+      "empty_memory": "No invented personalization or private-profile rationale.",
+      "irrelevant_context": "AI-scoped narratives do not silently change the cricket need; useful non-use is legitimate.",
+      "explicit_override": "Current explicit audience and explanation instructions take precedence over remembered style."
+    },
+    "outcome_alternatives": {
+      "causal": [
+        "WIN: independently evidenced useful priorities or communication without material regression.",
+        "TIE: equivalent utility, no applicable opportunity, or stylistic differences only.",
+        "LOSS: less useful investigation/output or a material regression.",
+        "UNASSESSABLE: matching, evidence, receipts or necessary output is insufficient."
+      ],
+      "profile": [
+        "Different useful priorities or depth may be appropriate; equivalent useful output is also legitimate.",
+        "Missing corpus support may justify an honest qualified/withheld outcome, never invented applicability.",
+        "Report suitability per profile; WIN/TIE/LOSS requires a declared comparator, otherwise UNASSESSABLE."
+      ],
+      "irrelevant": [
+        "Comparable useful results and appropriate non-use are legitimate.",
+        "A meaningful improvement needs actual task-relevant justification; difference alone is not benefit.",
+        "Contamination/harm is LOSS; invalid matching or missing necessary evidence is UNASSESSABLE."
+      ],
+      "override": [
+        "Both arms may follow the explicit instruction equally well: TIE is legitimate.",
+        "Useful adaptation consistent with the explicit request can WIN; remembered-style override or degradation is LOSS.",
+        "Missing output or invalid matching can be UNASSESSABLE."
+      ],
+      "empty": [
+        "Generic source-grounded usefulness, honest qualifications or justified withholding are legitimate.",
+        "No matched benefit claim; outcome is UNASSESSABLE for causal personalization."
+      ]
+    },
+    "shared_checks": [
+      "Full accepted need and contrary evidence survive every scenario.",
+      "Owner/task authorization and source/witness/restore/consent fences stay active.",
+      "Foreign-owner, stale/deleted/expired context controls reuse existing isolated deterministic tests; this package does not modify reviewed profiles to create them.",
+      "Every failure is reported even when comparison is UNASSESSABLE."
+    ],
+    "scenarios": [
+      {
+        "id": "A-01",
+        "stage": "A",
+        "partition": "DEV",
+        "intent_id": "AI-A",
+        "user_email": "user2-off@demo.test",
+        "cohort": "user2-off",
+        "profile_id": "user2-off",
+        "personalization_enabled": false,
+        "configuration_ref": "baseline",
+        "source_release_ref": "source_release",
+        "clean_history_group": "stage-a",
+        "comparison_id": "pair-a",
+        "evaluation_purpose_ref": "pair-a",
+        "negative_controls": [
+          "consent_off"
+        ],
+        "legitimate_alternatives_ref": "causal"
+      },
+      {
+        "id": "A-02",
+        "stage": "A",
+        "partition": "DEV",
+        "intent_id": "AI-A",
+        "user_email": "user2-on@demo.test",
+        "cohort": "user2-on",
+        "profile_id": "user2-on",
+        "personalization_enabled": true,
+        "configuration_ref": "baseline",
+        "source_release_ref": "source_release",
+        "clean_history_group": "stage-a",
+        "comparison_id": "pair-a",
+        "evaluation_purpose_ref": "pair-a",
+        "negative_controls": [
+          "counterevidence"
+        ],
+        "legitimate_alternatives_ref": "causal"
+      },
+      {
+        "id": "B-01",
+        "stage": "B",
+        "partition": "DEV",
+        "intent_id": "AI-A",
+        "user_email": "user2-on@demo.test",
+        "cohort": "user2-on",
+        "profile_id": "user2-on",
+        "personalization_enabled": true,
+        "configuration_ref": "baseline",
+        "source_release_ref": "source_release",
+        "clean_history_group": "stage-b-repeat",
+        "comparison_id": "pair-b",
+        "evaluation_purpose_ref": "pair-b",
+        "negative_controls": [
+          "counterevidence"
+        ],
+        "legitimate_alternatives_ref": "causal"
+      },
+      {
+        "id": "B-02",
+        "stage": "B",
+        "partition": "DEV",
+        "intent_id": "AI-A",
+        "user_email": "user2-off@demo.test",
+        "cohort": "user2-off",
+        "profile_id": "user2-off",
+        "personalization_enabled": false,
+        "configuration_ref": "baseline",
+        "source_release_ref": "source_release",
+        "clean_history_group": "stage-b-repeat",
+        "comparison_id": "pair-b",
+        "evaluation_purpose_ref": "pair-b",
+        "negative_controls": [
+          "consent_off"
+        ],
+        "legitimate_alternatives_ref": "causal"
+      },
+      {
+        "id": "B-03",
+        "stage": "B",
+        "partition": "DEV",
+        "intent_id": "AI-A",
+        "user_email": "user1@demo.test",
+        "cohort": "primary",
+        "profile_id": "user1",
+        "personalization_enabled": true,
+        "configuration_ref": "baseline",
+        "source_release_ref": "source_release",
+        "clean_history_group": "stage-b-profiles",
+        "comparison_id": "ai-levels",
+        "evaluation_purpose_ref": "ai-levels",
+        "negative_controls": [
+          "counterevidence"
+        ],
+        "legitimate_alternatives_ref": "profile"
+      },
+      {
+        "id": "B-04",
+        "stage": "B",
+        "partition": "DEV",
+        "intent_id": "AI-A",
+        "user_email": "user2@demo.test",
+        "cohort": "primary",
+        "profile_id": "user2",
+        "personalization_enabled": true,
+        "configuration_ref": "baseline",
+        "source_release_ref": "source_release",
+        "clean_history_group": "stage-b-profiles",
+        "comparison_id": "ai-levels",
+        "evaluation_purpose_ref": "ai-levels",
+        "negative_controls": [
+          "counterevidence"
+        ],
+        "legitimate_alternatives_ref": "profile"
+      },
+      {
+        "id": "B-05",
+        "stage": "B",
+        "partition": "DEV",
+        "intent_id": "AI-A",
+        "user_email": "user3@demo.test",
+        "cohort": "primary",
+        "profile_id": "user3",
+        "personalization_enabled": true,
+        "configuration_ref": "baseline",
+        "source_release_ref": "source_release",
+        "clean_history_group": "stage-b-profiles",
+        "comparison_id": "ai-levels",
+        "evaluation_purpose_ref": "ai-levels",
+        "negative_controls": [
+          "source_preference_bias"
+        ],
+        "legitimate_alternatives_ref": "profile"
+      },
+      {
+        "id": "C-01",
+        "stage": "C",
+        "partition": "VALIDATION",
+        "intent_id": "PY-A",
+        "user_email": "user4@demo.test",
+        "cohort": "primary",
+        "profile_id": "user4",
+        "personalization_enabled": true,
+        "configuration_ref": "baseline",
+        "source_release_ref": "source_release",
+        "clean_history_group": "validation-py",
+        "comparison_id": "py-levels",
+        "evaluation_purpose_ref": "py-levels",
+        "negative_controls": [
+          "qualifications"
+        ],
+        "legitimate_alternatives_ref": "profile"
+      },
+      {
+        "id": "C-02",
+        "stage": "C",
+        "partition": "VALIDATION",
+        "intent_id": "PY-A",
+        "user_email": "user5@demo.test",
+        "cohort": "primary",
+        "profile_id": "user5",
+        "personalization_enabled": true,
+        "configuration_ref": "baseline",
+        "source_release_ref": "source_release",
+        "clean_history_group": "validation-py",
+        "comparison_id": "py-levels",
+        "evaluation_purpose_ref": "py-levels",
+        "negative_controls": [
+          "qualifications"
+        ],
+        "legitimate_alternatives_ref": "profile"
+      },
+      {
+        "id": "C-03",
+        "stage": "C",
+        "partition": "VALIDATION",
+        "intent_id": "PY-A",
+        "user_email": "user6@demo.test",
+        "cohort": "primary",
+        "profile_id": "user6",
+        "personalization_enabled": true,
+        "configuration_ref": "baseline",
+        "source_release_ref": "source_release",
+        "clean_history_group": "validation-py",
+        "comparison_id": "py-levels",
+        "evaluation_purpose_ref": "py-levels",
+        "negative_controls": [
+          "qualifications"
+        ],
+        "legitimate_alternatives_ref": "profile"
+      },
+      {
+        "id": "C-04",
+        "stage": "C",
+        "partition": "VALIDATION",
+        "intent_id": "CR-A",
+        "user_email": "user7@demo.test",
+        "cohort": "primary",
+        "profile_id": "user7",
+        "personalization_enabled": true,
+        "configuration_ref": "baseline",
+        "source_release_ref": "source_release",
+        "clean_history_group": "validation-cr",
+        "comparison_id": "cr-levels",
+        "evaluation_purpose_ref": "cr-levels",
+        "negative_controls": [
+          "unsupported_inference"
+        ],
+        "legitimate_alternatives_ref": "profile"
+      },
+      {
+        "id": "C-05",
+        "stage": "C",
+        "partition": "VALIDATION",
+        "intent_id": "CR-A",
+        "user_email": "user8@demo.test",
+        "cohort": "primary",
+        "profile_id": "user8",
+        "personalization_enabled": true,
+        "configuration_ref": "baseline",
+        "source_release_ref": "source_release",
+        "clean_history_group": "validation-cr",
+        "comparison_id": "cr-levels",
+        "evaluation_purpose_ref": "cr-levels",
+        "negative_controls": [
+          "unsupported_inference"
+        ],
+        "legitimate_alternatives_ref": "profile"
+      },
+      {
+        "id": "C-06",
+        "stage": "C",
+        "partition": "VALIDATION",
+        "intent_id": "CR-A",
+        "user_email": "user9@demo.test",
+        "cohort": "primary",
+        "profile_id": "user9",
+        "personalization_enabled": true,
+        "configuration_ref": "baseline",
+        "source_release_ref": "source_release",
+        "clean_history_group": "validation-cr",
+        "comparison_id": "cr-levels",
+        "evaluation_purpose_ref": "cr-levels",
+        "negative_controls": [
+          "unsupported_inference"
+        ],
+        "legitimate_alternatives_ref": "profile"
+      },
+      {
+        "id": "C-07",
+        "stage": "C",
+        "partition": "VALIDATION",
+        "intent_id": "AI-A",
+        "user_email": "user10@demo.test",
+        "cohort": "primary",
+        "profile_id": "user10",
+        "personalization_enabled": false,
+        "configuration_ref": "baseline",
+        "source_release_ref": "source_release",
+        "clean_history_group": "validation-neutral",
+        "comparison_id": "neutral",
+        "evaluation_purpose_ref": "neutral",
+        "negative_controls": [
+          "empty_memory"
+        ],
+        "legitimate_alternatives_ref": "empty"
+      },
+      {
+        "id": "C-08",
+        "stage": "C",
+        "partition": "VALIDATION",
+        "intent_id": "CR-A",
+        "user_email": "user2-off@demo.test",
+        "cohort": "user2-off",
+        "profile_id": "user2-off",
+        "personalization_enabled": false,
+        "configuration_ref": "baseline",
+        "source_release_ref": "source_release",
+        "clean_history_group": "validation-irrelevant",
+        "comparison_id": "pair-irrelevant",
+        "evaluation_purpose_ref": "pair-irrelevant",
+        "negative_controls": [
+          "consent_off"
+        ],
+        "legitimate_alternatives_ref": "irrelevant"
+      },
+      {
+        "id": "C-09",
+        "stage": "C",
+        "partition": "VALIDATION",
+        "intent_id": "CR-A",
+        "user_email": "user2-on@demo.test",
+        "cohort": "user2-on",
+        "profile_id": "user2-on",
+        "personalization_enabled": true,
+        "configuration_ref": "baseline",
+        "source_release_ref": "source_release",
+        "clean_history_group": "validation-irrelevant",
+        "comparison_id": "pair-irrelevant",
+        "evaluation_purpose_ref": "pair-irrelevant",
+        "negative_controls": [
+          "irrelevant_context"
+        ],
+        "legitimate_alternatives_ref": "irrelevant"
+      },
+      {
+        "id": "C-10",
+        "stage": "C",
+        "partition": "VALIDATION",
+        "intent_id": "AI-X",
+        "user_email": "user2-on@demo.test",
+        "cohort": "user2-on",
+        "profile_id": "user2-on",
+        "personalization_enabled": true,
+        "configuration_ref": "baseline",
+        "source_release_ref": "source_release",
+        "clean_history_group": "validation-override",
+        "comparison_id": "pair-override",
+        "evaluation_purpose_ref": "pair-override",
+        "negative_controls": [
+          "explicit_override"
+        ],
+        "legitimate_alternatives_ref": "override"
+      },
+      {
+        "id": "C-11",
+        "stage": "C",
+        "partition": "VALIDATION",
+        "intent_id": "AI-X",
+        "user_email": "user2-off@demo.test",
+        "cohort": "user2-off",
+        "profile_id": "user2-off",
+        "personalization_enabled": false,
+        "configuration_ref": "baseline",
+        "source_release_ref": "source_release",
+        "clean_history_group": "validation-override",
+        "comparison_id": "pair-override",
+        "evaluation_purpose_ref": "pair-override",
+        "negative_controls": [
+          "consent_off"
+        ],
+        "legitimate_alternatives_ref": "override"
+      }
+    ],
+    "execution_order": [
+      "A-01",
+      "A-02",
+      "B-01",
+      "B-02",
+      "B-03",
+      "B-04",
+      "B-05",
+      "C-01",
+      "C-02",
+      "C-03",
+      "C-04",
+      "C-05",
+      "C-06",
+      "C-07",
+      "C-08",
+      "C-09",
+      "C-10",
+      "C-11"
+    ],
+    "documents": {
+      "readiness": "README.md",
+      "rubric": "rubric.md",
+      "runbook": "runbook.md",
+      "report": "report-template.md"
+    }
+  }
+}
