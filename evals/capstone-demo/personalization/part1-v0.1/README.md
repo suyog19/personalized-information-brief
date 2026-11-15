@@ -5,6 +5,9 @@ Part 1 only. **HOLD Stage A execution.** The package is ready for review; the co
 T0 release, its installed binding, an independent assessor and separate paid
 authorization are still required. Attention and Part 2 remain excluded.
 
+This preparation package can merge independently of #194. Its merge does **not**
+authorize Stage A, provider spending or changes to the T0 ingestion work.
+
 ## Package and stages
 
 | Artifact | Use |
