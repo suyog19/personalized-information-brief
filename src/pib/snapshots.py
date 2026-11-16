@@ -3,6 +3,7 @@
 import hashlib
 import json
 import math
+import os
 import re
 from collections import Counter
 from datetime import UTC, datetime
@@ -109,6 +110,45 @@ def safe_file(root: Path, relative: str, maximum: int) -> bytes:
     if len(body) > maximum:
         raise ValueError("Snapshot exceeds its bounded size")
     return body
+
+
+def activate_release(root: Path, release: str, expected: str | None) -> dict[str, str]:
+    """Curator CAS, under the caller's snapshot-manager lock; grants no rights.
+
+    An interrupted marker always vetoes, including retries of the active digest.
+    Application quiescence/ownership are the installation operator's responsibility.
+    """
+    library = SnapshotLibrary(root, release)
+    library.validate()
+    pending = root / "active.pending"
+    if pending.exists():
+        raise ValueError("Interrupted release activation; developer inspection required")
+    active = root / "active.json"
+    current = SnapshotLibrary.active(root).digest if active.exists() else None
+    if current == release:
+        return {"release_sha256": current}
+    if current != expected:
+        raise ValueError("Active release changed; inspect before retrying")
+    with pending.open("xb") as stream:
+        stream.write((json.dumps({"release_sha256": library.digest}) + "\n").encode())
+        stream.flush()
+        os.fsync(stream.fileno())
+    _sync_selection_directory(root)
+    os.replace(pending, active)
+    _sync_selection_directory(root)
+    return {
+        "release_sha256": library.digest,
+        "notice": "Selection only; current source rights still required",
+    }
+
+
+def _sync_selection_directory(root: Path) -> None:
+    if os.name == "posix":
+        descriptor = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
 
 
 class SnapshotLibrary:

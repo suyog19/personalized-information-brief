@@ -1,0 +1,23 @@
+{
+  "allow_display": true,
+  "allow_model_processing": true,
+  "asset_sha256": "fb7031f640beff1c2b06412f2f445c38e84ab8c6f9a834faec9183f96222e4e3",
+  "attribution": "Ibragim Badertdinov, Maksim Nekrashevich, Anton Shevtsov, Alexander Golubev. SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale. https://arxiv.org/abs/2602.23866v2 . CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . PIB text extraction of complete sections 3-5; formatting and omissions indicated; no endorsement.",
+  "captured_at": "2026-11-16T12:41:17.784169Z",
+  "content_type": "text/plain",
+  "date_note": "arXiv v2 submission 2026-06-01T13:27:28Z; v1 2026-02-27T10:06:10Z. Diagnostic execution dates not established. Actual November capture is separate. HTTP Last-Modified is rendering/serving metadata, not a claimed scientific revision.",
+  "document_id": "ai-rebench-v2",
+  "effective_at": null,
+  "expires_at": "2027-12-31T23:59:59Z",
+  "kind": "authorized_excerpt",
+  "original_url": "https://arxiv.org/abs/2602.23866v2",
+  "published_at": "2026-06-01T13:27:28Z",
+  "publisher": "Ibragim Badertdinov, Maksim Nekrashevich, Anton Shevtsov, Alexander Golubev",
+  "rights_basis": "The exact arXiv v2 page and article explicitly identify CC BY 4.0. Covered author text may be copied, retained, transformed, processed for inference and replayed/displayed with attribution, licence and changes retained, no endorsement. Third-party assets excluded. Candidate local retention ceiling 2027-12-31 is a proposed curation bound, not licence expiry, installed permission or programme authority.",
+  "size_bytes": 30788,
+  "status": "retired",
+  "supersedes": null,
+  "tags": [],
+  "title": "SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale",
+  "version_id": "ai-rebench-v2-candidate-v1"
+}

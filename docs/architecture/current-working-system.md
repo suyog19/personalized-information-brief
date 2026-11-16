@@ -371,6 +371,12 @@ browser deferral and all workbook statuses are unchanged. Earlier entries are hi
 
 # Current working PIB system (development baseline)
 
+The #189 engineering candidate adds one explicit fresh-demo dual-release bundle
+and guarded idle launcher selection through existing source-policy/witness and
+curator CAS contracts. Live Internet remains the default; source mode is still a
+per-run choice. No Runtime, agent, World, Attention or publication semantics change.
+[Scope, authority and verification](../implementation/issue-189-dual-release-engineering-2026-11-16.md).
+
 **20 October 2026: integrated RES module engineering increment.** Research v0.14
 combines the six-provider offline portfolio with dynamic trusted AI/ML and Cricket
 skills from the shared PII specialization registry v0.2, exact run-version

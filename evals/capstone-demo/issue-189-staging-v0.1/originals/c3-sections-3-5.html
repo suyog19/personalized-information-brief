@@ -1,0 +1,688 @@
+<section id="S3" class="ltx_section">
+<h2 class="ltx_title ltx_title_section"><span class="ltx_tag ltx_tag_section">3 </span>Pipeline</h2>
+
+<div id="S3.p1" class="ltx_para">
+<p id="S3.p1.1" class="ltx_p">We develop a language-agnostic automated pipeline for collecting executable software engineering tasks with test-based verification at scale.
+The pipeline enables the autonomous construction of 32,000+ executable tasks spanning 20 programming languages and 3,600+ repositories.
+Our methodology follows the standard execution-based dataset construction process: mine historical changes, build reproducible environments, and verify solutions via running the tests.
+While the pipeline operates across diverse ecosystems, it does not eliminate all language-specific components.
+Instead, it enforces a unified construction workflow in which language-specific artifacts (e.g., base images, runners, and parsers) are reused and generated automatically, enabling scaling to new languages without manual engineering.</p>
+</div>
+<div id="S3.p2" class="ltx_para">
+<p id="S3.p2.1" class="ltx_p">Concretely, the pipeline is designed to:</p>
+<ol id="S3.I1" class="ltx_enumerate">
+<li id="S3.I1.i1" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">1.</span> 
+<div id="S3.I1.i1.p1" class="ltx_para">
+<p id="S3.I1.i1.p1.1" class="ltx_p">Handle heterogeneous build systems and test runners across diverse ecosystems, including long-tail languages with non-standard toolchains.</p>
+</div></li>
+<li id="S3.I1.i2" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">2.</span> 
+<div id="S3.I1.i2.p1" class="ltx_para">
+<p id="S3.I1.i2.p1.1" class="ltx_p">Infer installation and test procedures once per repository and reuse them across all tasks mined from that repository.</p>
+</div></li>
+<li id="S3.I1.i3" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">3.</span> 
+<div id="S3.I1.i3.p1" class="ltx_para">
+<p id="S3.I1.i3.p1.1" class="ltx_p">Pair each task with rich diagnostic metadata to identify confounding factors such as flaky tests or underspecified specifications, enabling controlled training and fine-grained evaluation.</p>
+</div></li>
+</ol>
+</div>
+<div id="S3.p3" class="ltx_para">
+<p id="S3.p3.1" class="ltx_p">The pipeline has five stages:</p>
+</div>
+<div id="S3.p4" class="ltx_para">
+<ol id="S3.I2" class="ltx_enumerate">
+<li id="S3.I2.i1" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">1.</span> 
+<div id="S3.I2.i1.p1" class="ltx_para">
+<p id="S3.I2.i1.p1.1" class="ltx_p"><span id="S3.I2.i1.p1.1.1" class="ltx_text ltx_font_bold">Preliminary Data Collection:</span> Mining and filtering candidate PRs from global GitHub activity.</p>
+</div></li>
+<li id="S3.I2.i2" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">2.</span> 
+<div id="S3.I2.i2.p1" class="ltx_para">
+<p id="S3.I2.i2.p1.1" class="ltx_p"><span id="S3.I2.i2.p1.1.1" class="ltx_text ltx_font_bold">Setup Synthesis:</span> Deploying an interactive agent to autonomously infer repository-level installation and testing scripts.</p>
+</div></li>
+<li id="S3.I2.i3" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">3.</span> 
+<div id="S3.I2.i3.p1" class="ltx_para">
+<p id="S3.I2.i3.p1.1" class="ltx_p"><span id="S3.I2.i3.p1.1.1" class="ltx_text ltx_font_bold">Execution-based Validation:</span> Validating environments through dual-pass execution (pre- and post-fix) to extract test oracles.</p>
+</div></li>
+<li id="S3.I2.i4" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">4.</span> 
+<div id="S3.I2.i4.p1" class="ltx_para">
+<p id="S3.I2.i4.p1.1" class="ltx_p"><span id="S3.I2.i4.p1.1.1" class="ltx_text ltx_font_bold">Filtering By Issue Clarity:</span> Removing underspecified tasks and excluding instances with potentially sensitive information.</p>
+</div></li>
+<li id="S3.I2.i5" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">5.</span> 
+<div id="S3.I2.i5.p1" class="ltx_para">
+<p id="S3.I2.i5.p1.1" class="ltx_p"><span id="S3.I2.i5.p1.1.1" class="ltx_text ltx_font_bold">Metadata Enrichment:</span> Tagging instances with diagnostic features to enable flexible selection.</p>
+</div></li>
+</ol>
+</div>
+<section id="S3.SS1" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">3.1 </span>Preliminary Data Collection</h3>
+
+<div id="S3.SS1.p1" class="ltx_para">
+<p id="S3.SS1.p1.1" class="ltx_p">We aggregate public activity from GitHub Archive, join issue and pull request metadata, and clone repositories to extract patches from commit histories.
+Using GitHub Archive as a primary source, we collect issue descriptions, PR discussions, commit SHAs, and repository-level attributes such as licenses and primary languages.
+To bypass GitHub API rate limits and enable large-scale processing, we clone repositories in distributed map-reduce jobs and extract pull request patches directly from local git histories, avoiding per-instance API requests.</p>
+</div>
+<div id="S3.SS1.p2" class="ltx_para">
+<p id="S3.SS1.p2.1" class="ltx_p">Repositories are filtered based on language and the number of closed issues to optimize the compute-to-yield ratio.
+We then link issues to pull requests that reference resolving them in the PR title or description, and apply instance-level filters to keep candidates that (i) belong to repositories with permissive licenses, (ii) correspond to resolved issues and merged pull requests. To enable automatic verification, we require pull requests that introduce or modify tests.</p>
+</div>
+<div id="S3.SS1.p3" class="ltx_para">
+<p id="S3.SS1.p3.1" class="ltx_p">For each selected pull request, we split the overall diff into a solution patch (non-test files) and a test patch (test files only).
+Test files are identified using the regular expression <span id="S3.SS1.p3.1.1" class="ltx_text ltx_font_typewriter">(?i)(test(?:ing|s)?|e2e)</span>.
+Because some languages permit inline tests within production files, we apply a rubric during metadata enrichment to detect and flag if test logic is contained in the file with solution patch.
+For high-resource ecosystems (e.g., Python, Java, Go), we apply strict filters (minimum 25 stars and 15 closed issues), since task yield is typically highly skewed and a small subset of core repositories accounts for the majority of verifiable tasks.
+Appendix <a href="#A1.SS1" title="A.1 Repo Filtering Shares by Language ‣ Appendix A Supplementary Prompts and Artifacts ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">A.1</span></a> shows that this strategy retains about 20% of repositories while covering roughly 80% of tasks, reducing the number of repositories requiring setup synthesis by a factor of five.
+For long-tail languages, we relax these thresholds (10 stars and 1 closed issue) to preserve diversity and avoid discarding most of the already limited repository pool.
+After filtering, this stage yields approximately 21,000 repositories and 580,000 task instances.</p>
+</div>
+</section>
+<section id="S3.SS2" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">3.2 </span>Setup Synthesis</h3>
+
+<div id="S3.SS2.p1" class="ltx_para">
+<p id="S3.SS2.p1.1" class="ltx_p">To execute each task and verify candidate fixes, we must construct a correct project environment where tests run deterministically.
+We represent each environment as a Docker image containing the repository source and all required dependencies, so tests can run without network-dependent installs at runtime.</p>
+</div>
+<div id="S3.SS2.p2" class="ltx_para">
+<p id="S3.SS2.p2.1" class="ltx_p">For each language, we pre-build base Docker images that include the runtime and a small core set of common tooling.
+We generate a base Dockerfile for each language from a template using Qwen3-Coder-480B-A35B-Instruct model <cite class="ltx_cite ltx_citemacro_citep">(<a href="#bib.bib24" title="" class="ltx_ref">Team, 2025</a>)</cite>.
+For large ecosystems, we provide multiple base images corresponding to commonly used major toolchain versions to support both legacy and modern repositories (e.g., separate Java base images with JDK 11, JDK 17, and JDK 21). An example base Dockerfile is shown in Appendix <a href="#A1.SS2" title="A.2 Base Dockerfile Example ‣ Appendix A Supplementary Prompts and Artifacts ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">A.2</span></a>.
+The prompt used for the base Dockerfile generator is shown in Appendix <a href="#A1.SS3.SSS1" title="A.3.1 Base Dockerfile Generator Prompt ‣ A.3 Prompt Templates and Examples ‣ Appendix A Supplementary Prompts and Artifacts ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">A.3.1</span></a>.
+We infer setup once per repository by synthesizing installation and test procedures on a representative snapshot corresponding to the latest task we mined from that repository (latest by PR merge time among the repository’s collected tasks), and then reuse this setup across all tasks from the repository.</p>
+</div>
+<div id="S3.SS2.p3" class="ltx_para">
+<p id="S3.SS2.p3.1" class="ltx_p">The interactive setup agent operates in a closed-loop debugging cycle: it inspects the codebase, attempts dependency installation, and iteratively refines scripts based on observed build errors and test failures, with success defined as running the project test suite without infrastructure or dependency failures.
+We employ the mini-SWE-agent v1.14.4 <cite class="ltx_cite ltx_citemacro_citep">(<a href="#bib.bib25" title="" class="ltx_ref">Yang et al., 2024</a>)</cite> scaffold with Qwen3-Coder-480B-A35B-Instruct as the underlying model to generate installation and test scripts.
+This choice is based on ablation studies comparing different setup strategies and underlying models; detailed results are reported in Section <a href="#S4.SS1" title="4.1 Setup Synthesis ‣ 4 Experiments and Details ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">4.1</span></a>.
+When supported, we enforce structured test reports (e.g., JUnit XML) and prefer standard package managers to enable unified parsing and robust error handling.
+In JVM-based languages such as Scala, the ordering and naming of tests in stdout can vary across runs, making output-based parsing unreliable, whereas structured XML reports provide a stable and unambiguous report.
+For compiled languages such as C/C++, where applying a patch invalidates previously built artifacts, the agent explicitly inserts recompilation commands before running the test suite. Concretely, after applying the solution patch, the agent runs an explicit rebuild step (e.g., clean and compile) so that the subsequent test run executes binaries produced from the patched sources rather than stale artifacts from the pre-patch build.
+The prompt used for the setup agent is shown in Appendix <a href="#A1.SS3.SSS2" title="A.3.2 Prompt for Setup Synthesis ‣ A.3 Prompt Templates and Examples ‣ Appendix A Supplementary Prompts and Artifacts ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">A.3.2</span></a>.</p>
+</div>
+<div id="S3.SS2.p4" class="ltx_para">
+<p id="S3.SS2.p4.1" class="ltx_p">After the agent produces an <span id="S3.SS2.p4.1.1" class="ltx_text ltx_font_typewriter">install_config</span>, we re-run installation and the test suite to verify that the synthesized procedure is reproducible.
+Each task must also have a log parser to convert raw test output into structured results.
+We bootstrap this parser from logs of a task whose tests are executed successfully without infrastructure errors, and then apply it to other tasks from the same repository.
+From a batch of raw test logs, we use Qwen3-Coder-480B-A35B-Instruct with a fixed prompt provided in Appendix <a href="#A1.SS3.SSS3" title="A.3.3 Log Parser Generator Prompt ‣ A.3 Prompt Templates and Examples ‣ Appendix A Supplementary Prompts and Artifacts ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">A.3.3</span></a> to synthesize a repository-specific parser that maps output into a normalized schema (pass, fail, error, and test identifiers). If parsing fails on remaining logs, we regenerate parsers from new successful traces up to five iterations.
+An example of a generated parser is provided in Appendix <a href="#A1.SS3.SSS5" title="A.3.5 Log Parser Example ‣ A.3 Prompt Templates and Examples ‣ Appendix A Supplementary Prompts and Artifacts ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">A.3.5</span></a>.
+In most ecosystems, especially those that emit XML reports or have a standard test runner, one or two parsers are sufficient per repository; however, some ecosystems require more specialized parsing logic (e.g., C/C++ projects using different runners such as CTest, GoogleTest, or Catch2 often produce heterogeneous stdout formats).
+After each test run, we parse execution logs into structured outcomes.</p>
+</div>
+</section>
+<section id="S3.SS3" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">3.3 </span>Execution-based Validation</h3>
+
+<div id="S3.SS3.p1" class="ltx_para">
+<p id="S3.SS3.p1.1" class="ltx_p">We use multi-stage Docker builds to separate reusable base layers from repository-specific installation and testing.
+A pre-built base image provides the language runtime and common tooling, improving cache reuse and reducing build time and final image size.</p>
+</div>
+<div id="S3.SS3.p2" class="ltx_para">
+<p id="S3.SS3.p2.1" class="ltx_p">We then apply the test patch and run the full test suite.
+Next, we additionally apply the solution patch and rerun the full test suite.
+This produces paired execution traces before and after the fix for each candidate instance.
+We always run the full project test suite, rather than selecting task-specific subsets.
+Full-suite execution increases coverage and helps to detect unintended side effects.
+We retain only instances with at least one fail-to-pass test, ensuring a non-trivial executable signal for learning and evaluation. To reduce noise from flaky or nondeterministic tests, we rerun each candidate task three times and retain only instances whose structured test outcomes remain unchanged across runs.</p>
+</div>
+</section>
+<section id="S3.SS4" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">3.4 </span>Filtering by Issue Clarity</h3>
+
+<div id="S3.SS4.p1" class="ltx_para">
+<p id="S3.SS4.p1.1" class="ltx_p">We perform preliminary automated filtering of issue text to remove tasks that are likely underspecified. We follow the SWE-bench Verified setup and adapt its annotation rubric into an LLM-friendly prompt. We score each issue with three independent LLM judges (gpt-oss-120b <cite class="ltx_cite ltx_citemacro_citep">(<a href="#bib.bib26" title="" class="ltx_ref">OpenAI, 2025</a>)</cite>, GLM-4.7 <cite class="ltx_cite ltx_citemacro_citep">(<a href="#bib.bib27" title="" class="ltx_ref">Team et al., 2025</a>)</cite>, and DeepSeek-V3.2 <cite class="ltx_cite ltx_citemacro_citep">(<a href="#bib.bib28" title="" class="ltx_ref">DeepSeek-AI et al., 2025</a>)</cite>) and retain an instance only when all three judges rate the specification as adequate for implementation.
+An ablation study analyzing this filtering strategy and different model combinations is presented in Section <a href="#S4.SS2" title="4.2 Filtering by Issue Clarity ‣ 4 Experiments and Details ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">4.2</span></a>.</p>
+</div>
+</section>
+<section id="S3.SS5" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">3.5 </span>Metadata Enrichment</h3>
+
+<div id="S3.SS5.p1" class="ltx_para">
+<p id="S3.SS5.p1.1" class="ltx_p">Based on the analysis of seven frontier model runs described in the Section <a href="#S4.SS3" title="4.3 Task Analysis ‣ 4 Experiments and Details ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">4.3</span></a>, we develop a meta-prompt that automatically annotates each task with potential limitations and characteristic features. These metadata allow researchers to select subsets of tasks, for example, by estimated difficulty or by task type.</p>
+</div>
+<div id="S3.SS5.p2" class="ltx_para">
+<p id="S3.SS5.p2.1" class="ltx_p">The annotation is performed using the gpt-oss-120b model. In addition, for each task we automatically generate auxiliary interfaces extracted from the patches that are explicitly exercised in the test suite. These interfaces consist of method or class names together with their signatures and a brief description.
+The prompt used for interface generation is provided in Appendix <a href="#A1.SS3.SSS7" title="A.3.7 Prompt for Interface Generation ‣ A.3 Prompt Templates and Examples ‣ Appendix A Supplementary Prompts and Artifacts ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">A.3.7</span></a>.</p>
+</div>
+</section>
+<section id="S3.SS6" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">3.6 </span>PR-based Task Expansion</h3>
+
+<div id="S3.SS6.p1" class="ltx_para">
+<p id="S3.SS6.p1.1" class="ltx_p">After constructing the final set of issue-based tasks, we expand the dataset by incorporating pull requests that are not directly linked to issues. For this, we consider repositories where executable tasks were successfully collected and reuse the previously synthesized installation and test instructions, joining them with standard pull requests from the same repositories.</p>
+</div>
+<div id="S3.SS6.p2" class="ltx_para">
+<p id="S3.SS6.p2.1" class="ltx_p">For these candidates, we generate a synthetic problem description conditioned on the pull request description and the corresponding patch, rather than relying on the raw PR text.
+To mitigate potential solution leakage into the task description, we refine the prompt and apply additional post-processing to detect and filter suspicious cases.
+The prompt for generating problem statements is provided in Appendix <a href="#A1.SS3.SSS4" title="A.3.4 Problem Statement Generator Prompt ‣ A.3 Prompt Templates and Examples ‣ Appendix A Supplementary Prompts and Artifacts ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">A.3.4</span></a>.
+We release this PR-derived collection as an additional training resource, accompanied by metadata signals to support subset selection.
+To quantify leakage in PR-derived tasks, we evaluated 509 PR-derived tasks constructed from SWE-bench Pro pull requests. An LLM judge compared each generated statement against the reference problem statement, requirements, and interfaces, and rated whether the statement introduced implementation details beyond the reference. Under this protocol, 392/509 tasks (77.0%) were clean, 117/509 (23.0%) contained some leakage, and only 12/509 (2.4%) contained explicit solution leakage. We therefore release the PR-derived split as a larger but lower-confidence training resource, accompanied by metadata to support filtering.</p>
+</div>
+<figure id="S3.T1" class="ltx_table">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table"><span id="S3.T1.3" class="ltx_text" style="font-size:90%;">Table 1</span>: </span><span id="S3.T1.4" class="ltx_text" style="font-size:90%;">PR and repository filtering stages</span></figcaption>
+<table id="S3.T1.5" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_align_middle">
+<thead class="ltx_thead">
+<tr id="S3.T1.5.1" class="ltx_tr">
+<th id="S3.T1.5.1.1" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_th_row ltx_border_tt"><span id="S3.T1.5.1.1.1" class="ltx_text" style="font-size:90%;">Stage</span></th>
+<th id="S3.T1.5.1.2" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt"><span id="S3.T1.5.1.2.1" class="ltx_text" style="font-size:90%;">PRs</span></th>
+<th id="S3.T1.5.1.3" class="ltx_td ltx_nopad_r ltx_align_right ltx_th ltx_th_column ltx_border_tt"><span id="S3.T1.5.1.3.1" class="ltx_text" style="font-size:90%;">Repos</span></th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S3.T1.5.2" class="ltx_tr">
+<th id="S3.T1.5.2.1" class="ltx_td ltx_align_left ltx_th ltx_th_row ltx_border_t"><span id="S3.T1.5.2.1.1" class="ltx_text" style="font-size:90%;">PRs</span></th>
+<td id="S3.T1.5.2.2" class="ltx_td ltx_align_right ltx_border_t"><span id="S3.T1.5.2.2.1" class="ltx_text" style="font-size:90%;">29,511,758</span></td>
+<td id="S3.T1.5.2.3" class="ltx_td ltx_nopad_r ltx_align_right ltx_border_t"><span id="S3.T1.5.2.3.1" class="ltx_text" style="font-size:90%;">145,306</span></td></tr>
+<tr id="S3.T1.5.3" class="ltx_tr">
+<th id="S3.T1.5.3.1" class="ltx_td ltx_align_left ltx_th ltx_th_row"><span id="S3.T1.5.3.1.1" class="ltx_text" style="font-size:90%;">PRs with tests</span></th>
+<td id="S3.T1.5.3.2" class="ltx_td ltx_align_right"><span id="S3.T1.5.3.2.1" class="ltx_text" style="font-size:90%;">8,593,722</span></td>
+<td id="S3.T1.5.3.3" class="ltx_td ltx_nopad_r ltx_align_right"><span id="S3.T1.5.3.3.1" class="ltx_text" style="font-size:90%;">101,958</span></td></tr>
+<tr id="S3.T1.5.4" class="ltx_tr">
+<th id="S3.T1.5.4.1" class="ltx_td ltx_align_left ltx_th ltx_th_row"><span id="S3.T1.5.4.1.1" class="ltx_text" style="font-size:90%;">PR linked with issue and test</span></th>
+<td id="S3.T1.5.4.2" class="ltx_td ltx_align_right"><span id="S3.T1.5.4.2.1" class="ltx_text" style="font-size:90%;">805,598</span></td>
+<td id="S3.T1.5.4.3" class="ltx_td ltx_nopad_r ltx_align_right"><span id="S3.T1.5.4.3.1" class="ltx_text" style="font-size:90%;">50,797</span></td></tr>
+<tr id="S3.T1.5.5" class="ltx_tr">
+<th id="S3.T1.5.5.1" class="ltx_td ltx_align_left ltx_th ltx_th_row"><span id="S3.T1.5.5.1.1" class="ltx_text" style="font-size:90%;">Repo based filtering</span></th>
+<td id="S3.T1.5.5.2" class="ltx_td ltx_align_right"><span id="S3.T1.5.5.2.1" class="ltx_text" style="font-size:90%;">583,809</span></td>
+<td id="S3.T1.5.5.3" class="ltx_td ltx_nopad_r ltx_align_right"><span id="S3.T1.5.5.3.1" class="ltx_text" style="font-size:90%;">21,692</span></td></tr>
+<tr id="S3.T1.5.6" class="ltx_tr">
+<th id="S3.T1.5.6.1" class="ltx_td ltx_align_left ltx_th ltx_th_row"><span id="S3.T1.5.6.1.1" class="ltx_text" style="font-size:90%;">Successful tasks w/ F2P</span></th>
+<td id="S3.T1.5.6.2" class="ltx_td ltx_align_right"><span id="S3.T1.5.6.2.1" class="ltx_text" style="font-size:90%;">41,349</span></td>
+<td id="S3.T1.5.6.3" class="ltx_td ltx_nopad_r ltx_align_right"><span id="S3.T1.5.6.3.1" class="ltx_text" style="font-size:90%;">4,006</span></td></tr>
+<tr id="S3.T1.5.7" class="ltx_tr">
+<th id="S3.T1.5.7.1" class="ltx_td ltx_align_left ltx_th ltx_th_row"><span id="S3.T1.5.7.1.1" class="ltx_text" style="font-size:90%;">Issue text based filtering</span></th>
+<td id="S3.T1.5.7.2" class="ltx_td ltx_align_right"><span id="S3.T1.5.7.2.1" class="ltx_text" style="font-size:90%;">33,049</span></td>
+<td id="S3.T1.5.7.3" class="ltx_td ltx_nopad_r ltx_align_right"><span id="S3.T1.5.7.3.1" class="ltx_text" style="font-size:90%;">3,701</span></td></tr>
+<tr id="S3.T1.5.8" class="ltx_tr">
+<th id="S3.T1.5.8.1" class="ltx_td ltx_align_left ltx_th ltx_th_row ltx_border_bb"><span id="S3.T1.5.8.1.1" class="ltx_text" style="font-size:90%;">Stable across 3 validation runs</span></th>
+<td id="S3.T1.5.8.2" class="ltx_td ltx_align_right ltx_border_bb"><span id="S3.T1.5.8.2.1" class="ltx_text" style="font-size:90%;">32,079</span></td>
+<td id="S3.T1.5.8.3" class="ltx_td ltx_nopad_r ltx_align_right ltx_border_bb"><span id="S3.T1.5.8.3.1" class="ltx_text" style="font-size:90%;">3,617</span></td></tr>
+</tbody>
+</table>
+</figure>
+</section>
+<section id="S3.SS7" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">3.7 </span>Pipeline Funnel</h3>
+
+<div id="S3.SS7.p1" class="ltx_para">
+<p id="S3.SS7.p1.1" class="ltx_p">Table <a href="#S3.T1" title="Table 1 ‣ 3.6 PR-based Task Expansion ‣ 3 Pipeline ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">1</span></a> summarizes the end-to-end filtering funnel from raw GitHub pull requests to executable tasks. Starting from 29.5M PRs across 145k repositories, the first major reduction comes from requiring tests, which removes a large fraction of PRs that cannot be directly used with a test-based oracle. A second strong bottleneck is issue linkage: restricting to PRs that are both linked to issues and contain tests reduces the candidate pool by nearly an order of magnitude, motivating our PR-based task expansion where the problem statement is generated from the pull request description and patch.</p>
+</div>
+<div id="S3.SS7.p2" class="ltx_para">
+<p id="S3.SS7.p2.1" class="ltx_p">Repository-level filtering is designed to reduce the number of repositories that require expensive setup synthesis while retaining most tasks. We apply stricter thresholds for high-resource languages to keep setup costs manageable, and relaxed thresholds for long-tail languages to preserve diversity. Even with an interactive setup agent, only around 20% of repositories succeed with a single setup attempt per repository, suggesting headroom from additional retries and from considering multiple repository states (e.g., different commits or toolchain versions) where setup procedures may differ.</p>
+</div>
+<div id="S3.SS7.p3" class="ltx_para">
+<p id="S3.SS7.p3.1" class="ltx_p">The final dataset contains 32,079 tasks spanning 2014–2025. The median task modifies 3 files and 34 lines and is medium difficulty, however the distribution is heavy‑tailed (90th percentile at 9 files / 181 lines) including a lot more challenging tasks.
+The benchmark is multi‑language (20 languages), led by Python (21.6%) and Go (20.6%), followed by JS/TS/Rust. Tasks cover up to 12 PR categories, including bug fixes, regressions, documentation, dev‑ops, performance, integration, UI/UX, and security.
+More detailed statistics can be seen in the Appendix <a href="#A2" title="Appendix B Additional Plots ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">B</span></a>.</p>
+</div>
+<div id="S3.SS7.p4" class="ltx_para">
+<p id="S3.SS7.p4.1" class="ltx_p">The full construction run required substantial but tractable compute. The dependency-installation agent processed 21,692 repositories, averaging 24.67 interaction turns per repository, for approximately 535K total model API calls. Each repository-level trajectory used roughly 214K input tokens and 966 output tokens on average; at representative commercial API pricing this corresponds to about $0.0873 per repository run, or roughly $1.9K total for setup inference. Task-level validation required 583,809 Docker builds, with an average build time of 2.71 minutes, totaling approximately 26,400 job-hours. The final Docker artifacts for the 32,079 retained environments occupy 26.36 TiB.</p>
+</div>
+</section>
+</section>
+<section id="S4" class="ltx_section">
+<h2 class="ltx_title ltx_title_section"><span class="ltx_tag ltx_tag_section">4 </span>Experiments and Details</h2>
+
+<section id="S4.SS1" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">4.1 </span>Setup Synthesis</h3>
+
+<div id="S4.SS1.p1" class="ltx_para">
+<p id="S4.SS1.p1.1" class="ltx_p">The setup synthesis stage critically impacts the final task yield, as successful environment configuration is a prerequisite for validation.
+Prior approaches to setup automation vary: early benchmarks often relied on manual environment preparation, whereas recent pipelines increasingly use LLM-based or agentic systems.
+A non-interactive approach follows a fixed sequence: an LLM analyzes a predefined set of repository files to generate installation instructions.
+While effective in structured ecosystems like Python, this approach is less suitable for broad multilingual coverage, where a unified, interactive agent is more robust.</p>
+</div>
+<div id="S4.SS1.p2" class="ltx_para">
+<p id="S4.SS1.p2.1" class="ltx_p">We implemented and compared several variants of this stage.
+The first is a non-interactive pipeline with three fixed steps: (1) analyzing a file shortlist to identify setup instructions, (2) generating installation and test commands, and (3) refining instructions based on error logs. The non-interactive baseline uses Qwen3-Coder-480B-A35B-Instruct with the same base images and task inputs as the interactive agent.
+The second variant is a fully interactive agent based on mini-SWE-agent, instantiated with different underlying models.
+We conduct an ablation study to evaluate the effect of (i) interactivity (agent vs. non-interactive pipeline), (ii) model choice, (iii) the number of setup attempts (runs), and (iv) context length.
+We run experiments on a subset of 103 tasks, each from a unique repository, sampled from SWE-bench, SWE-bench-multilingual, and Multi-SWE-Bench, covering ten different languages in total, with distribution, reported in Table <a href="#A1.T9" title="Table 9 ‣ A.1 Repo Filtering Shares by Language ‣ Appendix A Supplementary Prompts and Artifacts ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">9</span></a>.
+For each configuration, we perform 10 independent runs on this subset.
+To establish a ground truth, we convert the manually written setup instructions provided with these tasks into our pipeline format and verify their correctness and reproducibility on our base Docker images.
+The automated setup systems then attempt to replicate this process on top of the same base images. Success is measured by comparing the fail-to-pass test set produced by the automated setup with the reference set from the validated manual setup; a perfect match indicates a successful configuration.</p>
+</div>
+<div id="S4.SS1.p3" class="ltx_para">
+<p id="S4.SS1.p3.1" class="ltx_p">Results are reported in Table <a href="#S4.T2" title="Table 2 ‣ 4.1 Setup Synthesis ‣ 4 Experiments and Details ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">2</span></a> and suggest several conclusions.
+First, while long context can help on some repositories, 32k tokens appear sufficient for most projects. Trivial setups are resolved quickly regardless of context, and longer context can increase the risk of the agent getting stuck in loops or focusing on irrelevant details.
+Second, interactive systems consistently outperform non-interactive ones: for example, an interactive agent using Qwen3-Coder-30B-A3B-Instruct can exceed a non-interactive pipeline even when the latter is driven by Qwen3-Coder-480B-A35B-Instruct.
+Third, increasing the number of setup attempts improves success probability: moving from one to ten runs substantially increases the fraction of installed repositories, in some settings approaching a twofold improvement.</p>
+</div>
+<div id="S4.SS1.p4" class="ltx_para">
+<p id="S4.SS1.p4.1" class="ltx_p">Common setup failures include selecting an incompatible toolchain version, missing native or system dependencies, incorrect monorepo root selection, private registry or credential requirements, heterogeneous test-runner output, and premature convergence after an initially plausible but incomplete setup.</p>
+</div>
+<div id="S4.SS1.p5" class="ltx_para">
+<p id="S4.SS1.p5.1" class="ltx_p">For our main pipeline, we use a single setup run as a cost-yield trade-off to maximize task throughput for large-scale data collection.
+However, this stage is configurable: the number of runs can be increased for specific languages or repositories to maximize task yield when additional compute is available.</p>
+</div>
+<figure id="S4.T2" class="ltx_table">
+<figcaption class="ltx_caption ltx_centering" style="font-size:70%;"><span class="ltx_tag ltx_tag_table"><span id="S4.T2.5" class="ltx_text" style="font-size:129%;">Table 2</span>: </span><span id="S4.T2.6" class="ltx_text" style="font-size:129%;">Installation agent results (pass@k). Qwen3-480B denotes Qwen3-Coder-480B-A35B-Instruct; Qwen3-30B denotes Qwen3-Coder-30B-A3B-Instruct.</span></figcaption>
+<table id="S4.T2.7" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_align_middle">
+<thead class="ltx_thead">
+<tr id="S4.T2.7.1" class="ltx_tr">
+<th id="S4.T2.7.1.1" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_tt" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.1.1.1" class="ltx_text" style="font-size:70%;">Model</span></th>
+<th id="S4.T2.7.1.2" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.1.2.1" class="ltx_text" style="font-size:70%;">pass@1</span></th>
+<th id="S4.T2.7.1.3" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.1.3.1" class="ltx_text" style="font-size:70%;">pass@3</span></th>
+<th id="S4.T2.7.1.4" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.1.4.1" class="ltx_text" style="font-size:70%;">pass@5</span></th>
+<th id="S4.T2.7.1.5" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.1.5.1" class="ltx_text" style="font-size:70%;">pass@10</span></th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S4.T2.7.2" class="ltx_tr">
+<td id="S4.T2.7.2.1" class="ltx_td ltx_align_left ltx_border_t" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.2.1.1" class="ltx_text" style="font-size:70%;">Non-interactive setup</span></td>
+<td id="S4.T2.7.2.2" class="ltx_td ltx_align_right ltx_border_t" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.2.2.1" class="ltx_text" style="font-size:70%;">12.1</span></td>
+<td id="S4.T2.7.2.3" class="ltx_td ltx_align_right ltx_border_t" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.2.3.1" class="ltx_text" style="font-size:70%;">14.2</span></td>
+<td id="S4.T2.7.2.4" class="ltx_td ltx_align_right ltx_border_t" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.2.4.1" class="ltx_text" style="font-size:70%;">14.9</span></td>
+<td id="S4.T2.7.2.5" class="ltx_td ltx_align_right ltx_border_t" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.2.5.1" class="ltx_text" style="font-size:70%;">15.7</span></td></tr>
+<tr id="S4.T2.7.3" class="ltx_tr">
+<td id="S4.T2.7.3.1" class="ltx_td ltx_align_left" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.3.1.1" class="ltx_text" style="font-size:70%;">mini-SWE-agent (Qwen3-30B, 32k)</span></td>
+<td id="S4.T2.7.3.2" class="ltx_td ltx_align_right" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.3.2.1" class="ltx_text" style="font-size:70%;">17.4</span></td>
+<td id="S4.T2.7.3.3" class="ltx_td ltx_align_right" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.3.3.1" class="ltx_text" style="font-size:70%;">30.5</span></td>
+<td id="S4.T2.7.3.4" class="ltx_td ltx_align_right" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.3.4.1" class="ltx_text" style="font-size:70%;">36.9</span></td>
+<td id="S4.T2.7.3.5" class="ltx_td ltx_align_right" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.3.5.1" class="ltx_text" style="font-size:70%;">46.1</span></td></tr>
+<tr id="S4.T2.7.4" class="ltx_tr">
+<td id="S4.T2.7.4.1" class="ltx_td ltx_align_left" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.4.1.1" class="ltx_text" style="font-size:70%;">mini-SWE-agent (DeepSeek-V3.2, 32k)</span></td>
+<td id="S4.T2.7.4.2" class="ltx_td ltx_align_right" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.4.2.1" class="ltx_text" style="font-size:70%;">20.3</span></td>
+<td id="S4.T2.7.4.3" class="ltx_td ltx_align_right" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.4.3.1" class="ltx_text" style="font-size:70%;">37.3</span></td>
+<td id="S4.T2.7.4.4" class="ltx_td ltx_align_right" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.4.4.1" class="ltx_text" style="font-size:70%;">46.6</span></td>
+<td id="S4.T2.7.4.5" class="ltx_td ltx_align_right" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.4.5.1" class="ltx_text" style="font-size:70%;">59.8</span></td></tr>
+<tr id="S4.T2.7.5" class="ltx_tr">
+<td id="S4.T2.7.5.1" class="ltx_td ltx_align_left" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.5.1.1" class="ltx_text" style="font-size:70%;">mini-SWE-agent (Qwen3-480B, 32k)</span></td>
+<td id="S4.T2.7.5.2" class="ltx_td ltx_align_right" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.5.2.1" class="ltx_text" style="font-size:70%;">25.8</span></td>
+<td id="S4.T2.7.5.3" class="ltx_td ltx_align_right" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.5.3.1" class="ltx_text" style="font-size:70%;">42.4</span></td>
+<td id="S4.T2.7.5.4" class="ltx_td ltx_align_right" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.5.4.1" class="ltx_text" style="font-size:70%;">50.0</span></td>
+<td id="S4.T2.7.5.5" class="ltx_td ltx_align_right" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.5.5.1" class="ltx_text" style="font-size:70%;">58.8</span></td></tr>
+<tr id="S4.T2.7.6" class="ltx_tr">
+<td id="S4.T2.7.6.1" class="ltx_td ltx_align_left" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.6.1.1" class="ltx_text" style="font-size:70%;">mini-SWE-agent (Qwen3-480B, 64k)</span></td>
+<td id="S4.T2.7.6.2" class="ltx_td ltx_align_right" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.6.2.1" class="ltx_text" style="font-size:70%;">26.8</span></td>
+<td id="S4.T2.7.6.3" class="ltx_td ltx_align_right" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.6.3.1" class="ltx_text" style="font-size:70%;">43.1</span></td>
+<td id="S4.T2.7.6.4" class="ltx_td ltx_align_right" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.6.4.1" class="ltx_text" style="font-size:70%;">49.2</span></td>
+<td id="S4.T2.7.6.5" class="ltx_td ltx_align_right" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.6.5.1" class="ltx_text" style="font-size:70%;">55.9</span></td></tr>
+<tr id="S4.T2.7.7" class="ltx_tr">
+<td id="S4.T2.7.7.1" class="ltx_td ltx_align_left ltx_border_bb" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.7.1.1" class="ltx_text" style="font-size:70%;">mini-SWE-agent (Qwen3-480B, 128k)</span></td>
+<td id="S4.T2.7.7.2" class="ltx_td ltx_align_right ltx_border_bb" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.7.2.1" class="ltx_text ltx_font_bold" style="font-size:70%;">27.1</span></td>
+<td id="S4.T2.7.7.3" class="ltx_td ltx_align_right ltx_border_bb" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.7.3.1" class="ltx_text ltx_font_bold" style="font-size:70%;">44.4</span></td>
+<td id="S4.T2.7.7.4" class="ltx_td ltx_align_right ltx_border_bb" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.7.4.1" class="ltx_text ltx_font_bold" style="font-size:70%;">52.2</span></td>
+<td id="S4.T2.7.7.5" class="ltx_td ltx_align_right ltx_border_bb" style="padding:-0.3pt 2.5pt;"><span id="S4.T2.7.7.5.1" class="ltx_text ltx_font_bold" style="font-size:70%;">62.7</span></td></tr>
+</tbody>
+</table>
+</figure>
+</section>
+<section id="S4.SS2" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">4.2 </span>Filtering by Issue Clarity</h3>
+
+<div id="S4.SS2.p1" class="ltx_para">
+<p id="S4.SS2.p1.1" class="ltx_p">To choose an effective configuration for preliminary filtering based on issue descriptions, we conduct ablations over prompts, models, and ensembling strategies.</p>
+</div>
+<div id="S4.SS2.p2" class="ltx_para">
+<p id="S4.SS2.p2.1" class="ltx_p">For testing, we use the SWE-bench Verified annotation dataset.
+It consists of 1699 instances from SWE-Bench each scored by 3 human annotators by multiple criteria, including:
+(1) <span id="S4.SS2.p2.1.1" class="ltx_text ltx_font_italic">well-specified</span> – how well the issue text defines the problem,
+(2) <span id="S4.SS2.p2.1.2" class="ltx_text ltx_font_italic">valid evaluation criteria</span> – how well the test patch validates the solution, and
+(3) <span id="S4.SS2.p2.1.3" class="ltx_text ltx_font_italic">difficulty</span> – time estimate to come up with a solution.</p>
+</div>
+<div id="S4.SS2.p3" class="ltx_para">
+<p id="S4.SS2.p3.1" class="ltx_p">For the well-specified criterion, the issue text is assigned a score from 0 to 3 with 0,1 corresponding to well-specified and 2,3 to underspecified issues.
+The final label is the maximum of three scores.
+We compare the annotation produced by LLM to this labeling and ablate following components:</p>
+</div>
+<div id="S4.SS2.p4" class="ltx_para">
+<ul id="S4.I1" class="ltx_itemize">
+<li id="S4.I1.i1" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S4.I1.i1.p1" class="ltx_para">
+<p id="S4.I1.i1.p1.1" class="ltx_p"><span id="S4.I1.i1.p1.1.1" class="ltx_text ltx_font_bold">Prompt</span> We test several modifications to the annotation prompt. We consider two modifications to the baseline prompt. First, we use GPT 5.2 to rewrite the instruction with additional valuable advice. We refer to this modification as Verified+. Second, along with issue description, we provide the model with patch and test patch. We refer to this as Verified-E. Additionally, we include the prompt from SPICE into our comparison. As shown in Table <a href="#S4.T3" title="Table 3 ‣ 4.2 Filtering by Issue Clarity ‣ 4 Experiments and Details ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">3</span></a>, Verified+ achieves the best F1 score, while Verified-E achieves the highest precision. Since precision is particularly important for our filtering stage, we use the Verified-E configuration throughout the pipeline. The full Verified-E prompt is provided in Appendix <a href="#A1.SS3.SSS8" title="A.3.8 Prompt for Filtering by Issue Clarity ‣ A.3 Prompt Templates and Examples ‣ Appendix A Supplementary Prompts and Artifacts ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">A.3.8</span></a>.</p>
+</div></li>
+<li id="S4.I1.i2" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S4.I1.i2.p1" class="ltx_para">
+<p id="S4.I1.i2.p1.1" class="ltx_p"><span id="S4.I1.i2.p1.1.1" class="ltx_text ltx_font_bold">Model</span> We test the performance of popular open and proprietary LLMs. For each model, we use the default parameters. Across individual judges, gpt-oss-120b provides the best balanced performance, while several models trade recall for higher precision. The full list of models can be found in Table <a href="#S4.T4" title="Table 4 ‣ 4.2 Filtering by Issue Clarity ‣ 4 Experiments and Details ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">4</span></a>.</p>
+</div></li>
+<li id="S4.I1.i3" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S4.I1.i3.p1" class="ltx_para">
+<p id="S4.I1.i3.p1.1" class="ltx_p"><span id="S4.I1.i3.p1.1.1" class="ltx_text ltx_font_bold">Ensembling</span> We compare various ensembling strategies. First, we consider aggregation of annotations by the same model. We also consider two aggregations of the scores from gpt-oss-120b, GLM 4.7 and DeepSeek v3.2: average and consensus. Table <a href="#S4.T5" title="Table 5 ‣ 4.2 Filtering by Issue Clarity ‣ 4 Experiments and Details ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">5</span></a> demonstrates that ensembling by averaging scores improves robustness and yields the best overall F1, whereas strict consensus is beneficial when precision is prioritized.</p>
+</div></li>
+</ul>
+</div>
+<figure id="S4.T3" class="ltx_table">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table"><span id="S4.T3.3" class="ltx_text" style="font-size:90%;">Table 3</span>: </span><span id="S4.T3.4" class="ltx_text" style="font-size:90%;">Issue clarity filtering results across prompt configurations.</span></figcaption>
+<table id="S4.T3.5" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_align_middle">
+<thead class="ltx_thead">
+<tr id="S4.T3.5.1" class="ltx_tr">
+<th id="S4.T3.5.1.1" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_th_row ltx_border_tt"><span id="S4.T3.5.1.1.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Prompt</span></th>
+<th id="S4.T3.5.1.2" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt"><span id="S4.T3.5.1.2.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Acc</span></th>
+<th id="S4.T3.5.1.3" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt"><span id="S4.T3.5.1.3.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Prec</span></th>
+<th id="S4.T3.5.1.4" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt"><span id="S4.T3.5.1.4.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Rec</span></th>
+<th id="S4.T3.5.1.5" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt"><span id="S4.T3.5.1.5.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">F1</span></th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S4.T3.5.2" class="ltx_tr">
+<th id="S4.T3.5.2.1" class="ltx_td ltx_align_left ltx_th ltx_th_row ltx_border_t"><span id="S4.T3.5.2.1.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Rebench V1</span></th>
+<td id="S4.T3.5.2.2" class="ltx_td ltx_align_right ltx_border_t"><span id="S4.T3.5.2.2.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.67</span></td>
+<td id="S4.T3.5.2.3" class="ltx_td ltx_align_right ltx_border_t"><span id="S4.T3.5.2.3.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.76</span></td>
+<td id="S4.T3.5.2.4" class="ltx_td ltx_align_right ltx_border_t"><span id="S4.T3.5.2.4.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.22</span></td>
+<td id="S4.T3.5.2.5" class="ltx_td ltx_align_right ltx_border_t"><span id="S4.T3.5.2.5.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.34</span></td></tr>
+<tr id="S4.T3.5.3" class="ltx_tr">
+<th id="S4.T3.5.3.1" class="ltx_td ltx_align_left ltx_th ltx_th_row"><span id="S4.T3.5.3.1.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">SPICE</span></th>
+<td id="S4.T3.5.3.2" class="ltx_td ltx_align_right"><span id="S4.T3.5.3.2.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.66</span></td>
+<td id="S4.T3.5.3.3" class="ltx_td ltx_align_right"><span id="S4.T3.5.3.3.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.59</span></td>
+<td id="S4.T3.5.3.4" class="ltx_td ltx_align_right"><span id="S4.T3.5.3.4.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.34</span></td>
+<td id="S4.T3.5.3.5" class="ltx_td ltx_align_right"><span id="S4.T3.5.3.5.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.43</span></td></tr>
+<tr id="S4.T3.5.4" class="ltx_tr">
+<th id="S4.T3.5.4.1" class="ltx_td ltx_align_left ltx_th ltx_th_row"><span id="S4.T3.5.4.1.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Verified</span></th>
+<td id="S4.T3.5.4.2" class="ltx_td ltx_align_right"><span id="S4.T3.5.4.2.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.68</span></td>
+<td id="S4.T3.5.4.3" class="ltx_td ltx_align_right"><span id="S4.T3.5.4.3.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.75</span></td>
+<td id="S4.T3.5.4.4" class="ltx_td ltx_align_right"><span id="S4.T3.5.4.4.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.24</span></td>
+<td id="S4.T3.5.4.5" class="ltx_td ltx_align_right"><span id="S4.T3.5.4.5.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.36</span></td></tr>
+<tr id="S4.T3.5.5" class="ltx_tr">
+<th id="S4.T3.5.5.1" class="ltx_td ltx_align_left ltx_th ltx_th_row"><span id="S4.T3.5.5.1.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Verified+</span></th>
+<td id="S4.T3.5.5.2" class="ltx_td ltx_align_right"><span id="S4.T3.5.5.2.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.69</span></td>
+<td id="S4.T3.5.5.3" class="ltx_td ltx_align_right"><span id="S4.T3.5.5.3.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.66</span></td>
+<td id="S4.T3.5.5.4" class="ltx_td ltx_align_right"><span id="S4.T3.5.5.4.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.40</span></td>
+<td id="S4.T3.5.5.5" class="ltx_td ltx_align_right"><span id="S4.T3.5.5.5.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.50</span></td></tr>
+<tr id="S4.T3.5.6" class="ltx_tr">
+<th id="S4.T3.5.6.1" class="ltx_td ltx_align_left ltx_th ltx_th_row ltx_border_bb"><span id="S4.T3.5.6.1.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Verified-E</span></th>
+<td id="S4.T3.5.6.2" class="ltx_td ltx_align_right ltx_border_bb"><span id="S4.T3.5.6.2.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.65</span></td>
+<td id="S4.T3.5.6.3" class="ltx_td ltx_align_right ltx_border_bb"><span id="S4.T3.5.6.3.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.83</span></td>
+<td id="S4.T3.5.6.4" class="ltx_td ltx_align_right ltx_border_bb"><span id="S4.T3.5.6.4.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.10</span></td>
+<td id="S4.T3.5.6.5" class="ltx_td ltx_align_right ltx_border_bb"><span id="S4.T3.5.6.5.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.17</span></td></tr>
+</tbody>
+</table>
+</figure>
+<figure id="S4.T4" class="ltx_table">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table"><span id="S4.T4.3" class="ltx_text" style="font-size:90%;">Table 4</span>: </span><span id="S4.T4.4" class="ltx_text" style="font-size:90%;">Issue clarity filtering results across LLMs. All models are run with Verified prompt.</span></figcaption>
+<table id="S4.T4.5" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_align_middle">
+<thead class="ltx_thead">
+<tr id="S4.T4.5.1" class="ltx_tr">
+<th id="S4.T4.5.1.1" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_th_row ltx_border_tt"><span id="S4.T4.5.1.1.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Model</span></th>
+<th id="S4.T4.5.1.2" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt"><span id="S4.T4.5.1.2.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Acc</span></th>
+<th id="S4.T4.5.1.3" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt"><span id="S4.T4.5.1.3.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Prec</span></th>
+<th id="S4.T4.5.1.4" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt"><span id="S4.T4.5.1.4.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Rec</span></th>
+<th id="S4.T4.5.1.5" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt"><span id="S4.T4.5.1.5.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">F1</span></th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S4.T4.5.2" class="ltx_tr">
+<th id="S4.T4.5.2.1" class="ltx_td ltx_align_left ltx_th ltx_th_row ltx_border_t"><span id="S4.T4.5.2.1.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">gpt-oss-120b</span></th>
+<td id="S4.T4.5.2.2" class="ltx_td ltx_align_right ltx_border_t"><span id="S4.T4.5.2.2.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.68</span></td>
+<td id="S4.T4.5.2.3" class="ltx_td ltx_align_right ltx_border_t"><span id="S4.T4.5.2.3.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.75</span></td>
+<td id="S4.T4.5.2.4" class="ltx_td ltx_align_right ltx_border_t"><span id="S4.T4.5.2.4.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.24</span></td>
+<td id="S4.T4.5.2.5" class="ltx_td ltx_align_right ltx_border_t"><span id="S4.T4.5.2.5.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.36</span></td></tr>
+<tr id="S4.T4.5.3" class="ltx_tr">
+<th id="S4.T4.5.3.1" class="ltx_td ltx_align_left ltx_th ltx_th_row"><span id="S4.T4.5.3.1.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">gpt-oss-120b (high)</span></th>
+<td id="S4.T4.5.3.2" class="ltx_td ltx_align_right"><span id="S4.T4.5.3.2.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.66</span></td>
+<td id="S4.T4.5.3.3" class="ltx_td ltx_align_right"><span id="S4.T4.5.3.3.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.81</span></td>
+<td id="S4.T4.5.3.4" class="ltx_td ltx_align_right"><span id="S4.T4.5.3.4.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.16</span></td>
+<td id="S4.T4.5.3.5" class="ltx_td ltx_align_right"><span id="S4.T4.5.3.5.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.26</span></td></tr>
+<tr id="S4.T4.5.4" class="ltx_tr">
+<th id="S4.T4.5.4.1" class="ltx_td ltx_align_left ltx_th ltx_th_row"><span id="S4.T4.5.4.1.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Deepseek v3.2</span></th>
+<td id="S4.T4.5.4.2" class="ltx_td ltx_align_right"><span id="S4.T4.5.4.2.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.66</span></td>
+<td id="S4.T4.5.4.3" class="ltx_td ltx_align_right"><span id="S4.T4.5.4.3.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.76</span></td>
+<td id="S4.T4.5.4.4" class="ltx_td ltx_align_right"><span id="S4.T4.5.4.4.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.18</span></td>
+<td id="S4.T4.5.4.5" class="ltx_td ltx_align_right"><span id="S4.T4.5.4.5.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.29</span></td></tr>
+<tr id="S4.T4.5.5" class="ltx_tr">
+<th id="S4.T4.5.5.1" class="ltx_td ltx_align_left ltx_th ltx_th_row"><span id="S4.T4.5.5.1.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">GLM 4.7</span></th>
+<td id="S4.T4.5.5.2" class="ltx_td ltx_align_right"><span id="S4.T4.5.5.2.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.64</span></td>
+<td id="S4.T4.5.5.3" class="ltx_td ltx_align_right"><span id="S4.T4.5.5.3.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.81</span></td>
+<td id="S4.T4.5.5.4" class="ltx_td ltx_align_right"><span id="S4.T4.5.5.4.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.10</span></td>
+<td id="S4.T4.5.5.5" class="ltx_td ltx_align_right"><span id="S4.T4.5.5.5.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.18</span></td></tr>
+<tr id="S4.T4.5.6" class="ltx_tr">
+<th id="S4.T4.5.6.1" class="ltx_td ltx_align_left ltx_th ltx_th_row"><span id="S4.T4.5.6.1.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">MiniMax M2.1</span></th>
+<td id="S4.T4.5.6.2" class="ltx_td ltx_align_right"><span id="S4.T4.5.6.2.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.59</span></td>
+<td id="S4.T4.5.6.3" class="ltx_td ltx_align_right"><span id="S4.T4.5.6.3.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.59</span></td>
+<td id="S4.T4.5.6.4" class="ltx_td ltx_align_right"><span id="S4.T4.5.6.4.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.16</span></td>
+<td id="S4.T4.5.6.5" class="ltx_td ltx_align_right"><span id="S4.T4.5.6.5.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.25</span></td></tr>
+<tr id="S4.T4.5.7" class="ltx_tr">
+<th id="S4.T4.5.7.1" class="ltx_td ltx_align_left ltx_th ltx_th_row"><span id="S4.T4.5.7.1.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">GPT 5.2</span></th>
+<td id="S4.T4.5.7.2" class="ltx_td ltx_align_right"><span id="S4.T4.5.7.2.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.67</span></td>
+<td id="S4.T4.5.7.3" class="ltx_td ltx_align_right"><span id="S4.T4.5.7.3.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.80</span></td>
+<td id="S4.T4.5.7.4" class="ltx_td ltx_align_right"><span id="S4.T4.5.7.4.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.18</span></td>
+<td id="S4.T4.5.7.5" class="ltx_td ltx_align_right"><span id="S4.T4.5.7.5.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.30</span></td></tr>
+<tr id="S4.T4.5.8" class="ltx_tr">
+<th id="S4.T4.5.8.1" class="ltx_td ltx_align_left ltx_th ltx_th_row"><span id="S4.T4.5.8.1.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Gemini 3 Pro</span></th>
+<td id="S4.T4.5.8.2" class="ltx_td ltx_align_right"><span id="S4.T4.5.8.2.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.57</span></td>
+<td id="S4.T4.5.8.3" class="ltx_td ltx_align_right"><span id="S4.T4.5.8.3.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.92</span></td>
+<td id="S4.T4.5.8.4" class="ltx_td ltx_align_right"><span id="S4.T4.5.8.4.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.05</span></td>
+<td id="S4.T4.5.8.5" class="ltx_td ltx_align_right"><span id="S4.T4.5.8.5.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.10</span></td></tr>
+<tr id="S4.T4.5.9" class="ltx_tr">
+<th id="S4.T4.5.9.1" class="ltx_td ltx_align_left ltx_th ltx_th_row ltx_border_bb"><span id="S4.T4.5.9.1.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Claude Opus-4.5</span></th>
+<td id="S4.T4.5.9.2" class="ltx_td ltx_align_right ltx_border_bb"><span id="S4.T4.5.9.2.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.67</span></td>
+<td id="S4.T4.5.9.3" class="ltx_td ltx_align_right ltx_border_bb"><span id="S4.T4.5.9.3.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.83</span></td>
+<td id="S4.T4.5.9.4" class="ltx_td ltx_align_right ltx_border_bb"><span id="S4.T4.5.9.4.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.16</span></td>
+<td id="S4.T4.5.9.5" class="ltx_td ltx_align_right ltx_border_bb"><span id="S4.T4.5.9.5.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.27</span></td></tr>
+</tbody>
+</table>
+</figure>
+<figure id="S4.T5" class="ltx_table">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table"><span id="S4.T5.3" class="ltx_text" style="font-size:90%;">Table 5</span>: </span><span id="S4.T5.4" class="ltx_text" style="font-size:90%;">Issue clarity filtering results across ensembles. All models are run with Rebench V1 prompt.</span></figcaption>
+<table id="S4.T5.5" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_align_middle">
+<thead class="ltx_thead">
+<tr id="S4.T5.5.1" class="ltx_tr">
+<th id="S4.T5.5.1.1" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_th_row ltx_border_tt"><span id="S4.T5.5.1.1.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Setup</span></th>
+<th id="S4.T5.5.1.2" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt"><span id="S4.T5.5.1.2.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Acc</span></th>
+<th id="S4.T5.5.1.3" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt"><span id="S4.T5.5.1.3.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Prec</span></th>
+<th id="S4.T5.5.1.4" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt"><span id="S4.T5.5.1.4.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Rec</span></th>
+<th id="S4.T5.5.1.5" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt"><span id="S4.T5.5.1.5.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">F1</span></th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S4.T5.5.2" class="ltx_tr">
+<th id="S4.T5.5.2.1" class="ltx_td ltx_align_left ltx_th ltx_th_row ltx_border_t"><span id="S4.T5.5.2.1.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Single Model</span></th>
+<td id="S4.T5.5.2.2" class="ltx_td ltx_align_right ltx_border_t"><span id="S4.T5.5.2.2.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.67</span></td>
+<td id="S4.T5.5.2.3" class="ltx_td ltx_align_right ltx_border_t"><span id="S4.T5.5.2.3.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.76</span></td>
+<td id="S4.T5.5.2.4" class="ltx_td ltx_align_right ltx_border_t"><span id="S4.T5.5.2.4.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.22</span></td>
+<td id="S4.T5.5.2.5" class="ltx_td ltx_align_right ltx_border_t"><span id="S4.T5.5.2.5.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.34</span></td></tr>
+<tr id="S4.T5.5.3" class="ltx_tr">
+<th id="S4.T5.5.3.1" class="ltx_td ltx_align_left ltx_th ltx_th_row"><span id="S4.T5.5.3.1.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Mixed (Avg)</span></th>
+<td id="S4.T5.5.3.2" class="ltx_td ltx_align_right"><span id="S4.T5.5.3.2.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.69</span></td>
+<td id="S4.T5.5.3.3" class="ltx_td ltx_align_right"><span id="S4.T5.5.3.3.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.73</span></td>
+<td id="S4.T5.5.3.4" class="ltx_td ltx_align_right"><span id="S4.T5.5.3.4.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.31</span></td>
+<td id="S4.T5.5.3.5" class="ltx_td ltx_align_right"><span id="S4.T5.5.3.5.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.43</span></td></tr>
+<tr id="S4.T5.5.4" class="ltx_tr">
+<th id="S4.T5.5.4.1" class="ltx_td ltx_align_left ltx_th ltx_th_row ltx_border_bb"><span id="S4.T5.5.4.1.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">Mixed (Consensus)</span></th>
+<td id="S4.T5.5.4.2" class="ltx_td ltx_align_right ltx_border_bb"><span id="S4.T5.5.4.2.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.64</span></td>
+<td id="S4.T5.5.4.3" class="ltx_td ltx_align_right ltx_border_bb"><span id="S4.T5.5.4.3.1" class="ltx_text ltx_font_bold" style="font-size:90%;">0.88</span></td>
+<td id="S4.T5.5.4.4" class="ltx_td ltx_align_right ltx_border_bb"><span id="S4.T5.5.4.4.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.06</span></td>
+<td id="S4.T5.5.4.5" class="ltx_td ltx_align_right ltx_border_bb"><span id="S4.T5.5.4.5.1" class="ltx_text ltx_font_smallcaps" style="font-size:90%;">0.11</span></td></tr>
+</tbody>
+</table>
+</figure>
+</section>
+<section id="S4.SS3" class="ltx_subsection">
+<h3 class="ltx_title ltx_title_subsection"><span class="ltx_tag ltx_tag_subsection">4.3 </span>Task Analysis</h3>
+
+<div id="S4.SS3.p1" class="ltx_para">
+<p id="S4.SS3.p1.1" class="ltx_p">To assess how our dataset supports large-scale training and to characterize imperfections inherent to the pipeline, we conducted a comprehensive analysis of environmental pathologies. We utilized a subset of 300 tasks (60 randomly selected per language: Python, JavaScript, Go, Rust, Scala) and evaluated seven frontier models: DeepSeek-V3.2, Gemini3-Flash, GLM-4.7, GPT-5.2 medium, gpt-oss-120b, MiniMax-M2.1, and Claude Opus-4.5. We employed mini-SWE-agent with default generation parameters for each model.</p>
+</div>
+<div id="S4.SS3.p2" class="ltx_para">
+<p id="S4.SS3.p2.1" class="ltx_p">Each model performed three independent runs per task. Table <a href="#S4.T6" title="Table 6 ‣ External Dependencies. ‣ 4.3 Task Analysis ‣ 4 Experiments and Details ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">6</span></a> summarizes the pass rates, establishing a baseline for state-of-the-art models. Detailed per-language results, including confidence intervals, are provided in Appendix <a href="#A3.SS1" title="C.1 Per-language Performance with Confidence Intervals ‣ Appendix C Model Performance Results Across Languages ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">C.1</span></a>.</p>
+</div>
+<div id="S4.SS3.p3" class="ltx_para">
+<p id="S4.SS3.p3.1" class="ltx_p">By analyzing execution trajectories from these runs, we identified specific failure modes and uncovered systematic issues in task formulation that impact training signal validity:</p>
+</div>
+<section id="S4.SS3.SSS0.Px1" class="ltx_paragraph">
+<h5 class="ltx_title ltx_title_paragraph">Test Suite Coupling.</h5>
+
+<div id="S4.SS3.SSS0.Px1.p1" class="ltx_para">
+<p id="S4.SS3.SSS0.Px1.p1.1" class="ltx_p">We discovered cases where models correctly fixed the target issue but failed due to regressions in unrelated code paths. While this suggests the tests validate a narrow set of implementation paths, it is not necessarily a defect; the failure often correctly indicates valid regressions caught by the existing pass-to-pass (P2P) test suite, providing a signal for regression avoidance.</p>
+</div>
+</section>
+<section id="S4.SS3.SSS0.Px2" class="ltx_paragraph">
+<h5 class="ltx_title ltx_title_paragraph">Implicit Naming Requirements.</h5>
+
+<div id="S4.SS3.SSS0.Px2.p1" class="ltx_para">
+<p id="S4.SS3.SSS0.Px2.p1.1" class="ltx_p">Tests often expect specific implementation details not specified in the problem statement. Consequently, a model implementing the literal specification would fail despite correct logic. This issue can be mitigated by injecting hints about the naming conventions expected by the test suite into the problem description, as described in Section <a href="#S3.SS5" title="3.5 Metadata Enrichment ‣ 3 Pipeline ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">3.5</span></a>.</p>
+</div>
+</section>
+<section id="S4.SS3.SSS0.Px3" class="ltx_paragraph">
+<h5 class="ltx_title ltx_title_paragraph">External Dependencies.</h5>
+
+<div id="S4.SS3.SSS0.Px3.p1" class="ltx_para">
+<p id="S4.SS3.SSS0.Px3.p1.1" class="ltx_p">Some tasks reference external URLs in their problem statements, such as GitHub issues, API documentation, or design documents. These resources may be inaccessible to the agent during evaluation, subject to change, or behind authentication walls. However, such issues might serve as a next logical complication for multimodal LLMs.</p>
+</div>
+<figure id="S4.T6" class="ltx_table">
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_table"><span id="S4.T6.3" class="ltx_text" style="font-size:90%;">Table 6</span>: </span><span id="S4.T6.4" class="ltx_text" style="font-size:90%;">Pass rates (%) by model and programming language.</span></figcaption>
+<table id="S4.T6.5" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_align_middle">
+<thead class="ltx_thead">
+<tr id="S4.T6.5.1" class="ltx_tr">
+<th id="S4.T6.5.1.1" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_th_row ltx_border_tt" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.1.1.1" class="ltx_text ltx_font_bold" style="font-size:70%;">Model</span></th>
+<th id="S4.T6.5.1.2" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.1.2.1" class="ltx_text ltx_font_bold" style="font-size:70%;">Py</span></th>
+<th id="S4.T6.5.1.3" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.1.3.1" class="ltx_text ltx_font_bold" style="font-size:70%;">JS</span></th>
+<th id="S4.T6.5.1.4" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.1.4.1" class="ltx_text ltx_font_bold" style="font-size:70%;">Go</span></th>
+<th id="S4.T6.5.1.5" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.1.5.1" class="ltx_text ltx_font_bold" style="font-size:70%;">Rust</span></th>
+<th id="S4.T6.5.1.6" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.1.6.1" class="ltx_text ltx_font_bold" style="font-size:70%;">Scala</span></th>
+<th id="S4.T6.5.1.7" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.1.7.1" class="ltx_text ltx_font_bold" style="font-size:70%;">pass@1</span></th>
+<th id="S4.T6.5.1.8" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.1.8.1" class="ltx_text ltx_font_bold" style="font-size:70%;">pass@3</span></th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S4.T6.5.2" class="ltx_tr">
+<th id="S4.T6.5.2.1" class="ltx_td ltx_align_left ltx_th ltx_th_row ltx_border_t" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.2.1.1" class="ltx_text" style="font-size:70%;">Claude Opus-4.5</span></th>
+<td id="S4.T6.5.2.2" class="ltx_td ltx_align_center ltx_border_t" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.2.2.1" class="ltx_text ltx_font_bold" style="font-size:70%;">36.1</span></td>
+<td id="S4.T6.5.2.3" class="ltx_td ltx_align_center ltx_border_t" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.2.3.1" class="ltx_text ltx_font_bold" style="font-size:70%;">26.7</span></td>
+<td id="S4.T6.5.2.4" class="ltx_td ltx_align_center ltx_border_t" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.2.4.1" class="ltx_text" style="font-size:70%;">15.0</span></td>
+<td id="S4.T6.5.2.5" class="ltx_td ltx_align_center ltx_border_t" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.2.5.1" class="ltx_text ltx_font_bold" style="font-size:70%;">28.9</span></td>
+<td id="S4.T6.5.2.6" class="ltx_td ltx_align_center ltx_border_t" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.2.6.1" class="ltx_text ltx_font_bold" style="font-size:70%;">19.4</span></td>
+<td id="S4.T6.5.2.7" class="ltx_td ltx_align_center ltx_border_t" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.2.7.1" class="ltx_text ltx_font_bold" style="font-size:70%;">25.2</span></td>
+<td id="S4.T6.5.2.8" class="ltx_td ltx_align_center ltx_border_t" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.2.8.1" class="ltx_text ltx_font_bold" style="font-size:70%;">32.7</span></td></tr>
+<tr id="S4.T6.5.3" class="ltx_tr">
+<th id="S4.T6.5.3.1" class="ltx_td ltx_align_left ltx_th ltx_th_row" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.3.1.1" class="ltx_text" style="font-size:70%;">GLM 4.7</span></th>
+<td id="S4.T6.5.3.2" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.3.2.1" class="ltx_text" style="font-size:70%;">27.2</span></td>
+<td id="S4.T6.5.3.3" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.3.3.1" class="ltx_text" style="font-size:70%;">26.1</span></td>
+<td id="S4.T6.5.3.4" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.3.4.1" class="ltx_text ltx_font_bold" style="font-size:70%;">17.2</span></td>
+<td id="S4.T6.5.3.5" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.3.5.1" class="ltx_text" style="font-size:70%;">24.4</span></td>
+<td id="S4.T6.5.3.6" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.3.6.1" class="ltx_text" style="font-size:70%;">11.7</span></td>
+<td id="S4.T6.5.3.7" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.3.7.1" class="ltx_text" style="font-size:70%;">21.3</span></td>
+<td id="S4.T6.5.3.8" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.3.8.1" class="ltx_text" style="font-size:70%;">26.7</span></td></tr>
+<tr id="S4.T6.5.4" class="ltx_tr">
+<th id="S4.T6.5.4.1" class="ltx_td ltx_align_left ltx_th ltx_th_row" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.4.1.1" class="ltx_text" style="font-size:70%;">MiniMax M2.1</span></th>
+<td id="S4.T6.5.4.2" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.4.2.1" class="ltx_text" style="font-size:70%;">26.1</span></td>
+<td id="S4.T6.5.4.3" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.4.3.1" class="ltx_text" style="font-size:70%;">26.1</span></td>
+<td id="S4.T6.5.4.4" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.4.4.1" class="ltx_text" style="font-size:70%;">15.6</span></td>
+<td id="S4.T6.5.4.5" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.4.5.1" class="ltx_text" style="font-size:70%;">20.6</span></td>
+<td id="S4.T6.5.4.6" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.4.6.1" class="ltx_text" style="font-size:70%;">7.8</span></td>
+<td id="S4.T6.5.4.7" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.4.7.1" class="ltx_text" style="font-size:70%;">19.2</span></td>
+<td id="S4.T6.5.4.8" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.4.8.1" class="ltx_text" style="font-size:70%;">27.0</span></td></tr>
+<tr id="S4.T6.5.5" class="ltx_tr">
+<th id="S4.T6.5.5.1" class="ltx_td ltx_align_left ltx_th ltx_th_row" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.5.1.1" class="ltx_text" style="font-size:70%;">Gemini 3 Flash</span></th>
+<td id="S4.T6.5.5.2" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.5.2.1" class="ltx_text" style="font-size:70%;">25.6</span></td>
+<td id="S4.T6.5.5.3" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.5.3.1" class="ltx_text" style="font-size:70%;">25.0</span></td>
+<td id="S4.T6.5.5.4" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.5.4.1" class="ltx_text" style="font-size:70%;">11.7</span></td>
+<td id="S4.T6.5.5.5" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.5.5.1" class="ltx_text" style="font-size:70%;">21.1</span></td>
+<td id="S4.T6.5.5.6" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.5.6.1" class="ltx_text" style="font-size:70%;">7.2</span></td>
+<td id="S4.T6.5.5.7" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.5.7.1" class="ltx_text" style="font-size:70%;">18.1</span></td>
+<td id="S4.T6.5.5.8" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.5.8.1" class="ltx_text" style="font-size:70%;">27.7</span></td></tr>
+<tr id="S4.T6.5.6" class="ltx_tr">
+<th id="S4.T6.5.6.1" class="ltx_td ltx_align_left ltx_th ltx_th_row" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.6.1.1" class="ltx_text" style="font-size:70%;">DeepSeek v3.2</span></th>
+<td id="S4.T6.5.6.2" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.6.2.1" class="ltx_text" style="font-size:70%;">23.3</span></td>
+<td id="S4.T6.5.6.3" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.6.3.1" class="ltx_text" style="font-size:70%;">24.4</span></td>
+<td id="S4.T6.5.6.4" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.6.4.1" class="ltx_text" style="font-size:70%;">12.2</span></td>
+<td id="S4.T6.5.6.5" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.6.5.1" class="ltx_text" style="font-size:70%;">21.7</span></td>
+<td id="S4.T6.5.6.6" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.6.6.1" class="ltx_text" style="font-size:70%;">5.6</span></td>
+<td id="S4.T6.5.6.7" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.6.7.1" class="ltx_text" style="font-size:70%;">17.4</span></td>
+<td id="S4.T6.5.6.8" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.6.8.1" class="ltx_text" style="font-size:70%;">25.0</span></td></tr>
+<tr id="S4.T6.5.7" class="ltx_tr">
+<th id="S4.T6.5.7.1" class="ltx_td ltx_align_left ltx_th ltx_th_row" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.7.1.1" class="ltx_text" style="font-size:70%;">GPT 5.2</span></th>
+<td id="S4.T6.5.7.2" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.7.2.1" class="ltx_text" style="font-size:70%;">20.6</span></td>
+<td id="S4.T6.5.7.3" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.7.3.1" class="ltx_text" style="font-size:70%;">24.4</span></td>
+<td id="S4.T6.5.7.4" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.7.4.1" class="ltx_text" style="font-size:70%;">11.1</span></td>
+<td id="S4.T6.5.7.5" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.7.5.1" class="ltx_text" style="font-size:70%;">21.7</span></td>
+<td id="S4.T6.5.7.6" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.7.6.1" class="ltx_text" style="font-size:70%;">7.2</span></td>
+<td id="S4.T6.5.7.7" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.7.7.1" class="ltx_text" style="font-size:70%;">17.0</span></td>
+<td id="S4.T6.5.7.8" class="ltx_td ltx_align_center" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.7.8.1" class="ltx_text" style="font-size:70%;">25.0</span></td></tr>
+<tr id="S4.T6.5.8" class="ltx_tr">
+<th id="S4.T6.5.8.1" class="ltx_td ltx_align_left ltx_th ltx_th_row ltx_border_bb" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.8.1.1" class="ltx_text" style="font-size:70%;">gpt-oss-120b</span></th>
+<td id="S4.T6.5.8.2" class="ltx_td ltx_align_center ltx_border_bb" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.8.2.1" class="ltx_text" style="font-size:70%;">8.9</span></td>
+<td id="S4.T6.5.8.3" class="ltx_td ltx_align_center ltx_border_bb" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.8.3.1" class="ltx_text" style="font-size:70%;">13.3</span></td>
+<td id="S4.T6.5.8.4" class="ltx_td ltx_align_center ltx_border_bb" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.8.4.1" class="ltx_text" style="font-size:70%;">9.4</span></td>
+<td id="S4.T6.5.8.5" class="ltx_td ltx_align_center ltx_border_bb" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.8.5.1" class="ltx_text" style="font-size:70%;">9.4</span></td>
+<td id="S4.T6.5.8.6" class="ltx_td ltx_align_center ltx_border_bb" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.8.6.1" class="ltx_text" style="font-size:70%;">2.8</span></td>
+<td id="S4.T6.5.8.7" class="ltx_td ltx_align_center ltx_border_bb" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.8.7.1" class="ltx_text" style="font-size:70%;">8.8</span></td>
+<td id="S4.T6.5.8.8" class="ltx_td ltx_align_center ltx_border_bb" style="padding-left:3.0pt;padding-right:3.0pt;"><span id="S4.T6.5.8.8.1" class="ltx_text" style="font-size:70%;">14.3</span></td></tr>
+</tbody>
+</table>
+</figure>
+<div id="S4.SS3.SSS0.Px3.p2" class="ltx_para">
+<p id="S4.SS3.SSS0.Px3.p2.1" class="ltx_p">Operating an automated pipeline at scale inevitably introduces environment pathologies that simple static checks cannot catch. Leveraging the findings from this diagnostic study, we implemented the extensive metadata enrichment pipeline described in Section <a href="#S3.SS5" title="3.5 Metadata Enrichment ‣ 3 Pipeline ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">3.5</span></a>.</p>
+</div>
+<figure id="S4.T7" class="ltx_table">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table"><span id="S4.T7.3" class="ltx_text" style="font-size:90%;">Table 7</span>: </span><span id="S4.T7.4" class="ltx_text" style="font-size:90%;">Pass @k rates on Code A and B* subsets. Code A denotes tasks classified as cleanly solvable, while Code B* denotes tasks with diagnostic B-category labels.</span></figcaption>
+<table id="S4.T7.5" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_align_middle">
+<thead class="ltx_thead">
+<tr id="S4.T7.5.1" class="ltx_tr">
+<th id="S4.T7.5.1.1" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_th_row ltx_border_tt" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.1.1.1" class="ltx_text" style="font-size:70%;">Model</span></th>
+<th id="S4.T7.5.1.2" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.1.2.1" class="ltx_text" style="font-size:70%;">A@1</span></th>
+<th id="S4.T7.5.1.3" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.1.3.1" class="ltx_text" style="font-size:70%;">A@3</span></th>
+<th id="S4.T7.5.1.4" class="ltx_td ltx_align_right ltx_th ltx_th_column ltx_border_tt" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.1.4.1" class="ltx_text" style="font-size:70%;">B*@1</span></th>
+<th id="S4.T7.5.1.5" class="ltx_td ltx_nopad_r ltx_align_right ltx_th ltx_th_column ltx_border_tt" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.1.5.1" class="ltx_text" style="font-size:70%;">B*@3</span></th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S4.T7.5.2" class="ltx_tr">
+<th id="S4.T7.5.2.1" class="ltx_td ltx_align_left ltx_th ltx_th_row ltx_border_t" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.2.1.1" class="ltx_text" style="font-size:70%;">DeepSeek V3.2</span></th>
+<td id="S4.T7.5.2.2" class="ltx_td ltx_align_right ltx_border_t" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.2.2.1" class="ltx_text" style="font-size:70%;">22.0</span></td>
+<td id="S4.T7.5.2.3" class="ltx_td ltx_align_right ltx_border_t" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.2.3.1" class="ltx_text" style="font-size:70%;">26.0</span></td>
+<td id="S4.T7.5.2.4" class="ltx_td ltx_align_right ltx_border_t" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.2.4.1" class="ltx_text" style="font-size:70%;">4.0</span></td>
+<td id="S4.T7.5.2.5" class="ltx_td ltx_nopad_r ltx_align_right ltx_border_t" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.2.5.1" class="ltx_text" style="font-size:70%;">4.0</span></td></tr>
+<tr id="S4.T7.5.3" class="ltx_tr">
+<th id="S4.T7.5.3.1" class="ltx_td ltx_align_left ltx_th ltx_th_row" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.3.1.1" class="ltx_text" style="font-size:70%;">Gemini</span></th>
+<td id="S4.T7.5.3.2" class="ltx_td ltx_align_right" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.3.2.1" class="ltx_text" style="font-size:70%;">26.0</span></td>
+<td id="S4.T7.5.3.3" class="ltx_td ltx_align_right" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.3.3.1" class="ltx_text" style="font-size:70%;">34.0</span></td>
+<td id="S4.T7.5.3.4" class="ltx_td ltx_align_right" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.3.4.1" class="ltx_text" style="font-size:70%;">0.0</span></td>
+<td id="S4.T7.5.3.5" class="ltx_td ltx_nopad_r ltx_align_right" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.3.5.1" class="ltx_text" style="font-size:70%;">4.0</span></td></tr>
+<tr id="S4.T7.5.4" class="ltx_tr">
+<th id="S4.T7.5.4.1" class="ltx_td ltx_align_left ltx_th ltx_th_row" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.4.1.1" class="ltx_text" style="font-size:70%;">GLM 4.7</span></th>
+<td id="S4.T7.5.4.2" class="ltx_td ltx_align_right" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.4.2.1" class="ltx_text" style="font-size:70%;">28.0</span></td>
+<td id="S4.T7.5.4.3" class="ltx_td ltx_align_right" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.4.3.1" class="ltx_text" style="font-size:70%;">34.0</span></td>
+<td id="S4.T7.5.4.4" class="ltx_td ltx_align_right" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.4.4.1" class="ltx_text" style="font-size:70%;">4.0</span></td>
+<td id="S4.T7.5.4.5" class="ltx_td ltx_nopad_r ltx_align_right" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.4.5.1" class="ltx_text" style="font-size:70%;">6.0</span></td></tr>
+<tr id="S4.T7.5.5" class="ltx_tr">
+<th id="S4.T7.5.5.1" class="ltx_td ltx_align_left ltx_th ltx_th_row" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.5.1.1" class="ltx_text" style="font-size:70%;">GPT 5.2</span></th>
+<td id="S4.T7.5.5.2" class="ltx_td ltx_align_right" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.5.2.1" class="ltx_text" style="font-size:70%;">14.0</span></td>
+<td id="S4.T7.5.5.3" class="ltx_td ltx_align_right" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.5.3.1" class="ltx_text" style="font-size:70%;">26.0</span></td>
+<td id="S4.T7.5.5.4" class="ltx_td ltx_align_right" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.5.4.1" class="ltx_text" style="font-size:70%;">4.0</span></td>
+<td id="S4.T7.5.5.5" class="ltx_td ltx_nopad_r ltx_align_right" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.5.5.1" class="ltx_text" style="font-size:70%;">6.0</span></td></tr>
+<tr id="S4.T7.5.6" class="ltx_tr">
+<th id="S4.T7.5.6.1" class="ltx_td ltx_align_left ltx_th ltx_th_row ltx_border_bb" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.6.1.1" class="ltx_text" style="font-size:70%;">Opus 4.5</span></th>
+<td id="S4.T7.5.6.2" class="ltx_td ltx_align_right ltx_border_bb" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.6.2.1" class="ltx_text" style="font-size:70%;">22.0</span></td>
+<td id="S4.T7.5.6.3" class="ltx_td ltx_align_right ltx_border_bb" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.6.3.1" class="ltx_text" style="font-size:70%;">28.0</span></td>
+<td id="S4.T7.5.6.4" class="ltx_td ltx_align_right ltx_border_bb" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.6.4.1" class="ltx_text" style="font-size:70%;">6.0</span></td>
+<td id="S4.T7.5.6.5" class="ltx_td ltx_nopad_r ltx_align_right ltx_border_bb" style="padding-left:3.5pt;padding-right:3.5pt;"><span id="S4.T7.5.6.5.1" class="ltx_text" style="font-size:70%;">8.0</span></td></tr>
+</tbody>
+</table>
+</figure>
+<div id="S4.SS3.SSS0.Px3.p3" class="ltx_para">
+<p id="S4.SS3.SSS0.Px3.p3.1" class="ltx_p">To validate that the diagnostic metadata separates solvable tasks from environment-induced noise, we sampled 60 tasks from Code A and B* categories with similar distributions of language, number of modified files, and number of modified lines. Across all evaluated models, Code A tasks have substantially higher pass rates than B* tasks. For example, Gemini reaches 34.0% pass@3 on Code A but only 4.0% on Code B*, while GLM-4.7 reaches 34.0% versus 6.0%. This gap supports the intended use of the metadata: A-category tasks provide cleaner learning signals, while B-category tasks identify settings where tests, specifications, or environments introduce confounding factors. Full numbers are demonstrated in Table <a href="#S4.T7" title="Table 7 ‣ External Dependencies. ‣ 4.3 Task Analysis ‣ 4 Experiments and Details ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">7</span></a>.</p>
+</div>
+<div id="S4.SS3.SSS0.Px3.p4" class="ltx_para">
+<p id="S4.SS3.SSS0.Px3.p4.1" class="ltx_p">By automatically tagging instances with diagnostic labels (e.g., B1: TEST_SUITE_COUPLING, B2: IMPLICIT_NAMING, B3: EXTERNAL_DEPENDENCY), we empower researchers to curate training sets based on their specific learning goals:</p>
+<ul id="S4.I2" class="ltx_itemize">
+<li id="S4.I2.i1" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S4.I2.i1.p1" class="ltx_para">
+<p id="S4.I2.i1.p1.1" class="ltx_p"><span id="S4.I2.i1.p1.1.1" class="ltx_text ltx_font_bold">Curriculum Learning:</span> Filtering out B-category tasks creates a “clean” subset suitable for initial supervised fine-tuning (SFT) or RL warm-up.</p>
+</div></li>
+<li id="S4.I2.i2" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S4.I2.i2.p1" class="ltx_para">
+<p id="S4.I2.i2.p1.1" class="ltx_p"><span id="S4.I2.i2.p1.1.1" class="ltx_text ltx_font_bold">Robustness Training:</span> Reintroducing noisy tasks (e.g., B1) at later stages can train agents to handle regression testing and fragile environments, provided the reward function is adjusted (e.g., via partial credit).</p>
+</div></li>
+<li id="S4.I2.i3" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">•</span> 
+<div id="S4.I2.i3.p1" class="ltx_para">
+<p id="S4.I2.i3.p1.1" class="ltx_p"><span id="S4.I2.i3.p1.1.1" class="ltx_text ltx_font_bold">Context Management:</span> Tasks tagged with B3 (External Dependencies) can be filtered out for standard training or used specifically to train agents equipped with web-browsing tools.</p>
+</div></li>
+</ul>
+</div>
+<div id="S4.SS3.SSS0.Px3.p5" class="ltx_para">
+<p id="S4.SS3.SSS0.Px3.p5.1" class="ltx_p">The full prompt including diagnostic labels is available in Appendix <a href="#A1.SS3.SSS6" title="A.3.6 Prompt for Metadata Enrichment ‣ A.3 Prompt Templates and Examples ‣ Appendix A Supplementary Prompts and Artifacts ‣ SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale" class="ltx_ref"><span class="ltx_text ltx_ref_tag">A.3.6</span></a>. This diagnostic-driven approach ensures SWE-rebench V2 serves as a configurable substrate for training robust software engineering agents.</p>
+</div>
+</section>
+</section>
+</section>
+<section id="S5" class="ltx_section">
+<h2 class="ltx_title ltx_title_section"><span class="ltx_tag ltx_tag_section">5 </span>Discussion and Limitations</h2>
+
+<div id="S5.p1" class="ltx_para">
+<p id="S5.p1.1" class="ltx_p">Our goal is to reduce the scarcity of diverse training data for SWE agents, especially for long-tail languages, by enabling scalable collection of executable tasks across many ecosystems.
+We provide resources that support training and evaluation across a broad set of languages and repositories.</p>
+</div>
+<div id="S5.p2" class="ltx_para">
+<p id="S5.p2.1" class="ltx_p">Automated setup and validation at this scale results in some tasks with imperfections, such as the environment preparation issues identified, which can introduce reward noise during training. To mitigate this, we conduct a diagnostic analysis by running multiple models on a subset of tasks. This analysis helps separate failures caused by model capability limitations from those caused by task formulation or environment issues. Based on these observed failure modes, we enrich each task with instance-level diagnostic metadata, enabling users to filter out tasks with known issues or construct subsets tailored to specific research goals.</p>
+</div>
+<div id="S5.p3" class="ltx_para">
+<p id="S5.p3.1" class="ltx_p">We outline the following main limitations of our work. First, although SWE-rebench V2 is designed as a training substrate, we do not include end-to-end RL training ablations in this work. A convincing multilingual RL run at the scale enabled by the dataset would require substantial additional infrastructure. Instead, we validate prerequisite properties for training: tasks are executable, non-trivial, show pass@k headroom across models, and the A/B* analysis shows that metadata separates cleaner tasks from confounded ones. Direct comparisons of filtered versus unfiltered curricula remain important future work.</p>
+</div>
+<div id="S5.p4" class="ltx_para">
+<p id="S5.p4.1" class="ltx_p">Second, Docker images make the main dataset robust to repository evolution, but do not eliminate all sources of drift. External package repositories, system packages, and network-hosted resources may change or disappear. We therefore view ongoing maintenance as important and plan periodic rebuilds, environment updates, and metadata revisions.</p>
+</div>
+<div id="S5.p5" class="ltx_para">
+<p id="S5.p5.1" class="ltx_p">Third, our current environment design targets projects that can be reproducibly packaged into a single Docker container. This limits coverage of more complex systems where realistic execution requires multiple services, external databases, queues, or distributed infrastructure components.</p>
+</div>
+</section>

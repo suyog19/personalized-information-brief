@@ -16,6 +16,7 @@ from pib.snapshots import (
     SnapshotDocument,
     SnapshotLibrary,
     SnapshotRelease,
+    activate_release,
     safe_file,
 )
 
@@ -109,25 +110,7 @@ def operate(args: argparse.Namespace) -> object:
         SnapshotLibrary(root, release.digest).validate()
         return {"release_sha256": release.digest, "notice": "Freeze grants no source authority"}
     if args.command == "activate-release":
-        library = SnapshotLibrary(root, args.release)
-        library.validate()
-        active = root / "active.json"
-        current = json.loads(active.read_bytes())["release_sha256"] if active.exists() else None
-        if current == args.release:
-            return {"release_sha256": current}
-        if current != args.expected:
-            raise ValueError("Active release changed; inspect before retrying")
-        pending = root / "active.pending"
-        # Existing pending file represents an interrupted operation; never auto-repair.
-        with pending.open("xb") as stream:
-            stream.write(encoded({"release_sha256": library.digest}))
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(pending, active)
-        return {
-            "release_sha256": library.digest,
-            "notice": "Selection only; current source rights still required",
-        }
+        return activate_release(root, args.release, args.expected)
     if args.command == "validate":
         library = (
             SnapshotLibrary.active(root)

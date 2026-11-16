@@ -521,6 +521,12 @@ review/publication. RES-05 remains **Partial**.
 
 # PIB development status
 
+**16 November 2026 — #189 engineering candidate:** opt-in fresh dual-release demo
+preparation uses 19 assets/two manifests/37 witnessed grants, initially R0. Existing
+Live default and per-run mode selection remain unchanged. Local deterministic
+verification is distinct from source/rubric freeze and real-model acceptance.
+[Engineering receipt](../implementation/issue-189-dual-release-engineering-2026-11-16.md).
+
 RES-05 functional implementation candidate: research v0.10 and sufficiency review
 v0.1 add coverage/support/stopping guards and controlled-source tests.
 [Current evidence and limits](../quality/reports/res05-functional-implementation.md).

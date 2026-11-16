@@ -2,6 +2,13 @@
 
 # Teammate demo setup
 
+For the separately reviewed #189 engineering candidate, use a dedicated developer
+checkout and explicit `dev.py up --demo --providers simulated
+--demo-snapshot-library t0-rebench-engineering-v1`. Never change a managed/retained
+installation's bundle. Ordinary Live/Snapshot mode switching remains in the Research
+selector without restart or Admin edits. Active-release selection is a distinct
+idle operator action; [procedure and failure handling](../implementation/issue-189-dual-release-engineering-2026-11-16.md).
+
 **Historical #194 partial-baseline setup (superseded for fresh defaults by the completion above):** in a separate new developer checkout/installation, `python dev.py up --demo --demo-snapshot-library t0-v1` selects the reviewed 11-record eligible subset and automatically prepares only its pinned permissions. This flag is not a managed-install upgrade command. At that earlier revision default setup remained Cedar; never run this to change an existing installation. The normal Research source selector and workflow are unchanged. All six cricket records and one AI record remain BLOCKED. [Status and reproducible commands](../implementation/issue-194-t0-ingestion.md).
 
 **Optional reviewed synthetic users (#193, draft #192):** after normal setup, open

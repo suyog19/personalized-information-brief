@@ -1,0 +1,56 @@
+{
+  "version": "c3-source-capture-v0.1",
+  "source_version": "arXiv:2602.23866v2",
+  "source_version_submitted_at": "2026-06-01T13:27:28Z",
+  "first_version_submitted_at": "2026-02-27T10:06:10Z",
+  "responses": {
+    "article": {
+      "url": "https://arxiv.org/html/2602.23866v2",
+      "final_url": "https://arxiv.org/html/2602.23866v2",
+      "captured_at": "2026-11-16T12:41:17.784169+00:00",
+      "sha256": "fc726f6f9991440ff65364d7c34beda8339709ed1236241d816b3c30c3ca6c72",
+      "size_bytes": 1391367,
+      "content_type": "text/html; charset=utf-8",
+      "last_modified_header": "Mon, 24 Aug 2026 21:38:53 GMT"
+    },
+    "version": {
+      "url": "https://arxiv.org/abs/2602.23866v2",
+      "final_url": "https://arxiv.org/abs/2602.23866v2",
+      "captured_at": "2026-11-16T12:41:18.580127+00:00",
+      "sha256": "297921d48c6285349c3ce77aed2d7f7288ad85906037cb0ca227929889f3b139",
+      "size_bytes": 42665,
+      "content_type": "text/html; charset=utf-8",
+      "last_modified_header": "Mon, 24 Aug 2026 21:38:53 GMT"
+    },
+    "licence": {
+      "url": "https://creativecommons.org/licenses/by/4.0/legalcode.txt",
+      "final_url": "https://creativecommons.org/licenses/by/4.0/legalcode.txt",
+      "captured_at": "2026-11-16T12:41:19.310099+00:00",
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "size_bytes": 18657,
+      "content_type": "text/plain; charset=utf-8",
+      "last_modified_header": "Mon, 11 Sep 2023 21:49:41 GMT"
+    }
+  },
+  "retained_original_component": {
+    "path": "originals/c3-sections-3-5.html",
+    "sha256": "e9d28499c1256b1ed9e5f5a175c599dc35849037f4eed1e105fef79309b75bef",
+    "size_bytes": 93510,
+    "selection": "Exact contiguous UTF-8 HTML from opening section S3 to before opening section S6; no prose rewrite."
+  },
+  "original_full_article_http_payload_retained": false,
+  "version_licence_evidence": {
+    "article_id_present": true,
+    "version_page_cc_by_4_href": [
+      "http://creativecommons.org/licenses/by/4.0/"
+    ],
+    "article_licence_label_present": true
+  },
+  "omissions": [
+    "Full website chrome and raw full HTTP payload not retained",
+    "Abstract/introduction/related work/references/appendices excluded",
+    "Third-party task/code excerpts and linked repositories/datasets not acquired",
+    "Image/figure binary files not downloaded"
+  ],
+  "acquisition_authority": "Owner offline curation assignment; public original per-version licence positively checked; no operational source admission."
+}

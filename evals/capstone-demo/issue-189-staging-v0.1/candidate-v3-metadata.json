@@ -1,0 +1,23 @@
+{
+  "document_id": "ai-rebench-v2",
+  "version_id": "ai-rebench-v2-candidate-v3",
+  "title": "SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale",
+  "publisher": "Ibragim Badertdinov, Maksim Nekrashevich, Anton Shevtsov, Alexander Golubev",
+  "kind": "authorized_excerpt",
+  "original_url": "https://arxiv.org/abs/2602.23866v2",
+  "captured_at": "2026-11-16T12:41:17.784169+00:00",
+  "published_at": "2026-06-01T13:27:28Z",
+  "effective_at": null,
+  "date_note": "arXiv v2 submission 2026-06-01T13:27:28Z; v1 2026-02-27T10:06:10Z. Diagnostic execution dates not established. Actual November capture is separate. HTTP Last-Modified is rendering/serving metadata, not a claimed scientific revision.",
+  "asset_sha256": "1194a49414199411d74b66bf7f08cfd11e335fa429e602f4776ba80c24dc9034",
+  "size_bytes": 30823,
+  "content_type": "text/plain",
+  "attribution": "Ibragim Badertdinov, Maksim Nekrashevich, Anton Shevtsov, Alexander Golubev. SWE-rebench V2: Language-Agnostic SWE Task Collection at Scale. https://arxiv.org/abs/2602.23866v2 . CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . PIB text extraction of complete sections 3-5; formatting and omissions indicated; no endorsement.",
+  "rights_basis": "The exact arXiv v2 page and article explicitly identify CC BY 4.0. Covered author text may be copied, retained, transformed, processed for inference and replayed/displayed with attribution, licence and changes retained, no endorsement. Third-party assets excluded. Candidate local retention ceiling 2027-12-31 is a proposed curation bound, not licence expiry, installed permission or programme authority.",
+  "allow_model_processing": true,
+  "allow_display": true,
+  "expires_at": "2027-12-31T23:59:59Z",
+  "supersedes": "ai-rebench-v2-candidate-v2",
+  "tags": [],
+  "status": "eligible"
+}
