@@ -45,6 +45,15 @@ src/pib/evaluation/
 !evals/capstone-demo/t0/assets/2c50e4b52ca11beade61cb38518277b190193e51af9eb5f0c29fc16ed5adaba6.txt
 !evals/capstone-demo/t0/assets/1c25e3e571450a86ba5f855a823fd6f305ea711f894b29a5716abcf0e468770e.txt
 !evals/capstone-demo/t0/assets/552a2373b99f45935108ebf0e2245d7b0e476825dc64892f07ee1b3291567a90.txt
+# #189 engineering fixture only: no originals, rubrics, prior formatting drafts or judgments.
+!evals/capstone-demo/issue-189-staging-v0.1/
+evals/capstone-demo/issue-189-staging-v0.1/**
+!evals/capstone-demo/issue-189-staging-v0.1/proposal/
+evals/capstone-demo/issue-189-staging-v0.1/proposal/**
+!evals/capstone-demo/issue-189-staging-v0.1/proposal/release-proposal.json
+!evals/capstone-demo/issue-189-staging-v0.1/assets/
+evals/capstone-demo/issue-189-staging-v0.1/assets/**
+!evals/capstone-demo/issue-189-staging-v0.1/assets/1194a49414199411d74b66bf7f08cfd11e335fa429e602f4776ba80c24dc9034.txt
 !infra/
 !infra/dapr/
 !infra/dapr/Dockerfile

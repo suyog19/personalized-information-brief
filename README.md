@@ -283,6 +283,11 @@ No Cluster 7 acceptance or workbook promotion; RES-05 browser deferral and Issue
 
 # Personalized Information Brief (PIB)
 
+**#189 engineering candidate:** a fresh, explicit Academic Demo bundle can prepare
+R0/RΔ with existing source policy and independent witness. Live Internet remains
+the per-run default; normal mode switching needs no restart or Admin change.
+[Implementation, integrity, safe selection and remaining experiment gates](docs/implementation/issue-189-dual-release-engineering-2026-11-16.md).
+
 **20 October 2026: Specialization v0.3 engineering candidate.** Shared optional domain
 expertise now has scoped application wiring across existing semantic consumers,
 pre-action guidance and separate evaluator criteria. Empty and partial catalogs

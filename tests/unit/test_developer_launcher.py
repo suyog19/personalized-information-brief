@@ -619,3 +619,60 @@ def test_restart_recreates_only_runtime_without_replacing_configuration(monkeypa
             "pii-runtime",
         ),
     ]
+
+
+@pytest.mark.parametrize("refuse", [False, True])
+def test_dual_release_selection_reuses_idle_guard_and_never_repairs(
+    monkeypatch, installation, refuse
+):
+    from pib.bootstrap.demo_snapshots import COMPLETE_T0_RELEASE, DUAL_CHOICE, REBENCH_RELEASE
+
+    installation.update(
+        demo=True, demo_budget_usd=100, iam="simulated_email", demo_snapshot_library=DUAL_CHOICE
+    )
+    calls = []
+    monkeypatch.setattr(dev, "check_resources", lambda *a: None)
+
+    def compose(state, *args):
+        calls.append(args)
+        if refuse and "--select-release" in args:
+            raise dev.Rejected("injected operator refusal")
+
+    monkeypatch.setattr(dev, "compose", compose)
+    args = dev.parser().parse_args(
+        [
+            "select-snapshot-release",
+            "--release",
+            REBENCH_RELEASE,
+            "--expected",
+            COMPLETE_T0_RELEASE,
+        ]
+    )
+    if refuse:
+        with pytest.raises(dev.Rejected, match="operator refusal"):
+            dev.select_snapshot_release(installation, args)
+        assert not any(c[0] == "up" for c in calls)
+    else:
+        dev.select_snapshot_release(installation, args)
+        assert calls[-1][0] == "up" and "--no-build" in calls[-1]
+    assert calls[0] == ("stop", "web", "pii-runtime")
+    assert calls[1][-1] == "--check-idle"
+    assert "--select-release" in calls[2]
+    assert not any("--upgrade-limits" in c for c in calls)
+
+
+def test_release_selection_rejects_legacy_and_foreign_pair_before_stopping(
+    monkeypatch, installation
+):
+    monkeypatch.setattr(dev, "compose", lambda *a: pytest.fail("No Docker mutation"))
+    args = dev.parser().parse_args(
+        [
+            "select-snapshot-release",
+            "--release",
+            "0" * 64,
+            "--expected",
+            "1" * 64,
+        ]
+    )
+    with pytest.raises(dev.Rejected, match="exact pair"):
+        dev.select_snapshot_release(installation, args)

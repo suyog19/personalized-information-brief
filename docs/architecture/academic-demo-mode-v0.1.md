@@ -2,6 +2,15 @@
 
 # Academic Demo Mode v0.1
 
+**16 November #189 engineering-only opt-in:** a new isolated installation may select
+the exact R0 plus C3 candidate bundle through the existing empty-state initializer.
+Its 37 exact release grants use existing source policy and independent witness;
+serving does not gain witness writes. Retained installations never acquire it.
+The guarded launcher selects only within that pair when idle and settled. Live
+default, per-run source choice, credentials, ownership, funding and semantic contracts
+remain unchanged. This is not final experiment/source acceptance or paid authority.
+[Exact design, hashes, procedure and verification](../implementation/issue-189-dual-release-engineering-2026-11-16.md).
+
 **Issue #194 implementation candidate:** a setup-only choice of `pilot-v1` (default) or `t0-v1` selects an exact reviewed bundled release for a genuinely new isolated developer demo. `t0-v1` currently contains 11 eligible licensed extracts, with seven selected records blocked; it is not complete T0 acceptance. Setup uses the existing baseline enrollment, staged exact-path grants, activation and independent witness. Retained setup rejects a different choice and never imports new rights. No topic/T0 Research control, restart or user-specific routing is introduced. [Ingestion and rights review](../implementation/issue-194-t0-ingestion.md).
 
 ## Reviewed synthetic baseline exception (#193)

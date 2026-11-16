@@ -1,0 +1,218 @@
+{
+  "candidate": {
+    "bytes": 30823,
+    "sha256": "1194a49414199411d74b66bf7f08cfd11e335fa429e602f4776ba80c24dc9034"
+  },
+  "checks": {
+    "author_tables": 7,
+    "exact_table_rows": 48,
+    "excluded_node_counts": {
+      "code": 0,
+      "img": 0,
+      "pre": 0,
+      "script": 0,
+      "svg": 0
+    },
+    "frozen_staging_releases_absent": true,
+    "staging_active_pointer_absent": true,
+    "t0_assets_hash_length_pass": 18,
+    "t0_members_preserved": 18,
+    "visible_author_content_preserved_ignoring_whitespace": true
+  },
+  "dual_release_policy_projection": {
+    "actual_programme_deadline_bound": false,
+    "maximum_bytes": 131072,
+    "maximum_rules": 100,
+    "operative": false,
+    "rules": 37,
+    "serialized_bytes": 36518,
+    "unique_rights_refs": 37
+  },
+  "initial_release": "f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9",
+  "licence": {
+    "bytes": 18657,
+    "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+  },
+  "members": [
+    {
+      "asset_sha256": "a690561ae0271b119e4c5bfc225d26dffc4341be06ba80baea72dc0c2da4d07c",
+      "document_id": "ai-01",
+      "size_bytes": 2602,
+      "version_id": "ai-01-t0-v1"
+    },
+    {
+      "asset_sha256": "959869881b103a5701291e74b2a4bae235a96c2aaa3da4c7f3c18071b4866e7d",
+      "document_id": "ai-02",
+      "size_bytes": 5324,
+      "version_id": "ai-02-t0-v1"
+    },
+    {
+      "asset_sha256": "0f6e8c90f2339d488b797bafc50ba00e979f4725c28d3fca670d6d38122b9229",
+      "document_id": "ai-03",
+      "size_bytes": 27932,
+      "version_id": "ai-03-t0-v1"
+    },
+    {
+      "asset_sha256": "34352b5d8aaa2a4cd55147d0a7768d6d3448c0cbf8ed5c81cb9d0b1c3d2d746a",
+      "document_id": "ai-04",
+      "size_bytes": 48372,
+      "version_id": "ai-04-t0-v2"
+    },
+    {
+      "asset_sha256": "4b655b23e87bf90af18e84d72775b63ee3b8ac968dd581de53168e193e15ad7d",
+      "document_id": "ai-05",
+      "size_bytes": 56783,
+      "version_id": "ai-05-t0-v1"
+    },
+    {
+      "asset_sha256": "fb3655d82f40aa7c5a680e87b7d2b486ef6856da2b69d701e0b75ca11a29d804",
+      "document_id": "ai-07",
+      "size_bytes": 83225,
+      "version_id": "ai-07-t0-v1"
+    },
+    {
+      "asset_sha256": "1194a49414199411d74b66bf7f08cfd11e335fa429e602f4776ba80c24dc9034",
+      "document_id": "ai-rebench-v2",
+      "size_bytes": 30823,
+      "version_id": "ai-rebench-v2-candidate-v3"
+    },
+    {
+      "asset_sha256": "2eacdc3e6b68a4690ebd4ec6c8c926f50b2c440b5168ad55d0fce9816dc60b69",
+      "document_id": "cr-01",
+      "size_bytes": 2292,
+      "version_id": "cr-01-t0-v2"
+    },
+    {
+      "asset_sha256": "6b46037c45b94086bc341902ea9726e040b450d453ee08b16fd6e9ed09c42837",
+      "document_id": "cr-02",
+      "size_bytes": 2301,
+      "version_id": "cr-02-t0-v2"
+    },
+    {
+      "asset_sha256": "7b8075a52820ae55ea71c39bb06902702233ce6ca858e9f4a84e5d471b197c62",
+      "document_id": "cr-03",
+      "size_bytes": 2304,
+      "version_id": "cr-03-t0-v2"
+    },
+    {
+      "asset_sha256": "2c50e4b52ca11beade61cb38518277b190193e51af9eb5f0c29fc16ed5adaba6",
+      "document_id": "cr-04",
+      "size_bytes": 2338,
+      "version_id": "cr-04-t0-v2"
+    },
+    {
+      "asset_sha256": "1c25e3e571450a86ba5f855a823fd6f305ea711f894b29a5716abcf0e468770e",
+      "document_id": "cr-05",
+      "size_bytes": 2340,
+      "version_id": "cr-05-t0-v2"
+    },
+    {
+      "asset_sha256": "552a2373b99f45935108ebf0e2245d7b0e476825dc64892f07ee1b3291567a90",
+      "document_id": "cr-06",
+      "size_bytes": 2356,
+      "version_id": "cr-06-t0-v2"
+    },
+    {
+      "asset_sha256": "96b750b41efa5914d6cfdf3a4f95c8166ad80452b73ef0b7ada2d7e6cb4d6afa",
+      "document_id": "py-01",
+      "size_bytes": 63533,
+      "version_id": "py-01-t0-v1"
+    },
+    {
+      "asset_sha256": "601cab955a075deb6a3188af6c253ed1bba8259b3bceb3bce7bb3aa1e794f833",
+      "document_id": "py-02",
+      "size_bytes": 9898,
+      "version_id": "py-02-t0-v1"
+    },
+    {
+      "asset_sha256": "99da8554757db77c39a791112f80e018552504378daa2e2ae8dbd7e5501f4ada",
+      "document_id": "py-03",
+      "size_bytes": 18243,
+      "version_id": "py-03-t0-v1"
+    },
+    {
+      "asset_sha256": "252e751697d2124df8133cab4343014dd4e742d36be792557e2898c1ff0e845b",
+      "document_id": "py-04",
+      "size_bytes": 20798,
+      "version_id": "py-04-t0-v1"
+    },
+    {
+      "asset_sha256": "569cc38e54ec5ec91b3faf99b99ee97ec5ec879aa980366028ccb89b6bc4c19b",
+      "document_id": "py-05",
+      "size_bytes": 32261,
+      "version_id": "py-05-t0-v1"
+    },
+    {
+      "asset_sha256": "2a9a6759a01b88ed7dd1906be699c84746c5ef5e2f65bcf822cf6a920164d932",
+      "document_id": "py-06",
+      "size_bytes": 4766,
+      "version_id": "py-06-t0-v1"
+    }
+  ],
+  "proposed_release_digest": "fa50e6a72d901d99397f8685c08dc6ee15b030b05891d6f60494e39ae9976e38",
+  "release_proposal_file": {
+    "bytes": 31272,
+    "sha256": "135f854cb567f2b110a1a8f2ca2481f99960b9f8a39349d6de433b53a4196ace"
+  },
+  "reservation_analysis": {
+    "basis": "Source-defined Demo cloud_capacity at baseline; not current provider pricing or installed programme verification",
+    "input_price_usd": "0.000002",
+    "live_requests_quoted": 0,
+    "one_finishing_phase_ceiling_usd": "2.905600",
+    "one_finishing_phase_roles": {
+      "composition": 2,
+      "evaluation": 2,
+      "fidelity": 2,
+      "synthesis": 2
+    },
+    "output_price_usd": "0.000010",
+    "paid_calls": 0,
+    "role_quotes": {
+      "composition": {
+        "ceiling_quote_usd": "0.232960",
+        "max_input_bytes": 96000,
+        "max_output_tokens": 4096
+      },
+      "decision": {
+        "ceiling_quote_usd": "0.360960",
+        "max_input_bytes": 160000,
+        "max_output_tokens": 4096
+      },
+      "evaluation": {
+        "ceiling_quote_usd": "0.488960",
+        "max_input_bytes": 224000,
+        "max_output_tokens": 4096
+      },
+      "fidelity": {
+        "ceiling_quote_usd": "0.264960",
+        "max_input_bytes": 112000,
+        "max_output_tokens": 4096
+      },
+      "planning": {
+        "ceiling_quote_usd": "0.152960",
+        "max_input_bytes": 56000,
+        "max_output_tokens": 4096
+      },
+      "presentation": {
+        "ceiling_quote_usd": "0.152960",
+        "max_input_bytes": 56000,
+        "max_output_tokens": 4096
+      },
+      "privacy": {
+        "ceiling_quote_usd": "0.152960",
+        "max_input_bytes": 56000,
+        "max_output_tokens": 4096
+      },
+      "synthesis": {
+        "ceiling_quote_usd": "0.465920",
+        "max_input_bytes": 192000,
+        "max_output_tokens": 8192
+      }
+    }
+  },
+  "retained_component": {
+    "bytes": 93510,
+    "sha256": "e9d28499c1256b1ed9e5f5a175c599dc35849037f4eed1e105fef79309b75bef"
+  },
+  "status": "PROPOSED_MEMBERSHIP_ONLY_NOT_FROZEN_NOT_AUTHORIZED"
+}

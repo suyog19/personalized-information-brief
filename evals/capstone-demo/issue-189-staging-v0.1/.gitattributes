@@ -1,0 +1,8 @@
+/originals/** -text whitespace=-blank-at-eol
+/assets/** -text
+/notices/** -text
+/notices/CC-BY-4.0.txt whitespace=-blank-at-eof
+/candidate*.txt -text
+/proposal/*.json -text
+/provenance/*.json -text
+/drafts/*.json -text

@@ -98,7 +98,7 @@ def parser() -> argparse.ArgumentParser:
     up.add_argument("--demo", action="store_true", help="Academic localhost demo with email login")
     up.add_argument(
         "--demo-snapshot-library",
-        choices=("pilot-v1", "t0-v1", "t0-v2"),
+        choices=("pilot-v1", "t0-v1", "t0-v2", "t0-rebench-engineering-v1"),
         help="Initial reviewed snapshot bundle; new isolated Academic Demo only",
     )
     up.add_argument("--web-port", type=int, help="Initial loopback web port (default 5174)")
@@ -129,6 +129,9 @@ def parser() -> argparse.ArgumentParser:
         "restart-app",
     ):
         commands.add_parser(name)
+    selection = commands.add_parser("select-snapshot-release", help="Idle engineering demo only")
+    selection.add_argument("--release", required=True)
+    selection.add_argument("--expected", required=True)
     return result
 
 
@@ -763,6 +766,39 @@ def prepare_demo_update(state: dict) -> None:
     )
 
 
+def select_snapshot_release(state: dict, args: argparse.Namespace) -> None:
+    """Installation lock + existing quiesce/idle operator; no source-policy mutation."""
+    allowed = {
+        "f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9",
+        "fa50e6a72d901d99397f8685c08dc6ee15b030b05891d6f60494e39ae9976e38",
+    }
+    if (
+        not state.get("demo")
+        or state.get("iam") != "simulated_email"
+        or state.get("demo_snapshot_library") != "t0-rebench-engineering-v1"
+        or args.release not in allowed
+        or args.expected not in allowed
+    ):
+        raise Rejected("Select only the exact pair in an opt-in engineering Academic Demo.")
+    prepare_demo_update(state)
+    compose(
+        state,
+        "run",
+        "--rm",
+        "--no-deps",
+        "-T",
+        "demo-setup",
+        "--installation",
+        state["owner"],
+        "--select-release",
+        args.release,
+        "--expected-release",
+        args.expected,
+    )
+    # A refusal above deliberately leaves serving stopped; never repair/reselect on failure.
+    compose(state, "up", "-d", "--no-build", "--no-deps", "--wait", "pii-runtime", "web")
+
+
 def check_live_access(state: dict) -> None:
     """Exercise actual bind-mount permissions without modifying governed files."""
     probe = """
@@ -921,6 +957,7 @@ def main() -> int:
                 "invalidate-knowledge",
                 "knowledge-preflight",
                 "restart-app",
+                "select-snapshot-release",
             ):
                 stack.enter_context(installation_lock())
             if sys.version_info < (3, 11):  # noqa: UP036 - stdlib launcher runs before PIB installation
@@ -943,6 +980,8 @@ def main() -> int:
                     status(state)
                 elif args.command == "logs":
                     compose(state, "logs", "--follow", "--tail", "100")
+                elif args.command == "select-snapshot-release":
+                    select_snapshot_release(state, args)
                 elif args.command == "restart-app":
                     environment(state, require_iam=True)
                     compose(

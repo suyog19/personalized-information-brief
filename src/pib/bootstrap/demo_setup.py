@@ -34,7 +34,9 @@ from pib.application.source_policy import SourcePolicyService
 from pib.bootstrap.demo_snapshots import (
     APPROVED_RELEASES,
     DEFAULT_SNAPSHOT_CHOICE,
+    DUAL_CHOICE,
     SnapshotChoice,
+    bundle_digests,
 )
 from pib.bootstrap.developer_auth import LocalIdentity
 from pib.bootstrap.local_knowledge_setup import initialize as initialize_knowledge
@@ -281,9 +283,14 @@ async def verify(
         from pib.snapshots import SnapshotLibrary
 
         # Active release may be changed by developer tooling, never repaired on startup.
-        library = SnapshotLibrary(root / "snapshots", APPROVED_RELEASES[settings.snapshot_library])
-        library.validate()
-        SnapshotLibrary.active(root / "snapshots").validate()
+        for digest in bundle_digests(settings.snapshot_library):
+            SnapshotLibrary(root / "snapshots", digest).validate()
+        active = SnapshotLibrary.active(root / "snapshots")
+        active.validate()
+        if settings.snapshot_library == DUAL_CHOICE and active.digest not in bundle_digests(
+            settings.snapshot_library
+        ):
+            raise ValueError("Active release is outside this installation's engineering bundle")
 
 
 async def setup(
@@ -328,9 +335,10 @@ async def setup(
     if upgrade_limits:
         raise ValueError("Limits amendment requires an already initialized demo")
     await require_empty(database)
-    from pib.bootstrap.demo_snapshots import approved_library, prepare_replay_policy
+    from pib.bootstrap.demo_snapshots import approved_libraries, prepare_replay_policy
 
-    library = approved_library(snapshot_library or DEFAULT_SNAPSHOT_CHOICE)  # Before authority.
+    libraries = approved_libraries(snapshot_library or DEFAULT_SNAPSHOT_CHOICE)  # Before authority.
+    library = libraries[0]
     directory(root)
     directory(witness)
     write_new(settings_path, proposed.model_dump(mode="json"))
@@ -365,17 +373,23 @@ async def setup(
     for name in ("assets", "releases"):
         directory(root / "snapshots" / name)
     # Existing exclusive operator writes, no provider acquisition or policy ceremony.
-    for document in library.release.documents:
-        write_new_snapshot_asset = root / "snapshots/assets" / f"{document.asset_sha256}.txt"
-        with write_new_snapshot_asset.open("xb") as asset:
-            asset.write(library.text(document).encode("utf-8"))
-            asset.flush()
-            os.fsync(asset.fileno())
-        os.chown(write_new_snapshot_asset, 0, 10001)
-        write_new_snapshot_asset.chmod(0o640)
-    write_new(
-        root / f"snapshots/releases/{library.digest}.json", library.release.model_dump(mode="json")
-    )
+    assets: set[str] = set()
+    for member in libraries:
+        for document in member.release.documents:
+            if document.asset_sha256 in assets:
+                continue
+            write_new_snapshot_asset = root / "snapshots/assets" / f"{document.asset_sha256}.txt"
+            with write_new_snapshot_asset.open("xb") as asset:
+                asset.write(member.text(document).encode("utf-8"))
+                asset.flush()
+                os.fsync(asset.fileno())
+            os.chown(write_new_snapshot_asset, 0, 10001)
+            write_new_snapshot_asset.chmod(0o640)
+            assets.add(document.asset_sha256)
+        write_new(
+            root / f"snapshots/releases/{member.digest}.json",
+            member.release.model_dump(mode="json"),
+        )
     write_new(root / "snapshots/active.json", {"release_sha256": library.digest})
     await service.change(
         actor,
@@ -389,7 +403,9 @@ async def setup(
             revision=1,
         ),
     )
-    await prepare_replay_policy(service, actor, library, configuration.program.expires_at)
+    await prepare_replay_policy(
+        service, actor, library, configuration.program.expires_at, additional=libraries[1:]
+    )
     # A restrictive host umask must not hide operator-owned files from serving UID10001.
     for path in witness.iterdir():
         if path.is_file():
@@ -518,6 +534,71 @@ async def check_retained(
     print("Retained demo authority verified" + ("; no active/unsettled work." if idle else "."))
 
 
+async def select_release(
+    database: Database,
+    instance: str,
+    release: str,
+    expected: str,
+    root: Path = DIRECTORY,
+    witness: Path = WITNESS,
+) -> None:
+    """Existing setup operator only, after launcher quiescence; no policy/funding writes."""
+    from pib.adapters.model.local_model_lock import LocalModelLock
+    from pib.bootstrap.demo_snapshots import academic_snapshot_environment, replay_rules
+    from pib.snapshots import SnapshotLibrary, activate_release
+
+    if not academic_snapshot_environment() or os.name != "posix" or os.geteuid() != 0:
+        raise ValueError("Release selection requires the isolated localhost demo operator")
+    settings = validate_serving(root, instance)
+    if settings.snapshot_library != DUAL_CHOICE:
+        raise ValueError("Release selector requires the explicitly installed engineering bundle")
+    allowed = bundle_digests(settings.snapshot_library)
+    if release not in allowed or expected not in allowed:
+        raise ValueError("Release selection is restricted to the installed pair")
+    await verify(database, settings, root, witness)
+    await require_idle(database)
+    async with database.transaction() as cx:
+        unresolved = await (
+            await cx.execute(
+                "SELECT 1 FROM pii.operations WHERE "
+                "(record->>'status') IS NULL OR "
+                "(record->>'status') NOT IN ('SUCCEEDED','FAILED') LIMIT 1"
+            )
+        ).fetchone()
+    if unresolved:
+        raise ValueError("Unresolved Runtime operation; preserve execution history")
+    ledger = json.loads((root / "accounting/model-ledger.json").read_text())
+    if any(
+        activity["status"] != "COMPLETED"
+        for activity in ledger.get("conversation_activities", {}).values()
+    ):
+        raise ValueError("Unresolved conversation operation; preserve accounting")
+    configuration = settings.configuration()
+    assert configuration.source_policy is not None
+    service = SourcePolicyService(
+        PostgresSourcePolicies(database),
+        FileSourcePolicyWitness.discover(witness, configuration.source_policy),
+        configuration.source_policy,
+    )
+    state = await service.read()
+    rules = tuple(
+        rule
+        for digest in allowed
+        for rule in replay_rules(
+            SnapshotLibrary(root / "snapshots", digest), configuration.program.expires_at
+        )
+    )
+    if state is None or state.revoked or state.policy.rules != rules:
+        raise ValueError("Complete exact dual-release source authority required")
+    async with LocalModelLock(
+        root / "snapshots/.snapshot-manager.lock", acquisition_timeout_seconds=2
+    ):
+        activate_release(root / "snapshots", release, expected)
+        if SnapshotLibrary.active(root / "snapshots").digest != release:
+            raise ValueError("Release readback differs; preserve state for inspection")
+    print(f"Future Snapshot runs select {release}; existing bindings and Live mode unchanged.")
+
+
 def validate_serving(root: Path, instance: str) -> DemoSettings:
     """Offline startup guard, also on Docker restart; never recreates anything."""
     if (root / "limits-upgrade.pending").exists():
@@ -546,6 +627,14 @@ def validate_serving(root: Path, instance: str) -> DemoSettings:
     with control.guard():
         if control.state() is None or control.pending() is not None:
             raise ValueError("Retained source witness missing or pending")
+    if settings.snapshot_library == DUAL_CHOICE:
+        from pib.snapshots import SnapshotLibrary
+
+        allowed = bundle_digests(settings.snapshot_library)
+        for digest in allowed:
+            SnapshotLibrary(root / "snapshots", digest).validate()
+        if SnapshotLibrary.active(root / "snapshots").digest not in allowed:
+            raise ValueError("Active release is outside this installation's engineering bundle")
     return settings
 
 
@@ -564,14 +653,27 @@ def main() -> None:
         action="store_true",
         help="Explicit local operator amendment; never resets or funds an installation",
     )
+    operations.add_argument("--select-release", help="Select within the installed engineering pair")
+    parser.add_argument("--expected-release", help="Required previous digest for release selection")
     args = parser.parse_args()
+    if bool(args.select_release) != bool(args.expected_release):
+        parser.error("--select-release and --expected-release must be supplied together")
     from pib.bootstrap.developer_runtime import validate_local_mode
 
     validate_local_mode(dedicated=True)
     if os.environ.get("PIB_ACADEMIC_DEMO") != "1":
         raise SystemExit("Explicit academic demo required")
     try:
-        if args.check_only or args.check_idle:
+        if args.select_release:
+            asyncio.run(
+                select_release(
+                    Database(os.environ["PIB_POSTGRES_DSN"]),
+                    args.installation,
+                    args.select_release,
+                    args.expected_release,
+                )
+            )
+        elif args.check_only or args.check_idle:
             asyncio.run(
                 check_retained(
                     Database(os.environ["PIB_POSTGRES_DSN"]),
