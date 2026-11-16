@@ -4806,7 +4806,9 @@ class ResearchExecution:
                 # Also fence successful durable replay, which never reaches the provider guard.
                 from pib.model.guarded import RevalidatingModel
 
-                composer_model = RevalidatingModel(model, context_check)
+                composer_model = (
+                    RevalidatingModel(model, context_check) if reader_composition else model
+                )
                 composition = await BriefComposer(
                     composer_model,
                     reader_composition=reader_composition,

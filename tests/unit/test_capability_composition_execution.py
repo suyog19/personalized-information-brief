@@ -14,6 +14,104 @@ from tests.unit.test_final_brief import fixture as brief_fixture
 from tests.unit.test_research_dialogue_execution import fixture, runtime_record
 
 
+def test_bound_research_context_reaches_real_composer_and_fidelity_without_extra_calls(monkeypatch):
+    from dataclasses import replace
+
+    from pib.application.research_capabilities import research_capability_snapshot
+    from pib.core.final_brief import QualifiedBriefContent
+    from tests.unit.test_reader_composition import guidance
+
+    async def scenario():
+        execution, launch, _, _, model, sessions, sources = fixture(monkeypatch)
+        settings = CapabilitySettings(
+            enable_brief_composition=True, enable_personalized_research=True
+        )
+        execution.capabilities = SimpleNamespace(current=AsyncMock(return_value=settings))
+        launch = launch.model_copy(
+            update={
+                "program": launch.program.model_copy(
+                    update={"personalization_approval_ref": "fixture"}
+                ),
+                "start": launch.start.model_copy(
+                    update={
+                        "input": {
+                            **launch.start.input,
+                            "admin_capabilities": settings.model_dump(mode="json"),
+                            "research_capabilities": research_capability_snapshot(
+                                source_rights_correction=False
+                            ),
+                        },
+                        "versions": launch.start.versions.model_copy(
+                            update={
+                                "capability_versions": {
+                                    **launch.start.versions.capability_versions,
+                                    "research-personalization": "v0.1",
+                                    "brief-qualification-rendering": "v0.1",
+                                }
+                            }
+                        ),
+                    }
+                ),
+            }
+        )
+        sessions.value = launch
+        context = replace(guidance(), task_ref=launch.admission.tracking_ref, purpose="research")
+
+        async def retrieve(principal, task, purpose):
+            assert principal == launch.start.principal and task == context.task_ref
+            return replace(context, purpose=purpose)
+
+        execution.personalization = SimpleNamespace(
+            retrieve=retrieve,
+            revalidate=AsyncMock(return_value=True),
+        )
+        execution.personal_state = SimpleNamespace(
+            bind=AsyncMock(),
+            check=AsyncMock(),
+            restore=AsyncMock(side_effect=lambda principal, working: working),
+            checkpoint=AsyncMock(side_effect=lambda principal, working: working),
+        )
+        execution.privacy = SimpleNamespace(permit_task_output=AsyncMock(return_value=True))
+        original = model.generate
+        _, content = brief_fixture()
+
+        async def generate(request, output_type):
+            if output_type is QualifiedBriefContent:
+                model.calls.append(request)
+                return ModelResponse(
+                    output=QualifiedBriefContent(
+                        content=content, qualification_renderings=()
+                    ).model_dump(mode="json"),
+                    provider="scripted",
+                    model="fixture",
+                    usage=ModelUsage(),
+                )
+            return await original(request, output_type)
+
+        model.generate = generate
+        finished = []
+
+        async def finish(principal, ref, intent, completion, composition=None):
+            sessions.finished = completion
+            finished.append(composition)
+
+        sessions.finish = finish
+        record = await runtime_record(execution, launch, sources)
+        result = await execution.step(record)
+        assert result.result_ref and finished[0].disposition == "PUBLISHED"
+        assert finished[0].presentation_binding_fingerprint
+        assert len(model.calls) == 5  # Same decision/synthesis/review/compose/Fidelity roles.
+        for request in model.calls[-2:]:
+            import json
+
+            assert (
+                json.loads(request.input_json)["presentation_guidance"]["purpose"] == "presentation"
+            )
+        assert "Experienced in the subject" not in str(result.working_state)
+
+    run(scenario())
+
+
 @pytest.mark.parametrize("enabled", [False, True])
 def test_current_flag_and_admission_snapshot_control_real_composer_without_reference(
     monkeypatch, enabled
