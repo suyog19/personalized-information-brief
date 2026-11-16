@@ -11,11 +11,12 @@ from pib.application.research_capabilities import component_versions
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import (
-    READER_COMPOSER_PROMPT,
+    READER_COMPOSITION_VERSIONS,
     BriefComposition,
     composition_fingerprint,
     composition_input,
     presentation_binding,
+    reader_version_for_prompt,
     validate_composition,
 )
 from pib.core.research import SourceObservation
@@ -90,21 +91,35 @@ async def store_final_brief(
     """Called in the research completion transaction, before publication markers."""
     row = await locked_run(cx, scope, run_ref)
     composition = BriefComposition.model_validate_json(composition.model_dump_json())
-    if composition.prompt_version == READER_COMPOSER_PROMPT:
-        launch_row = await (
-            await cx.execute(
-                "SELECT body FROM pii.research_launches WHERE owner_scope=%s AND run_ref=%s",
-                (scope, run_ref),
-            )
-        ).fetchone()
-        if (
-            launch_row is None
-            or component_versions(ResearchLaunch.model_validate(launch_row["body"]).start).get(
-                "brief-reader-composition"
-            )
-            != "v0.1"
-        ):
-            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_READER_NOT_ADMITTED")
+    reader_version = reader_version_for_prompt(composition.prompt_version)
+    launch_row = await (
+        await cx.execute(
+            "SELECT body FROM pii.research_launches WHERE owner_scope=%s AND run_ref=%s",
+            (scope, run_ref),
+        )
+    ).fetchone()
+    admitted_reader = (
+        component_versions(ResearchLaunch.model_validate(launch_row["body"]).start).get(
+            "brief-reader-composition"
+        )
+        if launch_row is not None
+        else None
+    )
+    if (
+        reader_version is not None or (composition.selection is None and admitted_reader == "v0.2")
+    ) and admitted_reader != reader_version:
+        raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_READER_NOT_ADMITTED")
+    if reader_version is not None and (
+        composition.selection is not None
+        or composition.schema_version != "final-brief-content-v0.2"
+        or composition.fidelity_version != READER_COMPOSITION_VERSIONS[reader_version][1]
+        or any(
+            attempt.fidelity is not None
+            and attempt.fidelity.version != composition.fidelity_version
+            for attempt in composition.attempts
+        )
+    ):
+        raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_READER_VERSION_MISMATCH")
     if composition.presentation_binding_fingerprint is not None:
         # Serialize with consent/correction/deletion before retaining a composition.
         await cx.execute(
@@ -120,7 +135,7 @@ async def store_final_brief(
             )
         ).fetchone()
         if (
-            composition.prompt_version != READER_COMPOSER_PROMPT
+            reader_version is None
             or composition.selection is not None
             or personal is None
             or not personal["live"]

@@ -14,7 +14,10 @@ from tests.unit.test_final_brief import fixture as brief_fixture
 from tests.unit.test_research_dialogue_execution import fixture, runtime_record
 
 
-def test_bound_research_context_reaches_real_composer_and_fidelity_without_extra_calls(monkeypatch):
+@pytest.mark.parametrize("reader_version", ["v0.1", "v0.2"])
+def test_bound_research_context_reaches_real_composer_and_fidelity_without_extra_calls(
+    monkeypatch, reader_version
+):
     from dataclasses import replace
 
     from pib.application.research_capabilities import research_capability_snapshot
@@ -38,7 +41,8 @@ def test_bound_research_context_reaches_real_composer_and_fidelity_without_extra
                             **launch.start.input,
                             "admin_capabilities": settings.model_dump(mode="json"),
                             "research_capabilities": research_capability_snapshot(
-                                source_rights_correction=False
+                                source_rights_correction=False,
+                                reader_composition_version=reader_version,
                             ),
                         },
                         "versions": launch.start.versions.model_copy(
@@ -100,6 +104,13 @@ def test_bound_research_context_reaches_real_composer_and_fidelity_without_extra
         result = await execution.step(record)
         assert result.result_ref and finished[0].disposition == "PUBLISHED"
         assert finished[0].presentation_binding_fingerprint
+        from pib.core.final_brief import READER_COMPOSITION_VERSIONS
+
+        pair = READER_COMPOSITION_VERSIONS[reader_version]
+        assert (finished[0].prompt_version, finished[0].fidelity_version) == pair
+        started = next(e for e in sessions.events if e.kind == "brief.composition.started")
+        assert (started.data["prompt_version"], started.data["fidelity_version"]) == pair
+        assert tuple(r.prompt_version for r in model.calls[-2:]) == pair
         assert len(model.calls) == 5  # Same decision/synthesis/review/compose/Fidelity roles.
         for request in model.calls[-2:]:
             import json

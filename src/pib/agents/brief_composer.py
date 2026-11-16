@@ -7,7 +7,11 @@ from typing import TYPE_CHECKING
 
 from pydantic import ValidationError
 
-from pib.agents.brief_presentation import READER_FIDELITY_GUIDANCE, READER_GUIDANCE
+from pib.agents.brief_presentation import (
+    READER_FIDELITY_GUIDANCE,
+    READER_FIDELITY_GUIDANCE_V02,
+    READER_GUIDANCE,
+)
 from pib.agents.brief_qualification_rendering import (
     QUALIFIED_FIDELITY_GUIDANCE,
     QUALIFIED_RENDERING_INSTRUCTIONS,
@@ -21,8 +25,7 @@ from pib.core.final_brief import (
     BRIEF_SCHEMA,
     COMPOSER_PROMPT,
     FIDELITY_VERSION,
-    READER_COMPOSER_PROMPT,
-    READER_FIDELITY_VERSION,
+    READER_COMPOSITION_VERSIONS,
     BriefComposition,
     BriefFidelityReview,
     BriefInput,
@@ -273,6 +276,7 @@ class BriefComposer:
         rendering_package_version: str = "brief-rendering-package-v0.1",
         qualification_rendering: bool = False,
         reader_composition: bool = False,
+        reader_composition_version: str = "v0.1",
         specialization: "SpecializationSession | None" = None,
     ) -> None:
         if not 1 <= max_output_tokens <= 5000:
@@ -300,6 +304,12 @@ class BriefComposer:
         self.max_attempts = max_attempts
         self.qualification_rendering = qualification_rendering
         self.reader_composition = reader_composition
+        if (
+            not isinstance(reader_composition_version, str)
+            or reader_composition_version not in READER_COMPOSITION_VERSIONS
+        ):
+            raise ValueError("unknown reader composition version")
+        self.reader_composition_version = reader_composition_version
         self.mechanical_coverage_enabled = mechanical_coverage_enabled
         self.rendering_contract_enabled = rendering_contract_enabled
         if rendering_package_version not in {
@@ -494,8 +504,9 @@ qualification makes communication ineligible, independent fidelity must withhold
                 q.model_dump(mode="json") for q in catalog(input)
             ]
         if reader_enabled:
-            compose_prompt = READER_COMPOSER_PROMPT
-            fidelity_version = READER_FIDELITY_VERSION
+            compose_prompt, fidelity_version = READER_COMPOSITION_VERSIONS[
+                self.reader_composition_version
+            ]
             composition_instructions += READER_GUIDANCE
         for revision in range(self.max_attempts):
             qualification_renderings: tuple[QualificationRendering, ...] = ()
@@ -647,7 +658,16 @@ Objections may cite exact qualification_ref identifiers as well as original evid
                             if "mechanical_coverage" in selection_payload
                             else ""
                         )
-                        + (READER_GUIDANCE + READER_FIDELITY_GUIDANCE if reader_enabled else "")
+                        + (
+                            READER_GUIDANCE
+                            + (
+                                READER_FIDELITY_GUIDANCE_V02
+                                if self.reader_composition_version == "v0.2"
+                                else READER_FIDELITY_GUIDANCE
+                            )
+                            if reader_enabled
+                            else ""
+                        )
                         + world_guidance
                         + (
                             " Selection coverage is independently reviewed authority to represent "

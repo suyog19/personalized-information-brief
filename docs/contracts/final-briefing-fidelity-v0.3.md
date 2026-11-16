@@ -1,3 +1,5 @@
+**16 November 2026 reader extension, local candidate:** Optional reader v0.2 uses Fidelity v0.16 / composition v0.14, preserving the qualified content v0.2 shape and the separation of Research sufficiency from communication fidelity below. Empty/partial mapping arrays are valid; exact unmapped and faithfully rendered mapped qualifications remain mandatory in their corresponding visible arrays. Mapping IDs confer no acceptance authority. All factual, citation, rights, privacy and material-objection vetoes remain. Legacy reader v0.1 / Fidelity v0.15 and the other pinned pathways keep their original behavior. [Implementation and compatibility evidence](../implementation/fidelity-optional-qualification-mappings-2026-11-16.md).
+
 # Final briefing fidelity v0.3
 
 **17 October 2026 implementation note:** the Cluster 5 research-author v0.6
