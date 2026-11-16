@@ -92,7 +92,7 @@ class DatabaseControlledModel:
             provider = self.adapter(name, model, credential.get_secret_value())
             await self.controls.require_active(row)
             # Credential/configuration waits must not outlive caller-owned authority.
-            await revalidate_model_dispatch_scope()
+            await revalidate_model_dispatch_scope(provider=True)
         except Exception as error:
             await trace("BEFORE_DISPATCH_REFUSED", financial_exposure="NOT_DISPATCHED")
             raise execution_failure(error, request, "BEFORE_DISPATCH") from None

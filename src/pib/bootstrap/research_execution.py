@@ -734,7 +734,7 @@ class _AuthorizedResearchModel:
         # Carry the same authority into nested funded/privacy dispatches as well.
         from pib.model.guarded import model_dispatch_scope
 
-        async with model_dispatch_scope(check):
+        async with model_dispatch_scope(check, provider_check=self.metadata_check):
             return await guarded_model_call(self.provider, request, output_type, check, after)
 
 

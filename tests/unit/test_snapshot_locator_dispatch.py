@@ -15,7 +15,7 @@ from pib.application.source_policy import SourcePolicyAccess
 from pib.bootstrap.research import AuthorizedResearchTools
 from pib.bootstrap.research_execution import _AuthorizedResearchModel
 from pib.core.errors import PortError
-from pib.model.guarded import revalidate_model_dispatch_scope
+from pib.model.guarded import model_dispatch_scope, revalidate_model_dispatch_scope
 from pib.model.models import ModelUsage
 from pib.runtime.policy import fingerprint
 from pib.tools.source_policy import GrantVersion, SourcePolicy, SourceRule
@@ -299,6 +299,27 @@ def test_revocation_while_resolving_provider_credentials_cannot_reach_raw_adapte
         with pytest.raises(PortError, match="METADATA_STALE"):
             await guarded(selected, authorized, check).generate(request, Answer)
         assert raw.generate.await_count == 0
+
+    asyncio.run(exercise())
+
+
+def test_late_provider_hook_does_not_reenter_existing_funding_scope():
+    async def exercise():
+        _, request, raw, _, _ = build()
+        raw.last_response_metadata = {}
+        row = {"provider": "openai", "model_id": "gpt-6-sol", "enabled": True}
+        selected = DatabaseControlledModel(
+            SimpleNamespace(active=AsyncMock(return_value=row), require_active=AsyncMock()),
+            secret_store=SimpleNamespace(
+                get=AsyncMock(return_value=SecretStr("synthetic-test-credential"))
+            ),
+        )
+        selected.adapter = lambda *args: raw
+        funding_check = AsyncMock(side_effect=AssertionError("funding lock already held"))
+        async with model_dispatch_scope(funding_check):
+            await selected.generate(request, Answer)
+        funding_check.assert_not_awaited()
+        assert raw.generate.await_count == 1
 
     asyncio.run(exercise())
 
