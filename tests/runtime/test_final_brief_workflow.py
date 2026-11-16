@@ -116,8 +116,8 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
             assert admin.status_code == 200, admin.json()
             diagnostics = admin.json()["research"]
             if mode == "reader":
-                assert diagnostics["composition"]["prompt_version"] == "brief-composition-v0.13"
-                assert diagnostics["composition"]["fidelity_version"] == "brief-fidelity-v0.15"
+                assert diagnostics["composition"]["prompt_version"] == "brief-composition-v0.14"
+                assert diagnostics["composition"]["fidelity_version"] == "brief-fidelity-v0.16"
                 assert "presentation_binding_fingerprint" not in diagnostics["composition"]
             if mode.startswith("attention-rights"):
                 assert view["status"] == "COMPLETED", diagnostics.get("runtime_error")

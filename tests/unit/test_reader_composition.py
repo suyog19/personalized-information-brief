@@ -218,7 +218,7 @@ def test_reader_pin_is_optional_strict_and_uses_composer_availability():
     from tests.unit.test_research_product_service import service_fixture
 
     _, launch, *_ = service_fixture()
-    snapshot = research_capability_snapshot()
+    snapshot = research_capability_snapshot(reader_composition_version="v0.1")
     start = launch.start.model_copy(
         update={
             "input": {
