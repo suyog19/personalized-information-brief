@@ -6,8 +6,41 @@ from pib.application.knowledge_capability import (
     AuthorizedKnowledgeCapability,
     KnowledgeContextRequest,
 )
+from pib.core.errors import ErrorCategory
 from pib.identity.models import Principal
-from pib.memory.personalization import AdvisoryContext
+from pib.memory.personalization import AdvisoryContext, PersonalizationPort
+from pib.runtime.policy import fail
+
+
+async def presentation_context(
+    port: PersonalizationPort, principal: Principal, admitted: AdvisoryContext
+) -> AdvisoryContext | None:
+    """Same complete admitted dependency; purpose grants no refresh or new authority."""
+    if (
+        admitted.purpose != "research"
+        or admitted.outcome != "AVAILABLE"
+        or not admitted.narratives
+        or admitted.generation is None
+        or admitted.snapshot_ref is None
+        or not await port.revalidate(principal, admitted)
+    ):
+        raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_PERSONALIZATION_STALE")
+    context = await port.retrieve(principal, admitted.task_ref, "presentation")
+    # Optional unavailability is safe only while the original run remains authorized.
+    if not await port.revalidate(principal, admitted):
+        raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_PERSONALIZATION_STALE")
+    if context.outcome in {"UNAVAILABLE", "EMPTY", "DISABLED"} and not context.narratives:
+        return None
+    payload = context.model_payload()
+    payload["purpose"] = "research"
+    if (
+        context.task_ref != admitted.task_ref
+        or context.purpose != "presentation"
+        or payload != admitted.model_payload()
+        or not await port.revalidate(principal, context)
+    ):
+        raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_PERSONALIZATION_STALE")
+    return context
 
 
 class AuthorizedPersonalization:

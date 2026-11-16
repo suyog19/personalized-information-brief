@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from pydantic import ValidationError
 
+from pib.agents.brief_presentation import READER_FIDELITY_GUIDANCE, READER_GUIDANCE
 from pib.agents.brief_qualification_rendering import (
     QUALIFIED_FIDELITY_GUIDANCE,
     QUALIFIED_RENDERING_INSTRUCTIONS,
@@ -20,6 +21,8 @@ from pib.core.final_brief import (
     BRIEF_SCHEMA,
     COMPOSER_PROMPT,
     FIDELITY_VERSION,
+    READER_COMPOSER_PROMPT,
+    READER_FIDELITY_VERSION,
     BriefComposition,
     BriefFidelityReview,
     BriefInput,
@@ -33,6 +36,8 @@ from pib.core.final_brief import (
     composer_rendering_context,
     composition_fingerprint,
     fidelity_fingerprint,
+    fingerprint,
+    presentation_binding,
     rendering_package,
     required_qualifications,
     semantic_rendering_package,
@@ -41,6 +46,7 @@ from pib.core.final_brief import (
     validate_rendering_conflict,
     validate_selected_content,
 )
+from pib.memory.personalization import AdvisoryContext
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.memory.source_passages import rights_feedback
 from pib.model.models import ModelRequest
@@ -266,6 +272,7 @@ class BriefComposer:
         rendering_contract_enabled: bool = False,
         rendering_package_version: str = "brief-rendering-package-v0.1",
         qualification_rendering: bool = False,
+        reader_composition: bool = False,
         specialization: "SpecializationSession | None" = None,
     ) -> None:
         if not 1 <= max_output_tokens <= 5000:
@@ -292,6 +299,7 @@ class BriefComposer:
         )
         self.max_attempts = max_attempts
         self.qualification_rendering = qualification_rendering
+        self.reader_composition = reader_composition
         self.mechanical_coverage_enabled = mechanical_coverage_enabled
         self.rendering_contract_enabled = rendering_contract_enabled
         if rendering_package_version not in {
@@ -309,11 +317,36 @@ class BriefComposer:
         operation_ref: str,
         now: Callable[[], datetime],
         selection: BriefSelection | None = None,
+        presentation_guidance: AdvisoryContext | None = None,
         communication_meaning: CommunicationMeaning | None = None,
         restricted_source_passages: tuple[str, ...] = (),
         admit_rights_revision: Callable[[], Awaitable[str | None]] | None = None,
     ) -> BriefComposition:
         input = BriefInput.model_validate_json(input.model_dump_json())
+        reader_enabled = self.reader_composition and selection is None
+        if reader_enabled and not self.qualification_rendering:
+            raise ValueError("reader composition requires qualification rendering")
+        advisory: dict[str, object] = {}
+        binding = None
+        if presentation_guidance is not None:
+            if (
+                not reader_enabled
+                or presentation_guidance.purpose != "presentation"
+                or presentation_guidance.outcome != "AVAILABLE"
+                or not presentation_guidance.narratives
+                or presentation_guidance.generation is None
+                or presentation_guidance.snapshot_ref is None
+            ):
+                raise ValueError("presentation guidance requires an admitted reader context")
+            payload = presentation_guidance.model_payload()
+            original = {**payload, "purpose": "research"}
+            binding = presentation_binding(fingerprint(original))
+            advisory = {"presentation_guidance": payload}
+        combined = {"approved_research": input.model_dump(mode="json"), **advisory}
+        if reader_enabled and contains_research_secret_or_payment_data(combined):
+            raise ValueError("composition context violates technical privacy")
+        if reader_enabled and len(json.dumps(combined).encode()) > 192000:
+            raise ValueError("composition context exceeds bound")
         if contains_research_secret_or_payment_data(input.model_dump(mode="json")):
             raise ValueError("composition context violates technical privacy")
         if len(input.model_dump_json().encode()) > 192000:
@@ -460,6 +493,10 @@ qualification makes communication ineligible, independent fidelity must withhold
             selection_payload["qualification_catalog"] = [
                 q.model_dump(mode="json") for q in catalog(input)
             ]
+        if reader_enabled:
+            compose_prompt = READER_COMPOSER_PROMPT
+            fidelity_version = READER_FIDELITY_VERSION
+            composition_instructions += READER_GUIDANCE
         for revision in range(self.max_attempts):
             qualification_renderings: tuple[QualificationRendering, ...] = ()
             ref = f"{operation_ref}:compose:{revision}"
@@ -487,6 +524,7 @@ qualification makes communication ineligible, independent fidelity must withhold
                             if package is not None
                             else {
                                 **selection_payload,
+                                **advisory,
                                 "approved_research": input.model_dump(mode="json"),
                                 "required_uncertainties": sorted(uncertainty),
                                 "required_limitations": sorted(limitations),
@@ -609,6 +647,7 @@ Objections may cite exact qualification_ref identifiers as well as original evid
                             if "mechanical_coverage" in selection_payload
                             else ""
                         )
+                        + (READER_GUIDANCE + READER_FIDELITY_GUIDANCE if reader_enabled else "")
                         + world_guidance
                         + (
                             " Selection coverage is independently reviewed authority to represent "
@@ -624,6 +663,7 @@ Objections may cite exact qualification_ref identifiers as well as original evid
                             if package is not None
                             else {
                                 **selection_payload,
+                                **advisory,
                                 "approved_research": input.model_dump(mode="json"),
                                 "brief": content.model_dump(mode="json"),
                                 **(
@@ -657,6 +697,7 @@ Objections may cite exact qualification_ref identifiers as well as original evid
                         input,
                         content,
                         selection,
+                        presentation_binding_fingerprint=binding,
                         qualification_renderings=qualification_renderings
                         if render_qualifications
                         else None,
@@ -740,7 +781,10 @@ Objections may cite exact qualification_ref identifiers as well as original evid
             schema_version=schema_version,
             prompt_version=compose_prompt,
             fidelity_version=fidelity_version,
-            input_fingerprint=composition_fingerprint(input, selection),
+            presentation_binding_fingerprint=binding,
+            input_fingerprint=composition_fingerprint(
+                input, selection, presentation_binding_fingerprint=binding
+            ),
             attempts=tuple(attempts),
             disposition="PUBLISHED" if attempts[-1].withholding_reason is None else "WITHHELD",
         )

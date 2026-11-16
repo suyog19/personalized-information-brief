@@ -64,6 +64,7 @@ async def integrated_fixture(
     enable_composition=False,
     capability_versions=None,
     token_capacity=None,
+    research_capabilities=None,
 ):
     values = await setup(principal=principal, semantic_payload=semantic_payload)
     db, owner, _, _, record, admission, _, observation, publication = values
@@ -114,6 +115,7 @@ async def integrated_fixture(
         idempotency_key=admission.idempotency_key,
         input={
             "run_ref": admission.run_ref,
+            **({"research_capabilities": research_capabilities} if research_capabilities else {}),
             "admin_capabilities": settings.model_dump(mode="json"),
             **(
                 {

@@ -36,6 +36,12 @@ COMPOSER_VERSION: Final = "brief-composer-v0.1"
 COMPOSER_PROMPT: Final = "brief-composition-v0.1"
 BRIEF_SCHEMA: Final = "final-brief-content-v0.1"
 FIDELITY_VERSION: Final = "brief-fidelity-v0.3"
+READER_COMPOSER_PROMPT: Final = "brief-composition-v0.13"
+READER_FIDELITY_VERSION: Final = "brief-fidelity-v0.15"
+
+
+def presentation_binding(research_context_fingerprint: str) -> str:
+    return fingerprint(["presentation-guidance-v0.1", research_context_fingerprint])
 
 
 def fingerprint(value: object) -> str:
@@ -260,6 +266,7 @@ class BriefFidelityReview(FidelityResponse):
         "brief-fidelity-v0.12",
         "brief-fidelity-v0.13",
         "brief-fidelity-v0.14",
+        "brief-fidelity-v0.15",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     reviewed_at: AwareDatetime
@@ -284,6 +291,9 @@ class CompositionAttempt(Contract):
 
 
 class BriefComposition(Contract):
+    presentation_binding_fingerprint: str | None = Field(
+        default=None, exclude_if=lambda value: value is None, pattern=r"^[a-f0-9]{64}$"
+    )
     application_veto: Literal["source-passage-release-v0.1"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -305,6 +315,7 @@ class BriefComposition(Contract):
         "brief-composition-v0.10",
         "brief-composition-v0.11",
         "brief-composition-v0.12",
+        "brief-composition-v0.13",
     ] = COMPOSER_PROMPT
     schema_version: Literal[
         "final-brief-content-v0.1",
@@ -329,6 +340,7 @@ class BriefComposition(Contract):
         "brief-fidelity-v0.12",
         "brief-fidelity-v0.13",
         "brief-fidelity-v0.14",
+        "brief-fidelity-v0.15",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     attempts: tuple[CompositionAttempt, ...] = Field(min_length=1, max_length=2)
@@ -373,20 +385,33 @@ def fidelity_fingerprint(
     selection: BriefSelection | None = None,
     *,
     qualification_renderings: tuple[QualificationRendering, ...] | None = None,
+    presentation_binding_fingerprint: str | None = None,
 ) -> str:
     values: list[object] = [input.model_dump(mode="json"), content.model_dump(mode="json")]
     if selection is not None:
         values.append(selection.model_dump(mode="json"))
     if qualification_renderings is not None:
         values.append([r.model_dump(mode="json") for r in qualification_renderings])
+    if presentation_binding_fingerprint is not None:
+        values.append({"presentation_binding_fingerprint": presentation_binding_fingerprint})
     return fingerprint(values)
 
 
-def composition_fingerprint(input: BriefInput, selection: BriefSelection | None = None) -> str:
-    return (
+def composition_fingerprint(
+    input: BriefInput,
+    selection: BriefSelection | None = None,
+    *,
+    presentation_binding_fingerprint: str | None = None,
+) -> str:
+    original = (
         fingerprint(input.model_dump(mode="json"))
         if selection is None
         else fingerprint([input.model_dump(mode="json"), selection.model_dump(mode="json")])
+    )
+    return (
+        fingerprint([original, presentation_binding_fingerprint])
+        if presentation_binding_fingerprint is not None
+        else original
     )
 
 
@@ -670,8 +695,16 @@ def _validate_content(
 
 def validate_composition(input: BriefInput, composition: BriefComposition) -> FinalBriefContent:
     composition = BriefComposition.model_validate_json(composition.model_dump_json())
-    if composition.input_fingerprint != composition_fingerprint(input, composition.selection):
+    if composition.input_fingerprint != composition_fingerprint(
+        input,
+        composition.selection,
+        presentation_binding_fingerprint=composition.presentation_binding_fingerprint,
+    ):
         raise ValueError("composition input is stale")
+    if composition.presentation_binding_fingerprint is not None and (
+        composition.selection is not None or composition.prompt_version != READER_COMPOSER_PROMPT
+    ):
+        raise ValueError("presentation binding requires the reader composition contract")
     if [item.attempt for item in composition.attempts] != list(range(len(composition.attempts))):
         raise ValueError("composition attempts are not contiguous")
     last = composition.attempts[-1]
@@ -688,7 +721,8 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
         validate_content(
             input,
             last.content,
-            qualification_rendering=composition.prompt_version == "brief-composition-v0.12",
+            qualification_rendering=composition.prompt_version
+            in {"brief-composition-v0.12", READER_COMPOSER_PROMPT},
             renderings=last.qualification_renderings,
         )
     else:
@@ -774,11 +808,14 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
     if composition.selection is None and composition.prompt_version == "brief-composition-v0.12":
         active_prompt = "brief-composition-v0.12"
         active_fidelity = "brief-fidelity-v0.14"
+    if composition.selection is None and composition.prompt_version == READER_COMPOSER_PROMPT:
+        active_prompt = READER_COMPOSER_PROMPT
+        active_fidelity = READER_FIDELITY_VERSION
     if composition.prompt_version != active_prompt:
         raise ValueError("composition prompt version is not active for this input")
     if composition.schema_version != (
         "final-brief-content-v0.2"
-        if active_prompt == "brief-composition-v0.12"
+        if active_prompt in {"brief-composition-v0.12", READER_COMPOSER_PROMPT}
         else "brief-rendering-response-v0.1"
         if active_prompt
         in {"brief-composition-v0.8", "brief-composition-v0.9", "brief-composition-v0.11"}
@@ -797,7 +834,8 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
         input,
         review,
         composition.selection,
-        qualification_rendering=active_fidelity == "brief-fidelity-v0.14",
+        qualification_rendering=active_fidelity
+        in {"brief-fidelity-v0.14", READER_FIDELITY_VERSION},
     )
     if (
         review.input_fingerprint
@@ -806,8 +844,9 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
             last.content,
             composition.selection,
             qualification_renderings=last.qualification_renderings
-            if composition.prompt_version == "brief-composition-v0.12"
+            if composition.prompt_version in {"brief-composition-v0.12", READER_COMPOSER_PROMPT}
             else None,
+            presentation_binding_fingerprint=composition.presentation_binding_fingerprint,
         )
         or review.reviewed_at < input.outcome.evaluated_at
         or review.verdict != "ACCEPT"

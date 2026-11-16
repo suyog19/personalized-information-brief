@@ -7,12 +7,15 @@ from psycopg.types.json import Jsonb
 from pib.adapters.postgres.attention import attention_published, validate_persisted_selection
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.research import Connection, locked_run, retained_run
+from pib.application.research_capabilities import component_versions
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import (
+    READER_COMPOSER_PROMPT,
     BriefComposition,
     composition_fingerprint,
     composition_input,
+    presentation_binding,
     validate_composition,
 )
 from pib.core.research import SourceObservation
@@ -28,6 +31,7 @@ from pib.persistence.final_briefs import PublishedBrief, publication_source_cata
 from pib.persistence.research_execution import (
     ResearchCompletion,
     ResearchEvent,
+    ResearchLaunch,
     SourcePermit,
     utc_now,
 )
@@ -86,6 +90,44 @@ async def store_final_brief(
     """Called in the research completion transaction, before publication markers."""
     row = await locked_run(cx, scope, run_ref)
     composition = BriefComposition.model_validate_json(composition.model_dump_json())
+    if composition.prompt_version == READER_COMPOSER_PROMPT:
+        launch_row = await (
+            await cx.execute(
+                "SELECT body FROM pii.research_launches WHERE owner_scope=%s AND run_ref=%s",
+                (scope, run_ref),
+            )
+        ).fetchone()
+        if (
+            launch_row is None
+            or component_versions(ResearchLaunch.model_validate(launch_row["body"]).start).get(
+                "brief-reader-composition"
+            )
+            != "v0.1"
+        ):
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_READER_NOT_ADMITTED")
+    if composition.presentation_binding_fingerprint is not None:
+        # Serialize with consent/correction/deletion before retaining a composition.
+        await cx.execute(
+            "SELECT generation FROM pii.user_knowledge_generations WHERE owner_scope=%s FOR UPDATE",
+            (scope,),
+        )
+        personal = await (
+            await cx.execute(
+                "SELECT context_fingerprint,"
+                "pii.personal_research_live(owner_scope,run_ref) AS live "
+                "FROM pii.personal_research_bindings WHERE owner_scope=%s AND run_ref=%s",
+                (scope, run_ref),
+            )
+        ).fetchone()
+        if (
+            composition.prompt_version != READER_COMPOSER_PROMPT
+            or composition.selection is not None
+            or personal is None
+            or not personal["live"]
+            or presentation_binding(personal["context_fingerprint"])
+            != composition.presentation_binding_fingerprint
+        ):
+            raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "BRIEF_PRESENTATION_BINDING_STALE")
     metadata = None
     if (
         composition.selection is not None
@@ -101,7 +143,11 @@ async def store_final_brief(
             sources, tuple(SourcePermit.model_validate(item["body"]) for item in rows)
         )
     input = composition_input(intent, completion, sources, publication_sources=metadata)
-    if composition.input_fingerprint != composition_fingerprint(input, composition.selection):
+    if composition.input_fingerprint != composition_fingerprint(
+        input,
+        composition.selection,
+        presentation_binding_fingerprint=composition.presentation_binding_fingerprint,
+    ):
         raise ValueError("composition has mismatched approved research")
     if composition.selection is not None:
         await validate_persisted_selection(cx, scope, run_ref, composition.selection)

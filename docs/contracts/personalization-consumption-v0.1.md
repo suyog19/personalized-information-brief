@@ -1,3 +1,5 @@
+**16 November 2026 approved presentation slice:** New `brief-reader-composition:v0.1` admissions may retrieve purpose `presentation` for the same owner/task and complete admitted Research snapshot. Only purpose differs; narratives, generation, snapshot and budgets match. Optional context remains separate from factual `BriefInput`. Existing authorization/source/restore/consent, raw-dispatch and successful-replay fences apply to Composer and Fidelity. No presentation-only dependency or new learning permission. [Implementation](../implementation/issue-198-200-implementation-2026-11-16.md).
+
 # Personalization consumption v0.1
 
 ### Research installation availability (Epic #117, 24 October 2026)
