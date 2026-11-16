@@ -1,5 +1,15 @@
 # CI ten-minute target v0.1
 
+**16 November 2026 update:** The owner authorized generous Runtime CI headroom
+after PR #207 run 43878477710 shard 2 passed all 50 tests in 427 seconds but exceeded
+the eight-minute whole-job limit after setup and completion overhead. Each Dapr
+Runtime shard now has a 15-minute safety timeout. Other job limits, shard counts,
+tests and Foundation requirements are unchanged. The configured worst-case ceiling
+is now 132 runner-minutes (`2+5+5+6*8+3*15+8+8+9+2`). The ten-minute normal-run target
+remains a scheduling goal, not a forced cancellation deadline. The original design
+and historical 111-minute bound below describe the 14 November configuration.
+See the [current CI policy](ci-execution-policy.md).
+
 14 November 2026. Owner-requested improvement to PR #186 before merge. This changes
 CI scheduling and evidence completeness, not application semantics or evaluation
 acceptance. The required public check remains **Foundation gate** on the latest
