@@ -237,7 +237,7 @@ def test_admitted_rights_behavior_is_pinned_and_requires_composition(current, en
             ),
             "input": {
                 "research_capabilities": research_capability_snapshot(
-                    source_rights_correction=current
+                    source_rights_correction=current, reader_composition_version="v0.1"
                 ),
                 "admin_capabilities": {"enable_brief_composition": enabled},
             },
