@@ -1,0 +1,191 @@
+{
+  "schema_version": "permitted-campaign-evidence-metadata-v1",
+  "execution_revision": "d57b8c2dd4b374de358e4658c133b856638b4d37",
+  "campaign_status": "PARTIAL",
+  "semantic_acceptance": "PENDING_SEPARATE_REVIEW",
+  "source_release": "f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9",
+  "journeys": {
+    "planned": 14,
+    "terminal": 14,
+    "published": 7,
+    "withheld": 6,
+    "cancelled": 1
+  },
+  "isolated_composer": {
+    "planned_cases": 12,
+    "blocked": 11,
+    "not_run": 1,
+    "actual_compositions": 0,
+    "provider_attempts": 0
+  },
+  "financial": {
+    "receipted_shared_attempt_rows": 240,
+    "shared_settled_accounting_usd": "5.471040",
+    "shared_gross_exposure_usd": "5.471040",
+    "incremental_research_exposure_not_double_counted_usd": "0.208014",
+    "conservative_total_exposure_usd": "5.679054",
+    "unmatched_unsettled_obligation_count": 1,
+    "conservative_possible_extra_provider_attempts_not_receipted": 1,
+    "conservative_attempt_upper_bound_if_each_unmatched_hold_were_one_attempt": 241,
+    "actual_provider_invoice_billed_usd": null
+  },
+  "original_coverage": {
+    "audited_terminal_cases": 14,
+    "recorded_local_call_deltas": 240,
+    "complete_original_archives": [
+      "A0",
+      "A1",
+      "A2",
+      "C2",
+      "P2"
+    ],
+    "incomplete_original_archives": [
+      "C1",
+      "P0",
+      "P1",
+      "V-AI-1",
+      "V-AI-2",
+      "V-CR-1",
+      "V-CR-2",
+      "V-PY-1",
+      "V-PY-2"
+    ],
+    "missing_request_operations": 27,
+    "missing_response_operations": 26,
+    "policy_withheld_flags": 0
+  },
+  "private_evidence_index_items": 1474,
+  "private_reference_resolution": "Refs below are relative to the private campaign root recorded in the frozen manifest; no raw bodies, private records or financial stores are included here.",
+  "private_refs": [
+    {
+      "ref": "manifest-v1.json",
+      "sha256": "b91cbca93c36b0399829c11ddbe5672cbe99ec59e9ab9d980ceeb06566fc2ea4",
+      "bytes": 91598
+    },
+    {
+      "ref": "owner-amendment-1.json",
+      "sha256": "ff6358e8c6696e47d29ce40181e2acb0ece49892d1ce84e82d727faa6ea63eee",
+      "bytes": 1112
+    },
+    {
+      "ref": "evidence-index.json",
+      "sha256": "5897264d289e911f6646a52d77789fd4789d6eaf6d33933ff382a150cb08017b",
+      "bytes": 266240
+    },
+    {
+      "ref": "archive-audit-final-v1.json",
+      "sha256": "668323d023d3b238ee3e8ef7e002025179951b99821687c1f050492e9a3e984f",
+      "bytes": 2104305
+    },
+    {
+      "ref": "final-all-installations-v1.json",
+      "sha256": "ad8f9104440e1536e6ade1aabfb2495fd2b72863d5c9d8a260ac085dd1d002c8",
+      "bytes": 214368
+    },
+    {
+      "ref": "final-financial-totals-v1.json",
+      "sha256": "b9877dacab8b1f61bae850bf6e2a9d2f1abcfcbe9040307b03abe928d7e93f0a",
+      "bytes": 503
+    },
+    {
+      "ref": "operation-export-final-v1/operations.private.json",
+      "sha256": "ead6ff6b431dde02f616a48cbc4aaa5532b5ed075b8e2a3ed571edf5327c84bb",
+      "bytes": 1083579
+    },
+    {
+      "ref": "operation-export-final-v1/sanitized-operation-metadata.json",
+      "sha256": "1912ff78af3aeec40dc1701e6266367c70a827b16555b8e8f8263431a4a54ef2",
+      "bytes": 307046
+    },
+    {
+      "ref": "research-facts-final-v1/summary.json",
+      "sha256": "61bc986acff135e8211a815a71a08bf54bc4ef64291488b644db2f9d9caf1050",
+      "bytes": 340750
+    },
+    {
+      "ref": "research-facts-final-v1/artifact-manifest.json",
+      "sha256": "c89401541ddc3685d172e7cc8c6a7fbbb4d13369eb764e8620b7969911752e05",
+      "bytes": 172792
+    },
+    {
+      "ref": "retained-typed-v1/index-v2.json",
+      "sha256": "d72515162a1ec97b88bea34106195fe2198082b007d5739e55a2495b7507d31b",
+      "bytes": 5883
+    },
+    {
+      "ref": "blinded-content-final-v1/index.json",
+      "sha256": "58a912d688fd1c2ec18f0f93cc20ff00b136e61e91657c1b5f706e15a9d011d6",
+      "bytes": 6150
+    },
+    {
+      "ref": "blinded-final-handoff-v1.private.json",
+      "sha256": "51da3a19ec55b4f5598d1530dd73c150bbb41c28a65b7129b7d0111e64cf5ae1",
+      "bytes": 4670
+    },
+    {
+      "ref": "blinded-build-final-v1.private.json",
+      "sha256": "77e1150b2f27a5edf75c5e6bd611ea6cee4d8a23cc7481b73547dc94532f02d1",
+      "bytes": 3028
+    },
+    {
+      "ref": "blinded-integrity-final-v1.private.json",
+      "sha256": "ca3e0c65489e9c38725e9fc9b57d3973a84405a14069b352e0b03d278945ce17",
+      "bytes": 3466
+    },
+    {
+      "ref": "unapproved-proposal-reference-register-final-v1.private.json",
+      "sha256": "fac224ebc583f6868f823f0ef5f7e63b2042affa0a8cf82fe90631a4d3c7862f",
+      "bytes": 60756
+    },
+    {
+      "ref": "published-brief-links.private.json",
+      "sha256": "142b1eb6c98b46ec748134e9cccd70cfc2357afe3e4eb9a2507d595b6b84300e",
+      "bytes": 7123
+    },
+    {
+      "ref": "reviewer-start-here.md",
+      "sha256": "ef6a7e48d5c27a8c7cec8c49be6ff607813e8a6464036f8d390c10d54970e405",
+      "bytes": 960
+    },
+    {
+      "ref": "ui-actual-live-A1-receipt.json",
+      "sha256": "39985a73083f4cadb5b6f0a64f330e16d789295a538e1f4a86070626632690af",
+      "bytes": 4822
+    },
+    {
+      "ref": "ui-previous-full-live-receipt.json",
+      "sha256": "74fa4d7e0c084d3bfc49e1033f9212810f2d92d553bdbde63a86c187f44843f7",
+      "bytes": 4353
+    },
+    {
+      "ref": "ui-authentic-content-REPLAY-receipt.json",
+      "sha256": "c85a8977a803e69b46ce6afcd65512f31996f3fcc0080bd5706eafd4145ee62a",
+      "bytes": 6550
+    },
+    {
+      "ref": "personalization-literal-structural-audit-v1.private.json",
+      "sha256": "69fd3ded58b702c7db1287d30a50b2caed5b828f1d67cf52ec061ddb3fe72331",
+      "bytes": 535597
+    },
+    {
+      "ref": "runtime-versions-v1.json",
+      "sha256": "c167ba9efb9d8dd1789ddded2fcf30b51a417eb57d0a48c19b1397c375f6631c",
+      "bytes": 2524
+    },
+    {
+      "ref": "isolated-composer-inventory-v1.json",
+      "sha256": "36a3a1214ec46f3e9d6e8159ba3ebc55ccfddbfca9461b1208a38bd1815f5441",
+      "bytes": 7642
+    },
+    {
+      "ref": "execution-worktrees-final-v1.json",
+      "sha256": "b92e67178487d558d236b3fad6abd8135620ecb81293cd854c67a8cc0e6a0232",
+      "bytes": 491
+    },
+    {
+      "ref": "publication-check-v1.json",
+      "sha256": "4f6882c4848367750c5f590eb126162d5db90b7dc7e797f34de5ae351269a5b1",
+      "bytes": 412
+    }
+  ]
+}
