@@ -700,10 +700,13 @@ class _AuthorizedResearchModel:
         principal: Principal,
         run_ref: str,
         context_check: Callable[[], Awaitable[None]],
+        *,
+        metadata_check: Callable[[], Awaitable[None]] | None = None,
     ) -> None:
         self.provider, self.gate, self.tools = provider, gate, tools
         self.principal, self.run_ref = principal, run_ref
         self.context_check = context_check
+        self.metadata_check = metadata_check
 
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
         # Byte-count upper bound keeps every admitted Standard request below the
@@ -721,11 +724,19 @@ class _AuthorizedResearchModel:
             await self.gate.check()
             await self.context_check()
             await self.tools.revalidate_evidence(self.principal, self.run_ref)
+            if self.metadata_check is not None:
+                await self.metadata_check()
 
         async def after(result: ModelResponse) -> None:
             await check()
 
-        return await guarded_model_call(self.provider, request, output_type, check, after)
+        if self.metadata_check is None:
+            return await guarded_model_call(self.provider, request, output_type, check, after)
+        # Carry the same authority into nested funded/privacy dispatches as well.
+        from pib.model.guarded import model_dispatch_scope
+
+        async with model_dispatch_scope(check, provider_check=self.metadata_check):
+            return await guarded_model_call(self.provider, request, output_type, check, after)
 
 
 class _OptionalCorrectionModel:
@@ -2424,8 +2435,26 @@ class ResearchExecution:
             }
         )
         operations = ResearchBudgetOperations(self.operations, self.sessions, launch, gate)
+
+        async def metadata_check() -> None:
+            revalidate = getattr(self.tools, "revalidate_locator_metadata", None)
+            if revalidate is None:
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "SNAPSHOT_LOCATOR_METADATA_UNAVAILABLE"
+                )
+            await revalidate(source_scopes)
+
+        locator_check = (
+            metadata_check if optional_versions.get("snapshot-locator-metadata") == "v0.1" else None
+        )
         guarded = _AuthorizedResearchModel(
-            self.model, gate, self.tools, principal, run_ref, context_check
+            self.model,
+            gate,
+            self.tools,
+            principal,
+            run_ref,
+            context_check,
+            metadata_check=locator_check,
         )
         if launch.focused_scope is not None:
             await context_check()
@@ -3042,6 +3071,18 @@ class ResearchExecution:
         if context.correction_context is not None:
             model = _OptionalCorrectionModel(
                 model, self.operations, principal, record.snapshot.agent_run_id
+            )
+        if locator_check is not None:
+            # Successful durable replay bypasses the raw provider guard. Check
+            # before/after replay without changing request bytes or operation IDs.
+            model = _AuthorizedResearchModel(
+                model,
+                gate,
+                self.tools,
+                principal,
+                run_ref,
+                context_check,
+                metadata_check=locator_check,
             )
         if launch.start.input.get("purpose") == "fulfilment":
             current_capabilities = await self.capabilities.current()
