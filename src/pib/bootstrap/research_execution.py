@@ -47,6 +47,7 @@ from pib.agents.research.skills import (
 from pib.agents.research.specializations import default_specialization_catalog
 from pib.application.attention import AttentionIntelligence
 from pib.application.capabilities import CapabilityReader, DisabledCapabilities
+from pib.application.personalization import presentation_context
 from pib.application.ports import TrackingRepository
 from pib.application.research import ResearchOperationGate
 from pib.application.research_capabilities import component_versions
@@ -4771,7 +4772,10 @@ class ResearchExecution:
                         ),
                         "historical_approval_ref": launch.program.brief_composition_approval_ref,
                         "composer_version": "brief-composer-v0.1",
-                        "prompt_version": "brief-composition-v0.12"
+                        "prompt_version": "brief-composition-v0.13"
+                        if selection is None
+                        and optional_versions.get("brief-reader-composition") == "v0.1"
+                        else "brief-composition-v0.12"
                         if selection is None
                         and optional_versions.get("brief-qualification-rendering") == "v0.1"
                         else "brief-composition-v0.10"
@@ -4796,7 +4800,10 @@ class ResearchExecution:
                         else "brief-composition-v0.2"
                         if proposal.world_knowledge is not None
                         else "brief-composition-v0.1",
-                        "fidelity_version": "brief-fidelity-v0.14"
+                        "fidelity_version": "brief-fidelity-v0.15"
+                        if selection is None
+                        and optional_versions.get("brief-reader-composition") == "v0.1"
+                        else "brief-fidelity-v0.14"
                         if selection is None
                         and optional_versions.get("brief-qualification-rendering") == "v0.1"
                         else "brief-fidelity-v0.12"
@@ -4827,8 +4834,25 @@ class ResearchExecution:
             try:
                 assert brief_input is not None
                 composing = True
+                reader_composition = (
+                    selection is None
+                    and optional_versions.get("brief-reader-composition") == "v0.1"
+                )
+                presentation = None
+                if reader_composition and advisory_context is not None:
+                    assert self.personalization is not None
+                    presentation = await presentation_context(
+                        self.personalization, principal, advisory_context
+                    )
+                # Also fence successful durable replay, which never reaches the provider guard.
+                from pib.model.guarded import RevalidatingModel
+
+                composer_model = (
+                    RevalidatingModel(model, context_check) if reader_composition else model
+                )
                 composition = await BriefComposer(
-                    model,
+                    composer_model,
+                    reader_composition=reader_composition,
                     qualification_rendering=optional_versions.get("brief-qualification-rendering")
                     == "v0.1",
                     specialization=specialization,
@@ -4851,6 +4875,7 @@ class ResearchExecution:
                     now=utc_now,
                     selection=selection,
                     communication_meaning=reviewed_meaning,
+                    presentation_guidance=presentation,
                     restricted_source_passages=restricted_passages(
                         sources, await self.sessions.permits(principal, run_ref)
                     )

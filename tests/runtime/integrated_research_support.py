@@ -1181,6 +1181,7 @@ def application(
     execution.research_history = ResearchHistory(research, sessions)
     if mode.startswith("isolation-") or mode in {
         "partial-gap-v2",
+        "brief-reader",
         "brief-correction-context",
         "brief-correction-sequence",
         "quote-partial",

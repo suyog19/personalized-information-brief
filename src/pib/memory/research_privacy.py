@@ -25,6 +25,7 @@ _REVIEW_DIGESTS = frozenset(
     {
         "investigation_fingerprint",
         "personalization_context_fingerprint",
+        "presentation_binding_fingerprint",
         "source_scope_fingerprints",
         "source_scopes_fingerprint",
         "policy_digest",

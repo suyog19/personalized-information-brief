@@ -1,3 +1,5 @@
+**16 November 2026 approved reader composition slice:** For new `brief-reader-composition:v0.1` admissions, all-findings composition v0.13/Fidelity v0.15 may receive the same optional `presentation` advisory beside factual `BriefInput`. Qualified content v0.2 and per-entry qualification mappings remain unchanged. Accepted explicit requirements outrank remembered knowledge/preferences; advisory is never factual support or publication authority. The optional content-free presentation binding is checked in composition/Fidelity fingerprints and against the current owner/run binding at publication. Legacy and selected Attention paths retain their existing inputs, versions and vetoes. No extra model stage or style gate. [Implementation](../implementation/issue-198-200-implementation-2026-11-16.md).
+
 **3 November 2026: owner-authorized qualified-delivery candidate.** One-shot
 composition v0.12 may propose explicit renderings of existing qualification catalog
 entries. Every mapped text must appear in its corresponding visible array; original
