@@ -879,3 +879,5 @@ The opt-in `/browser` adapter reuses existing Platform IAM session authority for
 the independent consumer. It does not add session storage or alter admin bearer
 authentication. See [Issue #143 transport and acceptance gates](../implementation/issue-143-persistent-browser-session.md).
 This candidate is not deployed or accepted in real DEV.
+
+**16 November 2026 candidate:** Existing per-run Snapshot scope descriptions may include eligible pinned titles under `snapshot-locator-metadata:v0.1`. Titles are locators, not evidence; source access/replay, search counting and recovery remain unchanged. [Implementation](../implementation/issue-199-snapshot-locator-metadata-2026-11-16.md).

@@ -1,0 +1,22 @@
+# Snapshot locator title implementation
+
+Candidate for [#199](https://github.com/suyog19/personalized-information-brief/issues/199), parent [#188](https://github.com/suyog19/personalized-information-brief/issues/188), following the owner-approved combined design at `d12f714`. Baseline source is the [14-journey Development report](https://github.com/suyog19/personalized-information-brief/blob/01b4a3c5971bc1070d3e3cfe3c89dfcabef9534d/docs/implementation/issue-188-personalization-baseline-2026-11-15.md); application baseline `6a153be`.
+
+New optional admissions carry `snapshot-locator-metadata:v0.1`. It is effective only for explicit Snapshot source binding; Live Internet behavior and historical pins remain unchanged. The existing authorized scope descriptions may include the exact title from that run's pinned release, labeled untrusted locator metadata rather than evidence. No snippets, source summaries, answers, ranking or topic rules are added.
+
+Title projection reuses current Snapshot metadata authority and exact source grants, with explicit-denial precedence. Denied/revoked/expired/foreign-release locators, unavailable metadata rights, unsafe text and titles exceeding the existing description bound reveal no title. Source content is not read for projection. Original source URLs cannot masquerade as the exact local replay locator. Existing source enumeration remains authoritative.
+
+`catalog`, `access_scopes` and `replay_scopes` use the same title projection. Existing admitted source-scope fingerprints bind the exact request metadata. Old pins retain original generic descriptions; new replay reconstructs the pinned release and still checks current rights. A revoked dependency cannot silently retain its prior title or bypass the existing replay fingerprint guard. No frozen Snapshot asset, source rule, consent boundary, provider query, database schema or initializer was changed.
+
+The six-tool ceiling, four initial/two recovery slots, search's seven-result contract, Research decision/synthesis/review prompts and recovery/ref-admission safeguards remain unchanged. This removes a possible need to spend discovery just to identify available locators; adaptive inspection and honest PARTIAL outcomes remain legitimate. Visibility is not evidence of Research benefit.
+
+Focused tests cover exact title eligibility, no source-content read, oversized/unsafe metadata, direct-original/foreign locator rejection, current source withdrawal, matching initial/replay fingerprints, strict/legacy/Live pins and existing tool/recovery/source controls. PostgreSQL storage/publication results and Python 3.11 static checks are reported in the PR/handoff. Environment-gated Academic Demo/browser journeys are not claimed without an actual fixture.
+
+The coordinated Development evaluation must compare actual evidence inspections and independently assessed explicit requirement coverage on the four-match Cricket question, AI empirical trade-offs and the successful Python regression, with identical T0 opportunity, accepted need, reader, model and limits. The titled arms also supply the combined Composer journeys. The complete plan is preserved in PR A alongside both original designs; no paid experiment was executed here. Fresh Validation requires new precommitted scenarios; Holdout remains sealed and capture repair deferred. If titles are visible but needed evidence remains uninspected, preserve the actual decisions and seek a focused owner decision before changing prompts or recovery.
+
+## Local verification
+
+- Windows Python 3.11.9: the eight-module focused Research/Snapshot/source-access/tool/recovery set passed **141 tests** (`test_snapshot_locator_metadata`, `test_snapshot_tools`, `test_source_access_context`, `test_snapshot_admission`, `test_research_tool_allocation`, `test_evidence_gap_recovery`, `test_qualified_gap_recovery`, `test_research_agent`).
+- Linux container/Python 3.11.17: full-source mypy passed **327 source files**. Ruff lint and format checks passed.
+- Disposable PostgreSQL 17.6/Linux container: `tests/integration/test_snapshot_storage.py`, `test_research_tool_allocation_postgres.py`, `test_communication_meaning_publication.py` passed **8 tests**. These are storage/publication controls, not measured title utility.
+- `scripts/check_onboarding_readiness.py` and `git diff --check` passed. Existing Academic Demo/browser fixture journeys were not claimed without their separate running fixture. No paid model/source execution or source reacquisition.

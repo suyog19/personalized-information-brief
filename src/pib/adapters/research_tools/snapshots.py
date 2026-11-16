@@ -166,6 +166,24 @@ class SnapshotSearchAdapter:
     ) -> None:
         self.inspector, self.grant = inspector, grant
 
+    def locator_description(self, url: str) -> str | None:
+        """Rights-eligible title only; no content read, acquisition or source evidence."""
+        if self.capability() is None:
+            return None
+        try:
+            document = self.inspector.document(url)
+            if url != document.provenance(self.inspector.library.digest).locator:
+                return None
+            self.inspector.grant_for(url, display=False)
+        except SourceDenied:
+            return None
+        description = (
+            "Local replay title (untrusted locator metadata, not evidence): " + document.title
+        )
+        if len(description) > 500 or contains_obvious_secret_or_payment_data(description):
+            return None
+        return description
+
     def capability(self) -> DiscoveryCapability | None:
         grant = self.grant()
         if grant is None or not (
@@ -268,6 +286,7 @@ class SnapshotToolProvider(ResearchToolProvider):
             additional_discovery=(SnapshotSearchAdapter(inspector, grant),),
         )
         self.snapshot_inspector = inspector
+        self.snapshot_metadata = SnapshotSearchAdapter(inspector, grant)
 
     async def revalidate(self, request: ToolRequest, response: ToolResponse) -> None:
         if request.tool_name != "research.inspect":
