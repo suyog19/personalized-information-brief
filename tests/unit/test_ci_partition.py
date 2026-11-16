@@ -224,4 +224,5 @@ def test_workflow_parallelism_gate_and_runner_budget():
     assert "BROWSER_RESULT: ${{ needs.browser.result }}" in blocks["gate"]
     assert 6 + 3 + 1 + 1 + 1 + 2 == 14  # Peak below the Free plan's 20-job limit.
     budget = sum(caps.values()) + 5 * caps["postgres-integration"] + 2 * caps["durable-runtime"]
-    assert budget == 111 and budget <= 119  # Prior Foundation maximum, excluding onboarding.
+    assert caps["durable-runtime"] == 15
+    assert budget == 132  # Owner-authorized Runtime headroom, excluding onboarding.

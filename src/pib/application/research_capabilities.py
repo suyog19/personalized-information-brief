@@ -8,6 +8,7 @@ from pib.agents.research.attention import ATTENTION_PROMPT_VERSION, ATTENTION_RE
 from pib.agents.research.skills import WORLD_SYNTHESIS_VERSION
 from pib.application.capabilities import CapabilitySettings
 from pib.core.errors import ErrorCategory
+from pib.core.final_brief import READER_COMPOSITION_VERSIONS
 from pib.core.world import WORLD_CONTEXT_VERSION, WORLD_RETRIEVAL_VERSION
 from pib.runtime.models import StartRequest
 from pib.runtime.policy import fail
@@ -30,6 +31,7 @@ def research_capability_snapshot(
     evidence_isolation: bool = True,
     source_access: bool = True,
     reader_composition: bool = True,
+    reader_composition_version: Literal["v0.1", "v0.2"] = "v0.2",
 ) -> dict[str, JsonValue]:
     """Supported optional contracts for new admissions; not another enable switch.
 
@@ -39,7 +41,11 @@ def research_capability_snapshot(
     return {
         "version": "research-capabilities-v0.1",
         "versions": {
-            **({"brief-reader-composition": "v0.1"} if reader_composition else {}),
+            **(
+                {"brief-reader-composition": reader_composition_version}
+                if reader_composition
+                else {}
+            ),
             **({"research-source-access": "v0.1"} if source_access else {}),
             **({"research-evidence-isolation": "v0.1"} if evidence_isolation else {}),
             **({"research-quote-source-span": "v0.1"} if quote_source_span else {}),
@@ -100,6 +106,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
     ):
         raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED")
     if pinned is not None:
+        admitted = CapabilitySettings.model_validate(start.input.get("admin_capabilities", {}))
         # Validate the exact legacy snapshot shape as well as new admissions.
         # This copy is for membership validation ONLY: dispatch below reads the
         # original durable pin. Absence must retain the root's v0.1 semantics.
@@ -120,7 +127,15 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             isinstance(pinned_versions, dict) and "research-locator-judgment" in pinned_versions
         )
         if isinstance(pinned_versions, dict) and "brief-reader-composition" in pinned_versions:
-            if pinned_versions["brief-reader-composition"] != "v0.1":
+            if (
+                not isinstance(pinned_versions["brief-reader-composition"], str)
+                or pinned_versions["brief-reader-composition"] not in READER_COMPOSITION_VERSIONS
+                or (
+                    pinned_versions["brief-reader-composition"] == "v0.2"
+                    and admitted.enable_brief_composition
+                    and result.get("brief-qualification-rendering") != "v0.1"
+                )
+            ):
                 raise fail(
                     ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
                 )
@@ -243,7 +258,6 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         result.pop("research-evidence-isolation", None)
         result.pop("research-correction-context", None)
         result.pop("research-source-access", None)
-        admitted = CapabilitySettings.model_validate(start.input.get("admin_capabilities", {}))
         source_binding = start.input.get("source_binding")
         for key, value in pinned["versions"].items():
             enabled = (

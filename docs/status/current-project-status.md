@@ -1,3 +1,7 @@
+**16 November 2026 CI headroom:** The owner authorized 15-minute Dapr Runtime shard timeouts after PR #207's shard 2 passed 50 tests but exceeded its former whole-job deadline. Tests, required checks and application behavior are unchanged. The two Fidelity fixture failures and inherited #206 recovery defect remain separate blockers. [Current CI policy](../development/ci-execution-policy.md).
+
+**16 November 2026 local candidate:** The #205 mapping clarification uses reader v0.2 / Composer v0.14 / Fidelity v0.16 for new admissions, preserving qualified schema v0.2, legacy requests and all independent publication vetoes. Local engineering evidence is separate from pending real-model calibration. [Scope, checks and limits](../implementation/fidelity-optional-qualification-mappings-2026-11-16.md).
+
 **16 November 2026 candidate — #191:** The combined web application exposes an authorized “Read published brief” link, labels the unchanged summary and moves complete uncertainty/unanswered sections before findings. Scripted desktop/mobile verification is distinct from the pending combined real-model evaluation. [Implementation receipt](../implementation/issue-191-brief-reading-implementation-2026-11-16.md).
 
 **16 November 2026 candidate ? #198/#200:** The versioned all-findings Composer/Fidelity path accepts optional authorized presentation guidance on already-bound Research runs. Consent, replay, publication and qualification guards remain binding; real-model benefit is pending. [Implementation](../implementation/issue-198-200-implementation-2026-11-16.md).

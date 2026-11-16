@@ -1,3 +1,7 @@
+**16 November 2026 CI headroom:** Dapr Runtime shards have a 15-minute safety timeout for setup, tests, evidence upload and cleanup. This owner-authorized change leaves tests and Foundation requirements intact; the configured worst-case Foundation ceiling is 132 runner-minutes. [Current CI policy](docs/development/ci-execution-policy.md).
+
+**16 November 2026 local candidate:** Reader Fidelity now explicitly permits empty and partial qualification mappings while preserving exact unmapped text and every independent veto. New admissions pin reader v0.2 / Composer v0.14 / Fidelity v0.16; retained v0.1 stays unchanged. [Implementation, compatibility and verification](docs/implementation/fidelity-optional-qualification-mappings-2026-11-16.md).
+
 **16 November 2026 candidate — #191:** Saved requests link to their authorized published brief; “At a glance” identifies the existing cited summary, followed by uncertainties and unanswered questions before findings. Generated content and publication safeguards are unchanged. [Verification and fixture screenshots](docs/implementation/issue-191-brief-reading-implementation-2026-11-16.md).
 
 **16 November 2026 candidate:** Reader-aware final composition reuses the authorized presentation port, qualification mappings and existing independent Fidelity. [Implementation and limits](docs/implementation/issue-198-200-implementation-2026-11-16.md).

@@ -71,6 +71,7 @@ from pib.core.evidence_gap_recovery import (
 from pib.core.final_brief import (
     COMPOSER_VERSION,
     FIDELITY_VERSION,
+    READER_COMPOSITION_VERSIONS,
     BriefComposition,
     composition_input,
 )
@@ -4757,6 +4758,10 @@ class ResearchExecution:
                         reason = "PROGRAMME_HEADROOM"
                 return reason
 
+            reader_pin = (
+                optional_versions.get("brief-reader-composition") if selection is None else None
+            )
+            reader_versions = READER_COMPOSITION_VERSIONS[reader_pin] if reader_pin else None
             await self.sessions.event(
                 principal,
                 run_ref,
@@ -4772,9 +4777,8 @@ class ResearchExecution:
                         ),
                         "historical_approval_ref": launch.program.brief_composition_approval_ref,
                         "composer_version": "brief-composer-v0.1",
-                        "prompt_version": "brief-composition-v0.13"
-                        if selection is None
-                        and optional_versions.get("brief-reader-composition") == "v0.1"
+                        "prompt_version": reader_versions[0]
+                        if reader_versions is not None
                         else "brief-composition-v0.12"
                         if selection is None
                         and optional_versions.get("brief-qualification-rendering") == "v0.1"
@@ -4800,9 +4804,8 @@ class ResearchExecution:
                         else "brief-composition-v0.2"
                         if proposal.world_knowledge is not None
                         else "brief-composition-v0.1",
-                        "fidelity_version": "brief-fidelity-v0.15"
-                        if selection is None
-                        and optional_versions.get("brief-reader-composition") == "v0.1"
+                        "fidelity_version": reader_versions[1]
+                        if reader_versions is not None
                         else "brief-fidelity-v0.14"
                         if selection is None
                         and optional_versions.get("brief-qualification-rendering") == "v0.1"
@@ -4834,10 +4837,7 @@ class ResearchExecution:
             try:
                 assert brief_input is not None
                 composing = True
-                reader_composition = (
-                    selection is None
-                    and optional_versions.get("brief-reader-composition") == "v0.1"
-                )
+                reader_composition = reader_versions is not None
                 presentation = None
                 if reader_composition and advisory_context is not None:
                     assert self.personalization is not None
@@ -4853,6 +4853,7 @@ class ResearchExecution:
                 composition = await BriefComposer(
                     composer_model,
                     reader_composition=reader_composition,
+                    reader_composition_version=reader_pin or "v0.1",
                     qualification_rendering=optional_versions.get("brief-qualification-rendering")
                     == "v0.1",
                     specialization=specialization,

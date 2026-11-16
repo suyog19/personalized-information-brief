@@ -90,13 +90,18 @@ merge-authorized); readiness launches verification. There are no Foundation push
 triggers, including after merge. Manual dispatch is separate from PR concurrency;
 avoid dispatching alongside an active PR run. Explicit FULL requires a separately
 approved hosted budget. Cancellation supersedes old runs for the same PR/event;
-timeouts are 2 minutes for scope/gate, 5 for each FAST job, 8 for each database,
-Runtime, recurring or browser job, and 9 for the cohort. The target is a complete
-normal run within ten minutes; runner queueing and variable cold starts prevent a
+timeouts are 2 minutes for scope/gate, 5 for each FAST job, 15 for each Dapr Runtime
+shard, 8 for each database, recurring or browser job, and 9 for the cohort. The
+16 November owner-authorized Runtime headroom covers setup, tests, evidence upload
+and cleanup after a shard passed all 50 tests but exceeded its former eight-minute
+job limit. It does not change application Runtime limits or test selection.
+The normal scheduling target remains ten minutes; runner queueing and variable cold starts prevent a
 hard wall-clock guarantee. Peak Foundation parallelism is 14 standard Linux jobs.
-Its configured maximum is 111 runner-minutes, below the previous 119, despite
-additional per-job bootstrap overhead. These bounds do not authorize paid model
-calls, bigger runners, FULL dispatch or new provider spending.
+Its configured maximum is now 132 runner-minutes:
+`2+5+5+6*8+3*15+8+8+9+2`. The prior eight-minute Runtime configuration bounded
+Foundation at 111 runner-minutes. This is a worst-case ceiling, not a prediction
+of billed time. These bounds do not authorize paid model calls, bigger runners,
+FULL dispatch or new provider spending.
 Onboarding has cancellation, read-only permission and a 3-minute timeout.
 
 ## Local interface

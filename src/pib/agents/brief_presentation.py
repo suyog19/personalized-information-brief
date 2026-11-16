@@ -39,3 +39,19 @@ do not quote private memory in objections. A pleasant style or preference match 
 correctness. Do not reject solely for a stylistic preference or redo Research sufficiency or
 Attention selection. No additional research, rewriting, publication authority or review stage.
 """
+
+# Keep v0.1 request bytes intact for retained admissions. This replaces only the
+# ambiguous per-entry wording, while preserving all independent semantic vetoes.
+READER_FIDELITY_GUIDANCE_V02 = READER_FIDELITY_GUIDANCE.replace(
+    "Review each original qualification\n"
+    "against its proposed rendering; shared wording must preserve each original's entire meaning.",
+    "Qualification mappings may cover a subset of the catalog: an empty array or a partially "
+    "populated array is valid. For every unmapped qualification, require its exact original text "
+    "in its corresponding visible uncertainty or limitation array. Do not reject solely because "
+    "an exactly preserved qualification has no mapping. For every mapped qualification, require "
+    "its specified visible rendering in that corresponding array and independently verify its "
+    "complete original meaning, including negation, time, population, methodology and scope. "
+    "Mapping identities alone do not prove fidelity. Omitted, weakened, misleading or misplaced "
+    "qualifications remain publication defects. Shared wording must preserve each original's "
+    "entire meaning.",
+)
