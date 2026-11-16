@@ -579,6 +579,30 @@ class AuthorizedResearchTools:
             )
         return tuple(result)
 
+    async def revalidate_locator_metadata(self, scopes: tuple[ResearchSourceScope, ...]) -> None:
+        """Admitted titles remain dependencies even before their sources are inspected."""
+        if not (self.snapshot_release and self.snapshot_locator_metadata):
+            return
+        from pib.adapters.research_tools.snapshots import SNAPSHOT_TITLE_PREFIX
+
+        await self._policy_ready()
+        try:
+            current = {scope.scope_ref: scope for scope in self.access_scopes()}
+        except PolicyUnavailable:
+            raise fail(
+                ErrorCategory.PERSISTENCE_UNAVAILABLE, "SOURCE_ACCESS_SNAPSHOT_UNAVAILABLE"
+            ) from None
+        for scope in scopes:
+            if not scope.description or not scope.description.startswith(SNAPSHOT_TITLE_PREFIX):
+                continue
+            live = current.get(scope.scope_ref)
+            if (
+                live is None
+                or live.url_prefix != scope.url_prefix
+                or live.description != scope.description
+            ):
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SNAPSHOT_LOCATOR_METADATA_STALE")
+
     def discovery_catalog(self) -> tuple[DiscoveryCapability, ...]:
         if not self.ready() or self.provider is None:
             return ()

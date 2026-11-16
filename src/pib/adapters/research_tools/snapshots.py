@@ -33,6 +33,7 @@ from pib.tools.research import (
 
 SNAPSHOT_CAPABILITY = "pib.snapshot.metadata.v0.1"
 SNAPSHOT_TOOL = "research.snapshot_search"
+SNAPSHOT_TITLE_PREFIX = "Local replay title (untrusted locator metadata, not evidence): "
 
 
 class SnapshotInspector(PublicSourceInspector):
@@ -177,9 +178,7 @@ class SnapshotSearchAdapter:
             self.inspector.grant_for(url, display=False)
         except SourceDenied:
             return None
-        description = (
-            "Local replay title (untrusted locator metadata, not evidence): " + document.title
-        )
+        description = SNAPSHOT_TITLE_PREFIX + document.title
         if len(description) > 500 or contains_obvious_secret_or_payment_data(description):
             return None
         return description
