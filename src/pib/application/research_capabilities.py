@@ -19,6 +19,7 @@ def research_capability_snapshot(
     *,
     qualified_rendering: bool = True,
     attention_correction: bool = True,
+    snapshot_locator_metadata: bool = True,
     source_rights_correction: bool = True,
     inspection_feedback: bool = True,
     inspection_feedback_version: Literal["v0.1", "v0.2"] = "v0.2",
@@ -44,6 +45,7 @@ def research_capability_snapshot(
             "research-correction-context": "v0.1",
             "research-evidence-gap-recovery": "v0.2",
             "research-finishing-capacity": "v0.2",
+            **({"snapshot-locator-metadata": "v0.1"} if snapshot_locator_metadata else {}),
             **({"pdf-inspection": "v0.1"} if pdf_inspection else {}),
             **({"html-inspection": "v0.2"} if html_selection else {}),
             **(
@@ -85,6 +87,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
     if (
         result.get("research-evidence-gap-recovery") == "v0.3"
         or {
+            "snapshot-locator-metadata",
             "research-review-remedy",
             "research-sequence-feasibility",
             "research-review-acquisition",
@@ -120,6 +123,11 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             raise fail(
                 ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
             )
+        if isinstance(pinned_versions, dict) and "snapshot-locator-metadata" in pinned_versions:
+            if pinned_versions["snapshot-locator-metadata"] != "v0.1":
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+                )
         if (
             acquisition
             and isinstance(pinned_versions, dict)
@@ -175,6 +183,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 candidate_versions.pop("research-review-acquisition")
             if qualified_gap:
                 candidate_versions["research-evidence-gap-recovery"] = "v0.2"
+            candidate_versions.pop("snapshot-locator-metadata", None)
             if locator:
                 candidate_versions.pop("research-locator-judgment")
             candidate = {
@@ -193,6 +202,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 checkpoint_references=checkpoint_references,
                 quote_source_span=quote_source_span,
                 evidence_isolation=evidence_isolation,
+                snapshot_locator_metadata=False,
             )
             for rendering in (False, True)
             for correction in (False, True)
@@ -216,15 +226,19 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         result.pop("research-inspection-feedback", None)
         result.pop("html-inspection", None)
         result.pop("pdf-inspection", None)
+        result.pop("snapshot-locator-metadata", None)
         result.pop("research-checkpoint-references", None)
         result.pop("research-quote-source-span", None)
         result.pop("research-evidence-isolation", None)
         result.pop("research-correction-context", None)
         result.pop("research-source-access", None)
         admitted = CapabilitySettings.model_validate(start.input.get("admin_capabilities", {}))
+        source_binding = start.input.get("source_binding")
         for key, value in pinned["versions"].items():
             enabled = (
-                True
+                isinstance(source_binding, dict) and source_binding.get("mode") == "SNAPSHOT"
+                if key == "snapshot-locator-metadata"
+                else True
                 if key
                 in {
                     "research-source-access",

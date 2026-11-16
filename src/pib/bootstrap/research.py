@@ -60,6 +60,7 @@ from pib.application.attention import AttentionIntelligence
 from pib.application.capabilities import CapabilitySettings
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.provider_credentials import SecretStore, SecretUnavailable
+from pib.application.research_capabilities import component_versions
 from pib.application.research_history import ResearchHistory
 from pib.application.services.briefs import BriefApplicationService
 from pib.application.services.research import ResearchApplicationService
@@ -330,11 +331,13 @@ class AuthorizedResearchTools:
         source_policy: SourcePolicyAccess | None = None,
         snapshot_root: Path | None = None,
         snapshot_release: str | None = None,
+        snapshot_locator_metadata: bool = False,
     ) -> None:
         self.controls = controls
         self.secret_store = secret_store
         self.source_policy = source_policy
         self.snapshot_root, self.snapshot_release = snapshot_root, snapshot_release
+        self.snapshot_locator_metadata = snapshot_locator_metadata
         self.provider, self.sessions = provider, sessions
         self.path, self.configuration = configuration_path, configuration
         self._eligible: ContextVar[frozenset[str]] = ContextVar(
@@ -348,9 +351,15 @@ class AuthorizedResearchTools:
             return self
         if binding.release_sha256 is None:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SNAPSHOT_COMPOSITION_UNAVAILABLE")
-        return self._snapshot_tools(binding.release_sha256)
+        return self._snapshot_tools(
+            binding.release_sha256,
+            locator_metadata=component_versions(launch.start).get("snapshot-locator-metadata")
+            == "v0.1",
+        )
 
-    def _snapshot_tools(self, release_sha256: str) -> "AuthorizedResearchTools":
+    def _snapshot_tools(
+        self, release_sha256: str, *, locator_metadata: bool = False
+    ) -> "AuthorizedResearchTools":
         if self.snapshot_root is None:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SNAPSHOT_COMPOSITION_UNAVAILABLE")
         from pib.adapters.research_tools.snapshots import SnapshotInspector, SnapshotToolProvider
@@ -375,6 +384,7 @@ class AuthorizedResearchTools:
             source_policy=self.source_policy,
             snapshot_root=self.snapshot_root,
             snapshot_release=library.digest,
+            snapshot_locator_metadata=locator_metadata,
         )
 
     def _source_eligible(self, grant: SourceRightsGrant) -> bool:
@@ -511,9 +521,8 @@ class AuthorizedResearchTools:
             )
         return self._scope_projection(tuple(baseline[key] for key in keys), observed_at)
 
-    @staticmethod
     def _scope_projection(
-        sources: tuple[SourceRightsGrant, ...], observed_at: datetime
+        self, sources: tuple[SourceRightsGrant, ...], observed_at: datetime
     ) -> tuple[ResearchSourceScope, ...]:
         result = []
         for grant in sources:
@@ -551,7 +560,48 @@ class AuthorizedResearchTools:
                     allowed_operations=operations,
                 )
             )
-        return tuple(result[:50])
+        return self._locator_descriptions(tuple(result[:50]))
+
+    def _locator_descriptions(
+        self, scopes: tuple[ResearchSourceScope, ...]
+    ) -> tuple[ResearchSourceScope, ...]:
+        if not (self.snapshot_release and self.snapshot_locator_metadata):
+            return scopes
+        from pib.adapters.research_tools.snapshots import SnapshotToolProvider
+
+        if not isinstance(self.provider, SnapshotToolProvider):
+            raise PolicyUnavailable("Snapshot metadata provider unavailable")
+        result = []
+        for scope in scopes:
+            description = self.provider.snapshot_metadata.locator_description(str(scope.url_prefix))
+            result.append(
+                scope.model_copy(update={"description": description}) if description else scope
+            )
+        return tuple(result)
+
+    async def revalidate_locator_metadata(self, scopes: tuple[ResearchSourceScope, ...]) -> None:
+        """Admitted titles remain dependencies even before their sources are inspected."""
+        if not (self.snapshot_release and self.snapshot_locator_metadata):
+            return
+        from pib.adapters.research_tools.snapshots import SNAPSHOT_TITLE_PREFIX
+
+        await self._policy_ready()
+        try:
+            current = {scope.scope_ref: scope for scope in self.access_scopes()}
+        except PolicyUnavailable:
+            raise fail(
+                ErrorCategory.PERSISTENCE_UNAVAILABLE, "SOURCE_ACCESS_SNAPSHOT_UNAVAILABLE"
+            ) from None
+        for scope in scopes:
+            if not scope.description or not scope.description.startswith(SNAPSHOT_TITLE_PREFIX):
+                continue
+            live = current.get(scope.scope_ref)
+            if (
+                live is None
+                or live.url_prefix != scope.url_prefix
+                or live.description != scope.description
+            ):
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SNAPSHOT_LOCATOR_METADATA_STALE")
 
     def discovery_catalog(self) -> tuple[DiscoveryCapability, ...]:
         if not self.ready() or self.provider is None:
@@ -722,7 +772,7 @@ class AuthorizedResearchTools:
             and source.attribution_notice
             and (source.license_url or source.acquisition_origin == "CONTROLLED_FIXTURE")
         )[:50]
-        return bool(self.discovery_catalog()), scopes
+        return bool(self.discovery_catalog()), self._locator_descriptions(scopes)
 
     async def execute(self, request: ToolRequest) -> ToolResponse:
         await self._policy_ready()

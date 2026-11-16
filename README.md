@@ -735,3 +735,7 @@ Issue #143's secure browser-session implementation and remaining DEV acceptance
 gates are documented in [the delivery note](docs/implementation/issue-143-persistent-browser-session.md).
 The independent consumer requires a trusted same-origin HTTPS bridge; plain HTTP
 Vite alone cannot establish Secure-cookie persistence.
+
+**16 November 2026 candidate:** Eligible Snapshot locators can display pinned source titles as metadata for Research, with unchanged evidence, tool limits and recovery. [Implementation and pending coverage evaluation](docs/implementation/issue-199-snapshot-locator-metadata-2026-11-16.md).
+
+**R1 correction:** Snapshot title authority is revalidated around model dispatch and durable replay through the existing execution guard; focused re-review remains pending. See the implementation note above.

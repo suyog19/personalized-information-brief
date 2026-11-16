@@ -1113,3 +1113,7 @@ bridge. Platform authority freshness/logout integration, final independent
 review, repository checks and real DEV acceptance remain gates. See
 [the delivery note](../implementation/issue-143-persistent-browser-session.md).
 Issue #143 remains open; no deployment was performed.
+
+**16 November 2026 candidate ? #199:** Snapshot-only title metadata is version-pinned and rights-checked through existing source projections/replay. Actual Research coverage benefit remains pending; no planning/recovery/limit change. [Implementation](../implementation/issue-199-snapshot-locator-metadata-2026-11-16.md).
+
+**R1 correction:** Owner-approved title-dependency checks now fence model attempts and cached replay while retaining operation/accounting history. Focused independent re-review and latest-head Foundation remain merge conditions; semantic benefit is still pending. [Details](../implementation/issue-199-snapshot-locator-metadata-2026-11-16.md#r1-dispatch-correction-16-november-2026).
