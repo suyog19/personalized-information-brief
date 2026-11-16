@@ -5,7 +5,7 @@ import { Knowledge } from './Knowledge'
 import { ResearchWorkbench } from './ResearchWorkbench'
 import { ResearchResult } from './ResearchResult'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, MouseEvent } from 'react'
 import { ApiError, request } from './api'
 import type { Answer, Question, Session, Tracking, User } from './api'
 
@@ -74,6 +74,8 @@ export function App() {
   const [requested, setRequested] = useState(false)
   const [message, setMessage] = useState('')
   const [tracking, setTracking] = useState<Tracking | null>(null)
+  const [briefsAvailableFor, setBriefsAvailableFor] = useState<string | null>(null)
+  const researchViewKey = `${sessionViewKey}-${tracking?.id}-${tracking?.etag}`
   const [resource, setResource] = useState(pathId)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -106,12 +108,23 @@ export function App() {
   }
   function navigate(id?: string) {
     if (!canLeaveAdmin()) return
+    setBriefsAvailableFor(null)
     setWorkbenchOpen(false)
     setKnowledgeOpen(false)
     setAdminOpen(false)
     setEditing(false); setRemoving(false); setMissing(false)
     pushUrl(id ? `/following/${id}` : '/')
     setResource(id)
+  }
+  function readBrief(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    const inbox = document.getElementById('brief-inbox')
+    if (!inbox) return
+    event.preventDefault()
+    // A same-page jump must not restart the saved-request route or change its selected brief.
+    history.replaceState(history.state, '', `${location.pathname}${location.search}#brief-inbox`)
+    inbox.focus()
+    inbox.scrollIntoView({ block: 'start' })
   }
   useEffect(() => {
     const legacy = new URLSearchParams(location.search)
@@ -163,6 +176,7 @@ export function App() {
   }, [login, requested, session, resource, editing, removing, missing, tracking?.state, tracking?.question?.id])
 
   function clearOwnerDrafts() {
+    setBriefsAvailableFor(null)
     setMessage(''); setChange(''); setItems(null)
     setEditing(false); setRemoving(false)
   }
@@ -388,6 +402,8 @@ export function App() {
         onExpired={() => handleError(new ApiError(401))} onBack={() => navigate(tracking.id)} />}
       {session && !adminOpen && !knowledgeOpen && !missing && tracking?.state === 'saved' && !editing && !removing && !workbenchOpen && <section>
         <p className="eyebrow">Captured for you</p><h1 tabIndex={-1}>Saved.</h1><p>I’ve captured what you’d like to follow.</p>
+        {tracking.id === resource && briefsAvailableFor === researchViewKey &&
+          <p><a className="read-brief" href="#brief-inbox" onClick={readBrief}>Read published brief</a></p>}
         <div className="saved"><h2>{tracking.title}</h2><p>{tracking.description}</p></div>
         {!!tracking.details?.length && <dl className="saved-details">{tracking.details.map(detail =>
           <div key={detail.key}><dt>{detail.label}</dt><dd>{detail.value}</dd></div>)}</dl>}
@@ -398,7 +414,8 @@ export function App() {
             <li key={index}>{item}</li>)}</ul></section>}
         <Monitoring key={`monitoring-${sessionViewKey}-${tracking.id}-${tracking.etag}`} token={session.accessToken} id={tracking.id} etag={tracking.etag}
           onExpired={() => handleError(new ApiError(401))} />
-        <ResearchResult key={`${sessionViewKey}-${tracking.id}-${tracking.etag}`} token={session.accessToken} id={tracking.id} etag={tracking.etag}
+        <ResearchResult key={researchViewKey} token={session.accessToken} id={tracking.id} etag={tracking.etag}
+          onBriefsAvailable={available => setBriefsAvailableFor(available ? researchViewKey : null)}
           onExpired={() => handleError(new ApiError(401))} />
         <div className="saved-actions"><button disabled={busy} onClick={() => { setEditing(true); setChange(''); setError('') }}>Edit</button>
         <button className="quiet" onClick={another}>Follow something else</button></div>
