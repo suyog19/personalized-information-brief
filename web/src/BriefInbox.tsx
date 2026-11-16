@@ -52,18 +52,21 @@ export function BriefContent({ brief }: { brief: FinalBrief }) {
       <p className="utterance">{brief.attention.personalization_influence}</p>
       <p className="utterance">{brief.attention.urgency}</p>
     </details>}
-    {block(brief.content.summary)}
+    <section aria-label="At a glance" className="brief-opening"><h4>At a glance</h4>
+      {block(brief.content.summary)}</section>
+    {([
+      ['What remains uncertain', brief.content.uncertainties],
+      ['Questions still unanswered', brief.content.unresolved_requirements],
+    ] as const).map(([title, values]) => !!values.length && <section key={title}><h4>{title}</h4>
+      <ul>{values.map((text, index) => <li key={index} className="utterance">{text}</li>)}</ul></section>)}
     {!!brief.content.findings.length && <section aria-label="What we found"><h4>What we found</h4>
       <ol className="research-findings">{brief.content.findings.map(item => <li key={item.finding_ref}>
         <p className="utterance">{item.text}</p>{citations(item.citation_observation_refs)}
       </li>)}</ol></section>}
     {!!brief.content.explanation.length && <section aria-label="More context"><h4>More context</h4>
       {brief.content.explanation.map((item, index) => <div key={index}>{block(item)}</div>)}</section>}
-    {([
-      ['What remains uncertain', brief.content.uncertainties], ['Limitations', brief.content.limitations],
-      ['Questions still unanswered', brief.content.unresolved_requirements],
-    ] as const).map(([title, values]) => !!values.length && <section key={title}><h4>{title}</h4>
-      <ul>{values.map((text, index) => <li key={index} className="utterance">{text}</li>)}</ul></section>)}
+    {!!brief.content.limitations.length && <section><h4>Limitations</h4>
+      <ul>{brief.content.limitations.map((text, index) => <li key={index} className="utterance">{text}</li>)}</ul></section>}
     <p className="note">Evidence checked through {new Date(brief.evidence_cutoff).toLocaleString()}.</p>
     {!!brief.sources.length && <section aria-label="Brief sources"><h4>Sources</h4>
       <ul className="research-sources">{brief.sources.map(source => {
@@ -136,7 +139,7 @@ export function BriefInbox({ token, id, refreshKey, onExpired }: {
     } catch (cause) { if (!controller.signal.aborted) failure(cause) }
     finally { if (!controller.signal.aborted) setLoadingMore(false) }
   }
-  return <section id="brief-inbox" aria-labelledby="brief-inbox-heading" className="brief-inbox">
+  return <section id="brief-inbox" tabIndex={-1} aria-labelledby="brief-inbox-heading" className="brief-inbox">
     <h2 id="brief-inbox-heading">Your briefs</h2>
     {error ? <><p role="alert">{error}</p><button className="quiet" onClick={() => setReload(value => value + 1)}>Refresh briefs</button></> :
       !page ? <p role="status">Loading briefs…</p> : <>

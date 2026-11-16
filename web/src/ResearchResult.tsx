@@ -121,7 +121,10 @@ export function ResearchSummary({ run }: { run: ResearchView }) {
   </div>
 }
 
-export function ResearchResult({ token, id, etag, onExpired }: { token: string; id: string; etag?: string; onExpired: () => void }) {
+export function ResearchResult({ token, id, etag, onExpired, onBriefsAvailable }: {
+  token: string; id: string; etag?: string; onExpired: () => void
+  onBriefsAvailable?: (available: boolean) => void
+}) {
   const [value, setValue] = useState<ResearchAvailability | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -132,8 +135,11 @@ export function ResearchResult({ token, id, etag, onExpired }: { token: string; 
   const commandController = useRef<AbortController | null>(null)
   const expired = useRef(onExpired)
   expired.current = onExpired
+  const availability = useRef(onBriefsAvailable)
+  availability.current = onBriefsAvailable
   useEffect(() => () => { commandController.current?.abort() }, [])
   function failure(cause: unknown) {
+    availability.current?.(false)
     if (cause instanceof ApiError && cause.status === 401) expired.current()
     else setError(cause instanceof ApiError && cause.status === 409 ? 'This item has changed. Refresh the saved item before researching.' :
       cause instanceof ApiError && cause.status === 403 ? 'Research is not currently authorized.' :
@@ -143,16 +149,18 @@ export function ResearchResult({ token, id, etag, onExpired }: { token: string; 
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout>
     setError(''); setValue(null)
+    availability.current?.(false)
     async function poll() {
       try {
         const next = await readResearch(id, token, controller.signal)
         if (controller.signal.aborted) return
         setValue(next)
+        availability.current?.(next.briefs_available === true)
         if (activeResearch(next.run)) timer = setTimeout(poll, 5000)
       } catch (cause) { if (!controller.signal.aborted) { setValue(null); failure(cause) } }
     }
     void poll()
-    return () => { controller.abort(); clearTimeout(timer) }
+    return () => { controller.abort(); clearTimeout(timer); availability.current?.(false) }
   }, [token, id, etag, refresh])
   async function command(action: 'start' | 'cancel' | 'rerun' = 'start') {
     if (inFlight.current) return

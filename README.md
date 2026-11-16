@@ -1,3 +1,5 @@
+**16 November 2026 candidate — #191:** Saved requests link to their authorized published brief; “At a glance” identifies the existing cited summary, followed by uncertainties and unanswered questions before findings. Generated content and publication safeguards are unchanged. [Verification and fixture screenshots](docs/implementation/issue-191-brief-reading-implementation-2026-11-16.md).
+
 **16 November 2026 candidate:** Reader-aware final composition reuses the authorized presentation port, qualification mappings and existing independent Fidelity. [Implementation and limits](docs/implementation/issue-198-200-implementation-2026-11-16.md).
 
 **15 November 2026: Foundation scheduling correction.** PostgreSQL estimates are refreshed from complete retained JUnit evidence, with serial operator capacity reserved on shard 0. Existing tests, eight-minute job limits and the 111 runner-minute Foundation bound remain intact. [Investigation and verification](docs/implementation/pr196-ci-scheduling.md).
