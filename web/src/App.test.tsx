@@ -1,9 +1,16 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from './App'
+import { finalBriefFixture } from './brief-fixtures'
+import { researchFixture } from './research-fixtures'
 
 const identity = 'trk_' + '1'.repeat(32)
+const originalScrollIntoView = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView')
+afterEach(() => {
+  if (originalScrollIntoView) Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', originalScrollIntoView)
+  else Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView')
+})
 const question = { id: 'q_' + '2'.repeat(64), text: 'Which city?', options: [{ id: 'pune', label: 'Pune' }, { id: 'mumbai', label: 'Mumbai' }], allow_text: true, allow_skip: false, multiple: false }
 let responseState: unknown
 let failKnowledge = false
@@ -18,6 +25,8 @@ let listed = false
 let removed = false
 let editClarifies = false
 let failEdit = false
+let researchResponse: Promise<Response> | undefined
+let publishedAvailability: boolean | undefined
 let calls: { path: string; body?: Record<string, unknown>; headers: Record<string, string> }[]
 
 beforeEach(() => {
@@ -28,11 +37,19 @@ beforeEach(() => {
   failLogin = false; failCreate = false; failMeOnce = false; failPollAuth = false; calls = []
   listed = false; removed = false; editClarifies = false
   failEdit = false
+  researchResponse = undefined; publishedAvailability = undefined
   vi.stubGlobal('fetch', vi.fn(async (path: string, init: RequestInit) => {
     const body = init.body ? JSON.parse(init.body as string) : undefined
     calls.push({ path, body, headers: init.headers as Record<string, string> })
     let status = 200
     let value: unknown = {}
+    if (path.endsWith('/research') && init.method === 'GET') {
+      if (researchResponse) return researchResponse
+      value = { available: false, run: { ...researchFixture, final_brief_status: 'PUBLISHED' }, briefs_available: publishedAvailability }
+    }
+    if (path.endsWith('/briefs')) value = { briefs: [finalBriefFixture], next_cursor: null }
+    if (path.endsWith(finalBriefFixture.brief_id)) value = finalBriefFixture
+    if (path.endsWith('/conversations')) value = { threads: [], execution_available: false }
     if (path === '/auth/otp/request') { status = 202; currentEmail = body.emailId }
     if (path === '/auth/otp/verify') {
       status = failLogin ? 401 : 200
@@ -89,6 +106,86 @@ async function submit() {
 }
 
 describe('local product journey', () => {
+  it.each([undefined, false])('does not infer brief availability from completed published research (%s)', async available => {
+    publishedAvailability = available
+    history.replaceState(null, '', `/following/${identity}`)
+    responseState = { id: identity, state: 'saved', title: 'Study need' }
+    render(<App />); await login('test@example.com', false, 'Saved.')
+    await screen.findByText('Research result')
+    expect(screen.queryByRole('link', { name: 'Read published brief' })).not.toBeInTheDocument()
+    expect(calls.some(call => call.path.endsWith('/briefs'))).toBe(false)
+  })
+
+  it('jumps to the owned brief by keyboard without losing historical selection or refetching', async () => {
+    publishedAvailability = true
+    history.replaceState(null, '', `/following/${identity}?brief=${finalBriefFixture.brief_id}`)
+    responseState = { id: identity, state: 'saved', title: 'Study need' }
+    const scroll = vi.fn()
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: scroll })
+    render(<App />); const user = await login('test@example.com', false, 'Saved.')
+    await screen.findByRole('article', { name: 'Published brief' })
+    const detailCalls = calls.filter(call => call.path.endsWith(finalBriefFixture.brief_id))
+    expect(detailCalls).toHaveLength(1)
+    expect(detailCalls[0].headers.Authorization).toBe('Bearer test-only-token')
+    const link = screen.getByRole('link', { name: 'Read published brief' })
+    expect(link).toHaveAttribute('href', '#brief-inbox')
+    link.focus(); await user.keyboard('{Enter}')
+    expect(screen.getByRole('region', { name: 'Your briefs' })).toHaveFocus()
+    expect(scroll).toHaveBeenCalledWith({ block: 'start' })
+    expect(location.search).toBe(`?brief=${finalBriefFixture.brief_id}`)
+    expect(location.hash).toBe('#brief-inbox')
+    expect(calls.filter(call => call.path.endsWith(finalBriefFixture.brief_id))).toHaveLength(1)
+  })
+
+  it('clears publication availability while reopening a request and ignores an aborted status response', async () => {
+    publishedAvailability = true; listed = true
+    responseState = { id: identity, state: 'saved', title: 'Study need' }
+    history.replaceState(null, '', `/following/${identity}`)
+    render(<App />); const user = await login('test@example.com', false, 'Saved.')
+    await screen.findByRole('link', { name: 'Read published brief' })
+    await user.click(screen.getByRole('button', { name: '‹ Back' }))
+    let finish!: (value: Response) => void
+    researchResponse = new Promise(resolve => { finish = resolve })
+    await user.click(await screen.findByRole('link', { name: /Local theatre/ }))
+    await screen.findByText('Loading research…')
+    expect(screen.queryByRole('link', { name: 'Read published brief' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Sign out' }))
+    await act(async () => { finish(new Response(JSON.stringify({ available: false, run: null, briefs_available: true }))) })
+    researchResponse = Promise.resolve(new Response(JSON.stringify({ available: false, run: null, briefs_available: false })))
+    await login('different@example.com')
+    await user.click(await screen.findByRole('link', { name: /Local theatre/ }))
+    await screen.findByText('Not researched yet.')
+    expect(screen.queryByRole('link', { name: 'Read published brief' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('article', { name: 'Published brief' })).not.toBeInTheDocument()
+  })
+
+  it('does not carry availability from one saved request to another while its status is pending', async () => {
+    const other = 'trk_' + '2'.repeat(32)
+    publishedAvailability = true
+    responseState = { id: identity, state: 'saved', title: 'Study need' }
+    history.replaceState(null, '', `/following/${identity}`)
+    const originalFetch = globalThis.fetch
+    vi.stubGlobal('fetch', vi.fn(async (path: string, init: RequestInit) => {
+      if (path === '/api/v1/tracking' && init.method === 'GET') return new Response(JSON.stringify({ items: [
+        { id: other, state: 'saved', title: 'Other request' },
+      ] }))
+      if (path === `/api/v1/tracking/${other}`) return new Response(JSON.stringify({ id: other, state: 'saved', title: 'Other request' }))
+      return originalFetch(path, init)
+    }))
+    render(<App />); const user = await login('test@example.com', false, 'Saved.')
+    await screen.findByRole('link', { name: 'Read published brief' })
+    await user.click(screen.getByRole('button', { name: '‹ Back' }))
+    let finish!: (value: Response) => void
+    researchResponse = new Promise(resolve => { finish = resolve })
+    await user.click(await screen.findByRole('link', { name: /Other request/ }))
+    await screen.findByText('Loading research…')
+    expect(screen.queryByRole('link', { name: 'Read published brief' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('article', { name: 'Published brief' })).not.toBeInTheDocument()
+    await act(async () => { finish(new Response(JSON.stringify({ available: false, run: null, briefs_available: false }))) })
+    await screen.findByText('Not researched yet.')
+    expect(screen.queryByRole('link', { name: 'Read published brief' })).not.toBeInTheDocument()
+  })
+
   it('recovers personalization after an outage without duplicate panels or credential keys', async () => {
     const errors = vi.spyOn(console, 'error')
     try {

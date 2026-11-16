@@ -1,3 +1,5 @@
+**16 November 2026 candidate — #191:** Reading hierarchy changes only in the combined web renderer. Existing authorized Research status supplies the saved-request anchor; exact owned brief reads and stored content/citations remain unchanged. No new availability service, polling, generation or publication authority. [Verification](../implementation/issue-191-brief-reading-implementation-2026-11-16.md).
+
 **16 November 2026 candidate:** Optional presentation guidance is a separate advisory input to existing all-findings Composer/Fidelity, with the current Research dependency and content-free binding. No new agent, model stage, database or selection authority. [Implementation](../implementation/issue-198-200-implementation-2026-11-16.md).
 
 **15 November 2026: CI scheduling correction.** The existing partition planner accounts for shard-0 serial operator work and refreshed PostgreSQL estimates. Application architecture and independent publication authority are unchanged. [CI evidence and verification](../implementation/pr196-ci-scheduling.md).

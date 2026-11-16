@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { ResearchResult, ResearchSummary, SafeResearchSummaryText } from './ResearchResult'
@@ -6,6 +6,31 @@ import { researchFixture } from './research-fixtures'
 
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 function show(onExpired = vi.fn()) { render(<ResearchResult token="test-only" id="trk_fixture" etag='"version-7"' onExpired={onExpired} />) }
+
+test.each(['token', 'id', 'etag'] as const)('publication availability clears on %s changes before another authorized response', async field => {
+  const props = { token: 'test-only', id: 'trk_fixture', etag: '"version-7"' }
+  let finish!: (response: Response) => void
+  const pending = new Promise<Response>(resolve => { finish = resolve })
+  let reads = 0
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async url => {
+    if (String(url).endsWith('/research')) {
+      reads++
+      return reads === 1 ? new Response(JSON.stringify({ available: false, run: null, briefs_available: true })) : pending
+    }
+    return new Response(JSON.stringify({ briefs: [], next_cursor: null }))
+  })
+  const available = vi.fn(), expired = vi.fn()
+  const view = render(<ResearchResult {...props} onExpired={expired} onBriefsAvailable={available} />)
+  await waitFor(() => expect(available).toHaveBeenLastCalledWith(true))
+  view.rerender(<ResearchResult {...props} {...{ [field]: 'different' }} onExpired={expired} onBriefsAvailable={available} />)
+  await waitFor(() => expect(reads).toBe(2))
+  expect(available).toHaveBeenLastCalledWith(false)
+  view.unmount()
+  const count = available.mock.calls.length
+  await act(async () => { finish(new Response(JSON.stringify({ available: false, run: null, briefs_available: true }))) })
+  expect(available).toHaveBeenCalledTimes(count)
+  expect(available).toHaveBeenLastCalledWith(false)
+})
 
 test('published partial briefing shows citations, uncertainty and limitations', () => {
   render(<ResearchSummary run={researchFixture} />)
