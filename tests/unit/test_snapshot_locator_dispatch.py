@@ -7,7 +7,9 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
+from pydantic import SecretStr
 
+from pib.adapters.model.provider_control import DatabaseControlledModel
 from pib.application.research_capabilities import research_capability_snapshot
 from pib.application.source_policy import SourcePolicyAccess
 from pib.bootstrap.research import AuthorizedResearchTools
@@ -270,6 +272,33 @@ def test_raw_attempt_and_nested_funded_dispatch_revalidate_after_projection(tmp_
             await model.generate(request, Answer)
         assert error.value.error.model_execution.phase == "BEFORE_DISPATCH"
         assert provider.generate.await_count == 0
+
+    asyncio.run(exercise())
+
+
+def test_revocation_while_resolving_provider_credentials_cannot_reach_raw_adapter(tmp_path):
+    async def exercise():
+        authorized, scopes, change = await authority(tmp_path)
+        _, request, raw, _, _ = build()
+        raw.last_response_metadata = {}
+        row = {"provider": "openai", "model_id": "gpt-6-sol", "enabled": True}
+
+        async def credential(provider):
+            await change("revoke")
+            return SecretStr("synthetic-test-credential")
+
+        selected = DatabaseControlledModel(
+            SimpleNamespace(active=AsyncMock(return_value=row), require_active=AsyncMock()),
+            secret_store=SimpleNamespace(get=credential),
+        )
+        selected.adapter = lambda *args: raw
+
+        async def check():
+            await authorized.revalidate_locator_metadata(scopes)
+
+        with pytest.raises(PortError, match="METADATA_STALE"):
+            await guarded(selected, authorized, check).generate(request, Answer)
+        assert raw.generate.await_count == 0
 
     asyncio.run(exercise())
 

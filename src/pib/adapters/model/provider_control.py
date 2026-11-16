@@ -13,6 +13,7 @@ from pib.core.errors import ErrorCategory
 from pib.model.binding import current_binding
 from pib.model.execution import execution_failure
 from pib.model.execution_trace import model_call_context, trace
+from pib.model.guarded import revalidate_model_dispatch_scope
 from pib.model.models import ModelRequest, ModelResponse
 from pib.runtime.policy import fail
 
@@ -90,6 +91,8 @@ class DatabaseControlledModel:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PROVIDER_CREDENTIAL_UNAVAILABLE")
             provider = self.adapter(name, model, credential.get_secret_value())
             await self.controls.require_active(row)
+            # Credential/configuration waits must not outlive caller-owned authority.
+            await revalidate_model_dispatch_scope()
         except Exception as error:
             await trace("BEFORE_DISPATCH_REFUSED", financial_exposure="NOT_DISPATCHED")
             raise execution_failure(error, request, "BEFORE_DISPATCH") from None
