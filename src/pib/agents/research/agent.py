@@ -31,7 +31,6 @@ from pib.agents.research.review_references import (
 )
 from pib.agents.research.skills import (
     ATTENTION_RESEARCH_REVIEW_GUIDANCE,
-    DECISION_INSTRUCTIONS,
     PROMPT_VERSION,
     QUALIFICATION_PROVENANCE_GUIDANCE,
     QUALIFICATION_PROVENANCE_GUIDANCE_V02,
@@ -39,6 +38,7 @@ from pib.agents.research.skills import (
     REVIEW_VERSION,
     SCHEMA_VERSION,
     SYNTHESIS_INSTRUCTIONS,
+    SYNTHESIS_PROMPT_VERSION,
     WORLD_ATTENTION_BOUNDARY_GUIDANCE,
     WORLD_CONTINUITY_REVIEW_INSTRUCTIONS,
     WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V06,
@@ -48,6 +48,7 @@ from pib.agents.research.skills import (
     WORLD_SYNTHESIS_INSTRUCTIONS,
     WORLD_SYNTHESIS_INSTRUCTIONS_V02,
     WORLD_SYNTHESIS_VERSION,
+    decision_instructions,
 )
 from pib.agents.research.sufficiency import (
     RESEARCH_GUIDANCE,
@@ -535,6 +536,9 @@ class ResearchAgent:
         *,
         model: ModelPort,
         max_output_tokens: int = 7000,
+        decision_prompt_version: Literal["research-prompt-v0.15", "research-prompt-v0.16"] = (
+            PROMPT_VERSION
+        ),
         world_synthesis_version: Literal["v0.2", "v0.3"] = WORLD_SYNTHESIS_VERSION,
         world_attention_boundary: bool = False,
         qualification_provenance: bool = False,
@@ -547,6 +551,8 @@ class ResearchAgent:
     ) -> None:
         if max_output_tokens < 1:
             raise ValueError("positive model output limit required")
+        self._decision_instructions = decision_instructions(decision_prompt_version)
+        self._decision_prompt_version = decision_prompt_version
         self._model = model
         self._specialization = specialization
         self._max_output_tokens = max_output_tokens
@@ -593,9 +599,9 @@ class ResearchAgent:
                     self._model,
                     ModelRequest(
                         operation_ref=operation_ref,
-                        instructions=DECISION_INSTRUCTIONS,
+                        instructions=self._decision_instructions,
                         input_json=research_input_json(input),
-                        prompt_version=PROMPT_VERSION,
+                        prompt_version=self._decision_prompt_version,
                         output_schema_version=SCHEMA_VERSION,
                         max_output_tokens=self._max_output_tokens,
                     ),
@@ -612,7 +618,7 @@ class ResearchAgent:
         response = await self._scoped_model(input).generate(
             ModelRequest(
                 operation_ref=operation_ref,
-                instructions=DECISION_INSTRUCTIONS
+                instructions=self._decision_instructions
                 + RESEARCH_GUIDANCE
                 + locator_guidance(input)
                 + RESEARCH_CONTRADICTION_GUIDANCE
@@ -625,7 +631,7 @@ class ResearchAgent:
                 + gap_recovery_guidance(input),
                 # The audit is context for a single bounded pass, never new evidence.
                 input_json=research_input_json(input, directory=True),
-                prompt_version=PROMPT_VERSION
+                prompt_version=self._decision_prompt_version
                 + ("-pdf-inspection-v0.1" if pdf_inspection_guidance(input) else "")
                 + (
                     f"-inspection-feedback-{input.inspection_feedback_version}"
@@ -812,7 +818,7 @@ class ResearchAgent:
                 prompt_version=(
                     (
                         (
-                            f"world-synthesis-{self._world_synthesis_version}-{PROMPT_VERSION}"
+                            f"world-synthesis-{self._world_synthesis_version}-{SYNTHESIS_PROMPT_VERSION}"
                             + ("-attention-boundary-v0.1" if self._world_attention_boundary else "")
                             + (
                                 f"-qualification-provenance-{self._qualification_provenance_version}"
@@ -821,7 +827,7 @@ class ResearchAgent:
                             )
                         )
                         if world_synthesis
-                        else f"synthesis-{PROMPT_VERSION}"
+                        else f"synthesis-{SYNTHESIS_PROMPT_VERSION}"
                     )
                     + ("-personalization-v0.1" if input.advisory else "")
                     + ("-quote-source-span-v0.1" if self._quote_source_span else "")

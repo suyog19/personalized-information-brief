@@ -302,6 +302,7 @@ def test_directory_lookup_transition_replays_postgres_events_and_charged_decisio
     from unittest.mock import AsyncMock
 
     from pib.adapters.postgres.runtime import PostgresRuntimeRepository
+    from pib.agents.research.skills import DECISION_INSTRUCTIONS, DECISION_INSTRUCTIONS_V015
     from pib.bootstrap import research_execution as execution_module
     from pib.runtime.model import DurableModelGateway
     from pib.runtime.models import RunStatus
@@ -315,14 +316,34 @@ def test_directory_lookup_transition_replays_postgres_events_and_charged_decisio
         )
         db = values[0]
         execution, launch, _, _, model, sessions, observations = fixture(monkeypatch)
+        # This replay test uses unknown scripted usage, so Runtime conservatively
+        # charges the complete byte quote. Preserve its previous headroom as the
+        # accepted decision text grows; no production limit or quote changes.
+        instruction_growth = max(
+            0,
+            len(DECISION_INSTRUCTIONS.encode()) - len(DECISION_INSTRUCTIONS_V015.encode()),
+        )
+        original_token_limit = launch.start.limits.max_total_tokens
         # Keep remaining_actions stable while testing this specific optional-lookup transition.
         launch = launch.model_copy(
             update={
                 "start": launch.start.model_copy(
                     update={
-                        "limits": launch.start.limits.model_copy(update={"max_tool_calls": 4}),
+                        "limits": launch.start.limits.model_copy(
+                            update={
+                                "max_tool_calls": 4,
+                                "max_total_tokens": original_token_limit + instruction_growth,
+                            }
+                        ),
                     }
-                )
+                ),
+                "program": launch.program.model_copy(
+                    update={
+                        "limits": launch.program.limits.model_copy(
+                            update={"max_total_tokens": original_token_limit + instruction_growth}
+                        )
+                    }
+                ),
             }
         )
         sessions.value = launch
@@ -403,6 +424,12 @@ def test_directory_lookup_transition_replays_postgres_events_and_charged_decisio
         stored = await operations.get(OWNER, launch.start.agent_run_id)
         assert stored.snapshot.usage.model_calls == 3
         assert stored.snapshot.usage.reserved_cost_usd == 0
+        assert (
+            stored.snapshot.usage.input_tokens
+            + stored.snapshot.usage.output_tokens
+            - instruction_growth
+            <= original_token_limit
+        )
 
     run(exercise())
 
