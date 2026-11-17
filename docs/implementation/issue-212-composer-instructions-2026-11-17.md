@@ -144,3 +144,12 @@ readability of actual model outputs. Full Dapr/Runtime integration, Linux owners
 checks, real macOS hardware and fresh real-model acceptance were not executed
 locally. Latest-head hosted Foundation remains required before any merge; this PR
 makes no merge or deployment claim.
+
+### Hosted CI follow-up
+
+The first Foundation run on `4d05d67` passed every selected group except Runtime
+shard 0 (77 passed, one failed). Its reader journey still asserted the prior
+Composer v0.14 default, while execution correctly returned the newly admitted
+v0.15. The assertion now explicitly expects v0.15 and still requires independent
+Fidelity v0.16. No fixture scenario, execution path, publication check, partition
+or acceptance threshold is removed. A new head receives the full normal CI run.
