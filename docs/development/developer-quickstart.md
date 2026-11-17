@@ -1,3 +1,5 @@
+**Research instruction versions (18 November 2026):** New Research decisions use v0.16; explicit internal replay can select v0.15 without changing its inputs or schemas. Existing Runtime version-mismatch recovery refusals remain binding; updating code does not authorize a retained run or provider spend. [Integration details](../implementation/research-instructions-218-219.md).
+
 **Teammate setup (Windows/macOS):** use the [standalone setup guide](teammate-demo-setup.md) for automatic checkout selection (`main` by default), Academic Demo Mode defaults, readiness checks and retained daily commands. The direct checkout launcher commands below remain supported.
 
 ## Academic Demo Mode

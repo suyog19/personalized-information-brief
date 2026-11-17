@@ -5,8 +5,11 @@ from typing import Literal
 from pib.agents.research.models import ResearchSkill
 from pib.core.types import Contract
 
-AGENT_VERSION = "research-agent-v0.15"
-PROMPT_VERSION = "research-prompt-v0.15"
+AGENT_VERSION = "research-agent-v0.16"
+PROMPT_VERSION: Literal["research-prompt-v0.16"] = "research-prompt-v0.16"
+LEGACY_PROMPT_VERSION: Literal["research-prompt-v0.15"] = "research-prompt-v0.15"
+# Only adaptive decision instructions change; synthesis text and attribution stay pinned.
+SYNTHESIS_PROMPT_VERSION = LEGACY_PROMPT_VERSION
 SCHEMA_VERSION = "research-decision-v0.7"
 REVIEW_VERSION = "independent-research-review-v0.2"
 WORLD_SYNTHESIS_VERSION: Literal["v0.3"] = "v0.3"
@@ -18,7 +21,7 @@ class SkillDefinition(Contract):
     guidance: str
 
 
-SKILLS = (
+SKILLS_V01 = (
     SkillDefinition(
         name="strategy",
         version="v0.1",
@@ -85,6 +88,55 @@ SKILLS = (
         ),
     ),
 )
+
+
+# Accepted combined #218/#219 guidance; legacy definitions remain immutable above.
+_UPDATED_SKILLS = {
+    "strategy": SkillDefinition(
+        name="strategy",
+        version="v0.2",
+        guidance=(
+            "Identify mandatory coverage, polarity, time and source constraints in the accepted "
+            "need. Choose the next highest-value investigation; change tactics when evidence is "
+            "unsuitable. Compare inspected windows, history and actual gap closure before another "
+            "fetch. Before another inspection, compare expected closure of the most important "
+            "unanswered requirements from continuing the current source versus inspecting a "
+            "relevant uninspected source, using only visible clues and actual navigation options. "
+            "Compare those options against the same most-important unresolved requirement; an "
+            "unread source for a less important gap is not automatically the better choice. When "
+            "actions are scarce or the user asks what is new, choose the stronger option for "
+            "those gaps; continue a useful window when it has greater value, and never prefer "
+            "novelty or source count alone. Avoid identical or substantially overlapping windows "
+            "unless a specific new question justifies them. When repeated inspection fails to "
+            "close a gap, switch to another relevant admitted tactic or stop with that "
+            "uncertainty explicitly qualified; do not spend the remaining budget on low-value "
+            "reinspection."
+        ),
+    ),
+    "inspection": SkillDefinition(
+        name="inspection",
+        version="v0.2",
+        guidance=(
+            "Choose an authorized candidate or relevant original URL. For HTML/text, set section "
+            "only to an exact full section string supplied for that same URL by admitted "
+            "navigation metadata or inspection feedback; titles, topics, clipped labels and "
+            "another source's headings are not exact locators. Without one, use section=null and "
+            "relevant available offsets or continuation information rather than a guessed or "
+            "unchanged failed selector. When admitted PDF capability applies, preserve its Page N "
+            "locators and page-local offsets without requiring a text-section menu. Denied "
+            "content stays denied. Use inspection_windows observation refs, actual section menus, "
+            "offsets, total_characters and truncation to choose a relevant uninspected section or "
+            "another window when necessary. A menu is a locator, not supporting evidence; only "
+            "the actually inspected passage may support a claim."
+        ),
+    ),
+}
+SKILLS = tuple(_UPDATED_SKILLS.get(skill.name, skill) for skill in SKILLS_V01)
+
+
+def _skill_instructions(skills: tuple[SkillDefinition, ...]) -> str:
+    return "\n".join(f"{skill.name} ({skill.version}): {skill.guidance}" for skill in skills)
+
 
 BASE_INSTRUCTIONS = """You are the PII Research Agent, not the Intent Formation Agent.
 The specialization_catalog contains only platform-admitted instruction skills, with exact
@@ -190,7 +242,7 @@ DECISION_INSTRUCTIONS = (
     + MISSING_INFORMATION_GUIDANCE
     + DISCOVERY_REUSE_GUIDANCE
     + "\n"
-    + "\n".join(f"{skill.name} ({skill.version}): {skill.guidance}" for skill in SKILLS)
+    + _skill_instructions(SKILLS)
 )
 
 SYNTHESIS_INSTRUCTIONS = (
@@ -292,6 +344,22 @@ All knowledge remains within the authenticated boundary; public citations do not
 conclusion shareable. Never put user-specific facts into generally reusable world understanding.
 """
 DECISION_INSTRUCTIONS += WORLD_GUIDANCE
+
+# Reuse the same modular assembly, replacing only the complete rendered skill list.
+DECISION_INSTRUCTIONS_V015 = DECISION_INSTRUCTIONS.replace(
+    _skill_instructions(SKILLS), _skill_instructions(SKILLS_V01), 1
+)
+
+
+def decision_instructions(prompt_version: str = PROMPT_VERSION) -> str:
+    """Select an exact supported decision version; never infer a version on replay."""
+    if prompt_version == PROMPT_VERSION:
+        return DECISION_INSTRUCTIONS
+    if prompt_version == LEGACY_PROMPT_VERSION:
+        return DECISION_INSTRUCTIONS_V015
+    raise ValueError("unsupported research decision prompt version")
+
+
 SYNTHESIS_INSTRUCTIONS += WORLD_GUIDANCE
 WORLD_REVIEW_INSTRUCTIONS = (
     WORLD_GUIDANCE
