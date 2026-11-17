@@ -1,5 +1,10 @@
 # Quality Engineering traceability MVP v0.1
 
+18 November PR #222: [current-reference reconciliation](pr222-registry-reconciliation-v0.1.json)
+refreshes four current test mappings after the accepted Research instruction-version
+update. Golden request fingerprints, selectors, criteria, acceptance states and
+historical receipts remain unchanged; only current static reports are regenerated.
+
 14 November PR #186: [current fixture-reference reconciliation](pr186-registry-reconciliation-v0.1.json)
 updates one current focused-investigation test digest after correcting its synthetic
 model-local proposal ID. Only current static coverage reports are regenerated;

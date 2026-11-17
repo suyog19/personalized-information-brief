@@ -82,3 +82,13 @@ remain required and unchanged in their enforcement.
 Verification commands/results and the latest-head hosted Foundation status are
 recorded in the implementation PR. No paid LLM call, live source acquisition,
 PIB research execution, deployment or merge is part of this integration task.
+
+### Current-reference maintenance
+
+Three pre-existing golden-request checks now explicitly select v0.15; their
+independently captured expected fingerprints are unchanged. Four current QE
+mapping digests for active-version assertion files are refreshed, and only the
+current static coverage views are regenerated. The reconciliation receipt is
+[retained separately](../quality/pr222-registry-reconciliation-v0.1.json).
+Mapping identities, selectors, criteria, coverage/acceptance states and all
+historical execution receipts remain unchanged; current registry passes stay zero.

@@ -52,7 +52,10 @@ def test_safe_legacy_request_is_byte_exact_to_reviewed_head(method, expected):
     assert project_history(history, {}) == history
     with pytest.raises(RuntimeError, match="captured-before-provider"):
         run(
-            getattr(ResearchAgent(model=Capture()), method)(
+            getattr(
+                ResearchAgent(model=Capture(), decision_prompt_version="research-prompt-v0.15"),
+                method,
+            )(
                 context(inspection_feedback_version="v0.1", history=project_history(history, {})),
                 operation_ref="step:4:" + method,
             )

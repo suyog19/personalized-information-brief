@@ -190,7 +190,9 @@ def test_legacy_request_fingerprint_from_b4e923f_is_unchanged(with_gap, expected
         audit = SufficiencyReview.model_validate(audit_fixture(proposal, sources))
         input = context().model_copy(update={"gap_recovery": audit}) if with_gap else context()
         model = Recorder()
-        await ResearchAgent(model=model).decide(input, operation_ref="legacy:decision")
+        await ResearchAgent(model=model, decision_prompt_version="research-prompt-v0.15").decide(
+            input, operation_ref="legacy:decision"
+        )
         assert fingerprint(model.request.model_dump(mode="json")) == expected
 
     run(exercise())
