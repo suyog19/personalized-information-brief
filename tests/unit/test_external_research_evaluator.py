@@ -1,6 +1,7 @@
 """Synthetic standalone controls; no private campaign files or semantic claims."""
 
 import copy
+import csv
 import json
 import os
 import stat
@@ -216,6 +217,9 @@ def test_explicit_cohorts_keep_inventory_requests_and_comparison_after_failure(
     rows = tool.read(output / "results.json")
     assert [r["identity"] for r in rows] == [t["identity"] for t in tasks]
     assert rows[1]["batch_id"] == "follow-up" and rows[3]["batch_id"] is None
+    with (output / "results.csv").open(encoding="utf8", newline="") as stream:
+        header = csv.DictReader(stream).fieldnames
+    assert header[0] == "case_id" and header[-2:] == ["key", "batch_id"]
     for selected, batch in [
         ([keys[0]], "no-retry"),
         ([keys[2]], "no-duplicate"),

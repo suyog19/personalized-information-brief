@@ -1317,16 +1317,16 @@ def reports(output: Path) -> dict[str, Any]:
         writer = csv.DictWriter(
             stream,
             fieldnames=[
-                "key",
                 "case_id",
                 "level",
                 "identity",
                 "status",
                 "mechanical_status",
                 "mechanical_failures",
-                "batch_id",
                 *rubric()["metrics"]["decision"],
                 *rubric()["metrics"]["research"],
+                "key",
+                "batch_id",
             ],
         )
         writer.writeheader()
