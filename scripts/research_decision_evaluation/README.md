@@ -144,6 +144,70 @@ Artifacts must be outside **every Git checkout**. Prepared requests can be reuse
 only with identical content; changing inputs requires a separate explicit study.
 All originals, profiles, passages, judge payloads and accounting remain private.
 
+## Small explicit evaluation cohorts
+
+Keep one output directory and its full `prepared.json` inventory for a campaign.
+Use exact `key` values from `prepared.json`, `results.json` or `results.csv` to
+preview a bounded cohort without supplying the sources again:
+
+```powershell
+python scripts/research_decision_evaluation/evaluate.py `
+  --output-dir C:/private-study/research-baseline `
+  --batch-id pilot-01 `
+  --case-key decision-<exact-key> `
+  --case-key research-<exact-key>
+```
+
+Preview makes no provider calls. To execute, obtain explicit approval for that
+cohort and append the existing `--execute`, `--approval-ref`, `--pricing` and
+`--max-cost-usd` arguments. Both `--batch-id` and one or more `--case-key` values
+are required for cohort mode. Unknown, repeated or unpreparable keys are rejected.
+No case ordering, identity, comparison scope or judge payload changes.
+
+Each cohort has an immutable `cohorts/<batch-id>/batch-admission.json`; original
+per-case admissions, responses, receipts and failures stay in the original case
+folders. Reports always include **the full campaign denominator**, including
+unselected PREPARED, failed, insufficient and interrupted cases. They record the
+cohort selections and each attempted case's `batch_id`. Preview selections are
+printed but do not admit or reserve a paid operation.
+
+After a failure, inspect its receipt and preserve all evidence. With a new approval
+reference and batch ID, explicitly select **only never-admitted cases** for the
+next cohort. A case selected but never dispatched by the earlier cohort is eligible.
+A failed, incomplete, uncertain or successful attempted case is never eligible
+again, even under a different cohort name. An unresolved prior charge blocks all
+further cohorts. A stale campaign `operator.lock` also blocks execution; the CLI
+does not clear interrupted locks or release reservations.
+
+`--max-cost-usd` remains a **cumulative campaign ceiling**, including all known
+prior charges. The full next cohort reservation must fit the remaining ceiling
+before any dispatch. A smaller cohort does not reset spending. Approvals are
+recorded independently for each cohort. The original all-PREPARED execution mode
+and existing preparation/admission formats remain readable. After a legacy batch
+failure, explicit cohorts can select its untouched cases subject to the same guards.
+Do not copy outputs into a new directory to evade attempt or charge records;
+duplicate prevention and accounting cover this campaign directory, not unrelated
+study directories. Repeated improvement experiments use separately approved
+campaigns and the existing context/protocol comparison rules.
+
+## Local private-file protection
+
+The utility restricts newly created and existing output artifacts to the current
+operator before writing private content. POSIX directories use `0700`, files
+`0600`; on macOS, extended ACLs are removed before applying these modes. Windows
+uses built-in Windows PowerShell/.NET to replace the output DACL with a single
+current-user FullControl entry, inherited by new children. Explicit foreign grants
+on existing artifacts are removed too. No new package or PIB policy is involved.
+
+Permission failures stop preparation/execution; there is no permissive fallback.
+Linked directories, symbolic/hard-linked artifacts, reparse points and special
+files inside an output are rejected. Existing artifact contents and modification
+times are preserved when only permissions are tightened. Parent directories
+outside the chosen output are not recursively modified. Administrators/root,
+backup software, synchronization and downstream copies are outside this local
+permission boundary; choose a suitable private local filesystem. Native Windows
+ACL and Linux mode tests are distinct from actual macOS hardware verification.
+
 ## Reports and comparisons
 
 - `prepared.json`: frozen protocol and complete case inventory.

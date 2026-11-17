@@ -321,3 +321,8 @@ For captured next-action and complete Research-result assessment, use the
 default command is offline, imports no PIB application code, and needs no running
 PIB/Docker stack. Use private artifacts outside Git; real judge calls require fresh
 specific approval, dated pricing and a finite total cost ceiling.
+Use repeatable `--case-key` selections with a new `--batch-id` for small approved
+cohorts in the same campaign directory. Previously attempted cases cannot run
+again; full campaign coverage, prior charges and unresolved exposure remain visible.
+The utility applies operator-only output permissions; see its README for Windows
+ACL, POSIX mode and existing-artifact compatibility details.

@@ -7,18 +7,23 @@ judging, explicit priced admission, retained receipts and no automatic retries.
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
 import hashlib
 import json
 import os
 import re
 import stat
+import subprocess
+import sys
 import zipfile
 from collections import Counter
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, TextIO
 
 import httpx
 import jsonschema
@@ -92,8 +97,88 @@ def read(path: Path) -> Any:
     )
 
 
+def checked_private_path(path: Path) -> os.stat_result:
+    info = path.lstat()
+    if (
+        stat.S_ISLNK(info.st_mode)
+        or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+        or not (stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode))
+        or (stat.S_ISREG(info.st_mode) and info.st_nlink != 1)
+    ):
+        raise ValueError("private artifacts cannot be links or special files")
+    return info
+
+
+def protect(path: Path, *, recursive: bool = False) -> None:
+    """Restrict local artifacts, without changing their contents or PIB policy."""
+    info = checked_private_path(path)
+    if os.name == "nt":
+        # Replace the DACL: merely removing inheritance leaves explicit foreign grants.
+        script = """$ErrorActionPreference = 'Stop'
+$path = '__PRIVATE_PATH__'
+$sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+$items = @(Get-Item -LiteralPath $path -Force)
+if (__RECURSIVE__) {
+    $items += @(Get-ChildItem -LiteralPath $path -Recurse -Force)
+}
+foreach ($item in $items) {
+if ($item.PSIsContainer) {
+    $acl = New-Object System.Security.AccessControl.DirectorySecurity
+    $inherit = [System.Security.AccessControl.InheritanceFlags]'ContainerInherit,ObjectInherit'
+} else {
+    $acl = New-Object System.Security.AccessControl.FileSecurity
+    $inherit = [System.Security.AccessControl.InheritanceFlags]::None
+}
+$acl.SetOwner($sid)
+$acl.SetAccessRuleProtection($true, $false)
+$rule = New-Object System.Security.AccessControl.FileSystemAccessRule(
+    $sid, 'FullControl', $inherit, 'None', 'Allow')
+$acl.AddAccessRule($rule)
+$item.SetAccessControl($acl)
+}
+"""
+        script = script.replace("__PRIVATE_PATH__", str(path).replace("'", "''")).replace(
+            "__RECURSIVE__", "$true" if recursive else "$false"
+        )
+        subprocess.run(
+            [
+                "powershell.exe",
+                "-NoProfile",
+                "-NonInteractive",
+                "-EncodedCommand",
+                base64.b64encode(script.encode("utf-16-le")).decode(),
+            ],
+            check=True,
+            capture_output=True,
+        )
+    else:
+        if sys.platform != "win32" and info.st_uid != os.getuid():
+            raise ValueError("private artifacts must belong to the current user")
+        if sys.platform == "darwin":
+            subprocess.run(["chmod", "-N", str(path)], check=True, capture_output=True)
+        path.chmod(0o700 if path.is_dir() else 0o600)
+
+
+@contextmanager
+def private_text(path: Path, *, exclusive: bool = True) -> Iterator[TextIO]:
+    if path.exists() or path.is_symlink():
+        protect(path)
+    flags = os.O_WRONLY | os.O_CREAT | (os.O_EXCL if exclusive else os.O_TRUNC)
+    descriptor = os.open(path, flags | getattr(os, "O_NOFOLLOW", 0), 0o600)
+    try:
+        # New Windows files inherit the owner-only DACL of their private parent.
+        if os.name != "nt":
+            protect(path)
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="") as stream:
+            descriptor = -1
+            yield stream
+    finally:
+        if descriptor != -1:
+            os.close(descriptor)
+
+
 def save(path: Path, value: Any) -> None:
-    with path.open("x", encoding="utf-8") as stream:
+    with private_text(path) as stream:
         json.dump(value, stream, ensure_ascii=False, indent=2)
 
 
@@ -107,10 +192,25 @@ def retain(path: Path, value: Any) -> None:
 
 
 def private_directory(path: Path) -> Path:
+    if path.is_symlink() or (
+        path.exists()
+        and getattr(path.lstat(), "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    ):
+        raise ValueError("private artifacts cannot use linked directories")
     resolved = path.resolve()
     if any((p / ".git").exists() for p in (resolved, *resolved.parents)):
         raise ValueError("evaluation artifacts must be outside Git checkouts")
-    resolved.mkdir(parents=True, exist_ok=True)
+    missing = [p for p in (resolved, *resolved.parents) if not p.exists()]
+    for folder in reversed(missing):
+        folder.mkdir(mode=0o700)
+        protect(folder)
+    children = list(resolved.rglob("*"))
+    for child in children:
+        checked_private_path(child)
+    protect(resolved, recursive=True)
+    if os.name != "nt":
+        for child in children:
+            protect(child)
     return resolved
 
 
@@ -877,7 +977,7 @@ def prepare(
 
 def prepare_task(output: Path, task: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
     folder = output / task["key"]
-    folder.mkdir(exist_ok=True)
+    private_directory(folder)
     retain(folder / "context.json", context)
     if task["status"] == "PREPARED":
         payload = build_request(task["level"], context)
@@ -907,6 +1007,45 @@ def pricing_rates(pricing: dict[str, Any]) -> tuple[Decimal, Decimal, Decimal]:
     return rates[0], rates[1], rates[2]
 
 
+def selected_tasks(
+    prepared: dict[str, Any], case_keys: list[str] | None, batch_id: str | None
+) -> list[dict[str, Any]]:
+    tasks: list[dict[str, Any]] = prepared["tasks"]
+    if case_keys is None and batch_id is None:
+        return [t for t in tasks if t["status"] == "PREPARED"]
+    if (
+        not case_keys
+        or not batch_id
+        or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", batch_id)
+    ):
+        raise ValueError("cohorts require a safe --batch-id and explicit --case-key selections")
+    if len(case_keys) != len(set(case_keys)):
+        raise ValueError("duplicate case-key selection")
+    indexed = {t["key"]: t for t in tasks}
+    if set(case_keys) - indexed.keys():
+        raise ValueError("unknown case-key selection")
+    if any(indexed[key]["status"] != "PREPARED" for key in case_keys):
+        raise ValueError("selected case lacks prepared judge material; retained unscored")
+    # Keep campaign order and identities, independent of selector argument order.
+    return [t for t in tasks if t["key"] in case_keys]
+
+
+def prior_exposure(output: Path, tasks: list[dict[str, Any]]) -> Decimal:
+    known = Decimal(0)
+    for task in tasks:
+        folder = output / task["key"]
+        if not (folder / "admission.json").exists():
+            continue
+        receipt = read(folder / "receipt.json") if (folder / "receipt.json").exists() else {}
+        if receipt.get("estimated_cost_usd") is None:
+            raise ValueError("unresolved prior charge; preserve reservation and stop")
+        cost = Decimal(receipt["estimated_cost_usd"])
+        if not cost.is_finite() or cost < 0:
+            raise ValueError("invalid prior charge; stop")
+        known += cost
+    return known
+
+
 def execute(
     output: Path,
     pricing: dict[str, Any],
@@ -914,8 +1053,10 @@ def execute(
     approval_ref: str,
     *,
     transport: httpx.BaseTransport | None = None,
+    case_keys: list[str] | None = None,
+    batch_id: str | None = None,
 ) -> None:
-    """One finite batch under one ceiling. An admitted batch is never retried."""
+    """Explicit cohorts share one inventory and cumulative ceiling; no case retries."""
     output = private_directory(output)
     if not approval_ref.strip() or not ceiling.is_finite() or ceiling <= 0:
         raise ValueError("explicit approval and finite positive campaign ceiling required")
@@ -932,10 +1073,11 @@ def execute(
     }
     if prepared["protocol"] != expected_protocol:
         raise ValueError("prepared rubric/profile mismatch")
-    ready = [t for t in prepared["tasks"] if t["status"] == "PREPARED"]
+    ready = selected_tasks(prepared, case_keys, batch_id)
+    batch = private_directory(output / "cohorts" / batch_id) if batch_id else output
     if not ready:
         return
-    if (output / "batch-admission.json").exists():
+    if (batch / "batch-admission.json").exists():
         raise ValueError("prior batch admission retained; no retry or reserve release")
     key = os.environ.get("OPENAI_API_KEY", "").strip()
     if not key:
@@ -959,23 +1101,33 @@ def execute(
         requests.append((task, payload, raw, reserve))
     # Reserve a complete finite batch before any dispatch. No implicit partial campaign.
     total_reserve = sum((r[3] for r in requests), Decimal(0))
-    if total_reserve > ceiling:
-        raise ValueError(
-            "campaign ceiling cannot cover conservative batch reservation; no dispatch"
-        )
-    descriptor = os.open(output / "operator.lock", os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    descriptor = os.open(output / "operator.lock", os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     try:
+        protect(output / "operator.lock")
         os.write(descriptor, str(os.getpid()).encode())
-        if (output / "batch-admission.json").exists():
+        if (batch / "batch-admission.json").exists():
             raise ValueError("prior batch admission retained")
+        if any((output / t["key"] / "admission.json").exists() for t in ready):
+            raise ValueError(
+                "selected case already admitted; no duplicate, retry or reserve release"
+            )
+        previous = prior_exposure(output, prepared["tasks"])
+        if previous + total_reserve > ceiling:
+            raise ValueError(
+                "campaign ceiling cannot cover prior costs and batch reservation; no dispatch"
+            )
         save(
-            output / "batch-admission.json",
+            batch / "batch-admission.json",
             {
                 "at": datetime.now(UTC).isoformat(),
                 "approval_ref": approval_ref,
                 "ceiling_usd": str(ceiling),
                 "conservative_batch_reservation_usd": str(total_reserve),
                 "max_calls": len(requests),
+                "batch_id": batch_id,
+                "selected_case_keys": [t["key"] for t in ready],
+                "campaign_case_count": len(prepared["tasks"]),
+                "prior_known_cost_usd": str(previous),
                 "retries": 0,
                 "pricing": pricing,
                 "protocol": prepared["protocol"],
@@ -983,7 +1135,7 @@ def execute(
                 "prepared_sha256": digest((output / "prepared.json").read_bytes()),
             },
         )
-        exposure = Decimal(0)
+        exposure = previous
         for task, payload, raw, reserve in requests:
             folder = output / task["key"]
             if exposure + reserve > ceiling:
@@ -996,6 +1148,7 @@ def execute(
                     "reserved_usd": str(reserve),
                     "approval_ref": approval_ref,
                     "max_calls": 1,
+                    "batch_id": batch_id,
                     "retries": 0,
                 },
             )
@@ -1015,8 +1168,8 @@ def execute(
                     )
                 if key.encode() in response.content:
                     raise ValueError("credential echo; raw body withheld")
-                with (folder / "response.json").open("xb") as stream:
-                    stream.write(response.content)
+                with private_text(folder / "response.json") as stream:
+                    stream.buffer.write(response.content)
                 result = response.json()
                 usage = result.get("usage") or {}
                 incoming, outgoing = usage.get("input_tokens"), usage.get("output_tokens")
@@ -1104,6 +1257,7 @@ def reports(output: Path) -> dict[str, Any]:
         admission = (
             read(folder / "admission.json") if (folder / "admission.json").exists() else None
         )
+        row["batch_id"] = admission.get("batch_id") if admission else None
         receipt = read(folder / "receipt.json") if (folder / "receipt.json").exists() else None
         if receipt and receipt.get("estimated_cost_usd") is not None:
             known += Decimal(receipt["estimated_cost_usd"])
@@ -1128,6 +1282,9 @@ def reports(output: Path) -> dict[str, Any]:
     summary = {
         "protocol": prepared["protocol"],
         "cases": len(results),
+        "cohorts": [
+            read(path) for path in sorted((output / "cohorts").glob("*/batch-admission.json"))
+        ],
         "status_counts": dict(Counter(r["status"] for r in results)),
         "score_distributions": {k: dict(v) for k, v in distributions.items()},
         "mechanical_check_distributions": {
@@ -1153,19 +1310,20 @@ def reports(output: Path) -> dict[str, Any]:
     }
     # These are regenerable views; original preparation, responses and receipts never change.
     for name, value in [("results.json", results), ("summary.json", summary)]:
-        (output / name).write_text(
-            json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
-    with (output / "results.csv").open("w", encoding="utf-8", newline="") as stream:
+        with private_text(output / name, exclusive=False) as stream:
+            json.dump(value, stream, ensure_ascii=False, indent=2)
+    with private_text(output / "results.csv", exclusive=False) as stream:
         writer = csv.DictWriter(
             stream,
             fieldnames=[
+                "key",
                 "case_id",
                 "level",
                 "identity",
                 "status",
                 "mechanical_status",
                 "mechanical_failures",
+                "batch_id",
                 *rubric()["metrics"]["decision"],
                 *rubric()["metrics"]["research"],
             ],
@@ -1173,7 +1331,16 @@ def reports(output: Path) -> dict[str, Any]:
         writer.writeheader()
         for row in results:
             cells = {
-                k: row[k] for k in ("case_id", "level", "identity", "status", "mechanical_status")
+                k: row[k]
+                for k in (
+                    "key",
+                    "case_id",
+                    "level",
+                    "identity",
+                    "status",
+                    "mechanical_status",
+                    "batch_id",
+                )
             }
             cells["mechanical_failures"] = ";".join(row["mechanical_failures"])
             cells.update(row["metric_scores"])
@@ -1258,6 +1425,10 @@ def main() -> None:
     parser.add_argument("--level", choices=["decision", "research", "both"], default="both")
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--batch-id", help="New cohort name within this campaign output")
+    parser.add_argument(
+        "--case-key", action="append", help="Exact prepared case key; repeat to select"
+    )
     parser.add_argument("--approval-ref")
     parser.add_argument("--max-cost-usd", type=Decimal)
     parser.add_argument("--pricing", type=Path)
@@ -1286,10 +1457,21 @@ def main() -> None:
             }
         ]
     bundles = retained_bundles(args.research_artifacts) if args.research_artifacts else []
-    prepare(output, captures, bundles, args.level)
+    if args.captures or args.request or args.research_artifacts:
+        prepare(output, captures, bundles, args.level)
+    elif not (output / "prepared.json").exists():
+        parser.error("provide original captures/result artifacts or an existing prepared output")
+    selected = selected_tasks(read(output / "prepared.json"), args.case_key, args.batch_id)
     try:
         if args.execute:
-            execute(output, read(args.pricing), args.max_cost_usd, args.approval_ref)
+            execute(
+                output,
+                read(args.pricing),
+                args.max_cost_usd,
+                args.approval_ref,
+                case_keys=args.case_key,
+                batch_id=args.batch_id,
+            )
     finally:
         summary = reports(output)
     if args.compare_baseline:
@@ -1299,6 +1481,7 @@ def main() -> None:
             {
                 "mode": "executed" if args.execute else "prepared_without_provider_call",
                 "output_dir": str(output),
+                "selected_case_keys": [t["key"] for t in selected],
                 **summary,
             }
         )

@@ -2,6 +2,8 @@
 
 import copy
 import json
+import os
+import stat
 import subprocess
 import sys
 import zipfile
@@ -154,6 +156,420 @@ def provider_response(payload, mode="success"):
             {"type": "message", "content": [{"type": "output_text", "text": json.dumps(value)}]}
         ],
     }
+
+
+def test_explicit_cohorts_keep_inventory_requests_and_comparison_after_failure(
+    tmp_path, monkeypatch
+):
+    output = tmp_path / "campaign"
+    captures = [capture(identity=f"call-{i}", step=i) for i in range(3)]
+    tasks = tool.prepare(output, captures, [bundle()])
+    original = (output / "prepared.json").read_bytes()
+    requests = {t["key"]: (output / t["key"] / "judge-request.json").read_bytes() for t in tasks}
+    monkeypatch.setenv("OPENAI_API_KEY", "synthetic-key")
+    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+    calls = []
+
+    def respond(request):
+        calls.append(request.content)
+        return httpx.Response(
+            200,
+            json=provider_response(
+                json.loads(request.content), "invalid" if len(calls) == 1 else "success"
+            ),
+        )
+
+    transport = httpx.MockTransport(respond)
+    keys = [t["key"] for t in tasks]
+    with pytest.raises(ValueError, match="invalid judgment"):
+        tool.execute(
+            output,
+            prices(),
+            Decimal(10),
+            "approved-pilot",
+            transport=transport,
+            batch_id="pilot",
+            case_keys=keys[:2],
+        )
+    retained = {p.name: p.read_bytes() for p in (output / keys[0]).iterdir()}
+    assert len(calls) == 1 and not (output / keys[1] / "admission.json").exists()
+    # The first cohort selected two cases, but only one was ever dispatched.
+    tool.execute(
+        output,
+        prices(),
+        Decimal(10),
+        "approved-follow-up",
+        transport=transport,
+        batch_id="follow-up",
+        case_keys=[keys[2], keys[1]],
+    )
+    assert len(calls) == 3
+    summary = tool.read(output / "summary.json")
+    assert summary["cases"] == 4
+    assert summary["status_counts"] == {"JUDGE_FAILED": 1, "JUDGED": 2, "PREPARED": 1}
+    assert [c["selected_case_keys"] for c in summary["cohorts"]] == [keys[1:3], keys[:2]]
+    assert (output / "prepared.json").read_bytes() == original
+    assert all(
+        (output / key / "judge-request.json").read_bytes() == raw for key, raw in requests.items()
+    )
+    assert retained == {p.name: p.read_bytes() for p in (output / keys[0]).iterdir()}
+    rows = tool.read(output / "results.json")
+    assert [r["identity"] for r in rows] == [t["identity"] for t in tasks]
+    assert rows[1]["batch_id"] == "follow-up" and rows[3]["batch_id"] is None
+    for selected, batch in [
+        ([keys[0]], "no-retry"),
+        ([keys[2]], "no-duplicate"),
+        (keys[:2], "pilot"),
+    ]:
+        with pytest.raises(ValueError, match="already admitted|prior batch admission"):
+            tool.execute(
+                output,
+                prices(),
+                Decimal(10),
+                "mock",
+                transport=transport,
+                batch_id=batch,
+                case_keys=selected,
+            )
+    assert len(calls) == 3
+    baseline = tmp_path / "comparison"
+    tool.prepare(baseline, captures, [bundle()])
+    compared = tool.compare(output, baseline)
+    assert [c["status"] for c in compared["paired_changes"]] == ["PAIRED"] * 3 + [
+        "MISSING_COMPARISON_SCOPE"
+    ]
+
+
+@pytest.mark.parametrize("mode", ["network", "unknown", "incomplete"])
+def test_cohorts_preserve_uncertain_and_incomplete_operations(tmp_path, monkeypatch, mode):
+    tasks = tool.prepare(tmp_path, [capture()], [bundle()])
+    keys = [t["key"] for t in tasks]
+    monkeypatch.setenv("OPENAI_API_KEY", "synthetic-key")
+    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+    calls = []
+
+    def respond(request):
+        calls.append(request)
+        if mode == "network":
+            raise httpx.ReadTimeout("mock uncertain dispatch")
+        return httpx.Response(200, json=provider_response(json.loads(request.content), mode))
+
+    transport = httpx.MockTransport(respond)
+    with pytest.raises((ValueError, httpx.ReadTimeout)):
+        tool.execute(
+            tmp_path,
+            prices(),
+            Decimal(10),
+            "mock",
+            transport=transport,
+            batch_id="first",
+            case_keys=keys[:1],
+        )
+    with pytest.raises(ValueError, match="already admitted"):
+        tool.execute(
+            tmp_path,
+            prices(),
+            Decimal(10),
+            "mock",
+            transport=transport,
+            batch_id="retry-forbidden",
+            case_keys=keys[:1],
+        )
+    if mode != "incomplete":
+        with pytest.raises(ValueError, match="unresolved prior charge"):
+            tool.execute(
+                tmp_path,
+                prices(),
+                Decimal(10),
+                "mock",
+                transport=transport,
+                batch_id="untouched",
+                case_keys=keys[1:],
+            )
+        assert Decimal(tool.reports(tmp_path)["unresolved_exposure_usd"]) > 0
+    else:
+        # Known charge permits a different case, never another attempt of this case.
+        tool.execute(
+            tmp_path,
+            prices(),
+            Decimal(10),
+            "mock",
+            batch_id="untouched",
+            case_keys=keys[1:],
+            transport=httpx.MockTransport(
+                lambda r: httpx.Response(200, json=provider_response(json.loads(r.content)))
+            ),
+        )
+        assert tool.read(tmp_path / "results.json")[0]["status"] == "JUDGE_FAILED"
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize(
+    "selection,batch",
+    [
+        ([], "pilot"),
+        (["a"], None),
+        (None, "pilot"),
+        (["missing"], "pilot"),
+        (["a", "a"], "pilot"),
+        (["a"], "../escape"),
+        (["a"], "a/b"),
+        (["unscored"], "pilot"),
+    ],
+)
+def test_invalid_cohort_selection_fails_closed(selection, batch):
+    manifest = {
+        "tasks": [{"key": "a", "status": "PREPARED"}, {"key": "unscored", "status": tool.UNKNOWN}]
+    }
+    with pytest.raises(ValueError):
+        tool.selected_tasks(manifest, selection, batch)
+
+
+def test_judge_request_bytes_stay_pinned_to_pre_stabilization_fixtures():
+    request, selected = pair()
+    contexts = {
+        "decision": tool.decision_context(request, selected),
+        "research": tool.result_context(bundle())[0],
+    }
+    expected = {
+        "decision": "9d7f9d4f6afadf05160e56dec89bc4479199c64eec9c6e9533136bbfa8b2081c",
+        "research": "6658824072ade732c841767e6ed0f797eaa71a5ec2255883d5ba37cc583dc8a5",
+    }
+    # Captured from cb9c116 using these synthetic contexts, never November data.
+    for level, context in contexts.items():
+        assert tool.digest(tool.encoded(tool.build_request(level, context))) == expected[level]
+
+
+def test_cohorts_share_a_lock_during_concurrent_selection(tmp_path, monkeypatch):
+    tasks = tool.prepare(tmp_path, [capture()], [bundle()])
+    monkeypatch.setenv("OPENAI_API_KEY", "synthetic-key")
+    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+
+    def respond(request):
+        with pytest.raises(FileExistsError):
+            tool.execute(
+                tmp_path,
+                prices(),
+                Decimal(10),
+                "mock",
+                batch_id="concurrent",
+                case_keys=[tasks[1]["key"]],
+                transport=httpx.MockTransport(
+                    lambda _: pytest.fail("concurrent cohort must not dispatch")
+                ),
+            )
+        assert (tmp_path / "operator.lock").exists()
+        return httpx.Response(200, json=provider_response(json.loads(request.content)))
+
+    tool.execute(
+        tmp_path,
+        prices(),
+        Decimal(10),
+        "mock",
+        batch_id="first",
+        case_keys=[tasks[0]["key"]],
+        transport=httpx.MockTransport(respond),
+    )
+    assert not (tmp_path / tasks[1]["key"] / "admission.json").exists()
+
+
+def test_legacy_artifacts_allow_only_untouched_cohort_and_share_cost_ceiling(tmp_path, monkeypatch):
+    tasks = tool.prepare(tmp_path, [capture()], [bundle()])
+    original = (tmp_path / "prepared.json").read_bytes()
+    monkeypatch.setenv("OPENAI_API_KEY", "synthetic-key")
+    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+    # The original API and single batch location remain supported.
+    with pytest.raises(ValueError, match="invalid judgment"):
+        tool.execute(
+            tmp_path,
+            prices(),
+            Decimal(10),
+            "legacy",
+            transport=httpx.MockTransport(
+                lambda r: httpx.Response(
+                    200, json=provider_response(json.loads(r.content), "invalid")
+                )
+            ),
+        )
+    payload = tool.read(tmp_path / tasks[1]["key"] / "judge-request.json")
+    reserve = Decimal(len(tool.encoded(payload)) + 1024) * Decimal("0.000002") + Decimal(
+        6144
+    ) * Decimal("0.00001")
+    calls = []
+
+    def respond(request):
+        calls.append(request)
+        return httpx.Response(200, json=provider_response(json.loads(request.content)))
+
+    with pytest.raises(ValueError, match="prior costs"):
+        tool.execute(
+            tmp_path,
+            prices(),
+            reserve,
+            "mock",
+            batch_id="next",
+            case_keys=[tasks[1]["key"]],
+            transport=httpx.MockTransport(respond),
+        )
+    assert not calls and not (tmp_path / "cohorts/next/batch-admission.json").exists()
+    tool.execute(
+        tmp_path,
+        prices(),
+        reserve + Decimal("0.00264"),
+        "mock",
+        batch_id="next",
+        case_keys=[tasks[1]["key"]],
+        transport=httpx.MockTransport(respond),
+    )
+    assert len(calls) == 1 and (tmp_path / "prepared.json").read_bytes() == original
+    assert Decimal(tool.read(tmp_path / "summary.json")["known_tariff_usd"]) == Decimal("0.00528")
+
+
+def test_global_lock_survives_rejected_cohort_without_dispatch(tmp_path, monkeypatch):
+    tasks = tool.prepare(tmp_path, [capture()], [], "decision")
+    tool.save(tmp_path / "operator.lock", {"retained": "interrupted operation"})
+    original = (tmp_path / "operator.lock").read_bytes()
+    monkeypatch.setenv("OPENAI_API_KEY", "synthetic-key")
+    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+    with pytest.raises(FileExistsError):
+        tool.execute(
+            tmp_path,
+            prices(),
+            Decimal(10),
+            "mock",
+            batch_id="next",
+            case_keys=[tasks[0]["key"]],
+            transport=httpx.MockTransport(
+                lambda _: pytest.fail("no dispatch while campaign lock exists")
+            ),
+        )
+    assert (tmp_path / "operator.lock").read_bytes() == original
+    assert not list(tmp_path.glob("*/admission.json"))
+
+
+def test_existing_prepared_cli_can_preview_explicit_cohort_without_sources(tmp_path, monkeypatch):
+    tasks = tool.prepare(tmp_path, [capture()], [bundle()])
+    original = (tmp_path / "prepared.json").read_bytes()
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    process = subprocess.run(
+        [
+            sys.executable,
+            str(Path(tool.__file__)),
+            "--output-dir",
+            str(tmp_path),
+            "--batch-id",
+            "preview",
+            "--case-key",
+            tasks[0]["key"],
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    result = json.loads(process.stdout)
+    assert result["cases"] == 2 and result["selected_case_keys"] == [tasks[0]["key"]]
+    assert result["mode"] == "prepared_without_provider_call"
+    assert (tmp_path / "prepared.json").read_bytes() == original
+    assert not list(tmp_path.rglob("admission.json"))
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX modes; Windows ACLs tested separately")
+def test_private_posix_artifacts_and_existing_files_are_owner_only(tmp_path, monkeypatch):
+    output = tmp_path / "existing"
+    output.mkdir(mode=0o755)
+    old = output / "old.json"
+    old.write_text('{"preserved": true}', encoding="utf8")
+    old.chmod(0o644)
+    before = old.read_bytes(), old.stat().st_mtime_ns
+    previous = os.umask(0o022)
+    try:
+        tool.prepare(output, [capture()], [bundle()])
+        monkeypatch.setenv("OPENAI_API_KEY", "synthetic-key")
+        monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+        tool.execute(
+            output,
+            prices(),
+            Decimal(10),
+            "mock",
+            transport=httpx.MockTransport(
+                lambda r: httpx.Response(200, json=provider_response(json.loads(r.content)))
+            ),
+        )
+    finally:
+        os.umask(previous)
+    assert before == (old.read_bytes(), old.stat().st_mtime_ns)
+    for path in [output, *output.rglob("*")]:
+        assert stat.S_IMODE(path.stat().st_mode) == (0o700 if path.is_dir() else 0o600)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Native Windows DACL protection")
+def test_private_windows_acl_removes_explicit_foreign_grants(tmp_path):
+    output = tool.private_directory(tmp_path / "private 'quoted' folder")
+    old = output / "existing.json"
+    old.write_text('{"preserved": true}', encoding="utf8")
+    before = old.read_bytes(), old.stat().st_mtime_ns
+    subprocess.run(["icacls", str(old), "/grant", "*S-1-1-0:R"], check=True, capture_output=True)
+    tool.private_directory(output)
+    tool.prepare(output, [capture()], [])
+    script = """
+$sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$items = @(Get-Item -LiteralPath '__PATH__')
+$items += @(Get-ChildItem -LiteralPath '__PATH__' -Recurse -Force)
+foreach ($item in $items) {
+    $acl = $item.GetAccessControl()
+    foreach ($rule in $acl.Access) {
+        $type = [System.Security.Principal.SecurityIdentifier]
+        if ($rule.IdentityReference.Translate($type).Value -ne $sid) {
+            throw 'Foreign ACE remains'
+        }
+    }
+    if ($acl.Access.Count -ne 1) { throw 'Expected exactly one operator ACE' }
+}
+""".replace("__PATH__", str(output).replace("'", "''"))
+    import base64
+
+    subprocess.run(
+        [
+            "powershell.exe",
+            "-NoProfile",
+            "-NonInteractive",
+            "-EncodedCommand",
+            base64.b64encode(script.encode("utf-16-le")).decode(),
+        ],
+        check=True,
+        capture_output=True,
+    )
+    assert before == (old.read_bytes(), old.stat().st_mtime_ns)
+
+
+def test_permission_failure_prevents_dispatch(tmp_path, monkeypatch):
+    tool.prepare(tmp_path, [capture()], [])
+
+    def deny(*args, **kwargs):
+        raise PermissionError("mock OS permission refusal")
+
+    monkeypatch.setattr(tool, "protect", deny)
+    with pytest.raises(PermissionError):
+        tool.execute(
+            tmp_path,
+            prices(),
+            Decimal(10),
+            "mock",
+            transport=httpx.MockTransport(
+                lambda _: pytest.fail("permission failure must not dispatch")
+            ),
+        )
+    assert not (tmp_path / "batch-admission.json").exists()
+
+
+def test_private_directory_rejects_hardlinked_artifact(tmp_path):
+    private = tmp_path / "private"
+    private.mkdir()
+    source = tmp_path / "original"
+    source.write_text("synthetic", encoding="utf8")
+    os.link(source, private / "linked")
+    with pytest.raises(ValueError, match="links"):
+        tool.private_directory(private)
 
 
 def test_decision_projection_never_includes_later_archive_material():
