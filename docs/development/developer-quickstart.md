@@ -313,3 +313,11 @@ real evidence/accounting and obtain separate owner/security-reviewed recovery.
   browser OTP. Default synthetic mode needs neither AWS nor OTP.
 - **Secrets verification failure:** retain both volumes and private launcher state;
   there is no automatic repair. A clean image build does not repair storage.
+
+## Standalone Research evaluation
+
+For captured next-action and complete Research-result assessment, use the
+[external evaluator](../../scripts/research_decision_evaluation/README.md). Its
+default command is offline, imports no PIB application code, and needs no running
+PIB/Docker stack. Use private artifacts outside Git; real judge calls require fresh
+specific approval, dated pricing and a finite total cost ceiling.
