@@ -106,7 +106,8 @@ async def store_final_brief(
         else None
     )
     if (
-        reader_version is not None or (composition.selection is None and admitted_reader == "v0.2")
+        reader_version is not None
+        or (composition.selection is None and admitted_reader in {"v0.2", "v0.3"})
     ) and admitted_reader != reader_version:
         raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_READER_NOT_ADMITTED")
     if reader_version is not None and (

@@ -14,7 +14,7 @@ from tests.unit.test_final_brief import fixture as brief_fixture
 from tests.unit.test_research_dialogue_execution import fixture, runtime_record
 
 
-@pytest.mark.parametrize("reader_version", ["v0.1", "v0.2"])
+@pytest.mark.parametrize("reader_version", ["v0.1", "v0.2", "v0.3"])
 def test_bound_research_context_reaches_real_composer_and_fidelity_without_extra_calls(
     monkeypatch, reader_version
 ):

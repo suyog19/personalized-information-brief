@@ -41,6 +41,7 @@ READER_FIDELITY_VERSION: Final = "brief-fidelity-v0.15"
 READER_COMPOSITION_VERSIONS: Final = {
     "v0.1": (READER_COMPOSER_PROMPT, READER_FIDELITY_VERSION),
     "v0.2": ("brief-composition-v0.14", "brief-fidelity-v0.16"),
+    "v0.3": ("brief-composition-v0.15", "brief-fidelity-v0.16"),
 }
 
 
@@ -328,6 +329,7 @@ class BriefComposition(Contract):
         "brief-composition-v0.12",
         "brief-composition-v0.13",
         "brief-composition-v0.14",
+        "brief-composition-v0.15",
     ] = COMPOSER_PROMPT
     schema_version: Literal[
         "final-brief-content-v0.1",
