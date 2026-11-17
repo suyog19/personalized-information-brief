@@ -79,6 +79,15 @@ adds no model call. They do not hardcode production decisions or establish LLM
 semantic quality. Existing privacy, source-policy, financial and review suites
 remain required and unchanged in their enforcement.
 
+The accepted decision text adds 1,011 UTF-8 bytes. Runtime's unchanged
+conservative quote therefore reserves more tokens when usage is unknown;
+an unchanged real allowance can accommodate less subsequent work. The existing
+PostgreSQL optional-directory replay fixture crossed its synthetic token limit.
+Its initial test allowance now includes exactly that byte difference, with an
+assertion preserving its previous headroom. Production limits, quote accounting,
+model/tool counts and financial safeguards are unchanged. The original fixture
+passes on remote main, fails before this test adjustment, and passes afterward.
+
 Verification commands/results and the latest-head hosted Foundation status are
 recorded in the implementation PR. No paid LLM call, live source acquisition,
 PIB research execution, deployment or merge is part of this integration task.
