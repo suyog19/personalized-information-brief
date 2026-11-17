@@ -504,7 +504,7 @@ def test_private_posix_artifacts_and_existing_files_are_owner_only(tmp_path, mon
 
 @pytest.mark.skipif(os.name != "nt", reason="Native Windows DACL protection")
 def test_private_windows_acl_removes_explicit_foreign_grants(tmp_path):
-    output = tool.private_directory(tmp_path / "private 'quoted' folder")
+    output = tool.private_directory(tmp_path / "private '__RECURSIVE__' folder")
     old = output / "existing.json"
     old.write_text('{"preserved": true}', encoding="utf8")
     before = old.read_bytes(), old.stat().st_mtime_ns

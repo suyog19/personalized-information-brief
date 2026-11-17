@@ -137,8 +137,8 @@ $acl.AddAccessRule($rule)
 $item.SetAccessControl($acl)
 }
 """
-        script = script.replace("__PRIVATE_PATH__", str(path).replace("'", "''")).replace(
-            "__RECURSIVE__", "$true" if recursive else "$false"
+        script = script.replace("__RECURSIVE__", "$true" if recursive else "$false").replace(
+            "__PRIVATE_PATH__", str(path).replace("'", "''")
         )
         subprocess.run(
             [
@@ -977,7 +977,8 @@ def prepare(
 
 def prepare_task(output: Path, task: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
     folder = output / task["key"]
-    private_directory(folder)
+    # The campaign root already hardened existing children; new ones inherit it.
+    folder.mkdir(mode=0o700, exist_ok=True)
     retain(folder / "context.json", context)
     if task["status"] == "PREPARED":
         payload = build_request(task["level"], context)
