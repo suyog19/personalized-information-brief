@@ -535,6 +535,36 @@ def test_a_judge_score_cannot_override_mechanical_failure(tmp_path, monkeypatch)
     assert all(score == 5 for score in row["metric_scores"].values())
 
 
+def test_mocked_judge_preserves_numeric_na_and_insufficient_scores_at_both_levels(
+    tmp_path, monkeypatch
+):
+    tool.prepare(tmp_path, [capture()], [bundle()])
+    monkeypatch.setenv("OPENAI_API_KEY", "synthetic-key")
+    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+
+    def respond(request):
+        value = provider_response(json.loads(request.content))
+        judgment = json.loads(value["output"][0]["content"][0]["text"])
+        scores = [4, "N/A", tool.UNKNOWN, 5]
+        for entry, score in zip(judgment["metrics"].values(), scores, strict=False):
+            entry["score"] = score
+        value["output"][0]["content"][0]["text"] = json.dumps(judgment)
+        return httpx.Response(200, json=value)
+
+    tool.execute(
+        tmp_path,
+        prices(),
+        Decimal("10"),
+        "synthetic-unpaid",
+        transport=httpx.MockTransport(respond),
+    )
+    rows = tool.read(tmp_path / "results.json")
+    for row in rows:
+        scores = row["metric_scores"].values()
+        assert row["status"] == "JUDGED"
+        assert 4 in scores and "N/A" in scores and tool.UNKNOWN in scores
+
+
 def test_comparison_preserves_missing_cases_regressions_and_protocol(tmp_path):
     baseline, candidate = tmp_path / "baseline", tmp_path / "candidate"
     tool.prepare(baseline, [capture(), capture(identity="call-2", step=1)], [], "decision")
