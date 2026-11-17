@@ -57,8 +57,9 @@ def compose(input, content, mappings=(), *, review=ACCEPT, pin="v0.2", **kwargs)
     return result, model
 
 
+@pytest.mark.parametrize("pin", ["v0.2", "v0.3"])
 @pytest.mark.parametrize("mode", ["empty", "partial", "all", "identity"])
-def test_optional_map_preserves_all_original_qualifications(mode):
+def test_optional_map_preserves_all_original_qualifications(mode, pin):
     input, content = qualified_case()
     mappings = []
     count = {"empty": 0, "partial": 1, "all": 4, "identity": 4}[mode]
@@ -73,9 +74,13 @@ def test_optional_map_preserves_all_original_qualifications(mode):
                 "limitations": tuple(rendered if t == original else t for t in content.limitations)
             }
         )
-    result, model = compose(input, content, tuple(mappings))
+    result, model = compose(input, content, tuple(mappings), pin=pin)
     assert validate_composition(input, result) == content
-    assert result.prompt_version == model.requests[0].prompt_version == "brief-composition-v0.14"
+    assert (
+        result.prompt_version
+        == model.requests[0].prompt_version
+        == ("brief-composition-v0.14" if pin == "v0.2" else "brief-composition-v0.15")
+    )
     assert result.fidelity_version == model.requests[1].prompt_version == "brief-fidelity-v0.16"
     assert (
         result.schema_version
@@ -240,7 +245,7 @@ def test_cross_version_tuple_is_not_publication_authority(field, value):
         validate_composition(input, changed)
 
 
-@pytest.mark.parametrize("pin", ["v0.1", "v0.2"])
+@pytest.mark.parametrize("pin", ["v0.1", "v0.2", "v0.3"])
 def test_exact_admission_pin_and_new_default(pin):
     _, launch, *_ = service_fixture()
     start = launch.start.model_copy(
@@ -262,7 +267,7 @@ def test_exact_admission_pin_and_new_default(pin):
             },
         }
     )
-    assert research_capability_snapshot()["versions"]["brief-reader-composition"] == "v0.2"
+    assert research_capability_snapshot()["versions"]["brief-reader-composition"] == "v0.3"
     assert component_versions(start)["brief-reader-composition"] == pin
     for bad in ("v9", None, ["v0.2"]):
         snapshot = research_capability_snapshot()
@@ -273,12 +278,12 @@ def test_exact_admission_pin_and_new_default(pin):
                     update={"input": {**start.input, "research_capabilities": snapshot}}
                 )
             )
-    if pin == "v0.2":
+    if pin in {"v0.2", "v0.3"}:
         with pytest.raises(PortError):
             component_versions(start.model_copy(update={"versions": launch.start.versions}))
 
 
-@pytest.mark.parametrize("pin", ["v0.1", "v0.2"])
+@pytest.mark.parametrize("pin", ["v0.1", "v0.2", "v0.3"])
 def test_personal_guidance_binding_remains_exact(pin):
     input, content = qualified_case()
     result, model = compose(input, content, pin=pin, presentation_guidance=guidance())

@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from pydantic import ValidationError
 
+from pib.agents.brief_composition_instructions import READER_COMPOSITION_INSTRUCTIONS_V03
 from pib.agents.brief_presentation import (
     READER_FIDELITY_GUIDANCE,
     READER_FIDELITY_GUIDANCE_V02,
@@ -507,7 +508,10 @@ qualification makes communication ineligible, independent fidelity must withhold
             compose_prompt, fidelity_version = READER_COMPOSITION_VERSIONS[
                 self.reader_composition_version
             ]
-            composition_instructions += READER_GUIDANCE
+            if self.reader_composition_version == "v0.3":
+                composition_instructions = READER_COMPOSITION_INSTRUCTIONS_V03
+            else:
+                composition_instructions += READER_GUIDANCE
         for revision in range(self.max_attempts):
             qualification_renderings: tuple[QualificationRendering, ...] = ()
             ref = f"{operation_ref}:compose:{revision}"
@@ -662,7 +666,7 @@ Objections may cite exact qualification_ref identifiers as well as original evid
                             READER_GUIDANCE
                             + (
                                 READER_FIDELITY_GUIDANCE_V02
-                                if self.reader_composition_version == "v0.2"
+                                if self.reader_composition_version in {"v0.2", "v0.3"}
                                 else READER_FIDELITY_GUIDANCE
                             )
                             if reader_enabled

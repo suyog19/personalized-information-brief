@@ -31,7 +31,7 @@ def research_capability_snapshot(
     evidence_isolation: bool = True,
     source_access: bool = True,
     reader_composition: bool = True,
-    reader_composition_version: Literal["v0.1", "v0.2"] = "v0.2",
+    reader_composition_version: Literal["v0.1", "v0.2", "v0.3"] = "v0.3",
 ) -> dict[str, JsonValue]:
     """Supported optional contracts for new admissions; not another enable switch.
 
@@ -131,7 +131,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 not isinstance(pinned_versions["brief-reader-composition"], str)
                 or pinned_versions["brief-reader-composition"] not in READER_COMPOSITION_VERSIONS
                 or (
-                    pinned_versions["brief-reader-composition"] == "v0.2"
+                    pinned_versions["brief-reader-composition"] in {"v0.2", "v0.3"}
                     and admitted.enable_brief_composition
                     and result.get("brief-qualification-rendering") != "v0.1"
                 )

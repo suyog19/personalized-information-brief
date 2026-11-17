@@ -33,7 +33,7 @@ pytestmark = pytest.mark.skipif(
 
 
 @pytest.mark.parametrize("change", ["valid", "consent", "generation", "binding"])
-@pytest.mark.parametrize("reader_version", ["v0.1", "v0.2"])
+@pytest.mark.parametrize("reader_version", ["v0.1", "v0.2", "v0.3"])
 def test_current_binding_required_even_for_self_consistent_forged_review(change, reader_version):
     async def exercise():
         values, sessions, launch, canonical, context, state, knowledge = await personal_fixture(
@@ -141,6 +141,17 @@ def test_current_binding_required_even_for_self_consistent_forged_review(change,
     [
         ("v0.1", "v0.1"),
         ("v0.2", "v0.2"),
+        ("v0.3", "v0.3"),
+        ("v0.3", "v0.2"),
+        ("v0.2", "v0.3"),
+        ("v0.1", "v0.3"),
+        ("v0.3", "v0.1"),
+        (None, "v0.3"),
+        ("v0.3", None),
+        ("v0.3", "v0.3-bad-review"),
+        ("v0.3", "v0.3-bad-fidelity"),
+        ("v0.3", "v0.3-bad-schema"),
+        ("v0.3", "v0.3-withheld-bad-review"),
         ("v0.1", "v0.2"),
         ("v0.2", "v0.1"),
         (None, "v0.2"),
