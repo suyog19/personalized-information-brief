@@ -372,7 +372,7 @@ def decision_context(request: Any, output: Any) -> dict[str, Any]:
         raise ValueError("request and actual output must be JSON objects")
     inp = request.get("input")
     inp = json.loads(inp) if isinstance(inp, str) else inp
-    if not isinstance(inp, dict) or not isinstance(inp.get("intent"), dict):
+    if not isinstance(inp, dict) or not has_question(inp.get("intent")):
         raise ValueError("original input with accepted intent is required")
     if set(inp) - DECISION_FIELDS:
         raise ValueError("unknown input fields; refuse possible future-context leakage")
@@ -393,6 +393,19 @@ def decision_context(request: Any, output: Any) -> dict[str, Any]:
     }
 
 
+def has_question(value: Any) -> bool:
+    """A canonical identity alone is not the accepted information need."""
+    if not isinstance(value, dict):
+        return False
+    body = value.get("semantic_payload", value)
+    if not isinstance(body, dict):
+        return False
+    question = body.get("goal") or body.get("exact_question") or body.get("question")
+    if isinstance(question, dict):
+        question = question.get("text")
+    return isinstance(question, str) and bool(question.strip())
+
+
 def result_context(bundle: Any) -> tuple[dict[str, Any], list[str]]:
     if not isinstance(bundle, dict):
         return {
@@ -409,8 +422,8 @@ def result_context(bundle: Any) -> tuple[dict[str, Any], list[str]]:
         missing.append("retained research_output.outcome")
     elif not isinstance(research_output.get("assessments"), list):
         missing.append("retained research_output.assessments")
-    if not isinstance(bundle.get("accepted_need"), dict):
-        missing.append("accepted_need object")
+    if not has_question(bundle.get("accepted_need")):
+        missing.append("full accepted question; a canonical reference alone is insufficient")
     for key in ("observations", "history"):
         if key not in missing and not isinstance(bundle.get(key), list):
             missing.append(key + " list")
@@ -656,6 +669,33 @@ def retained_bundles(path: Path) -> list[dict[str, Any]]:
             r["body"] for r in data.get("research_observations", []) if r.get("run_ref") == target
         ]
         observations = [json.loads(o) if isinstance(o, str) else o for o in observations]
+        admitted_intent = admission.get("admission", {}).get("intent") or {}
+        accepted_need = admitted_intent if has_question(admitted_intent) else None
+        accepted_need_source = "complete accepted question in admission"
+        if accepted_need is None:
+            matches = []
+            for row in data.get("canonical_versions", []):
+                body = row.get("body", {})
+                body = json.loads(body) if isinstance(body, str) else body
+                if not isinstance(body, dict):
+                    continue
+                if (
+                    admission.get("owner_scope")
+                    and admission.get("conversation_id")
+                    and admitted_intent.get("canonical_ref")
+                    and type(admitted_intent.get("canonical_version")) is int
+                    and row.get("owner_scope") == admission.get("owner_scope")
+                    and row.get("conversation_id") == admission.get("conversation_id")
+                    and body.get("conversation_id") == row.get("conversation_id")
+                    and row.get("version") == admitted_intent.get("canonical_version")
+                    and body.get("version") == row.get("version")
+                    and body.get("canonical_ref") == admitted_intent.get("canonical_ref")
+                    and has_question(body)
+                ):
+                    matches.append(body)
+            if len(matches) == 1:
+                accepted_need = matches[0]
+            accepted_need_source = "exact owner/conversation/ref/version retained canonical"
         history = state.get("history")
         history_source = "retained runtime action history"
         if history is None:
@@ -677,7 +717,7 @@ def retained_bundles(path: Path) -> list[dict[str, Any]]:
         bundle = {
             "case_id": source.parent.name,
             "run_ref": target,
-            "accepted_need": admission.get("admission", {}).get("intent"),
+            "accepted_need": accepted_need,
             "research_output": completion.get("proposal"),
             "observations": observations,
             "history": history,
@@ -690,6 +730,7 @@ def retained_bundles(path: Path) -> list[dict[str, Any]]:
             "provenance": {
                 "retained_artifact_sha256": digest(source.read_bytes()),
                 "history_source": history_source,
+                "accepted_need_source": accepted_need_source,
                 "extraction": (
                     "Selected-run admission, proposal, observations and action history; "
                     "no Composer or reviewer output."

@@ -53,6 +53,11 @@ investigations remain insufficient. The
 two historical journeys need separately supplied bundles because their artifacts
 have a different retained layout; the adapter does not reconstruct them.
 
+The admitted canonical reference is resolved to the exact retained canonical body,
+matching owner, conversation, reference and version. A bare canonical reference,
+missing body or ambiguous match is insufficient for whole-result judging. The
+accepted question is never inferred from the researcher's own claims or gaps.
+
 Alternatively, `--research-artifacts` accepts a JSON object/list or directory of
 explicit bundles with:
 
@@ -60,7 +65,7 @@ explicit bundles with:
 {
   "case_id": "your-stable-scenario",
   "run_ref": "the-original-research-run",
-  "accepted_need": {"original": "accepted intent object"},
+  "accepted_need": {"semantic_payload": {"goal": {"text": "The original accepted question"}}},
   "research_output": {
     "outcome": {"original": "complete retained research outcome"},
     "assessments": []

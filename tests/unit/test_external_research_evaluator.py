@@ -637,6 +637,77 @@ def test_empty_result_object_is_not_authentic_result_material():
     assert "retained research_output.outcome" in tool.result_context(data)[1]
 
 
+def test_bare_canonical_reference_cannot_prepare_a_whole_result_judge(tmp_path):
+    data = bundle()
+    data["accepted_need"] = {"canonical_ref": "intent:original", "canonical_version": 1}
+    context, missing = tool.result_context(data)
+    assert any("full accepted question" in reason for reason in missing)
+    tasks = tool.prepare(tmp_path, [], [data], "research")
+    assert tasks[0]["status"] == tool.UNKNOWN
+    assert not list(tmp_path.glob("*/judge-request.json"))
+    assert tool.resolve(context, "#/research/accepted_need/canonical_ref") == "intent:original"
+
+
+@pytest.mark.parametrize(
+    "mismatch",
+    [None, "owner", "conversation", "reference", "version", "ambiguous", "missing_binding"],
+)
+def test_canonical_resolution_requires_exact_retained_original(tmp_path, mismatch):
+    case = tmp_path / "cases/example"
+    case.mkdir(parents=True)
+    (case / "outcome.json").write_text(json.dumps({"run": "wanted"}), encoding="utf-8")
+    canonical = {
+        "canonical_ref": "intent:original",
+        "version": 1,
+        "conversation_id": "conversation:original",
+        "semantic_payload": {"goal": {"text": "The accepted question, not the result's claim."}},
+    }
+    row = {
+        "owner_scope": "original-owner",
+        "conversation_id": "conversation:original",
+        "version": 1,
+        "body": canonical,
+    }
+    data = {
+        "research_runs": [
+            {
+                "run_ref": "wanted",
+                "owner_scope": "original-owner",
+                "conversation_id": "conversation:original",
+                "admission": {
+                    "intent": {"canonical_ref": "intent:original", "canonical_version": 1}
+                },
+            }
+        ],
+        "research_completions": [
+            {"run_ref": "wanted", "body": {"proposal": bundle()["research_output"]}}
+        ],
+        "research_events": [{"run_ref": "wanted", "body": {"kind": "research.inspect"}}],
+        "canonical_versions": [row],
+    }
+    if mismatch == "owner":
+        row["owner_scope"] = "foreign-owner"
+    elif mismatch == "conversation":
+        row["conversation_id"] = "conversation:foreign"
+    elif mismatch == "reference":
+        canonical["canonical_ref"] = "intent:other"
+    elif mismatch == "version":
+        row["version"] = 2
+    elif mismatch == "ambiguous":
+        data["canonical_versions"].append(copy.deepcopy(row))
+    elif mismatch == "missing_binding":
+        row.pop("owner_scope")
+        data["research_runs"][0].pop("owner_scope")
+    (case / "retained-records.json").write_text(json.dumps(data), encoding="utf-8")
+    result = tool.retained_bundles(tmp_path)[0]
+    if mismatch is None:
+        assert result["accepted_need"] == canonical
+        assert not tool.result_context(result)[1]
+    else:
+        assert result["accepted_need"] is None
+        assert any("accepted" in reason for reason in tool.result_context(result)[1])
+
+
 def test_retained_action_events_supply_history_when_wrapper_state_is_not_exported(tmp_path):
     case = tmp_path / "cases/example"
     case.mkdir(parents=True)
