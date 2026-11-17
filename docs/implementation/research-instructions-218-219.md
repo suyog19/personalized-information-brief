@@ -24,9 +24,16 @@ and outside Git. No #220/#221 candidate is included.
 | Synthesis prompt | v0.15 | v0.15 | Unchanged |
 | Decision schema / independent review | v0.7 / v0.2 | v0.7 / v0.2 | Unchanged |
 
+Original strategy SHA-256:
+`b8da3fc3a5ff4c30f90469e127b5e412fc408503baf1f8a7fd25779f1068c215`.
+Original inspection SHA-256:
+`67a79ae2c46c805f24a9ccd12cd4c41ab1888d92c2dd2a466e3236e1889f5b04`.
+The source diff retains both original bodies in `SKILLS_V01` and shows the
+accepted replacements in `_UPDATED_SKILLS`.
+
 Strategy copies accepted #218 Candidate 2 plus the original safeguard restored
-exactly once: ?Compare inspected windows, history and actual gap closure before
-another fetch.? Inspection copies accepted #219 Candidate 2 byte for byte,
+exactly once: "Compare inspected windows, history and actual gap closure before
+another fetch." Inspection copies accepted #219 Candidate 2 byte for byte,
 including its PDF `Page N` and page-local-offset exception. Their skill-list
 positions, names and inclusion stay fixed; discovery, evidence, synthesis and
 knowledge guidance retain the original definitions. Conditional feedback, PDF,
