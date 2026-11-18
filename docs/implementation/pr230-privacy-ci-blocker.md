@@ -77,3 +77,9 @@ traceability (38 existing warnings). The forced-collision fixture moved from
 `FAILED / RESEARCH_PRIVATE_OUTPUT_DENIED` to `COMPLETED` with 12 scripted model
 calls. It is deterministic control-path evidence only. Hosted exact-head results
 and real Dapr collision/deny coverage are recorded in the PR after CI completes.
+
+Onboarding run [44311722721](https://github.com/suyog19/personalized-information-brief/actions/runs/44311722721)
+correctly flagged the newly added header-only PEM rejection fixture at `71193bd`.
+It contains no key body. An exact path/match/complete-line SHA256 review entry uses
+the existing non-secret-fixture mechanism; scanner rules and all other matches
+remain enforced. This first failure is preserved; new-head checks run normally.

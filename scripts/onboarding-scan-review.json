@@ -123,6 +123,13 @@
   },
   "non_secret_patterns": [
     {
+      "path": "tests/unit/test_research_output_privacy_metadata.py",
+      "label": "private key material",
+      "match_sha256": "3021d90eb9437b2d8f30e8363695c4418b5e5f1870801b5c317e9398ee0f572d",
+      "line_sha256": "c30c2da8b083424e3686c467adc5d3089a930e67c1830b97bc646d588e869556",
+      "reason": "Header-only Research output rejection fixture; no key body or private key. Exact path, matched header and complete line are pinned; every other scanner match remains active."
+    },
+    {
       "path": "tests/unit/test_user_knowledge_technical_privacy.py",
       "label": "private key material",
       "match_sha256": "3021d90eb9437b2d8f30e8363695c4418b5e5f1870801b5c317e9398ee0f572d",
