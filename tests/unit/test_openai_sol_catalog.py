@@ -51,7 +51,9 @@ def test_versioned_catalog_exposes_exact_three_openai_models_with_valid_rates():
     assert MODELS_BY_PROVIDER["openai"] == OPENAI_SOL_MODELS
     assert SUPPORTED_MODELS == OPENAI_SOL_MODELS
     assert set(STANDARD_TOKEN_PRICES["openai"]) == set(OPENAI_SOL_MODELS)
-    assert all(STANDARD_TOKEN_PRICES["openai"][name] == STANDARD_FLOOR for name in OPENAI_SOL_MODELS)
+    assert all(
+        STANDARD_TOKEN_PRICES["openai"][name] == STANDARD_FLOOR for name in OPENAI_SOL_MODELS
+    )
     assert MODELS_BY_PROVIDER["anthropic"] == ("claude-sonnet-5-5", "claude-opus-5-5")
     for name in ADDED_MODELS:
         assert supported_model("openai", name)
@@ -62,14 +64,14 @@ def test_versioned_catalog_exposes_exact_three_openai_models_with_valid_rates():
 
 @pytest.mark.parametrize("name", ADDED_MODELS)
 def test_admin_provider_patch_accepts_new_models_but_not_cross_provider(name):
-    patch = ProviderConfigurationBatch.model_validate({
-        "updates": [{"provider": "openai", "expected_version": 2, "model_id": name}]
-    })
+    patch = ProviderConfigurationBatch.model_validate(
+        {"updates": [{"provider": "openai", "expected_version": 2, "model_id": name}]}
+    )
     assert patch.updates[0].model_id == name
     with pytest.raises(ValidationError):
-        ProviderConfigurationBatch.model_validate({
-            "updates": [{"provider": "anthropic", "expected_version": 2, "model_id": name}]
-        })
+        ProviderConfigurationBatch.model_validate(
+            {"updates": [{"provider": "anthropic", "expected_version": 2, "model_id": name}]}
+        )
 
 
 @pytest.mark.parametrize("name", ADDED_MODELS)
