@@ -57,14 +57,50 @@ def fixture(*, closed=False, assessment="PARTIAL"):
         data["outcome"]["findings"] = []
         data["briefing"]["findings"] = []
         data["assessments"] = []
+        observations = ()
     history = [ResearchHistoryItem(action_ref="step:1", action="finish", summary=GAP)]
     if closed:
+        claim = "The fictional system's current designation is supported experimental use."
+        later = observations[0].model_copy(
+            update={
+                "observation_ref": "source:later",
+                "tool_operation_ref": "inspect:later",
+                "source_url": "https://example.org/current-designation",
+                "excerpt": claim,
+                "content_sha256": hashlib.sha256(claim.encode()).hexdigest(),
+            }
+        )
+        observations = (*observations, later)
+        data["assessments"].append(
+            {
+                **data["assessments"][0],
+                "assessment_ref": "assessment:later",
+                "observation_ref": later.observation_ref,
+                "claim": claim,
+                "supporting_excerpt": claim,
+            }
+        )
+        data["outcome"]["findings"].append(
+            {
+                "finding_ref": "finding:later",
+                "claim": claim,
+                "assessment_refs": ["assessment:later"],
+                "uncertainty": None,
+            }
+        )
+        data["briefing"]["findings"].append(
+            {
+                "finding_ref": "finding:later",
+                "text": claim,
+                "citation_observation_refs": [later.observation_ref],
+            }
+        )
         history.append(
             ResearchHistoryItem(
                 action_ref="step:2",
                 action="inspect",
                 summary="Later inspected support establishes the requested designation.",
-                observation_refs=(observations[0].observation_ref,),
+                observation_refs=(later.observation_ref,),
             )
         )
     value = context(observations=observations, history=tuple(history))
@@ -111,7 +147,10 @@ def test_typed_contradiction_is_refused_without_relabeling_or_retry():
 
 
 def test_hidden_semantic_gap_requires_independent_review_and_still_withholds():
-    value, output = fixture(closed=True)
+    value, output = fixture()
+    output["outcome"].update(
+        assessment="SUFFICIENT", stop_reason="EVIDENCE_SUFFICIENT", unmet_requirements=[]
+    )
     proposal = run(ResearchAgent(model=Model(output)).propose(value, operation_ref="synthesis"))
     audit = audit_fixture(proposal, value.observations)
     audit["requirements"].append(
