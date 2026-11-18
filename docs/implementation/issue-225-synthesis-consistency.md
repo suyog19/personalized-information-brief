@@ -68,3 +68,11 @@ passes all 330 source files. Full test and exact-head hosted Foundation/Onboardi
 results are recorded in the PR. Four current traceability mapping hashes are
 reconciled for updated active-version assertions; no historical execution receipt,
 coverage state, rubric or acceptance is changed.
+
+The PostgreSQL optional-directory replay fixture uses unknown scripted usage and
+therefore charges the full conservative input-byte quote. Its existing instruction
+growth adjustment now includes exactly the added synthesis supplement bytes as
+well as the earlier decision delta; the original headroom assertion remains.
+Production allowances and accounting are unchanged. Both outage variants pass
+against an independently created disposable PostgreSQL 17 container. The initial
+hosted failure and subsequent correction remain visible in PR history.
