@@ -1,0 +1,83 @@
+// Response shapes of EXISTING PIB endpoints (duplicated as types only; nothing is imported from web/).
+export type User = { userId?: string; emailId: string; status: string; roles: string[] }
+export type Session = { accessToken: string; user: User }
+export type Question = { id: string; text: string; options: { id: string; label: string }[]; allow_text: boolean; allow_skip: boolean; multiple: boolean }
+export type Tracking = {
+  id: string; state: 'working' | 'needs_input' | 'saved' | 'error'; question?: Question
+  title?: string; description?: string; summary?: string; frequency_label?: string; etag?: string
+  details?: { key: string; label: string; value: string }[]; unresolved_information?: string[]
+}
+export type Answer = { question_id: string; message?: string; option_id?: string; option_ids?: string[]; skip?: boolean }
+export type Capabilities = { research_workbench: boolean; provider_administration?: boolean; llm_execution_trace?: boolean; execution_issue?: string | null }
+
+export type Observation = {
+  snapshot?: { kind: string; release_sha256: string; version_id: string }; observation_ref: string; source_url: string
+  source_title?: string | null; retrieved_at: string; excerpt?: string | null; attribution_notice?: string | null
+  license_url?: string | null; source_mapping_url?: string | null; acquisition_origin?: 'INDEPENDENT_ORIGINAL' | 'CONTROLLED_FIXTURE' | null
+}
+export type RunEvent = { sequence: number; event_ref: string; occurred_at: string; actor: string; kind: string; summary: string; data: Record<string, unknown> }
+export type Usage = {
+  cost_usd: number; reserved_cost_usd: number; model_calls: number; tool_calls: number; input_tokens: number; output_tokens: number
+  programme_actual_cost_usd?: number; programme_unresolved_cost_usd?: number; programme_unsettled_operation_count?: number
+}
+export type Evaluation = {
+  verdict: string; summary?: string; caveats?: string[]; criteria_version: string; evaluated_at: string
+  issues: { severity: 'CRITICAL' | 'MATERIAL' | 'CAVEAT'; message: string; finding_refs: string[]; observation_refs: string[] }[]
+  checkpoints: { name: string; status: string; summary: string; observation_refs: string[] }[]
+}
+export type Composition = {
+  composer_version: string; prompt_version: string; schema_version: string; fidelity_version: string; disposition: string
+  attempts: { attempt: number; operation_ref: string; provider?: string | null; model?: string | null; withholding_reason?: string | null
+    fidelity?: { review_ref: string; version: string; reviewed_at: string; verdict: string; summary: string; objections: { severity: string; category: string; message: string; context_refs?: string[] }[] } | null }[]
+}
+export type ResearchView = {
+  run_id: string; status: 'QUEUED' | 'RUNNING' | 'COMPLETED' | 'FAILED' | 'CANCELLED' | 'SUPERSEDED' | 'REVOKED'
+  canonical_ref: string; canonical_version: number; retention_until?: string | null
+  source_binding?: { mode: 'LIVE' | 'SNAPSHOT'; release_sha256: string | null }
+  scheduled?: boolean; rerun_eligible?: boolean; demo_again_eligible?: boolean; rerun_of?: string | null
+  waiting_for_authority?: boolean; error?: string | null
+  final_brief_status?: 'PUBLISHED' | 'WITHHELD' | 'NOT_COMPOSED'; publication_stopped_at?: 'ATTENTION'
+  knowledge_commit?: 'COMMITTED' | 'CONFLICT' | 'WITHHELD' | null
+  usage: Usage
+  outcome?: { assessment: 'SUFFICIENT' | 'PARTIAL' | 'INCONCLUSIVE'; stop_reason: string; findings: { finding_ref: string; claim: string; uncertainty?: string | null }[]; unmet_requirements: string[]; limitations: string[] } | null
+  briefing?: { title: string; summary: string; findings: { finding_ref: string; text: string; citation_observation_refs: string[] }[]; limitations: string[]; observed_through: string } | null
+  observations: Observation[]
+  evaluation?: Evaluation | null
+  publication: { eligible: boolean; disposition: 'NOT_EVALUATED' | 'PUBLISHED' | 'WITHHELD'; reason: string }
+  composition?: Composition | null
+  final_publications?: { brief_id: string; title: string; published_at: string; need_version: number; current_need: boolean }[]
+  events: RunEvent[]
+}
+export type ResearchAvailability = { available: boolean; run: ResearchView | null; briefs_available?: boolean; source_selection?: boolean }
+
+export type BriefHeader = { brief_id: string; title: string; published_at: string; evidence_cutoff: string; retention_until: string; need_version: number; current_need: boolean; assessment: 'SUFFICIENT' | 'PARTIAL' | 'INCONCLUSIVE' }
+type Block = { text: string; finding_refs: string[] }
+export type FinalBrief = BriefHeader & {
+  feedback_available?: boolean
+  content: { title: string; summary: Block; explanation: Block[]; findings: { finding_ref: string; text: string; citation_observation_refs: string[] }[]; uncertainties: string[]; limitations: string[]; unresolved_requirements: string[] }
+  sources: { snapshot?: { kind: string; release_sha256: string }; observation_ref: string; source_url: string; source_title?: string | null; retrieved_at: string; attribution_notice?: string | null; license_url?: string | null; source_mapping_url?: string | null }[]
+}
+export type BriefPage = { briefs: BriefHeader[]; next_cursor: string | null }
+
+type Meaning = { text: string }
+export type Workbench = {
+  tracking_id: string; research_status: string; research?: ResearchView | null
+  canonical: { canonical_ref: string; version: number; semantic_payload: { goal?: Meaning | null; subjects: Meaning[]; requirements: { meaning: Meaning; strength: string; polarity: string }[]; unresolved_items: { item_ref: string; target: string; reason: string }[]; lifecycle: string } }
+}
+export type MonitoringView = {
+  operator_enabled?: boolean; status: string; reason: string; next_investigation: string | null; next_cursor?: string | null
+  history: { investigation_id: string; due_at: string; status: string; decision: string; brief_ids: string[] }[]
+}
+
+// Admin trace listing (admin + llm_execution_trace capability only).
+export type TraceEvent = {
+  id: number; attempt: number; trace_id: string; runtime_run_ref: string; research_run_ref?: string | null; tracking_ref?: string | null
+  operation_ref: string; prompt_version: string; execution_kind?: string
+  event: { event: string; at: string; capture_status?: string; provider?: string; model?: string; status?: string; usage?: Record<string, unknown>; provider_usage?: Record<string, unknown>; settled_accounting_usd?: number | null; [k: string]: unknown }
+}
+export type TraceListing = {
+  items: TraceEvent[]; next: string | null; settings: { enabled: boolean; version: number }
+  gaps?: { runtime_run_ref: string; operation_ref: string; status: string }[]; more_gaps?: boolean
+  completeness?: string; capture_failure_count?: number; totals?: Record<string, number | null>
+  financial?: { summary: Record<string, number | null>; more_operations: boolean }
+}

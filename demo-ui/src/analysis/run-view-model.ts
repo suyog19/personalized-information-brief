@@ -1,0 +1,143 @@
+import type { ResearchView, RunEvent } from '../types'
+import { UNKNOWN, num, usd } from './formatters'
+
+export type StageId = 'intent' | 'research' | 'review' | 'attention' | 'composer' | 'fidelity' | 'publication'
+export type StageStatus = 'COMPLETED' | 'WITHHELD' | 'FAILED' | 'IN_PROGRESS' | 'CANCELLED' | 'NOT_ENABLED' | 'NOT_REACHED' | 'NOT_OBSERVED' | 'NOT_EXPOSED'
+export type Stage = { id: StageId; label: string; status: StageStatus; detail: string }
+
+export const STATUS_LABEL: Record<StageStatus, string> = {
+  COMPLETED: 'Completed', WITHHELD: 'Withheld', FAILED: 'Failed', IN_PROGRESS: 'In progress', CANCELLED: 'Cancelled',
+  NOT_ENABLED: 'Not observed / not enabled', NOT_REACHED: 'Not reached', NOT_OBSERVED: 'Not observed',
+  NOT_EXPOSED: 'Detail not available to this account',
+}
+export const active = (run: ResearchView) => run.status === 'QUEUED' || run.status === 'RUNNING'
+
+// Recorded event actors map to a stage only when the actor names one. Anything else stays unclassified.
+const ACTOR_STAGE: Record<string, StageId> = {
+  researcher: 'research', tool: 'research', evaluator: 'review', attention: 'attention',
+  composer: 'composer', fidelity: 'fidelity', publication: 'publication',
+}
+export const stageOfActor = (actor: string): StageId | null => ACTOR_STAGE[actor.toLowerCase()] ?? null
+
+export function orderedEvents(run: ResearchView): RunEvent[] {
+  return run.events.map((event, index) => ({ event, index }))
+    .sort((a, b) => a.event.sequence - b.event.sequence || a.event.occurred_at.localeCompare(b.event.occurred_at) || a.index - b.index)
+    .map(item => item.event)
+}
+
+// The owner-facing /research view is deliberately reduced: events, the independent evaluation, the composition
+// receipt and source excerpts are only populated for Research Workbench reads. With detail=false those
+// stages are NOT_EXPOSED, which is different from "nothing was recorded" and must never be reported as absence.
+export function deriveStages(run: ResearchView, detail = true): Stage[] {
+  const running = active(run)
+  const researchDone = !!run.outcome
+  const lastAttempt = run.composition?.attempts.at(-1)
+  const attentionSeen = run.events.some(e => e.actor.toLowerCase() === 'attention')
+  const stages: Stage[] = []
+  const add = (id: StageId, label: string, status: StageStatus, detail: string) => stages.push({ id, label, status, detail })
+
+  add('intent', 'Intent', run.canonical_ref ? 'COMPLETED' : 'NOT_OBSERVED',
+    run.canonical_ref ? `Accepted intent version ${run.canonical_version} bound to this run` : 'No accepted intent recorded on this run')
+
+  if (running) add('research', 'Research', 'IN_PROGRESS', run.status === 'QUEUED' ? 'Queued' : 'Running')
+  else if (researchDone) add('research', 'Research', 'COMPLETED', `Assessment ${run.outcome!.assessment}; stop reason ${run.outcome!.stop_reason}`)
+  else if (!detail && run.status === 'COMPLETED') add('research', 'Research', 'NOT_EXPOSED', 'The run finished, but its outcome is not included in the view available to this account for results that were not published')
+  else if (run.status === 'FAILED') add('research', 'Research', 'FAILED', run.error || 'Technical failure; no research outcome recorded')
+  else if (run.status === 'CANCELLED') add('research', 'Research', 'CANCELLED', 'Cancelled before an outcome was recorded')
+  else add('research', 'Research', 'NOT_OBSERVED', `Run status ${run.status}; no outcome recorded`)
+
+  if (run.evaluation) add('review', 'Independent review', 'COMPLETED', `Reviewer verdict ${run.evaluation.verdict} (criteria ${run.evaluation.criteria_version})`)
+  else if (!detail) add('review', 'Independent review', 'NOT_EXPOSED', 'The evaluation record is not included in the view available to this account')
+  else if (running || run.status === 'FAILED' || run.status === 'CANCELLED') add('review', 'Independent review', 'NOT_REACHED', 'No review recorded')
+  else add('review', 'Independent review', 'NOT_OBSERVED', 'Run ended without a recorded review')
+
+  if (run.publication_stopped_at === 'ATTENTION') add('attention', 'Attention', 'WITHHELD', 'Publication stopped at Attention')
+  else if (!detail) add('attention', 'Attention', 'NOT_EXPOSED', 'Run events are not included in the view available to this account')
+  else if (attentionSeen) add('attention', 'Attention', 'COMPLETED', 'Attention activity recorded in run events')
+  else add('attention', 'Attention', 'NOT_ENABLED', 'No Attention activity recorded; it may not be enabled')
+
+  if (run.final_brief_status === 'PUBLISHED') add('composer', 'Composer', 'COMPLETED', 'Final brief composed')
+  else if (run.final_brief_status === 'WITHHELD') add('composer', 'Composer', 'WITHHELD', lastAttempt?.withholding_reason || 'No faithful final brief could be composed')
+  else if (run.composition) add('composer', 'Composer', 'COMPLETED', `Composition ${run.composition.disposition}`)
+  else if (run.final_brief_status === 'NOT_COMPOSED') add('composer', 'Composer', 'NOT_REACHED', 'No final brief was composed for this run')
+  else if (!detail) add('composer', 'Composer', 'NOT_EXPOSED', 'The composition receipt is not included in the view available to this account')
+  else if (running) add('composer', 'Composer', 'NOT_REACHED', 'Not reached yet')
+  else add('composer', 'Composer', 'NOT_OBSERVED', 'No composition receipt recorded')
+
+  const fidelity = [...(run.composition?.attempts ?? [])].reverse().find(a => a.fidelity)?.fidelity
+  if (fidelity) add('fidelity', 'Fidelity', 'COMPLETED', `Fidelity verdict ${fidelity.verdict}${fidelity.objections.length ? `; ${fidelity.objections.length} objection(s)` : ''}`)
+  else if (run.final_brief_status === 'NOT_COMPOSED') add('fidelity', 'Fidelity', 'NOT_REACHED', 'No final brief was composed for this run')
+  else if (!detail) add('fidelity', 'Fidelity', 'NOT_EXPOSED', 'The fidelity review is not included in the view available to this account')
+  else if (running) add('fidelity', 'Fidelity', 'NOT_REACHED', 'Not reached yet')
+  else add('fidelity', 'Fidelity', 'NOT_OBSERVED', 'No fidelity review recorded')
+
+  const pub = run.publication
+  if (run.final_brief_status === 'WITHHELD' || pub.disposition === 'WITHHELD') add('publication', 'Publication', 'WITHHELD', pub.reason || 'Publication withheld')
+  else if (pub.disposition === 'PUBLISHED') add('publication', 'Publication', 'COMPLETED', pub.reason || 'Published')
+  else if (running) add('publication', 'Publication', 'NOT_REACHED', 'Not reached yet')
+  else if (run.status === 'FAILED') add('publication', 'Publication', 'FAILED', run.error || 'Run failed before publication')
+  else add('publication', 'Publication', 'NOT_REACHED', 'Publication was not evaluated')
+  return stages
+}
+
+export type Disposition = 'NOT_RESEARCHED' | 'ACTIVE' | 'PUBLISHED_SUFFICIENT' | 'PUBLISHED_PARTIAL' | 'PUBLISHED_INCONCLUSIVE' | 'RESEARCH_WITHHELD'
+  | 'FINAL_WITHHELD' | 'FAILED' | 'CANCELLED' | 'SUPERSEDED' | 'REVOKED' | 'BRIEFING_UNAVAILABLE' | 'COMPLETED_UNPUBLISHED'
+// Mirrors the owner-facing meaning of the existing result states; never derived from HTTP success alone.
+export function disposition(run: ResearchView | null | undefined): Disposition {
+  if (!run) return 'NOT_RESEARCHED'
+  if (active(run)) return 'ACTIVE'
+  if (run.status === 'SUPERSEDED') return 'SUPERSEDED'
+  if (run.status === 'REVOKED') return 'REVOKED'
+  if (run.status === 'CANCELLED') return 'CANCELLED'
+  if (run.status === 'FAILED') return run.publication_stopped_at === 'ATTENTION' ? 'COMPLETED_UNPUBLISHED' : 'FAILED'
+  if (run.final_brief_status === 'WITHHELD') return 'FINAL_WITHHELD'
+  const published = run.publication.eligible && run.publication.disposition === 'PUBLISHED'
+    && run.knowledge_commit !== 'CONFLICT' && run.knowledge_commit !== 'WITHHELD'
+  if (!published) return run.publication.disposition === 'WITHHELD' ? 'RESEARCH_WITHHELD' : 'COMPLETED_UNPUBLISHED'
+  if (!run.outcome || !run.briefing) return 'BRIEFING_UNAVAILABLE'
+  return run.outcome.assessment === 'SUFFICIENT' ? 'PUBLISHED_SUFFICIENT' : run.outcome.assessment === 'PARTIAL' ? 'PUBLISHED_PARTIAL' : 'PUBLISHED_INCONCLUSIVE'
+}
+export const DISPOSITION_TEXT: Record<Disposition, { label: string; tone: 'ok' | 'caution' | 'bad' | 'neutral' | 'busy' }> = {
+  NOT_RESEARCHED: { label: 'Not researched yet', tone: 'neutral' },
+  ACTIVE: { label: 'Research in progress', tone: 'busy' },
+  PUBLISHED_SUFFICIENT: { label: 'Supported result', tone: 'ok' },
+  PUBLISHED_PARTIAL: { label: 'Qualified result — some questions remain', tone: 'caution' },
+  PUBLISHED_INCONCLUSIVE: { label: 'Inconclusive result', tone: 'caution' },
+  RESEARCH_WITHHELD: { label: 'Research review withheld publication', tone: 'bad' },
+  FINAL_WITHHELD: { label: 'Reviewed; no faithful final brief could be published', tone: 'bad' },
+  FAILED: { label: 'Research failed', tone: 'bad' },
+  CANCELLED: { label: 'Research cancelled', tone: 'neutral' },
+  SUPERSEDED: { label: 'Superseded by a newer version of this need', tone: 'neutral' },
+  REVOKED: { label: 'Access to this research has been revoked', tone: 'bad' },
+  BRIEFING_UNAVAILABLE: { label: 'Published, but the retained briefing is unavailable', tone: 'caution' },
+  COMPLETED_UNPUBLISHED: { label: 'Research completed; not published', tone: 'bad' },
+}
+
+export type Tile = { label: string; value: string; note?: string }
+export function usageTiles(run: ResearchView): Tile[] {
+  const u = run.usage as Partial<ResearchView['usage']> | undefined
+  return [
+    { label: 'Model calls', value: num(u?.model_calls) },
+    { label: 'Tool calls', value: num(u?.tool_calls) },
+    { label: 'Input tokens', value: num(u?.input_tokens) },
+    { label: 'Output tokens', value: num(u?.output_tokens) },
+    { label: 'Runtime recorded cost', value: usd(u?.cost_usd), note: 'Runtime accounting for this run; not an invoice' },
+    { label: 'Current reservation ceiling', value: usd(u?.reserved_cost_usd), note: 'A limit, not money spent' },
+  ]
+}
+export const unresolvedExposure = (run: ResearchView) =>
+  (run.usage?.programme_unresolved_cost_usd ?? 0) > 0 || (run.usage?.programme_unsettled_operation_count ?? 0) > 0
+
+// Qualifiers that must sit next to a result so green never stands alone.
+export function qualifiers(run: ResearchView): string[] {
+  const out: string[] = []
+  if (run.outcome?.assessment === 'PARTIAL') out.push('Research assessment is PARTIAL.')
+  if (run.outcome?.assessment === 'INCONCLUSIVE') out.push('Research assessment is INCONCLUSIVE.')
+  if (run.publication.disposition === 'WITHHELD') out.push(`Publication WITHHELD: ${run.publication.reason}`)
+  if (run.final_brief_status === 'WITHHELD') out.push('Composer/Fidelity withheld the final brief.')
+  if (run.waiting_for_authority) out.push('Paused temporarily: authorization is unavailable.')
+  if (run.observations.length === 0 && run.outcome) out.push('No inspected sources are available for this run.')
+  if (unresolvedExposure(run)) out.push('Some charges are unresolved; exposure is a conservative amount, not settled spend.')
+  return out
+}
+export { UNKNOWN }
