@@ -39,6 +39,10 @@ prompt, schema and Fidelity tuple, including withheld retained compositions.
 `brief.composition.started` and `.completed` record `writing_profile` and actual
 prompt/Fidelity versions. The retained composition and model request record the
 actual prompt version; the immutable admission records the capability pin.
+Historical admissions retain the original event payload shape for replay, including
+absence of the new fields; their existing prompt/Fidelity versions identify their
+legacy writing contract. New attribution is emitted only for snapshots carrying
+the selected-writing pin, including an Attention OFF route in such an admission.
 
 ## Verification and limits
 

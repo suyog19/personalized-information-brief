@@ -410,8 +410,8 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                 assert event["data"]["prompt_version"] == (
                     "brief-composition-v0.16" if selected_writing else "brief-composition-v0.11"
                 )
-                assert event["data"]["writing_profile"] == (
-                    "brief-selected-writing:v0.1" if selected_writing else "legacy"
+                assert event["data"].get("writing_profile") == (
+                    "brief-selected-writing:v0.1" if selected_writing else None
                 )
                 assert event["data"]["fidelity_version"] == "brief-fidelity-v0.13"
                 assert (
