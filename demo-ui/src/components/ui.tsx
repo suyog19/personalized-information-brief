@@ -6,7 +6,7 @@ import { safeSourceUrl } from '../analysis/formatters'
 export type Tone = 'ok' | 'caution' | 'bad' | 'neutral' | 'busy'
 export const Badge = ({ tone, children }: { tone: Tone; children: ReactNode }) => <span className={`badge tone-${tone}`}>{children}</span>
 export const DispositionBadge = ({ value }: { value: Disposition }) => <Badge tone={DISPOSITION_TEXT[value].tone}>{DISPOSITION_TEXT[value].label}</Badge>
-const STAGE_TONE: Record<StageStatus, Tone> = { COMPLETED: 'ok', WITHHELD: 'bad', FAILED: 'bad', IN_PROGRESS: 'busy', CANCELLED: 'neutral', NOT_ENABLED: 'neutral', NOT_REACHED: 'neutral', NOT_OBSERVED: 'neutral' }
+const STAGE_TONE: Record<StageStatus, Tone> = { COMPLETED: 'ok', WITHHELD: 'bad', FAILED: 'bad', IN_PROGRESS: 'busy', CANCELLED: 'neutral', NOT_ENABLED: 'neutral', NOT_REACHED: 'neutral', NOT_OBSERVED: 'neutral', NOT_EXPOSED: 'neutral' }
 export const StageBadge = ({ status }: { status: StageStatus }) => <Badge tone={STAGE_TONE[status]}>{STATUS_LABEL[status]}</Badge>
 
 export function Callout({ tone = 'neutral', children, role }: { tone?: Tone; children: ReactNode; role?: 'status' | 'alert' }) {

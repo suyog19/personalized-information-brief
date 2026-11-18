@@ -33,8 +33,9 @@ const brief: FinalBrief = {
     uncertainties: ['Uncertain thing'], limitations: ['A limit'], unresolved_requirements: ['Open question'] },
   sources: [{ observation_ref: 'o1', source_url: 'https://example.org/a', source_title: 'Source A', retrieved_at: '2026-01-01T00:00:00Z' }],
 }
-function saved(research: { available?: boolean; run: ResearchView | null; briefs?: boolean; sel?: boolean }) {
+function saved(research: { available?: boolean; run: ResearchView | null; briefs?: boolean; sel?: boolean; bench?: ResearchView | null }) {
   return install((url, init) => {
+    if (url.pathname === `/api/v1/tracking/${TRK}/workbench`) return research.bench ? { body: { tracking_id: TRK, research_status: 'COMPLETED', research: research.bench, canonical: {} } } : { status: 404 }
     if (url.pathname === `/api/v1/tracking/${TRK}` && (init.method ?? 'GET') === 'GET') return { body: { id: TRK, state: 'saved', title: 'AI coding assistants', description: 'Accepted description' }, headers: { etag: '"abc"' } }
     if (url.pathname === `/api/v1/tracking/${TRK}/research` && (init.method ?? 'GET') === 'GET') return { body: { available: research.available ?? true, run: research.run, briefs_available: research.briefs ?? false, source_selection: research.sel } }
     if (url.pathname === `/api/v1/tracking/${TRK}/briefs`) return { body: { briefs: [{ ...brief }], next_cursor: null } }
@@ -123,7 +124,8 @@ describe('standalone demo UI', () => {
   })
 
   it('run analysis shows recorded stages honestly and a replay label that says not live', async () => {
-    saved({ run: run({ publication: { eligible: false, disposition: 'WITHHELD', reason: 'Vetoed' }, final_brief_status: undefined, composition: null }) }); open(`/r/${TRK}?tab=analysis`)
+    const w = run({ publication: { eligible: false, disposition: 'WITHHELD', reason: 'Vetoed' }, final_brief_status: undefined, composition: null })
+    saved({ run: { ...w, events: [], evaluation: null }, bench: w }); open(`/r/${TRK}?tab=analysis`)
     const user = await signIn()
     expect(await screen.findByText('Observed journey')).toBeInTheDocument()
     const pub = screen.getByRole('button', { name: /Publication/ })
@@ -173,5 +175,132 @@ describe('standalone demo UI', () => {
     await user.click(screen.getByRole('button', { name: 'Sign out' }))
     expect(await screen.findByText('Academic demo sign in')).toBeInTheDocument()
     expect(screen.queryByText('AI coding assistants')).toBeNull()
+  })
+
+  it('a failed email sign-in creates no session and shows an error, with no storage writes', async () => {
+    const set = vi.spyOn(Storage.prototype, 'setItem')
+    install(url => url.pathname === '/auth/local/login' ? { status: 401, body: { error: 'LOCAL_SESSION_REQUIRED' } } : undefined)
+    const user = userEvent.setup(); render(<App />)
+    await user.type(screen.getByLabelText('Email'), 'a@b.test'); await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(await screen.findByText(/Sign-in is unavailable/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull()
+    expect(calls.some(c => c.path === '/me')).toBe(false)
+    expect(set).not.toHaveBeenCalled()
+  })
+
+  it('login needs only an email: no password or code field exists, and the body carries only emailId', async () => {
+    let body = ''
+    install((url, init) => { if (url.pathname === '/auth/local/login') body = String(init.body); return undefined })
+    const user = userEvent.setup(); render(<App />)
+    expect(screen.queryByLabelText(/password|code|otp/i)).toBeNull()
+    await user.type(screen.getByLabelText('Email'), 'a@b.test'); await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    await screen.findByRole('button', { name: 'Sign out' })
+    expect(JSON.parse(body)).toEqual({ emailId: 'a@b.test' })
+  })
+
+  it('sign out calls the backend logout with the bearer, then clears the session even if logout fails', async () => {
+    install(url => url.pathname === '/auth/logout' ? { status: 500 } : undefined)
+    const user = await signIn()
+    await user.click(screen.getByRole('button', { name: 'Sign out' }))
+    expect(await screen.findByText('Academic demo sign in')).toBeInTheDocument()
+    const out = calls.find(c => c.path === '/auth/logout')!
+    expect(out.method).toBe('POST'); expect(out.headers.Authorization).toBe('Bearer tok-123')
+    expect(screen.queryByText('AI coding assistants')).toBeNull()
+  })
+
+  it('an expired session (401 on a later write) returns to sign-in and shows no protected content', async () => {
+    let expired = false
+    install((url, init) => (expired && url.pathname === '/api/v1/tracking' && init.method === 'POST') ? { status: 401 } : undefined)
+    const user = await signIn()
+    expect(await screen.findByText('AI coding assistants')).toBeInTheDocument()
+    expired = true
+    await user.type(screen.getByLabelText('Your question or information need'), 'anything'); await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByText('Please sign in to continue.')).toBeInTheDocument()
+    expect(screen.queryByText('AI coding assistants')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull()
+  })
+
+  it('switching to a different request never shows the previous request data', async () => {
+    const OTHER = 'trk_' + '9'.repeat(32)
+    install((url, init) => {
+      if (url.pathname === `/api/v1/tracking/${OTHER}` && (init.method ?? 'GET') === 'GET') return { status: 404 }
+      if (url.pathname === `/api/v1/tracking/${TRK}` && (init.method ?? 'GET') === 'GET') return { body: { id: TRK, state: 'saved', title: 'First request title', description: 'd' }, headers: { etag: '"abc"' } }
+      if (url.pathname === `/api/v1/tracking/${TRK}/research`) return { body: { available: true, run: null, briefs_available: false } }
+      return undefined
+    })
+    open(`/r/${TRK}`)
+    await signIn()
+    expect((await screen.findAllByText('First request title')).length).toBeGreaterThan(0)
+    history.pushState(null, '', `/r/${OTHER}`); window.dispatchEvent(new PopStateEvent('popstate'))
+    expect(await screen.findByText('This is no longer available.')).toBeInTheDocument()
+    expect(screen.queryByText('First request title')).toBeNull()
+  })
+
+  it('leaving or refreshing the page revokes the session on the server', async () => {
+    install(() => undefined)
+    await signIn()
+    calls.length = 0
+    window.dispatchEvent(new PageTransitionEvent('pagehide'))
+    await waitFor(() => expect(calls.some(c => c.path === '/auth/logout' && c.method === 'POST')).toBe(true))
+    expect(calls.find(c => c.path === '/auth/logout')!.headers.Authorization).toBe('Bearer tok-123')
+  })
+
+  it('for an account without Workbench access, hidden detail is explained and never reported as absent', async () => {
+    install((url, init) => {
+      if (url.pathname === '/api/v1/capabilities') return { body: { research_workbench: false } }
+      if (url.pathname === `/api/v1/tracking/${TRK}` && (init.method ?? 'GET') === 'GET') return { body: { id: TRK, state: 'saved', title: 'T', description: 'd' }, headers: { etag: '"abc"' } }
+      if (url.pathname === `/api/v1/tracking/${TRK}/research`) return { body: { available: true, briefs_available: false, run: run({ events: [], evaluation: null, composition: null }) } }
+    })
+    open(`/r/${TRK}?tab=analysis`)
+    await signIn()
+    expect(await screen.findByText(/Detailed run records are not available to this account/)).toBeInTheDocument()
+    expect(within(screen.getByRole('button', { name: /Independent review/ })).getByText(/Detail not available to this account/)).toBeInTheDocument()
+    expect(screen.queryByText(/No research actions have been recorded/)).toBeNull()
+    expect(screen.queryByText(/No independent evaluation is recorded/)).toBeNull()
+    expect(screen.queryByRole('button', { name: /Replay saved history/ })).toBeNull()
+    expect(calls.some(c => c.path.includes('/workbench'))).toBe(false)   // never asks for what it cannot have
+  })
+
+  it('with Workbench access the latest run uses the full record (no run_id) and shows events', async () => {
+    const full = run()
+    saved({ run: { ...full, events: [], evaluation: null }, bench: full }); open(`/r/${TRK}?tab=analysis`)
+    await signIn()
+    expect(await screen.findByRole('button', { name: /Replay saved history/ })).toBeInTheDocument()
+    const bench = calls.find(c => c.path.includes('/workbench'))!
+    expect(bench.path).toBe(`/api/v1/tracking/${TRK}/workbench`)   // latest: no run_id substituted or forged
+    expect(screen.queryByText(/Detailed run records are not available/)).toBeNull()
+  })
+
+  it('a request with earlier briefs but no retained run is not called "not researched"', async () => {
+    saved({ run: null, briefs: true }); open(`/r/${TRK}`)
+    await signIn()
+    expect(await screen.findByText(/Earlier published brief · no retained research run/)).toBeInTheDocument()
+    expect(screen.queryByText('Not researched yet')).toBeNull()
+  })
+
+  it('briefs_available is only a capability: an empty brief list is NOT shown as "earlier brief" and the outcome card appears', async () => {
+    install((url, init) => {
+      if (url.pathname === `/api/v1/tracking/${TRK}` && (init.method ?? 'GET') === 'GET') return { body: { id: TRK, state: 'saved', title: 'T', description: 'd' }, headers: { etag: '"abc"' } }
+      if (url.pathname === `/api/v1/tracking/${TRK}/research`) return { body: { available: true, briefs_available: true, run: run({ publication: { eligible: false, disposition: 'WITHHELD', reason: 'Vetoed here' }, final_brief_status: 'NOT_COMPOSED', outcome: null, briefing: null, events: [], evaluation: null, composition: null }) } }
+      if (url.pathname === `/api/v1/tracking/${TRK}/briefs`) return { body: { briefs: [], next_cursor: null } }
+    })
+    open(`/r/${TRK}`)
+    await signIn()
+    expect(await screen.findByText('Vetoed here')).toBeInTheDocument()
+    expect(screen.queryByText(/Earlier published brief/)).toBeNull()
+    expect(screen.queryByLabelText('Published brief')).toBeNull()
+  })
+
+  it('a failed brief-list read is shown as an error, not as a silent empty tab or a "no answer" verdict', async () => {
+    install((url, init) => {
+      if (url.pathname === `/api/v1/tracking/${TRK}` && (init.method ?? 'GET') === 'GET') return { body: { id: TRK, state: 'saved', title: 'T', description: 'd' }, headers: { etag: '"abc"' } }
+      if (url.pathname === `/api/v1/tracking/${TRK}/research`) return { body: { available: true, briefs_available: true, run: run() } }
+      if (url.pathname === `/api/v1/tracking/${TRK}/briefs`) return { status: 500 }
+    })
+    open(`/r/${TRK}`)
+    await signIn()
+    expect(await screen.findByText('This could not be loaded. Refresh to try again.')).toBeInTheDocument()
+    expect(screen.queryByText(/Research review withheld/)).toBeNull()
+    expect(screen.queryByLabelText('Published brief')).toBeNull()
   })
 })

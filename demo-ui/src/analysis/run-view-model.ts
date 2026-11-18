@@ -2,12 +2,13 @@ import type { ResearchView, RunEvent } from '../types'
 import { UNKNOWN, num, usd } from './formatters'
 
 export type StageId = 'intent' | 'research' | 'review' | 'attention' | 'composer' | 'fidelity' | 'publication'
-export type StageStatus = 'COMPLETED' | 'WITHHELD' | 'FAILED' | 'IN_PROGRESS' | 'CANCELLED' | 'NOT_ENABLED' | 'NOT_REACHED' | 'NOT_OBSERVED'
+export type StageStatus = 'COMPLETED' | 'WITHHELD' | 'FAILED' | 'IN_PROGRESS' | 'CANCELLED' | 'NOT_ENABLED' | 'NOT_REACHED' | 'NOT_OBSERVED' | 'NOT_EXPOSED'
 export type Stage = { id: StageId; label: string; status: StageStatus; detail: string }
 
 export const STATUS_LABEL: Record<StageStatus, string> = {
   COMPLETED: 'Completed', WITHHELD: 'Withheld', FAILED: 'Failed', IN_PROGRESS: 'In progress', CANCELLED: 'Cancelled',
   NOT_ENABLED: 'Not observed / not enabled', NOT_REACHED: 'Not reached', NOT_OBSERVED: 'Not observed',
+  NOT_EXPOSED: 'Detail not available to this account',
 }
 export const active = (run: ResearchView) => run.status === 'QUEUED' || run.status === 'RUNNING'
 
@@ -24,8 +25,10 @@ export function orderedEvents(run: ResearchView): RunEvent[] {
     .map(item => item.event)
 }
 
-// Each stage is marked only from a witnessed field of this run; a downstream stage never implies an upstream one.
-export function deriveStages(run: ResearchView): Stage[] {
+// The owner-facing /research view is deliberately reduced: events, the independent evaluation, the composition
+// receipt and source excerpts are only populated for Research Workbench reads. With detail=false those
+// stages are NOT_EXPOSED, which is different from "nothing was recorded" and must never be reported as absence.
+export function deriveStages(run: ResearchView, detail = true): Stage[] {
   const running = active(run)
   const researchDone = !!run.outcome
   const lastAttempt = run.composition?.attempts.at(-1)
@@ -38,26 +41,33 @@ export function deriveStages(run: ResearchView): Stage[] {
 
   if (running) add('research', 'Research', 'IN_PROGRESS', run.status === 'QUEUED' ? 'Queued' : 'Running')
   else if (researchDone) add('research', 'Research', 'COMPLETED', `Assessment ${run.outcome!.assessment}; stop reason ${run.outcome!.stop_reason}`)
+  else if (!detail && run.status === 'COMPLETED') add('research', 'Research', 'NOT_EXPOSED', 'The run finished, but its outcome is not included in the view available to this account for results that were not published')
   else if (run.status === 'FAILED') add('research', 'Research', 'FAILED', run.error || 'Technical failure; no research outcome recorded')
   else if (run.status === 'CANCELLED') add('research', 'Research', 'CANCELLED', 'Cancelled before an outcome was recorded')
   else add('research', 'Research', 'NOT_OBSERVED', `Run status ${run.status}; no outcome recorded`)
 
   if (run.evaluation) add('review', 'Independent review', 'COMPLETED', `Reviewer verdict ${run.evaluation.verdict} (criteria ${run.evaluation.criteria_version})`)
+  else if (!detail) add('review', 'Independent review', 'NOT_EXPOSED', 'The evaluation record is not included in the view available to this account')
   else if (running || run.status === 'FAILED' || run.status === 'CANCELLED') add('review', 'Independent review', 'NOT_REACHED', 'No review recorded')
   else add('review', 'Independent review', 'NOT_OBSERVED', 'Run ended without a recorded review')
 
   if (run.publication_stopped_at === 'ATTENTION') add('attention', 'Attention', 'WITHHELD', 'Publication stopped at Attention')
+  else if (!detail) add('attention', 'Attention', 'NOT_EXPOSED', 'Run events are not included in the view available to this account')
   else if (attentionSeen) add('attention', 'Attention', 'COMPLETED', 'Attention activity recorded in run events')
   else add('attention', 'Attention', 'NOT_ENABLED', 'No Attention activity recorded; it may not be enabled')
 
   if (run.final_brief_status === 'PUBLISHED') add('composer', 'Composer', 'COMPLETED', 'Final brief composed')
   else if (run.final_brief_status === 'WITHHELD') add('composer', 'Composer', 'WITHHELD', lastAttempt?.withholding_reason || 'No faithful final brief could be composed')
   else if (run.composition) add('composer', 'Composer', 'COMPLETED', `Composition ${run.composition.disposition}`)
+  else if (run.final_brief_status === 'NOT_COMPOSED') add('composer', 'Composer', 'NOT_REACHED', 'No final brief was composed for this run')
+  else if (!detail) add('composer', 'Composer', 'NOT_EXPOSED', 'The composition receipt is not included in the view available to this account')
   else if (running) add('composer', 'Composer', 'NOT_REACHED', 'Not reached yet')
   else add('composer', 'Composer', 'NOT_OBSERVED', 'No composition receipt recorded')
 
   const fidelity = [...(run.composition?.attempts ?? [])].reverse().find(a => a.fidelity)?.fidelity
   if (fidelity) add('fidelity', 'Fidelity', 'COMPLETED', `Fidelity verdict ${fidelity.verdict}${fidelity.objections.length ? `; ${fidelity.objections.length} objection(s)` : ''}`)
+  else if (run.final_brief_status === 'NOT_COMPOSED') add('fidelity', 'Fidelity', 'NOT_REACHED', 'No final brief was composed for this run')
+  else if (!detail) add('fidelity', 'Fidelity', 'NOT_EXPOSED', 'The fidelity review is not included in the view available to this account')
   else if (running) add('fidelity', 'Fidelity', 'NOT_REACHED', 'Not reached yet')
   else add('fidelity', 'Fidelity', 'NOT_OBSERVED', 'No fidelity review recorded')
 

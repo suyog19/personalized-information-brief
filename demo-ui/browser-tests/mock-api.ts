@@ -32,7 +32,7 @@ export const brief = {
   sources: observations.map(o => ({ ...o })),
 }
 
-export type Mock = { run?: Record<string, unknown> | null; briefs?: boolean; admin?: boolean; events?: number; traces?: unknown; calls: string[] }
+export type Mock = { run?: Record<string, unknown> | null; briefs?: boolean; admin?: boolean; events?: number; traces?: unknown; workbench?: boolean; calls: string[] }
 export async function mockApi(page: Page, mock: Partial<Mock> = {}) {
   const calls: string[] = []
   // Match only backend paths; Vite's own module requests (for example /src/api.ts) must pass through.
@@ -42,10 +42,19 @@ export async function mockApi(page: Page, mock: Partial<Mock> = {}) {
     if (path === '/auth/local/login') return json({ accessToken: 'synthetic-token' })
     if (path === '/me') return json({ user: { emailId: 'tester@example.test', status: 'ACTIVE', roles: ['USER', 'ADMIN'] } })
     if (path === '/auth/logout') return json({})
-    if (path === '/api/v1/capabilities') return json({ research_workbench: true, ...(mock.admin ? { provider_administration: true, llm_execution_trace: true } : {}) })
+    if (path === '/api/v1/capabilities') return json({ research_workbench: mock.workbench !== false, ...(mock.admin ? { provider_administration: true, llm_execution_trace: true } : {}) })
     if (path === '/api/v1/tracking') return json({ items: [{ id: TRK, state: 'saved', title: 'Synthetic request', summary: 'Synthetic saved summary' }] })
     if (path === `/api/v1/tracking/${TRK}`) return json({ id: TRK, state: 'saved', title: 'Synthetic request', description: 'Synthetic accepted description' }, 200, { etag: '"abc"' })
-    if (path === `/api/v1/tracking/${TRK}/research`) return json({ available: true, run: mock.run === undefined ? runView({}, mock.events ?? 12) : mock.run, briefs_available: mock.briefs ?? true })
+    if (path === `/api/v1/tracking/${TRK}/research`) {
+      // The owner view is reduced: no events, no evaluation, no composition (those need Workbench access).
+      const full = mock.run === undefined ? runView({}, mock.events ?? 12) : mock.run
+      return json({ available: true, run: full ? { ...full, events: [], evaluation: null, composition: null } : null, briefs_available: mock.briefs ?? true })
+    }
+    if (path === `/api/v1/tracking/${TRK}/workbench`) {
+      if (mock.workbench === false) return json({}, 404)
+      const full = mock.run === undefined ? runView({}, mock.events ?? 12) : mock.run
+      return json({ tracking_id: TRK, research_status: 'COMPLETED', research: full, canonical: {} })
+    }
     if (path === `/api/v1/tracking/${TRK}/briefs`) return json({ briefs: [{ ...brief }], next_cursor: null })
     if (path === `/api/v1/tracking/${TRK}/briefs/${BRIEF}`) return json(brief)
     if (path === `/api/v1/tracking/${TRK}/monitoring`) return json({ status: 'NOT_MONITORED', reason: 'Synthetic', next_investigation: null, history: [] })

@@ -9,7 +9,8 @@
     "preview": "vite preview --host 127.0.0.1 --port 15232 --strictPort",
     "test": "vitest run",
     "typecheck": "tsc -b",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "acceptance:live": "node acceptance/live-auth.mjs && node acceptance/live-admin.mjs && node acceptance/live-requests.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",

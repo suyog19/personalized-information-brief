@@ -47,6 +47,17 @@ export function App() {
     return () => controller.abort()
   }, [api])
 
+  // A refresh or tab close discards the in-memory bearer without telling the server. Revoke it on pagehide
+  // (keepalive lets the request outlive the page) so an orphaned token cannot linger for its full lifetime.
+  useEffect(() => {
+    if (!session) return
+    const token = session.accessToken
+    const revoke = () => { void fetch('/auth/logout', { method: 'POST', keepalive: true, cache: 'no-store', credentials: 'omit',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: '{}' }).catch(() => undefined) }
+    addEventListener('pagehide', revoke)
+    return () => removeEventListener('pagehide', revoke)
+  }, [session])
+
   async function signOut() {
     try { await api?.logout() } catch { /* the session is dropped locally either way */ }
     setSession(null); setCaps(null); setNotice(''); go('/')

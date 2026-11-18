@@ -6,8 +6,8 @@ import { humanize, when } from '../analysis/formatters'
 import { Badge, Callout, DispositionBadge, StageBadge, Tiles } from '../components/ui'
 import { Timeline } from '../components/Timeline'
 
-function StageStrip({ run, selected, onSelect }: { run: ResearchView; selected: StageId | null; onSelect: (id: StageId | null) => void }) {
-  const stages = deriveStages(run)
+function StageStrip({ run, detail, selected, onSelect }: { run: ResearchView; detail: boolean; selected: StageId | null; onSelect: (id: StageId | null) => void }) {
+  const stages = deriveStages(run, detail)
   return <section aria-labelledby="stages-h"><h2 id="stages-h">Observed journey</h2>
     <p className="note">Status comes from fields recorded on this run. A stage downstream never implies an upstream one, and nothing is marked complete because a later step exists.</p>
     <ol className="stages">{stages.map((s, i) => <li key={s.id}>
@@ -17,7 +17,7 @@ function StageStrip({ run, selected, onSelect }: { run: ResearchView; selected: 
   </section>
 }
 
-function Why({ run }: { run: ResearchView }) {
+function Why({ run, detail }: { run: ResearchView; detail: boolean }) {
   const findings = run.outcome?.findings ?? []; const unmet = run.outcome?.unmet_requirements ?? []
   const limits = [...new Set([...(run.outcome?.limitations ?? []), ...(run.briefing?.limitations ?? [])])]
   const ev = run.evaluation
@@ -33,14 +33,14 @@ function Why({ run }: { run: ResearchView }) {
     <p className="note">Counts are of recorded items. They are not a coverage percentage: one finding can serve several requirements. Per-requirement coverage scoring is unavailable from this data.</p>
 
     <h3>Independent review</h3>
-    {!ev ? <p>No independent evaluation is recorded for this run.</p> : <div className="card">
+    {!ev && !detail ? <p>The independent evaluation record is not included in the view available to this account. That does not mean no review took place.</p> : !ev ? <p>No independent evaluation is recorded for this run.</p> : <div className="card">
       <p><strong>Verdict: {ev.verdict}</strong> <small>· criteria {ev.criteria_version} · {when(ev.evaluated_at)}</small></p>
       {ev.summary && <p className="utterance">{ev.summary}</p>}
       {ev.caveats?.length ? <ul>{ev.caveats.map((t, i) => <li key={i} className="utterance">{t}</li>)}</ul> : null}
       {ev.issues.length ? <ul>{ev.issues.map((i, n) => <li key={n}><Badge tone={i.severity === 'CAVEAT' ? 'caution' : 'bad'}>{i.severity}</Badge> <span className="utterance">{i.message}</span></li>)}</ul> : <p>No objections were reported. This does not establish human acceptance.</p>}
       {ev.checkpoints.length > 0 && <details><summary>Observed checkpoints ({ev.checkpoints.length})</summary><ul>{ev.checkpoints.map((c, n) => <li key={n}><strong>{c.name} · {c.status}</strong><br /><span className="utterance">{c.summary}</span></li>)}</ul></details>}
     </div>}
-    <p className="note">A reviewer ACCEPT is not the same as publication. See the publication decision below.</p>
+    {(ev || detail) && <p className="note">A reviewer ACCEPT is not the same as publication. See the publication decision below.</p>}
 
     <h3>Publication and fidelity</h3>
     <div className="card"><p><strong>{humanize(run.publication.disposition)}</strong> · {run.publication.eligible ? 'eligible' : 'not eligible'}</p><p className="utterance">{run.publication.reason}</p>
@@ -48,11 +48,12 @@ function Why({ run }: { run: ResearchView }) {
         {a.withholding_reason && <p className="utterance">{a.withholding_reason}</p>}
         {a.fidelity && <><p>Fidelity <strong>{a.fidelity.verdict}</strong>: <span className="utterance">{a.fidelity.summary}</span></p>
           {a.fidelity.objections.length > 0 && <ul>{a.fidelity.objections.map((o, n) => <li key={n}><Badge tone="caution">{o.severity}</Badge> {o.category}: <span className="utterance">{o.message}</span></li>)}</ul>}</>}</div>)}
+      {!run.composition && !detail && <p className="note">The composition and fidelity receipts are not included in the view available to this account.</p>}
       {run.composition && <p className="note">Composer {run.composition.composer_version} · fidelity {run.composition.fidelity_version}</p>}</div>
   </section>
 }
 
-export function RunAnalysis({ run, latestLabel, onOpenSources }: { run: ResearchView; latestLabel: string; onOpenSources: (ref?: string) => void }) {
+export function RunAnalysis({ run, detail, latestLabel, onOpenSources }: { run: ResearchView; detail: boolean; latestLabel: string; onOpenSources: (ref?: string) => void }) {
   const [stage, setStage] = useState<StageId | null>(null)
   const d = disposition(run); const quals = qualifiers(run)
   return <div>
@@ -68,9 +69,10 @@ export function RunAnalysis({ run, latestLabel, onOpenSources }: { run: Research
     <h2>Usage for this run</h2>
     <Tiles tiles={usageTiles(run)} />
     <p className="note">Runtime recorded cost and the reservation ceiling are different things and are never added. They are not a provider invoice. Unknown means the value was not provided.</p>
-    <StageStrip run={run} selected={stage} onSelect={setStage} />
-    <Timeline run={run} stageFilter={stage} onSelectEvidence={onOpenSources} />
-    <Why run={run} />
+    {!detail && <Callout tone="caution"><p style={{ margin: 0 }}><strong>Detailed run records are not available to this account.</strong> The event history, independent evaluation and composition receipts are included only in the Research Workbench view, which this account is not permitted to read. Their absence below is <em>not</em> evidence that nothing happened. The outcome, publication decision, sources and usage shown here are the owner-visible record.</p></Callout>}
+    <StageStrip run={run} detail={detail} selected={stage} onSelect={setStage} />
+    {detail ? <Timeline run={run} stageFilter={stage} onSelectEvidence={onOpenSources} /> : <section aria-labelledby="timeline-h"><h2 id="timeline-h">Recorded events</h2><p>The recorded event timeline and replay need Research Workbench access and are unavailable for this account.</p></section>}
+    <Why run={run} detail={detail} />
     <p style={{ marginTop: 24 }}><button className="outline" onClick={() => onOpenSources()}>Explore claims and sources →</button></p>
     <p className="note">Status label: {DISPOSITION_TEXT[d].label}</p>
   </div>

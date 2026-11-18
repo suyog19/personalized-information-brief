@@ -14,11 +14,13 @@ export default defineConfig(({ mode }) => {
     build: { outDir: 'dist', sourcemap: false },
     server: {
       host: '127.0.0.1', port: 15231, strictPort: true,
-      // changeOrigin makes the backend's same-origin login check see its own loopback host.
+      // Same shape as the classic UI's local-auth proxy: the browser's Host and Origin are forwarded
+      // untouched (no changeOrigin, no header rewriting), so the backend's own same-origin check on
+      // /auth/* and /me stays authoritative: same-origin passes, a foreign Origin is rejected by it.
       proxy: {
-        '/auth': { target, changeOrigin: true, configure: p => p.on('proxyReq', r => r.removeHeader('origin')) },
-        '/me': { target, changeOrigin: true },
-        '/api': { target, changeOrigin: true },
+        '/auth': { target },
+        '/me': { target },
+        '/api': { target },
       },
     },
     // Unit tests live under src/; browser-tests/ belongs to Playwright and must not be collected by Vitest.

@@ -71,15 +71,17 @@ function ResearchActions({ id, etag, avail, onChanged }: { id: string; etag?: st
   </div>
 }
 
-function BriefTab({ id, avail, headline, selectedBrief, setSelectedBrief, page, brief, older, onOlder }: {
-  id: string; avail: ResearchAvailability; headline: ResearchView | null; selectedBrief: string | null; setSelectedBrief: (b: string) => void
+function BriefTab({ id, hasBriefs, pageLoading, pageError, onRetryBriefs, headline, selectedBrief, setSelectedBrief, page, brief, older, onOlder }: {
+  id: string; hasBriefs: boolean; pageLoading: boolean; pageError: string; onRetryBriefs: () => void; headline: ResearchView | null; selectedBrief: string | null; setSelectedBrief: (b: string) => void
   page: { briefs: BriefHeader[]; next_cursor: string | null } | null; brief: ReturnType<typeof useLoad<import('../types').FinalBrief>>; older: boolean; onOlder: () => void
 }) {
   const d = disposition(headline)
   const published = d.startsWith('PUBLISHED')
   return <div>
     {headline && !published && brief.data && <Callout tone="caution"><p style={{ margin: 0 }}>The latest research run is <strong>{DISPOSITION_TEXT[d].label.toLowerCase()}</strong>. The brief below is an earlier publication and is not the result of this run.</p></Callout>}
-    {!avail.briefs_available && <div className="reading"><h2 style={{ marginTop: 0 }}>{DISPOSITION_TEXT[d].label}</h2>
+    {pageLoading && <Loading what="briefs" />}
+    {pageError && <ErrorBox message={pageError} onRetry={onRetryBriefs} />}
+    {!pageLoading && !pageError && !hasBriefs && <div className="reading"><h2 style={{ marginTop: 0 }}>{DISPOSITION_TEXT[d].label}</h2>
       {d === 'NOT_RESEARCHED' && <p>Research has not started for this request. Use <strong>Research now</strong> above when it is available.</p>}
       {d === 'ACTIVE' && <p>Research is in progress. The brief appears here only if it is published. Follow progress in Run analysis.</p>}
       {d === 'RESEARCH_WITHHELD' && <><p>Research was reviewed, but the independent review withheld publication, so there is no answer to read.</p>{headline && <p className="utterance">{headline.publication.reason}</p>}</>}
@@ -91,12 +93,12 @@ function BriefTab({ id, avail, headline, selectedBrief, setSelectedBrief, page, 
       {d === 'REVOKED' && <p>Access to this research has been revoked.</p>}
       {headline?.error && <p className="utterance">{headline.error}</p>}
     </div>}
-    {avail.briefs_available && <>
+    {hasBriefs && <>
       {page && (page.briefs.length > 1 || page.next_cursor) && <details className="card" style={{ maxWidth: 820, margin: '0 auto 12px' }}><summary>Earlier briefs ({page.briefs.length}{page.next_cursor ? '+' : ''})</summary>
         <ol>{page.briefs.map(b => <li key={b.brief_id}><button className="quiet" aria-pressed={selectedBrief === b.brief_id} onClick={() => setSelectedBrief(b.brief_id)}>{b.title}</button>
           <small> {when(b.published_at)}{!b.current_need && ' · earlier version of this need'}</small></li>)}</ol>
         {page.next_cursor && <button className="outline" disabled={older} onClick={onOlder}>Show older briefs</button>}</details>}
-      {brief.loading && <Loading what="brief" />}
+      {!brief.data && !brief.error && <Loading what="brief" />}
       {brief.error && <ErrorBox message={brief.error} onRetry={brief.reload} />}
       {brief.data && <><BriefView brief={brief.data} />
         {brief.data.feedback_available && <BriefFeedback key={brief.data.brief_id} trackingId={id} briefId={brief.data.brief_id} />}
@@ -142,11 +144,14 @@ export function RequestDetail({ id, tab, runParam, go }: { id: string; tab: Tab;
   const saved = tracking.data?.state === 'saved'; const etag = tracking.data?.etag
   const research = useLoad(saved ? signal => api.research(id, signal) : null, [id, etag, saved], v => v.run && active(v.run) ? 5000 : false)
   const selectedRun = RUN_ID.test(runParam) ? runParam : ''
-  const bench = useLoad(selectedRun && saved && etag && capabilities.workbench ? async signal => {
-    const w = await api.workbench(id, etag, selectedRun, signal)
-    if (w.tracking_id !== id || w.research?.run_id !== selectedRun) throw new ApiError(404)
+  // Events, the independent evaluation and composition receipts exist only in the Workbench view. When the
+  // account may read it, use it for the latest run too (no run_id), so Run analysis shows the full record.
+  const wantBench = saved && !!etag && capabilities.workbench
+  const bench = useLoad(wantBench ? async signal => {
+    const w = await api.workbench(id, etag!, selectedRun || undefined, signal)
+    if (w.tracking_id !== id || (selectedRun && w.research?.run_id !== selectedRun)) throw new ApiError(404)
     return w
-  } : null, [id, etag, selectedRun, saved, capabilities.workbench])
+  } : null, [id, etag, selectedRun, wantBench])
   const [briefId, setBriefId] = useState<string | null>(null)
   const [olderPages, setOlderPages] = useState<{ briefs: BriefHeader[]; next: string | null } | null>(null)
   const [loadingOlder, setLoadingOlder] = useState(false)
@@ -157,6 +162,11 @@ export function RequestDetail({ id, tab, runParam, go }: { id: string; tab: Tab;
   const chosen = briefId && allBriefs.some(b => b.brief_id === briefId) ? briefId : allBriefs[0]?.brief_id ?? null
   const brief = useLoad(chosen ? signal => api.brief(id, chosen, signal) : null, [id, chosen])
   const cursor = olderPages ? olderPages.next : page.data?.next_cursor ?? null
+  // briefs_available only says the feature is available; the list itself decides whether any brief exists.
+  const hasBriefs = briefsOn && allBriefs.length > 0
+  // Derived from missing data, not from page.loading (which lags one render behind): otherwise a published
+  // request would flash a "no published answer" card between the research and brief-list reads.
+  const briefsLoading = briefsOn && !page.data && !page.error
   // Do not render the claim graph until the published brief is known; otherwise the claim set would change under the reader.
   const briefPending = briefsOn && !page.error && !brief.error && !(page.data && !chosen) && !brief.data
 
@@ -168,7 +178,9 @@ export function RequestDetail({ id, tab, runParam, go }: { id: string; tab: Tab;
   }
   const t = tracking.data
   const latest = research.data?.run ?? null
-  const shownRun: ResearchView | null = selectedRun ? bench.data?.research ?? null : latest
+  // Reduced owner view (detail=false) unless the Workbench record for this run was actually loaded.
+  const shownRun: ResearchView | null = selectedRun ? bench.data?.research ?? null : (wantBench && !bench.error ? bench.data?.research ?? null : latest)
+  const detail = !!bench.data?.research && shownRun === bench.data.research
   const setTab = (next: Tab) => go(`/r/${id}?tab=${next}${selectedRun ? `&run=${selectedRun}` : ''}`)
   const [runInput, setRunInput] = useState(selectedRun); const [focusRef, setFocusRef] = useState<string | null>(null)
 
@@ -182,7 +194,7 @@ export function RequestDetail({ id, tab, runParam, go }: { id: string; tab: Tab;
     <nav className="crumbs" aria-label="Breadcrumb"><a href="/" onClick={e => { e.preventDefault(); go('/') }}>My requests</a> / <span aria-current="page">{t.title}</span></nav>
     <header style={{ margin: '8px 0 0' }}>
       <h1>{t.title}</h1>
-      <p style={{ margin: '4px 0' }}>{research.data ? <DispositionBadge value={disposition(latest)} /> : research.loading ? <Badge tone="neutral">Checking status…</Badge> : <Badge tone="neutral">Saved request</Badge>}
+      <p style={{ margin: '4px 0' }}>{research.data && !latest && hasBriefs ? <Badge tone="neutral">Earlier published brief · no retained research run</Badge> : research.data ? <DispositionBadge value={disposition(latest)} /> : research.loading ? <Badge tone="neutral">Checking status…</Badge> : <Badge tone="neutral">Saved request</Badge>}
         {latest?.source_binding && <>{' '}<Badge tone="neutral">{latest.source_binding.mode === 'SNAPSHOT' ? 'Snapshot Library (not live)' : 'Live Internet'}</Badge></>}</p>
       <p className="note">Accepted intent version {latest?.canonical_version ?? '—'}</p>
       {research.error && <ErrorBox message={research.error} onRetry={research.reload} />}
@@ -191,7 +203,7 @@ export function RequestDetail({ id, tab, runParam, go }: { id: string; tab: Tab;
     <div className="tabs" role="tablist" aria-label="Request views">{TABS.map(x => <button key={x.id} role="tab" id={`tab-${x.id}`} aria-selected={tab === x.id} aria-controls="panel" onClick={() => setTab(x.id)}>{x.label}</button>)}</div>
     <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="fade-in" key={tab}>
       {tab === 'brief' && (research.loading || !research.data ? (research.error ? null : <Loading what="research status" />) :
-        <BriefTab id={id} avail={research.data} headline={latest} selectedBrief={chosen} setSelectedBrief={setBriefId} page={page.data ? { briefs: allBriefs, next_cursor: cursor } : null}
+        <BriefTab id={id} hasBriefs={hasBriefs} pageLoading={briefsLoading} pageError={briefsOn ? page.error : ''} onRetryBriefs={page.reload} headline={latest} selectedBrief={chosen} setSelectedBrief={setBriefId} page={page.data ? { briefs: allBriefs, next_cursor: cursor } : null}
           brief={brief} older={loadingOlder} onOlder={async () => { if (!cursor) return; setLoadingOlder(true)
             try { const more = await api.briefs(id, cursor); setOlderPages(p => ({ briefs: [...(p?.briefs ?? []), ...more.briefs], next: more.next_cursor })) } catch (c) { if (c instanceof ApiError && c.status === 401) expire() } finally { setLoadingOlder(false) } }} />)}
       {tab === 'analysis' && <>
@@ -201,10 +213,10 @@ export function RequestDetail({ id, tab, runParam, go }: { id: string; tab: Tab;
           {selectedRun && <button type="button" className="quiet" onClick={() => { setRunInput(''); go(`/r/${id}?tab=analysis`) }}>Show latest attempt</button>}
         </form>
         {selectedRun && !capabilities.workbench && <Callout tone="caution"><p style={{ margin: 0 }}>Opening a specific saved run needs research-workbench access, which this account does not have. No other run is shown in its place.</p></Callout>}
-        {selectedRun && bench.loading && <Loading what="saved run" />}
-        {selectedRun && bench.error && <ErrorBox message={`The requested saved run is unavailable. No other attempt was substituted. (${bench.error})`} onRetry={bench.reload} />}
-        {!selectedRun && research.loading && <Loading what="run" />}
-        {shownRun ? <RunAnalysis run={shownRun} latestLabel={selectedRun ? 'Selected saved run' : 'Latest attempt'} onOpenSources={ref => { setFocusRef(ref ?? null); setTab('sources') }} /> :
+        {wantBench && bench.loading && <Loading what="run record" />}
+        {wantBench && bench.error && <ErrorBox message={selectedRun ? `The requested saved run is unavailable. No other attempt was substituted. (${bench.error})` : `The detailed run record could not be loaded (${bench.error}). Showing the reduced owner view instead.`} onRetry={bench.reload} />}
+        {!selectedRun && !wantBench && research.loading && <Loading what="run" />}
+        {shownRun ? <RunAnalysis run={shownRun} detail={detail} latestLabel={selectedRun ? 'Selected saved run' : 'Latest attempt'} onOpenSources={ref => { setFocusRef(ref ?? null); setTab('sources') }} /> :
           !selectedRun && research.data && <Callout><p style={{ margin: 0 }}>Research has not started, so there is no run to analyse.</p></Callout>}
       </>}
       {tab === 'sources' && (research.loading || briefPending ? <Loading what="sources" /> : <SourcesPane brief={brief.data} run={shownRun} focusRef={focusRef} />)}

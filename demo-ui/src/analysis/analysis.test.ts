@@ -68,6 +68,38 @@ describe('run stages', () => {
   })
 })
 
+describe('reduced owner view (detail not exposed)', () => {
+  const reduced = (over = {}) => run({ events: [], evaluation: null, composition: null, ...over })
+  const st = (r: ReturnType<typeof run>, id: string) => deriveStages(r, false).find(s => s.id === id)!
+  it('reports hidden detail as NOT_EXPOSED, never as "not observed" or "not enabled"', () => {
+    const r = reduced()
+    expect(st(r, 'review').status).toBe('NOT_EXPOSED'); expect(st(r, 'attention').status).toBe('NOT_EXPOSED')
+    expect(st(r, 'fidelity').status).toBe('NOT_EXPOSED')
+    expect(st(r, 'research').status).toBe('COMPLETED')     // outcome IS visible to owners
+    expect(st(r, 'publication').status).toBe('COMPLETED')  // publication receipt IS visible to owners
+  })
+  it('still uses owner-visible facts: a withheld final brief and a publication veto stay visible', () => {
+    expect(st(reduced({ final_brief_status: 'WITHHELD' }), 'composer').status).toBe('WITHHELD')
+    expect(st(reduced({ publication: { eligible: false, disposition: 'WITHHELD', reason: 'veto' }, final_brief_status: 'NOT_COMPOSED' }), 'publication')).toMatchObject({ status: 'WITHHELD', detail: 'veto' })
+  })
+  it('NOT_COMPOSED means composer and fidelity were not reached, with or without detail', () => {
+    for (const detail of [true, false]) {
+      const r = reduced({ final_brief_status: 'NOT_COMPOSED', publication: { eligible: false, disposition: 'WITHHELD', reason: 'x' } })
+      expect(deriveStages(r, detail).find(s => s.id === 'composer')!.status).toBe('NOT_REACHED')
+      expect(deriveStages(r, detail).find(s => s.id === 'fidelity')!.status).toBe('NOT_REACHED')
+    }
+  })
+  it('a finished run whose outcome is hidden (unpublished) is NOT_EXPOSED, not "not observed"', () => {
+    const r = reduced({ outcome: null, briefing: null, publication: { eligible: false, disposition: 'WITHHELD', reason: 'x' }, final_brief_status: 'NOT_COMPOSED' })
+    expect(st(r, 'research').status).toBe('NOT_EXPOSED')
+    expect(deriveStages(r, true).find(s => s.id === 'research')!.status).toBe('NOT_OBSERVED')   // full detail: genuinely absent
+    expect(deriveStages(reduced({ status: 'FAILED', outcome: null, error: 'boom' }), false).find(s => s.id === 'research')!.status).toBe('FAILED')
+  })
+  it('with full detail an absent review is still reported as not observed', () => {
+    expect(deriveStages(reduced(), true).find(s => s.id === 'review')!.status).toBe('NOT_OBSERVED')
+  })
+})
+
 describe('evidence graph', () => {
   it('draws only exact ref matches and stubs unavailable sources without a URL', () => {
     const g = buildEvidenceGraph(

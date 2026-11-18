@@ -86,6 +86,17 @@ test.describe('truthful states and interaction', () => {
     await shot(page, '03-run-analysis-desktop')
   })
 
+  test('without Workbench access the detail is explained, not reported as absent', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    const calls = await mockApi(page, { workbench: false })
+    await signIn(page, tab('analysis'))
+    await expect(page.getByText('Detailed run records are not available to this account.')).toBeVisible()
+    await expect(page.getByRole('button', { name: /Independent review/ })).toContainText('Detail not available to this account')
+    await expect(page.getByText(/No research actions have been recorded/)).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /Replay saved history/ })).toHaveCount(0)
+    expect(calls.some(c => c.includes('/workbench'))).toBe(false)
+  })
+
   test('reduced motion: no autoplay; user steps through events manually', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await mockApi(page)
