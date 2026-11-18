@@ -8,8 +8,8 @@ publication authority, source rights, consent, retention or financial authority 
 
 The eight provider identities include separate `openai` and `anthropic` LLM rows.
 Anthropic Web Search is not registered or enabled. Catalog
-`llm-catalog-2026-10-26-v1` allows `gpt-6-sol` for OpenAI and
-`claude-sonnet-5-5` / `claude-opus-5-5` for Anthropic. Catalog entries are supported
+`llm-catalog-2026-11-18-v2` allows `gpt-6-sol`, `gpt-6.1-sol`, and
+`gpt-6.2-sol` for OpenAI and `claude-sonnet-5-5` / `claude-opus-5-5` for Anthropic. Catalog entries are supported
 API identities, not quality-equivalence claims or account-access guarantees.
 
 `GET /api/v1/admin/providers` returns `items`, provider-keyed `supported_models`,
@@ -105,6 +105,8 @@ Standard global reference tariffs verified on 26 October 2026, USD per million:
 | Provider/model | Input | Output | Cached read |
 | --- | ---: | ---: | ---: |
 | OpenAI gpt-6-sol | 2 | 10 | 0.20 |
+| OpenAI gpt-6.1-sol | 2 | 10 | 0.10 |
+| OpenAI gpt-6.2-sol | 2 | 10 | 0.10 |
 | Anthropic claude-sonnet-5-5 | 2 | 10 | 0.10 |
 | Anthropic claude-opus-5-5 | 4 | 20 | 0.20 |
 
@@ -142,3 +144,35 @@ Catalog/price changes require an explicit version, reviewed model capabilities a
 tariff evidence, migration updates where needed, and new provider-schema acceptance.
 Retired or inaccessible models fail closed. Never substitute another model or
 rewrite historical versions. There is no automatic catalog refresh or model fallback.
+
+## OpenAI Sol catalog extension — 18 November 2026
+
+The backend-only catalog extension introduces `gpt-6.1-sol` and `gpt-6.2-sol`
+in the supported OpenAI model list. The existing Admin UI reads
+`supported_models` from `GET /api/v1/admin/providers`; no frontend model list
+is changed or independently hardcoded. Existing saved model selection, provider
+enablement, credentials, budget, immutable programme model pins and historical
+receipts remain untouched. Selecting a different model for *new* work does not
+repin an in-flight or previously approved Research programme.
+
+Both API model IDs support the Responses endpoint and structured JSON outputs.
+Standard short-context global reference rates (USD per million input/output)
+are **2 / 10** for both, matching the existing Sol floor. Their cached-input
+reference rate is **0.10**, compared with 0.20 for original `gpt-6-sol`.
+This adds those two entries to the existing reference price table but does not
+change pre-existing rates or the `llm-standard-global-2026-10-26-v1` tariff
+identity; reference entries do not authorize spending. Standard short-context
+bounds apply; long context, regions, caching writes or different service tiers
+still need appropriate approved rate limits and financial controls.
+
+Sources checked 18 November 2026:
+[OpenAI model comparison](https://developers.openai.com/api/docs/models/compare?model=gpt-6.1-sol),
+[GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol),
+[API pricing](https://developers.openai.com/api/docs/pricing), and
+[GPT-6.2 migration guidance](https://developers.openai.com/api/docs/guides/latest-model).
+The 6.2 guidance describes a change in treatment of top-level Responses
+`instructions`; this catalog addition does **not** assert identical prompt
+behavior or semantic quality. A funded, independently approved schema and
+semantic acceptance run is required before declaring either model production-ready
+for PIB's actual briefs. No model switch, paid provider test or deployment is
+implied by adding catalog entries.
