@@ -36,6 +36,7 @@ pytestmark = pytest.mark.skipif(
         "research-veto",
         "world",
         "attention",
+        "attention-writing",
         "attention-world",
         "attention-correction-world",
         "attention-correction-reject",
@@ -53,6 +54,9 @@ pytestmark = pytest.mark.skipif(
     ],
 )
 def test_durable_final_composition_history_and_withholding(research_worker, mode, monkeypatch):
+    selected_writing = mode == "attention-writing"
+    if selected_writing:
+        mode = "attention"
     monkeypatch.setattr(
         ResearchApplicationService, "start", observe_launch(ResearchApplicationService.start)
     )
@@ -60,6 +64,17 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
 
     async def exercise():
         app, research, program = application(DSN, "brief-" + mode)
+        if selected_writing:
+            from pib.application.research_capabilities import research_capability_snapshot
+
+            # Explicit current admission over the same synthetic legacy source
+            # adapter. Other modes remain historical compatibility witnesses.
+            research.research_capabilities = research_capability_snapshot(
+                reader_composition=False,
+                inspection_feedback=False,
+                html_selection=False,
+                pdf_inspection=False,
+            )
         await set_capabilities(
             app.database,
             enable_brief_composition=True,
@@ -392,8 +407,16 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                 event = next(
                     e for e in diagnostics["events"] if e["kind"] == "brief.composition.started"
                 )
-                assert event["data"]["prompt_version"] == "brief-composition-v0.11"
+                assert event["data"]["prompt_version"] == (
+                    "brief-composition-v0.16" if selected_writing else "brief-composition-v0.11"
+                )
+                assert event["data"].get("writing_profile") == (
+                    "brief-selected-writing:v0.1" if selected_writing else None
+                )
                 assert event["data"]["fidelity_version"] == "brief-fidelity-v0.13"
+                assert (
+                    diagnostics["composition"]["prompt_version"] == event["data"]["prompt_version"]
+                )
                 assert (
                     detail["attention"]["personalization_influence"]
                     == "No personal narrative was used."

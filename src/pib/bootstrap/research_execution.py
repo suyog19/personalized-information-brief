@@ -72,8 +72,10 @@ from pib.core.final_brief import (
     COMPOSER_VERSION,
     FIDELITY_VERSION,
     READER_COMPOSITION_VERSIONS,
+    SELECTED_WRITING_PROMPT,
     BriefComposition,
     composition_input,
+    selected_writing_profile,
 )
 from pib.core.fulfilment import (
     FULFILMENT_CAPABILITY_VERSION,
@@ -4762,6 +4764,24 @@ class ResearchExecution:
                 optional_versions.get("brief-reader-composition") if selection is None else None
             )
             reader_versions = READER_COMPOSITION_VERSIONS[reader_pin] if reader_pin else None
+            selected_profile = selected_writing_profile(
+                selection,
+                qualified_rendering=optional_versions.get("brief-qualified-rendering") == "v0.1"
+                and optional_versions.get("brief-rendering") == "v0.2",
+                admitted=optional_versions.get("brief-selected-writing"),
+            )
+            # Event bodies participate in durable replay fingerprints. Retained
+            # admissions must keep their original event shape as well as prompts.
+            snapshot = launch.start.input.get("research_capabilities")
+            pinned = snapshot.get("versions") if isinstance(snapshot, dict) else None
+            writing_attribution = (
+                {
+                    "writing_profile": selected_profile
+                    or ("brief-reader-composition:" + reader_pin if reader_pin else "legacy")
+                }
+                if isinstance(pinned, dict) and pinned.get("brief-selected-writing") == "v0.1"
+                else {}
+            )
             await self.sessions.event(
                 principal,
                 run_ref,
@@ -4777,7 +4797,10 @@ class ResearchExecution:
                         ),
                         "historical_approval_ref": launch.program.brief_composition_approval_ref,
                         "composer_version": "brief-composer-v0.1",
-                        "prompt_version": reader_versions[0]
+                        **writing_attribution,
+                        "prompt_version": SELECTED_WRITING_PROMPT
+                        if selected_profile is not None
+                        else reader_versions[0]
                         if reader_versions is not None
                         else "brief-composition-v0.12"
                         if selection is None
@@ -4854,6 +4877,7 @@ class ResearchExecution:
                     composer_model,
                     reader_composition=reader_composition,
                     reader_composition_version=reader_pin or "v0.1",
+                    selected_writing_version=optional_versions.get("brief-selected-writing"),
                     qualification_rendering=optional_versions.get("brief-qualification-rendering")
                     == "v0.1",
                     specialization=specialization,
@@ -4938,6 +4962,15 @@ class ResearchExecution:
                         "disposition": "ELIGIBLE"
                         if composition.disposition == "PUBLISHED"
                         else "WITHHELD",
+                        **(
+                            {
+                                **writing_attribution,
+                                "prompt_version": composition.prompt_version,
+                                "fidelity_version": composition.fidelity_version,
+                            }
+                            if writing_attribution
+                            else {}
+                        ),
                         "application_veto": composition.application_veto,
                         "attempts": len(composition.attempts),
                         "input_fingerprint": composition.input_fingerprint,

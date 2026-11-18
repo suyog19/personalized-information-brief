@@ -32,6 +32,7 @@ def research_capability_snapshot(
     source_access: bool = True,
     reader_composition: bool = True,
     reader_composition_version: Literal["v0.1", "v0.2", "v0.3"] = "v0.3",
+    selected_writing: bool = True,
 ) -> dict[str, JsonValue]:
     """Supported optional contracts for new admissions; not another enable switch.
 
@@ -41,6 +42,11 @@ def research_capability_snapshot(
     return {
         "version": "research-capabilities-v0.1",
         "versions": {
+            **(
+                {"brief-selected-writing": "v0.1"}
+                if selected_writing and qualified_rendering
+                else {}
+            ),
             **(
                 {"brief-reader-composition": reader_composition_version}
                 if reader_composition
@@ -101,6 +107,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             "research-review-acquisition",
             "research-locator-judgment",
             "brief-reader-composition",
+            "brief-selected-writing",
         }
         & result.keys()
     ):
@@ -126,6 +133,15 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         locator = (
             isinstance(pinned_versions, dict) and "research-locator-judgment" in pinned_versions
         )
+        if isinstance(pinned_versions, dict) and "brief-selected-writing" in pinned_versions:
+            if (
+                pinned_versions["brief-selected-writing"] != "v0.1"
+                or pinned_versions.get("brief-qualified-rendering") != "v0.1"
+                or pinned_versions.get("brief-rendering") != "v0.2"
+            ):
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+                )
         if isinstance(pinned_versions, dict) and "brief-reader-composition" in pinned_versions:
             if (
                 not isinstance(pinned_versions["brief-reader-composition"], str)
@@ -199,6 +215,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 **pinned_versions,
             }
             candidate_versions.pop("brief-reader-composition", None)
+            candidate_versions.pop("brief-selected-writing", None)
             if remedy:
                 candidate_versions.pop("research-review-remedy")
             if sequence:
@@ -217,6 +234,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         if candidate not in tuple(
             research_capability_snapshot(
                 reader_composition=False,
+                selected_writing=False,
                 qualified_rendering=rendering,
                 attention_correction=correction,
                 source_rights_correction=rights,
@@ -246,6 +264,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         assert isinstance(pinned, dict) and isinstance(pinned["versions"], dict)
         # A legacy optional snapshot cannot inherit a newly supported envelope flag.
         result.pop("brief-reader-composition", None)
+        result.pop("brief-selected-writing", None)
         result.pop("brief-qualified-rendering", None)
         result.pop("attention-correction", None)
         result.pop("brief-source-rights-correction", None)
@@ -261,7 +280,9 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         source_binding = start.input.get("source_binding")
         for key, value in pinned["versions"].items():
             enabled = (
-                isinstance(source_binding, dict) and source_binding.get("mode") == "SNAPSHOT"
+                admitted.enable_brief_composition and admitted.enable_attention_intelligence
+                if key == "brief-selected-writing"
+                else isinstance(source_binding, dict) and source_binding.get("mode") == "SNAPSHOT"
                 if key == "snapshot-locator-metadata"
                 else True
                 if key

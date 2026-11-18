@@ -15,8 +15,9 @@ from tests.unit.test_research_dialogue_execution import fixture, runtime_record
 
 
 @pytest.mark.parametrize("reader_version", ["v0.1", "v0.2", "v0.3"])
+@pytest.mark.parametrize("attribution", [False, True])
 def test_bound_research_context_reaches_real_composer_and_fidelity_without_extra_calls(
-    monkeypatch, reader_version
+    monkeypatch, reader_version, attribution
 ):
     from dataclasses import replace
 
@@ -43,6 +44,7 @@ def test_bound_research_context_reaches_real_composer_and_fidelity_without_extra
                             "research_capabilities": research_capability_snapshot(
                                 source_rights_correction=False,
                                 reader_composition_version=reader_version,
+                                selected_writing=attribution,
                             ),
                         },
                         "versions": launch.start.versions.model_copy(
@@ -109,6 +111,29 @@ def test_bound_research_context_reaches_real_composer_and_fidelity_without_extra
         pair = READER_COMPOSITION_VERSIONS[reader_version]
         assert (finished[0].prompt_version, finished[0].fidelity_version) == pair
         started = next(e for e in sessions.events if e.kind == "brief.composition.started")
+        assert started.data.get("writing_profile") == (
+            "brief-reader-composition:" + reader_version if attribution else None
+        )
+        completed = next(e for e in sessions.events if e.kind == "brief.composition.completed")
+        if attribution:
+            assert completed.data["writing_profile"] == started.data["writing_profile"]
+            assert completed.data["prompt_version"] == pair[0]
+            assert completed.data["fidelity_version"] == pair[1]
+        else:
+            assert set(started.data) == {
+                "admin_capabilities",
+                "historical_approval_ref",
+                "composer_version",
+                "prompt_version",
+                "fidelity_version",
+            }
+            assert set(completed.data) == {
+                "disposition",
+                "application_veto",
+                "attempts",
+                "input_fingerprint",
+                "review_refs",
+            }
         assert (started.data["prompt_version"], started.data["fidelity_version"]) == pair
         assert tuple(r.prompt_version for r in model.calls[-2:]) == pair
         assert len(model.calls) == 5  # Same decision/synthesis/review/compose/Fidelity roles.

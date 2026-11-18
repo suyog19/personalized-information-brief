@@ -43,6 +43,26 @@ READER_COMPOSITION_VERSIONS: Final = {
     "v0.2": ("brief-composition-v0.14", "brief-fidelity-v0.16"),
     "v0.3": ("brief-composition-v0.15", "brief-fidelity-v0.16"),
 }
+SELECTED_WRITING_VERSION: Final = "v0.1"
+SELECTED_WRITING_PROMPT: Final = "brief-composition-v0.16"
+
+
+def selected_writing_profile(
+    selection: BriefSelection | None, *, qualified_rendering: bool, admitted: str | None
+) -> str | None:
+    """Only the qualified selected-only contract has an admitted writing extension.
+
+    Semantic meaning (selection v0.4) and historical rendering contracts retain
+    their own instructions. Missing durable pins never inherit current defaults.
+    """
+    if (
+        admitted == SELECTED_WRITING_VERSION
+        and qualified_rendering
+        and selection is not None
+        and selection.version in {"brief-selection-v0.2", "brief-selection-v0.3"}
+    ):
+        return "brief-selected-writing:" + admitted
+    return None
 
 
 def reader_version_for_prompt(prompt: str) -> str | None:
@@ -330,6 +350,7 @@ class BriefComposition(Contract):
         "brief-composition-v0.13",
         "brief-composition-v0.14",
         "brief-composition-v0.15",
+        "brief-composition-v0.16",
     ] = COMPOSER_PROMPT
     schema_version: Literal[
         "final-brief-content-v0.1",
@@ -818,8 +839,11 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
     if qualified and composition.prompt_version == "brief-composition-v0.9":
         active_prompt = "brief-composition-v0.9"
         active_fidelity = "brief-fidelity-v0.11"
-    if qualified and composition.prompt_version == "brief-composition-v0.11":
-        active_prompt = "brief-composition-v0.11"
+    if qualified and composition.prompt_version in {
+        "brief-composition-v0.11",
+        SELECTED_WRITING_PROMPT,
+    }:
+        active_prompt = composition.prompt_version
         active_fidelity = "brief-fidelity-v0.13"
     if composition.selection is None and composition.prompt_version == "brief-composition-v0.12":
         active_prompt = "brief-composition-v0.12"
@@ -833,7 +857,12 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
         if active_prompt == "brief-composition-v0.12" or reader_version is not None
         else "brief-rendering-response-v0.1"
         if active_prompt
-        in {"brief-composition-v0.8", "brief-composition-v0.9", "brief-composition-v0.11"}
+        in {
+            "brief-composition-v0.8",
+            "brief-composition-v0.9",
+            "brief-composition-v0.11",
+            SELECTED_WRITING_PROMPT,
+        }
         else "selected-brief-content-v0.3"
         if partitioned
         else "selected-brief-content-v0.2"

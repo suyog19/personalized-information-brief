@@ -164,7 +164,8 @@ def test_display_allowed_does_not_impose_new_restrictions():
     assert validate_composition(input, result) == content and len(model.requests) == 2
 
 
-def test_active_qualified_rendering_revises_rights_without_private_fidelity_backchannel():
+@pytest.mark.parametrize("writing", [None, "v0.1"])
+def test_active_qualified_rendering_revises_rights_without_private_fidelity_backchannel(writing):
     input, selection, _, content = period_case()
     from pib.core.final_brief import rendering_package
 
@@ -177,6 +178,7 @@ def test_active_qualified_rendering_revises_rights_without_private_fidelity_back
             model,
             rendering_contract_enabled=True,
             rendering_package_version="brief-rendering-package-v0.4",
+            selected_writing_version=writing,
         ).compose(
             input,
             selection=selection,
@@ -186,7 +188,12 @@ def test_active_qualified_rendering_revises_rights_without_private_fidelity_back
         )
     )
     assert validate_composition(input, result) == content
-    assert result.prompt_version == "brief-composition-v0.11" and len(result.attempts) == 2
+    assert (
+        result.prompt_version
+        == ("brief-composition-v0.16" if writing else "brief-composition-v0.11")
+        and len(result.attempts) == 2
+    )
+    assert len(model.requests) == 4
     assert json.loads(model.requests[2].input_json)["revision_objections"][0].startswith(
         "source-passage-release-v0.1"
     )
