@@ -59,7 +59,7 @@ from pib.tools.source_policy import SourcePolicy, SourcePolicyAuthority
 
 DIRECTORY = Path("/demo")
 WITNESS = Path("/source-policy-witness")
-CAPACITY_PROFILE: Literal["pib-dev-20261114"] = "pib-dev-20261114"
+CAPACITY_PROFILE: Literal["academic-attention-20261118"] = "academic-attention-20261118"
 
 
 def cloud_capacity() -> OutputCapacityPolicy:
@@ -79,13 +79,21 @@ def cloud_capacity() -> OutputCapacityPolicy:
     )
 
 
+def attention_capacity() -> OutputCapacityPolicy:
+    """Local demo planning headroom; preserve the historical cloud profile."""
+    previous = cloud_capacity()
+    return previous.model_copy(
+        update={"planning": previous.planning.model_copy(update={"max_input_bytes": 240000})}
+    )
+
+
 class DemoSettings(Contract):
     snapshot_library: SnapshotChoice | None = Field(default=None, exclude_if=lambda v: v is None)
     version: Literal["academic-demo-v1"] = "academic-demo-v1"
     installation: str = Field(pattern=r"^[a-f0-9]{32}$")
     created_at: AwareDatetime
     budget_usd: float = Field(default=100, ge=4, le=1000000, allow_inf_nan=False)
-    capacity_profile: Literal["base-v1", "pib-dev-20261114"] = Field(
+    capacity_profile: Literal["base-v1", "pib-dev-20261114", "academic-attention-20261118"] = Field(
         default="base-v1", exclude_if=lambda value: value == "base-v1"
     )
 
@@ -128,13 +136,15 @@ class DemoSettings(Contract):
                 version="research-capacity-v0.2",
                 program_ref=program.program_ref,
                 program_fingerprint=fingerprint(program.model_dump(mode="json")),
-                approval_ref=self.reference + ":" + CAPACITY_PROFILE,
+                approval_ref=self.reference + ":" + self.capacity_profile,
                 expires_at=program.expires_at,
                 max_total_tokens=program.limits.max_total_tokens,
-                output_capacity_policy=cloud_capacity(),
+                output_capacity_policy=attention_capacity()
+                if self.capacity_profile == CAPACITY_PROFILE
+                else cloud_capacity(),
                 tool_allocation=ResearchToolAllocation(initial_tool_calls=4, recovery_tool_calls=2),
             )
-            if self.capacity_profile == CAPACITY_PROFILE
+            if self.capacity_profile != "base-v1"
             else None,
             discovery_mode="DISABLED",
             source_rights=(),
@@ -487,7 +497,7 @@ async def upgrade_capacity(
             "to": fingerprint(updated.model_dump(mode="json")),
         },
     )
-    archive = root / "limits-before-pib-dev-20261114"
+    archive = root / ("limits-before-" + CAPACITY_PROFILE)
     directory(archive)
     for name in ("settings.json", "research.json", "ready.json"):
         write_new(archive / name, (root / name).read_bytes())

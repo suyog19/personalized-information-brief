@@ -12,6 +12,7 @@ from pib.api.product_api import ProductAPI
 from pib.bootstrap.demo_setup import (
     CAPACITY_PROFILE,
     DemoSettings,
+    attention_capacity,
     cloud_capacity,
     validate_serving,
 )
@@ -237,6 +238,58 @@ def test_capacity_amendment_cannot_increase_money_calls_or_override_v1():
             capacity.model_copy(update=update).limits_for(config.program)
     with pytest.raises(ValueError):
         ResearchTokenCapacity.model_validate({**capacity.model_dump(), "max_cost_usd": 100})
+
+
+def test_attention_capacity_keeps_previous_profile_and_rejects_oversized_requests():
+    from pib.bootstrap.research import configured_research_capabilities
+    from pib.bootstrap.research_execution import research_versions
+    from pib.core.attention import AttentionProposalV03
+    from pib.core.errors import PortError
+    from pib.model.capacity import check_capacity, operation_role
+    from pib.model.models import ModelRequest
+
+    previous = DemoSettings(
+        installation="a" * 32,
+        created_at=datetime.now(UTC),
+        capacity_profile="pib-dev-20261114",
+    )
+    current = previous.model_copy(update={"capacity_profile": CAPACITY_PROFILE})
+    old, new = previous.configuration(), current.configuration()
+    assert old.program == new.program
+    assert old.source_policy == new.source_policy
+    # Monitoring identities include programme and Research versions: this capacity
+    # amendment must not itself create fresh paid feasibility assessments.
+    assert research_versions(old.program) == research_versions(new.program)
+    assert configured_research_capabilities(old) == configured_research_capabilities(new)
+    assert old.token_capacity.approval_ref.endswith(":pib-dev-20261114")
+    assert new.token_capacity.approval_ref.endswith(":" + CAPACITY_PROFILE)
+    assert old.effective_limits.model_dump(exclude={"output_capacity_policy"}) == (
+        new.effective_limits.model_dump(exclude={"output_capacity_policy"})
+    )
+    old_policy = old.effective_limits.output_capacity_policy
+    new_policy = new.effective_limits.output_capacity_policy
+    assert old_policy == cloud_capacity()
+    assert new_policy == attention_capacity()
+    assert old_policy.planning.max_input_bytes == 56000
+    assert new_policy.planning.max_input_bytes == 240000
+    assert old_policy.model_dump(exclude={"planning"}) == new_policy.model_dump(
+        exclude={"planning"}
+    )
+    assert operation_role(AttentionProposalV03) == "planning"
+    request = ModelRequest(
+        operation_ref="attention-capacity-regression",
+        instructions="Synthetic Attention context, no provider dispatch.",
+        input_json=json.dumps({"context": "x" * 100000}),
+        prompt_version="test",
+        output_schema_version="test",
+        max_output_tokens=4096,
+    )
+    with pytest.raises(PortError, match="MODEL_INPUT_CAPACITY"):
+        check_capacity(old_policy.prepare(request, AttentionProposalV03), AttentionProposalV03)
+    check_capacity(new_policy.prepare(request, AttentionProposalV03), AttentionProposalV03)
+    oversized = request.model_copy(update={"input_json": json.dumps({"context": "x" * 240000})})
+    with pytest.raises(PortError, match="MODEL_INPUT_CAPACITY"):
+        check_capacity(new_policy.prepare(oversized, AttentionProposalV03), AttentionProposalV03)
 
 
 def test_missing_authority_never_recreates_files(tmp_path):

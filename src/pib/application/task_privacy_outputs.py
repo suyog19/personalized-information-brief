@@ -4,7 +4,12 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from pib.agents.research.models import DirectoryResearchDecision, ResearchDecision, ResearchInput
+from pib.agents.research.models import (
+    DirectoryResearchDecision,
+    ResearchDecision,
+    ResearchInput,
+    WorldResearchSynthesis,
+)
 from pib.core.research_review import ResearchReviewResponse, SufficiencyResearchReviewResponse
 from pib.memory.task_privacy import Path, TaskPrivacyBuilder, TaskPrivacyDocument
 from pib.persistence.research import ResearchPublication
@@ -12,18 +17,25 @@ from pib.runtime.policy import fingerprint
 
 
 def research_output_document(
-    output_type: type[BaseModel], output: Any, context: ResearchInput
+    output_type: type[BaseModel],
+    output: Any,
+    context: ResearchInput,
+    *,
+    preserve_original: bool = False,
 ) -> TaskPrivacyDocument:
-    if output_type not in {
-        ResearchDecision,
-        DirectoryResearchDecision,
-        ResearchPublication,
-        ResearchReviewResponse,
-        SufficiencyResearchReviewResponse,
-    }:
+    """Only existing exact records become metadata; every other field is scanned.
+
+    Legacy task-output review uses the original JSON for its unchanged semantic
+    request and identity. Preserve those bytes' parsed source for the technical
+    projection instead of introducing schema defaults into its source binding.
+    """
+    if not issubclass(
+        output_type,
+        (ResearchDecision, ResearchPublication, ResearchReviewResponse, WorldResearchSynthesis),
+    ):
         raise ValueError("unsupported focused privacy output schema")
     value = output_type.model_validate(output)
-    body = value.model_dump(mode="json")
+    body = output if preserve_original else value.model_dump(mode="json")
     bindings: dict[Path, str] = {}
     observed = {o.observation_ref for o in context.observations}
 
@@ -41,7 +53,7 @@ def research_output_document(
                 if context.curated_sources is not None
                 else set(),
             )
-    elif isinstance(value, ResearchPublication):
+    elif isinstance(value, (ResearchPublication, WorldResearchSynthesis)):
         for field in ("outcome", "briefing"):
             resolve((field, "run_ref"), getattr(value, field).run_ref, {context.run_ref})
             resolve(
