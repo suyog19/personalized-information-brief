@@ -75,6 +75,14 @@ The two USD100 records are not independent USD200 funding partitions: personaliz
 
 ### Owner-directed capacity correction, 14 November 2026
 
+**18 November follow-up:** New empty installations now select
+`academic-attention-20261118`, retaining the role bounds below except planning input
+is 240,000 bytes. Attention shares that planning role. Earlier profiles keep their
+exact configuration and remain unchanged on startup. Explicit stopped/idle
+`--upgrade-limits` archives the preceding configuration under
+`limits-before-academic-attention-20261118`; older archives remain intact.
+[Scope, financial invariants and verification](../implementation/demo-attention-capacity-2026-11-18.md).
+
 The owner requested the same execution limits as the running `pib-dev`. Read-only inspection verified: decision 160,000 input bytes / 4096 output tokens; synthesis 192,000 / 8192; evaluation 224,000 / 4096; composition 96,000 / 4096; Fidelity 112,000 / 4096; privacy, planning, conversation, learning, presentation and general 56,000 / 4096. Inputs include instructions, escaped context, schema and protocol margin. Research retains 40 steps, 30 model calls, six tools allocated four initial plus two recovery, 2M cumulative tokens, USD4/run, one attempt and 180 seconds. The shared demo provider now also uses 180 seconds (Intent Formation retains its own 120-second Runtime limit). Tool/source hard safety bounds remain unchanged. No paid discovery or new recovery capability is activated by increasing capacity. Demo learning limits, consent, installation lifetime and shared USD100/1000-call allowance remain independent of the cloud's temporary authorization/funding.
 
 The base 48,000-byte role policy left too little room for real source context. An ordinary retained decision reconstructed offline to 53,011 bytes (22,809 instructions + 15,240 context + 13,938 schema + 1024 margin). The prior tiny deterministic fixture did not exercise that growth. Regressions cover realistic request size and every cloud role bound.

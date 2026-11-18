@@ -141,10 +141,10 @@ def test_interrupted_initialization_is_never_repaired(database, tmp_path, monkey
     assert (root / "accounting/model-ledger.json").read_bytes() == before
 
 
-def legacy_installation(root):
+def legacy_installation(root, profile="base-v1"):
     """Decode the pre-review fixture's exact authority; programme/witness unchanged."""
     saved = DemoSettings.model_validate_json((root / "settings.json").read_text())
-    legacy = saved.model_copy(update={"capacity_profile": "base-v1"})
+    legacy = saved.model_copy(update={"capacity_profile": profile})
     (root / "settings.json").write_text(legacy.model_dump_json())
     (root / "research.json").write_text(legacy.configuration().model_dump_json())
     (root / "ready.json").write_text(
@@ -158,8 +158,9 @@ def legacy_installation(root):
     return legacy
 
 
+@pytest.mark.parametrize("profile", ["base-v1", "pib-dev-20261114"])
 def test_explicit_capacity_upgrade_preserves_funding_witness_and_prior_configuration(
-    database, tmp_path
+    database, tmp_path, profile
 ):
     root, witness = tmp_path / "demo", tmp_path / "witness"
     root.mkdir()
@@ -168,7 +169,11 @@ def test_explicit_capacity_upgrade_preserves_funding_witness_and_prior_configura
 
     async def exercise():
         await setup(database, instance, root=root, witness=witness)
-        legacy = legacy_installation(root)
+        legacy = legacy_installation(root, profile)
+        # A second amendment cannot overwrite the first amendment's evidence.
+        prior_archive = root / "limits-before-pib-dev-20261114"
+        prior_archive.mkdir()
+        (prior_archive / "preserved.txt").write_text("Earlier amendment evidence")
         # Normal restart cannot silently amend a retained installation.
         await setup(database, instance, root=root, witness=witness)
         originals = {
@@ -193,10 +198,17 @@ def test_explicit_capacity_upgrade_preserves_funding_witness_and_prior_configura
             updated.configuration().effective_limits.output_capacity_policy.decision.max_input_bytes
             == 160000
         )
+        assert (
+            updated.configuration().effective_limits.output_capacity_policy.planning.max_input_bytes
+            == 240000
+        )
         for name in ("accounting/model-ledger.json", "knowledge/authority.json"):
             assert (root / name).read_bytes() == originals[name]
         for name in ("settings.json", "research.json", "ready.json"):
-            assert (root / "limits-before-pib-dev-20261114" / name).read_bytes() == originals[name]
+            assert (root / ("limits-before-" + CAPACITY_PROFILE) / name).read_bytes() == originals[
+                name
+            ]
+        assert (prior_archive / "preserved.txt").read_text() == "Earlier amendment evidence"
         assert external == {p.name: p.read_bytes() for p in witness.iterdir() if p.is_file()}
         async with database.transaction() as cx:
             assert (

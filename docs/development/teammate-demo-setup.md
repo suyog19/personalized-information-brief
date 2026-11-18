@@ -82,6 +82,12 @@ installation; it does not change the checkout from which it was invoked.
 
 ## First run
 
+The current local capacity profile gives Attention/planning 240,000 input bytes.
+Existing installations retain their recorded profile during ordinary startup and
+`update`; owner-authorized amendments use the stopped/idle root operator
+`demo-setup --upgrade-limits` procedure. No funding or historical run limits change.
+[Profiles and amendment safeguards](../implementation/demo-attention-capacity-2026-11-18.md).
+
 The default installation directory is `~/pib-demo` (`%USERPROFILE%\pib-demo`
 on Windows), with its managed checkout under `source/`. The command:
 
