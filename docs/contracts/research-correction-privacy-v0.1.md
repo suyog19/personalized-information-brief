@@ -106,3 +106,10 @@ UNKNOWN refusals. This pin does not supply their independent complete bounds or
 enable an unadmitted feature. Existing non-personalized sequences are unchanged.
 
 See [implementation and verification](../implementation/issue-226-privacy-correction.md).
+
+Resource-event integrity fields `scope_fingerprint`, `plan_fingerprint`,
+`funding_fingerprint` and `capacity_policy_ref` are application-computed SHA-256
+metadata. Their complete canonical hexadecimal form receives the existing
+structural digest classification; narrative, malformed values and literal secrets
+remain strict. Neither timeline nor persistence privacy checking is bypassed.
+[Diagnosis and regression evidence](../implementation/issue-228-ci-blocker.md).

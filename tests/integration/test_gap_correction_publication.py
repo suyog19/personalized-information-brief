@@ -19,8 +19,8 @@ from tests.integration.test_personalized_correction_sequence import (
     PrivacyScript,
     drive,
     fixture,
+    run,
 )
-from tests.integration.test_research_storage import run
 
 GAP = "The fictional system's current supported designation remains unverified."
 GOAL = "Establish the measured result and the fictional system's current supported designation."

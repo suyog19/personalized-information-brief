@@ -766,3 +766,7 @@ publication. See [versioning and verification](docs/implementation/issue-225-syn
 Optional retained Research correction can include an enforced privacy-resource
 envelope without changing consent or publication authority. See the
 [contract and compatibility limits](docs/contracts/research-correction-privacy-v0.1.md).
+
+PR #228's corrective candidate classifies complete resource-event digests without
+exempting event content and removes test-only connection churn. It changes no
+privacy policy or funding limit. [Evidence and limits](docs/implementation/issue-228-ci-blocker.md).

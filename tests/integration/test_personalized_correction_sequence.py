@@ -7,6 +7,7 @@ from uuid import uuid4
 import pytest
 
 from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy, PrivacyDecision
+from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.personal_research import PostgresPersonalResearch
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
@@ -23,7 +24,8 @@ from pib.runtime.policy import fail, fingerprint
 from tests.capability_support import set_capabilities
 from tests.integration.test_feedback_learning import Authority
 from tests.integration.test_postgres_runtime import evidence
-from tests.integration.test_research_storage import run, setup
+from tests.integration.test_research_storage import setup
+from tests.postgres_scope import pooled, run
 from tests.runtime.integrated_research_support import SequenceResearchModel, application, install
 from tests.runtime.support import TestRestoreFence
 
@@ -84,10 +86,16 @@ async def fixture(
             "authority": "CURRENT_USER",
             "evidence_refs": ["turn:current"],
         }
-    stored = (await setup(principal=owner, semantic_payload=semantic_payload))[4]
+    # Both fixture preparation and the real application use bounded production
+    # pools on this journey's loop; source/authority/accounting checks still run.
+    canonical_database = await pooled(Database(DSN))
+    stored = (
+        await setup(principal=owner, semantic_payload=semantic_payload, database=canonical_database)
+    )[4]
     app, research, program = application(
         DSN, "brief-correction-sequence", model_factory=model_factory
     )
+    await pooled(app.database)
     policy = OutputCapacityPolicy(
         privacy=OperationCapacity(max_input_bytes=56000, max_output_tokens=4096)
     )

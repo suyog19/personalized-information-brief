@@ -7,8 +7,7 @@ import pytest
 
 from pib.adapters.postgres.final_briefs import PostgresFinalBriefs
 from tests.integration.test_gap_correction_publication import GAP, GOAL, GapScript
-from tests.integration.test_personalized_correction_sequence import fixture
-from tests.integration.test_research_storage import run
+from tests.integration.test_personalized_correction_sequence import fixture, run
 
 pytestmark = pytest.mark.skipif(
     not os.environ.get("PIB_TEST_POSTGRES_DSN") or os.environ.get("PIB_TEST_DAPR") != "1",

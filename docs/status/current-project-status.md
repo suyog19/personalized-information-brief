@@ -1149,3 +1149,9 @@ adds complete call/token/cost admission and durable nested screening through the
 existing Runtime and financial stores. Fresh independent review and publication
 vetoes remain; unbounded sibling paths stay refused. No live configuration change.
 [Version mapping and verification](../implementation/issue-226-privacy-correction.md).
+
+**18 November 2026 — #228 CI correction candidate:** A deterministic false-positive
+regression covers computed correction-envelope digests; event content guards stay
+enabled. New isolated journey fixtures reuse bounded, properly closed PostgreSQL
+pools without removing checks or increasing CI limits. Merge/deployment remain
+outside this follow-up's scope. [Evidence](../implementation/issue-228-ci-blocker.md).

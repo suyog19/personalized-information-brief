@@ -9,8 +9,8 @@ from tests.integration.test_personalized_correction_sequence import (
     PrivacyScript,
     drive,
     fixture,
+    run,
 )
-from tests.integration.test_research_storage import run
 
 
 class RejectedAttention(PrivacyScript):
