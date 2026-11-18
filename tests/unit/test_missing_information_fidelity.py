@@ -61,7 +61,7 @@ def test_input_and_projection_preserve_exact_evidence_and_declared_gaps(case):
     assert payload["history"] == [h.model_dump(mode="json") for h in context.history]
     assert "expected_review" not in payload and "candidate" not in payload
     assert request.instructions.count(MISSING_INFORMATION_GUIDANCE) == 1
-    assert request.prompt_version == "synthesis-research-prompt-v0.15"
+    assert request.prompt_version == "synthesis-research-prompt-v0.17"
 
 
 def test_adaptive_decision_has_guidance_without_forcing_another_stage_or_fetch():
@@ -196,7 +196,7 @@ def test_declared_unmet_comparison_cannot_be_sufficient_even_with_incorrect_acce
 
 def test_new_research_instructions_are_pinned_in_normal_runtime_envelope():
     versions = research_versions(program())
-    assert versions.agent_definition == "research-agent-v0.16"
+    assert versions.agent_definition == "research-agent-v0.17"
     assert versions.prompt == "research-prompt-v0.16"
     assert versions.capability_versions["evidence-sufficiency"] == "v0.1"
     assert versions.semantic_policy == "independent-research-review-v0.2"

@@ -31,6 +31,7 @@ from pib.agents.research.review_references import (
 )
 from pib.agents.research.skills import (
     ATTENTION_RESEARCH_REVIEW_GUIDANCE,
+    LEGACY_SYNTHESIS_PROMPT_VERSION,
     PROMPT_VERSION,
     QUALIFICATION_PROVENANCE_GUIDANCE,
     QUALIFICATION_PROVENANCE_GUIDANCE_V02,
@@ -39,6 +40,7 @@ from pib.agents.research.skills import (
     SCHEMA_VERSION,
     SYNTHESIS_INSTRUCTIONS,
     SYNTHESIS_PROMPT_VERSION,
+    SYNTHESIS_RECONCILIATION_GUIDANCE,
     WORLD_ATTENTION_BOUNDARY_GUIDANCE,
     WORLD_CONTINUITY_REVIEW_INSTRUCTIONS,
     WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V06,
@@ -540,6 +542,9 @@ class ResearchAgent:
             PROMPT_VERSION
         ),
         world_synthesis_version: Literal["v0.2", "v0.3"] = WORLD_SYNTHESIS_VERSION,
+        synthesis_prompt_version: Literal["research-prompt-v0.15", "research-prompt-v0.17"] = (
+            SYNTHESIS_PROMPT_VERSION
+        ),
         world_attention_boundary: bool = False,
         qualification_provenance: bool = False,
         reference_repair: bool = False,
@@ -553,6 +558,12 @@ class ResearchAgent:
             raise ValueError("positive model output limit required")
         self._decision_instructions = decision_instructions(decision_prompt_version)
         self._decision_prompt_version = decision_prompt_version
+        if synthesis_prompt_version not in (
+            LEGACY_SYNTHESIS_PROMPT_VERSION,
+            SYNTHESIS_PROMPT_VERSION,
+        ):
+            raise ValueError("unsupported synthesis prompt version")
+        self._synthesis_prompt_version = synthesis_prompt_version
         self._model = model
         self._specialization = specialization
         self._max_output_tokens = max_output_tokens
@@ -754,6 +765,11 @@ class ResearchAgent:
                         if world_synthesis
                         else SYNTHESIS_INSTRUCTIONS
                     )
+                    + (
+                        SYNTHESIS_RECONCILIATION_GUIDANCE
+                        if self._synthesis_prompt_version == SYNTHESIS_PROMPT_VERSION
+                        else ""
+                    )
                     + (GUIDANCE if input.advisory else "")
                     + RESEARCH_GUIDANCE
                     + locator_guidance(input)
@@ -818,7 +834,7 @@ class ResearchAgent:
                 prompt_version=(
                     (
                         (
-                            f"world-synthesis-{self._world_synthesis_version}-{SYNTHESIS_PROMPT_VERSION}"
+                            f"world-synthesis-{self._world_synthesis_version}-{self._synthesis_prompt_version}"
                             + ("-attention-boundary-v0.1" if self._world_attention_boundary else "")
                             + (
                                 f"-qualification-provenance-{self._qualification_provenance_version}"
@@ -827,7 +843,7 @@ class ResearchAgent:
                             )
                         )
                         if world_synthesis
-                        else f"synthesis-{SYNTHESIS_PROMPT_VERSION}"
+                        else f"synthesis-{self._synthesis_prompt_version}"
                     )
                     + ("-personalization-v0.1" if input.advisory else "")
                     + ("-quote-source-span-v0.1" if self._quote_source_span else "")

@@ -405,6 +405,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "inspection": "v0.1",
             "research-storage": "v0.1",
             "research-revision": RESEARCH_CORRECTION_VERSION,
+            "research-synthesis-reconciliation": "v0.1",
             "research-contradiction": "v0.1",
             "specialization": "v0.3",
             "evidence-sufficiency": SUFFICIENCY_VERSION,

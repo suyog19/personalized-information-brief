@@ -1139,3 +1139,8 @@ Issue #143 remains open; no deployment was performed.
 **16 November 2026 candidate ? #199:** Snapshot-only title metadata is version-pinned and rights-checked through existing source projections/replay. Actual Research coverage benefit remains pending; no planning/recovery/limit change. [Implementation](../implementation/issue-199-snapshot-locator-metadata-2026-11-16.md).
 
 **R1 correction:** Owner-approved title-dependency checks now fence model attempts and cached replay while retaining operation/accounting history. Focused independent re-review and latest-head Foundation remain merge conditions; semantic benefit is still pending. [Details](../implementation/issue-199-snapshot-locator-metadata-2026-11-16.md#r1-dispatch-correction-16-november-2026).
+**18 November 2026 — #225 candidate:** Research synthesis v0.17 adds explicit
+accepted-requirement reconciliation without a new stage. Earlier genuinely closed
+gaps can remain SUFFICIENT; unresolved material requirements must remain explicit.
+Independent review and publication vetoes are unchanged. Deterministic verification
+does not establish semantic quality. [Mapping and evidence](../implementation/issue-225-synthesis-consistency.md).

@@ -33,7 +33,7 @@ def test_world_synthesis_v03_guides_reconciliation_without_mandatory_mutation():
     result = run(ResearchAgent(model=model).propose(input, operation_ref="propose:new"))
     assert not result.world_knowledge.updates
     request = model.calls[0][0]
-    assert request.prompt_version == "world-synthesis-v0.3-research-prompt-v0.15"
+    assert request.prompt_version == "world-synthesis-v0.3-research-prompt-v0.17"
     assert "RELATIONSHIP-only update" in request.instructions
     assert "already reusable, unnecessary" in request.instructions
     assert "reviewer's suggestion" in request.instructions
@@ -50,9 +50,11 @@ def test_world_synthesis_v03_guides_reconciliation_without_mandatory_mutation():
     assert "Factual World / attention boundary" not in model.calls[0][0].instructions
     legacy = Model(data)
     run(
-        ResearchAgent(model=legacy, world_synthesis_version="v0.2").propose(
-            input, operation_ref="propose:legacy"
-        )
+        ResearchAgent(
+            model=legacy,
+            world_synthesis_version="v0.2",
+            synthesis_prompt_version="research-prompt-v0.15",
+        ).propose(input, operation_ref="propose:legacy")
     )
     assert "Reusable reconciliation" not in legacy.calls[0][0].instructions
     assert legacy.calls[0][0].prompt_version == "world-synthesis-v0.2-research-prompt-v0.15"

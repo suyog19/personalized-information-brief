@@ -206,3 +206,6 @@ network or credentials. Real fresh Docker/PostgreSQL/Dapr verification is record
 in the [implementation report](../implementation/teammate-demo-setup.md).
 macOS/Apple Silicon execution must be reported separately from Windows/Linux
 results; Linux fixtures do not establish real-provider semantic quality.
+Research synthesis changes in #225 apply to new admissions only; retained runs
+keep their version fences. No demo settings, resources or running installation
+are changed by the source update. [Compatibility details](../implementation/issue-225-synthesis-consistency.md).

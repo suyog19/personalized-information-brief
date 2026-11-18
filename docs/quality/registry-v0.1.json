@@ -2032,7 +2032,7 @@
         "RES-05"
       ],
       "path": "tests/unit/test_missing_information_fidelity.py",
-      "sha256": "ebef7e944d9af2b164591385a5cfd11cd0f1b482d15bdbb49077664fef248ffd",
+      "sha256": "539bd10f876b96cb1f13d63c06832ddfdcd403557f92c353bcd93ce4442d7188",
       "selector": "test_declared_unmet_comparison_cannot_be_sufficient_even_with_incorrect_acceptance",
       "level": "UNIT",
       "kind": "DETERMINISTIC",
@@ -2048,7 +2048,7 @@
         "RES-05"
       ],
       "path": "tests/unit/test_missing_information_fidelity.py",
-      "sha256": "ebef7e944d9af2b164591385a5cfd11cd0f1b482d15bdbb49077664fef248ffd",
+      "sha256": "539bd10f876b96cb1f13d63c06832ddfdcd403557f92c353bcd93ce4442d7188",
       "selector": "test_input_and_projection_preserve_exact_evidence_and_declared_gaps",
       "level": "UNIT",
       "kind": "DETERMINISTIC",
@@ -2064,7 +2064,7 @@
         "RES-05"
       ],
       "path": "tests/unit/test_missing_information_fidelity.py",
-      "sha256": "ebef7e944d9af2b164591385a5cfd11cd0f1b482d15bdbb49077664fef248ffd",
+      "sha256": "539bd10f876b96cb1f13d63c06832ddfdcd403557f92c353bcd93ce4442d7188",
       "selector": "test_faithful_partial_review_and_final_handoffs_preserve_each_qualification",
       "level": "UNIT",
       "kind": "DETERMINISTIC",
@@ -2160,7 +2160,7 @@
         "RES-05"
       ],
       "path": "tests/unit/test_research_agent.py",
-      "sha256": "d08d30ba261d2889c4980b0cdbdcb59b7ad9ba67b2b397e30a3677e0f013eee3",
+      "sha256": "c72bce454252ae4332903a8cd3f2df28c0d47bcfeb08f6f1f77c52d2dcd05de1",
       "selector": "test_action_limit_is_enforced_without_paid_retry",
       "level": "UNIT",
       "kind": "DETERMINISTIC",
