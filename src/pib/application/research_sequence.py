@@ -62,8 +62,19 @@ class ResearchSequence:
         unknown: bool = False,
         acquisition_actions: int = 0,
         tool_cost_usd: float = 0,
+        privacy_screening: bool = False,
     ) -> None:
+        if privacy_screening and acquisition_actions:
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_UNKNOWN")
         self.roles = dict(roles)
+        self.privacy_screening = privacy_screening
+        if privacy_screening:
+            if "privacy" in roles:
+                raise ValueError("privacy slots are derived from the complete substantive tail")
+            self.roles["privacy"] = sum(roles.values())
+        self.active: dict[str, str] = {}
+        self.privacy_parents: dict[str, str] = {}
+        self.screened: set[str] = set()
         self.policy = policy
         self.provider, self.input_price, self.output_price = provider, input_price, output_price
         self.scope, self.funding = scope, funding
@@ -89,6 +100,7 @@ class ResearchSequence:
                 funding,
                 context,
                 *([acquisition_actions, tool_cost_usd] if acquisition_actions else []),
+                *(["research-correction-privacy-v0.1"] if privacy_screening else []),
             ]
         )
         self.completed: set[str] = set()
@@ -127,7 +139,13 @@ class ResearchSequence:
         only a prospective slot; receipts, consumption and reservations stay intact.
         A cold replay reconstructs the same phase after replaying the producer.
         """
-        self.roles.pop("synthesis", None)
+        unused = self.roles.pop("synthesis", 0)
+        if self.privacy_screening:
+            self.roles["privacy"] -= unused
+
+    def remaining(self, operation_ref: str) -> RemainingSequence:
+        """Full prospective envelope, before any operation is claimed."""
+        return self._tail(operation_ref, None)
 
     def demand(self, request: ModelRequest, output_type: type[BaseModel]) -> RemainingSequence:
         role = operation_role(output_type)
@@ -154,8 +172,7 @@ class ResearchSequence:
             raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_UNKNOWN")
         tail_tokens, tail_calls = 0, 0
         tail_cost = Decimal(str(self.tool_cost_usd)) * (self.tool_calls - current_tool)
-        for pending_role, count in self.roles.items():
-            count -= int(pending_role == role)
+        for pending_role, count in self.pending_roles(operation_ref, role).items():
             bound = self.policy.profile(pending_role)
             tail_calls += count
             tail_tokens += count * (bound.max_input_bytes + bound.max_output_tokens)
@@ -175,6 +192,18 @@ class ResearchSequence:
             tail_cost_usd=float(tail_cost.quantize(Decimal("0.000000001"), rounding=ROUND_CEILING)),
         )
 
+    def pending_roles(self, operation_ref: str, role: str | None = None) -> dict[str, int]:
+        result = {}
+        for pending_role, count in self.roles.items():
+            count -= sum(r == pending_role for r in self.active.values()) + int(
+                pending_role == role and operation_ref not in self.active
+            )
+            if count < 0:
+                raise fail(ErrorCategory.INVALID_OPERATION, "SEQUENCE_UNPLANNED_RECEIPT")
+            if count:
+                result[pending_role] = count
+        return result
+
     def wrap(self, model: ModelPort) -> ModelPort:
         sequence = self
 
@@ -182,13 +211,35 @@ class ResearchSequence:
             async def generate(
                 self, request: ModelRequest, output_type: type[BaseModel]
             ) -> ModelResponse:
-                response = await model.generate(request, output_type)
-                if request.operation_ref not in sequence.completed:
-                    role = operation_role(output_type)
+                ref, role = request.operation_ref, operation_role(output_type)
+                if sequence.privacy_screening:
+                    if (
+                        ref in sequence.active
+                        or (role != "privacy" and sequence.active)
+                        or (
+                            role == "privacy"
+                            and sequence.privacy_parents.get(ref) not in sequence.active
+                        )
+                    ):
+                        raise fail(ErrorCategory.INVALID_OPERATION, "SEQUENCE_CONCURRENT_OPERATION")
+                    sequence.active[ref] = role
+                try:
+                    response = await model.generate(request, output_type)
+                finally:
+                    sequence.active.pop(ref, None)
+                if ref not in sequence.completed:
                     if sequence.roles.get(role, 0) < 1:
                         raise fail(ErrorCategory.INVALID_OPERATION, "SEQUENCE_UNPLANNED_RECEIPT")
                     sequence.roles[role] -= 1
-                    sequence.completed.add(request.operation_ref)
+                    sequence.completed.add(ref)
+                    if sequence.privacy_screening:
+                        if role == "privacy":
+                            sequence.screened.add(sequence.privacy_parents[ref])
+                        elif ref not in sequence.screened:
+                            # A durable parent replay already includes its permitted
+                            # screen; consume its prospective slot without a new call.
+                            sequence.roles["privacy"] -= 1
+                            sequence.screened.add(ref)
                 return response
 
         return CompletingModel()

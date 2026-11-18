@@ -104,6 +104,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             "snapshot-locator-metadata",
             "research-review-remedy",
             "research-sequence-feasibility",
+            "research-correction-privacy",
             "research-review-acquisition",
             "research-locator-judgment",
             "brief-reader-composition",
@@ -123,6 +124,24 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         sequence = (
             isinstance(pinned_versions, dict) and "research-sequence-feasibility" in pinned_versions
         )
+        correction_privacy = (
+            isinstance(pinned_versions, dict) and "research-correction-privacy" in pinned_versions
+        )
+        if (
+            correction_privacy
+            and isinstance(pinned_versions, dict)
+            and (
+                pinned_versions["research-correction-privacy"] != "v0.1"
+                or not sequence
+                or pinned_versions.get("research-correction-context") != "v0.1"
+                or result.get("model-post-response-child") != "v0.1"
+                or start.limits.output_capacity_policy is None
+                or start.limits.max_attempts != 1
+            )
+        ):
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+            )
         acquisition = (
             isinstance(pinned_versions, dict) and "research-review-acquisition" in pinned_versions
         )
@@ -220,6 +239,8 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 candidate_versions.pop("research-review-remedy")
             if sequence:
                 candidate_versions.pop("research-sequence-feasibility")
+            if correction_privacy:
+                candidate_versions.pop("research-correction-privacy")
             if acquisition:
                 candidate_versions.pop("research-review-acquisition")
             if qualified_gap:
@@ -299,6 +320,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                     "research-correction-context",
                     "research-review-remedy",
                     "research-sequence-feasibility",
+                    "research-correction-privacy",
                     "research-review-acquisition",
                     "research-locator-judgment",
                 }

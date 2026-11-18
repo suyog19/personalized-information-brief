@@ -8,6 +8,8 @@ Owner-authorized isolated DEV transport diagnostics are governed separately.
 
 import json
 import logging
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Annotated, Final, Literal
 
 from pydantic import Field, ValidationError
@@ -176,6 +178,11 @@ class LocalKnowledgePrivacy:
         review_scope: str | None = None,
     ) -> None:
         self.model = model
+        from contextvars import ContextVar
+
+        self._task_model: ContextVar[ModelPort | None] = ContextVar(
+            "bounded_task_privacy_model", default=None
+        )
         self.review_scope = review_scope
         self.trace_service: ExecutionTraceService | None = None
         self.narrative_telemetry = narrative_telemetry
@@ -184,6 +191,20 @@ class LocalKnowledgePrivacy:
         self._narrative_decisions: dict[str, bool] = {}
         self._excerpts: dict[str, str | None] = {}
         self._lock = LocalModelLock()
+
+    @contextmanager
+    def task_model_scope(self, model: ModelPort) -> Iterator[None]:
+        """Route existing task screening through an owning bounded dispatcher.
+
+        Policy, technical checks, cache keys and the original campaign's veto
+        handling remain unchanged. Context-local routing never replaces the
+        shared funded model or affects another concurrent task.
+        """
+        token = self._task_model.set(model)
+        try:
+            yield
+        finally:
+            self._task_model.reset(token)
 
     def enable_narrative_diagnostics(self, telemetry: TelemetryPort) -> None:
         self.narrative_telemetry = telemetry
@@ -301,7 +322,8 @@ class LocalKnowledgePrivacy:
             output_type = NarrativePrivacyDecision if reasoned else PrivacyDecision
             if isinstance(self.model, LocalAcceptanceBudget) and self.model.output_capacity_policy:
                 request = self.model.output_capacity_policy.prepare(request, output_type)
-            response = await self.model.generate(request, output_type)
+            dispatcher = (self._task_model.get() or self.model) if task_mode else self.model
+            response = await dispatcher.generate(request, output_type)
             decision = output_type.model_validate(response.output)
             if isinstance(decision, NarrativePrivacyDecision) and (
                 (decision.decision == "PERMIT") != (decision.reason == "PERMITTED")
@@ -398,7 +420,9 @@ requires DENY/UNCERTAIN.
                         request = self.model.output_capacity_policy.prepare(
                             request, TaskPrivacyDecision
                         )
-                    response = await self.model.generate(request, TaskPrivacyDecision)
+                    response = await (self._task_model.get() or self.model).generate(
+                        request, TaskPrivacyDecision
+                    )
                     provider_identity = fingerprint(
                         [response.provider, response.model, response.provider_response_ref]
                     )

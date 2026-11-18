@@ -910,3 +910,8 @@ accepted requirements, admitted evidence and history under synthesis v0.17;
 decision v0.16, World versions and independent review retain their contracts.
 Legacy request reproduction and Runtime version fences remain explicit.
 [Versioning and verification](../implementation/issue-225-synthesis-consistency.md).
+**18 November 2026 — #226 candidate:** The existing correction tail optionally
+counts and enforces nested privacy calls. A neutral Runtime post-response child
+binding preserves the parent's reservation and original uncertainty fences.
+Agent semantics, privacy policy, funding and independent publication authority
+remain separate. [Contract](../contracts/research-correction-privacy-v0.1.md).

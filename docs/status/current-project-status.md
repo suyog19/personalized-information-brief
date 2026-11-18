@@ -1144,3 +1144,8 @@ accepted-requirement reconciliation without a new stage. Earlier genuinely close
 gaps can remain SUFFICIENT; unresolved material requirements must remain explicit.
 Independent review and publication vetoes are unchanged. Deterministic verification
 does not establish semantic quality. [Mapping and evidence](../implementation/issue-225-synthesis-consistency.md).
+**18 November 2026 — #226 candidate:** Explicit retained-correction privacy v0.1
+adds complete call/token/cost admission and durable nested screening through the
+existing Runtime and financial stores. Fresh independent review and publication
+vetoes remain; unbounded sibling paths stay refused. No live configuration change.
+[Version mapping and verification](../implementation/issue-226-privacy-correction.md).

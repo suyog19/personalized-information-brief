@@ -209,3 +209,7 @@ results; Linux fixtures do not establish real-provider semantic quality.
 Research synthesis changes in #225 apply to new admissions only; retained runs
 keep their version fences. No demo settings, resources or running installation
 are changed by the source update. [Compatibility details](../implementation/issue-225-synthesis-consistency.md).
+Optional DEV recovery admission v0.3 supports bounded privacy accounting for
+eligible retained Research correction with finite existing profiles and one
+attempt. Existing v0.1/v0.2 settings and installed programmes are preserved; source
+updates never amend them. [Admission and exclusions](../contracts/research-correction-privacy-v0.1.md).

@@ -860,3 +860,14 @@ paid DISPATCH/AFTER_RESPONSE and explicit denials are not reopened. Deferral pro
 and wait allowance persist atomically; cancellation/exhaustion remain terminal
 and never silently release holds. See the linked implementation evidence above
 for diagnostic and generic-429 limitations.
+## Optional post-response child accounting v0.1
+
+The domain-neutral `model-post-response-child:v0.1` capability binds one child
+operation to an exact STARTED model parent after its response is received. The
+parent reservation remains inclusive; it is not a retryable or successful output
+receipt. An atomically registered child identity/request/response binding permits
+only that child to coexist with that parent. Other unresolved work, stale owner,
+version, budget and idempotency fences remain binding. No semantic verdict or
+publication authority moves into Runtime. The Research consumer's
+[bounded use and verification](../contracts/research-correction-privacy-v0.1.md)
+adds no workflow stage or financial ledger.

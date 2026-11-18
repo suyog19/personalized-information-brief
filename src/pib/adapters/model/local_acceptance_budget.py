@@ -19,10 +19,12 @@ from pib.core.errors import ErrorCategory, ModelFailureDiagnostics, PortError
 from pib.core.types import Contract, PositiveInt, Text
 from pib.model.binding import current_binding
 from pib.model.capacity import OutputCapacityPolicy, check_capacity, input_bytes
+from pib.model.execution import execution_failure
 from pib.model.execution_trace import model_call_context, trace
 from pib.model.guarded import has_model_dispatch_scope, revalidate_model_dispatch_scope
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
+from pib.model.prospective import ProspectiveModelTail, current_model_tail
 from pib.model.wire_schema import accounting_schema_bytes, wire_schema_evidence
 from pib.runtime.policy import fail, fingerprint
 
@@ -208,6 +210,138 @@ class LocalAcceptanceBudget:
             ):
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CONVERSATION_CALL_BOUND")
 
+    def _check_sequence_tail(
+        self,
+        ledger: dict[str, Any],
+        tail: ProspectiveModelTail,
+        *,
+        current_role: str | None = None,
+        current_reservation: float = 0,
+    ) -> None:
+        """Conditional lookahead against this existing sole funded ledger."""
+        try:
+            self._check_sequence_ledger(ledger, tail, current_role, current_reservation)
+        except (ValueError, KeyError, TypeError, AttributeError, OverflowError):
+            raise fail(
+                ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_UNKNOWN"
+            ) from None
+
+    def _check_sequence_ledger(
+        self,
+        ledger: dict[str, Any],
+        tail: ProspectiveModelTail,
+        current_role: str | None,
+        current_reservation: float,
+    ) -> None:
+        calls = ledger.get("calls")
+        if not isinstance(calls, list) or any(
+            not isinstance(c, dict)
+            or c.get("status") != "COMPLETED"
+            or c.get("input_tokens") is None
+            or c.get("output_tokens") is None
+            or not isinstance(c.get("charged_usd"), (int, float))
+            or isinstance(c["charged_usd"], bool)
+            or not math.isfinite(c["charged_usd"])
+            or c["charged_usd"] < 0
+            for c in calls
+        ):
+            raise fail(
+                ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_UNRESOLVED"
+            )
+        incoming = ledger.get("input_token_price_ceiling_usd", self.input_price)
+        outgoing = ledger.get("output_token_price_ceiling_usd", self.output_price)
+        ceiling, maximum = ledger.get("max_usd"), ledger.get("max_calls")
+        if (
+            self.continuation is not None
+            or ledger.get("conversation_continuation")
+            or not ledger.get("approval_ref")
+            or type(maximum) is not int
+            or not isinstance(ceiling, (int, float))
+            or isinstance(ceiling, bool)
+            or not math.isfinite(ceiling)
+            or ceiling <= 0
+            or incoming != self.input_price
+            or outgoing != self.output_price
+            or incoming != tail.input_price_usd
+            or outgoing != tail.output_price_usd
+            or (
+                self.output_capacity_policy is not None
+                and self.output_capacity_policy != tail.policy
+            )
+        ):
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_UNKNOWN")
+        additional = tail.calls + int(current_role is not None)
+        if len(calls) + additional > maximum:
+            raise fail(
+                ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_MODEL_CALLS"
+            )
+        if conversation_spend(ledger) + current_reservation + tail.cost_usd > ceiling:
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_COST")
+        if ledger.get("conversation_binding_fingerprint"):
+            activity = self._conversation_activity.get()
+            admitted = ledger.get("conversation_activities", {}).get(activity)
+            if (
+                not activity
+                or ledger.get("conversation_active") != activity
+                or not admitted
+                or admitted.get("status") != "ADMITTED"
+                or not ledger.get("conversation_capacity_policy")
+                or datetime.fromisoformat(ledger["conversation_expires_at"]) <= datetime.now(UTC)
+            ):
+                raise fail(
+                    ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_UNKNOWN"
+                )
+            from pib.model.capacity import ActivityCapacityPlan
+
+            policy = OutputCapacityPolicy.model_validate(ledger["conversation_capacity_policy"])
+            plan = ActivityCapacityPlan.model_validate(
+                ledger["conversation_capacity_plans"][admitted["mode"]]
+            )
+            if policy != tail.policy:
+                raise fail(
+                    ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_UNKNOWN"
+                )
+            used = calls[admitted["opening_calls"] :]
+            if len(used) + additional > admitted["calls_bound"]:
+                raise fail(
+                    ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_MODEL_CALLS"
+                )
+            if (
+                sum(c["charged_usd"] for c in used) + current_reservation + tail.cost_usd
+                > admitted["amount_bound"]
+            ):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_COST")
+            roles = dict(tail.role_calls)
+            if current_role is not None:
+                roles[current_role] = roles.get(current_role, 0) + 1
+            for role in roles:
+                try:
+                    plan.group(role)
+                except ValueError:
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_ROLES"
+                    ) from None
+            for group in plan.groups:
+                if (
+                    sum(c.get("capacity_role") in group.roles for c in used)
+                    + sum(n for role, n in roles.items() if role in group.roles)
+                    > group.calls
+                ):
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_ROLES"
+                    )
+
+    async def preflight_sequence(self, tail: ProspectiveModelTail) -> None:
+        """No reservation, release, external call or authority amendment."""
+        async with self._lock:
+            try:
+                ledger = json.loads(self.path.read_text(encoding="utf-8-sig"))
+            except (OSError, ValueError):
+                raise fail(
+                    ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_UNKNOWN"
+                ) from None
+            self._check_sequence_tail(ledger, tail)
+
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
         with model_call_context(request):
             return await self._generate(request, output_type)
@@ -338,6 +472,25 @@ class LocalAcceptanceBudget:
                 + accounting_schema_bytes(output_type)
                 + 1024
             ) * input_price + request.max_output_tokens * output_price
+            prospective = current_model_tail()
+            if prospective is not None:
+                try:
+                    if (
+                        request.capacity_role is None
+                        or request.capacity_policy_ref != prospective.policy.digest
+                    ):
+                        raise fail(
+                            ErrorCategory.RESOURCE_LIMIT_REACHED,
+                            "CORRECTION_SEQUENCE_FUNDED_UNKNOWN",
+                        )
+                    self._check_sequence_tail(
+                        ledger,
+                        prospective,
+                        current_role=request.capacity_role,
+                        current_reservation=reservation,
+                    )
+                except PortError as error:
+                    raise execution_failure(error, request, "BEFORE_DISPATCH") from None
             event = ledger.get("conversation_continuation")
             if event and (
                 ledger.get("conversation_campaign_stopped")
