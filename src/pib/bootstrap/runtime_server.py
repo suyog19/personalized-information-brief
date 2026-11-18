@@ -146,6 +146,11 @@ def product_api(
     from pib.bootstrap.demo_snapshots import academic_snapshot_environment
     from pib.bootstrap.developer_auth import LocalIdentity
 
+    workbench_tenant = (
+        f"local-demo:{authentication.instance}"
+        if isinstance(authentication, LocalIdentity) and authentication.email_mode
+        else None
+    )
     return ProductAPI(
         TrackingService(
             PostgresTrackingRepository(application.database),
@@ -166,7 +171,7 @@ def product_api(
             PostgresConversationHistory(application.database),
             application.service.authorization,
             dev_owners=frozenset(
-                Principal(user_id=identity.strip())
+                Principal(user_id=identity.strip(), tenant_id=workbench_tenant)
                 for identity in os.environ.get("PIB_RESEARCH_WORKBENCH_DEV_OWNERS", "").split(",")
                 if identity.strip()
             )
