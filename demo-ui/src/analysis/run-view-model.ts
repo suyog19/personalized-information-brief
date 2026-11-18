@@ -19,6 +19,41 @@ const ACTOR_STAGE: Record<string, StageId> = {
 }
 export const stageOfActor = (actor: string): StageId | null => ACTOR_STAGE[actor.toLowerCase()] ?? null
 
+// Model/tool operation events carry the prompt family of the call. That names the stage exactly, so it is
+// preferred over the actor; anything not named by either stays unclassified (never guessed).
+function stageOfPrompt(prompt: string): StageId | null | undefined {
+  if (/^brief-composition-v/.test(prompt)) return 'composer'
+  if (/^brief-fidelity-v/.test(prompt)) return 'fidelity'
+  if (/^(independent-(focused-)?research-review)-v/.test(prompt)) return 'review'
+  if (/^attention-(proposal|review)-v/.test(prompt)) return 'attention'
+  if (/^(research-(prompt-)?v|synthesis-research-(prompt-)?v)/.test(prompt)) return 'research'
+  return undefined
+}
+export function stageOfEvent(event: RunEvent): StageId | null {
+  const prompt = event.data?.prompt_version
+  if (typeof prompt === 'string') { const stage = stageOfPrompt(prompt); if (stage) return stage }
+  return stageOfActor(event.actor)
+}
+// "Key steps" hides only an explicit allow-list of ROUTINE events; everything else stays visible, including any
+// runtime kind we have not seen. The runtime actor can emit material events (a failed directory lookup, a limited
+// gap search, a blocked curated source), so hiding by actor would hide failures. Routine means exactly:
+//   - runtime `action.started` and `execution.allowance` (per-iteration bookkeeping)
+//   - runtime `curated-directory.lookup` whose status is present and does not name a failure
+//   - a model/tool `operation.completed` receipt whose status is exactly SUCCEEDED
+// Nothing is removed from the record: the full view always lists every event.
+const FAILING_STATUS = /fail|error|unavailable|denied|blocked/i
+const ROUTINE_RUNTIME_KINDS = new Set(['action.started', 'execution.allowance'])
+export function isKeyEvent(event: RunEvent): boolean {
+  const status = event.data?.status
+  if (event.kind === 'operation.completed') return status !== 'SUCCEEDED'
+  if (event.actor.toLowerCase() === 'runtime') {
+    if (ROUTINE_RUNTIME_KINDS.has(event.kind)) return false
+    if (event.kind === 'curated-directory.lookup') return typeof status === 'string' ? FAILING_STATUS.test(status) : true
+    return true
+  }
+  return true
+}
+
 export function orderedEvents(run: ResearchView): RunEvent[] {
   return run.events.map((event, index) => ({ event, index }))
     .sort((a, b) => a.event.sequence - b.event.sequence || a.event.occurred_at.localeCompare(b.event.occurred_at) || a.index - b.index)
@@ -40,7 +75,7 @@ export function deriveStages(run: ResearchView, detail = true): Stage[] {
     run.canonical_ref ? `Accepted intent version ${run.canonical_version} bound to this run` : 'No accepted intent recorded on this run')
 
   if (running) add('research', 'Research', 'IN_PROGRESS', run.status === 'QUEUED' ? 'Queued' : 'Running')
-  else if (researchDone) add('research', 'Research', 'COMPLETED', `Assessment ${run.outcome!.assessment}; stop reason ${run.outcome!.stop_reason}`)
+  else if (researchDone) add('research', 'Research', 'COMPLETED', `Researcher's own assessment ${run.outcome!.assessment}; stop reason ${run.outcome!.stop_reason}. This is separate from the independent review.`)
   else if (!detail && run.status === 'COMPLETED') add('research', 'Research', 'NOT_EXPOSED', 'The run finished, but its outcome is not included in the view available to this account for results that were not published')
   else if (run.status === 'FAILED') add('research', 'Research', 'FAILED', run.error || 'Technical failure; no research outcome recorded')
   else if (run.status === 'CANCELLED') add('research', 'Research', 'CANCELLED', 'Cancelled before an outcome was recorded')
@@ -103,7 +138,7 @@ export const DISPOSITION_TEXT: Record<Disposition, { label: string; tone: 'ok' |
   PUBLISHED_SUFFICIENT: { label: 'Supported result', tone: 'ok' },
   PUBLISHED_PARTIAL: { label: 'Qualified result — some questions remain', tone: 'caution' },
   PUBLISHED_INCONCLUSIVE: { label: 'Inconclusive result', tone: 'caution' },
-  RESEARCH_WITHHELD: { label: 'Research review withheld publication', tone: 'bad' },
+  RESEARCH_WITHHELD: { label: 'Publication withheld', tone: 'bad' },
   FINAL_WITHHELD: { label: 'Reviewed; no faithful final brief could be published', tone: 'bad' },
   FAILED: { label: 'Research failed', tone: 'bad' },
   CANCELLED: { label: 'Research cancelled', tone: 'neutral' },

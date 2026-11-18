@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc -b",
     "test:browser": "playwright test",
-    "acceptance:live": "node acceptance/live-auth.mjs && node acceptance/live-admin.mjs && node acceptance/live-requests.mjs"
+    "acceptance:live": "node acceptance/live-auth.mjs && node acceptance/live-requests.mjs && node acceptance/live-run-analysis.mjs && node acceptance/live-admin.mjs",
+    "acceptance:live:basic": "node acceptance/live-auth.mjs && node acceptance/live-requests.mjs && node acceptance/live-admin.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",

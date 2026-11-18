@@ -86,7 +86,8 @@ describe('standalone demo UI', () => {
   it('withheld research shows the reason and NO published answer', async () => {
     saved({ run: run({ publication: { eligible: false, disposition: 'WITHHELD', reason: 'Material veto reason' }, final_brief_status: undefined }) }); open(`/r/${TRK}`)
     await signIn()
-    expect((await screen.findAllByText(/Research review withheld publication/)).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText(/Publication withheld/)).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/independent review withheld publication/i)).toBeNull()   // the cause is the recorded reason, not asserted
     expect(screen.getByText('Material veto reason')).toBeInTheDocument()
     expect(screen.queryByLabelText('Published brief')).toBeNull()
   })
@@ -302,5 +303,71 @@ describe('standalone demo UI', () => {
     expect(await screen.findByText('This could not be loaded. Refresh to try again.')).toBeInTheDocument()
     expect(screen.queryByText(/Research review withheld/)).toBeNull()
     expect(screen.queryByLabelText('Published brief')).toBeNull()
+  })
+
+  it('findings of an unpublished run are labelled as proposals, never as supported findings', async () => {
+    const w = run({ publication: { eligible: false, disposition: 'WITHHELD', reason: 'Source-passage rule' }, final_brief_status: 'NOT_COMPOSED', briefing: null,
+      evaluation: { verdict: 'QUALIFY', criteria_version: 'c', evaluated_at: '2026-01-02T00:00:00Z', issues: [], checkpoints: [] } })
+    saved({ run: { ...w, events: [], evaluation: null }, bench: w }); open(`/r/${TRK}?tab=analysis`)
+    await signIn()
+    expect(await screen.findByText('Findings proposed by the research agent')).toBeInTheDocument()
+    expect(screen.getByText(/Not published\./)).toBeInTheDocument()
+    expect(screen.getByText('QUALIFY', { selector: 'strong' })).toBeInTheDocument()
+    expect(screen.queryByText('Supported findings')).toBeNull()
+  })
+
+  it('a published run still says "Supported findings"', async () => {
+    const w = run(); saved({ run: { ...w, events: [], evaluation: null }, bench: w }); open(`/r/${TRK}?tab=analysis`)
+    await signIn()
+    expect(await screen.findByText('Supported findings')).toBeInTheDocument()
+    expect(screen.queryByText('Findings proposed by the research agent')).toBeNull()
+  })
+
+  it('timeline defaults to key steps (runtime/model receipts hidden, counted), toggles to all, and the pane never starts empty', async () => {
+    const ev = (n: number, actor: string, kind: string, data = {}) => ({ sequence: n, event_ref: `e${n}`, occurred_at: `2026-01-01T00:00:0${n}Z`, actor, kind, summary: `S${n}`, data })
+    const w = run({ events: [ev(1, 'runtime', 'action.started'), ev(2, 'researcher', 'research.decision'), ev(3, 'model', 'operation.completed', { status: 'SUCCEEDED', prompt_version: 'research-prompt-v1', model: 'm1' }), ev(4, 'evaluator', 'evaluation.completed')] })
+    saved({ run: { ...w, events: [], evaluation: null }, bench: w }); open(`/r/${TRK}?tab=analysis`)
+    const user = await signIn()
+    const list = await screen.findByRole('list', { name: 'Recorded research events' })
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2)                       // researcher + evaluator only
+    expect(screen.getByText(/Showing 2 key steps of 4 recorded events; 2 routine runtime and model-call receipts are hidden/)).toBeInTheDocument()
+    expect(within(screen.getByLabelText('Selected event')).getByText('Research decision')).toBeInTheDocument()   // first event preselected
+    await user.click(screen.getByRole('button', { name: 'All recorded events' }))
+    expect(within(list).getAllByRole('listitem')).toHaveLength(4)
+    await user.click(within(list).getByText(/model · Operation completed/))
+    const pane = screen.getByLabelText('Selected event')
+    expect(within(pane).getByText('Research')).toBeInTheDocument()                         // stage from the exact prompt family
+    expect(within(pane).getByText('m1')).toBeInTheDocument()                               // recorded detail shown as a fact
+  })
+
+  it('replay follows the latest revealed event and can be stepped; the label says it is not live', async () => {
+    const ev = (n: number, actor: string) => ({ sequence: n, event_ref: `e${n}`, occurred_at: `2026-01-01T00:00:0${n}Z`, actor, kind: `step.${n}`, summary: `S${n}`, data: {} })
+    const w = run({ events: [ev(1, 'researcher'), ev(2, 'tool'), ev(3, 'evaluator')] })
+    saved({ run: { ...w, events: [], evaluation: null }, bench: w }); open(`/r/${TRK}?tab=analysis`)
+    const user = await signIn()
+    await user.click(await screen.findByRole('button', { name: /Replay saved history/ }))
+    await user.click(screen.getByRole('button', { name: 'Pause' }))
+    const pane = () => screen.getByLabelText('Selected event')
+    await user.click(screen.getByRole('button', { name: 'Reset' })); await user.click(screen.getByRole('button', { name: 'Pause' }))
+    const label = screen.getByText(/Replaying saved history/); expect(label).toHaveTextContent('Not live')
+    while (!/3 of 3/.test(label.textContent ?? '')) { await user.click(screen.getByRole('button', { name: 'Next event' })) }
+    expect(within(pane()).getByText('Step 3')).toBeInTheDocument()                          // follows the newest revealed event
+  })
+
+  it('Key steps never hides a runtime failure, limit or block, and the hidden count excludes them', async () => {
+    const ev = (n: number, actor: string, kind: string, data = {}) => ({ sequence: n, event_ref: `e${n}`, occurred_at: `2026-01-01T00:00:0${n}Z`, actor, kind, summary: `S${n}`, data })
+    const w = run({ events: [
+      ev(1, 'runtime', 'action.started', { iteration: 1 }), ev(2, 'runtime', 'execution.allowance'),
+      ev(3, 'runtime', 'curated-directory.lookup', { status: 'FAILED', attempted: true }),
+      ev(4, 'runtime', 'curated-source.blocked', { condition: 'REVOKED' }), ev(5, 'runtime', 'curated-directory.gap-search-limited', { dispatched: false }),
+      ev(6, 'model', 'operation.completed', { status: 'SUCCEEDED' }), ev(7, 'researcher', 'research.decision')] })
+    saved({ run: { ...w, events: [], evaluation: null }, bench: w }); open(`/r/${TRK}?tab=analysis`)
+    await signIn()
+    const list = await screen.findByRole('list', { name: 'Recorded research events' })
+    expect(within(list).getAllByRole('listitem')).toHaveLength(4)                       // failed lookup, blocked source, limited search, decision
+    expect(within(list).getByText(/Curated directory lookup/)).toBeInTheDocument()
+    expect(within(list).getByText(/Curated source blocked/)).toBeInTheDocument()
+    expect(within(list).getByText(/Curated directory gap search limited/)).toBeInTheDocument()
+    expect(screen.getByText(/Showing 4 key steps of 7 recorded events; 3 routine runtime and model-call receipts are hidden/)).toBeInTheDocument()
   })
 })

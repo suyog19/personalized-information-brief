@@ -66,7 +66,7 @@ function ResearchActions({ id, etag, avail, onChanged }: { id: string; etag?: st
       <option value="LIVE">Live Internet</option><option value="SNAPSHOT">Snapshot Library</option></select></label>}
     {confirm ? <Callout tone="caution" role="alert"><p style={{ marginTop: 0 }}><strong>This starts a real research run.</strong> It calls your configured model provider and may incur charges on your own provider account, within the demo's approved budget. Retained results are not changed.</p>
       <button disabled={busy || !etag} onClick={() => void go(confirm)}>{busy ? 'Starting…' : 'Yes, start research'}</button>{' '}<button className="quiet" disabled={busy} onClick={() => setConfirm(null)}>Not now</button></Callout> :
-      <button disabled={busy || !etag} onClick={() => setConfirm(kind)}>{kind === 'rerun' ? 'Research again' : 'Research now'}</button>}
+      <button className="outline" disabled={busy || !etag} onClick={() => setConfirm(kind)}>{kind === 'rerun' ? 'Research again' : 'Research now'}</button>}
     {error && <p role="alert">{error}</p>}
   </div>
 }
@@ -84,7 +84,7 @@ function BriefTab({ id, hasBriefs, pageLoading, pageError, onRetryBriefs, headli
     {!pageLoading && !pageError && !hasBriefs && <div className="reading"><h2 style={{ marginTop: 0 }}>{DISPOSITION_TEXT[d].label}</h2>
       {d === 'NOT_RESEARCHED' && <p>Research has not started for this request. Use <strong>Research now</strong> above when it is available.</p>}
       {d === 'ACTIVE' && <p>Research is in progress. The brief appears here only if it is published. Follow progress in Run analysis.</p>}
-      {d === 'RESEARCH_WITHHELD' && <><p>Research was reviewed, but the independent review withheld publication, so there is no answer to read.</p>{headline && <p className="utterance">{headline.publication.reason}</p>}</>}
+      {d === 'RESEARCH_WITHHELD' && <><p>A publication decision of WITHHELD was recorded for this run, so there is no published answer to read. The recorded reason:</p>{headline && <p className="utterance">{headline.publication.reason}</p>}<p className="note">See Run analysis for the independent review and the publication decision.</p></>}
       {d === 'FINAL_WITHHELD' && <p>The research was reviewed, but no faithful final brief could be published. The reviewed research is retained in Run analysis.</p>}
       {d === 'FAILED' && <p>Research failed for a technical reason. This does not mean a model gave a wrong answer.</p>}
       {d === 'COMPLETED_UNPUBLISHED' && <p>Research completed but was not published.</p>}

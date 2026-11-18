@@ -12,7 +12,7 @@ export function when(value: unknown): string {
   return new Date(value).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
 }
 export const humanize = (value: string) => value.replaceAll('_', ' ').toLowerCase()
-export const sentence = (value: string) => { const text = humanize(value); return text.charAt(0).toUpperCase() + text.slice(1) }
+export const sentence = (value: string) => { const text = value.replace(/[._-]+/g, ' ').toLowerCase(); return text.charAt(0).toUpperCase() + text.slice(1) }
 
 // Only http(s) without credentials; the synthetic snapshot host never becomes a link.
 export function safeSourceUrl(value: string | null | undefined): string | undefined {

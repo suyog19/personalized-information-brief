@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { buildEvidenceGraph, highlight, tooLargeForGraph } from './evidence-graph-model'
-import { deriveStages, disposition, orderedEvents, qualifiers, stageOfActor, usageTiles } from './run-view-model'
+import { DISPOSITION_TEXT, deriveStages, disposition, isKeyEvent, orderedEvents, qualifiers, stageOfActor, stageOfEvent, usageTiles } from './run-view-model'
 import { loadedMetrics, mergeEvents, settlement, stageFor } from './trace-metrics'
-import { safeSourceUrl, num, usd } from './formatters'
+import { safeSourceUrl, num, usd, sentence } from './formatters'
 import { STUDIES } from './historical-study-metadata'
 import { run, trace } from '../test/fixtures'
 
@@ -98,6 +98,54 @@ describe('reduced owner view (detail not exposed)', () => {
   it('with full detail an absent review is still reported as not observed', () => {
     expect(deriveStages(reduced(), true).find(s => s.id === 'review')!.status).toBe('NOT_OBSERVED')
   })
+})
+
+
+describe('event attribution and key steps', () => {
+  const ev = (actor: string, kind: string, data: Record<string, unknown> = {}) => ({ sequence: 1, event_ref: 'x', occurred_at: '2026-01-01T00:00:00Z', actor, kind, summary: '', data })
+  it('attributes a model-call receipt by its exact prompt family, not by its actor', () => {
+    expect(stageOfEvent(ev('model', 'operation.completed', { prompt_version: 'research-prompt-v0.16-inspection' }))).toBe('research')
+    expect(stageOfEvent(ev('model', 'operation.completed', { prompt_version: 'independent-research-review-v0.7' }))).toBe('review')
+    expect(stageOfEvent(ev('model', 'operation.completed', { prompt_version: 'brief-composition-v0.1' }))).toBe('composer')
+    expect(stageOfEvent(ev('model', 'operation.completed', { prompt_version: 'brief-fidelity-v0.13' }))).toBe('fidelity')
+  })
+  it('falls back to the actor, and never guesses for unknown prompts, runtime or application', () => {
+    expect(stageOfEvent(ev('evaluator', 'evaluation.completed'))).toBe('review')
+    expect(stageOfEvent(ev('publication', 'publication.decision'))).toBe('publication')
+    expect(stageOfEvent(ev('model', 'operation.completed', { prompt_version: 'formation-v1' }))).toBeNull()
+    expect(stageOfEvent(ev('runtime', 'action.started'))).toBeNull()
+    expect(stageOfEvent(ev('application', 'research.correction.admission'))).toBeNull()
+  })
+  it('hides only routine bookkeeping from the key view', () => {
+    expect(isKeyEvent(ev('runtime', 'action.started', { iteration: 1 }))).toBe(false)
+    expect(isKeyEvent(ev('runtime', 'execution.allowance', { remaining_actions: 3 }))).toBe(false)
+    expect(isKeyEvent(ev('runtime', 'curated-directory.lookup', { status: 'DISABLED' }))).toBe(false)
+    expect(isKeyEvent(ev('runtime', 'curated-directory.lookup', { status: 'OK' }))).toBe(false)
+    expect(isKeyEvent(ev('model', 'operation.completed', { status: 'SUCCEEDED' }))).toBe(false)
+    expect(isKeyEvent(ev('tool', 'operation.completed', { status: 'SUCCEEDED' }))).toBe(false)
+    expect(isKeyEvent(ev('researcher', 'research.decision'))).toBe(true)
+    expect(isKeyEvent(ev('evaluator', 'evaluation.completed'))).toBe(true)
+    expect(isKeyEvent(ev('application', 'research.correction.admission'))).toBe(true)
+  })
+  it('never hides a runtime failure, limit or block (the runtime actor really emits these)', () => {
+    expect(isKeyEvent(ev('runtime', 'curated-directory.lookup', { status: 'FAILED', attempted: true }))).toBe(true)   // backend: status "FAILED"
+    expect(isKeyEvent(ev('runtime', 'curated-directory.lookup', { status: 'unavailable' }))).toBe(true)
+    expect(isKeyEvent(ev('runtime', 'curated-directory.lookup'))).toBe(true)                                         // status missing: unknown, so shown
+    expect(isKeyEvent(ev('runtime', 'curated-directory.gap-search-limited', { dispatched: false }))).toBe(true)
+    expect(isKeyEvent(ev('runtime', 'curated-source.blocked', { condition: 'REVOKED' }))).toBe(true)
+    expect(isKeyEvent(ev('runtime', 'some.future.kind'))).toBe(true)                                                // unknown runtime kinds default to visible
+    expect(isKeyEvent(ev('runtime', 'action.failed', { status: 'FAILED' }))).toBe(true)
+  })
+  it('a model/tool receipt is hidden only when its status is exactly SUCCEEDED', () => {
+    for (const status of ['FAILED', 'CANCELLED', 'UNKNOWN', undefined, null, 'succeeded']) expect(isKeyEvent(ev('model', 'operation.completed', { status })), String(status)).toBe(true)
+    expect(isKeyEvent(ev('model', 'operation.completed'))).toBe(true)
+  })
+  it('does not assert who withheld publication, and separates the researcher assessment from the review', () => {
+    expect(DISPOSITION_TEXT.RESEARCH_WITHHELD.label).toBe('Publication withheld')
+    const r = run({ evaluation: { verdict: 'QUALIFY', criteria_version: 'c', evaluated_at: '2026-01-02T00:00:00Z', issues: [], checkpoints: [] } })
+    expect(deriveStages(r).find(s => s.id === 'research')!.detail).toMatch(/Researcher's own assessment SUFFICIENT.*separate from the independent review/)
+  })
+  it('formats event kinds readably', () => { expect(sentence('action.started')).toBe('Action started'); expect(sentence('research.correction.admission')).toBe('Research correction admission'); expect(sentence('SOURCE_INSPECTED')).toBe('Source inspected') })
 })
 
 describe('evidence graph', () => {

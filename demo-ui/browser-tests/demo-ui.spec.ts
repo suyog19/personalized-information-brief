@@ -14,6 +14,8 @@ async function signIn(page: Page, path: string) {
 }
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 const tab = (name: string) => `/r/${TRK}?tab=${name}`
+// The timeline defaults to key steps; tests that count raw events switch to the full record first.
+const allEvents = (page: Page) => page.getByRole('button', { name: 'All recorded events' }).click()
 
 test.describe('layout and responsiveness', () => {
   for (const width of [360, 390, 768, 1024, 1440]) {
@@ -62,12 +64,12 @@ test.describe('truthful states and interaction', () => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await mockApi(page, { briefs: false, run: runView({ publication: { eligible: false, disposition: 'WITHHELD', reason: 'Synthetic material veto' }, final_brief_status: undefined, composition: null }) })
     await signIn(page, tab('brief'))
-    await expect(page.getByRole('heading', { name: /Research review withheld publication/ })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Publication withheld/ })).toBeVisible()
     await expect(page.getByLabel('Published brief')).toHaveCount(0)
     await shot(page, '02-withheld-desktop')
     await page.getByRole('tab', { name: 'Run analysis' }).click()
-    await expect(page.getByRole('button', { name: /Publication/ })).toContainText('Withheld')
-    await expect(page.getByRole('button', { name: /Attention/ })).toContainText('not enabled')
+    await expect(page.locator('button.stage', { hasText: 'Publication' })).toContainText('Withheld')
+    await expect(page.locator('button.stage', { hasText: 'Attention' })).toContainText('not enabled')
   })
 
   test('run analysis: stage filter, event selection, replay is labelled as saved history', async ({ page }) => {
@@ -78,6 +80,7 @@ test.describe('truthful states and interaction', () => {
     await page.getByRole('button', { name: /Research/ }).first().click()
     await expect(page.getByRole('status').filter({ hasText: 'Showing recorded events for Research only' })).toBeVisible()
     await page.getByRole('button', { name: 'Clear' }).click()
+    await allEvents(page)
     await page.getByRole('list', { name: 'Recorded research events' }).getByRole('button').nth(2).click()
     await expect(page.getByLabel('Selected event')).toContainText('Referenced evidence')
     await page.getByRole('button', { name: /Replay saved history/ }).click()
@@ -91,16 +94,29 @@ test.describe('truthful states and interaction', () => {
     const calls = await mockApi(page, { workbench: false })
     await signIn(page, tab('analysis'))
     await expect(page.getByText('Detailed run records are not available to this account.')).toBeVisible()
-    await expect(page.getByRole('button', { name: /Independent review/ })).toContainText('Detail not available to this account')
+    await expect(page.locator('button.stage', { hasText: /^\s*3\s*Independent review/ })).toContainText('Detail not available to this account')
     await expect(page.getByText(/No research actions have been recorded/)).toHaveCount(0)
     await expect(page.getByRole('button', { name: /Replay saved history/ })).toHaveCount(0)
     expect(calls.some(c => c.includes('/workbench'))).toBe(false)
+  })
+
+  test('timeline opens on key steps, says what is hidden, and the full record is one click away', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await mockApi(page, { events: 18 })     // synthetic: every 9th event is a runtime event (2 of 18)
+    await signIn(page, tab('analysis'))
+    const list = page.getByRole('list', { name: 'Recorded research events' })
+    await expect(page.getByText(/Showing 16 key steps of 18 recorded events; 2 routine runtime and model-call receipts are hidden/)).toBeVisible()
+    await expect(list.getByRole('listitem')).toHaveCount(16)
+    await expect(page.getByLabel('Selected event')).toContainText('Stage')          // detail pane is never empty
+    await allEvents(page)
+    await expect(list.getByRole('listitem')).toHaveCount(18)
   })
 
   test('reduced motion: no autoplay; user steps through events manually', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await mockApi(page)
     await signIn(page, tab('analysis'))
+    await allEvents(page)
     await page.getByRole('button', { name: 'Step through saved history' }).click()
     await expect(page.getByText(/Replaying saved history — 1 of 12/)).toBeVisible()
     await page.waitForTimeout(1600)
@@ -112,6 +128,7 @@ test.describe('truthful states and interaction', () => {
   test('large timeline (250 events) stays responsive and collapses', async ({ page }) => {
     await mockApi(page, { events: 250 })
     await signIn(page, tab('analysis'))
+    await allEvents(page)
     const list = page.getByRole('list', { name: 'Recorded research events' })
     await expect(list.getByRole('button', { name: 'Show all 250 events' })).toBeVisible()
     expect(await list.getByRole('listitem').count()).toBeLessThanOrEqual(101)
@@ -151,7 +168,7 @@ test.describe('truthful states and interaction', () => {
     await signIn(page, tab('brief'))
     await shot(page, '05-brief-mobile')
     await page.getByRole('tab', { name: 'Run analysis' }).click()
-    await expect(page.getByText('Recorded events')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Recorded events' })).toBeVisible()
     await shot(page, '06-timeline-mobile')
   })
 })

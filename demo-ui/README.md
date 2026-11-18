@@ -51,10 +51,11 @@ Every value comes from an existing authorized endpoint or from the dated histori
 
 ## Truth rules implemented (and tested)
 - Stage status is read from witnessed fields only; a completed run does not turn later stages green. `WITHHELD` stays visible even when the reviewer accepted. Attention is "not observed / not enabled" unless an event shows it.
-- Stage-to-event mapping uses the recorded `actor` only. Application/runtime events stay "Unclassified". The set of event `kind` values is not enumerable from the backend source, so none is relied on.
+- Events are attributed to a stage only when the record names one: by the exact prompt family on model/tool receipts (`research-…`, `independent-research-review-…`, `brief-composition-…`, `brief-fidelity-…`), otherwise by a stage actor (`researcher`, `tool`, `evaluator`, `composer`, `fidelity`, `publication`, `attention`). Runtime and application events are shown as "not attributed to a stage"; nothing is guessed.
 - A withheld proposal is never shown as a published answer; an older brief is labelled as earlier and does not hide a newer withheld run.
 - Evidence graph edges exist only where a `citation_observation_ref` equals an `observation_ref`. Missing sources are stubs with no URL or excerpt. `pib-snapshot.invalid` is never linked. Above 20 nodes, or on small screens, the list is the default.
-- Replay only walks events already recorded, labelled "Replaying saved history … Not live". With reduced motion there is no autoplay; you step manually.
+- The timeline opens on **Key steps** and says how many routine events are hidden; **All recorded events** is one click away. Only an explicit allow-list of routine events is hidden: runtime `action.started` and `execution.allowance`, a runtime directory lookup whose status does not name a failure, and a model/tool receipt whose status is exactly `SUCCEEDED`. Everything else stays visible, including a failed directory lookup, a limited gap search, a blocked curated source, any non-successful call and any runtime event kind not seen before. Order is always the recorded `sequence`. Replay only walks events already recorded, labelled "Replaying saved history … Not live", the detail pane follows the newest revealed event, and with reduced motion there is no autoplay: you step manually.
+- A run that was not published never presents its findings as "supported": they are labelled "Findings proposed by the research agent" with a "Not published" notice and the reviewer's recorded verdict. The Research stage reports the researcher's *own* assessment, separate from the independent review. A withheld publication is reported as "Publication withheld" with the recorded reason; the UI does not say who or what withheld it.
 - Admin: server totals are labelled **full filter**; charts are labelled **loaded pages only** with a partial warning when `next` exists. Events dedupe by id, attempts by `(trace_id, attempt)`. Latency uses only positive request→response spans in one attempt, shown with `n` and missing pairs. Runtime ACCOUNTED, local ledger, tariff estimates and reservations are separate panels and never summed. No original prompt/response body is requested.
 - Protected data is cleared on any load failure, scope change, 401 or sign-out; every session remounts protected views.
 - No `localStorage`, `sessionStorage`, service worker, analytics or content in URLs. The only query parameters are `tab` and a saved run id.
@@ -74,13 +75,13 @@ Every value comes from an existing authorized endpoint or from the dated histori
 The historical manifest was checked against the cited reports (DEV 28/35 and VAL 25/36 are the *calibrated-evaluator* column of the PR #13 report; judge agreement 9/12→12/12; Round 2 = 3 fully supported + 4 qualified partial + 3 unpublished of 10; one personalization pair, no demonstrated benefit; 18/18 T0-v2 source records; the 18-run study is planned, not executed). They are never merged into one score or trend.
 
 ## Access levels: what Run analysis can truthfully show
-The owner-facing `GET …/research` view is deliberately reduced. The backend fills **events, the independent evaluation, the composition receipt and source excerpts only for Research Workbench reads**, and the Workbench is permitted only for accounts on the deployment's `dev_owners` list, which the Academic Demo does not configure. Live check against a real demo: `/research` returned `events: []`, `evaluation: null` and no `composition`, and `/workbench` returned 404.
+The owner-facing `GET …/research` view is deliberately reduced. The backend fills **events, the independent evaluation, the composition receipt and source excerpts only for Research Workbench reads**. Research Workbench access is **off by default** and is opted in per user on a local Academic Demo with the existing `PIB_RESEARCH_WORKBENCH_DEV_OWNERS` setting (see `docs/development/teammate-demo-setup.md`; added in #232). This UI never changes that setting and never asks for more than the account is permitted.
 
-So the UI has two explicit modes and never confuses them:
+The UI therefore has two explicit modes and never confuses them:
 
 | Mode | When | Shown |
 | --- | --- | --- |
-| Full record | `research_workbench` capability is true and the Workbench read succeeds (latest run included, no `run_id` is invented) | Event timeline and replay, independent review, composition and fidelity |
+| Full record | the `research_workbench` capability is true and the Workbench read succeeds (the latest run is read without inventing a `run_id`) | Event timeline and replay, independent review, composition and fidelity |
 | Reduced owner view | otherwise | Outcome (when published), publication decision, final-brief status, sources, usage. Review, fidelity, Attention and the timeline are labelled **"Detail not available to this account"**, never "not recorded", because their absence says nothing about whether they happened. For an unpublished run the outcome itself is withheld by the backend and is labelled the same way. |
 
 Selecting a specific saved run needs the Workbench; without it the UI says so and shows no other run. `briefs_available` is only a capability flag (it can be true with an empty list), so the Brief tab decides from the actual brief list.
@@ -92,12 +93,15 @@ DEMO_UI_API_TARGET=http://127.0.0.1:<api-port> npm run dev
 # In another (LIVE_EMAIL = an email that owns requests in your demo; it is only ever read from the environment):
 DEMO_UI_URL=http://127.0.0.1:15231 LIVE_EMAIL=you@example.test npm run acceptance:live
 ```
-`acceptance/live-auth.mjs` (email-only login, refresh, sign-out, token revoked), `live-admin.mjs` (Overall analysis versus the API's own numbers, with an independent recount) and `live-requests.mjs` (each retained request: details, brief, run analysis, sources, run-selection, switching, missing request). They use only GET after sign-in, exit non-zero if any write is sent, make no model or provider call, and print booleans and counts rather than research text.
+`acceptance/live-auth.mjs` (email-only login, refresh, sign-out, token revoked), `live-requests.mjs` (each retained request: details, brief, run analysis, sources, run selection, switching), `live-admin.mjs` (Overall analysis versus the API's own numbers, with an independent recount) and `live-run-analysis.mjs` (below). All use only GET after sign-in, make no model or provider call, and print booleans and counts rather than research text.
+
+**`live-run-analysis.mjs` fails closed.** It re-derives event order, key-step selection, stage attribution, evaluation, composition, outcome labelling and replay from the raw Workbench response, compares each with what the browser renders, and ends with a pass/fail verdict (`acceptance/lib/verdict.mjs`). It exits **non-zero** if the account has no Workbench access or no retained run exists (it then tested nothing), if any applicable comparison is false, if a stage-attribution mismatch count is nonzero, if a page error occurs, or if a write request is sent. A request without a run, or a field that does not apply (for example no evaluation recorded), is a listed skip. `src/test/acceptance-verdict.test.ts` proves, with synthetic reports and by spawning the module, that a known-false comparison yields a failing verdict and exit code 1.
+
+**The other three scripts still only print results for human review** (they fail on a write request but not on a false comparison, because some fields are legitimately false on some requests). Treat their output as evidence to read, not as a gate. `npm run acceptance:live` runs all four and therefore needs a Workbench-enabled account; `npm run acceptance:live:basic` omits the Run-analysis script for accounts without Workbench access.
 
 ## Deliberately not included
 | Item | Reason / nearest route |
 | --- | --- |
-| Real Run-analysis timeline/replay for the demo identity | Needs Workbench access (`dev_owners`), which the demo does not grant. **Smallest backend/launcher change, not made:** include the demo identity in the Workbench `dev_owners` for Academic Demo mode. Until then the UI shows the reduced view honestly. |
 | LLM attempt waterfall (RA-07) | Needs a verified join between `ResearchView.run_id` and `TraceEvent.runtime_run_ref`; not established. Use the classic Execution Explorer. |
 | Global publication funnel, model comparison (OA-06/08) | No authorized complete cross-run outcome denominator or matched study in the API. The UI says so. |
 | Edit request, monitoring controls, personalization consent, knowledge, brief conversation, provider admin | Left in the classic app. This UI never changes them, so consent stays as the owner set it. |
