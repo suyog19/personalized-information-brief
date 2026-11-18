@@ -211,7 +211,14 @@ class LocalKnowledgePrivacy:
         if isinstance(self.model, LocalAcceptanceBudget):
             self.model.require_single_attempt = True
 
-    async def _screen(self, principal: Principal, mode: str, text: str) -> PrivacyDecision:
+    async def _screen(
+        self,
+        principal: Principal,
+        mode: str,
+        text: str,
+        *,
+        document: TaskPrivacyDocument | None = None,
+    ) -> PrivacyDecision:
         task_mode = mode in {"FEEDBACK_OBSERVATION", "TASK_OUTPUT"}
         reasoned = mode == "NARRATIVE" and self.narrative_telemetry is not None
         operation_ref = "local-privacy:" + fingerprint(
@@ -278,7 +285,11 @@ class LocalKnowledgePrivacy:
             diagnostic("TASK_PRIVACY_INPUT_BOUND_DENIED")
             narrative_diagnostic("DENY", "INPUT_BOUND")
             return PrivacyDecision(decision="DENY", minimized_excerpt="")
-        if contains_obvious_secret_or_payment_data(text):
+        if (
+            document.technical_denied()
+            if document is not None
+            else contains_obvious_secret_or_payment_data(text)
+        ):
             diagnostic("TASK_PRIVACY_TECHNICAL_DENIED")
             narrative_diagnostic("DENY", "SECRET_OR_PAYMENT")
             return PrivacyDecision(decision="DENY", minimized_excerpt="")
@@ -519,11 +530,34 @@ requires DENY/UNCERTAIN.
         return excerpt
 
     @owner_trace
-    async def permit_task_output(self, principal: Principal, text: str) -> bool:
-        key = fingerprint([principal.model_dump(), TASK_POLICY_VERSION, text])
+    async def permit_task_output(
+        self,
+        principal: Principal,
+        text: str,
+        *,
+        document: TaskPrivacyDocument | None = None,
+    ) -> bool:
+        # Only an owning service can issue the exact-record projection. It does
+        # not rewrite the semantic request or the original operation identity.
+        # Validate before cache access so a different/stale attestation cannot
+        # inherit a prior PERMIT. Raw callers retain the strict original scan.
+        if document is not None and (
+            document.purpose != "TASK_RESPONSE"
+            or document.boundary_denial() is not None
+            or document.source_fingerprint != fingerprint(json.loads(text))
+        ):
+            raise KnowledgeDenied("Task output privacy projection differs from original")
+        key = fingerprint(
+            [
+                principal.model_dump(),
+                TASK_POLICY_VERSION,
+                text,
+                *([document.digest] if document is not None else []),
+            ]
+        )
         async with self._lock:
             if key not in self._narrative_decisions:
-                review = await self._screen(principal, "TASK_OUTPUT", text)
+                review = await self._screen(principal, "TASK_OUTPUT", text, document=document)
                 if review.minimized_excerpt:
                     raise KnowledgeDenied("Task output review must not rewrite content")
                 if len(self._narrative_decisions) >= 1000:

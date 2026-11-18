@@ -36,6 +36,7 @@ from pib.agents.research.models import (
     ResearchInspectionWindow,
     ResearchSourceScope,
     SourceAccessSnapshot,
+    WorldResearchSynthesis,
 )
 from pib.agents.research.skills import (
     AGENT_VERSION,
@@ -82,7 +83,7 @@ from pib.core.fulfilment import (
     FULFILMENT_VERSION,
     fulfilment_capabilities,
 )
-from pib.core.research import SourceObservation
+from pib.core.research import ResearchPublication, SourceObservation
 from pib.core.research_correction import (
     RESEARCH_CORRECTION_VERSION,
     ResearchCorrectionFeedback,
@@ -97,6 +98,7 @@ from pib.core.research_remedy import (
     remedy_fingerprint,
 )
 from pib.core.research_review import (
+    ResearchReviewResponse,
     research_revision_allowed,
 )
 from pib.core.research_sufficiency import SUFFICIENCY_VERSION
@@ -2654,12 +2656,28 @@ class ResearchExecution:
                 else:
 
                     async def permit_output() -> bool:
-                        return (
-                            not contains_research_secret_or_payment_data(response.output)
-                            and isinstance(self.privacy, TaskPrivacyReview)
-                            and await self.privacy.permit_task_output(
-                                principal, json.dumps(response.output)
+                        if contains_research_secret_or_payment_data(response.output):
+                            return False
+                        if not isinstance(self.privacy, TaskPrivacyReview):
+                            return False
+                        from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy
+
+                        if type(self.privacy) is LocalKnowledgePrivacy and issubclass(
+                            output_type,
+                            (ResearchPublication, WorldResearchSynthesis, ResearchReviewResponse),
+                        ):
+                            from pib.application.task_privacy_outputs import (
+                                research_output_document,
                             )
+
+                            document = research_output_document(
+                                output_type, response.output, context, preserve_original=True
+                            )
+                            return await self.privacy.permit_task_output(
+                                principal, json.dumps(response.output), document=document
+                            )
+                        return await self.privacy.permit_task_output(
+                            principal, json.dumps(response.output)
                         )
 
                     if correction_privacy_active:

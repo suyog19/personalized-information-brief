@@ -48,6 +48,11 @@ attempt and financial limits have no demonstrated connection to this failure.
 
 ## Verification
 
+The first hosted Foundation run exposed a separate legacy task-output metadata
+false positive. Its preserved failure, minimal privacy correction and review
+boundary are [documented separately](pr230-privacy-ci-blocker.md). The running
+demo is unchanged pending review and a passing latest-head Foundation gate.
+
 Unpaid unit regressions use the actual Attention schema with a synthetic request
 above the old limit, verify acceptance under the new policy, and retain rejection
 above the new ceiling. They verify only planning changes and financial/source
