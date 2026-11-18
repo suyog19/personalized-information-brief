@@ -190,6 +190,19 @@ def test_mode_environment_does_not_inherit_authority(monkeypatch, installation):
     dev.environment(installation)
 
 
+def test_workbench_allowlist_is_forwarded_only_for_academic_demo(monkeypatch, installation):
+    name = "PIB_RESEARCH_WORKBENCH_DEV_OWNERS"
+    demo = {**installation, "demo": True, "iam": "simulated_email"}
+    monkeypatch.delenv(name, raising=False)
+    assert name not in dev.environment(demo)
+
+    owner = "local-demo:" + demo["owner"] + ":" + "a" * 64
+    monkeypatch.setenv(name, owner)
+    assert dev.environment(demo)[name] == owner
+    assert name not in dev.environment(installation)
+    assert name not in dev.environment({**installation, "iam": "platform"})
+
+
 def test_overlay_isolates_network_storage_and_proxies(installation):
     path = dev.overlay(installation, dev.parser().parse_args(["up"]))
     value = json.loads(path.read_text())
