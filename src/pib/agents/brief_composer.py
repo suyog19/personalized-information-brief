@@ -17,6 +17,7 @@ from pib.agents.brief_qualification_rendering import (
     QUALIFIED_FIDELITY_GUIDANCE,
     QUALIFIED_RENDERING_INSTRUCTIONS,
 )
+from pib.agents.brief_selected_writing import SELECTED_WRITING_INSTRUCTIONS_V01
 from pib.agents.pdf_guidance import PDF_EVIDENCE_GUIDANCE
 from pib.core.brief_qualifications import MECHANICAL_COVERAGE_GUIDANCE, catalog, mechanical_coverage
 from pib.core.brief_selection import BriefSelection, validate_selection
@@ -27,6 +28,8 @@ from pib.core.final_brief import (
     COMPOSER_PROMPT,
     FIDELITY_VERSION,
     READER_COMPOSITION_VERSIONS,
+    SELECTED_WRITING_PROMPT,
+    SELECTED_WRITING_VERSION,
     BriefComposition,
     BriefFidelityReview,
     BriefInput,
@@ -44,6 +47,7 @@ from pib.core.final_brief import (
     presentation_binding,
     rendering_package,
     required_qualifications,
+    selected_writing_profile,
     semantic_rendering_package,
     validate_content,
     validate_fidelity_references,
@@ -278,6 +282,7 @@ class BriefComposer:
         qualification_rendering: bool = False,
         reader_composition: bool = False,
         reader_composition_version: str = "v0.1",
+        selected_writing_version: str | None = None,
         specialization: "SpecializationSession | None" = None,
     ) -> None:
         if not 1 <= max_output_tokens <= 5000:
@@ -311,6 +316,9 @@ class BriefComposer:
         ):
             raise ValueError("unknown reader composition version")
         self.reader_composition_version = reader_composition_version
+        if selected_writing_version not in {None, SELECTED_WRITING_VERSION}:
+            raise ValueError("unknown selected writing version")
+        self.selected_writing_version = selected_writing_version
         self.mechanical_coverage_enabled = mechanical_coverage_enabled
         self.rendering_contract_enabled = rendering_contract_enabled
         if rendering_package_version not in {
@@ -485,6 +493,11 @@ qualification makes communication ineligible, independent fidelity must withhold
                 compose_prompt = "brief-composition-v0.11"
                 fidelity_version = "brief-fidelity-v0.13"
                 composition_instructions = QUALIFIED_RENDERING_INSTRUCTIONS
+                if selected_writing_profile(
+                    selection, qualified_rendering=True, admitted=self.selected_writing_version
+                ):
+                    compose_prompt = SELECTED_WRITING_PROMPT
+                    composition_instructions = SELECTED_WRITING_INSTRUCTIONS_V01
         render_qualifications = self.qualification_rendering and selection is None
         if render_qualifications:
             compose_prompt = "brief-composition-v0.12"
@@ -623,12 +636,17 @@ qualification makes communication ineligible, independent fidelity must withhold
                         + (
                             DISCLOSURE_FIDELITY_GUIDANCE
                             if compose_prompt
-                            in {"brief-composition-v0.9", "brief-composition-v0.11"}
+                            in {
+                                "brief-composition-v0.9",
+                                "brief-composition-v0.11",
+                                SELECTED_WRITING_PROMPT,
+                            }
                             else ""
                         )
                         + (
                             QUALIFIED_FIDELITY_GUIDANCE
-                            if compose_prompt == "brief-composition-v0.11"
+                            if compose_prompt
+                            in {"brief-composition-v0.11", SELECTED_WRITING_PROMPT}
                             else ""
                         )
                         + (
@@ -794,7 +812,8 @@ Objections may cite exact qualification_ref identifiers as well as original evid
             # Full-evidence objections are private to review, not a backchannel into
             # selected-only Composer context. Reassessment requires a new admission.
             if reason is None or (
-                compose_prompt in {"brief-composition-v0.9", "brief-composition-v0.11"}
+                compose_prompt
+                in {"brief-composition-v0.9", "brief-composition-v0.11", SELECTED_WRITING_PROMPT}
                 and review is not None
                 and rights_objection is None
             ):

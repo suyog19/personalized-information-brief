@@ -141,7 +141,9 @@ class Telemetry:
         pass
 
 
-async def prepared(personal=False, principal=None, feature_reference=True):
+async def prepared(
+    personal=False, principal=None, feature_reference=True, research_capabilities=None
+):
     approved = program().model_copy(
         update={
             "attention_approval_ref": "unpaid-fixture-only" if feature_reference else None,
@@ -149,7 +151,10 @@ async def prepared(personal=False, principal=None, feature_reference=True):
         }
     )
     values, sessions, launch, intent, permit = await integrated_fixture(
-        approved, principal=principal, enable_composition=True
+        approved,
+        principal=principal,
+        enable_composition=True,
+        research_capabilities=research_capabilities,
     )
     db, owner, _, _, record, admission, _, source, proposal = values
     now = datetime.now(UTC)

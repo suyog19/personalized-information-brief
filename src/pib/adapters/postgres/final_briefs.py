@@ -12,11 +12,13 @@ from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import (
     READER_COMPOSITION_VERSIONS,
+    SELECTED_WRITING_PROMPT,
     BriefComposition,
     composition_fingerprint,
     composition_input,
     presentation_binding,
     reader_version_for_prompt,
+    selected_writing_profile,
     validate_composition,
 )
 from pib.core.research import SourceObservation
@@ -98,13 +100,30 @@ async def store_final_brief(
             (scope, run_ref),
         )
     ).fetchone()
-    admitted_reader = (
-        component_versions(ResearchLaunch.model_validate(launch_row["body"]).start).get(
-            "brief-reader-composition"
-        )
+    admitted_versions = (
+        component_versions(ResearchLaunch.model_validate(launch_row["body"]).start)
         if launch_row is not None
-        else None
+        else {}
     )
+    admitted_reader = admitted_versions.get("brief-reader-composition")
+    selected_profile = selected_writing_profile(
+        composition.selection,
+        qualified_rendering=admitted_versions.get("brief-qualified-rendering") == "v0.1"
+        and admitted_versions.get("brief-rendering") == "v0.2",
+        admitted=admitted_versions.get("brief-selected-writing"),
+    )
+    if (composition.prompt_version == SELECTED_WRITING_PROMPT) != (selected_profile is not None):
+        raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_SELECTED_WRITING_NOT_ADMITTED")
+    if selected_profile is not None and (
+        composition.schema_version != "brief-rendering-response-v0.1"
+        or composition.fidelity_version != "brief-fidelity-v0.13"
+        or any(
+            attempt.fidelity is not None
+            and attempt.fidelity.version != composition.fidelity_version
+            for attempt in composition.attempts
+        )
+    ):
+        raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_SELECTED_WRITING_VERSION_MISMATCH")
     if (
         reader_version is not None
         or (composition.selection is None and admitted_reader in {"v0.2", "v0.3"})

@@ -109,6 +109,7 @@ def test_bound_research_context_reaches_real_composer_and_fidelity_without_extra
         pair = READER_COMPOSITION_VERSIONS[reader_version]
         assert (finished[0].prompt_version, finished[0].fidelity_version) == pair
         started = next(e for e in sessions.events if e.kind == "brief.composition.started")
+        assert started.data["writing_profile"] == "brief-reader-composition:" + reader_version
         assert (started.data["prompt_version"], started.data["fidelity_version"]) == pair
         assert tuple(r.prompt_version for r in model.calls[-2:]) == pair
         assert len(model.calls) == 5  # Same decision/synthesis/review/compose/Fidelity roles.
