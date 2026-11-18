@@ -66,6 +66,13 @@ automatic rewrite, blanket PERMIT or retry overrides a veto. Feedback task excer
 do not become learning eligible; existing Cluster5 consent/origin/independent review
 and conservative User Knowledge privacy remain unchanged.
 
+Research's ordinary local output technical scan may reuse the owning service's
+exact-record projection for admitted run/canonical/source/checkpoint references.
+The original semantic request, policy and operation identity stay unchanged; the
+internal document binds the complete original JSON and its owner-scoped cache.
+All generated IDs and other unbound values remain narrative. Raw text/JSON never
+creates metadata authority. [Implementation and regressions](../implementation/pr230-privacy-ci-blocker.md).
+
 ## Versions, diagnostics and compatibility
 
 - Raw task prompt: `local-task-privacy-v0.2`; raw decision shape remains

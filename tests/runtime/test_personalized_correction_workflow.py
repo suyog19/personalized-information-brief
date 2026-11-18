@@ -1,11 +1,14 @@
 """Actual Dapr Workflow/Runtime + PostgreSQL, with authored semantic transports."""
 
 import asyncio
+import hashlib
 import os
+from uuid import uuid4
 
 import pytest
 
 from pib.adapters.postgres.final_briefs import PostgresFinalBriefs
+from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 from tests.integration.test_gap_correction_publication import GAP, GOAL, GapScript
 from tests.integration.test_personalized_correction_sequence import fixture, run
 
@@ -16,7 +19,25 @@ pytestmark = pytest.mark.skipif(
 
 
 @pytest.mark.parametrize("deny", [False, True])
-def test_dapr_personalized_correction_uses_privacy_accounting_and_publication_veto(deny):
+@pytest.mark.parametrize("colliding_reference", [False, True])
+def test_dapr_personalized_correction_uses_privacy_accounting_and_publication_veto(
+    deny, colliding_reference, monkeypatch
+):
+    if colliding_reference:
+        # Guarantee the privacy collision while retaining unique DB identities.
+        # The ordinary randomized cases above remain unchanged.
+        salt = uuid4().hex
+        for index in range(100000):
+            digest = hashlib.sha256(f"{salt}:{index}".encode()).hexdigest()
+            if contains_obvious_secret_or_payment_data("res_" + digest[:32]):
+                break
+        else:
+            raise AssertionError("Synthetic metadata collision not found")
+        monkeypatch.setattr(
+            "pib.application.services.research.research_start_fingerprint",
+            lambda *args, **kwargs: digest,
+        )
+
     async def exercise():
         app, research, service, owner, launch, _ = await fixture(
             model_factory=GapScript,
