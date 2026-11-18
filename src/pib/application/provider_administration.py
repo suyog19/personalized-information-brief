@@ -10,7 +10,7 @@ from pib.core.types import Contract
 from pib.identity.models import Principal
 
 PROVIDERS = ("openai", "anthropic", "exa", "tavily", "parallel", "brave", "perplexity", "firecrawl")
-SUPPORTED_MODELS = ("gpt-6-sol",)
+SUPPORTED_MODELS = MODELS_BY_PROVIDER["openai"]
 
 
 class ProviderControlUpdate(Contract):
