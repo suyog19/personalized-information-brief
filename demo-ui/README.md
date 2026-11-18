@@ -1,0 +1,84 @@
+# PIB Academic Demo UI (standalone)
+
+An additional, independent front end for the local Academic Demo. It does **not** replace, wrap or modify the existing `web/` (normal and Admin) or `consumer/` apps, and it makes no backend change. It has its own `package.json`, lockfile, Vite process, styles, tests, build output and loopback port.
+
+## Run it
+
+```sh
+cd demo-ui
+npm ci
+npm run dev          # http://127.0.0.1:15231  (strict port; fails rather than taking another)
+npm run build        # demo-ui/dist only
+npm run preview      # http://127.0.0.1:15232
+```
+
+| Variable (this app only) | Purpose | Default |
+| --- | --- | --- |
+| `DEMO_UI_API_TARGET` | Loopback API origin for the dev proxy. Non-loopback targets are refused at startup. | `http://127.0.0.1:8124` (the demo launcher's default API port; check your installation's recorded port) |
+| `VITE_DEMO_UI_LEGACY_URL` | Optional URL of the classic app, shown as an external link only. | unset (no link) |
+
+Port 15231 was free when this was built. If it is taken, choose another with `npm run dev -- --port <free>`; the app never touches `5173`/`5174`/`8123`/`8124`.
+
+### Why the dev proxy strips `Origin`
+The demo backend's local login accepts a request only if `Origin` is absent or equal to `Host`. A browser POST from `127.0.0.1:15231` carries its own origin, so the proxy rewrites `Host` to the API and removes `Origin` (checked against a fake loopback API that applies the same rule). **The dev server is therefore the trust boundary: keep it on `127.0.0.1`, never tunnel or publish it.** The backend still enforces loopback-only login, bearer auth, ownership, roles, consent, source rights and spend admission; this UI cannot widen any of them.
+
+## What it does
+`Home` (ask, your requests) → `Request` (clarification, then tabs **Brief / Run analysis / Sources / Request & settings**) → `Evaluation evidence` → `Overall analysis` (Admin with trace entitlement only).
+
+Every value comes from an existing authorized endpoint or from the dated historical manifest. Nothing is invented. Unknown is shown as "Unknown", never zero.
+
+### Endpoint mapping (all pre-existing)
+| Need | Endpoint | Notes |
+| --- | --- | --- |
+| Sign in | `POST /auth/local/login`, `GET /me`, `POST /auth/logout` | Demo email login; bearer held in React memory only |
+| Capabilities | `GET /api/v1/capabilities` | Gates Admin and saved-run selection; also surfaces `execution_issue` |
+| Requests | `GET/POST /api/v1/tracking`, `GET/DELETE /api/v1/tracking/:id`, `POST …/responses` | ETag from `GET :id` is sent as `If-Match` on writes |
+| Research | `GET/POST …/research`, `POST …/research/:run/cancel` | Start/again/cancel offered only per `available`, `rerun_eligible`, `scheduled`, `source_selection` |
+| Saved run | `GET …/workbench?run_id=` | Requires the capability; response `run_id` and `tracking_id` must match or nothing is shown |
+| Briefs | `GET …/briefs`, `GET …/briefs/:id`, `POST …/briefs/:id/feedback` | Feedback uses a stable idempotency key per payload |
+| Monitoring | `GET …/monitoring` | Read-only here |
+| Admin traces | `GET /api/v1/admin/llm-traces[?after=]` | Only when `provider_administration` and `llm_execution_trace` are both true |
+
+## Truth rules implemented (and tested)
+- Stage status is read from witnessed fields only; a completed run does not turn later stages green. `WITHHELD` stays visible even when the reviewer accepted. Attention is "not observed / not enabled" unless an event shows it.
+- Stage-to-event mapping uses the recorded `actor` only. Application/runtime events stay "Unclassified". The set of event `kind` values is not enumerable from the backend source, so none is relied on.
+- A withheld proposal is never shown as a published answer; an older brief is labelled as earlier and does not hide a newer withheld run.
+- Evidence graph edges exist only where a `citation_observation_ref` equals an `observation_ref`. Missing sources are stubs with no URL or excerpt. `pib-snapshot.invalid` is never linked. Above 20 nodes, or on small screens, the list is the default.
+- Replay only walks events already recorded, labelled "Replaying saved history … Not live". With reduced motion there is no autoplay; you step manually.
+- Admin: server totals are labelled **full filter**; charts are labelled **loaded pages only** with a partial warning when `next` exists. Events dedupe by id, attempts by `(trace_id, attempt)`. Latency uses only positive request→response spans in one attempt, shown with `n` and missing pairs. Runtime ACCOUNTED, local ledger, tariff estimates and reservations are separate panels and never summed. No original prompt/response body is requested.
+- Protected data is cleared on any load failure, scope change, 401 or sign-out; every session remounts protected views.
+- No `localStorage`, `sessionStorage`, service worker, analytics or content in URLs. The only query parameters are `tab` and a saved run id.
+- Starting research asks for explicit cost confirmation and is never triggered automatically. Animations never start a run.
+
+## Charts and scope
+| View | Source | Scope label |
+| --- | --- | --- |
+| Usage tiles | `research.usage` | One run |
+| Stage strip, timeline, replay | run fields and `events` | One run, loaded events |
+| Findings / unanswered / review / fidelity | `outcome`, `evaluation`, `composition`, `publication` | One run; counts are not coverage percentages |
+| Claim→source graph | brief or run `briefing` + `observations` | One brief or run |
+| Overall cards | `totals`, `financial.summary` | Server full filter |
+| Stage and provider/model bars, latency, capture | loaded `items` | Loaded pages only |
+| Historical evidence | `src/analysis/historical-study-metadata.ts` | Dated study, own population |
+
+The historical manifest was checked against the cited reports (DEV 28/35 and VAL 25/36 are the *calibrated-evaluator* column of the PR #13 report; judge agreement 9/12→12/12; Round 2 = 3 fully supported + 4 qualified partial + 3 unpublished of 10; one personalization pair, no demonstrated benefit; 18/18 T0-v2 source records; the 18-run study is planned, not executed). They are never merged into one score or trend.
+
+## Deliberately not included
+| Item | Reason / nearest route |
+| --- | --- |
+| LLM attempt waterfall (RA-07) | Needs a verified join between `ResearchView.run_id` and `TraceEvent.runtime_run_ref`; not established. Use the classic Execution Explorer. |
+| Global publication funnel, model comparison (OA-06/08) | No authorized complete cross-run outcome denominator or matched study in the API. The UI says so. |
+| Edit request, monitoring controls, personalization consent, knowledge, brief conversation, provider admin | Left in the classic app. This UI never changes them, so consent stays as the owner set it. |
+| Saved-run list | The API offers latest run or a known `res_…` id only; the selector takes a pasted id. |
+| Presenter mode, WebGL/3D | Optional; omitted for simplicity. |
+
+## Tests
+```sh
+npm test               # Vitest: pure analysis modules + React behaviour with a mocked fetch
+npm run build          # type-check and production build
+npm run test:browser   # Playwright, fully mocked API, own port 15233
+DEMO_UI_SHOTS=1 npm run test:browser   # also refresh docs/screenshots
+```
+Fixtures in `src/test` and `browser-tests` are synthetic and test-only; they are never imported by application code. The screenshots in `docs/screenshots` are of those synthetic fixtures, not of real research.
+
+**Not verified:** this UI was exercised against a mocked API built from reading the backend routes and the existing front end, and against a fake loopback server for the login/proxy rule. It has **not** been run against a live Academic Demo backend, and no provider call was made. A first run against a real demo (read-only: sign in, open an existing request) is the recommended acceptance step.

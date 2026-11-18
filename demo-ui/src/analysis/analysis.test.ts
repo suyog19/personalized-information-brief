@@ -1,0 +1,158 @@
+import { describe, expect, it } from 'vitest'
+import { buildEvidenceGraph, highlight, tooLargeForGraph } from './evidence-graph-model'
+import { deriveStages, disposition, orderedEvents, qualifiers, stageOfActor, usageTiles } from './run-view-model'
+import { loadedMetrics, mergeEvents, settlement, stageFor } from './trace-metrics'
+import { safeSourceUrl, num, usd } from './formatters'
+import { STUDIES } from './historical-study-metadata'
+import { run, trace } from '../test/fixtures'
+
+const status = (r: ReturnType<typeof run>, id: string) => deriveStages(r).find(s => s.id === id)!
+
+describe('run stages', () => {
+  it('does not paint every stage green from COMPLETED alone', () => {
+    const r = run({ evaluation: null, composition: null, final_brief_status: undefined, publication: { eligible: false, disposition: 'NOT_EVALUATED', reason: '' } })
+    expect(status(r, 'review').status).toBe('NOT_OBSERVED')
+    expect(status(r, 'composer').status).toBe('NOT_OBSERVED')
+    expect(status(r, 'fidelity').status).toBe('NOT_OBSERVED')
+    expect(status(r, 'publication').status).toBe('NOT_REACHED')
+  })
+  it('keeps WITHHELD visible even when the reviewer accepted', () => {
+    const r = run({ publication: { eligible: false, disposition: 'WITHHELD', reason: 'Material veto' }, final_brief_status: undefined })
+    expect(status(r, 'review').status).toBe('COMPLETED')
+    expect(status(r, 'publication')).toMatchObject({ status: 'WITHHELD', detail: 'Material veto' })
+    expect(disposition(r)).toBe('RESEARCH_WITHHELD')
+  })
+  it('final-brief WITHHELD is never a published answer', () => {
+    const r = run({ final_brief_status: 'WITHHELD' })
+    expect(status(r, 'composer').status).toBe('WITHHELD')
+    expect(disposition(r)).toBe('FINAL_WITHHELD')
+  })
+  it('active run shows only recorded progress and later stages as not reached', () => {
+    const r = run({ status: 'RUNNING', outcome: null, briefing: null, evaluation: null, composition: null, final_brief_status: undefined, publication: { eligible: false, disposition: 'NOT_EVALUATED', reason: '' } })
+    expect(status(r, 'research').status).toBe('IN_PROGRESS')
+    expect(['review', 'composer', 'fidelity', 'publication'].every(id => status(r, id).status === 'NOT_REACHED')).toBe(true)
+    expect(disposition(r)).toBe('ACTIVE')
+  })
+  it('technical failure invents no review or publication', () => {
+    const r = run({ status: 'FAILED', outcome: null, briefing: null, evaluation: null, composition: null, final_brief_status: undefined, error: 'boom', publication: { eligible: false, disposition: 'NOT_EVALUATED', reason: '' } })
+    expect(status(r, 'research').status).toBe('FAILED')
+    expect(status(r, 'review').status).toBe('NOT_REACHED')
+    expect(status(r, 'publication').status).toBe('FAILED')
+    expect(disposition(r)).toBe('FAILED')
+  })
+  it('attention is not enabled unless an attention event is recorded', () => {
+    expect(status(run(), 'attention').status).toBe('NOT_ENABLED')
+    const seen = run({ events: [{ sequence: 1, event_ref: 'x', occurred_at: '2026-01-01T00:00:00Z', actor: 'attention', kind: 'K', summary: 's', data: {} }] })
+    expect(status(seen, 'attention').status).toBe('COMPLETED')
+    expect(status(run({ status: 'FAILED', publication_stopped_at: 'ATTENTION' }), 'attention').status).toBe('WITHHELD')
+  })
+  it('classifies PARTIAL as qualified, never as sufficient', () => {
+    const r = run({ outcome: { ...run().outcome!, assessment: 'PARTIAL', unmet_requirements: ['x'] } })
+    expect(disposition(r)).toBe('PUBLISHED_PARTIAL')
+    expect(qualifiers(r).join(' ')).toMatch(/PARTIAL/)
+  })
+  it('a prior published brief state cannot make superseded/revoked/cancelled look published', () => {
+    for (const s of ['SUPERSEDED', 'REVOKED', 'CANCELLED'] as const) expect(disposition(run({ status: s }))).toBe(s)
+  })
+  it('maps only named actors to a stage', () => {
+    expect(stageOfActor('Researcher')).toBe('research'); expect(stageOfActor('tool')).toBe('research')
+    expect(stageOfActor('runtime')).toBeNull(); expect(stageOfActor('something-new')).toBeNull()
+  })
+  it('orders events by sequence then time, stably', () => {
+    expect(orderedEvents(run()).map(e => e.event_ref)).toEqual(['e1', 'e2'])
+  })
+  it('shows unknown, not zero, for missing usage', () => {
+    const tiles = usageTiles({ ...run(), usage: {} as never })
+    expect(tiles.every(t => t.value === 'Unknown')).toBe(true)
+    expect(usageTiles(run({ usage: { ...run().usage, tool_calls: 0 } })).find(t => t.label === 'Tool calls')!.value).toBe('0')
+  })
+})
+
+describe('evidence graph', () => {
+  it('draws only exact ref matches and stubs unavailable sources without a URL', () => {
+    const g = buildEvidenceGraph(
+      [{ ref: 'f1', text: 'one', citations: ['o1', 'gone'] }, { ref: 'f2', text: 'two', citations: [] }],
+      [{ ref: 'o1', title: 'A', url: 'https://example.org' }, { ref: 'o2', title: 'B' }])
+    expect(g.edges.map(e => e.id)).toEqual(['c:f1->s:o1', 'c:f1->s:gone'])
+    expect(g.uncitedClaims).toEqual(['c:f2'])
+    expect(g.unavailableRefs).toEqual(['gone'])
+    expect(g.sources.find(s => s.ref === 'gone')!.input).toBeUndefined()
+    expect(g.sources.find(s => s.ref === 'o2')!.claimIds).toEqual([])
+  })
+  it('dedupes repeated claims, citations and sources', () => {
+    const g = buildEvidenceGraph([{ ref: 'f1', text: 'a', citations: ['o1', 'o1'] }, { ref: 'f1', text: 'dup', citations: ['o1'] }], [{ ref: 'o1' }, { ref: 'o1' }])
+    expect(g.claims).toHaveLength(1); expect(g.sources).toHaveLength(1); expect(g.edges).toHaveLength(1)
+  })
+  it('highlights a selection and its neighbours only', () => {
+    const g = buildEvidenceGraph([{ ref: 'a', text: '', citations: ['o1'] }, { ref: 'b', text: '', citations: ['o2'] }], [{ ref: 'o1' }, { ref: 'o2' }])
+    const h = highlight(g, 's:o1')
+    expect([...h.nodes].sort()).toEqual(['c:a', 's:o1']); expect([...h.edges]).toEqual(['c:a->s:o1'])
+  })
+  it('falls back to a list above the node limit', () => {
+    const claims = Array.from({ length: 21 }, (_, i) => ({ ref: `f${i}`, text: '', citations: [] }))
+    expect(tooLargeForGraph(buildEvidenceGraph(claims, []))).toBe(true)
+  })
+})
+
+describe('trace metrics', () => {
+  const req = (at: string, t: string, a = 1) => trace('REQUEST', at, { event: { provider: 'openai', model: 'm1', capture_status: 'COMPLETE' } }, a, t)
+  const res = (at: string, t: string, a = 1) => trace('RESPONSE', at, { event: { capture_status: 'COMPLETE' } }, a, t)
+  const none: Parameters<typeof loadedMetrics>[0] = { next: null }
+  it('dedupes overlapping pages by event id', () => {
+    const a = req('2026-01-01T00:00:00Z', 'x'); const b = res('2026-01-01T00:00:01Z', 'x')
+    expect(mergeEvents([a, b], [b, a])).toHaveLength(2)
+    expect(loadedMetrics(none, mergeEvents([a, b], [a, b])).requestAttempts).toBe(1)
+  })
+  it('repeated lifecycle events for one attempt count one request', () => {
+    const a = req('2026-01-01T00:00:00Z', 'x'); const dup = { ...a, id: a.id + 1000 }
+    expect(loadedMetrics(none, [a, dup]).requestAttempts).toBe(1)
+  })
+  it('fabricates no latency without a valid pair', () => {
+    const m = loadedMetrics(none, [req('2026-01-01T00:00:00Z', 'x'), req('2026-01-01T00:00:00Z', 'y'), res('2026-01-01T00:00:02Z', 'y')])
+    expect(m.latency).toMatchObject({ n: 1, missingPairs: 1, medianMs: 2000 })
+  })
+  it('rejects non-positive spans', () => {
+    const m = loadedMetrics(none, [req('2026-01-01T00:00:05Z', 'x'), res('2026-01-01T00:00:01Z', 'x')])
+    expect(m.latency.n).toBe(0); expect(m.latency.medianMs).toBeUndefined()
+  })
+  it('keeps unclassified prompts and reports partial pagination', () => {
+    const odd = trace('REQUEST', '2026-01-01T00:00:00Z', { prompt_version: 'mystery-v1' }, 1, 'z')
+    const m = loadedMetrics({ next: 'cursor', gaps: [{ runtime_run_ref: 'r', operation_ref: 'o', status: 's' }], capture_failure_count: 0 }, [odd])
+    expect(m.byStage).toEqual([{ label: 'Unclassified', value: 1 }])
+    expect(m.capture).toMatchObject({ next: true, gaps: 1, failures: 0, pairsComplete: 0, pairsTotal: 1 })
+    expect(loadedMetrics(none, []).capture.failures).toBeNull()
+  })
+  it('counts unknown settlements and never adds the two ledgers', () => {
+    const accounted = trace('ACCOUNTED', '2026-01-01T00:00:00Z', { event: { settled_accounting_usd: 0.5 } }, 1, 'a')
+    const unknown = trace('ACCOUNTED', '2026-01-01T00:00:00Z', { event: { settled_accounting_usd: null } }, 1, 'b')
+    const ledger = trace('LOCAL_LEDGER_OUTCOME', '2026-01-01T00:00:00Z', { event: { settled_accounting_usd: 0.25 } }, 1, 'c')
+    expect(settlement([accounted, unknown, ledger], 'ACCOUNTED')).toEqual({ value: 0.5, unknown: 1 })
+    expect(settlement([unknown], 'ACCOUNTED')).toEqual({ value: null, unknown: 1 })
+    const m = loadedMetrics(none, [accounted, unknown, ledger])
+    expect(m.runtimeAccounted.value).toBe(0.5); expect(m.localLedger.value).toBe(0.25)
+  })
+  it('classifies known prompt families only', () => {
+    expect(stageFor('research-v9')).toBe('Research'); expect(stageFor('brief-fidelity-v2')).toBe('Brief Composition / Fidelity')
+    expect(stageFor('anything else')).toBe('Unclassified')
+  })
+})
+
+describe('formatters and history', () => {
+  it('never links unsafe or synthetic snapshot hosts', () => {
+    expect(safeSourceUrl('https://pib-snapshot.invalid/x')).toBeUndefined()
+    expect(safeSourceUrl('javascript:alert(1)')).toBeUndefined()
+    expect(safeSourceUrl('https://u:p@example.org')).toBeUndefined()
+    expect(safeSourceUrl('https://example.org/a')).toBe('https://example.org/a')
+  })
+  it('unknown is not zero', () => { expect(num(undefined)).toBe('Unknown'); expect(num(0)).toBe('0'); expect(usd(null)).toBe('Unknown') })
+  it('every historical study carries source, caveat and denominators that are consistent', () => {
+    for (const s of STUDIES) {
+      expect(s.source.url).toMatch(/^https:\/\//); expect(s.caveat.length).toBeGreaterThan(20)
+      for (const p of s.parts) if (p.denominator !== undefined) expect(p.numerator).toBeLessThanOrEqual(p.denominator)
+    }
+    const planned = STUDIES.find(s => s.kind === 'PLANNED_NOT_EXECUTED')!
+    expect(planned.parts).toEqual([])
+    const round = STUDIES.find(s => s.id === 'product-round-2')!
+    expect(round.parts[0].numerator + round.parts[1].numerator + round.parts[2].numerator).toBe(10)
+  })
+})
