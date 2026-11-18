@@ -5,14 +5,41 @@ from typing import Literal
 from pib.agents.research.models import ResearchSkill
 from pib.core.types import Contract
 
-AGENT_VERSION = "research-agent-v0.16"
+AGENT_VERSION = "research-agent-v0.17"
 PROMPT_VERSION: Literal["research-prompt-v0.16"] = "research-prompt-v0.16"
 LEGACY_PROMPT_VERSION: Literal["research-prompt-v0.15"] = "research-prompt-v0.15"
-# Only adaptive decision instructions change; synthesis text and attribution stay pinned.
-SYNTHESIS_PROMPT_VERSION = LEGACY_PROMPT_VERSION
+SYNTHESIS_PROMPT_VERSION: Literal["research-prompt-v0.17"] = "research-prompt-v0.17"
+LEGACY_SYNTHESIS_PROMPT_VERSION = LEGACY_PROMPT_VERSION
 SCHEMA_VERSION = "research-decision-v0.7"
 REVIEW_VERSION = "independent-research-review-v0.2"
 WORLD_SYNTHESIS_VERSION: Literal["v0.3"] = "v0.3"
+
+SYNTHESIS_RECONCILIATION_GUIDANCE = """
+Accepted-requirement reconciliation v0.1:
+Before returning this synthesis, reconcile every material requirement of the exact accepted
+need, including current-status, time, polarity, comparison and source constraints, against
+the admitted inspected observations and assessments and the investigation history. For each
+requirement, either establish coverage with exact cited inspected support in the findings and
+assessments, or carry its still-unresolved meaning explicitly into outcome.unmet_requirements
+and the briefing's qualifications. A supported answer to a related or historical question
+does not close a required current-status question. Prior context and source locators are not
+current inspected support. Preserve supported findings, exact citations, quantities, chronology,
+contradictions, uncertainty and evidence/access limitations even when coverage is incomplete.
+Reconcile acknowledged gaps with later evidence: history is a prompt to check closure, not an
+authoritative permanent gap list. Do not retain a gap that later inspected evidence genuinely
+resolves, invent an unrelated gap, or demand research outside the accepted scope. A bounded
+reporting omission may answer a requirement about what specified material reports; it does
+not establish an unknown fact about the world. Source preferences do not become requirements,
+and satisfying one source constraint does not discharge another material requirement.
+Claim SUFFICIENT / EVIDENCE_SUFFICIENT only when the material accepted requirements are
+established. If a material requirement remains unanswered, use PARTIAL with useful supported
+findings, or INCONCLUSIVE without supported findings, and the truthful limiting stop_reason.
+Do not hide an unmet requirement solely in an assessment caveat or imply complete coverage in
+the summary. Do not manufacture evidence or strengthen certainty to avoid an incomplete result.
+This reconciliation occurs within this existing synthesis, not another action or model stage.
+Your proposal remains subject to fresh independent Research Review, whose material objections
+and publication veto cannot be overridden by a PARTIAL label or by this instruction.
+"""
 
 
 class SkillDefinition(Contract):

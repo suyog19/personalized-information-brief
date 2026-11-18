@@ -180,3 +180,14 @@ Zero-acquisition closure retains the original qualified review only behind uncha
 evidence, no-prior-judgment and current-authority fences. New acquisition requires
 fresh synthesis and independent review. Legacy v0.1 requests remain exact.
 [Contract projection, closure, compatibility and verification](../implementation/evidence-gap-references-v0.2.md).
+## Synthesis reconciliation v0.1 (#225)
+
+New Research agent v0.17 admissions pin
+`research-synthesis-reconciliation:v0.1` and use synthesis prompt v0.17. Within
+the existing call, reconcile each material accepted requirement with inspected
+support or explicitly preserve its unresolved status and truthful outcome labels.
+An earlier gap genuinely closed by later evidence does not force PARTIAL. Existing
+typed consistency checks and independent sufficiency judgment remain authoritative;
+this supplement adds no schema, stage, evaluator leniency or publication authority.
+Legacy v0.15 synthesis bytes and v0.15/v0.16 decision bytes remain reproducible.
+[Exact mapping and limitations](../implementation/issue-225-synthesis-consistency.md).

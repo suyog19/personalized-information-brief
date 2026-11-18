@@ -91,7 +91,8 @@ def test_input_output_schemas_and_property_order_remain_unchanged():
         assert digest(json.dumps(schema, ensure_ascii=False, separators=(",", ":"))) == expected
     assert skills.SCHEMA_VERSION == "research-decision-v0.7"
     assert skills.REVIEW_VERSION == "independent-research-review-v0.2"
-    assert skills.SYNTHESIS_PROMPT_VERSION == "research-prompt-v0.15"
+    assert skills.LEGACY_SYNTHESIS_PROMPT_VERSION == "research-prompt-v0.15"
+    assert skills.SYNTHESIS_PROMPT_VERSION == "research-prompt-v0.17"
 
 
 def test_retained_v015_envelope_cannot_silently_resume_under_v016():
@@ -101,7 +102,7 @@ def test_retained_v015_envelope_cannot_silently_resume_under_v016():
     from tests.integration.test_integrated_research_storage import program
 
     current = research_versions(program())
-    assert current.agent_definition == "research-agent-v0.16"
+    assert current.agent_definition == "research-agent-v0.17"
     assert current.prompt == "research-prompt-v0.16"
     legacy = current.model_copy(
         update={"agent_definition": "research-agent-v0.15", "prompt": "research-prompt-v0.15"}

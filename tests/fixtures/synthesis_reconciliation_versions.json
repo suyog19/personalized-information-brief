@@ -1,0 +1,10 @@
+{
+  "source_revision": "a5fc89059aa7481f18f61f581ef3c878b6ffd8c1",
+  "guidance_sha256": "672de4b1c2349524f29cc67b2f62f19960ec07eae5ffbfa24db0b7ff2d6e31f9",
+  "legacy_request_sha256": {
+    "ordinary": "961d924b0fd94c5f9534918c96aa2850c9abc7dc9e4b83e9006ede560561aaba",
+    "v0.2": "14e6a013d6a017eedabd849cd212ed1b60512bed5ba67d8db652bf69d595faf6",
+    "v0.3": "0066842ed7560efcae0ba731b50e2da4da15c30b848031bf4516e0d78aa205c6"
+  },
+  "scope": "Public instruction hash and synthetic complete request hashes only; no private evidence."
+}

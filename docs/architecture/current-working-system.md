@@ -905,3 +905,8 @@ This candidate is not deployed or accepted in real DEV.
 **16 November 2026 candidate:** Existing per-run Snapshot scope descriptions may include eligible pinned titles under `snapshot-locator-metadata:v0.1`. Titles are locators, not evidence; source access/replay, search counting and recovery remain unchanged. [Implementation](../implementation/issue-199-snapshot-locator-metadata-2026-11-16.md).
 
 **R1 correction:** The existing execution guard checks admitted title-bearing scopes against current authorized enumeration before/after model attempts and durable replay, including nested funded dispatches. No new metadata state or operation identities. [Correction and verification](../implementation/issue-199-snapshot-locator-metadata-2026-11-16.md#r1-dispatch-correction-16-november-2026).
+**18 November 2026 — #225 candidate:** The existing synthesis call now reconciles
+accepted requirements, admitted evidence and history under synthesis v0.17;
+decision v0.16, World versions and independent review retain their contracts.
+Legacy request reproduction and Runtime version fences remain explicit.
+[Versioning and verification](../implementation/issue-225-synthesis-consistency.md).
