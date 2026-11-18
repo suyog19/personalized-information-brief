@@ -304,7 +304,11 @@ def test_complete_valid_unicode_prior_work_is_declined_instead_of_clipped():
 def test_legacy_request_has_baseline_79cc9ec_fingerprint():
     _, original, _, context = prior_work()
     model = Model(original.proposal.model_dump(mode="json"))
-    run(ResearchAgent(model=model).propose(context, operation_ref="correct:legacy"))
+    run(
+        ResearchAgent(model=model, synthesis_prompt_version="research-prompt-v0.15").propose(
+            context, operation_ref="correct:legacy"
+        )
+    )
     # Independently compared against the baseline agent's entire ModelRequest.
     assert (
         fingerprint(model.calls[0][0].model_dump(mode="json"))
