@@ -48,6 +48,40 @@ def test_synthesis_versions_match_independently_captured_v016_complete_request_h
 def fixture(*, closed=False, assessment="PARTIAL"):
     _, proposal, observations = proposal_fixture()
     data = proposal.model_dump(mode="json")
+    criterion = "A supported designation requires completion of the stability trial."
+    source = observations[0].model_copy(
+        update={
+            "observation_ref": "source:criteria",
+            "tool_operation_ref": "inspect:criteria",
+            "excerpt": criterion,
+            "content_sha256": hashlib.sha256(criterion.encode()).hexdigest(),
+        }
+    )
+    observations = (*observations, source)
+    data["assessments"].append(
+        {
+            **data["assessments"][0],
+            "assessment_ref": "assessment:criteria",
+            "observation_ref": source.observation_ref,
+            "claim": criterion,
+            "supporting_excerpt": criterion,
+        }
+    )
+    data["outcome"]["findings"].append(
+        {
+            "finding_ref": "finding:criteria",
+            "claim": criterion,
+            "assessment_refs": ["assessment:criteria"],
+            "uncertainty": None,
+        }
+    )
+    data["briefing"]["findings"].append(
+        {
+            "finding_ref": "finding:criteria",
+            "text": criterion,
+            "citation_observation_refs": [source.observation_ref],
+        }
+    )
     data["outcome"].update(
         assessment="SUFFICIENT" if closed else assessment,
         stop_reason="EVIDENCE_SUFFICIENT" if closed else "LIMIT_REACHED",
@@ -108,7 +142,7 @@ def fixture(*, closed=False, assessment="PARTIAL"):
         update={
             "intent": canonical(
                 goal=meaning(
-                    "Establish the measured result and the current supported designation."
+                    "Establish the measured result, designation criteria and current designation."
                 ),
                 subjects=[meaning("A fictional experimental system")],
             )
@@ -144,6 +178,45 @@ def test_typed_contradiction_is_refused_without_relabeling_or_retry():
         run(ResearchAgent(model=model).propose(value, operation_ref="synthetic:invalid"))
     assert len(model.calls) == 1
     assert model.output == output
+
+
+def test_truthful_current_status_gap_can_receive_independent_qualified_review():
+    value, output = fixture()
+    result = run(ResearchAgent(model=Model(output)).propose(value, operation_ref="partial"))
+    audit = audit_fixture(result, value.observations)
+    audit["requirements"].extend(
+        [
+            {
+                "requirement": "The designation criteria",
+                "status": "ESTABLISHED",
+                "material": True,
+                "reported_faithfully": True,
+                "observation_refs": ["source:criteria"],
+                "explanation": "The inspected criteria state a condition, not its present fulfilment.",
+            },
+            {
+                "requirement": GAP,
+                "status": "UNANSWERED",
+                "material": True,
+                "reported_faithfully": True,
+                "observation_refs": [],
+                "explanation": "The proposal explicitly retains this current-status limitation.",
+            },
+        ]
+    )
+    audit["stopping"] = "LIMITED"
+    audit["stopping_reason"] = "The admitted investigation allowance is exhausted."
+    _, _, _, review, _, _ = reviewed(
+        intent=value.intent,
+        proposal=result,
+        observations=value.observations,
+        audit=audit,
+        history=value.history,
+        remaining=0,
+    )
+    assert review.publication_disposition == "QUALIFIED"
+    assert result.outcome.assessment == "PARTIAL"
+    assert result.outcome.unmet_requirements == (GAP,)
 
 
 def test_hidden_semantic_gap_requires_independent_review_and_still_withholds():
