@@ -34,13 +34,22 @@ export function stageOfEvent(event: RunEvent): StageId | null {
   if (typeof prompt === 'string') { const stage = stageOfPrompt(prompt); if (stage) return stage }
   return stageOfActor(event.actor)
 }
-// "Key steps" hides routine runtime bookkeeping and successful model-call receipts. A non-successful
-// operation, or any event from a stage actor, is always key. Nothing is removed from the record.
+// "Key steps" hides only an explicit allow-list of ROUTINE events; everything else stays visible, including any
+// runtime kind we have not seen. The runtime actor can emit material events (a failed directory lookup, a limited
+// gap search, a blocked curated source), so hiding by actor would hide failures. Routine means exactly:
+//   - runtime `action.started` and `execution.allowance` (per-iteration bookkeeping)
+//   - runtime `curated-directory.lookup` whose status is present and does not name a failure
+//   - a model/tool `operation.completed` receipt whose status is exactly SUCCEEDED
+// Nothing is removed from the record: the full view always lists every event.
+const FAILING_STATUS = /fail|error|unavailable|denied|blocked/i
+const ROUTINE_RUNTIME_KINDS = new Set(['action.started', 'execution.allowance'])
 export function isKeyEvent(event: RunEvent): boolean {
-  if (event.actor.toLowerCase() === 'runtime') return false
-  if (event.kind === 'operation.completed') {
-    const status = event.data?.status
-    return typeof status === 'string' && status !== 'SUCCEEDED'
+  const status = event.data?.status
+  if (event.kind === 'operation.completed') return status !== 'SUCCEEDED'
+  if (event.actor.toLowerCase() === 'runtime') {
+    if (ROUTINE_RUNTIME_KINDS.has(event.kind)) return false
+    if (event.kind === 'curated-directory.lookup') return typeof status === 'string' ? FAILING_STATUS.test(status) : true
+    return true
   }
   return true
 }

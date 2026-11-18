@@ -3,10 +3,13 @@
 // For every retained run it re-derives expectations from the raw Workbench response (independently of the UI code)
 // and compares them with what the browser actually renders: event order, key-step selection, stage attribution,
 // replay (play / pause / step), independent evaluation, composition, outcome labelling and reduced motion.
-// It never starts research, exits non-zero if any non-GET /api call is made, and prints booleans/counts only.
+// It never starts research and prints booleans/counts only. It exits NON-ZERO unless every applicable comparison holds:
+// it also fails when the account has no Workbench access, when no retained run exists, on any nonzero attribution
+// mismatch, page error or write request (rules and self-test: acceptance/lib/verdict.mjs).
 //
 //   DEMO_UI_URL=http://127.0.0.1:15231  LIVE_EMAIL=<demo email>  node acceptance/live-run-analysis.mjs
 import { chromium } from '@playwright/test'
+import { evaluate, summarize } from './lib/verdict.mjs'
 const BASE = process.env.DEMO_UI_URL || 'http://127.0.0.1:15231'
 if (!['127.0.0.1', 'localhost'].includes(new URL(BASE).hostname)) throw new Error('DEMO_UI_URL must be loopback')
 const EMAIL = process.env.LIVE_EMAIL
@@ -20,7 +23,7 @@ async function session(options = {}) {
   page.on('request', r => { const u = new URL(r.url()); if (/^\/(api|auth)\//.test(u.pathname) || u.pathname === '/me') { const a = r.headers().authorization; if (a) bearer = a.slice(7); if (!['GET', 'HEAD'].includes(r.method()) && !u.pathname.startsWith('/auth/')) writes.push(`${r.method()} ${u.pathname}`) } })
   page.on('pageerror', e => problems.push(`pageerror: ${e.message.slice(0, 100)}`))
   await page.goto(BASE + '/'); await page.getByLabel('Email').fill(EMAIL); await page.getByRole('button', { name: 'Sign in' }).click()
-  await page.getByRole('heading', { name: 'Your requests' }).waitFor(); await page.locator('a.req-card').first().waitFor()
+  await page.getByRole('heading', { name: 'Your requests' }).waitFor()   // the request list comes from the API below; an account may legitimately own none
   const get = async (p, h = {}) => { const r = await fetch(BASE + p, { headers: { authorization: `Bearer ${bearer}`, ...h } }); return { status: r.status, etag: r.headers.get('etag'), body: r.ok ? await r.json() : null } }
   const nav = p => page.evaluate(x => { history.pushState(null, '', x); dispatchEvent(new PopStateEvent('popstate')) }, p)
   const settle = async () => { await page.waitForFunction(() => !/Loading |Checking status/.test(document.querySelector('main')?.innerText ?? ''), null, { timeout: 40000, polling: 100 }); await page.waitForTimeout(250) }
@@ -32,13 +35,18 @@ const promptStage = p => /^brief-composition-v/.test(p) ? 'Composer' : /^brief-f
   : /^attention-(proposal|review)-v/.test(p) ? 'Attention' : /^(research-(prompt-)?v|synthesis-research-(prompt-)?v)/.test(p) ? 'Research' : null
 const actorStage = a => ({ researcher: 'Research', tool: 'Research', evaluator: 'Independent review', attention: 'Attention', composer: 'Composer', fidelity: 'Fidelity', publication: 'Publication' })[a.toLowerCase()] ?? null
 const stageOf = e => (typeof e.data?.prompt_version === 'string' && promptStage(e.data.prompt_version)) || actorStage(e.actor)
-const isKey = e => e.actor.toLowerCase() !== 'runtime' && (e.kind !== 'operation.completed' || (typeof e.data?.status === 'string' && e.data.status !== 'SUCCEEDED'))
+// Routine (hidden in Key steps) = runtime action.started / execution.allowance, a runtime directory lookup that did not fail,
+// or an operation.completed receipt whose status is exactly SUCCEEDED. Everything else, including unknown runtime kinds, is key.
+const FAILING = /fail|error|unavailable|denied|blocked/i
+const isKey = e => e.kind === 'operation.completed' ? e.data?.status !== 'SUCCEEDED'
+  : e.actor.toLowerCase() === 'runtime' ? (['action.started', 'execution.allowance'].includes(e.kind) ? false : e.kind === 'curated-directory.lookup' ? (typeof e.data?.status === 'string' ? FAILING.test(e.data.status) : true) : true)
+  : true
 
 const S = await session(); const { page, get, nav, settle } = S
 const caps = (await get('/api/v1/capabilities')).body
 const list = (await get('/api/v1/tracking')).body.items
 const report = { workbenchCapability: caps.research_workbench, requests: [] }
-if (!caps.research_workbench) { console.log(JSON.stringify({ ...report, note: 'This account has no Workbench access; nothing to check here (see live-requests.mjs for the reduced view).' }, null, 1)); await browser.close(); process.exit(0) }
+if (!caps.research_workbench) { const v = evaluate({ ...report, requests: [], writesIssued: writes, pageErrors: problems }); console.log(summarize(v)); console.error('Run analysis was NOT tested. Use an account opted in to Workbench access, or live-requests.mjs for the reduced owner view.'); await browser.close(); process.exit(1) }
 
 const rowsInfo = () => page.locator('ol[aria-label="Recorded research events"] > li').evaluateAll(lis => lis.map(li => ({ seq: Number((li.textContent.match(/#(\d+) ·/) || [])[1]), stage: (li.querySelector('strong + small')?.textContent ?? '').replace(/^\s*·\s*/, '') || null })))
 let firstRunId = null
@@ -110,5 +118,7 @@ if (firstRunId) {
   report.reducedMotion = { stepButtonOffered: offered, noAutoplayPauseButton: (await RM.page.getByRole('button', { name: 'Pause' }).count()) === 0, positionHeldAfter2s: /\b1 of\b/.test(t1), advancesOnlyOnRequest: /\b2 of\b/.test(t2) }
 }
 report.writesIssued = writes; report.pageErrors = problems
-await browser.close(); console.log(JSON.stringify(report, null, 1))
-if (writes.length) { console.error(`FAIL: write requests were issued: ${writes.join(', ')}`); process.exitCode = 1 }
+await browser.close()
+const verdict = evaluate(report)
+console.log(JSON.stringify(report, null, 1)); console.log(summarize(verdict))
+process.exitCode = verdict.ok ? 0 : 1

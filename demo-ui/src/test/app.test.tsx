@@ -353,4 +353,21 @@ describe('standalone demo UI', () => {
     while (!/3 of 3/.test(label.textContent ?? '')) { await user.click(screen.getByRole('button', { name: 'Next event' })) }
     expect(within(pane()).getByText('Step 3')).toBeInTheDocument()                          // follows the newest revealed event
   })
+
+  it('Key steps never hides a runtime failure, limit or block, and the hidden count excludes them', async () => {
+    const ev = (n: number, actor: string, kind: string, data = {}) => ({ sequence: n, event_ref: `e${n}`, occurred_at: `2026-01-01T00:00:0${n}Z`, actor, kind, summary: `S${n}`, data })
+    const w = run({ events: [
+      ev(1, 'runtime', 'action.started', { iteration: 1 }), ev(2, 'runtime', 'execution.allowance'),
+      ev(3, 'runtime', 'curated-directory.lookup', { status: 'FAILED', attempted: true }),
+      ev(4, 'runtime', 'curated-source.blocked', { condition: 'REVOKED' }), ev(5, 'runtime', 'curated-directory.gap-search-limited', { dispatched: false }),
+      ev(6, 'model', 'operation.completed', { status: 'SUCCEEDED' }), ev(7, 'researcher', 'research.decision')] })
+    saved({ run: { ...w, events: [], evaluation: null }, bench: w }); open(`/r/${TRK}?tab=analysis`)
+    await signIn()
+    const list = await screen.findByRole('list', { name: 'Recorded research events' })
+    expect(within(list).getAllByRole('listitem')).toHaveLength(4)                       // failed lookup, blocked source, limited search, decision
+    expect(within(list).getByText(/Curated directory lookup/)).toBeInTheDocument()
+    expect(within(list).getByText(/Curated source blocked/)).toBeInTheDocument()
+    expect(within(list).getByText(/Curated directory gap search limited/)).toBeInTheDocument()
+    expect(screen.getByText(/Showing 4 key steps of 7 recorded events; 3 routine runtime and model-call receipts are hidden/)).toBeInTheDocument()
+  })
 })

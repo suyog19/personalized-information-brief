@@ -8,7 +8,9 @@ const RUN = 'res_' + 'a'.repeat(32)
 export function events(n: number) {
   const actors = ['runtime', 'researcher', 'tool', 'researcher', 'tool', 'evaluator', 'composer', 'fidelity', 'publication']
   return Array.from({ length: n }, (_, i) => ({ sequence: i + 1, event_ref: `ev_${i}`, occurred_at: new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString(),
-    actor: actors[i % actors.length], kind: i % 3 === 0 ? 'DECISION' : 'SOURCE_INSPECTED', summary: `Synthetic recorded event ${i + 1}`, data: i === 2 ? { observation_ref: 'o1' } : {} }))
+    actor: actors[i % actors.length],
+    // Synthetic runtime events model routine bookkeeping (hidden in Key steps); other actors model material steps.
+    kind: actors[i % actors.length] === 'runtime' ? 'action.started' : i % 3 === 0 ? 'DECISION' : 'SOURCE_INSPECTED', summary: `Synthetic recorded event ${i + 1}`, data: i === 2 ? { observation_ref: 'o1' } : {} }))
 }
 const observations = [
   { observation_ref: 'o1', source_url: 'https://example.org/one', source_title: 'Synthetic source one', retrieved_at: '2026-01-01T00:00:00Z', excerpt: 'Synthetic passage.' },

@@ -117,12 +117,28 @@ describe('event attribution and key steps', () => {
     expect(stageOfEvent(ev('application', 'research.correction.admission'))).toBeNull()
   })
   it('hides only routine bookkeeping from the key view', () => {
-    expect(isKeyEvent(ev('runtime', 'execution.allowance'))).toBe(false)
+    expect(isKeyEvent(ev('runtime', 'action.started', { iteration: 1 }))).toBe(false)
+    expect(isKeyEvent(ev('runtime', 'execution.allowance', { remaining_actions: 3 }))).toBe(false)
+    expect(isKeyEvent(ev('runtime', 'curated-directory.lookup', { status: 'DISABLED' }))).toBe(false)
+    expect(isKeyEvent(ev('runtime', 'curated-directory.lookup', { status: 'OK' }))).toBe(false)
     expect(isKeyEvent(ev('model', 'operation.completed', { status: 'SUCCEEDED' }))).toBe(false)
-    expect(isKeyEvent(ev('model', 'operation.completed', { status: 'FAILED' }))).toBe(true)   // a failed call is never hidden
+    expect(isKeyEvent(ev('tool', 'operation.completed', { status: 'SUCCEEDED' }))).toBe(false)
     expect(isKeyEvent(ev('researcher', 'research.decision'))).toBe(true)
     expect(isKeyEvent(ev('evaluator', 'evaluation.completed'))).toBe(true)
     expect(isKeyEvent(ev('application', 'research.correction.admission'))).toBe(true)
+  })
+  it('never hides a runtime failure, limit or block (the runtime actor really emits these)', () => {
+    expect(isKeyEvent(ev('runtime', 'curated-directory.lookup', { status: 'FAILED', attempted: true }))).toBe(true)   // backend: status "FAILED"
+    expect(isKeyEvent(ev('runtime', 'curated-directory.lookup', { status: 'unavailable' }))).toBe(true)
+    expect(isKeyEvent(ev('runtime', 'curated-directory.lookup'))).toBe(true)                                         // status missing: unknown, so shown
+    expect(isKeyEvent(ev('runtime', 'curated-directory.gap-search-limited', { dispatched: false }))).toBe(true)
+    expect(isKeyEvent(ev('runtime', 'curated-source.blocked', { condition: 'REVOKED' }))).toBe(true)
+    expect(isKeyEvent(ev('runtime', 'some.future.kind'))).toBe(true)                                                // unknown runtime kinds default to visible
+    expect(isKeyEvent(ev('runtime', 'action.failed', { status: 'FAILED' }))).toBe(true)
+  })
+  it('a model/tool receipt is hidden only when its status is exactly SUCCEEDED', () => {
+    for (const status of ['FAILED', 'CANCELLED', 'UNKNOWN', undefined, null, 'succeeded']) expect(isKeyEvent(ev('model', 'operation.completed', { status })), String(status)).toBe(true)
+    expect(isKeyEvent(ev('model', 'operation.completed'))).toBe(true)
   })
   it('does not assert who withheld publication, and separates the researcher assessment from the review', () => {
     expect(DISPOSITION_TEXT.RESEARCH_WITHHELD.label).toBe('Publication withheld')
