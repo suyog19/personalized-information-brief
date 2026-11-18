@@ -18,13 +18,15 @@ function StageStrip({ run, detail, selected, onSelect }: { run: ResearchView; de
 }
 
 function Why({ run, detail }: { run: ResearchView; detail: boolean }) {
+  const published = disposition(run).startsWith('PUBLISHED')
   const findings = run.outcome?.findings ?? []; const unmet = run.outcome?.unmet_requirements ?? []
   const limits = [...new Set([...(run.outcome?.limitations ?? []), ...(run.briefing?.limitations ?? [])])]
   const ev = run.evaluation
   const attempts = run.composition?.attempts.filter(a => a.fidelity || a.withholding_reason) ?? []
   return <section aria-labelledby="why-h"><h2 id="why-h">Why it reached this outcome</h2>
     <div className="two">
-      <div className="card"><h3 style={{ marginTop: 0 }}>Supported findings <Badge tone="neutral">{findings.length}</Badge></h3>
+      <div className="card"><h3 style={{ marginTop: 0 }}>{published ? 'Supported findings' : 'Findings proposed by the research agent'} <Badge tone="neutral">{findings.length}</Badge></h3>
+        {!published && findings.length > 0 && <Callout tone="caution"><p style={{ margin: 0 }}><strong>Not published.</strong> These are the research agent's proposed findings, shown for inspection. They are not a published answer{run.evaluation ? <> and the independent reviewer's verdict was <strong>{run.evaluation.verdict}</strong></> : null}.</p></Callout>}
         {findings.length ? <ol>{findings.map(f => <li key={f.finding_ref}><span className="utterance">{f.claim}</span>{f.uncertainty && <><br /><small className="utterance">Uncertainty: {f.uncertainty}</small></>}</li>)}</ol> : <p>No supported findings are recorded.</p>}</div>
       <div className="card"><h3 style={{ marginTop: 0 }}>Still unanswered <Badge tone={unmet.length ? 'caution' : 'neutral'}>{unmet.length}</Badge></h3>
         {unmet.length ? <ul>{unmet.map((t, i) => <li key={i} className="utterance">{t}</li>)}</ul> : <p>No unmet requirement is recorded.</p>}

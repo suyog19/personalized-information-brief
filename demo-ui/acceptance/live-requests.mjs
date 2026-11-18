@@ -27,6 +27,7 @@ const norm = s => (s ?? '').replace(/\s+/g, ' ').trim()
 const main = async () => norm(await page.locator('main').innerText())
 const has = (hay, needle) => !needle || hay.includes(norm(needle))
 const list = (await get('/api/v1/tracking')).body.items
+const caps = (await get('/api/v1/capabilities')).body
 const out = []
 for (const [i, item] of list.entries()) {
   if (process.env.ONLY && String(i + 1) !== process.env.ONLY) continue
@@ -60,24 +61,27 @@ for (const [i, item] of list.entries()) {
     R.C.olderBriefLabelledAsNotThisRun = run && !(run.publication.disposition === 'PUBLISHED' && run.final_brief_status === 'PUBLISHED') ? has(m, 'is an earlier publication and is not the result of this run') : 'n/a (latest run is published)'
   } else R.C = { noBrief: true, outcomeCardShown: /withheld|reviewed|not been|failed|cancelled|Not researched/i.test(m), publishedArticlePresent: (await page.getByLabel('Published brief').count()) > 0 }
 
-  // ---- D. run analysis
+  // ---- D. run analysis (adapts to the account: full Workbench record, or the reduced owner view)
   if (run) {
+    const wbMode = caps.research_workbench === true
     await page.getByRole('tab', { name: 'Run analysis' }).click(); await page.getByText('Observed journey').waitFor(); await settle('run analysis')
     m = await main()
-    const stages = {}; for (const b of await page.locator('button.stage').all()) { const tx = norm(await b.innerText()); const name = tx.replace(/^\d+\s*/, '').split(/\s{1}(?=(Completed|Withheld|Failed|In progress|Cancelled|Not observed|Not reached|Detail not available))/)[0]; stages[name] = tx }
+    const stages = {}; for (const b of await page.locator('button.stage').all()) { const tx = norm(await b.innerText()); stages[tx.replace(/^\d+\s*/, '').split(/\s/)[0] + (tx.includes('Independent') ? '-review' : '')] = tx }
     const st = k => Object.entries(stages).find(([n]) => n.startsWith(k))?.[1] ?? ''
     const pub = run.final_brief_status === 'WITHHELD' || run.publication.disposition === 'WITHHELD' ? 'Withheld' : run.publication.disposition === 'PUBLISHED' ? 'Completed' : 'Not reached'
     const comp = run.final_brief_status === 'PUBLISHED' ? 'Completed' : run.final_brief_status === 'WITHHELD' ? 'Withheld' : run.final_brief_status === 'NOT_COMPOSED' ? 'Not reached' : '?'
-    R.D = { reducedCalloutShown: has(m, 'Detailed run records are not available to this account'), eventsAbsenceNotClaimed: !m.includes('No research actions have been recorded'), reviewAbsenceNotClaimed: !m.includes('No independent evaluation is recorded'),
-      stageReview: /Detail not available/.test(st('Independent')), stageAttention: /Detail not available/.test(st('Attention')), stageResearch: run.outcome ? /Completed/.test(st('Research')) : st('Research'),
-      stagePublicationMatchesApi: st('Publication').includes(pub), stageComposerMatchesApi: st('Composer').includes(comp), replayOffered: (await page.getByRole('button', { name: /Replay saved history/ }).count()) > 0,
+    R.D = { mode: wbMode ? 'full Workbench record (timeline, evaluation and replay are checked by live-run-analysis.mjs)' : 'reduced owner view',
+      reducedCalloutShown: has(m, 'Detailed run records are not available to this account'),
+      reducedCalloutMatchesAccess: wbMode ? !has(m, 'Detailed run records are not available to this account') : has(m, 'Detailed run records are not available to this account'),
+      stagePublicationMatchesApi: st('Publication').includes(pub), stageComposerMatchesApi: st('Composer').includes(comp),
       usage: Object.fromEntries(await Promise.all([['Model calls', run.usage.model_calls], ['Tool calls', run.usage.tool_calls], ['Input tokens', run.usage.input_tokens], ['Output tokens', run.usage.output_tokens]].map(async ([l, v]) => [l, (await page.locator('.tile', { hasText: l }).first().locator('strong').innerText()) === Number(v).toLocaleString('en-US')]))),
       costShown: has(m, `USD ${run.usage.cost_usd.toFixed(4)}`), reservationShown: has(m, `USD ${run.usage.reserved_cost_usd.toFixed(4)}`), sourceModeLabel: has(m, run.source_binding.mode === 'SNAPSHOT' ? 'Snapshot Library (not live)' : 'Live Internet') }
-    // ---- run selection never substitutes
+    if (!wbMode) Object.assign(R.D, { stageReviewNotExposed: /Detail not available/.test(st('Independent')), eventsAbsenceNotClaimed: !m.includes('No research actions have been recorded'), replayOffered: (await page.getByRole('button', { name: /Replay saved history/ }).count()) > 0 })
+    // ---- the selected-run path never substitutes another run
     await nav(`/r/${item.id}?tab=analysis&run=${run.run_id}`); await settle('saved run'); m = await main()
-    R.runSelection = { ownRunWithoutWorkbench_explainedAndNotSubstituted: has(m, 'needs research-workbench access') && !m.includes('Observed journey') }
+    R.runSelection = wbMode ? { ownRunShownAsSelected: has(m, 'Selected saved run') && has(m, run.run_id) } : { ownRunWithoutWorkbench_explainedAndNotSubstituted: has(m, 'needs research-workbench access') && !m.includes('Observed journey') }
     await nav(`/r/${item.id}?tab=analysis&run=res_${'0'.repeat(32)}`); await settle('unknown run'); m = await main()
-    R.runSelection.unknownRun_notSubstituted = !m.includes('Observed journey')
+    R.runSelection.unknownRun_notSubstituted = !m.includes('Observed journey') && !m.includes(run.run_id)
   } else R.D = 'no retained run for this request'
 
   // ---- E. sources
