@@ -12,6 +12,7 @@ from pib.core.attention import attention_selection
 from pib.core.errors import PortError
 from pib.core.final_brief import FinalBriefContent, rendering_package
 from tests.integration.test_attention import evaluate, prepared
+from tests.integration.test_integrated_research_storage import integrated_fixture
 from tests.unit.test_brief_rendering import ACCEPT, rendered
 from tests.unit.test_final_brief import ScriptedModel
 
@@ -34,14 +35,23 @@ pytestmark = pytest.mark.skipif(
 )
 @pytest.mark.parametrize("withheld", [False, True])
 def test_selected_writing_requires_exact_immutable_admission_for_retention_and_publication(
-    pin, returned, fault, withheld
+    monkeypatch, pin, returned, fault, withheld
 ):
-    async def exercise():
-        parts = await prepared(
+    # Keep the registered Attention test module's bytes intact. Inject only the
+    # immutable launch configuration; real admission, review and storage still run.
+    async def configured_fixture(*args, **kwargs):
+        return await integrated_fixture(
+            *args,
+            **kwargs,
             research_capabilities=research_capability_snapshot(
                 selected_writing=pin, reader_composition=False
-            )
+            ),
         )
+
+    monkeypatch.setattr("tests.integration.test_attention.integrated_fixture", configured_fixture)
+
+    async def exercise():
+        parts = await prepared()
         values, sessions, _, intent, completion, repository, _, need, _, _ = parts
         db, owner, _, _, record, admission, *_ = values
         decision = await evaluate(parts, qualifications=True, qualification_partitions=True)
