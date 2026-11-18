@@ -32,6 +32,13 @@ _REVIEW_DIGESTS = frozenset(
         # Application-computed, typed snapshot integrity fields; never prose.
         "release_sha256",
         "asset_sha256",
+        # RemainingSequence and OutputCapacityPolicy produce these integrity
+        # digests in application-owned resource events. Only a complete SHA256
+        # is structural; cards, malformed values and narrative remain scanned.
+        "scope_fingerprint",
+        "plan_fingerprint",
+        "funding_fingerprint",
+        "capacity_policy_ref",
     }
 )
 _IDENTITIES = frozenset(

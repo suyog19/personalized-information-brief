@@ -641,6 +641,68 @@ class PostgresRuntimeRepository:
             await _save(cx, updated, record.snapshot.revision)
             return denied
 
+    async def register_model_child(
+        self,
+        principal: Principal,
+        run_id: str,
+        parent_ref: str,
+        child_ref: str,
+        response_fingerprint: str,
+    ) -> RuntimeOperationRecord:
+        """Bind one post-response child, without storing output or releasing a hold.
+
+        A STARTED parent still cannot be retried. Its original reservation stays
+        inclusive while the separately admitted child runs. No other pending
+        operation gains an exception to the uncertainty fence.
+        """
+        async with self.database.transaction() as cx:
+            record = await _load(cx, run_id, True)
+            _owner(record, principal)
+            if (
+                record.snapshot.status != RunStatus.RUNNING
+                or record.snapshot.versions.capability_versions.get("model-post-response-child")
+                != "v0.1"
+                or child_ref != parent_ref + ":post-response:1"
+                or len(response_fingerprint) != 64
+                or any(c not in "0123456789abcdef" for c in response_fingerprint)
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "MODEL_CHILD_BINDING_INVALID")
+            row = await (
+                await cx.execute(
+                    "SELECT record FROM pii.operations WHERE run_id=%s "
+                    "AND operation_ref=%s FOR UPDATE",
+                    (run_id, parent_ref),
+                )
+            ).fetchone()
+            parent = RuntimeOperationRecord.model_validate(row["record"]) if row else None
+            if (
+                parent is None
+                or parent.kind != OperationKind.MODEL
+                or parent.status != OperationStatus.STARTED
+                or parent.attribution.get("model_parent")
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "MODEL_CHILD_PARENT_INVALID")
+            binding = {
+                "version": "model-post-response-child-v0.1",
+                "operation_ref": child_ref,
+                "response_fingerprint": response_fingerprint,
+            }
+            if parent.attribution.get("model_child", binding) != binding:
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "MODEL_CHILD_BINDING_CONFLICT")
+            parent = parent.model_copy(
+                update={
+                    "attribution": {
+                        **parent.attribution,
+                        "model_child": binding,
+                    }
+                }
+            )
+            await cx.execute(
+                "UPDATE pii.operations SET record=%s WHERE run_id=%s AND operation_ref=%s",
+                (Jsonb(parent.model_dump(mode="json")), run_id, parent_ref),
+            )
+            return parent
+
     async def authority_wait_safe(self, principal: Principal, run_id: str) -> bool:
         """Control-only proof, never inference from a missing model receipt."""
         from pib.runtime.policy import deferred_authority
@@ -750,8 +812,34 @@ class PostgresRuntimeRepository:
             ).fetchall()
             batch_ref = operation.attribution.get("batch_ref")
             members = operation.attribution.get("batch_operation_refs")
+            child_parent_seen = False
             for pending in unresolved:
                 other = RuntimeOperationRecord.model_validate(pending["record"])
+                parent_binding = operation.attribution.get("model_parent")
+                child_binding = other.attribution.get("model_child")
+                if (
+                    record.snapshot.versions.capability_versions.get("model-post-response-child")
+                    == "v0.1"
+                    and operation.kind == other.kind == OperationKind.MODEL
+                    and other.status == OperationStatus.STARTED
+                    and isinstance(parent_binding, dict)
+                    and isinstance(child_binding, dict)
+                    and parent_binding
+                    == {
+                        "operation_ref": other.operation_ref,
+                        "request_fingerprint": other.request_fingerprint,
+                        "response_fingerprint": child_binding.get("response_fingerprint"),
+                    }
+                    and child_binding
+                    == {
+                        "version": "model-post-response-child-v0.1",
+                        "operation_ref": operation.operation_ref,
+                        "response_fingerprint": parent_binding.get("response_fingerprint"),
+                    }
+                    and not other.attribution.get("model_parent")
+                ):
+                    child_parent_seen = True
+                    continue
                 if not (
                     operation.kind == OperationKind.TOOL
                     and batch_ref
@@ -764,6 +852,8 @@ class PostgresRuntimeRepository:
                     and other.attribution.get("batch_operation_refs") == members
                 ):
                     raise fail(ErrorCategory.INVALID_OPERATION, "UNRESOLVED_EXTERNAL_OPERATION")
+            if operation.attribution.get("model_parent") and not child_parent_seen:
+                raise fail(ErrorCategory.INVALID_OPERATION, "MODEL_CHILD_PARENT_INVALID")
             # Never expand/change a batch after its first member was reserved.
             if batch_ref:
                 batch_rows = await (
@@ -1002,6 +1092,20 @@ class PostgresRuntimeRepository:
                 or previous.request_snapshot != operation.request_snapshot
             ):
                 raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "STALE_OPERATION")
+            if previous.attribution.get("model_child") is not None:
+                if (
+                    operation.attribution.get("model_child", previous.attribution["model_child"])
+                    != (previous.attribution["model_child"])
+                ):
+                    raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "MODEL_CHILD_BINDING_CONFLICT")
+                operation = operation.model_copy(
+                    update={
+                        "attribution": {
+                            **operation.attribution,
+                            "model_child": previous.attribution["model_child"],
+                        }
+                    }
+                )
             usage = record.snapshot.usage.model_dump()
             outcome = operation.attribution.get("financial_outcome")
             unresolved = outcome == "UNRESOLVED" or (

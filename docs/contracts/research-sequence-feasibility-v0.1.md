@@ -127,3 +127,11 @@ must be rechecked. A reviewer's URL is not authorization. Reuse the single remed
 opportunity and this financial interface; no second ledger or default activation.
 
 See [implementation verification and limitations](../implementation/issue-169-sequence-feasibility.md).
+## Optional retained-correction privacy envelope (#226)
+
+Explicit `research-correction-privacy:v0.1` adds enforceable privacy slots to the
+existing retained-evidence sequence. It requires finite admitted profiles, one
+attempt, standard bounded readers/wrapper and the versioned Runtime post-response
+child binding. Unknown, focused, acquisition and Attention-correction paths retain
+their refusals. Historical v0.1 sequences and request identities are unchanged.
+See the [complete bound and replay contract](research-correction-privacy-v0.1.md).

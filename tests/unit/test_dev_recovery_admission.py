@@ -20,17 +20,22 @@ from tests.unit.test_research_configuration import configuration
 from tests.unit.test_research_product_service import OWNER, service_fixture
 
 
-def configured():
+def configured(version="dev-recovery-admission-v0.1"):
     value = configuration()
     program = value.program.model_copy(
         update={
             "stage": "DEVELOPMENT",
             "limits": value.program.limits.model_copy(
-                update={"output_capacity_policy": OutputCapacityPolicy(), "max_output_tokens": 8192}
+                update={
+                    "output_capacity_policy": OutputCapacityPolicy(),
+                    "max_output_tokens": 8192,
+                    **({"max_attempts": 1} if version == "dev-recovery-admission-v0.3" else {}),
+                }
             ),
         }
     )
     admission = DevRecoveryAdmission(
+        version=version,
         approval_ref="fixture-owner-dev-approval",
         program_ref=program.program_ref,
         program_fingerprint=fingerprint(program.model_dump(mode="json")),
@@ -43,9 +48,16 @@ def configured():
 
 
 @pytest.mark.parametrize("kind", ["funding", "unprofiled", "programme", "uat", "output"])
-@pytest.mark.parametrize("version", ["dev-recovery-admission-v0.1", "dev-recovery-admission-v0.2"])
+@pytest.mark.parametrize(
+    "version",
+    [
+        "dev-recovery-admission-v0.1",
+        "dev-recovery-admission-v0.2",
+        "dev-recovery-admission-v0.3",
+    ],
+)
 def test_dev_admission_cannot_attach_to_a_different_or_unbounded_programme(kind, version):
-    data = configured().model_dump(mode="json")
+    data = configured(version).model_dump(mode="json")
     data["dev_recovery"]["version"] = version
     if kind == "funding":
         data["program"]["approved_budget_usd"] += 1
@@ -83,9 +95,16 @@ def test_owner_tenant_and_expiry_close_new_admission_without_changing_history(mo
     asyncio.run(exercise())
 
 
-@pytest.mark.parametrize("version", ["dev-recovery-admission-v0.1", "dev-recovery-admission-v0.2"])
+@pytest.mark.parametrize(
+    "version",
+    [
+        "dev-recovery-admission-v0.1",
+        "dev-recovery-admission-v0.2",
+        "dev-recovery-admission-v0.3",
+    ],
+)
 def test_pins_are_dev_only_validate_dependencies_and_do_not_change_defaults(monkeypatch, version):
-    value = configured()
+    value = configured(version)
     value = ResearchConfiguration.model_validate(
         {
             **value.model_dump(),
@@ -100,6 +119,7 @@ def test_pins_are_dev_only_validate_dependencies_and_do_not_change_defaults(monk
     monkeypatch.setenv("PIB_DEPLOYMENT_ENVIRONMENT", "DEV")
     snapshot = configured_research_capabilities(value)
     service, record, *_ = service_fixture()
+    service.program = value.program
     service.versions = research_versions(value.program)
     service.research_capabilities = snapshot
     service.admission_check = value.dev_recovery.permits
@@ -113,9 +133,13 @@ def test_pins_are_dev_only_validate_dependencies_and_do_not_change_defaults(monk
     ):
         assert versions[name] == "v0.1"
         assert name not in baseline["versions"]
-    if version == "dev-recovery-admission-v0.2":
+    if version in {"dev-recovery-admission-v0.2", "dev-recovery-admission-v0.3"}:
         assert versions["research-evidence-gap-recovery"] == "v0.3"
         assert versions["research-locator-judgment"] == "v0.1"
     else:
         assert versions["research-evidence-gap-recovery"] == "v0.2"
         assert "research-locator-judgment" not in versions
+    if version == "dev-recovery-admission-v0.3":
+        assert versions["research-correction-privacy"] == "v0.1"
+    else:
+        assert "research-correction-privacy" not in versions

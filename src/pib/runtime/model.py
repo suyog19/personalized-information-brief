@@ -24,6 +24,7 @@ from pib.model.execution_trace import (
 )
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
+from pib.model.prospective import ProspectiveModelTail, prospective_model_scope
 from pib.model.reservation import quote_model_request
 from pib.model.schema import structured_schema
 from pib.model.wire_schema import wire_schema_evidence
@@ -51,6 +52,9 @@ class DurableModelGateway:
         input_token_price_usd: float = 0,
         output_token_price_usd: float = 0,
         output_capacity_policy: OutputCapacityPolicy | None = None,
+        parent_operation: dict[str, str] | None = None,
+        funded_sequence_roles: Callable[[ModelRequest, type[BaseModel]], dict[str, int]]
+        | None = None,
         admission_check: Callable[
             [ModelRequest, type[BaseModel]], Awaitable[RemainingSequence | None]
         ]
@@ -68,6 +72,8 @@ class DurableModelGateway:
         self.input_token_price_usd = input_token_price_usd
         self.output_token_price_usd = output_token_price_usd
         self.output_capacity_policy = output_capacity_policy
+        self.parent_operation = parent_operation
+        self.funded_sequence_roles = funded_sequence_roles
         self.admission_check = admission_check
 
     def _event(self, name: str, operation_ref: str, attempt: int) -> None:
@@ -130,6 +136,21 @@ class DurableModelGateway:
             if self.admission_check is not None
             else None
         )
+        funded_tail = None
+        if sequence is not None and self.funded_sequence_roles is not None:
+            if self.output_capacity_policy is None:
+                raise fail(
+                    ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_UNKNOWN"
+                )
+            funded_tail = ProspectiveModelTail(
+                role_calls=self.funded_sequence_roles(request, output_type),
+                policy=self.output_capacity_policy,
+                input_price_usd=self.input_token_price_usd,
+                output_price_usd=self.output_token_price_usd,
+                cost_usd=sequence.tail_cost_usd,
+            )
+            if funded_tail.calls != sequence.tail_model_calls:
+                raise fail(ErrorCategory.INVALID_OPERATION, "SEQUENCE_FUNDED_TAIL_MISMATCH")
         quote = quote_model_request(
             request,
             output_type,
@@ -158,6 +179,7 @@ class DurableModelGateway:
                 }
             ),
             attribution={
+                **({"model_parent": self.parent_operation} if self.parent_operation else {}),
                 **({"specialization": request.specialization} if request.specialization else {}),
                 **(
                     {"actor_specialization_context": list(request.actor_specialization_context)}
@@ -218,13 +240,16 @@ class DurableModelGateway:
             response = None
             try:
                 async with asyncio.timeout(self.timeout_seconds):
-                    with model_binding(
-                        ModelBinding(
-                            self.versions.model_provider,
-                            self.versions.model,
-                            self.input_token_price_usd,
-                            self.output_token_price_usd,
-                        )
+                    with (
+                        prospective_model_scope(funded_tail),
+                        model_binding(
+                            ModelBinding(
+                                self.versions.model_provider,
+                                self.versions.model,
+                                self.input_token_price_usd,
+                                self.output_token_price_usd,
+                            )
+                        ),
                     ):
                         response = await self.provider.generate(request, output_type)
                 output_type.model_validate(response.output)

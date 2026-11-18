@@ -109,9 +109,9 @@ from pib.tools.source_policy import (
 class DevRecoveryAdmission(Contract):
     """Operator-configured DEV programme opt-in; never accepts a user API flag."""
 
-    version: Literal["dev-recovery-admission-v0.1", "dev-recovery-admission-v0.2"] = (
-        "dev-recovery-admission-v0.1"
-    )
+    version: Literal[
+        "dev-recovery-admission-v0.1", "dev-recovery-admission-v0.2", "dev-recovery-admission-v0.3"
+    ] = "dev-recovery-admission-v0.1"
     approval_ref: str = Field(min_length=1, max_length=512)
     program_ref: str = Field(min_length=1, max_length=128)
     program_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -168,6 +168,10 @@ class ResearchConfiguration(Contract):
             != fingerprint(self.program.model_dump(mode="json"))
             or self.dev_recovery.expires_at > self.program.expires_at
             or self.program.limits.output_capacity_policy is None
+            or (
+                self.dev_recovery.version == "dev-recovery-admission-v0.3"
+                and self.program.limits.max_attempts != 1
+            )
             or any(
                 profile.max_output_tokens > self.program.limits.max_output_tokens
                 for name in type(self.program.limits.output_capacity_policy).model_fields
@@ -271,13 +275,18 @@ def configured_research_capabilities(configuration: ResearchConfiguration) -> di
                 "research-review-acquisition": "v0.1",
             }
         )
-        if configuration.dev_recovery.version == "dev-recovery-admission-v0.2":
+        if configuration.dev_recovery.version in {
+            "dev-recovery-admission-v0.2",
+            "dev-recovery-admission-v0.3",
+        }:
             optional.update(
                 {
                     "research-evidence-gap-recovery": "v0.3",
                     "research-locator-judgment": "v0.1",
                 }
             )
+        if configuration.dev_recovery.version == "dev-recovery-admission-v0.3":
+            optional["research-correction-privacy"] = "v0.1"
     return snapshot
 
 

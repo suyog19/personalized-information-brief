@@ -124,10 +124,11 @@ from pib.memory.task_privacy import (
     public_research_boundary,
     shared_world_boundary,
 )
-from pib.model.capacity import input_bytes
+from pib.model.capacity import input_bytes, operation_role
 from pib.model.execution import guarded_model_call
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
+from pib.model.prospective import ProspectiveModelTail
 from pib.model.reservation import quote_model_request
 from pib.model.schema import structured_schema
 from pib.observability.ports import TelemetryPort
@@ -406,6 +407,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "research-storage": "v0.1",
             "research-revision": RESEARCH_CORRECTION_VERSION,
             "research-synthesis-reconciliation": "v0.1",
+            "model-post-response-child": "v0.1",
             "research-contradiction": "v0.1",
             "specialization": "v0.3",
             "evidence-sufficiency": SUFFICIENCY_VERSION,
@@ -531,6 +533,23 @@ class ResearchBudgetOperations:
             Callable[[RuntimeOperationRecord], Awaitable[RemainingSequence | None]] | None
         ) = None
         self.tool_claimed: Callable[[str], None] | None = None
+
+    async def register_model_child(
+        self,
+        principal: Principal,
+        run_id: str,
+        parent_ref: str,
+        child_ref: str,
+        response_fingerprint: str,
+    ) -> RuntimeOperationRecord:
+        await self.gate.check()
+        register = getattr(self.repository, "register_model_child", None)
+        if register is None:
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_UNKNOWN")
+        return cast(
+            RuntimeOperationRecord,
+            await register(principal, run_id, parent_ref, child_ref, response_fingerprint),
+        )
 
     async def mark_batch_dispatched(
         self,
@@ -743,6 +762,23 @@ class _AuthorizedResearchModel:
             return await guarded_model_call(self.provider, request, output_type, check, after)
 
 
+class _BoundPrivacyModel:
+    """One existing privacy screen, one stable child identity, no nested retry."""
+
+    def __init__(self, model: ModelPort, operation_ref: str) -> None:
+        self.model, self.operation_ref, self.calls = model, operation_ref, 0
+
+    async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
+        from pib.model.capacity import operation_role
+
+        if self.calls or operation_role(output_type) != "privacy":
+            raise fail(ErrorCategory.INVALID_OPERATION, "PRIVACY_SCREEN_CALL_BOUND")
+        self.calls += 1
+        return await self.model.generate(
+            request.model_copy(update={"operation_ref": self.operation_ref}), output_type
+        )
+
+
 class _OptionalCorrectionModel:
     """Only an unclaimed input-limit refusal can decline optional correction."""
 
@@ -774,6 +810,40 @@ class _OptionalCorrectionModel:
 
 
 class ResearchExecution:
+    def _bounded_privacy_available(
+        self, launch: ResearchLaunch, record: AgentRunRecord, optional_versions: dict[str, str]
+    ) -> bool:
+        # These existing concrete adapters have a zero-model retrieval path and
+        # at most one task-screen call. Arbitrary semantic ports remain opaque.
+        from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy
+        from pib.application.knowledge_capability import AuthorizedKnowledgeCapability
+        from pib.application.personalization import AuthorizedPersonalization
+        from pib.application.user_understanding import UserUnderstandingService
+
+        return (
+            optional_versions.get("research-correction-privacy") == "v0.1"
+            and launch.focused_scope is None
+            and record.limits.max_attempts == 1
+            and record.limits.output_capacity_policy is not None
+            and type(self.privacy) is LocalKnowledgePrivacy
+            and self.privacy.model is self.model
+            and type(self.personalization) is AuthorizedPersonalization
+            and type(self.personalization.knowledge) is AuthorizedKnowledgeCapability
+            and type(self.personalization.knowledge.service) is UserUnderstandingService
+            and (
+                not isinstance(self.model, LocalAcceptanceBudget)
+                or (
+                    self.model.input_price == launch.program.input_token_price_usd
+                    and self.model.output_price == launch.program.output_token_price_usd
+                    and (
+                        self.model.output_capacity_policy is None
+                        or self.model.output_capacity_policy == record.limits.output_capacity_policy
+                    )
+                )
+            )
+            and getattr(self.operations, "register_model_child", None) is not None
+        )
+
     def __init__(
         self,
         *,
@@ -1504,6 +1574,9 @@ class ResearchExecution:
             raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_VERSION_MISMATCH")
         bounded_correction = (
             optional_versions.get("research-revision") == "v0.2" and launch.focused_scope is None
+        )
+        bounded_privacy_available = self._bounded_privacy_available(
+            launch, record, optional_versions
         )
         correction_feedback = (
             ResearchCorrectionFeedback.model_validate(working["correction_feedback"])
@@ -2553,6 +2626,14 @@ class ResearchExecution:
                 and await self.privacy.permit_task_output(principal, context.model_dump_json())
             ):
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FOCUSED_CONTEXT_DENIED")
+        correction_privacy_active = (
+            bounded_privacy_available
+            and advisory_context is not None
+            and correction_feedback is not None
+            and gap_original is None
+            and not review_acquisition
+        )
+        privacy_parents: dict[str, RuntimeOperationRecord] = {}
         if advisory_context is not None or launch.focused_scope is not None:
             # Screen before the durable model ledger and independent critic.
             from pib.model.guarded import RevalidatingModel
@@ -2571,13 +2652,58 @@ class ResearchExecution:
                         document = research_output_document(output_type, response.output, context)
                     permitted = await self.privacy.permit_task_context(principal, document)
                 else:
-                    permitted = (
-                        not contains_research_secret_or_payment_data(response.output)
-                        and isinstance(self.privacy, TaskPrivacyReview)
-                        and await self.privacy.permit_task_output(
-                            principal, json.dumps(response.output)
+
+                    async def permit_output() -> bool:
+                        return (
+                            not contains_research_secret_or_payment_data(response.output)
+                            and isinstance(self.privacy, TaskPrivacyReview)
+                            and await self.privacy.permit_task_output(
+                                principal, json.dumps(response.output)
+                            )
                         )
-                    )
+
+                    if correction_privacy_active:
+                        from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy
+
+                        assert type(self.privacy) is LocalKnowledgePrivacy and sequence is not None
+                        child_ref = request.operation_ref + ":post-response:1"
+                        parent = await operations.register_model_child(
+                            principal,
+                            record.snapshot.agent_run_id,
+                            request.operation_ref,
+                            child_ref,
+                            fingerprint(response.model_dump(mode="json")),
+                        )
+                        privacy_parents[child_ref] = parent
+                        sequence.privacy_parents[child_ref] = request.operation_ref
+                        marker = parent.attribution["model_child"]
+                        assert isinstance(marker, dict)
+                        child_gateway = DurableModelGateway(
+                            provider=guarded,
+                            repository=operations,
+                            principal=principal,
+                            agent_run_id=record.snapshot.agent_run_id,
+                            conversation_id=record.conversation_id,
+                            versions=record.snapshot.versions,
+                            telemetry=self.telemetry,
+                            timeout_seconds=record.limits.operation_timeout_seconds,
+                            output_capacity_policy=record.limits.output_capacity_policy,
+                            input_token_price_usd=launch.program.input_token_price_usd,
+                            output_token_price_usd=launch.program.output_token_price_usd,
+                            admission_check=correction_request_admission,
+                            funded_sequence_roles=funded_sequence_roles,
+                            parent_operation={
+                                "operation_ref": parent.operation_ref,
+                                "request_fingerprint": parent.request_fingerprint,
+                                "response_fingerprint": str(marker["response_fingerprint"]),
+                            },
+                        )
+                        with self.privacy.task_model_scope(
+                            _BoundPrivacyModel(sequence.wrap(child_gateway), child_ref)
+                        ):
+                            permitted = await permit_output()
+                    else:
+                        permitted = await permit_output()
                 if not permitted:
                     raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PRIVATE_OUTPUT_DENIED")
 
@@ -2632,7 +2758,7 @@ class ResearchExecution:
                 ),
                 # Historical qualified-gap paths remain opaque; only the explicit
                 # reviewer-acquisition pin supplies a bounded executable envelope.
-                unknown=advisory_context is not None
+                unknown=(advisory_context is not None and not correction_privacy_active)
                 or launch.focused_scope is not None
                 or (gap_original is not None and not review_acquisition and not qualified_baseline)
                 or acquisition_bound_unknown,
@@ -2640,6 +2766,7 @@ class ResearchExecution:
                 if review_acquisition and not qualified_baseline
                 else 0,
                 tool_cost_usd=acquisition_tool_cost,
+                privacy_screening=correction_privacy_active,
             )
         if sequence is not None and qualified_baseline:
             # No producer/review can execute when the exact original completion is retained.
@@ -2649,6 +2776,12 @@ class ResearchExecution:
                 optional_versions.get("research-review-audit-repair") == "v0.1"
             )
         correction_review_pending = True
+
+        def funded_sequence_roles(
+            request: ModelRequest, output_type: type[BaseModel]
+        ) -> dict[str, int]:
+            assert sequence is not None
+            return sequence.pending_roles(request.operation_ref, operation_role(output_type))
 
         async def correction_request_admission(
             request: ModelRequest, output_type: type[BaseModel]
@@ -2674,13 +2807,34 @@ class ResearchExecution:
                 plan = sequence.demand(request, output_type)
                 current = await getter(principal, record.snapshot.agent_run_id)
                 financial = await self.sessions.financial_status(principal, run_ref)
-                if (
-                    not await safe(principal, record.snapshot.agent_run_id)
-                    or current.snapshot.usage.reserved_tokens
-                    or current.snapshot.usage.reserved_cost_usd
-                    or financial.unresolved_operation_count
-                    or financial.unsettled_operation_count
-                ):
+                parent = privacy_parents.get(request.operation_ref)
+                if parent is not None:
+                    live_parent = await lookup(
+                        principal, record.snapshot.agent_run_id, parent.operation_ref
+                    )
+                    pending_tokens = parent.attribution.get("token_reservation")
+                    pending_cost = parent.attribution.get("cost_reservation")
+                    pending_safe = (
+                        live_parent == parent
+                        and parent.status == OperationStatus.STARTED
+                        and sequence.active.get(parent.operation_ref) is not None
+                        and sequence.active.get(request.operation_ref) == "privacy"
+                        and type(pending_tokens) is int
+                        and isinstance(pending_cost, (int, float))
+                        and current.snapshot.usage.reserved_tokens == pending_tokens
+                        and abs(current.snapshot.usage.reserved_cost_usd - pending_cost) < 1e-9
+                        and financial.unresolved_operation_count == 1
+                        and financial.unsettled_operation_count == 1
+                    )
+                else:
+                    pending_safe = (
+                        await safe(principal, record.snapshot.agent_run_id)
+                        and not current.snapshot.usage.reserved_tokens
+                        and not current.snapshot.usage.reserved_cost_usd
+                        and not financial.unresolved_operation_count
+                        and not financial.unsettled_operation_count
+                    )
+                if not pending_safe:
                     raise fail(
                         ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_UNRESOLVED"
                     )
@@ -3067,6 +3221,7 @@ class ResearchExecution:
             admission_check=correction_request_admission
             if correction_feedback is not None or gap_original is not None
             else None,
+            funded_sequence_roles=funded_sequence_roles if correction_privacy_active else None,
             input_token_price_usd=launch.program.input_token_price_usd,
             output_token_price_usd=launch.program.output_token_price_usd,
         )
@@ -4421,6 +4576,7 @@ class ResearchExecution:
         if bounded_correction and review.publication_disposition == "WITHHELD":
             correction_reason = None
             feedback = None
+            privacy_envelope = None
             if (
                 remedy_enabled and state.get("gap_recovery_used")
             ) or not research_correction_eligible(review, revisions=int(state["review_attempts"])):
@@ -4478,9 +4634,99 @@ class ResearchExecution:
                     current, required
                 )
                 if advisory_context is not None:
-                    # PrivacyReview is a semantic port, not a fixed-call financial
-                    # contract. Never infer its hidden call/cost envelope or bypass it.
-                    correction_reason = correction_reason or "PRIVACY_WRAPPER_CAPACITY_UNKNOWN"
+                    if not bounded_privacy_available or gap_original is not None:
+                        correction_reason = correction_reason or "PRIVACY_WRAPPER_CAPACITY_UNKNOWN"
+                    elif correction_reason is None:
+                        roles = finishing_roles(
+                            reference_repair=optional_versions.get("research-reference-repair")
+                            in {"v0.1", "v0.2"},
+                            audit_repair=optional_versions.get("research-review-audit-repair")
+                            == "v0.1",
+                            selectors=finishing_selection_calls(
+                                specialization,
+                                world=world_available,
+                                composition=composition_available,
+                                attention=settings.enable_attention_intelligence
+                                and optional_versions.get("attention") is not None,
+                            ),
+                            composition=composition_available,
+                            composition_attempts=self.composition_attempts,
+                            attention=settings.enable_attention_intelligence
+                            and optional_versions.get("attention") is not None,
+                            attention_correction=optional_versions.get("attention-correction")
+                            == "v0.1",
+                        )
+                        privacy_envelope = (
+                            ResearchSequence(
+                                roles,
+                                current.limits.output_capacity_policy,
+                                provider=current.snapshot.versions.model_provider,
+                                input_price=launch.program.input_token_price_usd,
+                                output_price=launch.program.output_token_price_usd,
+                                scope=sequence_scope(
+                                    principal,
+                                    current.snapshot.agent_run_id,
+                                    current.limits,
+                                    current.snapshot.versions.model_dump(mode="json"),
+                                ),
+                                funding=fingerprint(launch.program.model_dump(mode="json")),
+                                context=fingerprint(
+                                    [
+                                        proposal.model_dump(mode="json"),
+                                        review.model_dump(mode="json"),
+                                    ]
+                                ),
+                                privacy_screening=True,
+                            )
+                            .remaining(action_ref + ":correction-admission")
+                            .model_copy(update={"tail_steps": 1})
+                        )
+                        safe = getattr(self.operations, "authority_wait_safe", None)
+                        financial = await self.sessions.financial_status(principal, run_ref)
+                        if (
+                            safe is None
+                            or not await safe(principal, current.snapshot.agent_run_id)
+                            or current.snapshot.usage.reserved_tokens
+                            or current.snapshot.usage.reserved_cost_usd
+                            or financial.unresolved_operation_count
+                            or financial.unsettled_operation_count
+                        ):
+                            correction_reason = "CORRECTION_SEQUENCE_UNRESOLVED"
+                        else:
+                            try:
+                                check_sequence_capacity(
+                                    current,
+                                    privacy_envelope,
+                                    0,
+                                    0,
+                                    model_calls=0,
+                                )
+                                if privacy_envelope.tail_cost_usd > (
+                                    await self.sessions.remaining_budget(principal, launch)
+                                ):
+                                    correction_reason = "CORRECTION_SEQUENCE_PROGRAMME"
+                                if correction_reason is None and isinstance(
+                                    self.model, LocalAcceptanceBudget
+                                ):
+                                    assert current.limits.output_capacity_policy is not None
+                                    await self.model.preflight_sequence(
+                                        ProspectiveModelTail(
+                                            role_calls={**roles, "privacy": sum(roles.values())},
+                                            policy=current.limits.output_capacity_policy,
+                                            input_price_usd=launch.program.input_token_price_usd,
+                                            output_price_usd=launch.program.output_token_price_usd,
+                                            cost_usd=privacy_envelope.tail_cost_usd,
+                                        )
+                                    )
+                            except PortError as error:
+                                if error.error.code.startswith("CORRECTION_SEQUENCE_FUNDED_"):
+                                    correction_reason = error.error.code
+                                elif error.error.code.startswith("SEQUENCE_CAPACITY_"):
+                                    correction_reason = "CORRECTION_SEQUENCE_" + (
+                                        error.error.code.removeprefix("SEQUENCE_CAPACITY_")
+                                    )
+                                else:
+                                    raise
                 remaining_budget = getattr(self.sessions, "remaining_budget", None)
                 if (
                     correction_reason is None
@@ -4504,6 +4750,25 @@ class ResearchExecution:
                         "original_review_ref": review.assessment_ref,
                         "maximum_new_tools": 0,
                         "future_request_feasibility": "CONDITIONAL_RUNTIME_ADMISSION",
+                        **(
+                            {
+                                "privacy_contract": "research-correction-privacy-v0.1",
+                                "envelope": privacy_envelope.model_dump(mode="json"),
+                                "privacy_calls_bound": privacy_envelope.tail_model_calls // 2,
+                                "capacity_policy_ref": current.limits.output_capacity_policy.digest,
+                                "privacy_input_bytes_bound": (
+                                    current.limits.output_capacity_policy.privacy.max_input_bytes
+                                ),
+                                "privacy_output_tokens_bound": (
+                                    current.limits.output_capacity_policy.privacy.max_output_tokens
+                                ),
+                                "privacy_prompt_version": "local-task-privacy-v0.2",
+                                "privacy_schema_version": "local-knowledge-privacy-decision-v0.1",
+                            }
+                            if privacy_envelope is not None
+                            and current.limits.output_capacity_policy is not None
+                            else {}
+                        ),
                     },
                 ),
             )

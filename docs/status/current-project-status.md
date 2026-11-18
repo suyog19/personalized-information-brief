@@ -1144,3 +1144,14 @@ accepted-requirement reconciliation without a new stage. Earlier genuinely close
 gaps can remain SUFFICIENT; unresolved material requirements must remain explicit.
 Independent review and publication vetoes are unchanged. Deterministic verification
 does not establish semantic quality. [Mapping and evidence](../implementation/issue-225-synthesis-consistency.md).
+**18 November 2026 — #226 candidate:** Explicit retained-correction privacy v0.1
+adds complete call/token/cost admission and durable nested screening through the
+existing Runtime and financial stores. Fresh independent review and publication
+vetoes remain; unbounded sibling paths stay refused. No live configuration change.
+[Version mapping and verification](../implementation/issue-226-privacy-correction.md).
+
+**18 November 2026 — #228 CI correction candidate:** A deterministic false-positive
+regression covers computed correction-envelope digests; event content guards stay
+enabled. New isolated journey fixtures reuse bounded, properly closed PostgreSQL
+pools without removing checks or increasing CI limits. Merge/deployment remain
+outside this follow-up's scope. [Evidence](../implementation/issue-228-ci-blocker.md).

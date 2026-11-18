@@ -1,0 +1,17 @@
+{
+  "source_revision": "45961013d16b7d728c7c564117d17cc1065ffa7f",
+  "legacy_request_sha256": {
+    "raw": "1faf473a6d76e0a1a1e38173a653b3d56e265f323c28b35cac74fd021b44a57c",
+    "typed": "a6cf124e89c4bfae38b0b87d20627057d4f3f0d1c1707550287c685b1bb3bf94"
+  },
+  "task_instruction_sha256": "7295626716cb022c471c44bb9026e1c394a4fe7f45c4ec8f34b2ab6c1e501cbd",
+  "schema_sha256": {
+    "PrivacyDecision": "67171b0a6f33619811593072df7e799d8b3d288c58eea73b7590e43a3586bd94",
+    "TaskPrivacyDecision": "8718e8ca1bd84175c9340ad67e261c88dbd56249e5ea6d8afaa6bee4457ecaf5"
+  },
+  "unchanged_source_sha256": {
+    "src/pib/model/capacity.py": "01ea76378c59f1910db4f11ac40cc8beffb974cca7d415295d5b31df181e0460",
+    "src/pib/runtime/feasibility.py": "42ad5ef31deca849e3c1e57e467e3325845ac608e3d0ff19ea09019cbca61e30"
+  },
+  "scope": "Synthetic requests and public version/schema/instruction hashes only."
+}
