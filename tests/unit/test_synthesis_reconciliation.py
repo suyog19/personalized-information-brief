@@ -10,7 +10,7 @@ import pytest
 from pib.agents.research import skills
 from pib.agents.research.agent import ResearchAgent
 from pib.agents.research.models import ResearchHistoryItem
-from pib.core.research import ResearchPublication
+from pib.core.research import ResearchPublication, SourceObservation
 from pib.runtime.policy import compatible
 from tests.presentation_support import canonical, meaning, run
 from tests.unit.test_research_agent import Model, context
@@ -95,8 +95,9 @@ def fixture(*, closed=False, assessment="PARTIAL"):
     history = [ResearchHistoryItem(action_ref="step:1", action="finish", summary=GAP)]
     if closed:
         claim = "The fictional system's current designation is supported experimental use."
-        later = observations[0].model_copy(
-            update={
+        later = SourceObservation.model_validate(
+            {
+                **observations[0].model_dump(mode="json"),
                 "observation_ref": "source:later",
                 "tool_operation_ref": "inspect:later",
                 "source_url": "https://example.org/current-designation",
@@ -192,7 +193,7 @@ def test_truthful_current_status_gap_can_receive_independent_qualified_review():
                 "material": True,
                 "reported_faithfully": True,
                 "observation_refs": ["source:criteria"],
-                "explanation": "The inspected criteria state a condition, not its present fulfilment.",
+                "explanation": "The criteria state a condition, not its present fulfilment.",
             },
             {
                 "requirement": GAP,
