@@ -78,7 +78,12 @@ from pib.application.user_understanding import PrivacyReview, TaskPrivacyReview
 from pib.application.workbench import ConversationHistoryPort
 from pib.application.world import WorldKnowledge, WorldResearchTool
 from pib.core.attention import AttentionNeed, AttentionProposalV04, attention_selection
-from pib.core.brief_quotation import BriefQuotation, quotation_candidates
+from pib.core.brief_quotation import (
+    QUOTATION_DELIVERY_CAPABILITY,
+    QUOTATION_DELIVERY_VERSION,
+    BriefQuotation,
+    quotation_candidates,
+)
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.evidence_gap_recovery import (
     GapRecoveryClosure,
@@ -5374,6 +5379,10 @@ class ResearchExecution:
                     else ()
                 )
                 quote_authority = getattr(self.tools, "quotation_exception_refs", None)
+                reviewed_quote_delivery = (
+                    optional_versions.get(QUOTATION_DELIVERY_CAPABILITY)
+                    == QUOTATION_DELIVERY_VERSION
+                )
                 quote_candidates: tuple[BriefQuotation, ...] = ()
                 if selected_profile == "brief-selected-writing:v0.2" and selection is not None:
                     brief_input = brief_input.model_copy(
@@ -5390,6 +5399,9 @@ class ResearchExecution:
                         exception_refs=await quote_authority(composition_permits)
                         if quote_authority
                         else frozenset(),
+                        delivery_instructions=brief_input.delivery_instructions
+                        if reviewed_quote_delivery
+                        else None,
                     )
                 composition = await BriefComposer(
                     composer_model,
@@ -5420,6 +5432,7 @@ class ResearchExecution:
                     communication_meaning=reviewed_meaning,
                     presentation_guidance=presentation,
                     quotation_candidates=quote_candidates,
+                    reviewed_quote_delivery=reviewed_quote_delivery,
                     restricted_source_passages=restricted_passages(sources, composition_permits)
                     if optional_versions.get("brief-source-rights-correction") == "v0.1"
                     else (),

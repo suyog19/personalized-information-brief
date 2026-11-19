@@ -189,6 +189,8 @@ Select the policy during initialization with `python dev.py up --demo --demo-ind
 Use distinct loopback ports if another installation is running. PIB records the pilot
 with the installation settings. The same short-quotation rule applies across eligible
 public websites. Paid Research still requires the existing provider prerequisites.
+New pilot runs offer exact passages only for a reviewed exact-source deliverable.
+For ordinary requests for examples, the Composer can write cited, original illustrations.
 [Quotation eligibility and bounds](../contracts/final-briefing-v0.1.md#source-bound-quotations-for-242)
 
 ## Daily commands

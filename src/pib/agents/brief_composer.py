@@ -18,6 +18,7 @@ from pib.agents.brief_qualification_rendering import (
     QUALIFIED_RENDERING_INSTRUCTIONS,
 )
 from pib.agents.brief_selected_writing import (
+    QUOTATION_DELIVERY_POLICY,
     QUOTATION_FIDELITY_GUIDANCE,
     QUOTED_WRITING_INSTRUCTIONS,
     SELECTED_WRITING_INSTRUCTIONS_V01,
@@ -356,6 +357,7 @@ class BriefComposer:
         communication_meaning: CommunicationMeaning | None = None,
         restricted_source_passages: tuple[str, ...] = (),
         quotation_candidates: tuple[BriefQuotation, ...] = (),
+        reviewed_quote_delivery: bool = False,
         admit_rights_revision: Callable[[], Awaitable[str | None]] | None = None,
     ) -> BriefComposition:
         input = BriefInput.model_validate_json(input.model_dump_json())
@@ -559,6 +561,13 @@ qualification makes communication ineligible, independent fidelity must withhold
                 composition_instructions = READER_COMPOSITION_INSTRUCTIONS_V03
             else:
                 composition_instructions += READER_GUIDANCE
+        quote_free = (
+            compose_prompt == QUOTED_WRITING_PROMPT
+            and reviewed_quote_delivery
+            and not quotation_candidates
+        )
+        quote_response = compose_prompt == QUOTED_WRITING_PROMPT and not quote_free
+        quote_free_suffix = "-no-quotes-v0.1" if quote_free else ""
         for revision in range(self.max_attempts):
             qualification_renderings: tuple[QualificationRendering, ...] = ()
             quotations: tuple[BriefQuotation, ...] = ()
@@ -576,6 +585,12 @@ qualification makes communication ineligible, independent fidelity must withhold
                     ModelRequest(
                         operation_ref=ref,
                         instructions=composition_instructions
+                        + (
+                            " No exact source passage is offered. Use cited paraphrases and "
+                            "preserve any recorded exact-source gap."
+                            if quote_free
+                            else ""
+                        )
                         + pdf_guidance(input, selection)
                         + (world_guidance if package is None else "")
                         + (SOURCE_RIGHTS_GUIDANCE if restricted_source_passages else ""),
@@ -597,13 +612,16 @@ qualification makes communication ineligible, independent fidelity must withhold
                             }
                         ),
                         prompt_version=compose_prompt
+                        + quote_free_suffix
                         + ("-pdf-evidence-v0.1" if pdf_guidance(input, selection) else "")
                         + ("-source-rights-v0.1" if restricted_source_passages else ""),
-                        output_schema_version=schema_version,
+                        output_schema_version="brief-rendering-response-v0.1"
+                        if quote_free
+                        else schema_version,
                         max_output_tokens=self.max_output_tokens,
                     ),
                     QuotedRenderingResponse
-                    if compose_prompt == QUOTED_WRITING_PROMPT
+                    if quote_response
                     else RenderingResponse
                     if package is not None
                     else QualifiedBriefContent
@@ -614,7 +632,7 @@ qualification makes communication ineligible, independent fidelity must withhold
                 if package is not None:
                     result = (
                         QuotedRenderingResponse.model_validate(response.output).result
-                        if compose_prompt == QUOTED_WRITING_PROMPT
+                        if quote_response
                         else RenderingResponse.model_validate(response.output).result
                     )
                     if result.package_fingerprint != package["package_fingerprint"]:
@@ -684,7 +702,9 @@ qualification makes communication ineligible, independent fidelity must withhold
                         instructions=FIDELITY_INSTRUCTIONS
                         + (
                             QUOTATION_FIDELITY_GUIDANCE
-                            if compose_prompt == QUOTED_WRITING_PROMPT
+                            if quote_response
+                            else QUOTATION_DELIVERY_POLICY
+                            if quote_free
                             else ""
                         )
                         + pdf_guidance(input)
@@ -800,15 +820,14 @@ Objections may cite exact qualification_ref identifiers as well as original evid
                             }
                         ),
                         prompt_version=fidelity_version
+                        + quote_free_suffix
                         + ("-pdf-evidence-v0.1" if pdf_guidance(input) else ""),
-                        output_schema_version=fidelity_version,
+                        output_schema_version=fidelity_version + quote_free_suffix,
                         max_output_tokens=min(2500, self.max_output_tokens),
                     ),
-                    QuotedFidelityResponse
-                    if compose_prompt == QUOTED_WRITING_PROMPT
-                    else FidelityResponse,
+                    QuotedFidelityResponse if quote_response else FidelityResponse,
                 )
-                if compose_prompt == QUOTED_WRITING_PROMPT:
+                if quote_response:
                     quoted_review = QuotedFidelityResponse.model_validate(evaluated.output)
                     quotation_judgments = quoted_review.quotation_judgments
                     output = FidelityResponse.model_validate(

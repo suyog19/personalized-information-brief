@@ -77,7 +77,11 @@ from pib.bootstrap.research_execution import (
     research_capability_snapshot,
     research_versions,
 )
-from pib.core.brief_quotation import QUOTATION_POLICY
+from pib.core.brief_quotation import (
+    QUOTATION_DELIVERY_CAPABILITY,
+    QUOTATION_DELIVERY_VERSION,
+    QUOTATION_POLICY,
+)
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.snapshots import SNAPSHOT_HOST
 from pib.core.types import Contract
@@ -324,6 +328,7 @@ def configured_research_capabilities(configuration: ResearchConfiguration) -> di
         versions = snapshot["versions"]
         assert isinstance(versions, dict)
         versions["brief-selected-writing"] = "v0.2"
+        versions[QUOTATION_DELIVERY_CAPABILITY] = QUOTATION_DELIVERY_VERSION
     if configuration.academic_correction:
         if not academic_snapshot_environment():
             raise ValueError("Research correction profile requires the localhost Academic Demo")

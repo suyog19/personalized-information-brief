@@ -14,7 +14,13 @@ from pib.adapters.postgres.final_briefs import PostgresFinalBriefs
 from pib.application.research_capabilities import research_capability_snapshot
 from pib.application.services.research import ResearchApplicationService
 from pib.bootstrap.runtime_server import RuntimeAPI, product_api
-from pib.core.final_brief import QuotedFidelityResponse, QuotedRenderingResponse
+from pib.core.brief_quotation import QUOTATION_DELIVERY_CAPABILITY, QUOTATION_DELIVERY_VERSION
+from pib.core.final_brief import (
+    FidelityResponse,
+    QuotedFidelityResponse,
+    QuotedRenderingResponse,
+    RenderingResponse,
+)
 from pib.core.research_review import ResearchReviewResponse, SufficiencyResearchReviewResponse
 from pib.identity.models import Principal
 from pib.model.models import ModelResponse, ModelUsage
@@ -40,9 +46,17 @@ AUTHOR = "Mira Example"
 TITLE = "A synthetic review guide"
 URL = "https://source.example/measurement"
 CODE_CASES = {"granted-code", "partial"}
+WORKING_CASES = {"working-examples", "working-examples-with-grant"}
+DISPLAY_CASES = {"granted-code", "working-examples-with-grant"}
+WORKING_EXAMPLES = (
+    "PIB-created illustration 1: Check a draft formula, accept it, then verify the result. "
+    "PIB-created illustration 2: Review a proposed edit, accept it, then check the final text."
+)
 
 
 def requested_text(case):
+    if case in WORKING_CASES:
+        return "Explain the guide's advice and give two simple examples."
     return (
         "Show the exact source code example."
         if case in CODE_CASES
@@ -52,7 +66,7 @@ def requested_text(case):
 
 class QuotationTools(RightsTools):
     def __init__(self, database, sessions, case):
-        mode = "brief-attention" if case == "granted-code" else "brief-attention-rights"
+        mode = "brief-attention" if case in DISPLAY_CASES else "brief-attention-rights"
         super().__init__(database, sessions, mode)
         self.case = case
 
@@ -63,7 +77,7 @@ class QuotationTools(RightsTools):
 
     def validate_retained_source(self, permit):
         assert permit.source_lineage == (URL,)
-        assert permit.display_excerpt == (self.case == "granted-code")
+        assert permit.display_excerpt == (self.case in DISPLAY_CASES)
 
     async def execute(self, request):
         try:
@@ -90,7 +104,7 @@ class QuotationTools(RightsTools):
         result = result.model_copy(
             update={"observation": observation, "total_characters": len(excerpt)}
         )
-        if self.case == "granted-code":
+        if self.case in DISPLAY_CASES:
             return response.model_copy(update={"content": result.model_dump(mode="json")})
         settings = await PostgresCapabilities(self.database).current()
         permissions = tuple(
@@ -124,7 +138,7 @@ class QuotationModel(ResearchModel):
             self.mode = "partial"
 
     def proposal(self, value, operation_ref):
-        basis = "DISPLAY_GRANT" if self.case == "granted-code" else "EXCEPTION_REVIEW_REQUIRED"
+        basis = "DISPLAY_GRANT" if self.case in DISPLAY_CASES else "EXCEPTION_REVIEW_REQUIRED"
         assert set(value["quotation_sources"].values()) == {basis}
         result = super().proposal(value, operation_ref)
         claim = (
@@ -160,6 +174,12 @@ class QuotationModel(ResearchModel):
             return self.render_quotation(value)
         if output_type is QuotedFidelityResponse:
             return self.review_quotation(value)
+        if self.case in WORKING_CASES and output_type is RenderingResponse:
+            assert request.prompt_version.startswith("brief-composition-v0.17-no-quotes-v0.1")
+            return self.render_quotation(value)
+        if self.case in WORKING_CASES and output_type is FidelityResponse:
+            assert request.prompt_version == "brief-fidelity-v0.17-no-quotes-v0.1"
+            return self.review_quotation(value)
         if issubclass(output_type, ResearchReviewResponse) and "delivery_instructions" in (
             output_type.model_fields
         ):
@@ -167,7 +187,9 @@ class QuotationModel(ResearchModel):
             output = response.output
             output["delivery_instructions"] = [
                 {
-                    "kind": "EXACT_SOURCE_EXAMPLE"
+                    "kind": "WORKING_EXAMPLE"
+                    if self.case in WORKING_CASES
+                    else "EXACT_SOURCE_EXAMPLE"
                     if self.case in CODE_CASES
                     else "EXACT_QUOTATION",
                     "finding_refs": [
@@ -201,18 +223,23 @@ class QuotationModel(ResearchModel):
         assert "approved_research" not in package
         context = package["authorized_rendering_context"]
         (finding,) = context["selected_findings"]
-        (candidate,) = context["quotation_candidates"]
         (instruction,) = context["delivery_instructions"]
         assert instruction["finding_refs"] == [finding["finding_ref"]]
-        basis = "DISPLAY_GRANT" if self.case == "granted-code" else "INDIA_DEMO_FAIR_DEALING"
-        assert candidate["basis"] == basis
+        working = self.case in WORKING_CASES
+        if working:
+            assert context["quotation_candidates"] == []
+            assert instruction["kind"] == "WORKING_EXAMPLE"
+        else:
+            (candidate,) = context["quotation_candidates"]
+            basis = "DISPLAY_GRANT" if self.case in DISPLAY_CASES else "INDIA_DEMO_FAIR_DEALING"
+            assert candidate["basis"] == basis
         rendered_context = json.dumps(value)
         for withheld in (PROSE, SOURCE_CODE, requested_text(self.case)):
             assert json.dumps(withheld)[1:-1] not in rendered_context
         partial = self.case == "partial"
         quotations = (
             []
-            if partial
+            if partial or working
             else [
                 {
                     "finding_ref": candidate["finding_ref"],
@@ -225,13 +252,14 @@ class QuotationModel(ResearchModel):
             "reversed": "Finish all checks before you accept the change.",
             "granted-code": "The example demonstrates how to double an input.",
             "partial": "The guide demonstrates a simple way to double a number.",
+            **dict.fromkeys(WORKING_CASES, finding["claim"]),
         }[self.case]
         return scripted(
             {
                 "result": {
                     "outcome": "RENDERED",
                     "package_fingerprint": package["package_fingerprint"],
-                    "quotations": quotations,
+                    **({} if working else {"quotations": quotations}),
                     "content": {
                         "title": "Synthetic reviewed brief",
                         "summary": {"text": summary, "finding_refs": [finding["finding_ref"]]},
@@ -239,7 +267,11 @@ class QuotationModel(ResearchModel):
                             {
                                 "finding_ref": finding["finding_ref"],
                                 "citation_observation_refs": finding["citation_observation_refs"],
-                                "text": ILLUSTRATION if partial else finding["claim"],
+                                "text": ILLUSTRATION
+                                if partial
+                                else f"{finding['claim']} {WORKING_EXAMPLES}"
+                                if working
+                                else finding["claim"],
                             }
                         ],
                         "uncertainties": context["required_uncertainties"],
@@ -255,7 +287,12 @@ class QuotationModel(ResearchModel):
         assert approved["requirements"]["requirements"][0]["meaning"]["text"] == requested_text(
             self.case
         )
-        if self.case == "partial":
+        working = self.case in WORKING_CASES
+        if working:
+            assert value["quotations"] == []
+            assert WORKING_EXAMPLES in value["brief"]["findings"][0]["text"]
+            judgments = []
+        elif self.case == "partial":
             assert value["quotations"] == []
             assert value["brief"]["unresolved_requirements"] == [GAP]
             assert value["brief"]["findings"][0]["text"] == ILLUSTRATION
@@ -283,7 +320,7 @@ class QuotationModel(ResearchModel):
             {
                 "verdict": "REJECT" if rejected else "ACCEPT",
                 "summary": "Scripted workflow review",
-                "quotation_judgments": judgments,
+                **({} if working else {"quotation_judgments": judgments}),
                 "objections": [
                     {
                         "severity": "MATERIAL",
@@ -317,6 +354,7 @@ def pilot_application(dsn, case):
         pdf_inspection=False,
     )
     snapshot["versions"]["brief-selected-writing"] = "v0.2"
+    snapshot["versions"][QUOTATION_DELIVERY_CAPABILITY] = QUOTATION_DELIVERY_VERSION
     research.research_capabilities = snapshot
     return app, research, program
 
@@ -330,7 +368,9 @@ async def poll(call, complete):
             await asyncio.sleep(0.2)
 
 
-@pytest.mark.parametrize("case", ["good", "reversed", "granted-code", "partial"])
+@pytest.mark.parametrize(
+    "case", ["good", "reversed", "granted-code", "partial", *sorted(WORKING_CASES)]
+)
 def test_quotation_policy_research_journey(research_worker, monkeypatch, tmp_path, case):
     monkeypatch.setattr(
         ResearchApplicationService, "start", observe_launch(ResearchApplicationService.start)
@@ -408,7 +448,13 @@ def test_quotation_policy_research_journey(research_worker, monkeypatch, tmp_pat
             result = await client.get(path + "/briefs/" + brief["brief_id"], headers=headers)
             assert result.status_code == 200, result.json()
             detail = result.json()
-            if case == "partial":
+            if case in WORKING_CASES:
+                finding = detail["content"]["findings"][0]
+                assert WORKING_EXAMPLES in finding["text"]
+                assert finding["citation_observation_refs"]
+                assert not detail.get("quotations")
+                assert PROSE not in finding["text"]
+            elif case == "partial":
                 assert detail["assessment"] == "PARTIAL"
                 assert detail["content"]["unresolved_requirements"] == [GAP]
                 assert detail["content"]["findings"][0]["text"] == ILLUSTRATION

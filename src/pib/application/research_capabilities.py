@@ -13,6 +13,7 @@ from pib.agents.research.attention import (
 from pib.agents.research.inspection_denials import DENIAL_GUARD, DENIAL_GUARD_VERSION
 from pib.agents.research.skills import WORLD_SYNTHESIS_VERSION
 from pib.application.capabilities import CapabilitySettings
+from pib.core.brief_quotation import QUOTATION_DELIVERY_CAPABILITY, QUOTATION_DELIVERY_VERSION
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import READER_COMPOSITION_VERSIONS
 from pib.core.world import WORLD_CONTEXT_VERSION, WORLD_RETRIEVAL_VERSION
@@ -123,6 +124,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             "research-locator-judgment",
             "brief-reader-composition",
             "brief-selected-writing",
+            QUOTATION_DELIVERY_CAPABILITY,
             COMMITMENT_AUTHORITY_CAPABILITY,
             DENIAL_GUARD,
         }
@@ -182,6 +184,14 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 pinned_versions["brief-selected-writing"] not in ("v0.1", "v0.2")
                 or pinned_versions.get("brief-qualified-rendering") != "v0.1"
                 or pinned_versions.get("brief-rendering") != "v0.2"
+            ):
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+                )
+        if isinstance(pinned_versions, dict) and QUOTATION_DELIVERY_CAPABILITY in pinned_versions:
+            if (
+                pinned_versions[QUOTATION_DELIVERY_CAPABILITY] != QUOTATION_DELIVERY_VERSION
+                or pinned_versions.get("brief-selected-writing") != "v0.2"
             ):
                 raise fail(
                     ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
@@ -260,6 +270,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             }
             candidate_versions.pop("brief-reader-composition", None)
             candidate_versions.pop("brief-selected-writing", None)
+            candidate_versions.pop(QUOTATION_DELIVERY_CAPABILITY, None)
             candidate_versions.pop(DENIAL_GUARD, None)
             if (
                 candidate_versions.pop(
@@ -338,7 +349,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         for key, value in pinned["versions"].items():
             enabled = (
                 admitted.enable_brief_composition and admitted.enable_attention_intelligence
-                if key == "brief-selected-writing"
+                if key in {"brief-selected-writing", QUOTATION_DELIVERY_CAPABILITY}
                 else isinstance(source_binding, dict) and source_binding.get("mode") == "SNAPSHOT"
                 if key == "snapshot-locator-metadata"
                 else True

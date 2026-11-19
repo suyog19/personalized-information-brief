@@ -9,7 +9,11 @@ from pib.adapters.postgres.final_briefs import PostgresFinalBriefs
 from pib.agents.brief_composer import BriefComposer
 from pib.application.research_capabilities import research_capability_snapshot
 from pib.core.attention import attention_selection
-from pib.core.brief_quotation import quotation_candidates
+from pib.core.brief_quotation import (
+    QUOTATION_DELIVERY_CAPABILITY,
+    QUOTATION_DELIVERY_VERSION,
+    quotation_candidates,
+)
 from pib.core.errors import PortError
 from pib.core.final_brief import FinalBriefContent, rendering_package
 from tests.integration.test_attention import evaluate, prepared
@@ -140,12 +144,17 @@ def test_selected_writing_requires_exact_immutable_admission_for_retention_and_p
     asyncio.run(exercise())
 
 
-def test_selected_quotation_is_bound_to_inspected_evidence_at_publication(monkeypatch):
+@pytest.mark.parametrize("reviewed_delivery", [False, True])
+def test_selected_quotation_is_bound_to_inspected_evidence_at_publication(
+    monkeypatch, reviewed_delivery
+):
     async def configured_fixture(*args, **kwargs):
         snapshot = research_capability_snapshot(
             reader_composition=False, inspection_denial_guard=True
         )
         snapshot["versions"]["brief-selected-writing"] = "v0.2"
+        if reviewed_delivery:
+            snapshot["versions"][QUOTATION_DELIVERY_CAPABILITY] = QUOTATION_DELIVERY_VERSION
         return await integrated_fixture(*args, **kwargs, research_capabilities=snapshot)
 
     monkeypatch.setattr("tests.integration.test_attention.integrated_fixture", configured_fixture)
@@ -225,6 +234,13 @@ def test_selected_quotation_is_bound_to_inspected_evidence_at_publication(monkey
         )
         with pytest.raises(ValueError, match="differs from its admitted inspected passage"):
             await sessions.finish(owner, admission.run_ref, intent, completion, changed)
+        if reviewed_delivery:
+            # An exact inspected and display-permitted quotation still needs a reviewed
+            # delivery instruction on the new pin, even if a stored draft claims ACCEPT.
+            with pytest.raises(ValueError, match="differs from its admitted inspected passage"):
+                await sessions.finish(owner, admission.run_ref, intent, completion, composition)
+            assert not await PostgresFinalBriefs(db).list(owner, record.id)
+            return
         await sessions.finish(owner, admission.run_ref, intent, completion, composition)
         (brief,) = await PostgresFinalBriefs(db).list(owner, record.id)
         assert brief.composition.attempts[-1].quotations == quotes
