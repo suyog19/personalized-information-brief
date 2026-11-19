@@ -1,3 +1,5 @@
+**19 November 2026 - Provider model persistence correction:** Migration 0063 aligns the database constraint with the models already advertised in Administration. Historical settings and Academic Demo programme/model execution guards remain intact. [Evidence, compatibility and rollout](../implementation/provider-model-catalog-persistence-2026-11-19.md).
+
 **18 November 2026 - Local Attention capacity:** The versioned Academic Demo profile raises planning input to 240,000 bytes. Historical profiles remain valid; an explicit protected amendment applies to future admissions. Other limits and all financial/publication controls remain unchanged. [Scope and verification](../implementation/demo-attention-capacity-2026-11-18.md).
 
 **PR #230 privacy CI blocker:** A deterministic admitted-reference collision reproduces the legacy task-output denial. The review candidate changes only technical metadata classification, preserving the original semantic request and every privacy/accounting/publication veto. [Failure, tests and limitations](../implementation/pr230-privacy-ci-blocker.md). The demo remains unchanged.
