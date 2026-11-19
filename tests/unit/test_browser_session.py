@@ -67,6 +67,22 @@ POST = [(b"origin", ORIGIN.encode()), (b"content-type", b"application/json")]
 COOKIE_HEADER = (b"cookie", f"{COOKIE}={TOKEN}".encode())
 
 
+def test_changes_bridge_preserves_expected_revision_and_rejects_generic_recovery():
+    path = "/browser/api/v1/tracking/trk_" + "a" * 32
+    response, _, seen = run(
+        path + "/changes",
+        method="POST",
+        body={"message": "Compare routes"},
+        headers=[*POST, COOKIE_HEADER, (b"if-match", b'"expected-revision"')],
+    )
+    assert response["status"] == 200
+    assert dict(seen[0]["headers"])[b"if-match"] == b'"expected-revision"'
+    response, _, seen = run(
+        path + "/recover", method="POST", body={}, headers=[*POST, COOKIE_HEADER]
+    )
+    assert response["status"] == 404 and not seen
+
+
 def test_verify_never_returns_bearer_and_sets_persistent_host_cookie():
     response, value, _ = run(
         "/browser/auth/otp/verify",

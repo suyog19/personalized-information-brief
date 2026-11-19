@@ -24,7 +24,7 @@ Send = Callable[[Message], Awaitable[None]]
 COOKIE = "__Host-pib_session"
 TOKEN = re.compile(r"sj_sess_[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+")
 TRACKING = (
-    r"/api/v1/tracking(?:/trk_[a-f0-9]{32}(?:/responses|"
+    r"/api/v1/tracking(?:/trk_[a-f0-9]{32}(?:/responses|/changes|"
     r"/research(?:/res_[a-f0-9]{32}(?:/cancel)?)?|/briefs(?:/brf_[a-f0-9]{32})?)?)?"
 )
 

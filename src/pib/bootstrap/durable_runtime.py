@@ -116,6 +116,7 @@ def compose_durable(
         canonical_factory=canonical_factory,
         canonical_repository=canonical_repository,
         operations=repository,
+        runtime_state=repository,
         authorization=authorization,
         telemetry=telemetry,
         input_token_price_usd=input_token_price_usd,

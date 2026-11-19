@@ -1,3 +1,4 @@
+import { FormationDraft, canRecover, retainedText } from './FormationDraft'
 import { Admin } from './Admin'
 import { Monitoring } from './Monitoring'
 import { Consent } from './Consent'
@@ -86,6 +87,7 @@ export function App() {
   const [removing, setRemoving] = useState(false)
   const [missing, setMissing] = useState(false)
   const generation = useRef(0)
+  const changePending = useRef(false)
   const verifiedSession = useRef<Session | null>(null)
   const heading = useRef<HTMLDivElement>(null)
   const adminNavigation = useRef<'clean' | 'dirty' | 'saving'>('clean')
@@ -108,6 +110,7 @@ export function App() {
   }
   function navigate(id?: string) {
     if (!canLeaveAdmin()) return
+    setChange(''); changePending.current = false
     setBriefsAvailableFor(null)
     setWorkbenchOpen(false)
     setKnowledgeOpen(false)
@@ -147,7 +150,7 @@ export function App() {
       if (typeof nextIndex === 'number') historyIndex.current = nextIndex
       currentUrl.current = location.pathname + location.search
       setAdminPath(currentUrl.current)
-      generation.current++; setBusy(false); setTracking(null); setError(''); setEditing(false); setRemoving(false); setMissing(false); setResource(pathId()); setWorkbenchOpen(location.pathname.endsWith('/research')); setKnowledgeOpen(location.pathname === '/knowledge'); setAdminOpen(location.pathname.startsWith('/admin/'))
+      generation.current++; setBusy(false); setTracking(null); setError(''); setChange(''); changePending.current = false; setEditing(false); setRemoving(false); setMissing(false); setResource(pathId()); setWorkbenchOpen(location.pathname.endsWith('/research')); setKnowledgeOpen(location.pathname === '/knowledge'); setAdminOpen(location.pathname.startsWith('/admin/'))
     }
     addEventListener('popstate', back)
     return () => removeEventListener('popstate', back)
@@ -177,18 +180,18 @@ export function App() {
 
   function clearOwnerDrafts() {
     setBriefsAvailableFor(null)
-    setMessage(''); setChange(''); setItems(null)
+    setMessage(''); setChange(''); setItems(null); changePending.current = false
     setEditing(false); setRemoving(false)
   }
   function handleError(cause: unknown) {
-    if (cause instanceof ApiError && cause.status === 401) {
-      generation.current++; setSession(null); setTracking(null); setLogin(true)
+    if (cause instanceof ApiError && [401, 403].includes(cause.status)) {
+      generation.current++; setSession(null); setTracking(null); setLogin(true); setBusy(false)
       clearOwnerDrafts()
       setRequested(false); setOtp(''); setError('Please sign in to continue.')
     } else if (cause instanceof ApiError && cause.status === 409) {
       setError('This has changed since you opened it. Please refresh and try again.')
     } else if (cause instanceof ApiError && cause.status === 404) {
-      setMissing(true)
+      generation.current++; setTracking(null); clearOwnerDrafts(); setMissing(true); setBusy(false)
       setError("We couldn't find that item.")
     } else setError(friendlyError)
   }
@@ -232,7 +235,7 @@ export function App() {
         setSession({ accessToken: verified.accessToken, user: me.user }); verifiedSession.current = null; setLogin(false); setOtp('')
       }
     } catch (cause) {
-      if (verifiedSession.current && cause instanceof ApiError && cause.status === 401) {
+      if (verifiedSession.current && cause instanceof ApiError && [401, 403].includes(cause.status)) {
         verifiedSession.current = null; setRequested(false); setOtp('')
         setError('Please request a new sign-in code.')
       } else setError(cause instanceof ApiError && cause.status === 429 ? 'Please wait a moment before trying again.' :
@@ -273,25 +276,30 @@ export function App() {
     } catch (cause) { if (current === generation.current) handleError(cause) }
     finally { if (current === generation.current) setBusy(false) }
   }
-  async function signOut() {
+  async function signOut(keepRequest = false) {
     if (!canLeaveAdmin()) return
+    const token = session!.accessToken
+    generation.current++; clearOwnerDrafts(); setTracking(null); setSession(null); setLogin(true)
     setBusy(true); setError('')
     try {
-      await request('/auth/logout', session!.accessToken, {})
+      await request('/auth/logout', token, {})
       adminNavigation.current = 'clean'
       clearOwnerDrafts()
-      generation.current++; setSession(null); setTracking(null); setRequested(false); navigate(); setBusy(false)
+      generation.current++; setSession(null); setTracking(null); setRequested(false)
+      setLogin(keepRequest); if (!keepRequest) navigate(); setBusy(false)
     } catch (cause) { handleError(cause); setBusy(false) }
   }
   async function saveChange(event: FormEvent) {
-    event.preventDefault(); setBusy(true); setError('')
+    event.preventDefault(); if (busy || changePending.current) return
+    changePending.current = true
+    setBusy(true); setError('')
     const current = generation.current
     try {
       await request<Tracking>(`/api/v1/tracking/${resource}/changes`, session!.accessToken,
         { message: change }, undefined, { etag: tracking?.etag })
       if (current === generation.current) { setEditing(false); setTracking(null); setChange('') }
     } catch (cause) { if (current === generation.current) handleError(cause) }
-    finally { if (current === generation.current) setBusy(false) }
+    finally { if (current === generation.current) { changePending.current = false; setBusy(false) } }
   }
   async function remove() {
     setBusy(true); setError('')
@@ -306,7 +314,7 @@ export function App() {
       }
     } finally { if (current === generation.current) setBusy(false) }
   }
-  function refresh() { setTracking(null); setEditing(false); setRemoving(false); setMissing(false); setError(''); setReload(value => value + 1) }
+  function refresh() { generation.current++; setTracking(null); setEditing(false); setRemoving(false); setMissing(false); setError(''); setReload(value => value + 1) }
   function another() { generation.current++; setBusy(false); setTracking(null); setMessage(''); setError(''); navigate() }
 
   return <div className={`shell${session && adminOpen ? ' admin-shell' : ''}`}>
@@ -386,6 +394,7 @@ export function App() {
               event.preventDefault(); generation.current++; setTracking(null); setError(''); navigate(item.id)
             }}><span><strong>{item.title || (item.state === 'needs_input' ? 'Needs your input' : item.state === 'working' ? 'Working on it…' : 'Couldn’t save this')}</strong>
               {item.summary && <small>{item.summary}</small>}
+              {item.message && <small>{item.message}</small>}
               {item.frequency_label && <small>{item.frequency_label}</small>}</span><span aria-hidden="true">›</span></a>)}</div>}
         </section>
       </section>}
@@ -394,6 +403,7 @@ export function App() {
       {session && !adminOpen && !knowledgeOpen && resource && !missing && !removing && (!tracking || tracking.state === 'working') && <section role="status">
         <div className="pulse" aria-hidden="true" /><h1 tabIndex={-1}>Working on it…</h1><p>You can leave this page open. It will update when ready.</p>
       </section>}
+      {session && !adminOpen && !knowledgeOpen && !missing && !removing && !editing && tracking && tracking.state !== 'saved' && <FormationDraft value={tracking} />}
       {session && !adminOpen && !knowledgeOpen && !missing && !removing && tracking?.state === 'needs_input' && tracking.question && <Clarification key={tracking.question.id}
         question={tracking.question} busy={busy} onAnswer={value => void answer(value)} />}
       {session && !adminOpen && !knowledgeOpen && !missing && tracking?.state === 'saved' && !editing && !removing && workbenchOpen && <ResearchWorkbench
@@ -437,8 +447,11 @@ export function App() {
         <div className="confirmation"><button className="quiet" disabled={busy} onClick={() => setRemoving(false)}>Keep it</button>
           <button disabled={busy} onClick={() => void remove()}>{busy ? 'Removing…' : 'Remove'}</button></div>
       </section>}
-      {session && !adminOpen && !knowledgeOpen && !missing && !removing && tracking?.state === 'error' && <section>
-        <h1 tabIndex={-1}>We couldn’t save this.</h1><p>{friendlyError}</p><button onClick={another}>Try again</button>
+      {session && !adminOpen && !knowledgeOpen && !missing && !removing && tracking?.state === 'error' && !editing && <section>
+        <h1 tabIndex={-1}>We couldn’t save this.</h1><p>This request has not been saved. Research cannot start yet.</p>
+        <button disabled={busy} onClick={refresh}>Refresh request</button>
+        {canRecover(tracking, 'edit_request') && <button disabled={busy} onClick={() => { setChange(value => value || retainedText(tracking)); setEditing(true); setError('') }}>Edit retained request</button>}
+        {canRecover(tracking, 'reauthenticate') && <button disabled={busy} onClick={() => void signOut(true)}>Sign in again</button>}
       </section>}
       {session && !adminOpen && !knowledgeOpen && resource && !missing && tracking && !editing && !removing && !workbenchOpen && <div className="remove-action">
         <button className="quiet" disabled={busy} onClick={() => setRemoving(true)}>Remove</button>

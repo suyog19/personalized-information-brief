@@ -224,7 +224,10 @@ class PostgresTrackingRepository:
                 if accepted.message_fingerprint != command.message_fingerprint:
                     raise ProductError("CONFLICT")
                 return current
-            if current.edit_token != command.expected_token or current.state != "saved":
+            if current.edit_token != command.expected_token or current.state not in {
+                "saved",
+                "error",
+            }:
                 raise ProductError("CONFLICT")
             if (
                 current.canonical_version != command.record.canonical_version

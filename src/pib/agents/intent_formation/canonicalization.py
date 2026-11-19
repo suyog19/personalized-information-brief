@@ -2,10 +2,16 @@
 
 import hashlib
 import json
+from collections.abc import Awaitable, Callable
 
 from pydantic import BaseModel, ValidationError
 
-from pib.agents.intent_formation.models import IntentProposal, Meaning, WorkingIntent
+from pib.agents.intent_formation.models import (
+    IntentProposal,
+    Meaning,
+    ValidationFinding,
+    WorkingIntent,
+)
 from pib.core.canonicalization import (
     AcceptedIntent,
     CanonicalCommit,
@@ -166,6 +172,60 @@ def meanings(payload: IntentSemanticPayload) -> tuple[Meaning, ...]:
     return tuple(item for item in items if item is not None)
 
 
+def meaning_path(payload: IntentSemanticPayload, meaning: Meaning) -> str:
+    for name in ("goal", "geography", "temporal_scope", "lifecycle_basis", "cadence", "delivery"):
+        if getattr(payload, name) is meaning:
+            return name
+    for index, item in enumerate(payload.subjects):
+        if item is meaning:
+            return f"subjects[{index}]"
+    for name in ("requirements", "source_requirements"):
+        for index, item in enumerate(getattr(payload, name)):
+            for field in ("meaning", "condition"):
+                if getattr(item, field) is meaning:
+                    return f"{name}[{index}].{field}"
+    raise ValueError("meaning is not part of candidate")
+
+
+class RepairableValidationError(PortError):
+    """Only emitted after all referenced evidence passed ownership/source checks."""
+
+    def __init__(
+        self,
+        operation_ref: str,
+        finding: ValidationFinding,
+        code: CanonicalizationCode = CanonicalizationCode.SEMANTIC_AUTHORITY_INVALID,
+    ) -> None:
+        super().__init__(rejection(code, operation_ref).error)
+        self.finding = finding
+
+
+def representation_finding(payload: WorkingIntent) -> ValidationFinding | None:
+    for name in ("requirements", "source_requirements"):
+        for index, item in enumerate(getattr(payload, name)):
+            if item.polarity == Polarity.EXCLUDE and item.strength in (
+                Strength.ALLOWED,
+                Strength.EXCLUSIVE,
+            ):
+                return ValidationFinding(
+                    field_path=f"{name}[{index}]",
+                    reason="INVALID_SEMANTIC_COMBINATION",
+                    candidate_revision=payload.revision,
+                    support_refs=(),
+                    source_classes=(),
+                )
+    for index, item in enumerate(payload.unresolved_items):
+        if item.classification == UncertaintyKind.BLOCKING:
+            return ValidationFinding(
+                field_path=f"unresolved_items[{index}]",
+                reason="BLOCKING_UNRESOLVED_ITEM",
+                candidate_revision=payload.revision,
+                support_refs=(),
+                source_classes=(),
+            )
+    return None
+
+
 class CanonicalizationValidator:
     def __init__(
         self, *, conversations: ConversationRepository, evidence: EvidenceMetadataPort
@@ -186,17 +246,35 @@ class CanonicalizationValidator:
         ):
             fail(CanonicalizationCode.INVALID_PROPOSAL)
         payload = request.proposal.semantic_payload
-        for requirement in (*payload.requirements, *payload.source_requirements):
-            if requirement.polarity == Polarity.EXCLUDE and requirement.strength in (
-                Strength.ALLOWED,
-                Strength.EXCLUSIVE,
-            ):
-                fail(CanonicalizationCode.INVALID_SEMANTIC_COMBINATION)
-        if any(
-            item.classification == UncertaintyKind.BLOCKING for item in payload.unresolved_items
-        ):
-            fail(CanonicalizationCode.BLOCKING_UNRESOLVED_ITEM)
-        refs = set(request.proposal.provenance_refs)
+        finding = representation_finding(payload)
+        if finding is not None:
+            fail(CanonicalizationCode(finding.reason))
+        await self.validate_candidate(
+            principal=request.principal,
+            conversation_id=request.conversation_id,
+            payload=payload,
+            provenance_refs=request.proposal.provenance_refs,
+            current_user_evidence_ref=request.current_user_evidence_ref,
+            operation_ref=request.operation_ref,
+        )
+        return request
+
+    async def validate_candidate(
+        self,
+        *,
+        principal: Principal,
+        conversation_id: str,
+        payload: WorkingIntent,
+        provenance_refs: tuple[str, ...],
+        current_user_evidence_ref: str,
+        operation_ref: str,
+    ) -> None:
+        """Advisory provenance gate; never a Fidelity certificate or commitment."""
+
+        def fail(code: CanonicalizationCode) -> None:
+            raise rejection(code, operation_ref)
+
+        refs = set(provenance_refs)
         material = {ref for meaning in meanings(payload) for ref in meaning.evidence_refs}
         material.update(ref for item in payload.unresolved_items for ref in item.evidence_refs)
         if not material.issubset(refs):
@@ -211,7 +289,7 @@ class CanonicalizationValidator:
                 fail(CanonicalizationCode.INVALID_PROPOSAL)
             visiting.add(ref)
             try:
-                item = await self._evidence.resolve(request.principal, ref)
+                item = await self._evidence.resolve(principal, ref)
             except PortError as error:
                 if error.error.category == ErrorCategory.AUTHORIZATION_DENIED:
                     fail(CanonicalizationCode.EVIDENCE_NOT_AUTHORIZED)
@@ -222,16 +300,14 @@ class CanonicalizationValidator:
             try:
                 item = EvidenceMetadata.model_validate_json(item.model_dump_json(warnings=False))
             except ValidationError:
-                raise rejection(
-                    CanonicalizationCode.INVALID_PROPOSAL, request.operation_ref
-                ) from None
+                raise rejection(CanonicalizationCode.INVALID_PROPOSAL, operation_ref) from None
             if (item.owner_user_id, item.tenant_id) != (
-                request.principal.user_id,
-                request.principal.tenant_id,
+                principal.user_id,
+                principal.tenant_id,
             ):
                 fail(CanonicalizationCode.EVIDENCE_NOT_AUTHORIZED)
             if item.evidence_ref != ref or (
-                item.conversation_id is not None and item.conversation_id != request.conversation_id
+                item.conversation_id is not None and item.conversation_id != conversation_id
             ):
                 fail(CanonicalizationCode.EVIDENCE_SCOPE_MISMATCH)
             if not item.immutable or item.kind in (
@@ -240,10 +316,10 @@ class CanonicalizationValidator:
             ):
                 fail(CanonicalizationCode.SEMANTIC_AUTHORITY_INVALID)
             if item.kind in (EvidenceKind.USER_EXPRESSION, EvidenceKind.STRUCTURED_USER_RESPONSE):
-                if item.conversation_id != request.conversation_id:
+                if item.conversation_id != conversation_id:
                     fail(CanonicalizationCode.EVIDENCE_SCOPE_MISMATCH)
                 try:
-                    record = await self._conversations.get(request.principal, ref)
+                    record = await self._conversations.get(principal, ref)
                 except PortError as error:
                     if error.error.category == ErrorCategory.AUTHORIZATION_DENIED:
                         fail(CanonicalizationCode.EVIDENCE_NOT_AUTHORIZED)
@@ -252,7 +328,7 @@ class CanonicalizationValidator:
                     fail(CanonicalizationCode.EVIDENCE_NOT_FOUND)
                 elif (
                     record.evidence_ref != ref
-                    or record.conversation_id != request.conversation_id
+                    or record.conversation_id != conversation_id
                     or record.role != "user"
                     or record.derived_from_refs != item.source_refs
                 ):
@@ -264,9 +340,9 @@ class CanonicalizationValidator:
             visiting.remove(ref)
             metadata[ref] = item
 
-        for ref in sorted(refs | {request.current_user_evidence_ref}):
+        for ref in sorted(refs | {current_user_evidence_ref}):
             await resolve(ref)
-        if metadata[request.current_user_evidence_ref].kind not in (
+        if metadata[current_user_evidence_ref].kind not in (
             EvidenceKind.USER_EXPRESSION,
             EvidenceKind.STRUCTURED_USER_RESPONSE,
         ):
@@ -278,19 +354,19 @@ class CanonicalizationValidator:
             compatible = True
             if meaning.authority == Authority.CURRENT_USER:
                 compatible = any(
-                    item.evidence_ref == request.current_user_evidence_ref
+                    item.evidence_ref == current_user_evidence_ref
                     and item.kind == EvidenceKind.USER_EXPRESSION
                     for item in support
                 )
             elif meaning.authority == Authority.CURRENT_STRUCTURED_RESPONSE:
                 compatible = any(
-                    item.evidence_ref == request.current_user_evidence_ref
+                    item.evidence_ref == current_user_evidence_ref
                     and item.kind == EvidenceKind.STRUCTURED_USER_RESPONSE
                     for item in support
                 )
             elif meaning.authority == Authority.EARLIER_USER:
                 compatible = any(
-                    item.evidence_ref != request.current_user_evidence_ref
+                    item.evidence_ref != current_user_evidence_ref
                     and item.kind
                     in (EvidenceKind.USER_EXPRESSION, EvidenceKind.STRUCTURED_USER_RESPONSE)
                     for item in support
@@ -298,8 +374,26 @@ class CanonicalizationValidator:
             elif meaning.authority == Authority.EXPLICIT_CONTEXT:
                 compatible = any(item.kind == EvidenceKind.EXPLICIT_CONTEXT for item in support)
             if not compatible:
-                fail(CanonicalizationCode.SEMANTIC_AUTHORITY_INVALID)
-        return request
+                # Missing/foreign/mutable/assistant evidence was rejected above.
+                # Only this precise compatibility defect permits reassessment.
+                if len(meaning.evidence_refs) > 64:
+                    fail(CanonicalizationCode.SEMANTIC_AUTHORITY_INVALID)
+                raise RepairableValidationError(
+                    operation_ref,
+                    ValidationFinding(
+                        field_path=meaning_path(payload, meaning),
+                        candidate_revision=payload.revision,
+                        support_refs=meaning.evidence_refs,
+                        source_classes=tuple(item.kind.value for item in support),
+                    ),
+                )
+        finding = representation_finding(payload)
+        if finding is not None:
+            # An early advisory route only after evidence eligibility is established.
+            # Agent #1 decides whether to revise, ask a real question or stop.
+            raise RepairableValidationError(
+                operation_ref, finding, CanonicalizationCode(finding.reason)
+            )
 
 
 class CanonicalizationService:
@@ -316,7 +410,41 @@ class CanonicalizationService:
         self._authorization = authorization
         self._telemetry = telemetry
 
-    async def canonicalize(self, request: CanonicalizationRequest) -> CanonicalizationResult:
+    async def check_candidate(
+        self,
+        *,
+        principal: Principal,
+        conversation_id: str,
+        payload: WorkingIntent,
+        provenance_refs: tuple[str, ...],
+        current_user_evidence_ref: str,
+        operation_ref: str,
+    ) -> None:
+        decision = await self._authorization.authorize(
+            AuthorizationRequest(
+                principal=principal,
+                action="intent.canonicalize",
+                resource_ref=conversation_id,
+            )
+        )
+        decision = AuthorizationDecision.model_validate_json(decision.model_dump_json())
+        if not decision.allowed:
+            raise rejection(CanonicalizationCode.AUTHORIZATION_DENIED, operation_ref)
+        await self._validator.validate_candidate(
+            principal=principal,
+            conversation_id=conversation_id,
+            payload=payload,
+            provenance_refs=provenance_refs,
+            current_user_evidence_ref=current_user_evidence_ref,
+            operation_ref=operation_ref,
+        )
+
+    async def canonicalize(
+        self,
+        request: CanonicalizationRequest,
+        *,
+        before_accept: Callable[[], Awaitable[None]] | None = None,
+    ) -> CanonicalizationResult:
         authorization_policy_version: str | None = None
 
         def event(
@@ -389,6 +517,10 @@ class CanonicalizationService:
                 operation_ref=request.operation_ref,
                 authorization_policy_version=decision.policy_version,
             )
+            # Reconcile an existing acceptance above even if an advisory dependency
+            # has since changed. New effects still require its current authority.
+            if before_accept is not None:
+                await before_accept()
             result = await self._repository.commit_next(
                 CanonicalCommit(
                     accepted=accepted,

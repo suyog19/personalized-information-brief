@@ -106,6 +106,49 @@ async function submit() {
 }
 
 describe('local product journey', () => {
+  it('clears an interrupted edit when leaving and reopening a request', async () => {
+    history.replaceState(null, '', `/following/${identity}`)
+    responseState = { id: identity, state: 'error', recovery: {
+      version: 'formation-recovery-v0.1', phase: 'interrupted', reason: 'needs_revision',
+      run_id: 'run:synthetic', revision: 4, actions: ['edit_request'],
+      draft: { kind: 'user_input', text: 'Compare local cycling routes', run_id: 'run:synthetic', revision: 4 }
+    } }
+    render(<App />)
+    const user = await login('test@example.com', false, 'We couldn’t save this.')
+    await user.click(screen.getByRole('button', { name: 'Edit retained request' }))
+    await user.clear(screen.getByLabelText('Describe the change in your own words'))
+    await user.type(screen.getByLabelText('Describe the change in your own words'), 'Unsaved wording from another visit')
+    await user.click(screen.getByRole('link', { name: 'Things I follow' }))
+    await screen.findByRole('heading', { name: 'What would you like to follow?' })
+    await user.type(screen.getByLabelText('Tell me what you’re interested in'), 'A new request')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await screen.findByRole('heading', { name: 'We couldn’t save this.' })
+    await user.click(screen.getByRole('button', { name: 'Edit retained request' }))
+    expect(screen.getByLabelText('Describe the change in your own words')).toHaveValue('Compare local cycling routes')
+  })
+  it('keeps the interrupted resource and prefilled request through an explicit edit', async () => {
+    history.replaceState(null, '', `/following/${identity}`)
+    responseState = { id: identity, state: 'error', message: 'Saving was interrupted.',
+      recovery: { version: 'formation-recovery-v0.1', phase: 'interrupted', reason: 'needs_revision',
+        run_id: 'run:synthetic', revision: 4, actions: ['refresh', 'edit_request'],
+        draft: { kind: 'user_input', text: 'Compare local cycling routes', run_id: 'run:synthetic', revision: 4 } }
+    }
+    render(<App />)
+    const user = await login('test@example.com', false, 'We couldn’t save this.')
+    expect(screen.getByText('Compare local cycling routes')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Start research' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Edit retained request' }))
+    const input = screen.getByLabelText('Describe the change in your own words')
+    expect(input).toHaveValue('Compare local cycling routes')
+    await user.type(input, ' and distances')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    await screen.findByRole('heading', { name: 'Saved.' })
+    const edits = calls.filter(call => call.path.endsWith('/changes'))
+    expect(edits).toHaveLength(1)
+    expect(edits[0].headers['If-Match']).toBe('"' + 'a'.repeat(32) + '"')
+    expect(edits[0].body).toEqual({ message: 'Compare local cycling routes and distances' })
+    expect(location.pathname).toBe(`/following/${identity}`)
+  })
   it.each([undefined, false])('does not infer brief availability from completed published research (%s)', async available => {
     publishedAvailability = available
     history.replaceState(null, '', `/following/${identity}`)
@@ -343,7 +386,7 @@ describe('local product journey', () => {
     expect(await screen.findByRole('heading', { name: 'Working on it…' })).toBeVisible()
     responseState = { id: identity, state: 'error' }
     expect(await screen.findByRole('heading', { name: 'We couldn’t save this.' }, { timeout: 2500 })).toBeVisible()
-    expect(screen.getByText('Something went wrong. Please try again.')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Refresh request' })).toBeVisible()
   })
   it('sanitizes create failures and keeps input for retry', async () => {
     failCreate = true; render(<App />); await submit()

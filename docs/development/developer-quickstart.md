@@ -328,3 +328,17 @@ cohorts in the same campaign directory. Previously attempted cases cannot run
 again; full campaign coverage, prior charges and unresolved exposure remain visible.
 The utility applies operator-only output permissions; see its README for Windows
 ACL, POSIX mode and existing-artifact compatibility details.
+
+## Interrupted Intent Formation requests
+
+Both product UIs show retained authorized user wording as draft input while a
+request is being understood, repaired or interrupted. It is not an accepted Intent.
+Automatic representation repair is limited to two rounds and the original
+execution allowance. Refresh checks the same request; it does not admit a paid
+retry. Follow the server-offered action: answer a question, reauthenticate, or
+explicitly edit an eligible retained request through its existing ETag command.
+An edit creates a linked new attempt; the previous outcome remains historical.
+Unknown charges, cancellation, denied evidence and incompatible versions cannot
+be bypassed by retrying. If the request stays interrupted, give the demo operator
+the displayed reference. Preserve the installation's receipts and accounting.
+See the [recovery scope and verification](../implementation/issue-237-intent-recovery.md).

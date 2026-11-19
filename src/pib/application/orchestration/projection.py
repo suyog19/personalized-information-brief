@@ -1,7 +1,12 @@
 from typing import Protocol
 
-from pib.agents.intent_formation.models import ClarificationRequest, ResponseMode
+from pib.agents.intent_formation.models import (
+    ClarificationRequest,
+    IntentFormationInput,
+    ResponseMode,
+)
 from pib.application.models import (
+    DraftUnderstanding,
     ProductError,
     ProductOption,
     ProductQuestion,
@@ -9,11 +14,13 @@ from pib.application.models import (
     TrackingView,
 )
 from pib.application.orchestration.policy import product_state
+from pib.application.orchestration.recovery import formation_recovery
 from pib.application.presentation.service import IntentPresentationService
 from pib.identity.models import Principal
 from pib.memory.models import ContextKind, ContextRequest
 from pib.memory.ports import MemoryPort
 from pib.persistence.ports import ConversationRepository
+from pib.runtime.execution import RuntimeRepository
 from pib.runtime.models import RunSnapshot
 from pib.runtime.policy import fingerprint
 
@@ -30,10 +37,12 @@ class FormationProjection:
         presentation: IntentPresentationService,
         conversations: ConversationRepository,
         memory: MemoryFactory,
+        runtime_records: RuntimeRepository | None = None,
     ) -> None:
         self.presentation = presentation
         self.conversations = conversations
         self.memory = memory
+        self.runtime_records = runtime_records
 
     async def label(self, principal: Principal, conversation: str, ref: str) -> str:
         evidence = await self.conversations.get(principal, ref)
@@ -60,8 +69,48 @@ class FormationProjection:
 
     async def view(self, record: TrackingRecord, snapshot: RunSnapshot) -> TrackingView:
         state = product_state(snapshot)
+        if state == "saved":
+            assert snapshot.result_ref is not None
+            ref, raw_version = snapshot.result_ref.rsplit("@", 1)
+            return await self.saved(record, ref, int(raw_version))
         principal = record.start.principal
         conversation = str(record.start.input["conversation_id"])
+        recovery, message = formation_recovery(snapshot)
+        # Only exact owner-authorized retained user wording is eligible here.
+        # A schema-valid model candidate (even with PASS) is not display authority.
+        original = record.start.input.get("latest_user_input")
+        evidence_ref = original.get("evidence_ref") if isinstance(original, dict) else None
+        if isinstance(evidence_ref, str):
+            expression = await self.conversations.get(principal, evidence_ref)
+            if (
+                expression
+                and expression.conversation_id == conversation
+                and expression.role == "user"
+            ):
+                recovery = recovery.model_copy(
+                    update={
+                        "draft": DraftUnderstanding(
+                            text=expression.original_expression,
+                            run_id=snapshot.agent_run_id,
+                            revision=snapshot.revision,
+                        )
+                    }
+                )
+        if self.runtime_records is not None and state in {"working", "error"}:
+            current = await self.runtime_records.get(principal, snapshot.agent_run_id)
+            if (
+                state == "working"
+                and current.snapshot.revision == snapshot.revision
+                and current.working_state.get("recovery_route") == "repair"
+            ):
+                recovery = recovery.model_copy(update={"phase": "repairing"})
+                message = "I'm correcting an internal issue before continuing."
+            if state == "error" and current.working_state.get("interruption") == "REPAIR_EXHAUSTED":
+                recovery = recovery.model_copy(update={"reason": "repair_limit_reached"})
+                message = (
+                    "I couldn't finish saving after bounded correction attempts. "
+                    "Automatic work has stopped. You can edit the retained request."
+                )
         if state == "needs_input":
             assert snapshot.pending_input is not None
             pending = snapshot.pending_input
@@ -79,6 +128,8 @@ class FormationProjection:
             return TrackingView(
                 id=record.id,
                 state=state,
+                recovery=recovery,
+                message=message,
                 question=ProductQuestion(
                     id=question_id,
                     text=request.question,
@@ -89,15 +140,36 @@ class FormationProjection:
                     multiple=request.response_mode == ResponseMode.MULTI_SELECT,
                 ),
             )
-        if state == "saved":
-            assert snapshot.result_ref is not None
-            ref, raw_version = snapshot.result_ref.rsplit("@", 1)
-            return await self.saved(record, ref, int(raw_version))
         return TrackingView(
             id=record.id,
             state=state,
-            message="Something went wrong. Please try again." if state == "error" else None,
+            message=message,
+            recovery=recovery,
         )
+
+    async def continuation_refs(self, record: TrackingRecord) -> tuple[str, ...]:
+        if self.runtime_records is None:
+            raise ProductError("UNAVAILABLE")
+        current = await self.runtime_records.get(record.start.principal, record.start.agent_run_id)
+        recovery, _ = formation_recovery(current.snapshot)
+        if "edit_request" not in recovery.actions:
+            raise ProductError("CONFLICT")
+        value = IntentFormationInput.model_validate(current.working_state["semantic_input"])
+        refs = tuple(
+            dict.fromkeys((*value.conversation_evidence_refs, value.latest_user_input.evidence_ref))
+        )
+        if len(refs) > 20:
+            raise ProductError("UNAVAILABLE")
+        for ref in refs:
+            # Reauthorize retained evidence; do not revive removed/foreign input.
+            item = await self.conversations.get(record.start.principal, ref)
+            if (
+                item is None
+                or item.role != "user"
+                or item.conversation_id != current.conversation_id
+            ):
+                raise ProductError("UNAVAILABLE")
+        return refs
 
     async def saved(self, record: TrackingRecord, ref: str, version: int) -> TrackingView:
         representation = await self.presentation.read(

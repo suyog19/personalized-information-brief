@@ -126,6 +126,17 @@ class TestModel:
                 },
             }
             decision = {"action": "REVIEW_FIDELITY"}
+            if (
+                os.environ.get("PIB_TEST_INTENT_ATTRIBUTION_DEFECT") == "1"
+                and latest["kind"] == "STRUCTURED_RESPONSE"
+            ):
+                # Synthetic Development defect: unaffected goal still cites the old turn.
+                # The model fixture performs reassessment only after application feedback.
+                original_ref = value["evidence"][0]["evidence_ref"]
+                working["goal"]["evidence_refs"] = [original_ref]
+                working["goal"]["authority"] = (
+                    "EARLIER_USER" if value.get("validation_feedback") else "CURRENT_USER"
+                )
             if "semantic-stop" in expression:
                 decision = {
                     "action": "COMPLETE",
@@ -173,7 +184,15 @@ class CrashTelemetry:
 
     def emit(self, event):
         self.target.emit(event)
-        if event.name == self.event and event.agent_run_id == self.run_id and self.marker:
+        from pib.model.execution_trace import current_invocation
+
+        invocation = current_invocation()
+        target_run = invocation.run_id if invocation is not None else event.agent_run_id
+        if (
+            event.name == self.event
+            and self.run_id in {target_run, event.agent_run_id}
+            and self.marker
+        ):
             try:
                 with Path(self.marker).open("x", encoding="utf-8") as marker:
                     json.dump(

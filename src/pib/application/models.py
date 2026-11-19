@@ -69,6 +69,24 @@ class ProductQuestion(Contract):
     multiple: bool = False
 
 
+class DraftUnderstanding(Contract):
+    kind: Literal["user_input"] = "user_input"
+    text: str
+    run_id: str
+    revision: int
+
+
+class FormationRecovery(Contract):
+    version: Literal["formation-recovery-v0.1"] = "formation-recovery-v0.1"
+    phase: Literal["working", "repairing", "awaiting_input", "interrupted"]
+    reason: str
+    run_id: str
+    revision: int
+    draft: DraftUnderstanding | None = None
+    actions: tuple[Literal["refresh", "answer", "edit_request", "reauthenticate"], ...] = ()
+    diagnostic_ref: str | None = None
+
+
 class TrackingView(Contract):
     id: str
     state: Literal["working", "needs_input", "saved", "error"]
@@ -76,6 +94,7 @@ class TrackingView(Contract):
     title: str | None = None
     description: str | None = None
     message: str | None = None
+    recovery: FormationRecovery | None = None
     frequency_label: str | None = None
     details: tuple[PresentationDetail, ...] = ()
     unresolved_information: tuple[str, ...] = ()
@@ -94,6 +113,7 @@ class TrackingRecord(Contract):
     removed_at: datetime | None = None
     removal_completed: bool = False
     learning_generation: int | None = Field(default=None, ge=0)
+    previous_run_id: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class TrackingSummary(Contract):
@@ -101,6 +121,8 @@ class TrackingSummary(Contract):
     state: Literal["working", "needs_input", "saved", "error"]
     title: str | None = None
     summary: str | None = None
+    message: str | None = None
+    recovery: FormationRecovery | None = None
     frequency_label: str | None = None
     details: tuple[PresentationDetail, ...] = ()
     unresolved_information: tuple[str, ...] = ()
