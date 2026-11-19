@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { GRAPH_NODE_LIMIT, buildEvidenceGraph, highlight, tooLargeForGraph } from '../analysis/evidence-graph-model'
+import { GRAPH_NODE_LIMIT, buildEvidenceGraph, citationIntegrity, highlight, tooLargeForGraph } from '../analysis/evidence-graph-model'
 import type { ClaimInput, EvidenceGraph as Graph, SourceInput } from '../analysis/evidence-graph-model'
 import { hostOf, when } from '../analysis/formatters'
 import { useNarrow } from '../hooks'
-import { Badge, ExternalLink } from './ui'
+import { Badge, ExternalLink, Tiles } from './ui'
 
 const W = 760; const NODE_H = 46; const GAP = 12; const COL_W = 300
 const clip = (s: string, n = 44) => (s.length > n ? `${s.slice(0, n - 1)}…` : s)
@@ -27,6 +27,22 @@ function Detail({ graph, selected }: { graph: Graph; selected: string | null }) 
       {source.input?.excerpt && <details><summary>Permitted source passage</summary><blockquote className="utterance">{source.input.excerpt}</blockquote></details>}
     </> : <p>This citation points to an observation that is no longer available to you. No link or excerpt is shown.</p>}
     <h3>Cited by</h3>{!claims.length ? <p>No claim cites this source.</p> : <ul>{claims.map(c => <li key={c.id} className="utterance">{c.text}</li>)}</ul>}</div>
+}
+
+function CitationIntegrityPanel({ graph }: { graph: Graph }) {
+  const m = citationIntegrity(graph)
+  return <section className="card" aria-label="Citation-link integrity" style={{ marginBottom: 12 }}>
+    <h3 style={{ marginTop: 0 }}>Citation-link integrity</h3>
+    <p className="note"><strong>Question:</strong> are the displayed findings tied to recorded sources? <strong>Live data</strong> from the current authorized brief or run view; exact reference matches, de-duplicated by finding + observation reference.</p>
+    <Tiles tiles={[
+      { label: 'Findings displayed', value: String(m.findings) },
+      { label: 'Findings with a citation reference', value: m.citedShare === null ? 'N/A' : `${m.citedFindings} of ${m.findings}`, note: m.citedShare === null ? 'No findings in this view' : `${Math.round(m.citedShare * 100)}% of displayed findings` },
+      { label: 'Distinct citation links', value: String(m.links) },
+      { label: 'Resolved links', value: String(m.resolvedLinks), note: 'Source visible to this account' },
+      { label: 'Unresolved references', value: String(m.unresolvedLinks), note: 'Not available in this authorized view' },
+    ]} />
+    <p className="note">A resolved link records that a finding cites an observation. It does not show that the source supports the claim, that the claim is correct, or that sources independently corroborate each other. Unresolved references are unavailable or not permitted to this account; nothing about them is revealed.</p>
+  </section>
 }
 
 function ListView({ graph, selected, onSelect }: { graph: Graph; selected: string | null; onSelect: (id: string | null) => void }) {
@@ -58,6 +74,7 @@ export function EvidenceExplorer({ claims, sources, focusSourceRef }: { claims: 
 
   if (!graph.claims.length && !graph.sources.length) return <p>No claims or inspected sources are available for this view.</p>
   return <div>
+    <CitationIntegrityPanel graph={graph} />
     <div className="toolbar"><div role="group" aria-label="Evidence view">
       <button className={view === 'graph' ? '' : 'outline'} aria-pressed={view === 'graph'} disabled={large} onClick={() => setView('graph')}>Graph</button>{' '}
       <button className={view === 'list' ? '' : 'outline'} aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button></div>

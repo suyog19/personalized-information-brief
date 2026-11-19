@@ -76,10 +76,34 @@ function Dashboard() {
 
       <h2>Observed attempt latency</h2>
       <div className="card">
-        <p className="note">Loaded pages only. Counts valid request → response/no-response pairs with a positive span. This is an attempt span, not stage time and not a service-level figure.</p>
-        <Tiles tiles={[{ label: 'Valid pairs (n)', value: num(m.latency.n) }, { label: 'Missing / invalid pairs', value: num(m.latency.missingPairs) }, { label: 'Median', value: ms(m.latency.medianMs) }, { label: 'Observed range', value: m.latency.n ? `${ms(m.latency.minMs)} – ${ms(m.latency.maxMs)}` : UNKNOWN }]} />
+        <p className="note"><strong>Question:</strong> how long do captured provider attempts take, and how skewed is the distribution? <strong>Live data</strong>, loaded trace pages only{m.capture.next ? ' — more pages exist, so this is a partial population' : ''}. Span = REQUEST to RESPONSE/NO_RESPONSE_RECEIVED of one attempt (events de-duplicated by id, paired by trace and attempt). It is observed request duration, not model inference time, stage time or full research runtime.</p>
+        <Tiles tiles={[{ label: 'Valid attempts (n)', value: num(m.latency.n) }, { label: 'Missing / invalid pairs', value: num(m.latency.missingPairs), note: 'Excluded from the statistics below' }, { label: 'Median', value: ms(m.latency.medianMs) }, { label: 'P95', value: ms(m.latency.p95Ms), note: 'Linear interpolation on sorted valid spans' }, { label: 'Observed range', value: m.latency.n ? `${ms(m.latency.minMs)} – ${ms(m.latency.maxMs)}` : UNKNOWN }]} />
+        <BarChart title="Attempt latency distribution" scope={`Loaded trace pages only · ${m.latency.n} valid attempts · fixed buckets, each [lower, upper) in seconds${m.capture.next ? ' · partial population' : ''}`} bars={m.latency.histogram.map(b => ({ label: b.label, value: b.count }))} />
+        {m.latency.n > 0 && m.latency.n < 20 && <p className="note">Fewer than 20 valid attempts: percentiles are shown but are unstable.</p>}
         {m.latency.byModel.length > 0 && <div className="scroll-x"><table><caption className="sr-only">Observed latency by provider and model</caption><thead><tr><th>Provider / model</th><th>n</th><th>Median</th></tr></thead>
           <tbody>{m.latency.byModel.map(r => <tr key={r.label}><td>{r.label}</td><td>{r.n}</td><td>{ms(r.medianMs)}</td></tr>)}</tbody></table></div>}
+        <p className="note">Subgroup percentiles are intentionally omitted (small samples). Different providers and models ran different work, so this table does not rank speed or quality.</p>
+      </div>
+
+      <h2>Token workload</h2>
+      <div className="card">
+        <p className="note"><strong>Question:</strong> how many input and output tokens did the captured attempts use, by prompt family? <strong>Live data</strong>, loaded trace pages only{m.capture.next ? ' (partial — more pages exist)' : ''}. One observation per attempt: the provider usage on its RESPONSE event. Cached and reasoning tokens are already inside the provider totals and are not added again. Attempts without usage figures are counted as incomplete and contribute no tokens (never zero). Token counts are not cost.</p>
+        <Tiles tiles={[
+          { label: 'Attempts recorded (loaded)', value: num(m.tokens.attempts) },
+          { label: 'With complete token data', value: num(m.tokens.complete) },
+          { label: 'Incomplete / unknown', value: num(m.tokens.incomplete), note: 'Excluded from token sums' },
+          { label: 'Input tokens (complete attempts)', value: num(m.tokens.inputTokens) },
+          { label: 'Output tokens (complete attempts)', value: num(m.tokens.outputTokens) },
+        ]} />
+        {m.tokens.responseWithoutRequest > 0 && <p className="note">{m.tokens.responseWithoutRequest} attempt(s) have a captured response but no captured request in the loaded data.</p>}
+        <div className="two">
+          <BarChart title="Input tokens by prompt family" scope={`Loaded trace pages only · ${m.tokens.complete} attempts with complete data`} bars={m.tokens.byStage.map(r => ({ label: r.label, value: r.inputTokens }))} />
+          <BarChart title="Output tokens by prompt family" scope={`Loaded trace pages only · ${m.tokens.complete} attempts with complete data`} bars={m.tokens.byStage.map(r => ({ label: r.label, value: r.outputTokens }))} />
+        </div>
+        <div className="scroll-x"><table><caption className="sr-only">Token workload and data completeness by prompt family</caption>
+          <thead><tr><th>Prompt family</th><th>Attempts</th><th>Complete</th><th>Incomplete</th><th>Input tokens</th><th>Output tokens</th></tr></thead>
+          <tbody>{m.tokens.byStage.map(r => <tr key={r.label}><td>{r.label}</td><td>{r.attempts}</td><td>{r.complete}</td><td>{r.incomplete}</td><td>{num(r.inputTokens)}</td><td>{num(r.outputTokens)}</td></tr>)}</tbody></table></div>
+        <p className="note">“Unclassified” holds prompt versions that match no known family. The financial panels below are separate accounting streams.</p>
       </div>
 
       <h2>Accounting streams — not additive</h2>
