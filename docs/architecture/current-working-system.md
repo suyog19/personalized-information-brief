@@ -1,3 +1,5 @@
+**Academic Demo 15-minute monitoring candidate:** New schedules pin a localhost demo planning schema and capability catalogue at assessment admission. PostgreSQL checks the exact retained assessment and the scheduler applies the accepted cadence through its existing occurrence outbox. [Cadence contract](../contracts/recurring-fulfilment-v0.1.md#academic-demo-15-minute-cadence)
+
 **Academic Demo manual Research fix candidate:** The PostgreSQL repository uses a shared owner- and version-scoped lookup for the manual predecessor in the Research read and start paths. The start rechecks the predecessor under the tracking lock. [Product API contract](../contracts/product-api-v0.1.md#academic-demo-source-selection)
 
 **Academic Demo Research correction (#244).** The initializer saves a demo-only expansion of Research run capacity and pins the existing privacy and feasibility contracts for new runs. Explicit retained amendments preserve the immutable programme and shared allowance. [Profile and admission](../contracts/research-correction-privacy-v0.1.md#academic-demo-profile).

@@ -1,3 +1,5 @@
+**Academic Demo 15-minute monitoring candidate:** New local schedules pin the demo planning version and accept intervals down to 15 minutes. Previously saved schedule versions retain their assessment. [Cadence contract](../contracts/recurring-fulfilment-v0.1.md#academic-demo-15-minute-cadence)
+
 **Academic Demo manual Research fix candidate:** A completed monitoring assessment could cause Start Research to return a conflict before admitting a manual run. The read and admission paths now use the same manual predecessor lookup, and both UIs submit that predecessor for source-selected starts. [Product API contract](../contracts/product-api-v0.1.md#academic-demo-source-selection)
 
 **Academic Demo Research correction (#244).** A saved, versioned profile admits privacy-screened retained-evidence correction for eligible new runs. The full finishing sequence must fit the per-run and existing shared allowances before dispatch. [Admission and limits](../contracts/research-correction-privacy-v0.1.md#academic-demo-profile).

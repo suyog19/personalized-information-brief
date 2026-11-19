@@ -15,6 +15,7 @@ from pib.application.research_capabilities import component_versions
 from pib.application.services.briefs import BriefApplicationService
 from pib.application.world import WorldKnowledge
 from pib.core.errors import ErrorCategory, PortError
+from pib.core.fulfilment import DEMO_FULFILMENT_VERSION
 from pib.core.research import CanonicalIntentLink
 from pib.core.snapshots import ResearchSourceBinding
 from pib.core.types import VersionEnvelope
@@ -292,9 +293,17 @@ class ResearchApplicationService:
         purpose: str = "research",
         source_mode: str | None = None,
         previous_run: str | None = None,
+        fulfilment_version: str | None = None,
     ) -> dict[str, Any]:
         if self.external_activity_only:
             raise ProductError("UNAVAILABLE")
+        if fulfilment_version is not None and (
+            fulfilment_version != DEMO_FULFILMENT_VERSION
+            or purpose != "fulfilment"
+            or execution_key is None
+            or self.demo_source_root is None
+        ):
+            raise ProductError("INVALID_REQUEST")
         if (
             execution_key is not None
             and not (await self.capabilities.current()).enable_recurring_monitoring
@@ -470,6 +479,7 @@ class ResearchApplicationService:
                     else {}
                 ),
                 **({"execution_key": execution_key, "purpose": purpose} if execution_key else {}),
+                **({"fulfilment_version": fulfilment_version} if fulfilment_version else {}),
                 **({"rerun_of": rerun_of} if rerun_of is not None else {}),
             },
             versions=self.versions,

@@ -9,7 +9,12 @@ from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.application.fulfilment import MonitoringSchedule
 from pib.application.models import ProductError, TrackingRecord
-from pib.core.fulfilment import AcceptedFulfilmentPlan, FulfilmentProposal, occurrence_ref
+from pib.core.fulfilment import (
+    DEMO_FULFILMENT_VERSION,
+    AcceptedFulfilmentPlan,
+    fulfilment_proposal_type,
+    occurrence_ref,
+)
 from pib.identity.models import Principal
 from pib.runtime.policy import fingerprint
 
@@ -41,7 +46,8 @@ class PostgresMonitoring:
         except ValueError:
             return None
         if fingerprint(plan.model_dump(mode="json")) != row["fingerprint"] or (
-            plan.recurrence != schedule.recurrence
+            schedule.recurrence is None
+            or plan.recurrence.model_dump() != schedule.recurrence.model_dump()
             or plan.tracking_ref != schedule.tracking_ref
             or plan.proposal_fingerprint != schedule.plan_fingerprint
             or plan.planning_run_ref != schedule.plan_run_ref
@@ -106,12 +112,20 @@ class PostgresMonitoring:
                 or plan.plan_ref != schedule.plan_ref
                 or plan.schedule_ref != schedule.schedule_ref
                 or plan.tracking_ref != schedule.tracking_ref
+                or schedule.version != current.version
             ):
                 raise ProductError("CONFLICT")
-            proposal = FulfilmentProposal.model_validate(event["body"]["data"]["proposal"])
+            data = event["body"]["data"]
+            if (
+                current.version == DEMO_FULFILMENT_VERSION
+                and data.get("version") != current.version
+            ):
+                raise ProductError("CONFLICT")
+            proposal = fulfilment_proposal_type(current.version).model_validate(data["proposal"])
             if (
                 proposal.assessment != "FEASIBLE"
-                or proposal.recurrence != plan.recurrence
+                or proposal.recurrence is None
+                or proposal.recurrence.model_dump() != plan.recurrence.model_dump()
                 or proposal.required_capabilities != plan.required_capabilities
                 or proposal.basis_refs != plan.basis_refs
             ):

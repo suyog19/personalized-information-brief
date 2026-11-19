@@ -152,7 +152,13 @@ publishable brief. Provider/model availability and source rights remain real con
 
 **Research now** starts a manual investigation. For a recurring request, the
 **Monitoring** view reports the schedule and its next investigation. Monitoring
-supports elapsed intervals of at least 60 minutes.
+supports 15-minute elapsed intervals on new Academic Demo schedule versions.
+With recurring monitoring enabled, save a recurring request with an explicit
+cadence, timezone and start condition. To see the first automatic investigation
+promptly, ask to start as soon as monitoring is ready. After the feasibility
+assessment, check **Request & settings → Monitoring** for **Next investigation**
+and refresh to see the occurrence. To reassess an older unsupported request,
+save an edit in the classic UI.
 
 Research Workbench access is off by default. To opt in for specific users on a
 local Academic Demo, set the existing `PIB_RESEARCH_WORKBENCH_DEV_OWNERS` environment
