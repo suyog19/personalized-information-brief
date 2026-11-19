@@ -61,8 +61,7 @@ for (const [i, item] of list.entries()) {
     // Derived from recorded fields: a strong warning only for a terminal run with an explicit no-publication record;
     // neutral note when the relationship is not established; nothing when the run records its own final publication.
     const runPublished = run && run.final_brief_status === 'PUBLISHED' && run.publication.disposition === 'PUBLISHED'
-    const runActive = run && (run.status === 'QUEUED' || run.status === 'RUNNING')
-    const explicitNone = run && !runActive && (run.final_brief_status === 'NOT_COMPOSED' || run.final_brief_status === 'WITHHELD' || run.publication.disposition === 'WITHHELD')
+    const explicitNone = run && (run.status === 'COMPLETED' || run.status === 'FAILED') && (run.final_brief_status === 'NOT_COMPOSED' || run.final_brief_status === 'WITHHELD')
     R.C.olderBriefLabelledAsNotThisRun = !run || runPublished ? 'n/a (latest run records a final publication)'
       : explicitNone ? has(m, 'and recorded no final publication, so the brief below is a saved publication and is not the result of this run')
       : has(m, 'Its relationship to the latest run is not established by the available record')

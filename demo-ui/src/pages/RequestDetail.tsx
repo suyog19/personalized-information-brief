@@ -80,9 +80,11 @@ function BriefTab({ id, hasBriefs, pageLoading, pageError, onRetryBriefs, headli
   // durably published) is kept apart from the recorded evidence about final publication.
   const recordsPublication = d.startsWith('PUBLISHED') || (!!headline && headline.final_brief_status === 'PUBLISHED' && headline.publication.disposition === 'PUBLISHED'
     && (headline.events.length === 0 || headline.events.some(e => e.kind === 'brief.publication.completed' && e.data?.disposition !== 'WITHHELD')))
-  // "No final publication" is claimed only from explicit records, and only once the run is no longer active.
-  const recordsNoPublication = !!headline && !recordsPublication && !active(headline)
-    && (headline.final_brief_status === 'NOT_COMPOSED' || headline.final_brief_status === 'WITHHELD' || headline.publication.disposition === 'WITHHELD')
+  // "No final publication" is claimed only from an explicit not-composed/withheld composition record on a run that
+  // ended normally (COMPLETED/FAILED). WITHHELD publication and revoked/superseded/cancelled states also describe
+  // current availability, so they alone never prove a brief was never published.
+  const recordsNoPublication = !!headline && !recordsPublication && (headline.status === 'COMPLETED' || headline.status === 'FAILED')
+    && (headline.final_brief_status === 'NOT_COMPOSED' || headline.final_brief_status === 'WITHHELD')
   const published = recordsPublication
   return <div>
     {headline && !recordsPublication && brief.data && (recordsNoPublication

@@ -93,7 +93,7 @@ describe('standalone demo UI', () => {
   })
 
   it('an older brief is labelled as earlier and does not make a withheld latest run look published', async () => {
-    saved({ run: run({ publication: { eligible: false, disposition: 'WITHHELD', reason: 'x' }, final_brief_status: undefined }), briefs: true }); open(`/r/${TRK}`)
+    saved({ run: run({ publication: { eligible: false, disposition: 'WITHHELD', reason: 'x' }, final_brief_status: 'NOT_COMPOSED' }), briefs: true }); open(`/r/${TRK}`)
     await signIn()
     expect(await screen.findByText(/is a saved publication and is not the result of this run/)).toBeInTheDocument()
   })
@@ -159,6 +159,17 @@ describe('standalone demo UI', () => {
         await user.type(screen.getByLabelText('Email'), 'a@b.test'); await user.click(screen.getByRole('button', { name: 'Sign in' }))
         expect(await screen.findByText('Answer summary')).toBeInTheDocument()
         expect(screen.queryByText(notThisRun)).toBeNull(); expect(screen.queryByText(neutral)).toBeNull()
+        unmount(); sessionStorage.clear()
+      }
+    })
+    it('revoked access (publication WITHHELD) is not read as never published', async () => {
+      const withheld = { eligible: false, disposition: 'WITHHELD' as const, reason: 'Access revoked' }
+      for (const over of [{ final_brief_status: 'PUBLISHED' as const, events: [pubEvent] }, { final_brief_status: 'NOT_COMPOSED' as const, events: [] }, { final_brief_status: undefined, events: [] }]) {
+        saved({ run: run({ status: 'REVOKED', publication: withheld, ...over }), briefs: true }); open(`/r/${TRK}`)
+        const { unmount } = render(<App />)
+        const user = userEvent.setup()
+        await user.type(screen.getByLabelText('Email'), 'a@b.test'); await user.click(screen.getByRole('button', { name: 'Sign in' }))
+        expect(await screen.findByText(neutral)).toBeInTheDocument(); expect(screen.queryByText(/recorded no final publication/)).toBeNull()
         unmount(); sessionStorage.clear()
       }
     })
