@@ -786,7 +786,7 @@ class ResearchApplicationService:
                     (
                         event
                         for event in view["events"]
-                        if event["kind"] == "research.correction.admission"
+                        if event.get("kind") == "research.correction.admission"
                     ),
                     None,
                 )
