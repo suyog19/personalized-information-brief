@@ -76,9 +76,18 @@ function BriefTab({ id, hasBriefs, pageLoading, pageError, onRetryBriefs, headli
   page: { briefs: BriefHeader[]; next_cursor: string | null } | null; brief: ReturnType<typeof useLoad<import('../types').FinalBrief>>; older: boolean; onOlder: () => void
 }) {
   const d = disposition(headline)
-  const published = d.startsWith('PUBLISHED')
+  // Display disposition (runtime status takes precedence, so it can read ACTIVE while the final brief is already
+  // durably published) is kept apart from the recorded evidence about final publication.
+  const recordsPublication = d.startsWith('PUBLISHED') || (!!headline && headline.final_brief_status === 'PUBLISHED' && headline.publication.disposition === 'PUBLISHED'
+    && (headline.events.length === 0 || headline.events.some(e => e.kind === 'brief.publication.completed' && e.data?.disposition !== 'WITHHELD')))
+  // "No final publication" is claimed only from explicit records, and only once the run is no longer active.
+  const recordsNoPublication = !!headline && !recordsPublication && !active(headline)
+    && (headline.final_brief_status === 'NOT_COMPOSED' || headline.final_brief_status === 'WITHHELD' || headline.publication.disposition === 'WITHHELD')
+  const published = recordsPublication
   return <div>
-    {headline && !published && brief.data && <Callout tone="caution"><p style={{ margin: 0 }}>The latest research run is <strong>{DISPOSITION_TEXT[d].label.toLowerCase()}</strong>. This run has no final publication of its own, so the brief below is a saved publication and is not the result of this run.</p></Callout>}
+    {headline && !recordsPublication && brief.data && (recordsNoPublication
+      ? <Callout tone="caution"><p style={{ margin: 0 }}>The latest research run is <strong>{DISPOSITION_TEXT[d].label.toLowerCase()}</strong> and recorded no final publication, so the brief below is a saved publication and is not the result of this run.</p></Callout>
+      : <Callout><p style={{ margin: 0 }}>Showing a saved publication. Its relationship to the latest run is not established by the available record.</p></Callout>)}
     {pageLoading && <Loading what="briefs" />}
     {pageError && <ErrorBox message={pageError} onRetry={onRetryBriefs} />}
     {!pageLoading && !pageError && !hasBriefs && published && <div className="reading"><h2 style={{ marginTop: 0 }}>Published, but no final brief can be listed</h2>

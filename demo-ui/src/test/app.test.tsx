@@ -142,6 +142,36 @@ describe('standalone demo UI', () => {
       await signIn()
       expect(await screen.findByText(/Published, but no final brief can be listed/)).toBeInTheDocument()
     })
+    const pubEvent = { sequence: 9, event_ref: 'p', occurred_at: '2026-01-01T00:00:00Z', actor: 'publication', kind: 'brief.publication.completed', summary: 's', data: { disposition: 'PUBLISHED' } }
+    const notThisRun = /not the result of this run/; const neutral = /relationship to the latest run is not established/
+    it('RUNNING with durable PUBLISHED evidence and a loaded brief claims neither no-publication nor another run', async () => {
+      saved({ run: run({ status: 'RUNNING', events: [pubEvent] }), briefs: true }); open(`/r/${TRK}`)
+      await signIn()
+      expect(await screen.findByText('Answer summary')).toBeInTheDocument()
+      expect(screen.queryByText(notThisRun)).toBeNull(); expect(screen.queryByText(/no final publication/)).toBeNull()
+      expect(screen.queryByText(neutral)).toBeNull()
+    })
+    it('lifecycle states that retain publication evidence do not warn that the brief is from another run', async () => {
+      for (const status of ['SUPERSEDED', 'REVOKED', 'CANCELLED', 'FAILED'] as const) {
+        saved({ run: run({ status, events: [pubEvent] }), briefs: true }); open(`/r/${TRK}`)
+        const { unmount } = render(<App />)
+        const user = userEvent.setup()
+        await user.type(screen.getByLabelText('Email'), 'a@b.test'); await user.click(screen.getByRole('button', { name: 'Sign in' }))
+        expect(await screen.findByText('Answer summary')).toBeInTheDocument()
+        expect(screen.queryByText(notThisRun)).toBeNull(); expect(screen.queryByText(neutral)).toBeNull()
+        unmount(); sessionStorage.clear()
+      }
+    })
+    it('an active run with no publication record gets only the neutral note', async () => {
+      saved({ run: run({ status: 'RUNNING', final_brief_status: 'NOT_COMPOSED', events: [], publication: { eligible: false, disposition: 'NOT_EVALUATED', reason: '' } }), briefs: true }); open(`/r/${TRK}`)
+      await signIn()
+      expect(await screen.findByText(neutral)).toBeInTheDocument(); expect(screen.queryByText(notThisRun)).toBeNull()
+    })
+    it('a terminal run with no recorded publication fields gets only the neutral note', async () => {
+      saved({ run: run({ status: 'FAILED', final_brief_status: undefined, events: [], publication: { eligible: false, disposition: 'NOT_EVALUATED', reason: '' } }), briefs: true }); open(`/r/${TRK}`)
+      await signIn()
+      expect(await screen.findByText(neutral)).toBeInTheDocument(); expect(screen.queryByText(notThisRun)).toBeNull()
+    })
     it('a failed latest run with a saved brief keeps the not-this-run warning', async () => {
       saved({ run: run({ status: 'FAILED', error: 'boom', final_brief_status: 'NOT_COMPOSED', publication: { eligible: false, disposition: 'NOT_EVALUATED', reason: '' } }), briefs: true }); open(`/r/${TRK}`)
       await signIn()
