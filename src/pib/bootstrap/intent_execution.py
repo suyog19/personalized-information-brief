@@ -35,6 +35,7 @@ from pib.agents.intent_formation.models import (
 )
 from pib.agents.intent_formation.prompt_assets import AGENT_VERSION, supported_versions
 from pib.agents.intent_formation.semantic_models import FormationResponse
+from pib.core.canonicalization import CanonicalizationResult
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import Contract, VersionEnvelope
 from pib.identity.models import Principal
@@ -78,12 +79,17 @@ class _ReviewSnapshotModel:
     def __init__(self, model: ModelPort) -> None:
         self.model = model
         self.reviewed: WorkingIntent | None = None
+        self.personalization_fingerprint: str | None = None
 
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
         if request.prompt_version.startswith("fidelity-"):
             # Capture what was actually supplied to Fidelity, independently of proposal.
             self.reviewed = WorkingIntent.model_validate(
                 json.loads(request.input_json)["working_intent"]
+            )
+            advisory = json.loads(request.input_json).get("advisory_personalization")
+            self.personalization_fingerprint = (
+                fingerprint(advisory) if advisory is not None else None
             )
         return await self.model.generate(request, output_type)
 
@@ -583,6 +589,12 @@ class IntentExecution:
             raise fail(ErrorCategory.INVALID_OPERATION, "UNSUPPORTED_AGENT_HANDOFF")
         if record.snapshot.versions.agent_definition == AGENT_VERSION:
             state["reviewed_payload"] = model.reviewed.model_dump(mode="json")
+            # Keep only the dependency identity, never retrieved narrative prose.
+            state["personalization_dependency"] = (
+                {"task_ref": task_ref, "fingerprint": model.personalization_fingerprint}
+                if model.personalization_fingerprint is not None
+                else None
+            )
             state["pending_proposal"] = True
             return StepResult(working_state=state)
         return await self._commit(record, semantic_input, step, model.reviewed, state)
@@ -632,9 +644,40 @@ class IntentExecution:
         canonical_started = time.monotonic()
         # Independent canonical authorization is required even on ledger replay.
         service: CanonicalizationService = self.canonical_factory(record.snapshot.agent_run_id)
+
+        async def before_accept() -> None:
+            dependency = state.get("personalization_dependency")
+            if dependency is None:
+                if "personalization_dependency" in state:
+                    return
+                # An older staged record without a dependency cannot prove disuse.
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "personalization_snapshot_stale")
+            if self.personalization is None or self.personalization_task is None:
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "personalization_snapshot_stale")
+            task_ref = await self.personalization_task(
+                record.principal, record.snapshot.agent_run_id
+            )
+            if task_ref is None or task_ref != dependency["task_ref"]:
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "personalization_snapshot_stale")
+            current = await self.personalization.retrieve(
+                record.principal, task_ref, "intent_formation"
+            )
+            if (
+                current.task_ref != task_ref
+                or current.purpose != "intent_formation"
+                or fingerprint(current.model_payload()) != dependency["fingerprint"]
+                or not await self.personalization.revalidate(record.principal, current)
+            ):
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "personalization_snapshot_stale")
+
+        async def canonicalize() -> CanonicalizationResult:
+            if record.snapshot.versions.agent_definition == AGENT_VERSION:
+                return await service.canonicalize(request, before_accept=before_accept)
+            return await service.canonicalize(request)
+
         try:
             async with asyncio.timeout(record.limits.operation_timeout_seconds):
-                result = await service.canonicalize(request)
+                result = await canonicalize()
         except PortError as error:
             if error.error.category != ErrorCategory.PERSISTENCE_UNAVAILABLE:
                 await self.operations.finish_operation(
@@ -661,7 +704,7 @@ class IntentExecution:
             # Its idempotency key is safe to replay; this never bypasses IAM.
             try:
                 async with asyncio.timeout(record.limits.operation_timeout_seconds):
-                    result = await service.canonicalize(request)
+                    result = await canonicalize()
             except TimeoutError:
                 raise fail(ErrorCategory.TIMEOUT, "CANONICAL_TIMEOUT", operation_ref) from None
         if claimed.status != OperationStatus.SUCCEEDED:

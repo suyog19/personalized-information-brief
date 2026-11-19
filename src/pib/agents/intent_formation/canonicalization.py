@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from collections.abc import Awaitable, Callable
 
 from pydantic import BaseModel, ValidationError
 
@@ -438,7 +439,12 @@ class CanonicalizationService:
             operation_ref=operation_ref,
         )
 
-    async def canonicalize(self, request: CanonicalizationRequest) -> CanonicalizationResult:
+    async def canonicalize(
+        self,
+        request: CanonicalizationRequest,
+        *,
+        before_accept: Callable[[], Awaitable[None]] | None = None,
+    ) -> CanonicalizationResult:
         authorization_policy_version: str | None = None
 
         def event(
@@ -511,6 +517,10 @@ class CanonicalizationService:
                 operation_ref=request.operation_ref,
                 authorization_policy_version=decision.policy_version,
             )
+            # Reconcile an existing acceptance above even if an advisory dependency
+            # has since changed. New effects still require its current authority.
+            if before_accept is not None:
+                await before_accept()
             result = await self._repository.commit_next(
                 CanonicalCommit(
                     accepted=accepted,

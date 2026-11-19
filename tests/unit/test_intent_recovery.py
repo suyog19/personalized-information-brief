@@ -314,6 +314,90 @@ async def advance(execution, ledger):
 
 
 @pytest.mark.parametrize(
+    "change",
+    ["unchanged", "restore", "snapshot", "task", "unwired", "missing", "committed"],
+)
+def test_staged_commit_fences_personalization_without_recalling_existing_acceptance(change):
+    from dataclasses import replace
+
+    from pib.memory.personalization import AdvisoryContext
+    from pib.memory.user_knowledge import Narrative
+
+    async def exercise():
+        execution, ledger, model, repository = execution_fixture()
+
+        class Personalization:
+            valid = True
+            checks = 0
+            context = AdvisoryContext(
+                "task:synthetic",
+                "intent_formation",
+                "AVAILABLE",
+                (Narrative("style", 1, "Private advisory prose"),),
+                generation=1,
+                snapshot_ref="snapshot:1",
+            )
+
+            async def retrieve(self, principal, task_ref, purpose):
+                return self.context
+
+            async def revalidate(self, principal, context):
+                self.checks += 1
+                return self.valid
+
+        port = Personalization()
+        task = "task:synthetic"
+
+        async def resolve(principal, run_id):
+            return task
+
+        execution.personalization, execution.personalization_task = port, resolve
+        await advance(execution, ledger)  # Correct the initial attribution finding.
+        candidate = await advance(execution, ledger)
+        assert candidate.working_state["pending_proposal"]
+        dependency = candidate.working_state["personalization_dependency"]
+        assert dependency["task_ref"] == task
+        assert "Private advisory prose" not in json.dumps(candidate.working_state)
+        calls, checks = len(model.calls), port.checks
+        if change == "committed":
+            pending = ledger.record.model_copy(deep=True)
+            committed = await advance(execution, ledger)
+            ledger.record = pending  # Lost commit acknowledgment.
+            port.valid = False
+        elif change == "restore":
+            port.valid = False  # Same fingerprint, invalid current authority.
+        elif change == "snapshot":
+            port.context = replace(port.context, generation=2, snapshot_ref="snapshot:2")
+        elif change == "task":
+            task = None
+        elif change == "unwired":
+            execution.personalization = execution.personalization_task = None
+        elif change == "missing":
+            ledger.record.working_state.pop("personalization_dependency")
+        if change in {"unchanged", "committed"}:
+            result = await advance(execution, ledger)
+            assert result.result_ref.endswith("@1")
+            if change == "committed":
+                assert result.result_ref == committed.result_ref
+                assert port.checks == checks + 1  # Only the original commit admission.
+            else:
+                assert port.checks == checks + 1
+            assert (
+                await repository.current(ledger.record.principal, ledger.record.conversation_id)
+            ).version == 1
+        else:
+            with pytest.raises(PortError, match="personalization_snapshot_stale"):
+                await advance(execution, ledger)
+            assert (
+                await repository.current(ledger.record.principal, ledger.record.conversation_id)
+                is None
+            )
+        assert len(model.calls) == calls
+
+    run(exercise())
+
+
+@pytest.mark.parametrize(
     "actor,maximum,funded",
     [
         (False, 3, False),

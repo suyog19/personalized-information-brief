@@ -267,3 +267,35 @@ All four parameter cases pass on isolated PostgreSQL 17.6 / Python 3.11.18;
 Ruff lint/format and whitespace checks pass. A read-only mount prevented pytest
 cache writes (one warning); it did not affect the database or assertions.
 Latest-head hosted CI remains required before merge.
+
+
+### Independent staged-acceptance revocation finding and correction
+
+After fixture correction commit `407e8fb`, independent backend evaluation found
+that the separate pending-proposal stage could commit after its admitted
+personalization snapshot was revoked. The original cases revoked during provider
+work, so they did not cover this new interval. Merge was held for this P1 finding.
+
+The final Fidelity input now supplies a hash-only dependency bound to the trusted
+task reference. Retrieved prose is not checkpointed. Before a new canonical effect,
+the binding resolves the current task, checks the exact current snapshot hash and
+revalidates its authority. Missing older staged dependency records fail closed.
+The existing authorized canonical receipt lookup precedes this additional guard:
+an acceptance already committed before an acknowledgement loss remains reconcilable
+without recreating a version. Explicit legacy runs retain their original behavior.
+The guard does not authorize semantic repair, model redispatch or a paid refresh.
+
+Verification: **170 focused Python tests passed**, including seven new controls
+for unchanged/current authority, same-hash restore invalidation, changed snapshot,
+removed task binding, removed capability wiring, missing dependency and existing
+commit replay. **Nine isolated PostgreSQL cases passed**, including deletion,
+consent revocation, narrative correction and task removal between stages, plus
+committed-receipt replay after deletion. Exactly two model calls and at most one
+canonical version remain required. An initial new correction fixture used an
+unsupported narrative basis; it was corrected to the existing EXPLICIT basis
+before the passing run. Ruff lint/format, mypy and whitespace checks pass.
+No real-provider calls or retained-installation changes were made.
+
+Independent backend re-review reported no blocking findings, passed 181 focused
+tests and reproduced the original staged-revocation probe with a controlled stale
+outcome and no canonical row. This is engineering review, not human approval.
