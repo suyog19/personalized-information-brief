@@ -43,6 +43,7 @@ from pib.agents.research.inspection_feedback import (
 from pib.agents.research.models import (
     DirectoryResearchDecision,
     InspectionAttempt,
+    QuotationResearchInput,
     ResearchCandidate,
     ResearchDecision,
     ResearchDialogueTurn,
@@ -4197,8 +4198,9 @@ class ResearchExecution:
             proposed_permits = await self.sessions.permits(principal, run_ref)
             quote_authority = getattr(self.tools, "quotation_exception_refs", None)
             eligible = await quote_authority(proposed_permits) if quote_authority else frozenset()
-            context = context.model_copy(
-                update={
+            context = QuotationResearchInput.model_validate(
+                {
+                    **context.model_dump(mode="python"),
                     "quotation_sources": {
                         permit.observation_ref: (
                             "DISPLAY_GRANT"
@@ -4207,7 +4209,7 @@ class ResearchExecution:
                         )
                         for permit in proposed_permits
                         if permit.display_excerpt or permit.observation_ref in eligible
-                    }
+                    },
                 }
             )
         if review_acquisition and not qualified_baseline:

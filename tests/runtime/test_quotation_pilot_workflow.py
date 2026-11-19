@@ -339,14 +339,22 @@ def test_quotation_policy_research_journey(research_worker, monkeypatch, tmp_pat
 
     async def exercise():
         app, research, program = pilot_application(DSN, case)
-        await set_capabilities(
-            app.database,
-            enable_brief_composition=True,
-            enable_attention_intelligence=True,
-            allow_fetch_all_public=True,
-            allow_inspect_all_public=True,
-            allow_store_all_public=True,
-        )
+        flags = {
+            "enable_brief_composition": True,
+            "enable_attention_intelligence": True,
+            "allow_fetch_all_public": True,
+            "allow_inspect_all_public": True,
+            "allow_store_all_public": True,
+        }
+        settings = await PostgresCapabilities(app.database).current()
+        retained = {name: getattr(settings, name) for name in flags}
+        await set_capabilities(app.database, **flags)
+        try:
+            await exercise_with_pilot(app, research, program)
+        finally:
+            await set_capabilities(app.database, **retained)
+
+    async def exercise_with_pilot(app, research, program):
         await install(app, program)
         product = product_api(app, Authentication())
         product.research = product.workbench.research = research

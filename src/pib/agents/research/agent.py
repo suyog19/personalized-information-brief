@@ -25,6 +25,7 @@ from pib.agents.research.models import (
     DirectoryGapResearchDecision,
     DirectoryResearchDecision,
     GapResearchDecision,
+    QuotationResearchInput,
     ResearchDecision,
     ResearchDialogueTurn,
     ResearchHistoryItem,
@@ -468,7 +469,7 @@ def research_investigation_binding(input: ResearchInput) -> tuple[dict[str, Json
     authority = world_authority_context(input)
     if input.source_access is not None:
         investigation_body["source_access"] = input.source_access.model_dump(mode="json")
-    if input.quotation_sources is not None:
+    if isinstance(input, QuotationResearchInput):
         investigation_body["quotation_sources"] = input.model_dump(mode="json")["quotation_sources"]
     if input.gap_recovery is not None:
         investigation_body["gap_recovery"] = input.gap_recovery.model_dump(mode="json")
@@ -801,7 +802,7 @@ class ResearchAgent:
         operation_ref: str,
         reference_correction: dict[str, JsonValue] | None = None,
     ) -> ResearchPublication:
-        input = ResearchInput.model_validate_json(input.model_dump_json())
+        input = type(input).model_validate_json(input.model_dump_json())
         authority = world_authority_context(input)
         world_synthesis = input.world_knowledge_available
         response = await self._scoped_model(input, synthesis=True).generate(
@@ -1298,7 +1299,7 @@ class ResearchReviewer:
         ):
             if investigation is None:
                 raise ValueError("sufficiency review requires the actual investigation context")
-            investigation = ResearchInput.model_validate_json(investigation.model_dump_json())
+            investigation = type(investigation).model_validate_json(investigation.model_dump_json())
             if (
                 investigation.intent != intent
                 or investigation.observations != observations
