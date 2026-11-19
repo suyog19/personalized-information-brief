@@ -93,9 +93,101 @@ describe('standalone demo UI', () => {
   })
 
   it('an older brief is labelled as earlier and does not make a withheld latest run look published', async () => {
-    saved({ run: run({ publication: { eligible: false, disposition: 'WITHHELD', reason: 'x' }, final_brief_status: undefined }), briefs: true }); open(`/r/${TRK}`)
+    saved({ run: run({ publication: { eligible: false, disposition: 'WITHHELD', reason: 'x' }, final_brief_status: 'NOT_COMPOSED' }), briefs: true }); open(`/r/${TRK}`)
     await signIn()
-    expect(await screen.findByText(/is an earlier publication and is not the result of this run/)).toBeInTheDocument()
+    expect(await screen.findByText(/is a saved publication and is not the result of this run/)).toBeInTheDocument()
+  })
+
+  describe('final brief vs internal research fields', () => {
+    const screened = () => run({ outcome: null, briefing: null, observations: [], events: [], evaluation: null, composition: null })
+    it('a published brief is shown, not called unavailable or earlier, when owner research fields are omitted', async () => {
+      saved({ run: screened(), briefs: true }); open(`/r/${TRK}`)    // no Workbench record either
+      await signIn()
+      expect(await screen.findByText('Answer summary')).toBeInTheDocument()
+      expect(screen.queryByText(/retained briefing is unavailable/)).toBeNull()
+      expect(screen.queryByText(/saved publication and is not the result of this run/)).toBeNull()
+      expect(screen.queryByText(/Supported result|Qualified result|Inconclusive result/)).toBeNull()  // no assessment inferred from absent fields
+      expect(screen.getByText('Published')).toBeInTheDocument()
+    })
+    it('the history selector includes the current publication and is not called "earlier"', async () => {
+      const second = { ...brief, brief_id: 'brf_' + '3'.repeat(32), title: 'Second brief' }
+      install((url) => {
+        if (url.pathname === `/api/v1/tracking/${TRK}`) return { body: { id: TRK, state: 'saved', title: 'AI coding assistants', description: 'd' }, headers: { etag: '"abc"' } }
+        if (url.pathname === `/api/v1/tracking/${TRK}/research`) return { body: { available: true, run: screened(), briefs_available: true } }
+        if (url.pathname === `/api/v1/tracking/${TRK}/briefs`) return { body: { briefs: [brief, second], next_cursor: null } }
+        if (url.pathname.startsWith(`/api/v1/tracking/${TRK}/briefs/`)) return { body: brief }
+      }); open(`/r/${TRK}`)
+      await signIn()
+      expect(await screen.findByText(/Published briefs \(2\)/)).toBeInTheDocument()
+      expect(screen.queryByText(/Earlier briefs/)).toBeNull()
+    })
+    it('a published run whose brief read fails says so and offers retry, without claiming it is earlier', async () => {
+      install((url) => {
+        if (url.pathname === `/api/v1/tracking/${TRK}`) return { body: { id: TRK, state: 'saved', title: 'AI coding assistants', description: 'd' }, headers: { etag: '"abc"' } }
+        if (url.pathname === `/api/v1/tracking/${TRK}/research`) return { body: { available: true, run: screened(), briefs_available: true } }
+        if (url.pathname === `/api/v1/tracking/${TRK}/briefs`) return { body: { briefs: [{ ...brief }], next_cursor: null } }
+        if (url.pathname.startsWith(`/api/v1/tracking/${TRK}/briefs/`)) return { status: 500 }
+      }); open(`/r/${TRK}`)
+      await signIn()
+      expect(await screen.findByText(/selected brief could not be loaded/)).toBeInTheDocument()
+      expect(screen.queryByText(/not the result of this run/)).toBeNull()
+      expect(screen.queryByText('Answer summary')).toBeNull()
+    })
+    it('a published run with an empty brief list is not described as a delivered brief', async () => {
+      install((url) => {
+        if (url.pathname === `/api/v1/tracking/${TRK}`) return { body: { id: TRK, state: 'saved', title: 'AI coding assistants', description: 'd' }, headers: { etag: '"abc"' } }
+        if (url.pathname === `/api/v1/tracking/${TRK}/research`) return { body: { available: true, run: screened(), briefs_available: true } }
+        if (url.pathname === `/api/v1/tracking/${TRK}/briefs`) return { body: { briefs: [], next_cursor: null } }
+      }); open(`/r/${TRK}`)
+      await signIn()
+      expect(await screen.findByText(/Published, but no final brief can be listed/)).toBeInTheDocument()
+    })
+    const pubEvent = { sequence: 9, event_ref: 'p', occurred_at: '2026-01-01T00:00:00Z', actor: 'publication', kind: 'brief.publication.completed', summary: 's', data: { disposition: 'PUBLISHED' } }
+    const notThisRun = /not the result of this run/; const neutral = /relationship to the latest run is not established/
+    it('RUNNING with durable PUBLISHED evidence and a loaded brief claims neither no-publication nor another run', async () => {
+      saved({ run: run({ status: 'RUNNING', events: [pubEvent] }), briefs: true }); open(`/r/${TRK}`)
+      await signIn()
+      expect(await screen.findByText('Answer summary')).toBeInTheDocument()
+      expect(screen.queryByText(notThisRun)).toBeNull(); expect(screen.queryByText(/no final publication/)).toBeNull()
+      expect(screen.queryByText(neutral)).toBeNull()
+    })
+    it('lifecycle states that retain publication evidence do not warn that the brief is from another run', async () => {
+      for (const status of ['SUPERSEDED', 'REVOKED', 'CANCELLED', 'FAILED'] as const) {
+        saved({ run: run({ status, events: [pubEvent] }), briefs: true }); open(`/r/${TRK}`)
+        const { unmount } = render(<App />)
+        const user = userEvent.setup()
+        await user.type(screen.getByLabelText('Email'), 'a@b.test'); await user.click(screen.getByRole('button', { name: 'Sign in' }))
+        expect(await screen.findByText('Answer summary')).toBeInTheDocument()
+        expect(screen.queryByText(notThisRun)).toBeNull(); expect(screen.queryByText(neutral)).toBeNull()
+        unmount(); sessionStorage.clear()
+      }
+    })
+    it('revoked access (publication WITHHELD) is not read as never published', async () => {
+      const withheld = { eligible: false, disposition: 'WITHHELD' as const, reason: 'Access revoked' }
+      for (const over of [{ final_brief_status: 'PUBLISHED' as const, events: [pubEvent] }, { final_brief_status: 'NOT_COMPOSED' as const, events: [] }, { final_brief_status: undefined, events: [] }]) {
+        saved({ run: run({ status: 'REVOKED', publication: withheld, ...over }), briefs: true }); open(`/r/${TRK}`)
+        const { unmount } = render(<App />)
+        const user = userEvent.setup()
+        await user.type(screen.getByLabelText('Email'), 'a@b.test'); await user.click(screen.getByRole('button', { name: 'Sign in' }))
+        expect(await screen.findByText(neutral)).toBeInTheDocument(); expect(screen.queryByText(/recorded no final publication/)).toBeNull()
+        unmount(); sessionStorage.clear()
+      }
+    })
+    it('an active run with no publication record gets only the neutral note', async () => {
+      saved({ run: run({ status: 'RUNNING', final_brief_status: 'NOT_COMPOSED', events: [], publication: { eligible: false, disposition: 'NOT_EVALUATED', reason: '' } }), briefs: true }); open(`/r/${TRK}`)
+      await signIn()
+      expect(await screen.findByText(neutral)).toBeInTheDocument(); expect(screen.queryByText(notThisRun)).toBeNull()
+    })
+    it('a terminal run with no recorded publication fields gets only the neutral note', async () => {
+      saved({ run: run({ status: 'FAILED', final_brief_status: undefined, events: [], publication: { eligible: false, disposition: 'NOT_EVALUATED', reason: '' } }), briefs: true }); open(`/r/${TRK}`)
+      await signIn()
+      expect(await screen.findByText(neutral)).toBeInTheDocument(); expect(screen.queryByText(notThisRun)).toBeNull()
+    })
+    it('a failed latest run with a saved brief keeps the not-this-run warning', async () => {
+      saved({ run: run({ status: 'FAILED', error: 'boom', final_brief_status: 'NOT_COMPOSED', publication: { eligible: false, disposition: 'NOT_EVALUATED', reason: '' } }), briefs: true }); open(`/r/${TRK}`)
+      await signIn()
+      expect(await screen.findByText(/saved publication and is not the result of this run/)).toBeInTheDocument()
+    })
   })
 
   it('offers Research now only when the backend allows it, and requires explicit cost confirmation', async () => {

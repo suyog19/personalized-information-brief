@@ -143,6 +143,13 @@ describe('run stages', () => {
     expect(disposition(run({ events: [], final_brief_status: undefined }))).toBe('COMPLETED_UNPUBLISHED')
     for (const st of ['FAILED', 'CANCELLED', 'REVOKED', 'SUPERSEDED'] as const) expect(disposition(run({ status: st, events: [PUBLISHED_EVENT] }))).toBe(st === 'FAILED' ? 'FAILED' : st)
   })
+  it('a published final brief with omitted outcome is PUBLISHED_FINAL, never unavailable or assessed', () => {
+    const r = run({ outcome: null, briefing: null, events: [] })
+    expect(disposition(r)).toBe('PUBLISHED_FINAL')
+    expect(disposition(run({ outcome: null, briefing: null, events: [], final_brief_status: 'NOT_COMPOSED' }))).toBe('COMPLETED_UNPUBLISHED')
+    expect(disposition(run({ outcome: null, briefing: null, events: [], knowledge_commit: 'CONFLICT' }))).toBe('COMPLETED_UNPUBLISHED')
+    expect(disposition(run({ briefing: null, events: [PUBLISHED_EVENT] }))).toBe('PUBLISHED_SUFFICIENT')  // outcome present: its own assessment
+  })
   it('a prior published brief state cannot make superseded/revoked/cancelled look published', () => {
     for (const s of ['SUPERSEDED', 'REVOKED', 'CANCELLED'] as const) expect(disposition(run({ status: s }))).toBe(s)
   })

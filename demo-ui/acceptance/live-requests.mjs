@@ -58,7 +58,13 @@ for (const [i, item] of list.entries()) {
       unresolvedShown: c.unresolved_requirements.every(x => has(m, x)), limitationsShown: c.limitations.every(x => has(m, x)),
       currentNeedLabelCorrect: brief.current_need ? has(m, 'Answers the current need') && !m.includes('Earlier version of this need') : has(m, 'Earlier version of this need'),
       qualifiedBeforeFindings: c.unresolved_requirements.length === 0 || m.indexOf(norm(c.unresolved_requirements[0])) < m.indexOf('What we found') }
-    R.C.olderBriefLabelledAsNotThisRun = run && !(run.publication.disposition === 'PUBLISHED' && run.final_brief_status === 'PUBLISHED') ? has(m, 'is an earlier publication and is not the result of this run') : 'n/a (latest run is published)'
+    // Derived from recorded fields: a strong warning only for a terminal run with an explicit no-publication record;
+    // neutral note when the relationship is not established; nothing when the run records its own final publication.
+    const runPublished = run && run.final_brief_status === 'PUBLISHED' && run.publication.disposition === 'PUBLISHED'
+    const explicitNone = run && (run.status === 'COMPLETED' || run.status === 'FAILED') && (run.final_brief_status === 'NOT_COMPOSED' || run.final_brief_status === 'WITHHELD')
+    R.C.olderBriefLabelledAsNotThisRun = !run || runPublished ? 'n/a (latest run records a final publication)'
+      : explicitNone ? has(m, 'and recorded no final publication, so the brief below is a saved publication and is not the result of this run')
+      : has(m, 'Its relationship to the latest run is not established by the available record')
   } else R.C = { noBrief: true, outcomeCardShown: /withheld|reviewed|not been|failed|cancelled|Not researched/i.test(m), publishedArticlePresent: (await page.getByLabel('Published brief').count()) > 0 }
 
   // ---- D. run analysis (adapts to the account: full Workbench record, or the reduced owner view)

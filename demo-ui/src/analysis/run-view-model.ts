@@ -136,7 +136,7 @@ export function deriveStages(run: ResearchView, detail = true): Stage[] {
 }
 
 export type Disposition = 'NOT_RESEARCHED' | 'ACTIVE' | 'PUBLISHED_SUFFICIENT' | 'PUBLISHED_PARTIAL' | 'PUBLISHED_INCONCLUSIVE' | 'RESEARCH_WITHHELD'
-  | 'FINAL_WITHHELD' | 'FAILED' | 'CANCELLED' | 'SUPERSEDED' | 'REVOKED' | 'BRIEFING_UNAVAILABLE' | 'COMPLETED_UNPUBLISHED'
+  | 'FINAL_WITHHELD' | 'FAILED' | 'CANCELLED' | 'SUPERSEDED' | 'REVOKED' | 'PUBLISHED_FINAL' | 'COMPLETED_UNPUBLISHED'
 // Mirrors the owner-facing meaning of the existing result states; never derived from HTTP success alone.
 export function disposition(run: ResearchView | null | undefined): Disposition {
   if (!run) return 'NOT_RESEARCHED'
@@ -153,7 +153,9 @@ export function disposition(run: ResearchView | null | undefined): Disposition {
   const published = finalPublished && run.publication.eligible && run.publication.disposition === 'PUBLISHED'
     && run.knowledge_commit !== 'CONFLICT' && run.knowledge_commit !== 'WITHHELD'
   if (!published) return run.publication.disposition === 'WITHHELD' ? 'RESEARCH_WITHHELD' : 'COMPLETED_UNPUBLISHED'
-  if (!run.outcome || !run.briefing) return 'BRIEFING_UNAVAILABLE'
+  // The owner-facing view can omit the internal outcome (source-passage screening) even though the final brief is
+  // durably published. Never infer an assessment from absent fields: use a neutral published state instead.
+  if (!run.outcome) return 'PUBLISHED_FINAL'
   return run.outcome.assessment === 'SUFFICIENT' ? 'PUBLISHED_SUFFICIENT' : run.outcome.assessment === 'PARTIAL' ? 'PUBLISHED_PARTIAL' : 'PUBLISHED_INCONCLUSIVE'
 }
 export const DISPOSITION_TEXT: Record<Disposition, { label: string; tone: 'ok' | 'caution' | 'bad' | 'neutral' | 'busy' }> = {
@@ -168,7 +170,7 @@ export const DISPOSITION_TEXT: Record<Disposition, { label: string; tone: 'ok' |
   CANCELLED: { label: 'Research cancelled', tone: 'neutral' },
   SUPERSEDED: { label: 'Superseded by a newer version of this need', tone: 'neutral' },
   REVOKED: { label: 'Access to this research has been revoked', tone: 'bad' },
-  BRIEFING_UNAVAILABLE: { label: 'Published, but the retained briefing is unavailable', tone: 'caution' },
+  PUBLISHED_FINAL: { label: 'Published', tone: 'neutral' },
   COMPLETED_UNPUBLISHED: { label: 'Research completed; not published', tone: 'bad' },
 }
 

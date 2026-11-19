@@ -76,12 +76,25 @@ function BriefTab({ id, hasBriefs, pageLoading, pageError, onRetryBriefs, headli
   page: { briefs: BriefHeader[]; next_cursor: string | null } | null; brief: ReturnType<typeof useLoad<import('../types').FinalBrief>>; older: boolean; onOlder: () => void
 }) {
   const d = disposition(headline)
-  const published = d.startsWith('PUBLISHED')
+  // Display disposition (runtime status takes precedence, so it can read ACTIVE while the final brief is already
+  // durably published) is kept apart from the recorded evidence about final publication.
+  const recordsPublication = d.startsWith('PUBLISHED') || (!!headline && headline.final_brief_status === 'PUBLISHED' && headline.publication.disposition === 'PUBLISHED'
+    && (headline.events.length === 0 || headline.events.some(e => e.kind === 'brief.publication.completed' && e.data?.disposition !== 'WITHHELD')))
+  // "No final publication" is claimed only from an explicit not-composed/withheld composition record on a run that
+  // ended normally (COMPLETED/FAILED). WITHHELD publication and revoked/superseded/cancelled states also describe
+  // current availability, so they alone never prove a brief was never published.
+  const recordsNoPublication = !!headline && !recordsPublication && (headline.status === 'COMPLETED' || headline.status === 'FAILED')
+    && (headline.final_brief_status === 'NOT_COMPOSED' || headline.final_brief_status === 'WITHHELD')
+  const published = recordsPublication
   return <div>
-    {headline && !published && brief.data && <Callout tone="caution"><p style={{ margin: 0 }}>The latest research run is <strong>{DISPOSITION_TEXT[d].label.toLowerCase()}</strong>. The brief below is an earlier publication and is not the result of this run.</p></Callout>}
+    {headline && !recordsPublication && brief.data && (recordsNoPublication
+      ? <Callout tone="caution"><p style={{ margin: 0 }}>The latest research run is <strong>{DISPOSITION_TEXT[d].label.toLowerCase()}</strong> and recorded no final publication, so the brief below is a saved publication and is not the result of this run.</p></Callout>
+      : <Callout><p style={{ margin: 0 }}>Showing a saved publication. Its relationship to the latest run is not established by the available record.</p></Callout>)}
     {pageLoading && <Loading what="briefs" />}
     {pageError && <ErrorBox message={pageError} onRetry={onRetryBriefs} />}
-    {!pageLoading && !pageError && !hasBriefs && <div className="reading"><h2 style={{ marginTop: 0 }}>{DISPOSITION_TEXT[d].label}</h2>
+    {!pageLoading && !pageError && !hasBriefs && published && <div className="reading"><h2 style={{ marginTop: 0 }}>Published, but no final brief can be listed</h2>
+      <p>This run records a final publication, but the list of published briefs is currently empty. Try again shortly.</p></div>}
+    {!pageLoading && !pageError && !hasBriefs && !published && <div className="reading"><h2 style={{ marginTop: 0 }}>{DISPOSITION_TEXT[d].label}</h2>
       {d === 'NOT_RESEARCHED' && <p>Research has not started for this request. Use <strong>Research now</strong> above when it is available.</p>}
       {d === 'ACTIVE' && <p>Research is in progress. The brief appears here only if it is published. Follow progress in Run analysis.</p>}
       {d === 'RESEARCH_WITHHELD' && <><p>A publication decision of WITHHELD was recorded for this run, so there is no published answer to read. The recorded reason:</p>{headline && <p className="utterance">{headline.publication.reason}</p>}<p className="note">See Run analysis for the independent review and the publication decision.</p></>}
@@ -94,12 +107,12 @@ function BriefTab({ id, hasBriefs, pageLoading, pageError, onRetryBriefs, headli
       {headline?.error && <p className="utterance">{headline.error}</p>}
     </div>}
     {hasBriefs && <>
-      {page && (page.briefs.length > 1 || page.next_cursor) && <details className="card" style={{ maxWidth: 820, margin: '0 auto 12px' }}><summary>Earlier briefs ({page.briefs.length}{page.next_cursor ? '+' : ''})</summary>
+      {page && (page.briefs.length > 1 || page.next_cursor) && <details className="card" style={{ maxWidth: 820, margin: '0 auto 12px' }}><summary>Published briefs ({page.briefs.length}{page.next_cursor ? '+' : ''})</summary>
         <ol>{page.briefs.map(b => <li key={b.brief_id}><button className="quiet" aria-pressed={selectedBrief === b.brief_id} onClick={() => setSelectedBrief(b.brief_id)}>{b.title}</button>
           <small> {when(b.published_at)}{!b.current_need && ' · earlier version of this need'}</small></li>)}</ol>
         {page.next_cursor && <button className="outline" disabled={older} onClick={onOlder}>Show older briefs</button>}</details>}
       {!brief.data && !brief.error && <Loading what="brief" />}
-      {brief.error && <ErrorBox message={brief.error} onRetry={brief.reload} />}
+      {brief.error && <>{published && <p>This run records a final publication, but the selected brief could not be loaded.</p>}<ErrorBox message={brief.error} onRetry={brief.reload} /></>}
       {brief.data && <><BriefView brief={brief.data} />
         {brief.data.feedback_available && <BriefFeedback key={brief.data.brief_id} trackingId={id} briefId={brief.data.brief_id} />}
         <p className="note" style={{ maxWidth: 820, margin: '12px auto' }}>{legacyUrl ? <>Conversation about a brief is available in the <a href={legacyUrl} target="_blank" rel="noopener noreferrer">classic PIB app</a> (separate sign-in).</> : 'Conversation about a brief is not offered in this view.'}</p></>}
