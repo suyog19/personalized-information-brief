@@ -373,6 +373,7 @@ def test_demo_profile_keeps_correction_bounded_under_the_shared_allowance(
             budget_path=tmp_path / "funded.json",
             resource=resource,
             privacy_pin=resource != "legacy",
+            attention=resource is None,
         )
         assert launch.start.limits == demo.effective_limits
         final = await drive(service, owner, launch)
@@ -391,10 +392,13 @@ def test_demo_profile_keeps_correction_bounded_under_the_shared_allowance(
         if resource is None:
             assert admission["reason"] == "ADMITTED"
             assert admission["maximum_new_tools"] == 0
-            assert admission["envelope"]["tail_model_calls"] == 16
+            assert admission["envelope"]["tail_model_calls"] == 20
             assert final.working_state["review_attempts"] == 1
             assert completion.disposition != "WITHHELD" and children
             assert completion.review.assessment_ref != admission["original_review_ref"]
+            assert final.snapshot.usage.reserved_cost_usd == 0
+            financial = await research.sessions.financial_status(owner, launch.admission.run_ref)
+            assert financial.exact_settlement_complete
         else:
             assert (
                 admission["reason"]

@@ -109,6 +109,8 @@ tail excludes that in-flight parent, preventing double reservation of its slot;
 the child is separately quoted, claimed and settled through ResearchBudgetOperations
 and the existing funded provider ledger. The two accounting records describe the
 same invocation, not two provider calls. Unknown parent/child charges remain held.
+After the final settlement, Runtime clears a floating-point rounding remainder only
+under the run lock with zero reserved tokens and no outstanding operation receipt.
 DENY retains normal privacy/campaign-stop behavior, parent failure and publication
 veto. A paid/attempted correction cannot be rolled back as an unpaid decline.
 
