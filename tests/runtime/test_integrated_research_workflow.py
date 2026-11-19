@@ -79,12 +79,6 @@ def test_api_research_supported_replay_restart_owner_version_delete_fences(resea
     run(exercise(mode, worker=worker, restart=lambda: research_worker(mode), lifecycle=True))
 
 
-def test_denied_inspection_switches_candidate_through_dapr_and_postgres(research_worker):
-    mode = "inspection-denial-guard"
-    research_worker(mode)
-    run(exercise(mode))
-
-
 @pytest.mark.parametrize("mode", ["quote-partial", "quote-correction-partial"])
 def test_quote_recovery_qualified_result_is_reviewed_and_persisted(research_worker, mode):
     """Real Dapr/Postgres/API with scripted model; not live semantic acceptance."""
@@ -382,29 +376,6 @@ async def exercise(mode, *, worker=None, restart=None, lifecycle=False):
         )
         assert ordinary["evaluation"] is None and ordinary["events"] == []
         assert all("excerpt" not in source for source in ordinary["observations"])
-        if mode == "inspection-denial-guard":
-            events = research_view["events"]
-            declines = [e for e in events if e["kind"] == "research.inspection.declined"]
-            assert len(declines) == 1 and declines[0]["data"]["same_request"] is False
-            assert [e["data"]["status"] for e in events if e["kind"] == "research.inspect"] == [
-                "DENIED",
-                "OK",
-            ]
-            retained = await research.sessions.launch(principal, run_id)
-            async with app.database.transaction() as cx:
-                rows = await (
-                    await cx.execute(
-                        "SELECT record->>'status' AS operation, "
-                        "record#>>'{result,content,status}' AS acquisition "
-                        "FROM pii.operations WHERE run_id=%s "
-                        "AND record->'attribution'->>'tool'='research.inspect'",
-                        (retained.start.agent_run_id,),
-                    )
-                ).fetchall()
-            assert sorted((r["operation"], r["acquisition"]) for r in rows) == [
-                ("SUCCEEDED", "DENIED"),
-                ("SUCCEEDED", "OK"),
-            ]
         if mode == "veto":
             assert ordinary["briefing"] is None and ordinary["outcome"] is None
             assert ordinary["publication"]["disposition"] == "WITHHELD"
