@@ -53,7 +53,11 @@ def test_clarification_repair_survives_storage_reload_without_extra_user_questio
     assert run(fresh.repository.get(start.principal, start.agent_run_id)) == before
 
 
-def test_explicit_error_edit_reauthorizes_retained_input_and_replays_one_new_attempt(worker):  # noqa: F811
+@pytest.mark.parametrize("with_saved_base", [False, True])
+def test_explicit_error_edit_reauthorizes_retained_input_and_replays_one_new_attempt(
+    worker,  # noqa: F811
+    with_saved_base,
+):
     worker()
     app = application(DSN)
     authentication = Authentication()
@@ -68,20 +72,46 @@ def test_explicit_error_edit_reauthorizes_retained_input_and_replays_one_new_att
             created = await client.post(
                 "/api/v1/tracking",
                 headers=headers,
-                json={"message": "semantic-stop garden planning"},
+                json={
+                    "message": "direct garden planning"
+                    if with_saved_base
+                    else "semantic-stop garden planning"
+                },
             )
             assert created.status_code == 202
             identity = created.json()["id"]
             path = "/api/v1/tracking/" + identity
-            async with asyncio.timeout(45):
-                while True:
-                    result = await client.get(path, headers=headers)
-                    assert result.status_code == 200
-                    if result.json()["state"] == "error":
-                        break
-                    await asyncio.sleep(0.2)
+
+            async def wait_for(state):
+                async with asyncio.timeout(45):
+                    while True:
+                        await product.service.reconcile_presentations()
+                        result = await client.get(path, headers=headers)
+                        assert result.status_code == 200
+                        if result.json()["state"] == state:
+                            return result
+                        await asyncio.sleep(0.2)
+
+            if with_saved_base:
+                saved = await wait_for("saved")
+                edited = await client.post(
+                    path + "/changes",
+                    headers={**headers, "If-Match": saved.headers["etag"]},
+                    json={"message": "clarify garden planning"},
+                )
+                assert edited.status_code == 202
+                question = (await wait_for("needs_input")).json()["question"]
+                answered = await client.post(
+                    path + "/responses",
+                    headers=headers,
+                    json={"question_id": question["id"], "message": "semantic-stop raised beds"},
+                )
+                assert answered.status_code == 202
+            result = await wait_for("error")
             view = result.json()
-            assert view["recovery"]["draft"]["text"] == "semantic-stop garden planning"
+            assert view["recovery"]["draft"]["text"] == (
+                "clarify garden planning" if with_saved_base else "semantic-stop garden planning"
+            )
             assert "edit_request" in view["recovery"]["actions"]
             principal = await authentication.authenticate("owner-recovery")
             original = await product.service.repository.get(principal, identity)
@@ -97,6 +127,18 @@ def test_explicit_error_edit_reauthorizes_retained_input_and_replays_one_new_att
             old_input = original.start.input["latest_user_input"]
             assert old_input["evidence_ref"] in changed.start.input["conversation_evidence_refs"]
             historical = await app.repository.get(principal, original.start.agent_run_id)
+            if with_saved_base:
+                original_semantic = historical.working_state["semantic_input"]
+                required_refs = {
+                    *original_semantic["conversation_evidence_refs"],
+                    original_semantic["latest_user_input"]["evidence_ref"],
+                }
+                admitted = await app.repository.get(principal, changed.start.agent_run_id)
+                assert (
+                    set(admitted.working_state["semantic_input"]["conversation_evidence_refs"])
+                    == required_refs
+                )
+                assert admitted.working_state["expected_canonical_version"] == 1
             assert (
                 historical.snapshot.status == "COMPLETED" and historical.snapshot.result_ref is None
             )

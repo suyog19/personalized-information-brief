@@ -34,6 +34,7 @@ from pib.agents.intent_formation.models import (
     WorkingIntent,
 )
 from pib.agents.intent_formation.prompt_assets import AGENT_VERSION, supported_versions
+from pib.agents.intent_formation.semantic_models import FormationResponse
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import Contract, VersionEnvelope
 from pib.identity.models import Principal
@@ -58,6 +59,7 @@ from pib.runtime.records import (
     OperationStatus,
     RuntimeOperationRecord,
 )
+from pib.specialization.consumption import SkillSelection
 
 if TYPE_CHECKING:
     from pib.specialization.consumption import SpecializationSession
@@ -176,6 +178,13 @@ class IntentExecution:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "REVISION_BASE_UNAVAILABLE")
             if len(base.provenance_refs) > 20:
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CONTEXT_INPUT_LIMIT")
+        conversation_refs = base.provenance_refs if base else value.conversation_evidence_refs
+        if base and request.versions.agent_definition == AGENT_VERSION:
+            conversation_refs = tuple(
+                dict.fromkeys((*base.provenance_refs, *value.conversation_evidence_refs))
+            )
+            if len(conversation_refs) > 20:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CONTEXT_INPUT_LIMIT")
         semantic_input = IntentFormationInput(
             agent_run_id=request.agent_run_id,
             conversation_id=value.conversation_id,
@@ -184,9 +193,7 @@ class IntentExecution:
             working_intent=WorkingIntent.model_validate(base.semantic_payload.model_dump())
             if base
             else None,
-            conversation_evidence_refs=base.provenance_refs
-            if base
-            else value.conversation_evidence_refs,
+            conversation_evidence_refs=conversation_refs,
             authorized_context_refs=value.authorized_context_refs,
             policy=value.policy,
             versions=request.versions,
@@ -308,6 +315,36 @@ class IntentExecution:
                 provider, self.personalization, record.principal, task_ref
             )
 
+        def repair_tail_roles(
+            request: ModelRequest, output_type: type[BaseModel]
+        ) -> dict[str, int]:
+            if output_type is FidelityReview:
+                return {}
+            if output_type is SkillSelection:
+                metadata = request.specialization or {}
+                if (
+                    metadata.get("phase") != "selection"
+                    or type(metadata.get("evaluator")) is not bool
+                ):
+                    raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "REPAIR_CAPACITY_UNKNOWN")
+                if metadata["evaluator"]:
+                    return {"general": 1}  # The independently specialized Fidelity call.
+                roles = {
+                    "planning": 1,
+                    "general": 1,
+                }  # Formation after actor selection, then review.
+            elif output_type is FormationResponse:
+                roles = {"general": 1}
+            else:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "REPAIR_CAPACITY_UNKNOWN")
+            if specialization is not None:
+                pending = specialization.pending_selection_calls(
+                    (("understand-need", "intent-evaluation", True),)
+                )
+                if pending:
+                    roles["decision"] = pending
+            return roles
+
         async def repair_admission(
             request: ModelRequest, output_type: type[BaseModel]
         ) -> RemainingSequence | None:
@@ -324,8 +361,7 @@ class IntentExecution:
             policy = record.limits.output_capacity_policy
             if policy is None:
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "REPAIR_CAPACITY_UNKNOWN")
-            tail_calls = int(request.prompt_version.startswith("formation-"))
-            bound = policy.general  # FidelityReview's existing schema-owned role.
+            roles = repair_tail_roles(request, output_type)
             return RemainingSequence(
                 scope_fingerprint=sequence_scope(
                     record.principal,
@@ -333,16 +369,28 @@ class IntentExecution:
                     record.limits,
                     record.snapshot.versions.model_dump(mode="json"),
                 ),
-                plan_fingerprint=fingerprint(["intent-repair-v0.1", semantic_input.repair_round]),
+                plan_fingerprint=fingerprint(
+                    ["intent-repair-v0.1", semantic_input.repair_round, roles]
+                ),
                 funding_fingerprint=fingerprint(record.limits.model_dump(mode="json")),
                 operation_ref=request.operation_ref,
-                tail_tokens=tail_calls * (bound.max_input_bytes + bound.max_output_tokens),
-                tail_cost_usd=tail_calls
-                * (
-                    bound.max_input_bytes * self.input_token_price_usd
-                    + bound.max_output_tokens * self.output_token_price_usd
+                tail_tokens=sum(
+                    calls
+                    * (
+                        policy.profile(role).max_input_bytes
+                        + policy.profile(role).max_output_tokens
+                    )
+                    for role, calls in roles.items()
                 ),
-                tail_model_calls=tail_calls,
+                tail_cost_usd=sum(
+                    calls
+                    * (
+                        policy.profile(role).max_input_bytes * self.input_token_price_usd
+                        + policy.profile(role).max_output_tokens * self.output_token_price_usd
+                    )
+                    for role, calls in roles.items()
+                ),
+                tail_model_calls=sum(roles.values()),
                 tail_steps=1,  # Canonical checkpoint still has to fit.
             )
 
@@ -359,11 +407,7 @@ class IntentExecution:
             input_token_price_usd=self.input_token_price_usd,
             output_token_price_usd=self.output_token_price_usd,
             admission_check=repair_admission if semantic_input.repair_round else None,
-            funded_sequence_roles=(
-                lambda request, output: {
-                    "general": int(request.prompt_version.startswith("formation-"))
-                }
-            )
+            funded_sequence_roles=repair_tail_roles
             if semantic_input.repair_round
             and self.input_token_price_usd > 0
             and self.output_token_price_usd > 0

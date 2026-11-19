@@ -401,17 +401,28 @@ def test_A3_actual_process_kill_while_waiting_same_run_resumes(worker):
 def test_A1_A5_actual_crash_after_durable_operation(worker, tmp_path, crash_event):
     app = application(DSN)
     start = request()
-    event_run_id = start.agent_run_id + (
-        ":canonicalize" if crash_event == "intent.canonicalization.committed" else ""
-    )
-    process = worker(crash_event, crash_run_id=event_run_id)
+    process = worker(crash_event, crash_run_id=start.agent_run_id)
     run(app.runtime.start(start))
     process.wait(timeout=45)
     assert process.returncode == 89
-    assert_crash_marker(tmp_path, event_run_id, crash_event)
+    if crash_event == "intent.canonicalization.committed":
+        from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
+
+        committed = run(
+            PostgresCanonicalIntentRepository(Database(DSN)).current(
+                start.principal, str(start.input["conversation_id"])
+            )
+        )
+        assert committed is not None and committed.version == 1
+        assert_crash_marker(
+            tmp_path, committed.operation_ref, crash_event, operation_ref=committed.operation_ref
+        )
+    else:
+        assert_crash_marker(tmp_path, start.agent_run_id, crash_event)
     worker()
     completed = wait_status(application(DSN), start, RunStatus.COMPLETED)
     assert completed.usage.model_calls == 2
+    assert completed.result_ref.endswith("@1")
 
     async def verify():
         async with Database(DSN).transaction() as connection:

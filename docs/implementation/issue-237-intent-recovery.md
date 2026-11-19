@@ -3,8 +3,11 @@
 19 November 2026. Development/demo implementation on remote-main baseline
 `0e4da363e6c71743960bc63cae30486904706318`, branch
 `fix/intent-formation-recovery-237`. The owner's subsequent implementation request
-supersedes the issue's earlier plan-only restriction. No paid verification,
-deployment, historical-run continuation, PR or merge was performed.
+supersedes the issue's earlier plan-only restriction. The initial local checkpoint
+included no paid verification, deployment, historical-run continuation, PR or merge.
+A subsequent
+owner request authorized committing/pushing, independent engineering review and a
+PR to `main` after clearance; that follow-up is recorded below.
 
 ## Boundaries and versions
 
@@ -180,3 +183,69 @@ Rollback requires a reader compatible with any newly written recovery/link field
 and the run's pinned version envelope. Preserve the stores and receipts; do not
 delete new records, rewrite history or reset accounting to make an older reader
 accept them. No running installation was upgraded as part of this change.
+
+## Independent engineering review and corrective follow-up
+
+Initial published source: `801f203051ec3a8076ed0051afc308daed8133c9`, against
+`0e4da363e6c71743960bc63cae30486904706318`. Two separate Codex reviewers started
+with fresh contexts, read the repository contracts and inspected source/tests;
+neither edited the repository. This is independent engineering evaluation, not
+real-model semantic acceptance or a human GitHub approval.
+
+| Initial finding | Correction | Regression evidence |
+| --- | --- | --- |
+| P1: consumer focus restoration could show the previous owner's typed edit after a missed cross-tab notification | Keep text hidden during restoration; freshly read the exact owned resource and require matching ID, ETag, run and revision before redisplay. Invalidate pending mutation responses. Unbound new-request input clears on revalidation. | Same-owner, changed owner/revision, pending mutation and identical-public-identity controls; real Chrome missed-notification case |
+| P2: Save remained enabled after an error cleared its ETag, then silently did nothing | Disable Save without a current ETag and show explicit refresh/reconciliation status; same-bound refresh preserves typing | HTTP 400/409/429/503 and network-failure controls |
+| P2: a failed edit with an existing canonical base lost its newer edit/clarification refs on continuation | New v0.14 admission unions authorized continuation refs with canonical provenance and enforces the combined 20-ref ceiling; expected canonical version and legacy handling remain unchanged | Revision-intake negative/legacy tests and saved-base → edit → clarification → interruption → continuation Dapr witness |
+| P2: optional specialization selection could consume the budget needed for mandatory Fidelity | Include pending evaluator selection and any formation following actor selection in both Runtime and funded role ceilings | Six actual specialization-session controls at sufficient/insufficient Runtime and funded call ceilings |
+
+Both reviewers independently rechecked the corrective working-tree diff against
+`801f203` and reported **no remaining blocking findings**. Backend re-review ran
+175 focused tests; consumer re-review ran 45 tests plus three independent external
+regressions (delayed ownership proof, different run with identical ETag/revision,
+failed ownership revalidation). The first review had run 168 backend tests,
+34 web tests, 36 consumer tests and two reproductions. These counts overlap;
+they are not additive coverage or semantic-quality results.
+
+Known nonblocking limitation: pending specialization demand is a conservative
+in-memory bound. A durable successful selector receipt that has not yet been
+loaded into the new session can still count toward finishing headroom. Near a
+limit, this can safely refuse a repair that replay would have allowed; refusal
+dispatches no new operation. No allowance extension or release is implied.
+
+Corrective verification includes 195 focused Python tests, 45 consumer tests,
+TypeScript/Vite build, three consumer Chrome cases and 12 isolated PostgreSQL/Dapr
+tests. Native full Python verification and its exact source attribution are
+recorded in the publication checkpoint below. No paid calls or retained demo
+changes were made during this review/fix cycle.
+
+### Publication checkpoint after independent clearance
+
+- Native Python 3.11.18: **4,667 passed, 4 Windows-only skips**, 15 existing
+  serializer warnings, using the same full unit/evaluation command above. The
+  Windows-only cases had already passed on their actual platform.
+- Ruff lint/format and mypy pass (867 formatted files; 332 source files).
+- Isolated PostgreSQL 17.6 / Dapr 1.18.4: **12 passed**, including continuation
+  after a saved baseline and a failed clarified edit.
+- Consumer: **45 Vitest tests**, TypeScript/Vite build and **3 Chrome browser
+  cases** passed. Web source is unchanged by the corrective commit; independent
+  App/FormationDraft recheck: **34 passed**, alongside the earlier full/build/
+  browser evidence.
+- Source bundle SHA256:
+  `820d1f0a55106321c37344357ef5f861d36aee001be6d1ddaab9e23be26b8109`;
+  isolated test snapshot commit: `b51790a6942d7703e5bbeaec55a5120e368a3fca`.
+  This is private test-snapshot attribution, not a repository branch commit.
+- A first corrective snapshot stopped at the formatter gate before running tests;
+  the fixture-signature comment was formatted and the final full run passed.
+- Broader real Dapr Runtime verification: **23 passed, 2 explicit environment
+  skips**. Database-stop injection requires the disposable-container control
+  interface; sidecar kill/restart requires the owned-process interface. Neither
+  was enabled in this container runner. The actual worker-kill/replay cases ran.
+  Their fixture now targets the trusted owning invocation while checking the
+  persisted canonical operation ID, version 1 and exactly two provider calls.
+  This preserves crash injection after canonical identities gained a proposal
+  fingerprint; the backend reviewer independently checked the fixture adjustment.
+
+Both engineering reviews clear PR creation, with the conservative cached-selector
+limitation above. Real-model semantic reliability and the hosted latest-head
+Foundation gate remain separate evidence; no human review or merge is inferred.

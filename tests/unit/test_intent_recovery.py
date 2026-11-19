@@ -157,6 +157,17 @@ class Ledger:
             assert prior.request_fingerprint == value.request_fingerprint
             return prior
         check_run_sequence(self.record, value)
+        if value.kind == "MODEL":
+            usage = self.record.snapshot.usage.model_copy(
+                update={
+                    "model_calls": self.record.snapshot.usage.model_calls + 1,
+                }
+            )
+            self.record = self.record.model_copy(
+                update={
+                    "snapshot": self.record.snapshot.model_copy(update={"usage": usage}),
+                }
+            )
         self.values[value.operation_ref] = value.model_copy(update={"attempt_count": 1})
         return self.values[value.operation_ref]
 
@@ -300,6 +311,96 @@ async def advance(execution, ledger):
         }
     )
     return result
+
+
+@pytest.mark.parametrize(
+    "actor,maximum,funded",
+    [
+        (False, 3, False),
+        (False, 4, False),
+        (True, 4, False),
+        (True, 5, False),
+        (False, 3, True),
+        (False, 4, True),
+    ],
+)
+def test_specialized_repair_includes_uncached_selector_and_mandatory_review(
+    tmp_path, actor, maximum, funded
+):
+    from pib.specialization.consumption import SkillSelection, SpecializationSession
+    from pib.specialization.domains import domain_skill_catalog, domain_skill_ids
+    from tests.unit.test_prospective_model_budget import fixture
+
+    class SpecializedModel(Model):
+        async def generate(self, request, output_type):
+            if output_type is SkillSelection:
+                self.calls.append(request)
+                return ModelResponse(
+                    output={"references": [], "rationale": "Generic processing suffices."},
+                    provider="test",
+                    model="test",
+                    usage=ModelUsage(input_tokens=10, output_tokens=10, cost_usd=0),
+                )
+            return await super().generate(request, output_type)
+
+    async def exercise():
+        execution, ledger, _, _ = execution_fixture(calls=10 if funded else maximum)
+        model = SpecializedModel()
+        execution.model = model
+        ledger.record = ledger.record.model_copy(
+            update={
+                "limits": ledger.record.limits.model_copy(
+                    update={"max_total_tokens": 1000000},
+                )
+            }
+        )
+        if funded:
+            budget, _, body = fixture(tmp_path)
+            body["max_calls"] = maximum
+            budget.path.write_text(json.dumps(body), encoding="utf-8")
+            budget.provider = model
+            execution.model = budget
+            execution.input_token_price_usd, execution.output_token_price_usd = (
+                budget.input_price,
+                budget.output_price,
+            )
+        catalog = domain_skill_catalog()
+        grants = domain_skill_ids("understand-need", "intent-evaluation", purpose="evaluator")
+        if actor:
+            grants += domain_skill_ids("understand-need", "intent-formation", purpose="actor")
+
+        async def check():
+            return None
+
+        async def session(principal, run_id):
+            return SpecializationSession(
+                catalog,
+                grants,
+                context_ref="intent:synthetic",
+                check=check,
+                load_record=lambda ref: ledger.operation(principal, run_id, ref),
+            )
+
+        execution.specialization_session = session
+        await advance(execution, ledger)
+        initial_calls = 1 + int(actor)
+        assert len(model.calls) == initial_calls
+        if maximum < initial_calls + 3:
+            reason = (
+                "CORRECTION_SEQUENCE_FUNDED_MODEL_CALLS"
+                if funded
+                else "SEQUENCE_CAPACITY_MODEL_CALLS"
+            )
+            with pytest.raises(PortError, match=reason):
+                await advance(execution, ledger)
+            assert len(model.calls) == initial_calls
+        else:
+            await advance(execution, ledger)
+            assert (await advance(execution, ledger)).result_ref.endswith("@1")
+            assert len(model.calls) == initial_calls + 3
+            assert sum(call.prompt_version.startswith("fidelity-") for call in model.calls) == 1
+
+    run(exercise())
 
 
 @pytest.mark.parametrize("late_rejection", [False, True])

@@ -1,5 +1,33 @@
 import { test, expect } from '@playwright/test'
 
+test('missed account notification cannot reveal a retained edit after focus', async ({ page }) => {
+  const id = 'trk_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+  let owned = true, ownershipReads = 0
+  await page.route('**/browser/**', async route => {
+    const path = new URL(route.request().url()).pathname
+    if (path === '/browser/me') return route.fulfill({ json: {
+      user: { emailId: 'fixture@example.test', status: 'ACTIVE', roles: ['USER'] },
+      session: { expiresAt: '2099-01-01T00:00:00Z' }
+    } })
+    if (!owned) { ownershipReads++; return route.fulfill({ status: 404, json: {} }) }
+    return route.fulfill({ headers: { ETag: '"retained-revision"' }, json: {
+      id, state: 'error', recovery: {
+        version: 'formation-recovery-v0.1', phase: 'interrupted', reason: 'needs_revision',
+        run_id: 'run:fixture', revision: 4, actions: ['edit_request'],
+        draft: { kind: 'user_input', text: 'Original retained wording', run_id: 'run:fixture', revision: 4 }
+      }
+    } })
+  })
+  await page.goto(`/following/${id}`)
+  await page.getByRole('button', { name: 'Edit retained request' }).click()
+  await page.getByLabel('Describe your request in your own words').fill('Private edit for the previous owner')
+  owned = false
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(page.getByLabel('Describe your request in your own words')).toHaveCount(0)
+  await expect(page.getByText('Original retained wording')).toHaveCount(0)
+  await expect.poll(() => ownershipReads).toBeGreaterThan(0)
+})
+
 for (const width of [390, 1280]) {
   test(`retained request recovery, keyboard edit and reload at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })

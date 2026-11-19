@@ -128,6 +128,18 @@ const ideas = [
   ['Travel', 'Ideas for a slower holiday', 'Explore once'],
   ['Wellbeing', 'Understanding public exercise guidance', 'Explore once']
 ]
+
+type EditBinding = { id: string; etag: string; runId: string; revision: number }
+function editBindingFor(value: Tracking): EditBinding | null {
+  if (!value.etag || !canRecover(value, 'edit_request') || !value.recovery) return null
+  return { id: value.id, etag: value.etag, runId: value.recovery.run_id, revision: value.recovery.revision }
+}
+function matchesEdit(binding: EditBinding, value: Tracking) {
+  const current = editBindingFor(value)
+  return current?.id === binding.id && current.etag === binding.etag &&
+    current.runId === binding.runId && current.revision === binding.revision
+}
+
 export function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [path, setPath] = useState(location.pathname)
@@ -145,6 +157,7 @@ export function App() {
   const [draft, setDraft] = useState('')
   const [editing, setEditing] = useState(false)
   const [change, setChange] = useState('')
+  const editBinding = useRef<EditBinding | null>(null)
   const [items, setItems] = useState<Tracking[] | null>(null)
   const [view, setView] = useState<Tracking | null>(null)
   const [error, setError] = useState('')
@@ -159,6 +172,18 @@ export function App() {
     /^\/following\/trk_[a-f0-9]{32}\/briefs\/(brf_[a-f0-9]{32})$/.exec(
       path
     )?.[1]
+  function clearEdit() {
+    editBinding.current = null
+    setChange(''); setEditing(false)
+  }
+  function openEdit() {
+    if (!view || !id || view.id !== id) return
+    const binding = editBindingFor(view)
+    if (!binding) return
+    if (!editBinding.current || !matchesEdit(editBinding.current, view)) setChange(retainedText(view))
+    editBinding.current = binding
+    setEditing(true)
+  }
   function clearProtected() {
     generation.current++
     locked.current = false
@@ -167,7 +192,7 @@ export function App() {
     setView(null)
     setItems(null)
     setDraft('')
-    setChange(''); setEditing(false)
+    clearEdit()
     setOtp('')
     setEmail('')
     setRequested(false)
@@ -186,7 +211,7 @@ export function App() {
           : 'Please sign in again to continue.'
       )
     } else {
-      if (cause instanceof ApiError && cause.status === 404) { setChange(''); setEditing(false) }
+      if (cause instanceof ApiError && cause.status === 404) clearEdit()
       setView(null)
       setItems(null)
       setError(
@@ -207,7 +232,7 @@ export function App() {
     setPath(next)
     setView(null)
     setItems(null)
-    setChange(''); setEditing(false)
+    clearEdit()
     setError('')
     setReload((n) => n + 1)
   }
@@ -216,7 +241,7 @@ export function App() {
       generation.current++
       locked.current = false
       setBusy(false)
-      setChange(''); setEditing(false)
+      clearEdit()
       setPath(location.pathname)
       setView(null)
       setItems(null)
@@ -242,16 +267,41 @@ export function App() {
         setError('This browser must allow site storage to safely coordinate sign-out. Enable site storage and try again.')
         return
       }
-      if (locked.current || logoutBlocked.current || logoutPending()) {
+      if (logoutBlocked.current || logoutPending()) {
         setRestoring(false)
         return
       }
+      if (locked.current) {
+        if (anonymousLogin.current) return
+        // A missed cross-tab notification must also invalidate pending mutation
+        // responses. Reconcile their existing command through normal reads.
+        clearProtected()
+      }
       const current = ++generation.current
+      const retained = editBinding.current
+      setDraft('') // Unsubmitted input has no server-confirmed ownership binding.
+      if (!retained) clearEdit()
       setSession(null); setView(null); setItems(null); setRestoring(true)
       try {
         const next = await request<Session>('/me', undefined, controller.signal)
         if (!alive || current !== generation.current || logoutBlocked.current) return
         if (next.user.status !== 'ACTIVE' || !next.user.roles.includes('USER')) throw new ApiError(403)
+        if (retained) {
+          let owned: Tracking
+          try {
+            owned = await request<Tracking>(`/api/v1/tracking/${retained.id}`, undefined, controller.signal)
+          } catch (cause) {
+            if (!alive || current !== generation.current) return
+            if (!(cause instanceof ApiError && cause.status === 404)) throw cause
+            clearEdit()
+            setSession(next); setLogin(false)
+            setError('This request is unavailable or no longer accessible.')
+            return
+          }
+          if (!alive || current !== generation.current || editBinding.current !== retained) return
+          if (matchesEdit(retained, owned)) setView(owned)
+          else { clearEdit(); setView(owned) }
+        }
         setSession(next); setLogin(false); setError('')
       } catch (cause) {
         if (!alive || current !== generation.current) return
@@ -329,6 +379,7 @@ export function App() {
           )
           if (controller.signal.aborted || current !== generation.current)
             return
+          if (editBinding.current && !matchesEdit(editBinding.current, next)) clearEdit()
           setView(next)
           if (next.state === 'working') timer = setTimeout(read, 1500)
         } else {
@@ -489,7 +540,7 @@ export function App() {
     try {
       await request(`/api/v1/tracking/${id}/changes`, { message: change }, undefined, { etag: view.etag })
       if (current === generation.current) {
-        setEditing(false); setChange(''); setView(null); setReload(n => n + 1)
+        clearEdit(); setView(null); setReload(n => n + 1)
       }
     } catch (cause) {
       if (current === generation.current) handleError(cause)
@@ -875,15 +926,16 @@ export function App() {
             <label htmlFor="retained-change">Describe your request in your own words</label>
             <textarea id="retained-change" rows={5} maxLength={8000} required disabled={busy} value={change} onChange={event => setChange(event.target.value)} />
             <p>Saving admits a new attempt linked to the retained request.</p>
-            <button disabled={busy || !change.trim()}>{busy ? 'Saving?' : 'Save changes'}</button>
-          </form><button disabled={busy} onClick={() => setEditing(false)}>Cancel edit</button>
+            {!view?.etag && <p role="status">Refresh to check the latest request before saving again.</p>}
+            <button disabled={busy || !change.trim() || !view?.etag}>{busy ? 'Saving...' : 'Save changes'}</button>
+          </form><button disabled={busy} onClick={clearEdit}>Cancel edit</button>
         </section>}
         {session && id && !briefId && !editing && view?.state === 'error' && (
           <section>
             <h1 tabIndex={-1}>This request could not be saved</h1>
             <p>Research cannot start until this request is saved.</p>
             <button disabled={busy} onClick={() => { generation.current++; setView(null); setReload(n => n + 1) }}>Refresh request</button>
-            {canRecover(view, 'edit_request') && <button disabled={busy} onClick={() => { setChange(value => value || retainedText(view)); setEditing(true) }}>Edit retained request</button>}
+            {canRecover(view, 'edit_request') && <button disabled={busy || !view.etag} onClick={openEdit}>Edit retained request</button>}
             {canRecover(view, 'reauthenticate') && <button disabled={busy} onClick={() => void signOut()}>Sign in again</button>}
           </section>
         )}

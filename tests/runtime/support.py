@@ -184,7 +184,15 @@ class CrashTelemetry:
 
     def emit(self, event):
         self.target.emit(event)
-        if event.name == self.event and event.agent_run_id == self.run_id and self.marker:
+        from pib.model.execution_trace import current_invocation
+
+        invocation = current_invocation()
+        target_run = invocation.run_id if invocation is not None else event.agent_run_id
+        if (
+            event.name == self.event
+            and self.run_id in {target_run, event.agent_run_id}
+            and self.marker
+        ):
             try:
                 with Path(self.marker).open("x", encoding="utf-8") as marker:
                     json.dump(

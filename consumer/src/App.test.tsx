@@ -7,6 +7,95 @@ function response(body: unknown, status = 200) { return new Response(JSON.string
 beforeEach(() => { vi.stubGlobal('navigator', { locks: { request: async (_name: string, action: () => Promise<unknown>) => action() } }); history.replaceState(null, '', '/'); sessionStorage.clear(); localStorage.clear() })
 afterEach(() => vi.unstubAllGlobals())
 
+function interrupted(revision = 4) {
+  return { id, state: 'error', recovery: {
+    version: 'formation-recovery-v0.1', phase: 'interrupted', reason: 'needs_revision',
+    run_id: 'run:synthetic', revision, actions: ['refresh', 'edit_request'],
+    draft: { kind: 'user_input', text: 'Compare local cycling routes', run_id: 'run:synthetic', revision }
+  } }
+}
+
+test.each([400, 409, 429, 503, 'network'] as const)('failed change %s requires visible reconciliation before another save', async failure => {
+  history.replaceState(null, '', `/following/${id}`)
+  let posts = 0
+  const fetcher = vi.fn(async (url: string) => {
+    if (url === '/browser/me') return response(current)
+    if (url.endsWith('/changes')) {
+      posts++
+      if (failure === 'network') throw new TypeError('synthetic unavailable transport')
+      return response({}, failure)
+    }
+    return new Response(JSON.stringify(interrupted()), { headers: { ETag: '"revision-four"' } })
+  })
+  vi.stubGlobal('fetch', fetcher); render(<App />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit retained request' }))
+  const input = screen.getByLabelText('Describe your request in your own words')
+  fireEvent.change(input, { target: { value: 'Keep my typed correction' } })
+  fireEvent.submit(input.closest('form')!)
+  await screen.findByRole('alert')
+  expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled()
+  expect(screen.getByRole('status')).toHaveTextContent('Refresh to check the latest request')
+  fireEvent.submit(input.closest('form')!)
+  expect(posts).toBe(1)
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit retained request' }))
+  expect(screen.getByLabelText('Describe your request in your own words')).toHaveValue('Keep my typed correction')
+  expect(screen.getByRole('button', { name: 'Save changes' })).toBeEnabled()
+  expect(posts).toBe(1)
+})
+
+test.each(['same-owner', 'new-owner', 'new-revision'])('focus revalidates edit ownership and revision: %s', async transition => {
+  history.replaceState(null, '', `/following/${id}`)
+  let changed = false, ownedChecks = 0, posts = 0
+  const fetcher = vi.fn(async (url: string) => {
+    if (url === '/browser/me') return response(current) // Same public email is not an ownership proof.
+    if (url.endsWith('/changes')) { posts++; return response({ id, state: 'working' }, 202) }
+    if (changed) ownedChecks++
+    if (changed && transition === 'new-owner') return response({}, 404)
+    const revision = changed && transition === 'new-revision' ? 5 : 4
+    return new Response(JSON.stringify(interrupted(revision)), { headers: { ETag: `"revision-${revision}"` } })
+  })
+  vi.stubGlobal('fetch', fetcher); render(<App />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit retained request' }))
+  fireEvent.change(screen.getByLabelText('Describe your request in your own words'), { target: { value: 'Owner A private unsaved edit' } })
+  changed = true
+  fireEvent(window, new Event('focus')) // Deliberately no BroadcastChannel notification.
+  await waitFor(() => expect(ownedChecks).toBeGreaterThan(0))
+  if (transition === 'same-owner') {
+    expect(await screen.findByLabelText('Describe your request in your own words')).toHaveValue('Owner A private unsaved edit')
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeEnabled()
+  } else {
+    await waitFor(() => expect(screen.queryByDisplayValue('Owner A private unsaved edit')).toBeNull())
+    expect(screen.queryByLabelText('Describe your request in your own words')).toBeNull()
+    if (transition === 'new-revision') {
+      fireEvent.click(await screen.findByRole('button', { name: 'Edit retained request' }))
+      expect(screen.getByLabelText('Describe your request in your own words')).toHaveValue('Compare local cycling routes')
+    }
+  }
+  expect(posts).toBe(0)
+})
+
+test('focus owner revalidation invalidates a pending change response without a broadcast', async () => {
+  history.replaceState(null, '', `/following/${id}`)
+  let switched = false, release!: (value: Response) => void
+  const pendingChange = new Promise<Response>(resolve => { release = resolve })
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+    if (url === '/browser/me') return response(current)
+    if (url.endsWith('/changes')) return pendingChange
+    return switched ? response({}, 404) : new Response(JSON.stringify(interrupted()), { headers: { ETag: '"revision-four"' } })
+  }))
+  render(<App />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit retained request' }))
+  const input = screen.getByLabelText('Describe your request in your own words')
+  fireEvent.change(input, { target: { value: 'Owner A pending private edit' } })
+  fireEvent.submit(input.closest('form')!)
+  switched = true; fireEvent(window, new Event('focus'))
+  await waitFor(() => expect(screen.queryByDisplayValue('Owner A pending private edit')).toBeNull())
+  await act(async () => { release(response({ id, state: 'working' }, 202)); await pendingChange })
+  expect(screen.queryByRole('heading', { name: 'Working on your request' })).toBeNull()
+  expect(screen.queryByLabelText('Describe your request in your own words')).toBeNull()
+})
+
 test('interrupted deep link retains draft and edits through the exact ETag route once', async () => {
   history.replaceState(null, '', `/following/${id}`)
   let changes = 0
