@@ -51,6 +51,8 @@ from pib.core.brief_quotation import QUOTATION_POLICY
 from pib.core.types import Contract
 from pib.model.capacity import OperationCapacity, OutputCapacityPolicy
 from pib.persistence.research_execution import (
+    ACADEMIC_DEMO_CORRECTION_LIMITS,
+    ACADEMIC_DEMO_CORRECTION_PROFILE,
     ResearchProgram,
     ResearchTokenCapacity,
     ResearchToolAllocation,
@@ -63,6 +65,9 @@ from pib.tools.source_policy import SourcePolicy, SourcePolicyAuthority
 DIRECTORY = Path("/demo")
 WITNESS = Path("/source-policy-witness")
 CAPACITY_PROFILE: Literal["academic-attention-20261118"] = "academic-attention-20261118"
+DemoCapacityProfile = Literal[
+    "base-v1", "pib-dev-20261114", "academic-attention-20261118", "academic-demo-correction-v0.1"
+]
 
 
 def cloud_capacity() -> OutputCapacityPolicy:
@@ -100,7 +105,7 @@ class DemoSettings(Contract):
     installation: str = Field(pattern=r"^[a-f0-9]{32}$")
     created_at: AwareDatetime
     budget_usd: float = Field(default=100, ge=4, le=1000000, allow_inf_nan=False)
-    capacity_profile: Literal["base-v1", "pib-dev-20261114", "academic-attention-20261118"] = Field(
+    capacity_profile: DemoCapacityProfile = Field(
         default="base-v1", exclude_if=lambda value: value == "base-v1"
     )
 
@@ -110,6 +115,7 @@ class DemoSettings(Contract):
 
     def configuration(self) -> ResearchConfiguration:
         prices = STANDARD_TOKEN_PRICES["openai"]["gpt-6-sol"]
+        correction = self.capacity_profile == ACADEMIC_DEMO_CORRECTION_PROFILE
         program = ResearchProgram(
             program_ref=f"academic-demo-{self.installation}",
             approval_ref=self.reference,
@@ -141,14 +147,18 @@ class DemoSettings(Contract):
             quotation_policy=QUOTATION_POLICY if self.india_quotation_pilot else None,
             program=program,
             token_capacity=ResearchTokenCapacity(
-                version="research-capacity-v0.2",
+                version=ACADEMIC_DEMO_CORRECTION_PROFILE
+                if correction
+                else "research-capacity-v0.2",
                 program_ref=program.program_ref,
                 program_fingerprint=fingerprint(program.model_dump(mode="json")),
                 approval_ref=self.reference + ":" + self.capacity_profile,
                 expires_at=program.expires_at,
-                max_total_tokens=program.limits.max_total_tokens,
+                max_total_tokens=ACADEMIC_DEMO_CORRECTION_LIMITS["max_total_tokens"]
+                if correction
+                else program.limits.max_total_tokens,
                 output_capacity_policy=attention_capacity()
-                if self.capacity_profile == CAPACITY_PROFILE
+                if correction or self.capacity_profile == CAPACITY_PROFILE
                 else cloud_capacity(),
                 tool_allocation=ResearchToolAllocation(initial_tool_calls=4, recovery_tool_calls=2),
             )
@@ -338,6 +348,7 @@ async def setup(
     witness: Path = WITNESS,
     *,
     upgrade_limits: bool = False,
+    enable_research_correction: bool = False,
     enable_web_discovery: bool = False,
     snapshot_library: SnapshotChoice | None = None,
     india_quotation_pilot: bool = False,
@@ -349,7 +360,7 @@ async def setup(
         installation=instance,
         created_at=datetime.now(UTC),
         budget_usd=budget_usd,
-        capacity_profile=CAPACITY_PROFILE,
+        capacity_profile=ACADEMIC_DEMO_CORRECTION_PROFILE,
         snapshot_library=snapshot_library or DEFAULT_SNAPSHOT_CHOICE,
         web_discovery="shared-exa-v1",
     )
@@ -371,14 +382,22 @@ async def setup(
         if enable_web_discovery and settings.web_discovery is None:
             await upgrade_discovery(database, settings, root, witness)
             return
-        if upgrade_limits and settings.capacity_profile != CAPACITY_PROFILE:
-            await upgrade_capacity(database, settings, root, witness)
+        if (
+            enable_research_correction
+            and settings.capacity_profile != ACADEMIC_DEMO_CORRECTION_PROFILE
+        ):
+            await upgrade_capacity(
+                database, settings, root, witness, ACADEMIC_DEMO_CORRECTION_PROFILE
+            )
+            return
+        if upgrade_limits and settings.capacity_profile in {"base-v1", "pib-dev-20261114"}:
+            await upgrade_capacity(database, settings, root, witness, CAPACITY_PROFILE)
             return
         print("Academic demo retained state verified; no settings or allowances changed.")
         return
     if any(root.iterdir()) or any(witness.iterdir()):
         raise ValueError("Partial demo authority; preserve both volumes, never reinitialize")
-    if upgrade_limits or enable_web_discovery:
+    if upgrade_limits or enable_research_correction or enable_web_discovery:
         raise ValueError("Limits amendment requires an already initialized demo")
     await require_empty(database)
     from pib.bootstrap.demo_snapshots import approved_libraries, prepare_replay_policy
@@ -560,6 +579,7 @@ async def upgrade_capacity(
     settings: DemoSettings,
     root: Path,
     witness: Path,
+    profile: DemoCapacityProfile,
 ) -> None:
     """Explicit owner-authorized future-admission change, never startup repair.
 
@@ -568,7 +588,7 @@ async def upgrade_capacity(
     A crash leaves a marker that prevents startup; no automatic repair/retry.
     """
     await require_idle(database)
-    updated = settings.model_copy(update={"capacity_profile": CAPACITY_PROFILE})
+    updated = settings.model_copy(update={"capacity_profile": profile})
     configuration = updated.configuration()
     previous = settings.configuration()
     if (
@@ -584,7 +604,7 @@ async def upgrade_capacity(
             "to": fingerprint(updated.model_dump(mode="json")),
         },
     )
-    archive = root / ("limits-before-" + CAPACITY_PROFILE)
+    archive = root / ("limits-before-" + profile)
     directory(archive)
     for name in ("settings.json", "research.json", "ready.json"):
         write_new(archive / name, (root / name).read_bytes())
@@ -751,6 +771,11 @@ def main() -> None:
         action="store_true",
         help="Explicit local operator amendment; never resets or funds an installation",
     )
+    operations.add_argument(
+        "--enable-research-correction",
+        action="store_true",
+        help="Explicit retained Academic Demo correction and run-capacity amendment",
+    )
     operations.add_argument("--select-release", help="Select within the installed engineering pair")
     operations.add_argument(
         "--enable-web-discovery",
@@ -792,6 +817,7 @@ def main() -> None:
                     args.installation,
                     args.budget_usd,
                     upgrade_limits=args.upgrade_limits,
+                    enable_research_correction=args.enable_research_correction,
                     enable_web_discovery=args.enable_web_discovery,
                     snapshot_library=args.snapshot_library,
                     india_quotation_pilot=args.india_quotation_pilot,

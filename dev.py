@@ -133,6 +133,7 @@ def parser() -> argparse.ArgumentParser:
         "knowledge-preflight",
         "restart-app",
         "enable-web-discovery",
+        "enable-research-correction",
     ):
         commands.add_parser(name)
     selection = commands.add_parser("select-snapshot-release", help="Idle engineering demo only")
@@ -786,10 +787,10 @@ def prepare_demo_update(state: dict) -> None:
     )
 
 
-def enable_web_discovery(state: dict) -> None:
+def amend_demo(state: dict, option: str, label: str) -> None:
     """Explicit retained-demo amendment; caller holds the installation lock."""
     if not state.get("demo") or state["providers"] != "live":
-        raise Rejected("Web discovery requires an existing live-provider Academic Demo.")
+        raise Rejected(f"{label} requires an existing live-provider Academic Demo.")
     prepare_demo_update(state)
     compose(
         state,
@@ -802,7 +803,7 @@ def enable_web_discovery(state: dict) -> None:
         state["owner"],
         "--budget-usd",
         str(state["demo_budget_usd"]),
-        "--enable-web-discovery",
+        option,
     )
     compose(
         state,
@@ -816,6 +817,14 @@ def enable_web_discovery(state: dict) -> None:
         "pii-runtime",
         "web",
     )
+
+
+def enable_web_discovery(state: dict) -> None:
+    amend_demo(state, "--enable-web-discovery", "Web discovery")
+
+
+def enable_research_correction(state: dict) -> None:
+    amend_demo(state, "--enable-research-correction", "Research correction")
 
 
 def select_snapshot_release(state: dict, args: argparse.Namespace) -> None:
@@ -1010,6 +1019,7 @@ def main() -> int:
                 "knowledge-preflight",
                 "restart-app",
                 "enable-web-discovery",
+                "enable-research-correction",
                 "select-snapshot-release",
             ):
                 stack.enter_context(installation_lock())
@@ -1037,6 +1047,8 @@ def main() -> int:
                     select_snapshot_release(state, args)
                 elif args.command == "enable-web-discovery":
                     enable_web_discovery(state)
+                elif args.command == "enable-research-correction":
+                    enable_research_correction(state)
                 elif args.command == "restart-app":
                     environment(state, require_iam=True)
                     compose(

@@ -86,9 +86,35 @@ installation; it does not change the checkout from which it was invoked.
 
 The current local capacity profile gives Attention/planning 240,000 input bytes.
 Existing installations retain their recorded profile during ordinary startup and
-`update`; owner-authorized amendments use the stopped/idle root operator
-`demo-setup --upgrade-limits` procedure. No funding or historical run limits change.
+`update`. The stopped/idle `demo-setup --upgrade-limits` procedure remains available
+for the earlier planning-only amendment.
 [Profiles and amendment safeguards](../implementation/demo-attention-capacity-2026-11-18.md).
+
+### Research correction
+
+Fresh Academic Demo installations save `academic-demo-correction-v0.1`. It
+enables the existing privacy-screened retained-evidence correction for eligible new
+Research runs, with USD 12, 5 million cumulative tokens, 60 model calls and 50 steps
+per run. The configured installation-wide shared allowance still applies.
+
+For a retained installation, update and start it on a revision that supports this
+profile. Run the following command with the same `--directory` as setup. Developer
+checkouts use `dev.py enable-research-correction`.
+
+```powershell
+py -3.11 .\pib-local.py enable-research-correction
+```
+
+```sh
+python3.11 ./pib-local.py enable-research-correction
+```
+
+The operator command stops serving and checks that work and accounting have
+settled. It archives the preceding settings, Research configuration and
+readiness receipt, then resumes serving on the saved profile. Restart and
+redeployment reuse those records and the matching volumes. Completed runs keep
+their original limits and review history. An interrupted amendment blocks
+startup for operator inspection. [Correction contract](../contracts/research-correction-privacy-v0.1.md#academic-demo-profile).
 
 The default installation directory is `~/pib-demo` (`%USERPROFILE%\pib-demo`
 on Windows), with its managed checkout under `source/`. The command:

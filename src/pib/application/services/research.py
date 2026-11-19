@@ -782,6 +782,22 @@ class ResearchApplicationService:
                             }
             if diagnostics:
                 view["events"] = list(await self.sessions.events(principal, run_ref))
+                correction_admission = next(
+                    (
+                        event
+                        for event in view["events"]
+                        if event.get("kind") == "research.correction.admission"
+                    ),
+                    None,
+                )
+                if correction_admission is not None:
+                    reason = correction_admission["data"]["reason"]
+                    if reason == "PRIVACY_WRAPPER_CAPACITY_UNKNOWN":
+                        snapshot = launch.start.input.get("research_capabilities")
+                        pins = snapshot.get("versions") if isinstance(snapshot, dict) else None
+                        if not isinstance(pins, dict) or "research-correction-privacy" not in pins:
+                            reason = "PRIVACY_CORRECTION_NOT_ADMITTED"
+                    view["correction_admission_reason"] = reason
                 if self.final_briefs is not None:
                     view["composition"] = await self.final_briefs.composition(principal, run_ref)
                 if self.briefs is not None:

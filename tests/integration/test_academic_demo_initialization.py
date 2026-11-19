@@ -21,6 +21,7 @@ from pib.bootstrap.demo_setup import (
     validate_serving,
 )
 from pib.bootstrap.developer_auth import LocalIdentity
+from pib.persistence.research_execution import ACADEMIC_DEMO_CORRECTION_PROFILE
 from pib.runtime.policy import fingerprint
 
 DSN = os.environ.get("PIB_TEST_POSTGRES_DSN")
@@ -54,6 +55,9 @@ def test_one_time_initialization_preserves_settings_usage_and_missing_authority(
         await setup(database, instance, root=root, witness=witness)
         settings = (root / "settings.json").read_bytes()
         config = (root / "research.json").read_bytes()
+        fresh = DemoSettings.model_validate_json(settings)
+        assert fresh.capacity_profile == ACADEMIC_DEMO_CORRECTION_PROFILE
+        assert fresh.configuration().effective_limits.max_cost_usd == 12
         actor = LocalIdentity(instance, email_mode=True).email_principal("alice@example.test")
         controls = PostgresOperatorProviderControls(database)
         # User preferences are retained, not compared with/replaced by demo defaults.
@@ -158,9 +162,12 @@ def legacy_installation(root, profile="base-v1"):
     return legacy
 
 
-@pytest.mark.parametrize("profile", ["base-v1", "pib-dev-20261114"])
+@pytest.mark.parametrize(
+    "profile,correction",
+    [("base-v1", False), ("pib-dev-20261114", False), (CAPACITY_PROFILE, True)],
+)
 def test_explicit_capacity_upgrade_preserves_funding_witness_and_prior_configuration(
-    database, tmp_path, profile
+    database, tmp_path, profile, correction
 ):
     root, witness = tmp_path / "demo", tmp_path / "witness"
     root.mkdir()
@@ -189,9 +196,11 @@ def test_explicit_capacity_upgrade_preserves_funding_witness_and_prior_configura
         external = {p.name: p.read_bytes() for p in witness.iterdir() if p.is_file()}
         async with database.transaction() as cx:
             programmes = await (await cx.execute("SELECT * FROM pii.research_programs")).fetchall()
-        await setup(database, instance, root=root, witness=witness, upgrade_limits=True)
+        option = {"enable_research_correction": True} if correction else {"upgrade_limits": True}
+        await setup(database, instance, root=root, witness=witness, **option)
         updated = DemoSettings.model_validate_json((root / "settings.json").read_text())
-        assert updated.capacity_profile == CAPACITY_PROFILE
+        target = ACADEMIC_DEMO_CORRECTION_PROFILE if correction else CAPACITY_PROFILE
+        assert updated.capacity_profile == target
         assert updated.created_at == legacy.created_at and updated.budget_usd == legacy.budget_usd
         assert updated.configuration().program == legacy.configuration().program
         assert (
@@ -205,9 +214,7 @@ def test_explicit_capacity_upgrade_preserves_funding_witness_and_prior_configura
         for name in ("accounting/model-ledger.json", "knowledge/authority.json"):
             assert (root / name).read_bytes() == originals[name]
         for name in ("settings.json", "research.json", "ready.json"):
-            assert (root / ("limits-before-" + CAPACITY_PROFILE) / name).read_bytes() == originals[
-                name
-            ]
+            assert (root / ("limits-before-" + target) / name).read_bytes() == originals[name]
         assert (prior_archive / "preserved.txt").read_text() == "Earlier amendment evidence"
         assert external == {p.name: p.read_bytes() for p in witness.iterdir() if p.is_file()}
         async with database.transaction() as cx:
@@ -216,6 +223,8 @@ def test_explicit_capacity_upgrade_preserves_funding_witness_and_prior_configura
                 == await (await cx.execute("SELECT * FROM pii.research_programs")).fetchall()
             )
         retained = (root / "research.json").read_bytes()
+        await setup(database, instance, root=root, witness=witness, **option)
+        # The earlier planning amendment cannot downgrade the correction profile.
         await setup(database, instance, root=root, witness=witness, upgrade_limits=True)
         assert (root / "research.json").read_bytes() == retained
         await setup(database, instance, root=root, witness=witness)

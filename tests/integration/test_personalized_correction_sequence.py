@@ -2,6 +2,7 @@
 
 import json
 import os
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -14,12 +15,15 @@ from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
 from pib.application.knowledge_capability import AuthorizedKnowledgeCapability, TrackingTaskScope
 from pib.application.personalization import AuthorizedPersonalization
 from pib.application.user_understanding import UserUnderstandingService
+from pib.bootstrap.demo_setup import DemoSettings
+from pib.bootstrap.research import configured_research_capabilities
 from pib.bootstrap.research_execution import research_versions
 from pib.core.errors import ErrorCategory
 from pib.core.research import ResearchPublication
 from pib.identity.models import Principal
 from pib.model.capacity import OperationCapacity, OutputCapacityPolicy
 from pib.model.models import ModelResponse, ModelUsage
+from pib.persistence.research_execution import ACADEMIC_DEMO_CORRECTION_PROFILE
 from pib.runtime.policy import fail, fingerprint
 from tests.capability_support import set_capabilities
 from tests.integration.test_feedback_learning import Authority
@@ -73,6 +77,7 @@ async def fixture(
     privacy_mode="permit",
     budget_path=None,
     attention=False,
+    demo_config=None,
 ):
     owner = Principal(user_id="runtime-test:" + uuid4().hex)
     semantic_payload = None
@@ -118,15 +123,32 @@ async def fixture(
     )
     if resource == "programme":
         program = program.model_copy(update={"approved_budget_usd": 1.5, "uat_reserve_usd": 0.5})
-    if attention:
+    if demo_config is not None:
+        program = demo_config.program
+        limits = demo_config.effective_limits
+        policy = limits.output_capacity_policy
+        research.token_capacity = demo_config.token_capacity
+        research.sessions.token_capacity = demo_config.token_capacity
+        research.research_capabilities = configured_research_capabilities(demo_config)
+    elif attention:
         program = program.model_copy(update={"attention_approval_ref": "UNPAID_ATTENTION_FIXTURE"})
     versions = research_versions(program)
+    if demo_config is not None:
+        versions = versions.model_copy(
+            update={
+                "capability_versions": {
+                    **versions.capability_versions,
+                    "research-tool-allocation": demo_config.token_capacity.tool_allocation.version,
+                }
+            }
+        )
     versions = versions.model_copy(
         update={
             "capability_versions": {
                 key: value
                 for key, value in versions.capability_versions.items()
-                if key
+                if demo_config is not None
+                or key
                 not in {
                     "research-reference-repair",
                     "research-review-audit-repair",
@@ -149,7 +171,13 @@ async def fixture(
             json.dump(
                 {
                     "approval_ref": "UNPAID_FIXTURE_ONLY",
-                    "max_usd": 1.0 if resource == "funded-cost" else limits.max_cost_usd,
+                    "max_usd": (
+                        1.0
+                        if resource == "funded-cost"
+                        else program.approved_budget_usd
+                        if demo_config is not None
+                        else limits.max_cost_usd
+                    ),
                     "max_calls": 15 if resource == "funded-calls" else limits.max_model_calls,
                     "single_attempt_per_operation": True,
                     "calls": [],
@@ -165,11 +193,14 @@ async def fixture(
             output_capacity_policy=policy,
         )
         execution.model.require_single_attempt = True
-    execution.composition_attempts = 1
+    if demo_config is None:
+        execution.composition_attempts = 1
     if not dapr:
         research.orchestrator.runtime = service
     if privacy_pin:
         research.research_capabilities["versions"]["research-correction-privacy"] = "v0.1"
+    else:
+        research.research_capabilities["versions"].pop("research-correction-privacy", None)
     await install(app, program)
     await set_capabilities(
         app.database,
@@ -317,6 +348,72 @@ def test_personalized_retained_correction_has_funded_privacy_and_fresh_review():
     run(exercise())
 
 
+@pytest.mark.parametrize("resource", [None, "funded-cost", "opaque", "legacy"])
+def test_demo_profile_keeps_correction_bounded_under_the_shared_allowance(
+    tmp_path, monkeypatch, resource
+):
+    for key, value in {
+        "PIB_DEV_LAUNCHER": "1",
+        "PIB_ACADEMIC_DEMO": "1",
+        "PIB_DEV_AUTH": "simulated_email",
+        "PIB_DEPLOYMENT_ENVIRONMENT": "DEV",
+    }.items():
+        monkeypatch.setenv(key, value)
+    for key in ("PIB_CLOUD_LIVE", "PIB_CLOUD_WORKLOAD", "PIB_BROWSER_ORIGIN"):
+        monkeypatch.delenv(key, raising=False)
+    demo = DemoSettings(
+        installation=uuid4().hex,
+        created_at=datetime.now(UTC),
+        capacity_profile=ACADEMIC_DEMO_CORRECTION_PROFILE,
+    ).configuration()
+
+    async def exercise():
+        app, research, service, owner, launch, _ = await fixture(
+            demo_config=demo,
+            budget_path=tmp_path / "funded.json",
+            resource=resource,
+            privacy_pin=resource != "legacy",
+            attention=resource is None,
+        )
+        assert launch.start.limits == demo.effective_limits
+        final = await drive(service, owner, launch)
+        assert final.snapshot.status == "COMPLETED", final.snapshot.error
+        completion = await research.sessions.completion(owner, launch.admission.run_ref)
+        events = await research.sessions.events(owner, launch.admission.run_ref)
+        admission = next(e["data"] for e in events if e["kind"] == "research.correction.admission")
+        async with app.database.transaction() as cx:
+            rows = await (
+                await cx.execute(
+                    "SELECT record FROM pii.operations WHERE run_id=%s",
+                    (launch.start.agent_run_id,),
+                )
+            ).fetchall()
+        children = [r for r in rows if r["record"]["attribution"].get("model_parent")]
+        if resource is None:
+            assert admission["reason"] == "ADMITTED"
+            assert admission["maximum_new_tools"] == 0
+            assert admission["envelope"]["tail_model_calls"] == 20
+            assert final.working_state["review_attempts"] == 1
+            assert completion.disposition != "WITHHELD" and children
+            assert completion.review.assessment_ref != admission["original_review_ref"]
+            assert final.snapshot.usage.reserved_cost_usd == 0
+            financial = await research.sessions.financial_status(owner, launch.admission.run_ref)
+            assert financial.exact_settlement_complete
+        else:
+            assert (
+                admission["reason"]
+                == {
+                    "funded-cost": "CORRECTION_SEQUENCE_FUNDED_COST",
+                    "opaque": "PRIVACY_WRAPPER_TOPOLOGY_UNSUPPORTED",
+                    "legacy": "PRIVACY_CORRECTION_NOT_ADMITTED",
+                }[resource]
+            )
+            assert completion.disposition == "WITHHELD" and not children
+            assert not final.working_state.get("correction_feedback")
+
+    run(exercise())
+
+
 @pytest.mark.parametrize(
     "resource",
     [
@@ -368,6 +465,12 @@ def test_full_personalized_tail_refuses_insufficient_or_unknown_resources(resour
         assert admission["data"]["reason"] != "ADMITTED"
         if resource in {"legacy", "opaque"}:
             assert admission["data"]["reason"] == "PRIVACY_WRAPPER_CAPACITY_UNKNOWN"
+        if resource == "legacy":
+            diagnostics = await research.read(
+                owner, launch.admission.tracking_ref, launch.admission.run_ref, diagnostics=True
+            )
+            assert diagnostics["correction_admission_reason"] == "PRIVACY_CORRECTION_NOT_ADMITTED"
+            assert admission in diagnostics["events"]
         assert not any(
             r.operation_ref.endswith(":post-response:1")
             for r in service.execution.model.privacy_calls
