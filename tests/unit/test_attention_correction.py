@@ -75,6 +75,7 @@ def test_one_correction_with_fresh_review_and_binding_veto(mode, calls, reason):
             revalidate=revalidate,
             now=lambda: context.assembled_at,
             correction=mode != "disabled",
+            commitment_authority=mode == "accept",
             correction_admission=admission,
             correction_event=event,
         )
@@ -92,6 +93,16 @@ def test_one_correction_with_fresh_review_and_binding_veto(mode, calls, reason):
         rereview = json.loads(model.calls[3].input_json)
         assert rereview["full_context"] == correction["full_context"]
         assert "independent_review" not in rereview
+        assert (
+            model.calls[0].output_schema_version
+            == model.calls[2].output_schema_version
+            == ("attention-v0.1-commitment-authority-v0.1")
+        )
+        assert (
+            model.calls[1].prompt_version
+            == model.calls[3].prompt_version
+            == ("attention-review-v0.3-commitment-authority-v0.1")
+        )
         assert len(checks) == 6
     else:
         with pytest.raises((ValueError, PortError)):

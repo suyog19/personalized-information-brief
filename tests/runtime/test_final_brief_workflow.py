@@ -398,6 +398,22 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                     "The result describes a July 2026 test, not a new October event."
                     in detail["content"]["limitations"]
                 )
+                retained = await research.sessions.launch(principal, ref)
+                async with app.database.transaction() as cx:
+                    rows = await (
+                        await cx.execute(
+                            "SELECT operation_ref,record->'attribution' AS attribution "
+                            "FROM pii.operations WHERE run_id=%s AND operation_ref LIKE %s",
+                            (retained.start.agent_run_id, "atd_%"),
+                        )
+                    ).fetchall()
+                operations = {r["operation_ref"].rsplit(":", 1)[-1]: r["attribution"] for r in rows}
+                assert set(operations) == {"propose", "review"}
+                suffix = "-commitment-authority-v0.1" if selected_writing else ""
+                assert operations["propose"]["schema_version"] == "attention-v0.3" + suffix
+                assert operations["propose"]["prompt_version"] == "attention-proposal-v0.8" + suffix
+                assert operations["review"]["schema_version"] == "attention-review-v0.3"
+                assert operations["review"]["prompt_version"] == "attention-review-v0.7" + suffix
             if mode in {
                 "attention",
                 "attention-world",

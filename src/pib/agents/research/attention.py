@@ -3,7 +3,9 @@
 import json
 from collections.abc import Awaitable, Callable
 from datetime import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
+
+from pydantic import Field
 
 from pib.core.attention import (
     ATTENTION_REVIEW_VERSION,
@@ -19,6 +21,7 @@ from pib.core.attention import (
     AttentionReviewV02,
     AttentionReviewV03,
     AttentionReviewV04,
+    CommitmentResolution,
     attention_basis_refs,
     attention_refs,
     candidate_ref,
@@ -41,6 +44,48 @@ if TYPE_CHECKING:
 
 ATTENTION_PROMPT_VERSION = "attention-proposal-v0.3"
 ATTENTION_REVIEW_PROMPT_VERSION = "attention-review-v0.3"
+COMMITMENT_AUTHORITY_CAPABILITY = "attention-commitment-authority"
+COMMITMENT_AUTHORITY_VERSION = "v0.1"
+COMMITMENT_AUTHORITY_SUFFIX = "-commitment-authority-" + COMMITMENT_AUTHORITY_VERSION
+
+COMMITMENT_AUTHORITY_GUIDANCE = """
+Reconsider each outstanding commitment with RECONSIDER and a bounded future time.
+Use replacement_candidate_ref only when the candidate belongs to the same information
+need and continues the same obligation. Keep the obligation outstanding until actual
+publication establishes fulfilment. Cancellation and supersession belong to the
+application. Independently reviewing this proposal requires checking continuity,
+coverage, and timing for every outstanding commitment.
+"""
+
+
+class CommitmentReconsideration(CommitmentResolution):
+    action: Literal["RECONSIDER"]
+
+
+class AttentionReconsiderationProposal(AttentionProposal):
+    commitments: tuple[CommitmentReconsideration, ...] = Field(max_length=20)
+
+
+class AttentionReconsiderationProposalV02(AttentionProposalV02):
+    commitments: tuple[CommitmentReconsideration, ...] = Field(max_length=20)
+
+
+class AttentionReconsiderationProposalV03(AttentionProposalV03):
+    commitments: tuple[CommitmentReconsideration, ...] = Field(max_length=20)
+
+
+class AttentionReconsiderationProposalV04(AttentionProposalV04):
+    commitments: tuple[CommitmentReconsideration, ...] = Field(max_length=20)
+
+
+# Only the provider output contract narrows. The existing decision reader parses
+# the validated proposal under its original receipt version.
+RECONSIDERATION_PROPOSALS: dict[type[AttentionProposal], type[AttentionProposal]] = {
+    AttentionProposal: AttentionReconsiderationProposal,
+    AttentionProposalV02: AttentionReconsiderationProposalV02,
+    AttentionProposalV03: AttentionReconsiderationProposalV03,
+    AttentionProposalV04: AttentionReconsiderationProposalV04,
+}
 
 HISTORY_GUIDANCE = """
 attention-history-v0.1: historical_context is authorized, attributed past context,
@@ -429,6 +474,7 @@ async def assess_attention(
     requirement_semantics: bool = False,
     obligation_consistency: bool = False,
     reference_ownership: bool = False,
+    commitment_authority: bool = False,
     specialization: "SpecializationSession | None" = None,
     correction: bool = False,
     correction_admission: Callable[[], Awaitable[None]] | None = None,
@@ -473,6 +519,8 @@ async def assess_attention(
         if qualifications
         else AttentionProposal
     )
+    if commitment_authority:
+        proposal_type = RECONSIDERATION_PROPOSALS[proposal_type]
     review_type = (
         AttentionReviewV04
         if semantic_meaning
@@ -557,6 +605,16 @@ async def assess_attention(
             5000 if qualifications or semantic_meaning else 4096, max_output_tokens
         ),
     )
+    if commitment_authority:
+        proposal_request = proposal_request.model_copy(
+            update={
+                "instructions": proposal_request.instructions + COMMITMENT_AUTHORITY_GUIDANCE,
+                "prompt_version": proposal_request.prompt_version + COMMITMENT_AUTHORITY_SUFFIX,
+                "output_schema_version": (
+                    proposal_request.output_schema_version + COMMITMENT_AUTHORITY_SUFFIX
+                ),
+            }
+        )
     proposed = await proposal_model.generate(proposal_request, proposal_type)
     await revalidate()
     proposal = proposal_type.model_validate(proposed.output)
@@ -636,6 +694,13 @@ async def assess_attention(
         else ATTENTION_REVIEW_VERSION,
         max_output_tokens=min(3500, max_output_tokens),
     )
+    if commitment_authority:
+        review_request = review_request.model_copy(
+            update={
+                "instructions": review_request.instructions + COMMITMENT_AUTHORITY_GUIDANCE,
+                "prompt_version": review_request.prompt_version + COMMITMENT_AUTHORITY_SUFFIX,
+            }
+        )
     reviewed = await review_model.generate(review_request, review_type)
     await revalidate()
     review = review_type.model_validate(reviewed.output)
