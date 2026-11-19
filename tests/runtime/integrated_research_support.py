@@ -403,6 +403,24 @@ class ResearchModel(TestModel):
                     "summary": "Find sources",
                     "query": "synthetic public research",
                 }
+            elif self.mode == "inspection-denial-guard" and not value["observations"]:
+                denials = value["inspection_denials"]
+                declined = any(
+                    h["action_ref"].endswith(":inspection-guard") for h in value["history"]
+                )
+                if len(value["history"]) > 1:
+                    assert denials == [
+                        {"candidate_index": 1, "scope": "PRE_WINDOW", "recheck_available": False}
+                    ]
+                output = {
+                    "action": "inspect",
+                    "skill": "inspection",
+                    "summary": "Inspect a different page" if denials else "Read an original page",
+                    "url": "https://source.example/measurement"
+                    if declined
+                    else "https://source.example/blocked",
+                    "offset": 50 if denials and not declined else 0,
+                }
             elif not value["observations"] and self.mode != "inconclusive":
                 output = {
                     "action": "inspect",
@@ -871,11 +889,34 @@ class RightsTools:
                     )
                     if self.mode.startswith("isolation-")
                     else ()
+                )
+                + (
+                    (
+                        {
+                            "url": "https://source.example/blocked",
+                            "title": "Blocked source",
+                            "source_rights_eligible": True,
+                        },
+                    )
+                    if self.mode == "inspection-denial-guard"
+                    else ()
                 ),
                 rights_ref="synthetic-discovery",
                 retention_until=datetime.now(UTC) + timedelta(days=1),
             )
             return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0.007)
+        if self.mode == "inspection-denial-guard" and request.arguments["url"] == (
+            "https://source.example/blocked"
+        ):
+            assert request.arguments["denial_scope_version"] == "v0.1"
+            assert request.arguments["offset"] == 0
+            result = InspectionResult(
+                status="DENIED",
+                reason="Robots policy unavailable for the fixture",
+                failure_category="DENIED",
+                denial_scope="PRE_WINDOW",
+            )
+            return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0)
         excerpt = "Measured result 42."
         source_url = "https://source.example/measurement"
         if self.mode.startswith("isolation-") and request.arguments.get("url") == (
@@ -1179,6 +1220,10 @@ def application(
         final_briefs=PostgresFinalBriefs(database) if mode.startswith("brief-") else None,
     )
     execution.research_history = ResearchHistory(research, sessions)
+    if mode == "inspection-denial-guard":
+        from pib.application.research_capabilities import research_capability_snapshot
+
+        research.research_capabilities = research_capability_snapshot(inspection_denial_guard=True)
     if mode.startswith("isolation-") or mode in {
         "partial-gap-v2",
         "brief-reader",

@@ -10,6 +10,7 @@ from pib.agents.research.attention import (
     COMMITMENT_AUTHORITY_CAPABILITY,
     COMMITMENT_AUTHORITY_VERSION,
 )
+from pib.agents.research.inspection_denials import DENIAL_GUARD, DENIAL_GUARD_VERSION
 from pib.agents.research.skills import WORLD_SYNTHESIS_VERSION
 from pib.application.capabilities import CapabilitySettings
 from pib.core.errors import ErrorCategory
@@ -30,6 +31,7 @@ def research_capability_snapshot(
     source_rights_correction: bool = True,
     inspection_feedback: bool = True,
     inspection_feedback_version: Literal["v0.1", "v0.2"] = "v0.2",
+    inspection_denial_guard: bool = False,
     html_selection: bool = True,
     pdf_inspection: bool = True,
     checkpoint_references: bool = True,
@@ -73,6 +75,7 @@ def research_capability_snapshot(
                 if inspection_feedback
                 else {}
             ),
+            **({DENIAL_GUARD: DENIAL_GUARD_VERSION} if inspection_denial_guard else {}),
             **({"brief-source-rights-correction": "v0.1"} if source_rights_correction else {}),
             "attention": "v0.1",
             "brief-rendering": "v0.2",
@@ -121,6 +124,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             "brief-reader-composition",
             "brief-selected-writing",
             COMMITMENT_AUTHORITY_CAPABILITY,
+            DENIAL_GUARD,
         }
         & result.keys()
     ):
@@ -132,6 +136,15 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         # original durable pin. Absence must retain the root's v0.1 semantics.
         candidate = pinned
         pinned_versions = pinned.get("versions") if isinstance(pinned, dict) else None
+        if isinstance(pinned_versions, dict) and DENIAL_GUARD in pinned_versions:
+            if (
+                pinned_versions[DENIAL_GUARD] != DENIAL_GUARD_VERSION
+                or pinned_versions.get("research-inspection-feedback") != "v0.2"
+                or pinned_versions.get("research-source-access") != "v0.1"
+            ):
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+                )
         remedy = isinstance(pinned_versions, dict) and "research-review-remedy" in pinned_versions
         sequence = (
             isinstance(pinned_versions, dict) and "research-sequence-feasibility" in pinned_versions
@@ -247,6 +260,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             }
             candidate_versions.pop("brief-reader-composition", None)
             candidate_versions.pop("brief-selected-writing", None)
+            candidate_versions.pop(DENIAL_GUARD, None)
             if (
                 candidate_versions.pop(
                     COMMITMENT_AUTHORITY_CAPABILITY, COMMITMENT_AUTHORITY_VERSION
@@ -332,6 +346,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 in {
                     "research-source-access",
                     "research-inspection-feedback",
+                    DENIAL_GUARD,
                     "research-checkpoint-references",
                     "research-quote-source-span",
                     "research-evidence-isolation",
