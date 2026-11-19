@@ -69,7 +69,7 @@ export async function mockApi(page: Page, mock: Partial<Mock> = {}) {
 export function traceListing() {
   const t = (id: number, event: string, at: string, trace: string, extra: Record<string, unknown> = {}, prompt = 'research-v3') => ({ id, attempt: 1, trace_id: trace, runtime_run_ref: 'run_1', operation_ref: `op_${trace}`, prompt_version: prompt, event: { event, at, capture_status: 'COMPLETE', ...extra } })
   return {
-    items: [t(1, 'REQUEST', '2026-01-01T00:00:00Z', 'a', { provider: 'openai', model: 'synthetic-m' }), t(2, 'RESPONSE', '2026-01-01T00:00:03Z', 'a'),
+    items: [t(1, 'REQUEST', '2026-01-01T00:00:00Z', 'a', { provider: 'openai', model: 'synthetic-m' }), t(2, 'RESPONSE', '2026-01-01T00:00:03Z', 'a', { provider_usage: { input_tokens: 1200, output_tokens: 300 } }),
       t(3, 'REQUEST', '2026-01-01T00:00:04Z', 'b', { provider: 'openai', model: 'synthetic-m' }, 'independent-research-review-v1'), t(4, 'ACCOUNTED', '2026-01-01T00:00:05Z', 'a', { settled_accounting_usd: null })],
     next: '2026-01-01T00:00:05Z|4', settings: { enabled: true, version: 1 }, gaps: [], completeness: 'KNOWN_INDEX_ONLY', capture_failure_count: 0,
     totals: { provider_attempts: 40, known_settled_accounting_usd: 1.5, known_tariff_estimates_usd: 1.7, unknown_exposure_events: 2 },

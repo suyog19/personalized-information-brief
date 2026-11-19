@@ -7,7 +7,7 @@ export type Part = { label: string; numerator: number; denominator?: number; not
 export type Study = {
   id: string
   title: string
-  kind: 'EXECUTED' | 'PLANNED_NOT_EXECUTED' | 'SOURCE_INVENTORY'
+  kind: 'EXECUTED' | 'PLANNED_NOT_EXECUTED' | 'PARTIALLY_EXECUTED' | 'SOURCE_INVENTORY'
   dated: string
   population: string
   evaluator: string
@@ -56,16 +56,6 @@ export const STUDIES: Study[] = [
     source: { label: 'R25 product follow-ups', url: `${REPO}docs/product/product-reliability-and-personalization-followups-2026-11-03.md` }, course: 'T25',
   },
   {
-    id: 'personalization-pair', title: 'Personalization OFF versus ON — one controlled pair', kind: 'EXECUTED',
-    dated: 'Report dated 3 Nov 2026',
-    population: 'N = 1 nonrandomized, unreplicated pair (stateless A versus personalized B)',
-    evaluator: 'Independent blinded content review',
-    parts: [],
-    headline: 'No demonstrated personalization benefit; causal attribution inconclusive.',
-    caveat: 'Both outputs were published and the blinded review modestly preferred stateless A. Unequal correction paths, separate identities and one pair mean this neither shows benefit nor shows harm.',
-    source: { label: 'R25 product follow-ups', url: `${REPO}docs/product/product-reliability-and-personalization-followups-2026-11-03.md` }, course: 'T26',
-  },
-  {
     id: 't0-v2-sources', title: 'T0-v2 source release — admission and provenance review', kind: 'SOURCE_INVENTORY',
     dated: 'Reviewed November 2026',
     population: '18 licensed source records: 6 AI Engineering, 6 Python, 6 Cricket',
@@ -76,13 +66,13 @@ export const STUDIES: Study[] = [
     source: { label: 'R37 T0 completion report', url: `${REPO}docs/implementation/issue-194-t0-complete.md` }, course: 'T34 / T38',
   },
   {
-    id: 'personalization-staged-18', title: 'Staged 18-run personalization study', kind: 'PLANNED_NOT_EXECUTED',
-    dated: 'Protocol prepared; not run',
-    population: 'None — no runs were executed under this protocol',
-    evaluator: 'Not applicable',
+    id: 'personalization-staged-18', title: 'Staged 18-run personalization protocol — what was and was not executed', kind: 'PARTIALLY_EXECUTED',
+    dated: 'Protocol prepared 15 Nov 2026; Development work executed afterwards',
+    population: 'Stage A (2 runs) and Stage B (5 runs) executed, plus one explicitly authorized fresh beginner repetition: eight AI-engineering Development journeys. Six cross-domain Development journeys were authorized separately.',
+    evaluator: 'Independent agent assessment only (see the Personalization evidence section)',
     parts: [],
-    headline: 'Planned, not executed. There are no outcomes to report.',
-    caveat: 'The protocol and rubric exist, but no paid run was performed. Nothing here is a success, a failure or an improvement.',
-    source: { label: 'R27 study plan', url: `${REPO}evals/capstone-demo/personalization/part1-v0.1/README.md` }, course: 'T27',
+    headline: 'Partly executed as Development evidence. Stage C (up to 11 broader Validation runs), Attention/Part 2 and Holdout were not executed.',
+    caveat: 'The original study was not completed and no untouched Validation result exists. The six cross-domain question/profile tuples are now exposed through Development, so they cannot serve as an unseen Validation set. The protocol README still carries its pre-execution HOLD wording.',
+    source: { label: 'Issue #188 baseline report', url: `${REPO}docs/implementation/issue-188-personalization-baseline-2026-11-15.md` }, course: 'T27',
   },
 ]

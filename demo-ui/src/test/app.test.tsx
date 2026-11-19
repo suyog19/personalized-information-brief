@@ -83,6 +83,15 @@ describe('standalone demo UI', () => {
     expect(screen.queryByText(/fully (resolved|answered)/i)).toBeNull()
   })
 
+  it('sources tab shows citation-link integrity from the authorized brief, keeping the unresolved reference visible', async () => {
+    saved({ run: run(), briefs: true }); open(`/r/${TRK}?tab=sources`)
+    await signIn()
+    const panel = await screen.findByLabelText('Citation-link integrity')
+    expect(within(panel).getByText('Findings with a citation reference').nextSibling).toHaveTextContent('1 of 1')
+    expect(within(panel).getByText('Unresolved references').nextSibling).toHaveTextContent('1')
+    expect(within(panel).getByText(/not semantic|does not show that the source supports the claim/)).toBeInTheDocument()
+  })
+
   it('withheld research shows the reason and NO published answer', async () => {
     saved({ run: run({ publication: { eligible: false, disposition: 'WITHHELD', reason: 'Material veto reason' }, final_brief_status: undefined }) }); open(`/r/${TRK}`)
     await signIn()
