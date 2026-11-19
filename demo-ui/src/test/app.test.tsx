@@ -317,7 +317,7 @@ describe('standalone demo UI', () => {
   })
 
   it('a published run still says "Supported findings"', async () => {
-    const w = run(); saved({ run: { ...w, events: [], evaluation: null }, bench: w }); open(`/r/${TRK}?tab=analysis`)
+    const w = run({ events: [{ sequence: 5, event_ref: 'p', occurred_at: '2026-01-01T00:00:00Z', actor: 'publication', kind: 'brief.publication.completed', summary: 's', data: {} }] }); saved({ run: { ...w, events: [], evaluation: null }, bench: w }); open(`/r/${TRK}?tab=analysis`)
     await signIn()
     expect(await screen.findByText('Supported findings')).toBeInTheDocument()
     expect(screen.queryByText('Findings proposed by the research agent')).toBeNull()

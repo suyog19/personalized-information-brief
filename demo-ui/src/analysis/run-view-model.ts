@@ -146,7 +146,11 @@ export function disposition(run: ResearchView | null | undefined): Disposition {
   if (run.status === 'CANCELLED') return 'CANCELLED'
   if (run.status === 'FAILED') return run.publication_stopped_at === 'ATTENTION' ? 'COMPLETED_UNPUBLISHED' : 'FAILED'
   if (run.final_brief_status === 'WITHHELD') return 'FINAL_WITHHELD'
-  const published = run.publication.eligible && run.publication.disposition === 'PUBLISHED'
+  // Eligibility is not publication: a final brief must be PUBLISHED, and when events are visible the recorded
+  // brief.publication.completed event must exist (same rule as the Publication stage). Reduced views have no events.
+  const finalPublished = run.final_brief_status === 'PUBLISHED'
+    && (run.events.length === 0 || run.events.some(e => e.kind === 'brief.publication.completed'))
+  const published = finalPublished && run.publication.eligible && run.publication.disposition === 'PUBLISHED'
     && run.knowledge_commit !== 'CONFLICT' && run.knowledge_commit !== 'WITHHELD'
   if (!published) return run.publication.disposition === 'WITHHELD' ? 'RESEARCH_WITHHELD' : 'COMPLETED_UNPUBLISHED'
   if (!run.outcome || !run.briefing) return 'BRIEFING_UNAVAILABLE'

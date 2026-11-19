@@ -6,6 +6,7 @@ import { safeSourceUrl, num, usd, sentence } from './formatters'
 import { STUDIES } from './historical-study-metadata'
 import { run, trace } from '../test/fixtures'
 
+const PUBLISHED_EVENT = { sequence: 5, event_ref: 'p', occurred_at: '2026-01-01T00:00:00Z', actor: 'publication', kind: 'brief.publication.completed', summary: 's', data: {} }
 const status = (r: ReturnType<typeof run>, id: string) => deriveStages(r).find(s => s.id === id)!
 
 describe('run stages', () => {
@@ -124,9 +125,23 @@ describe('run stages', () => {
     })
   })
   it('classifies PARTIAL as qualified, never as sufficient', () => {
-    const r = run({ outcome: { ...run().outcome!, assessment: 'PARTIAL', unmet_requirements: ['x'] } })
+    const r = run({ outcome: { ...run().outcome!, assessment: 'PARTIAL', unmet_requirements: ['x'] }, events: [PUBLISHED_EVENT] })
     expect(disposition(r)).toBe('PUBLISHED_PARTIAL')
     expect(qualifiers(r).join(' ')).toMatch(/PARTIAL/)
+  })
+  it('overall disposition agrees with the Publication stage (eligibility is not publication)', () => {
+    const stage = (r: ReturnType<typeof run>) => status(r, 'publication').status
+    const eligibleNotComposed = run({ composition: null, final_brief_status: 'NOT_COMPOSED' })
+    expect(disposition(eligibleNotComposed)).toBe('COMPLETED_UNPUBLISHED'); expect(stage(eligibleNotComposed)).toBe('NOT_REACHED')
+    const finalWithheld = run({ final_brief_status: 'WITHHELD' })
+    expect(disposition(finalWithheld)).toBe('FINAL_WITHHELD'); expect(stage(finalWithheld)).toBe('WITHHELD')
+    const withEv = run({ events: [PUBLISHED_EVENT] })
+    expect(disposition(withEv)).toBe('PUBLISHED_SUFFICIENT'); expect(stage(withEv)).toBe('COMPLETED')
+    expect(disposition(run({ events: [{ ...PUBLISHED_EVENT, kind: 'other' }] }))).toBe('COMPLETED_UNPUBLISHED');
+    // reduced owner view (no events): the published receipt is authoritative, as in the stage
+    expect(disposition(run({ events: [] }))).toBe('PUBLISHED_SUFFICIENT')
+    expect(disposition(run({ events: [], final_brief_status: undefined }))).toBe('COMPLETED_UNPUBLISHED')
+    for (const st of ['FAILED', 'CANCELLED', 'REVOKED', 'SUPERSEDED'] as const) expect(disposition(run({ status: st, events: [PUBLISHED_EVENT] }))).toBe(st === 'FAILED' ? 'FAILED' : st)
   })
   it('a prior published brief state cannot make superseded/revoked/cancelled look published', () => {
     for (const s of ['SUPERSEDED', 'REVOKED', 'CANCELLED'] as const) expect(disposition(run({ status: s }))).toBe(s)
