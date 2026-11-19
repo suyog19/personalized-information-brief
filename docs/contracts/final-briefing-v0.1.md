@@ -365,3 +365,79 @@ is recorded atomically with final storage through existing research events. Prio
 pinned behavior and immutable historical runs are preserved. This does not extend
 the quarantined semantic-meaning rendering contract or authorize a live run.
 [Candidate verification and limits](../quality/reports/composer-publication-recovery-20261026.md).
+
+## Source-bound quotations for #242
+
+Apply a single quotation policy to all eligible public sources. A displayed quote
+must consist of the exact inspected passage needed to answer the accepted request,
+with its citation adjacent. Preserve code indentation and material conditions.
+For an exact-source request, disclose an unavailable quote as an unmet requirement.
+The brief may provide a clearly labeled illustration if the request allows it.
+
+Release requires a recorded basis for displaying the specific passage. An existing
+display grant can supply that basis. A general policy can also supply it when the
+passage has verifiable public-domain or licence evidence, or when an approved
+quotation exception applies to the material and use. The owner-approved pilot
+below provides one such exception. Keep any length
+limits tied to the approved policy and its purpose. [Berne Convention, Article 10](https://www.wipo.int/edocs/pubdocs/en/wipo_pub_226.pdf)
+and [India’s Copyright Act, Section 52](https://ipindia.gov.in/acts/copyright-act-1957/section-52-2)
+describe purpose and attribution conditions.
+
+### Localhost Academic Demo pilot for use under Indian law
+
+The pilot evaluates fair dealing under Section 52(1)(a)(i) for private
+or personal research and Section 52(1)(a)(ii) for criticism or review. Apply the
+rule only to an explicitly approved Indian-law use of the isolated localhost
+Academic Demo and to the owner's private, in-app brief. Establish the applicable
+scope through policy approval. A timezone or source domain cannot establish it.
+
+A passage without verified reuse permission is eligible for consideration when:
+
+- PIB lawfully inspected the public text using its existing access controls, and
+  there is no applicable source restriction that PIB is required to enforce.
+- The accepted request establishes private or personal research, criticism, or
+  review. The quotation is needed to explain, examine, or support the answer for
+  that purpose and uses only the amount needed. A request for a quote alone does
+  not establish the purpose.
+- The quote is text other than a computer program. Computer programs and copied
+  sample code require a separate release basis for this pilot.
+- Across the brief, the quoted text totals at most 40 words and 400 Unicode
+  characters from the same work. Passages from different pages or mirrors of the
+  same work count together. A quote cannot reproduce an entire work or serve as a
+  substitute for it. These are pilot product ceilings, not legal thresholds.
+- The brief clearly marks the exact passage as a quotation and gives the inspected
+  URL, the work title, and the author when identified by the source. Preserve the
+  surrounding conditions needed to understand the passage.
+
+Record the policy version, intended use and reason the quote is needed, the work
+and author attribution, the inspected observation and exact passage, and the
+review decision. The existing independent review assesses purpose, necessity,
+and whether the quote is a substitute for the work. Application checks enforce
+scope, exact passage, attribution, and cumulative limits at release. Missing or
+uncertain eligibility leaves the passage unavailable under this exception.
+Initialize a new developer demo using `dev.py up --demo --demo-india-quotation-pilot`.
+The operator selects the pilot only when the approved India and private-localhost
+scope applies. The initializer binds the selection to the retained configuration.
+New eligible Attention-selected runs pin writing v0.2, Composer v0.17, Fidelity
+v0.17, and rendering package v0.5. The archived Research and composition pins are
+replayed against their original versions. The no-grant exception does not enable
+quoting Snapshot evidence or change general source display grants.
+
+Bind the quotation to its selected finding, inspected observation, exact passage
+and release basis. Verify that binding at publication. A match on a different,
+restricted source cannot veto an independently authorized quote. Screen the rest
+of the brief for restricted wording, including passages split across fields.
+Keep the independent Fidelity decision and the application’s final release check.
+
+Give the Composer and Fidelity the same approved delivery instruction. Fidelity
+also sees the full accepted request and evidence. Review a short summary alongside
+the visible passage and reject material contradictions, including changed timing.
+An accurate partial answer can pass when it identifies the unmet requirement.
+
+Verification should cover a verified quote that also appears in a restricted
+source, a missing release basis, an altered or misattributed quote, a held-back
+finding, a restricted passage copied into ordinary prose, and expired or revoked
+authority. Include a partial exact-example request, an example-only description,
+and a visible quote with timing that the summary preserves or contradicts. For
+the proposed exception, also cover an unsupported purpose, computer code,
+missing attribution, and a cumulative limit crossed through mirrored excerpts.

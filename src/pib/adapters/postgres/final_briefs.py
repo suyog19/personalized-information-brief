@@ -8,9 +8,13 @@ from pib.adapters.postgres.attention import attention_published, validate_persis
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.research import Connection, locked_run, retained_run
 from pib.application.research_capabilities import component_versions
+from pib.core.brief_quotation import quotation_candidates
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import (
+    QUOTED_FIDELITY,
+    QUOTED_RENDERING_SCHEMA,
+    QUOTED_WRITING_PROMPT,
     READER_COMPOSITION_VERSIONS,
     SELECTED_WRITING_PROMPT,
     BriefComposition,
@@ -112,11 +116,33 @@ async def store_final_brief(
         and admitted_versions.get("brief-rendering") == "v0.2",
         admitted=admitted_versions.get("brief-selected-writing"),
     )
-    if (composition.prompt_version == SELECTED_WRITING_PROMPT) != (selected_profile is not None):
+    expected_selected = (
+        QUOTED_WRITING_PROMPT
+        if selected_profile == "brief-selected-writing:v0.2"
+        else SELECTED_WRITING_PROMPT
+        if selected_profile is not None
+        else None
+    )
+    actual_selected = (
+        composition.prompt_version
+        if composition.prompt_version in {SELECTED_WRITING_PROMPT, QUOTED_WRITING_PROMPT}
+        else None
+    )
+    if actual_selected != expected_selected:
         raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_SELECTED_WRITING_NOT_ADMITTED")
     if selected_profile is not None and (
-        composition.schema_version != "brief-rendering-response-v0.1"
-        or composition.fidelity_version != "brief-fidelity-v0.13"
+        composition.schema_version
+        != (
+            QUOTED_RENDERING_SCHEMA
+            if expected_selected == QUOTED_WRITING_PROMPT
+            else "brief-rendering-response-v0.1"
+        )
+        or composition.fidelity_version
+        != (
+            QUOTED_FIDELITY
+            if expected_selected == QUOTED_WRITING_PROMPT
+            else "brief-fidelity-v0.13"
+        )
         or any(
             attempt.fidelity is not None
             and attempt.fidelity.version != composition.fidelity_version
@@ -177,7 +203,13 @@ async def store_final_brief(
         metadata = publication_source_catalog(
             sources, tuple(SourcePermit.model_validate(item["body"]) for item in rows)
         )
-    input = composition_input(intent, completion, sources, publication_sources=metadata)
+    input = composition_input(
+        intent,
+        completion,
+        sources,
+        publication_sources=metadata,
+        include_delivery_instructions=expected_selected == QUOTED_WRITING_PROMPT,
+    )
     if composition.input_fingerprint != composition_fingerprint(
         input,
         composition.selection,
@@ -193,6 +225,23 @@ async def store_final_brief(
         )
     ).fetchall()
     release_permits = tuple(SourcePermit.model_validate(item["body"]) for item in release_rows)
+    if composition.disposition == "PUBLISHED" and composition.attempts[-1].quotations:
+        if composition.selection is None or expected_selected != QUOTED_WRITING_PROMPT:
+            raise ValueError("quotation lacks an admitted selected-writing policy")
+        permitted_quotes = quotation_candidates(
+            input.outcome.findings,
+            composition.selection,
+            input.assessments,
+            sources,
+            display_refs=frozenset(p.observation_ref for p in release_permits if p.display_excerpt),
+            exception_refs=frozenset(
+                p.observation_ref
+                for p in release_permits
+                if p.snapshot is None and p.source_lineage and p.operation_permissions
+            ),
+        )
+        if any(quote not in permitted_quotes for quote in composition.attempts[-1].quotations):
+            raise ValueError("quotation differs from its admitted inspected passage")
     passages = restricted_passages(sources, release_permits)
     privacy_body = composition.model_dump(mode="json")
     for index, attempt in enumerate(composition.attempts):

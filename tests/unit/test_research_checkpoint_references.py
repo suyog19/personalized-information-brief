@@ -1,6 +1,7 @@
 """Synthetic reference integrity and replay evidence; no live semantic acceptance."""
 
 import json
+import re
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -10,7 +11,7 @@ from jsonschema import Draft202012Validator
 from pydantic import TypeAdapter, ValidationError
 
 from pib.adapters.model.anthropic_schema import AnthropicSchema
-from pib.agents.research.agent import ResearchReviewer
+from pib.agents.research.agent import ResearchReviewer, with_delivery_instructions
 from pib.agents.research.models import ResearchHistoryItem, ResearchInput
 from pib.agents.research.review_references import constrain_checkpoint_references
 from pib.bootstrap.durable_runtime import deployed_versions
@@ -266,6 +267,15 @@ def test_provider_adapter_transmits_exact_enum_once_using_only_mock_transport(
     )
     body["checkpoints"] = [checkpoint("foreign:reference")]
     assert not Draft202012Validator(schema).is_valid(body)
+
+
+@pytest.mark.parametrize("base", VARIANTS)
+def test_quotation_review_name_fits_openai_wire_limit_and_keeps_checkpoints(base):
+    checkpoint_type = constrain_checkpoint_references(base, ("action:one",))
+    output_type = with_delivery_instructions(checkpoint_type)
+    assert re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", output_type.__name__)
+    assert issubclass(output_type, checkpoint_type)
+    assert "delivery_instructions" in structured_schema(output_type)["required"]
 
 
 def test_durable_replay_binds_reference_schema_and_never_redispatches_a_retained_response():

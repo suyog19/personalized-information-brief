@@ -499,6 +499,13 @@ class PublicSourceInspector:
         except SourceDenied:
             return False
 
+    def check_quotation_restrictions(self, urls: tuple[str, ...]) -> None:
+        if not urls:
+            raise SourceDenied("Quotation requires admitted source lineage")
+        for url in urls:
+            admitted_url(url)
+            self._check_restrictions(self.matching_grants(url), ("allow_display",))
+
     async def _get(
         self, client: httpx.AsyncClient, url: str, *, robots: bool = False
     ) -> tuple[int, httpx.Headers, bytes]:

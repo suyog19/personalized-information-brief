@@ -179,7 +179,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         )
         if isinstance(pinned_versions, dict) and "brief-selected-writing" in pinned_versions:
             if (
-                pinned_versions["brief-selected-writing"] != "v0.1"
+                pinned_versions["brief-selected-writing"] not in ("v0.1", "v0.2")
                 or pinned_versions.get("brief-qualified-rendering") != "v0.1"
                 or pinned_versions.get("brief-rendering") != "v0.2"
             ):

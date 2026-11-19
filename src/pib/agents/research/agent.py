@@ -4,7 +4,7 @@ import json
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, JsonValue
+from pydantic import BaseModel, Field, JsonValue, create_model
 
 from pib.agents.pdf_guidance import PDF_EVIDENCE_GUIDANCE, PDF_INSPECTION_GUIDANCE
 from pib.agents.research.audit_repair import repair_audit
@@ -25,6 +25,7 @@ from pib.agents.research.models import (
     DirectoryGapResearchDecision,
     DirectoryResearchDecision,
     GapResearchDecision,
+    QuotationResearchInput,
     ResearchDecision,
     ResearchDialogueTurn,
     ResearchHistoryItem,
@@ -74,6 +75,7 @@ from pib.agents.research.world_authority import (
 )
 from pib.core.attention import fingerprint
 from pib.core.brief_qualifications import MECHANICAL_COVERAGE_GUIDANCE
+from pib.core.brief_quotation import DeliveryInstruction
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.conversation import FocusedInvestigationScope
 from pib.core.fulfilment import HistoricalResearchContext
@@ -467,6 +469,8 @@ def research_investigation_binding(input: ResearchInput) -> tuple[dict[str, Json
     authority = world_authority_context(input)
     if input.source_access is not None:
         investigation_body["source_access"] = input.source_access.model_dump(mode="json")
+    if isinstance(input, QuotationResearchInput):
+        investigation_body["quotation_sources"] = input.model_dump(mode="json")["quotation_sources"]
     if input.gap_recovery is not None:
         investigation_body["gap_recovery"] = input.gap_recovery.model_dump(mode="json")
     if input.gap_requirement_refs is not None:
@@ -540,6 +544,32 @@ def research_investigation_binding(input: ResearchInput) -> tuple[dict[str, Json
     return investigation_body, investigation_digest
 
 
+QUOTATION_RESEARCH_GUIDANCE = """
+For requests to show an example or quote, distinguish an exact source example from any
+usable illustration. Inspect the original passage where possible and keep the shortest
+complete exact supporting excerpt, preserving code indentation and connected conditions.
+Keep verbatim source passages in supporting_excerpt. Write the finding in your own
+words so the separately reviewed quote can be attached at publication.
+quotation_sources lists inspected observations eligible for explicit quotes. A
+DISPLAY_GRANT can support a code excerpt. EXCEPTION_REVIEW_REQUIRED covers only
+prose under the approved private-use policy. If an exact quote cannot be released,
+keep that request unmet and preserve any useful independently supported result.
+Record an unavailable exact example as unmet, with supported partial findings where useful.
+Preserve who, when, exceptions, negation, and before/after conditions in supported claims
+as well as the exact passage. An inspected passage is evidence, not permission to display it.
+"""
+
+
+def with_delivery_instructions(
+    response_type: type[ResearchReviewResponse],
+) -> type[ResearchReviewResponse]:
+    return create_model(
+        "ResearchReviewWithDeliveryV01",
+        __base__=response_type,
+        delivery_instructions=(tuple[DeliveryInstruction, ...], Field(max_length=20)),
+    )
+
+
 class ResearchAgent:
     def __init__(
         self,
@@ -558,6 +588,7 @@ class ResearchAgent:
         reference_repair: bool = False,
         quote_reference_repair: bool = False,
         quote_source_span: bool = False,
+        quotation_delivery: bool = False,
         evidence_isolation: bool = False,
         inspection_denial_guard: bool = False,
         qualification_provenance_version: Literal["v0.1", "v0.2", "v0.3"] = "v0.1",
@@ -567,6 +598,7 @@ class ResearchAgent:
             raise ValueError("positive model output limit required")
         self._decision_instructions = decision_instructions(decision_prompt_version)
         self._decision_prompt_version = decision_prompt_version
+        self._quotation_delivery = quotation_delivery
         if synthesis_prompt_version not in (
             LEGACY_SYNTHESIS_PROMPT_VERSION,
             SYNTHESIS_PROMPT_VERSION,
@@ -770,7 +802,7 @@ class ResearchAgent:
         operation_ref: str,
         reference_correction: dict[str, JsonValue] | None = None,
     ) -> ResearchPublication:
-        input = ResearchInput.model_validate_json(input.model_dump_json())
+        input = type(input).model_validate_json(input.model_dump_json())
         authority = world_authority_context(input)
         world_synthesis = input.world_knowledge_available
         response = await self._scoped_model(input, synthesis=True).generate(
@@ -811,6 +843,7 @@ class ResearchAgent:
                     + RESEARCH_GUIDANCE
                     + locator_guidance(input)
                     + RESEARCH_CONTRADICTION_GUIDANCE
+                    + (QUOTATION_RESEARCH_GUIDANCE if self._quotation_delivery else "")
                     + (
                         " Copy every supporting excerpt as an exact continuous substring of its "
                         "cited observation, including spaces and line breaks on blank lines. "
@@ -885,6 +918,7 @@ class ResearchAgent:
                     )
                     + ("-personalization-v0.1" if input.advisory else "")
                     + ("-quote-source-span-v0.1" if self._quote_source_span else "")
+                    + ("-quotation-delivery-v0.1" if self._quotation_delivery else "")
                     + ("-focused-v0.1" if input.focused_scope else "")
                     + ("-retained-correction-v0.1" if input.correction_feedback is not None else "")
                     + ("-correction-context-v0.1" if input.correction_context is not None else "")
@@ -1162,6 +1196,7 @@ class ResearchReviewer:
         quote_layout: bool = False,
         audit_repair: bool = False,
         checkpoint_references: bool = False,
+        quotation_delivery: bool = False,
         specialization: SpecializationSession | None = None,
     ) -> None:
         if max_output_tokens < 1:
@@ -1173,6 +1208,7 @@ class ResearchReviewer:
         self._quote_layout = quote_layout
         self._audit_repair = audit_repair
         self._checkpoint_references = checkpoint_references
+        self._quotation_delivery = quotation_delivery
         self._model = (
             specialization.model(model, "understand-world", "research-evaluation", evaluator=True)
             if specialization
@@ -1263,7 +1299,7 @@ class ResearchReviewer:
         ):
             if investigation is None:
                 raise ValueError("sufficiency review requires the actual investigation context")
-            investigation = ResearchInput.model_validate_json(investigation.model_dump_json())
+            investigation = type(investigation).model_validate_json(investigation.model_dump_json())
             if (
                 investigation.intent != intent
                 or investigation.observations != observations
@@ -1339,6 +1375,8 @@ class ResearchReviewer:
             response_type = constrain_checkpoint_references(
                 response_type, tuple(item.action_ref for item in history)
             )
+        if self._quotation_delivery:
+            response_type = with_delivery_instructions(response_type)
         reference_version = (
             "-checkpoint-references-" + REFERENCE_CONSTRAINT_VERSION
             if self._checkpoint_references
@@ -1348,6 +1386,17 @@ class ResearchReviewer:
             request := ModelRequest(
                 operation_ref=operation_ref,
                 instructions=REVIEW_INSTRUCTIONS
+                + (
+                    QUOTATION_RESEARCH_GUIDANCE
+                    + " Independently catch material missing steps, timing, or example coverage."
+                    + " Supply delivery_instructions for accepted requests to show working"
+                    " examples, exact source examples, or exact quotations. Bind them to the"
+                    " findings that can fulfil the instruction. Give the zero-based accepted"
+                    " requirements index, or null for an explicit instruction in the goal."
+                    " Keep unavailable requested material in unmet requirements."
+                    if self._quotation_delivery
+                    else ""
+                )
                 + (PDF_EVIDENCE_GUIDANCE if any(o.pdf for o in observations) else "")
                 + (REPAIR_CATEGORY_GUIDANCE if self._repair_categories else "")
                 + (QUOTE_LAYOUT_REVIEW_GUIDANCE_V02 if self._quote_layout else "")
@@ -1481,6 +1530,7 @@ class ResearchReviewer:
                 + ("-evidence-isolation-v0.1" if evidence_isolation_context else "")
                 + ("-pdf-evidence-v0.1" if any(o.pdf for o in observations) else "")
                 + ("-quote-layout-v0.2" if self._quote_layout else "")
+                + ("-quotation-delivery-v0.1" if self._quotation_delivery else "")
                 + ("-repair-categories-v0.2" if self._repair_categories else "")
                 + ("-world-authority-v0.1" if authority is not None else "")
                 + "-contradiction-v0.1"
@@ -1510,7 +1560,8 @@ class ResearchReviewer:
                 ),
                 output_schema_version=criteria
                 + reference_version
-                + ("-sufficiency-" + SUFFICIENCY_VERSION if self._sufficiency_review else ""),
+                + ("-sufficiency-" + SUFFICIENCY_VERSION if self._sufficiency_review else "")
+                + ("-quotation-delivery-v0.1" if self._quotation_delivery else ""),
                 max_output_tokens=self._max_output_tokens,
             ),
             response_type,

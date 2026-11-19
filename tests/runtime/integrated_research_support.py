@@ -1019,6 +1019,7 @@ def application(
     *,
     dapr_host=None,
     model_factory=None,
+    tools_factory=None,
     provider_name="test",
     model_name="test",
     input_token_price_usd=0,
@@ -1175,7 +1176,7 @@ def application(
     # Test and worker processes share current persisted Admin state, default OFF.
     capabilities = PostgresCapabilities(database)
     operations = PostgresRuntimeRepository(database, versions)
-    tools = RightsTools(database, sessions, mode)
+    tools = (tools_factory or RightsTools)(database, sessions, mode)
     service = RuntimeService(
         trace_service=execution_trace_service(database),
         repository=operations,
@@ -1292,8 +1293,8 @@ async def install(app, program):
         )
 
 
-def main():
-    app, _, _ = application(
+def main(application_factory=application):
+    app, _, _ = application_factory(
         os.environ["PIB_TEST_POSTGRES_DSN"], os.environ.get("PIB_TEST_RESEARCH_CASE", "supported")
     )
     app.runtime.start_worker()

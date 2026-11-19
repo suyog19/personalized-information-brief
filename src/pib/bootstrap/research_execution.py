@@ -43,6 +43,7 @@ from pib.agents.research.inspection_feedback import (
 from pib.agents.research.models import (
     DirectoryResearchDecision,
     InspectionAttempt,
+    QuotationResearchInput,
     ResearchCandidate,
     ResearchDecision,
     ResearchDialogueTurn,
@@ -77,6 +78,7 @@ from pib.application.user_understanding import PrivacyReview, TaskPrivacyReview
 from pib.application.workbench import ConversationHistoryPort
 from pib.application.world import WorldKnowledge, WorldResearchTool
 from pib.core.attention import AttentionNeed, AttentionProposalV04, attention_selection
+from pib.core.brief_quotation import BriefQuotation, quotation_candidates
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.evidence_gap_recovery import (
     GapRecoveryClosure,
@@ -87,6 +89,8 @@ from pib.core.evidence_gap_recovery import (
 from pib.core.final_brief import (
     COMPOSER_VERSION,
     FIDELITY_VERSION,
+    QUOTED_FIDELITY,
+    QUOTED_WRITING_PROMPT,
     READER_COMPOSITION_VERSIONS,
     SELECTED_WRITING_PROMPT,
     BriefComposition,
@@ -3354,6 +3358,7 @@ class ResearchExecution:
             )
             return StepResult(working_state=working, result_ref="fulfilment-result:" + run_ref)
         agent = ResearchAgent(
+            quotation_delivery=optional_versions.get("brief-selected-writing") == "v0.2",
             evidence_isolation=optional_versions.get("research-evidence-isolation") == "v0.1",
             quote_source_span=optional_versions.get("research-quote-source-span") == "v0.1",
             quote_reference_repair=optional_versions.get("research-reference-repair") == "v0.2",
@@ -4189,6 +4194,24 @@ class ResearchExecution:
                 else tuple(next_history[-40:])
             }
         )
+        if optional_versions.get("brief-selected-writing") == "v0.2":
+            proposed_permits = await self.sessions.permits(principal, run_ref)
+            quote_authority = getattr(self.tools, "quotation_exception_refs", None)
+            eligible = await quote_authority(proposed_permits) if quote_authority else frozenset()
+            context = QuotationResearchInput.model_validate(
+                {
+                    **context.model_dump(mode="python"),
+                    "quotation_sources": {
+                        permit.observation_ref: (
+                            "DISPLAY_GRANT"
+                            if permit.display_excerpt
+                            else "EXCEPTION_REVIEW_REQUIRED"
+                        )
+                        for permit in proposed_permits
+                        if permit.display_excerpt or permit.observation_ref in eligible
+                    },
+                }
+            )
         if review_acquisition and not qualified_baseline:
             if {o.observation_ref for o in sources} == set(
                 working["gap_recovery_observation_refs"]
@@ -4314,6 +4337,7 @@ class ResearchExecution:
             gap_original.review
             if working.get("gap_recovery_declined") and gap_original
             else await ResearchReviewer(
+                quotation_delivery=optional_versions.get("brief-selected-writing") == "v0.2",
                 checkpoint_references=optional_versions.get("research-checkpoint-references")
                 == "v0.1",
                 audit_repair=optional_versions.get("research-review-audit-repair") == "v0.1",
@@ -5229,7 +5253,8 @@ class ResearchExecution:
                     "writing_profile": selected_profile
                     or ("brief-reader-composition:" + reader_pin if reader_pin else "legacy")
                 }
-                if isinstance(pinned, dict) and pinned.get("brief-selected-writing") == "v0.1"
+                if isinstance(pinned, dict)
+                and pinned.get("brief-selected-writing") in ("v0.1", "v0.2")
                 else {}
             )
             await self.sessions.event(
@@ -5248,7 +5273,9 @@ class ResearchExecution:
                         "historical_approval_ref": launch.program.brief_composition_approval_ref,
                         "composer_version": "brief-composer-v0.1",
                         **writing_attribution,
-                        "prompt_version": SELECTED_WRITING_PROMPT
+                        "prompt_version": QUOTED_WRITING_PROMPT
+                        if selected_profile == "brief-selected-writing:v0.2"
+                        else SELECTED_WRITING_PROMPT
                         if selected_profile is not None
                         else reader_versions[0]
                         if reader_versions is not None
@@ -5277,7 +5304,9 @@ class ResearchExecution:
                         else "brief-composition-v0.2"
                         if proposal.world_knowledge is not None
                         else "brief-composition-v0.1",
-                        "fidelity_version": reader_versions[1]
+                        "fidelity_version": QUOTED_FIDELITY
+                        if selected_profile == "brief-selected-writing:v0.2"
+                        else reader_versions[1]
                         if reader_versions is not None
                         else "brief-fidelity-v0.14"
                         if selection is None
@@ -5323,6 +5352,30 @@ class ResearchExecution:
                 composer_model = (
                     RevalidatingModel(model, context_check) if reader_composition else model
                 )
+                composition_permits = (
+                    await self.sessions.permits(principal, run_ref)
+                    if selected_profile == "brief-selected-writing:v0.2"
+                    or optional_versions.get("brief-source-rights-correction") == "v0.1"
+                    else ()
+                )
+                quote_authority = getattr(self.tools, "quotation_exception_refs", None)
+                quote_candidates: tuple[BriefQuotation, ...] = ()
+                if selected_profile == "brief-selected-writing:v0.2" and selection is not None:
+                    brief_input = brief_input.model_copy(
+                        update={"delivery_instructions": completion.review.delivery_instructions}
+                    )
+                    quote_candidates = quotation_candidates(
+                        brief_input.outcome.findings,
+                        selection,
+                        brief_input.assessments,
+                        sources,
+                        display_refs=frozenset(
+                            p.observation_ref for p in composition_permits if p.display_excerpt
+                        ),
+                        exception_refs=await quote_authority(composition_permits)
+                        if quote_authority
+                        else frozenset(),
+                    )
                 composition = await BriefComposer(
                     composer_model,
                     reader_composition=reader_composition,
@@ -5351,9 +5404,8 @@ class ResearchExecution:
                     selection=selection,
                     communication_meaning=reviewed_meaning,
                     presentation_guidance=presentation,
-                    restricted_source_passages=restricted_passages(
-                        sources, await self.sessions.permits(principal, run_ref)
-                    )
+                    quotation_candidates=quote_candidates,
+                    restricted_source_passages=restricted_passages(sources, composition_permits)
                     if optional_versions.get("brief-source-rights-correction") == "v0.1"
                     else (),
                     admit_rights_revision=admit_composer_rights_revision,
@@ -5437,6 +5489,19 @@ class ResearchExecution:
         else:
             await self.tools.revalidate_evidence(principal, run_ref)
             await context_check()
+            quoted = {
+                quote.observation_ref
+                for quote in composition.attempts[-1].quotations
+                if quote.basis == "INDIA_DEMO_FAIR_DEALING"
+            }
+            if composition.disposition == "PUBLISHED" and quoted:
+                check_quotes = getattr(self.tools, "quotation_exception_refs", None)
+                if not check_quotes or not quoted.issubset(
+                    await check_quotes(await self.sessions.permits(principal, run_ref))
+                ):
+                    raise fail(
+                        ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_QUOTATION_AUTHORITY_REVOKED"
+                    )
             await self.sessions.finish(principal, run_ref, intent, completion, composition)
         state["history"] = [item.model_dump(mode="json") for item in next_history[-40:]]
         if completion.disposition == "WITHHELD" and isinstance(self.model, LocalAcceptanceBudget):

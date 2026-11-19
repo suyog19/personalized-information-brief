@@ -1,5 +1,10 @@
 # Quality Engineering traceability MVP v0.1
 
+19 November PR #248 refreshes current digests for the Research review and its
+runtime test module. The change adds quotation delivery validation and a fixture
+entry point. Existing selectors, criteria, acceptance states and historical
+receipts stay in place.
+
 18 November PR #222: [current-reference reconciliation](pr222-registry-reconciliation-v0.1.json)
 refreshes four current test mappings after the accepted Research instruction-version
 update. Golden request fingerprints, selectors, criteria, acceptance states and
