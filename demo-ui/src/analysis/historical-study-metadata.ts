@@ -24,11 +24,11 @@ export const STUDIES: Study[] = [
   {
     id: 'intent-dev-val', title: 'Intent Formation — frozen Development and Validation corpora', kind: 'EXECUTED',
     dated: 'Calibrated rerun of PR #13; see report for run date',
-    population: '35 Development records and 36 separate Validation records (frozen, separate partitions)',
+    population: '35 Development records, and 12 Validation scenarios each run three times (36 trials) in a separate frozen partition',
     evaluator: 'Calibrated evaluator, whole-record PASS (REVIEW_REQUIRED is not a pass)',
     parts: [{ label: 'Development whole PASS', numerator: 28, denominator: 35 }, { label: 'Validation whole PASS', numerator: 25, denominator: 36 }],
     headline: 'DEV 28/35 and VAL 25/36 whole PASS for one historical agent version under one rubric.',
-    caveat: 'Specific past rubric, model and cases. Not whole-PIB accuracy and not a measure of universal understanding. The two partitions are different populations.',
+    caveat: 'Specific past rubric, model and cases. Not whole-PIB accuracy and not a measure of universal understanding. The two partitions are different populations, and the 36 Validation trials are repeats of 12 scenarios.',
     source: { label: 'R20 metrics report', url: `${REPO}evals/intent-formation/results/pr13-calibrated-rerun-report/metrics.md` }, course: 'T21',
   },
   {

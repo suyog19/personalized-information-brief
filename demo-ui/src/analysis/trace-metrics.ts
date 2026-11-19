@@ -75,6 +75,21 @@ export function latencyHistogram(spansMs: number[]): LatencyBucket[] {
   return buckets
 }
 
+// Token-only prompt-family classifier. Unlike stageFor (broad workload stages, left untouched for the activity
+// charts) this keeps distinct prompt families apart, e.g. attention-proposal is not Research and attention-review
+// is not Independent Review. The version suffix is dropped; anything not in the known set stays Unclassified.
+const TOKEN_FAMILIES = new Set([
+  'research', 'research-prompt', 'synthesis-research', 'synthesis-research-prompt', 'attention-proposal', 'attention-review',
+  'independent-research-review', 'independent-focused-research-review', 'feedback-learning-review', 'brief-composition', 'brief-fidelity',
+  'fulfilment', 'formation', 'fidelity', 'knowledge-learning', 'knowledge-reflection', 'knowledge-correction',
+  'intent-presentation-renderer', 'intent-presentation-fidelity',
+])
+export function tokenFamily(prompt: string): string {
+  if (prompt === 'presentation') return 'presentation'
+  if (prompt.startsWith('world-synthesis-')) return 'world-synthesis'
+  const base = /^(.+?)-v\d/.exec(prompt)?.[1]
+  return base && TOKEN_FAMILIES.has(base) ? base : 'Unclassified'
+}
 const tokenCount = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null)
 // One authoritative observation per attempt: the provider usage on its RESPONSE event (the same source the server
 // totals use). Cached and reasoning tokens are already inside the provider's input/output totals, so they are not
@@ -86,7 +101,7 @@ export function tokenSummary(events: TraceEvent[]): TokenSummary {
     const req = has(a, 'REQUEST'); const res = has(a, 'RESPONSE')
     if (!req && !res) continue
     if (!req) responseWithoutRequest++
-    const stage = stageFor((req ?? res)!.prompt_version)
+    const stage = tokenFamily((req ?? res)!.prompt_version)
     const row = rows.get(stage) ?? { label: stage, attempts: 0, complete: 0, incomplete: 0, inputTokens: 0, outputTokens: 0 }
     rows.set(stage, row); row.attempts++; total++
     const usage = res?.event.provider_usage

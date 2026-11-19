@@ -103,7 +103,7 @@ function Dashboard() {
         <div className="scroll-x"><table><caption className="sr-only">Token workload and data completeness by prompt family</caption>
           <thead><tr><th>Prompt family</th><th>Attempts</th><th>Complete</th><th>Incomplete</th><th>Input tokens</th><th>Output tokens</th></tr></thead>
           <tbody>{m.tokens.byStage.map(r => <tr key={r.label}><td>{r.label}</td><td>{r.attempts}</td><td>{r.complete}</td><td>{r.incomplete}</td><td>{num(r.inputTokens)}</td><td>{num(r.outputTokens)}</td></tr>)}</tbody></table></div>
-        <p className="note">“Unclassified” holds prompt versions that match no known family. The financial panels below are separate accounting streams.</p>
+        <p className="note">“Unclassified” holds prompt versions that match no known family. Families are distinct prompt identifiers with the version dropped (for example attention-proposal and attention-review are separate from research). The financial panels below are separate accounting streams.</p>
       </div>
 
       <h2>Accounting streams — not additive</h2>

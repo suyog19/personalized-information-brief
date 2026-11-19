@@ -5,7 +5,7 @@ import { CALIBRATION, INTENT_EVALUATION, PERSONALIZATION, PUBLICATION_QUALITY } 
 import { STUDIES } from './historical-study-metadata'
 import { HistoricalEvidence } from '../pages/Evidence'
 import { buildEvidenceGraph, citationIntegrity } from './evidence-graph-model'
-import { LATENCY_BOUNDS_S, latencyHistogram, loadedMetrics, mergeEvents, percentile, tokenSummary } from './trace-metrics'
+import { LATENCY_BOUNDS_S, latencyHistogram, loadedMetrics, mergeEvents, percentile, stageFor, tokenFamily, tokenSummary } from './trace-metrics'
 import { trace } from '../test/fixtures'
 
 const total = (xs: { count: number }[]) => xs.reduce((n, x) => n + x.count, 0)
@@ -118,7 +118,18 @@ describe('token aggregation', () => {
     )
     const t = tokenSummary(events)
     expect(t).toMatchObject({ attempts: 4, complete: 1, incomplete: 3, inputTokens: 10, outputTokens: 5 })
-    expect(t.byStage[0]).toMatchObject({ label: 'Research', attempts: 4, complete: 1, incomplete: 3 })
+    expect(t.byStage[0]).toMatchObject({ label: 'research', attempts: 4, complete: 1, incomplete: 3 })
+  })
+  it('keeps attention-proposal, attention-review, research and composition/fidelity distinguishable', () => {
+    const pair = (id: string, prompt: string, i: number) => [req(id, prompt), res(id, { input_tokens: i, output_tokens: 1 }, prompt)]
+    const t = tokenSummary(mergeEvents(
+      pair('a', 'attention-proposal-v0.8', 1), pair('b', 'attention-review-v0.7', 2), pair('c', 'research-v3', 4),
+      pair('d', 'brief-composition-v0.12', 8), pair('e', 'brief-fidelity-v0.14', 16), pair('f', 'independent-research-review-v1', 32),
+    ))
+    const by = Object.fromEntries(t.byStage.map(r => [r.label, r.inputTokens]))
+    expect(by).toEqual({ 'attention-proposal': 1, 'attention-review': 2, research: 4, 'brief-composition': 8, 'brief-fidelity': 16, 'independent-research-review': 32 })
+    expect(tokenFamily('attention-proposal-v0.8')).not.toBe(stageFor('attention-proposal-v0.8'))   // stage view merges them; token view must not
+    expect(tokenFamily('mystery-v1')).toBe('Unclassified'); expect(tokenFamily('')).toBe('Unclassified')
   })
   it('groups by prompt family, keeps Unclassified, and counts a response without a request', () => {
     const t = tokenSummary(mergeEvents(
@@ -126,7 +137,7 @@ describe('token aggregation', () => {
       [req('b', 'mystery-v9'), res('b', { input_tokens: 2, output_tokens: 2 }, 'mystery-v9')],
       [res('c', { input_tokens: 4, output_tokens: 4 })],
     ))
-    expect(t.byStage.map(r => r.label).sort()).toEqual(['Brief Composition / Fidelity', 'Research', 'Unclassified'])
+    expect(t.byStage.map(r => r.label).sort()).toEqual(['Unclassified', 'brief-composition', 'research'])
     expect(t.responseWithoutRequest).toBe(1); expect(t.inputTokens).toBe(9)
   })
   it('attempts are keyed by trace and attempt number', () => {
@@ -153,5 +164,15 @@ describe('citation-link integrity', () => {
   it('references are matched exactly (case and whitespace matter)', () => {
     const g = buildEvidenceGraph([{ ref: 'f1', text: 'a', citations: ['O1', 'o1 '] }], [src('o1')])
     expect(citationIntegrity(g)).toMatchObject({ resolvedLinks: 0, unresolvedLinks: 2 })
+  })
+})
+
+describe('citation panel with no findings', () => {
+  it('still renders and shows N/A instead of a percentage', async () => {
+    const { EvidenceExplorer } = await import('../components/EvidenceGraph')
+    render(createElement(EvidenceExplorer, { claims: [], sources: [] }))
+    const panel = screen.getByLabelText('Citation-link integrity')
+    expect(within(panel).getByText('Findings with a citation reference').nextSibling).toHaveTextContent('N/A')
+    expect(within(panel).queryByText(/100%/)).toBeNull()
   })
 })

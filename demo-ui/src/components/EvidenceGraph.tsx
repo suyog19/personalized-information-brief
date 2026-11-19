@@ -72,7 +72,7 @@ export function EvidenceExplorer({ claims, sources, focusSourceRef }: { claims: 
   const activate = (id: string) => setSelected(s => (s === id ? null : id))
   const key = (id: string) => (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(id) } }
 
-  if (!graph.claims.length && !graph.sources.length) return <p>No claims or inspected sources are available for this view.</p>
+  if (!graph.claims.length && !graph.sources.length) return <div><CitationIntegrityPanel graph={graph} /><p>No claims or inspected sources are available for this view.</p></div>
   return <div>
     <CitationIntegrityPanel graph={graph} />
     <div className="toolbar"><div role="group" aria-label="Evidence view">

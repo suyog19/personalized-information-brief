@@ -33,7 +33,7 @@ const text = async (sel) => (await page.locator(sel).first().evaluate(el => el.t
 const out = {
   independentRecount_firstPage: { distinctRequestAttempts: first.size, validLatencyPairs: spans.length, missingPairs: missing, medianMs: med },
   ui_loadedRequests: await tile('Captured requests (loaded)'),
-  ui_latency: await text('.card:has-text("Valid pairs (n)")'),
+  ui_latency: await text('.card:has-text("Valid attempts (n)")'),
   ui_stageChart: await text('figure:has-text("by stage")'),
   ui_modelChart: await text('figure:has-text("provider / model")'),
   ui_accountingPanels: await page.locator('.grid .card', { hasText: /Runtime ACCOUNTED|Local ledger|Tariff estimates|Reservations/ }).evaluateAll(els => els.map(e => e.textContent.replace(/\s+/g, ' ').trim())),
