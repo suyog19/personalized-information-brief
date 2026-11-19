@@ -115,7 +115,7 @@ billing cap. No automatic paid verification is performed.
 All [academic defaults](../architecture/academic-demo-mode-v0.1.md) are installed
 once: finite shared allowance, immutable programme/90-day lifetime, the approved
 capacity profile, source-policy enrollment/witness, public source operations,
-brief composition and personalized Research. Discovery stays disabled; learning
+brief composition and personalized Research. Exa metadata discovery is enabled for fresh installations with shared accounting; learning
 and personalization consent stay OFF until the owner enables them. Recurring,
 world, Attention and feedback switches retain their demo defaults. Privacy,
 source restrictions, independent review, publication and accounting remain enforced.

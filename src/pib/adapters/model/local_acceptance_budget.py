@@ -27,6 +27,7 @@ from pib.model.ports import ModelPort
 from pib.model.prospective import ProspectiveModelTail, current_model_tail
 from pib.model.wire_schema import accounting_schema_bytes, wire_schema_evidence
 from pib.runtime.policy import fail, fingerprint
+from pib.tools.models import ToolRequest, ToolResponse
 
 
 class LocalBudgetContinuation(Contract):
@@ -345,6 +346,84 @@ class LocalAcceptanceBudget:
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
         with model_call_context(request):
             return await self._generate(request, output_type)
+
+    async def execute_discovery(
+        self,
+        request: ToolRequest,
+        maximum_usd: float,
+        dispatch: Callable[[], Awaitable[ToolResponse]],
+    ) -> ToolResponse:
+        """Charge paid discovery to the same finite allowance as model/privacy work.
+
+        Runtime still owns tool authority, immutable receipts and replay. The local
+        dispatch lock serializes this reservation with every model reservation.
+        Tool calls consume one allowance slot and zero language-model tokens.
+        """
+        if isinstance(maximum_usd, bool) or not math.isfinite(maximum_usd) or maximum_usd <= 0:
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "DISCOVERY_COST_BOUND_REQUIRED")
+        async with self._lock:
+            ledger = json.loads(self.path.read_text(encoding="utf-8-sig"))
+            if ledger.get("conversation_binding_fingerprint") or self._conversation_pre_dispatch:
+                raise fail(
+                    ErrorCategory.RESOURCE_LIMIT_REACHED, "DISCOVERY_SHARED_FUNDING_REQUIRED"
+                )
+            if ledger.get("single_attempt_per_operation") is not True:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_SINGLE_ATTEMPT_REQUIRED")
+            retained = self.continuation.retained_indices(ledger) if self.continuation else set()
+            if any(
+                (
+                    c["status"] != "COMPLETED"
+                    or c.get("input_tokens") is None
+                    or c.get("output_tokens") is None
+                )
+                and i not in retained
+                for i, c in enumerate(ledger["calls"])
+            ):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_ACCEPTANCE_UNSETTLED")
+            operation_hash = fingerprint(request.operation_ref)
+            if any(c["operation_hash"] == operation_hash for c in ledger["calls"]):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_ACCEPTANCE_RETRY_DENIED")
+            if (
+                not ledger.get("approval_ref")
+                or len(ledger["calls"]) >= ledger["max_calls"]
+                or conversation_spend(ledger) + maximum_usd > ledger["max_usd"]
+            ):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_ACCEPTANCE_CEILING")
+            call: dict[str, Any] = {
+                "kind": "DISCOVERY",
+                "accounting_version": "shared-discovery-accounting-v0.1",
+                "operation_hash": operation_hash,
+                "tool_name": request.tool_name,
+                "prompt_version": "discovery:" + request.tool_name + ":" + request.tool_version,
+                "status": "STARTED",
+                "charged_usd": maximum_usd,
+                "reservation_ceiling_usd": maximum_usd,
+            }
+            ledger["calls"].append(call)
+            self._save(ledger)
+            try:
+                response = ToolResponse.model_validate_json((await dispatch()).model_dump_json())
+            except BaseException as error:
+                call["status"] = "AMBIGUOUS_OR_FAILED"
+                call["failure_code"] = (
+                    error.error.code
+                    if isinstance(error, PortError)
+                    else "DISCOVERY_DISPATCH_FAILED"
+                )
+                self._save(ledger)
+                raise
+            call.update(
+                status="COMPLETED",
+                charged_usd=response.cost_usd,
+                input_tokens=0,
+                output_tokens=0,
+            )
+            # The amount is retained even for an overrun. Future dispatch must stop;
+            # no unknown fee is released and no provider response is stored here.
+            if response.cost_usd > maximum_usd:
+                call["status"] = "AMBIGUOUS_OR_FAILED"
+            self._save(ledger)
+            return response
 
     async def _generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
         if self._conversation_pre_dispatch is not None and not has_model_dispatch_scope():
