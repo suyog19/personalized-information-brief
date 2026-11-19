@@ -407,8 +407,9 @@ This runs synthetic models/IAM only; it does not establish DEV or semantic accep
 For the commitment authority regression, run
 `python -m pytest tests/unit/test_attention_commitment_authority.py tests/unit/test_capability_research_admission.py`.
 The tests check new admission and legacy replay routing, provider schema projection,
-and rejection of unauthorized actions. The isolated Attention suite verifies that
-reconsidered commitments remain open until publication. [Schema versions and provider acceptance status](../contracts/attention-obligation-semantics-v0.1.md#model-facing-commitment-authority-19-november-2026).
+and rejection of unauthorized actions. The isolated PostgreSQL regression in
+`tests/integration/test_attention_commitment_replay.py` verifies that reconsidered
+commitments remain open until publication. [Schema versions and provider acceptance status](../contracts/attention-obligation-semantics-v0.1.md#model-facing-commitment-authority-19-november-2026).
 
 **Relationship-aware continuity admission (16 October):** new admissions retrieve
 relevant retained relationships and Event history under normal IAM/rights even when optional
