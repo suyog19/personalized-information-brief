@@ -15,6 +15,8 @@ from pib.core.research import (
 from pib.core.types import Contract, Reference
 
 QUOTATION_POLICY = "brief-quotation-india-demo-v0.1"
+QUOTATION_DELIVERY_CAPABILITY = "brief-reviewed-quotation-delivery"
+QUOTATION_DELIVERY_VERSION = "v0.1"
 
 
 class DeliveryInstruction(Contract):
@@ -104,13 +106,24 @@ def quotation_candidates(
     *,
     display_refs: frozenset[str],
     exception_refs: frozenset[str],
+    delivery_instructions: tuple[DeliveryInstruction, ...] | None = None,
 ) -> tuple[BriefQuotation, ...]:
     """Only selected, supported, inspected passages can be proposed for release."""
+    # None is the historical contract. An empty reviewed instruction set permits no quotes.
+    selected_refs = set(selection.selected_refs)
+    if delivery_instructions is not None:
+        selected_refs = {
+            ref
+            for instruction in delivery_instructions
+            if instruction.kind in {"EXACT_QUOTATION", "EXACT_SOURCE_EXAMPLE"}
+            and set(instruction.finding_refs).issubset(selection.selected_refs)
+            for ref in instruction.finding_refs
+        }
     by_assessment = {item.assessment_ref: item for item in assessments}
     by_source = {item.observation_ref: item for item in sources}
     result = []
     for finding in findings:
-        if finding.finding_ref not in selection.selected_refs:
+        if finding.finding_ref not in selected_refs:
             continue
         for ref in finding.assessment_refs:
             item = by_assessment[ref]

@@ -263,3 +263,50 @@ def test_commitment_authority_requires_exact_attentive_admission_pin(pinned, ena
                 component_versions(invalid)
 
     run(scenario())
+
+
+@pytest.mark.parametrize("pinned", [False, True])
+def test_reviewed_quotation_delivery_binds_the_admitted_pilot_contract(pinned):
+    from pib.application.research_capabilities import (
+        component_versions,
+        research_capability_snapshot,
+    )
+    from pib.core.brief_quotation import QUOTATION_DELIVERY_CAPABILITY, QUOTATION_DELIVERY_VERSION
+
+    async def scenario():
+        service, record, _, _, sessions, _, _, _ = service_fixture()
+        snapshot = research_capability_snapshot(reader_composition=False)
+        snapshot["versions"]["brief-selected-writing"] = "v0.2"
+        if pinned:
+            snapshot["versions"][QUOTATION_DELIVERY_CAPABILITY] = QUOTATION_DELIVERY_VERSION
+        service.research_capabilities = snapshot
+        service.capabilities = SimpleNamespace(
+            current=AsyncMock(
+                return_value=CapabilitySettings(
+                    enable_brief_composition=True, enable_attention_intelligence=True
+                )
+            )
+        )
+        await service.start(OWNER, record.id, record.edit_token)
+        start = sessions.value.start
+        assert (QUOTATION_DELIVERY_CAPABILITY in component_versions(start)) is pinned
+
+        mismatched = start.model_copy(
+            update={
+                "input": {
+                    **start.input,
+                    "research_capabilities": {
+                        **snapshot,
+                        "versions": {
+                            **snapshot["versions"],
+                            "brief-selected-writing": "v0.1",
+                            QUOTATION_DELIVERY_CAPABILITY: QUOTATION_DELIVERY_VERSION,
+                        },
+                    },
+                }
+            }
+        )
+        with pytest.raises(Exception, match="RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"):
+            component_versions(mismatched)
+
+    run(scenario())

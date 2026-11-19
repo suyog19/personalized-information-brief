@@ -8,7 +8,11 @@ from pib.adapters.postgres.attention import attention_published, validate_persis
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.research import Connection, locked_run, retained_run
 from pib.application.research_capabilities import component_versions
-from pib.core.brief_quotation import quotation_candidates
+from pib.core.brief_quotation import (
+    QUOTATION_DELIVERY_CAPABILITY,
+    QUOTATION_DELIVERY_VERSION,
+    quotation_candidates,
+)
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import (
@@ -239,6 +243,9 @@ async def store_final_brief(
                 for p in release_permits
                 if p.snapshot is None and p.source_lineage and p.operation_permissions
             ),
+            delivery_instructions=input.delivery_instructions
+            if admitted_versions.get(QUOTATION_DELIVERY_CAPABILITY) == QUOTATION_DELIVERY_VERSION
+            else None,
         )
         if any(quote not in permitted_quotes for quote in composition.attempts[-1].quotations):
             raise ValueError("quotation differs from its admitted inspected passage")

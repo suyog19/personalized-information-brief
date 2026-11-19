@@ -434,6 +434,16 @@ also sees the full accepted request and evidence. Review a short summary alongsi
 the visible passage and reject material contradictions, including changed timing.
 An accurate partial answer can pass when it identifies the unmet requirement.
 
+New pilot admissions pin `brief-reviewed-quotation-delivery:v0.1`. Offer a
+display-grant or pilot-exception passage only when an independently reviewed
+`EXACT_QUOTATION` or `EXACT_SOURCE_EXAMPLE` instruction binds it to the selected
+finding. `WORKING_EXAMPLE` authorizes a working illustration for that requirement.
+The publication transaction rebuilds the same candidate set from the accepted
+review and selected findings. An empty candidate set uses the existing non-quoted
+response shapes with `no-quotes-v0.1` provider prompt attribution. The Composer
+still receives the selected delivery instructions and Fidelity still reviews the
+full evidence and exact draft. Older admissions replay under their original pin.
+
 Verification should cover a verified quote that also appears in a restricted
 source, a missing release basis, an altered or misattributed quote, a held-back
 finding, a restricted passage copied into ordinary prose, and expired or revoked
