@@ -74,6 +74,19 @@ test('ADMIN configuration persists across actual application restart; regular us
   await page.getByRole('spinbutton', { name: 'openai budget USD' }).fill('10')
   await page.getByRole('button', { name: 'Save Changes' }).click()
   await expect(page.getByText('All changes saved.')).toBeVisible()
+  // Real API/PostgreSQL round trip for every advertised OpenAI model, including switching back.
+  for (const model of ['gpt-6.1-sol', 'gpt-6.2-sol', 'gpt-6-sol']) {
+    await page.getByRole('combobox', { name: 'OpenAI model' }).selectOption(model)
+    await page.getByRole('button', { name: 'Save Changes', exact: true }).click()
+    await expect(page.getByText('All changes saved.')).toBeVisible()
+    await page.reload()
+    await login('admin@example.test')
+    await openAdministration(page)
+    await expect(page.getByRole('combobox', { name: 'OpenAI model' })).toHaveValue(model)
+    await expect(page.getByRole('checkbox', { name: 'openai enabled' })).toBeChecked()
+    await expect(page.getByRole('spinbutton', { name: 'openai budget USD' })).toHaveValue('10')
+    await expect(page.getByRole('button', { name: 'Save Changes', exact: true })).toBeDisabled()
+  }
   await page.getByLabel('Active LLM provider', { exact: true }).selectOption('anthropic')
   await page.getByLabel('Anthropic model', { exact: true }).selectOption('claude-sonnet-5-5')
   await page.getByLabel('anthropic enabled', { exact: true }).check()
