@@ -1,3 +1,5 @@
+**Academic Demo manual Research fix candidate:** The PostgreSQL repository uses a shared owner- and version-scoped lookup for the manual predecessor in the Research read and start paths. The start rechecks the predecessor under the tracking lock. [Product API contract](../contracts/product-api-v0.1.md#academic-demo-source-selection)
+
 **Academic Demo Research correction (#244).** The initializer saves a demo-only expansion of Research run capacity and pins the existing privacy and feasibility contracts for new runs. Explicit retained amendments preserve the immutable programme and shared allowance. [Profile and admission](../contracts/research-correction-privacy-v0.1.md#academic-demo-profile).
 
 **19 November 2026** — The optional Research admission snapshot pins `attention-commitment-authority:v0.1` to select a narrower provider schema and paired proposal/review instructions (#241). Application-owned transitions and publication-backed fulfilment use the existing decision receipt. [Routing and version attribution](../contracts/attention-obligation-semantics-v0.1.md#model-facing-commitment-authority-19-november-2026).

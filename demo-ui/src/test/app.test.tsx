@@ -7,7 +7,7 @@ import type { FinalBrief, ResearchView } from '../types'
 
 const TRK = 'trk_' + '1'.repeat(32)
 type Handler = (url: URL, init: RequestInit) => { status?: number; body?: unknown; headers?: Record<string, string> } | undefined
-let handlers: Handler[] = []; let calls: { method: string; path: string; headers: Record<string, string> }[] = []
+let handlers: Handler[] = []; let calls: { method: string; path: string; headers: Record<string, string>; body: RequestInit['body'] }[] = []
 
 function reply(h: ReturnType<Handler>) {
   const status = h?.status ?? 200
@@ -17,7 +17,7 @@ function install(extra: Handler) {
   handlers = [extra]
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo, init: RequestInit = {}) => {
     const url = new URL(String(input), 'http://localhost')
-    calls.push({ method: init.method ?? 'GET', path: url.pathname + url.search, headers: (init.headers ?? {}) as Record<string, string> })
+    calls.push({ method: init.method ?? 'GET', path: url.pathname + url.search, headers: (init.headers ?? {}) as Record<string, string>, body: init.body })
     const own = handlers[0](url, init); if (own) return reply(own)
     if (url.pathname === '/auth/local/login') return reply({ body: { accessToken: 'tok-123' } })
     if (url.pathname === '/me') return reply({ body: { user: { emailId: 'a@b.test', status: 'ACTIVE', roles: ['USER', 'ADMIN'] } } })
@@ -33,11 +33,11 @@ const brief: FinalBrief = {
     uncertainties: ['Uncertain thing'], limitations: ['A limit'], unresolved_requirements: ['Open question'] },
   sources: [{ observation_ref: 'o1', source_url: 'https://example.org/a', source_title: 'Source A', retrieved_at: '2026-01-01T00:00:00Z' }],
 }
-function saved(research: { available?: boolean; run: ResearchView | null; briefs?: boolean; sel?: boolean; bench?: ResearchView | null }) {
+function saved(research: { available?: boolean; run: ResearchView | null; briefs?: boolean; sel?: boolean; bench?: ResearchView | null; onDemandRunId?: string | null }) {
   return install((url, init) => {
     if (url.pathname === `/api/v1/tracking/${TRK}/workbench`) return research.bench ? { body: { tracking_id: TRK, research_status: 'COMPLETED', research: research.bench, canonical: {} } } : { status: 404 }
     if (url.pathname === `/api/v1/tracking/${TRK}` && (init.method ?? 'GET') === 'GET') return { body: { id: TRK, state: 'saved', title: 'AI coding assistants', description: 'Accepted description' }, headers: { etag: '"abc"' } }
-    if (url.pathname === `/api/v1/tracking/${TRK}/research` && (init.method ?? 'GET') === 'GET') return { body: { available: research.available ?? true, run: research.run, briefs_available: research.briefs ?? false, source_selection: research.sel } }
+    if (url.pathname === `/api/v1/tracking/${TRK}/research` && (init.method ?? 'GET') === 'GET') return { body: { available: research.available ?? true, run: research.run, briefs_available: research.briefs ?? false, source_selection: research.sel, on_demand_run_id: research.onDemandRunId } }
     if (url.pathname === `/api/v1/tracking/${TRK}/briefs`) return { body: { briefs: [{ ...brief }], next_cursor: null } }
     if (url.pathname === `/api/v1/tracking/${TRK}/briefs/${brief.brief_id}`) return { body: brief }
     if (url.pathname === `/api/v1/tracking/${TRK}/monitoring`) return { body: { status: 'NOT_MONITORED', reason: 'Not monitoring', next_investigation: null, history: [] } }
@@ -223,6 +223,16 @@ describe('standalone demo UI', () => {
     await user.click(screen.getByRole('button', { name: 'Yes, start research' }))
     await waitFor(() => expect(calls.some(c => c.method === 'POST' && c.path === `/api/v1/tracking/${TRK}/research`)).toBe(true))
     expect(calls.find(c => c.method === 'POST' && c.path.endsWith('/research'))!.headers['If-Match']).toBe('"abc"')
+  })
+
+  it.each([null, 'res_' + 'a'.repeat(32)])('uses the manual predecessor %s after a scheduled run', async onDemandRunId => {
+    saved({ run: run({ scheduled: true, status: 'COMPLETED' }), sel: true, onDemandRunId })
+    open(`/r/${TRK}`)
+    const user = await signIn()
+    await user.click(await screen.findByRole('button', { name: 'Research now' }))
+    await user.click(screen.getByRole('button', { name: 'Yes, start research' }))
+    const posted = calls.find(c => c.method === 'POST' && c.path.endsWith('/research'))
+    expect(JSON.parse(posted!.body as string)).toEqual({ source_mode: 'LIVE', previous_run: onDemandRunId })
   })
 
   it('run analysis shows recorded stages honestly and a replay label that says not live', async () => {

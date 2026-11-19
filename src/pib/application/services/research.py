@@ -262,10 +262,17 @@ class ResearchApplicationService:
             if launch
             else None
         )
+        source_selection: dict[str, Any] = {}
+        if self.demo_source_root is not None:
+            on_demand = await self.sessions.latest(principal, identity, on_demand_only=True)
+            source_selection = {
+                "source_selection": True,
+                "on_demand_run_id": on_demand.admission.run_ref if on_demand else None,
+            }
         return {
             "available": available,
             "run": view,
-            **({"source_selection": True} if self.demo_source_root is not None else {}),
+            **source_selection,
             **({"briefs_available": True} if self.briefs is not None else {}),
             **(
                 {"brief_history": await self.briefs.diagnostic_history(principal, identity)}

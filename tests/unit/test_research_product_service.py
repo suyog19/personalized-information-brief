@@ -811,7 +811,7 @@ def test_linked_rerun_lost_ack_reuses_exact_successor_without_restarting_complet
     run(exercise())
 
 
-def test_scheduled_admission_does_not_consume_the_on_demand_identity():
+def test_scheduled_admission_does_not_consume_the_on_demand_identity(tmp_path):
     async def exercise():
         service, record, _, _, _, orchestrator, _, _ = service_fixture()
         from unittest.mock import AsyncMock
@@ -821,11 +821,16 @@ def test_scheduled_admission_does_not_consume_the_on_demand_identity():
         service.capabilities = SimpleNamespace(
             current=AsyncMock(return_value=CapabilitySettings(enable_recurring_monitoring=True))
         )
+        service.demo_source_root = tmp_path
         scheduled = await service.start(
             OWNER, record.id, record.edit_token, execution_key="occ_fixture"
         )
+        availability = await service.current(OWNER, record.id)
+        assert availability["run"]["run_id"] == scheduled["run_id"]
+        assert availability["on_demand_run_id"] is None
         manual = await service.start(OWNER, record.id, record.edit_token)
         repeated = await service.start(OWNER, record.id, record.edit_token)
+        assert (await service.current(OWNER, record.id))["on_demand_run_id"] == manual["run_id"]
         assert scheduled["run_id"] != manual["run_id"] == repeated["run_id"]
         assert scheduled["scheduled"] and not manual["scheduled"]
         assert len(orchestrator.calls) == 2
