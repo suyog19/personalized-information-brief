@@ -87,6 +87,42 @@ describe('run stages', () => {
       expect(withAtt).toEqual(base)
     })
   })
+  describe('publication and composer stages', () => {
+    const ev = (kind: string) => ({ sequence: 5, event_ref: 'p', occurred_at: '2026-01-01T00:00:00Z', actor: 'publication', kind, summary: 's', data: {} })
+    const pub = (r: ReturnType<typeof run>, detail = true) => deriveStages(r, detail).find(s => s.id === 'publication')!.status
+    const comp = (r: ReturnType<typeof run>) => status(r, 'composer').status
+    const noComp = { composition: null, final_brief_status: 'NOT_COMPOSED' as const }
+    it('publication COMPLETED only with a published receipt plus the recorded publication event', () => {
+      expect(pub(run({ events: [ev('brief.publication.completed')] }))).toBe('COMPLETED')
+      expect(pub(run({ events: [] }), false)).toBe('COMPLETED')   // reduced owner view: receipt status is authoritative
+      expect(pub(run({ events: [] }))).toBe('NOT_OBSERVED')       // eligible + receipt, but no recorded final publication
+    })
+    it('research eligible but not composed is not a completed publication', () => {
+      expect(pub(run(noComp))).toBe('NOT_REACHED')
+      expect(pub(run(noComp), false)).toBe('NOT_REACHED')
+    })
+    it('research review withheld, final publication withheld, and not-yet-evaluated stay as before', () => {
+      expect(pub(run({ publication: { eligible: false, disposition: 'WITHHELD', reason: 'veto' }, ...noComp }))).toBe('WITHHELD')
+      expect(pub(run({ final_brief_status: 'WITHHELD' }))).toBe('WITHHELD')
+      expect(pub(run({ publication: { eligible: false, disposition: 'NOT_EVALUATED', reason: '' }, ...noComp }))).toBe('NOT_REACHED')
+      expect(pub(run({ status: 'FAILED', publication: { eligible: false, disposition: 'NOT_EVALUATED', reason: '' }, ...noComp }))).toBe('FAILED')
+    })
+    it('composer: completed, withheld, explicit failure, never started, upstream block', () => {
+      expect(comp(run())).toBe('COMPLETED')
+      expect(comp(run({ final_brief_status: 'WITHHELD' }))).toBe('WITHHELD')
+      expect(comp(run({ ...noComp, events: [ev('brief.composition.failed')] }))).toBe('FAILED')
+      expect(comp(run({ ...noComp, events: [] }))).toBe('NOT_REACHED')
+      expect(comp(run({ ...noComp, publication: { eligible: false, disposition: 'WITHHELD', reason: 'veto' } }))).toBe('NOT_REACHED')
+    })
+    it('a composition receipt outranks a stale failure event', () => {
+      expect(comp(run({ events: [ev('brief.composition.failed')] }))).toBe('COMPLETED')
+    })
+    it('intent, research, review and fidelity are unchanged by these events', () => {
+      const ids = ['intent', 'research', 'review', 'fidelity']
+      const pick = (r: ReturnType<typeof run>) => deriveStages(r).filter(s => ids.includes(s.id)).map(s => s.status)
+      expect(pick(run({ events: [ev('brief.composition.failed'), ev('brief.publication.completed')] }))).toEqual(pick(run({ events: [] })))
+    })
+  })
   it('classifies PARTIAL as qualified, never as sufficient', () => {
     const r = run({ outcome: { ...run().outcome!, assessment: 'PARTIAL', unmet_requirements: ['x'] } })
     expect(disposition(r)).toBe('PUBLISHED_PARTIAL')

@@ -67,6 +67,8 @@ export function deriveStages(run: ResearchView, detail = true): Stage[] {
   const running = active(run)
   const researchDone = !!run.outcome
   const lastAttempt = run.composition?.attempts.at(-1)
+  const compositionFailed = run.events.some(e => e.kind === 'brief.composition.failed')
+  const finalPublished = run.events.some(e => e.kind === 'brief.publication.completed')
   const attentionFailed = run.events.some(e => e.kind === 'attention.failed')
   const attentionActivity = run.events.some(e => stageOfEvent(e) === 'attention')
   const attentionDecision = !!run.composition?.selection?.decision_ref
@@ -105,6 +107,7 @@ export function deriveStages(run: ResearchView, detail = true): Stage[] {
   if (run.final_brief_status === 'PUBLISHED') add('composer', 'Composer', 'COMPLETED', 'Final brief composed')
   else if (run.final_brief_status === 'WITHHELD') add('composer', 'Composer', 'WITHHELD', lastAttempt?.withholding_reason || 'No faithful final brief could be composed')
   else if (run.composition) add('composer', 'Composer', 'COMPLETED', `Composition ${run.composition.disposition}`)
+  else if (compositionFailed) add('composer', 'Composer', 'FAILED', 'Composition was attempted and failed; no final brief was produced')
   else if (run.final_brief_status === 'NOT_COMPOSED') add('composer', 'Composer', 'NOT_REACHED', 'No final brief was composed for this run')
   else if (!detail) add('composer', 'Composer', 'NOT_EXPOSED', 'The composition receipt is not included in the view available to this account')
   else if (running) add('composer', 'Composer', 'NOT_REACHED', 'Not reached yet')
@@ -119,7 +122,13 @@ export function deriveStages(run: ResearchView, detail = true): Stage[] {
 
   const pub = run.publication
   if (run.final_brief_status === 'WITHHELD' || pub.disposition === 'WITHHELD') add('publication', 'Publication', 'WITHHELD', pub.reason || 'Publication withheld')
-  else if (pub.disposition === 'PUBLISHED') add('publication', 'Publication', 'COMPLETED', pub.reason || 'Published')
+  // publication.disposition PUBLISHED alone is only research eligibility. Final publication needs the composition
+  // receipt to be PUBLISHED as well, and (where events are visible) the recorded brief.publication.completed event.
+  else if (pub.disposition === 'PUBLISHED' && run.final_brief_status === 'PUBLISHED' && (!detail || finalPublished)) add('publication', 'Publication', 'COMPLETED', pub.reason || 'Published')
+  else if (pub.disposition === 'PUBLISHED' && !running && run.status !== 'FAILED') {
+    add('publication', 'Publication', run.final_brief_status === 'NOT_COMPOSED' ? 'NOT_REACHED' : 'NOT_OBSERVED',
+      run.final_brief_status === 'NOT_COMPOSED' ? 'Research was eligible for publication, but no final brief was composed or published' : 'Research was eligible for publication; final publication is not confirmed by the recorded evidence')
+  }
   else if (running) add('publication', 'Publication', 'NOT_REACHED', 'Not reached yet')
   else if (run.status === 'FAILED') add('publication', 'Publication', 'FAILED', run.error || 'Run failed before publication')
   else add('publication', 'Publication', 'NOT_REACHED', 'Publication was not evaluated')
