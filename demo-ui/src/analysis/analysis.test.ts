@@ -329,8 +329,10 @@ describe('formatters and history', () => {
       expect(s.source.url).toMatch(/^https:\/\//); expect(s.caveat.length).toBeGreaterThan(20)
       for (const p of s.parts) if (p.denominator !== undefined) expect(p.numerator).toBeLessThanOrEqual(p.denominator)
     }
-    const planned = STUDIES.find(s => s.kind === 'PLANNED_NOT_EXECUTED')!
-    expect(planned.parts).toEqual([])
+    // The staged protocol is partly executed (Development only); it must not claim a completed study or any Validation outcome.
+    const staged = STUDIES.find(s => s.id === 'personalization-staged-18')!
+    expect(staged.kind).toBe('PARTIALLY_EXECUTED'); expect(staged.parts).toEqual([])
+    expect(staged.headline).toMatch(/Stage C.*not executed/); expect(staged.caveat).toMatch(/no untouched Validation result/)
     const round = STUDIES.find(s => s.id === 'product-round-2')!
     expect(round.parts[0].numerator + round.parts[1].numerator + round.parts[2].numerator).toBe(10)
   })

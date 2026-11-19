@@ -72,7 +72,22 @@ Every value comes from an existing authorized endpoint or from the dated histori
 | Stage and provider/model bars, latency, capture | loaded `items` | Loaded pages only |
 | Historical evidence | `src/analysis/historical-study-metadata.ts` | Dated study, own population |
 
-The historical manifest was checked against the cited reports (DEV 28/35 and VAL 25/36 are the *calibrated-evaluator* column of the PR #13 report; judge agreement 9/12→12/12; Round 2 = 3 fully supported + 4 qualified partial + 3 unpublished of 10; one personalization pair, no demonstrated benefit; 18/18 T0-v2 source records; the 18-run study is planned, not executed). They are never merged into one score or trend.
+The historical manifest was checked against the cited reports (DEV 28/35 and VAL 25/36 are the *calibrated-evaluator* column of the PR #13 report; judge agreement 9/12→12/12; Round 2 = 3 fully supported + 4 qualified partial + 3 unpublished of 10; one personalization pair, no demonstrated benefit; 18/18 T0-v2 source records; the staged 18-run protocol was executed only in part, as Development evidence: Stage A and B plus one beginner repetition (8 journeys) and a separate 6-journey cross-domain supplement; Stage C and Holdout were not executed). They are never merged into one score or trend.
+
+### Analysis views added for the capstone demonstration
+
+| View | Where | Data | Method (summary) |
+|---|---|---|---|
+| Intent evaluation (Development vs Validation, repeatability) | Evaluation evidence | Historical (PR #13 calibrated rerun) | Counts copied from the report; Development 35 records, Validation 36 trials = 12 scenarios x 3; repeatability 5/12 is a separate scenario-level result |
+| Human-LLM evaluator agreement | Evaluation evidence | Historical (calibration v0.2) | Raw agreement counts out of 12, exact criterion names; no kappa or confusion matrix |
+| Publication quality (Round 2) | Evaluation evidence | Historical cohort of 10 | Three exclusive categories on one denominator; 7/10 published is an annotation |
+| Personalization evidence | Evaluation evidence / Admin | Historical, three separate groups | Matched pairs vs descriptive journeys shown separately; no pooling, no uplift figure |
+| Citation-link integrity | Sources tab | Live, current authorized brief or run view | Exact finding-ref + observation-ref pairs, de-duplicated; zero findings = N/A; unresolved references counted |
+| Attempt latency distribution | Admin overall analysis | Live, loaded trace pages | REQUEST to RESPONSE/NO_RESPONSE span per (trace, attempt); events de-duplicated by id; invalid pairs counted and excluded; median and P95 by linear interpolation (h = (n-1)p); fixed buckets [lo, hi) |
+| Token workload | Admin overall analysis | Live, loaded trace pages | One RESPONSE provider_usage per attempt; attempts without both figures counted as incomplete (never zero); cached/reasoning tokens not added again; by prompt family with an explicit Unclassified group |
+
+Historical views are never presented as live metrics. A resolved citation link records a structural relationship only, not semantic support. Latency is observed request duration, not model inference time. Token counts are not cost and are separate from the accounting panels. Alignment with the NIST AI RMF or OpenTelemetry GenAI conventions is conceptual only; PIB is not claimed to comply with either.
+
 
 ## Access levels: what Run analysis can truthfully show
 The owner-facing `GET …/research` view is deliberately reduced. The backend fills **events, the independent evaluation, the composition receipt and source excerpts only for Research Workbench reads**. Research Workbench access is **off by default** and is opted in per user on a local Academic Demo with the existing `PIB_RESEARCH_WORKBENCH_DEV_OWNERS` setting (see `docs/development/teammate-demo-setup.md`; added in #232). This UI never changes that setting and never asks for more than the account is permitted.

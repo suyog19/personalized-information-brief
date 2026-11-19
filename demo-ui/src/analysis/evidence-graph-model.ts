@@ -54,3 +54,16 @@ export function highlight(graph: EvidenceGraph, selected: string | null): { node
   for (const e of graph.edges) if (e.claimId === selected || e.sourceId === selected) { edges.add(e.id); nodes.add(e.claimId); nodes.add(e.sourceId) }
   return { nodes, edges }
 }
+
+// Structural citation-link metrics for the DISPLAYED, authorized population only. A link is a recorded
+// finding-reference + observation-reference pair, matched exactly and de-duplicated (graph edges are already
+// unique per pair). A resolved link proves a recorded structural relationship, not semantic entailment, factual
+// correctness or independent corroboration. Unresolved references are counted, never discarded.
+export type CitationIntegrity = { findings: number; citedFindings: number; links: number; resolvedLinks: number; unresolvedLinks: number; citedShare: number | null }
+export function citationIntegrity(graph: EvidenceGraph): CitationIntegrity {
+  const unavailable = new Set(graph.sources.filter(s => !s.available).map(s => s.id))
+  const unresolvedLinks = graph.edges.filter(e => unavailable.has(e.sourceId)).length
+  const findings = graph.claims.length; const citedFindings = graph.claims.length - graph.uncitedClaims.length
+  return { findings, citedFindings, links: graph.edges.length, resolvedLinks: graph.edges.length - unresolvedLinks, unresolvedLinks,
+    citedShare: findings === 0 ? null : citedFindings / findings }
+}

@@ -4,7 +4,7 @@ import { TRK, mockApi, runView } from './mock-api'
 
 const SHOTS = process.env.DEMO_UI_SHOTS === '1'
 // Let the 200ms tab fade finish so captures show settled colours.
-const shot = async (page: Page, name: string) => { if (SHOTS) { await page.waitForTimeout(450); await page.screenshot({ path: `docs/screenshots/${name}.png`, fullPage: false }) } }
+const shot = async (page: Page, name: string, fullPage = false) => { if (SHOTS) { await page.waitForTimeout(450); await page.screenshot({ path: `docs/screenshots/${name}.png`, fullPage }) } }
 
 async function signIn(page: Page, path: string) {
   await page.goto(path)
@@ -203,8 +203,25 @@ test.describe('privacy and permissions', () => {
     await expect(page.getByRole('heading', { name: /Accounting streams — not additive/ })).toBeVisible()
     await expect(page.getByText('Global publication funnel not available from authorized API data.')).toBeVisible()
     await expect(page.getByText('Historical evaluation — not current system accuracy')).toBeVisible()
-    await expect(page.getByText('Planned · not executed')).toBeVisible()
+    await expect(page.getByText('Partly executed · Development only')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Observed attempt latency' })).toBeVisible()
+    await expect(page.getByText('Attempt latency distribution').first()).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Token workload' })).toBeVisible()
+    await expect(page.getByText('Incomplete / unknown')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Personalization evidence' })).toBeVisible()
     await shot(page, '07-admin-overall-analysis')
+    await shot(page, '08-admin-latency-tokens-personalization', true)
+  })
+
+  test('historical evidence page separates studies, denominators and personalization groups', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await mockApi(page, { admin: false })
+    await signIn(page, '/evidence')
+    await expect(page.getByText('Only 5 of 12 scenarios passed all three trials.')).toBeVisible()
+    await expect(page.getByText(/Whole-result agreement: 9\/12 before, 12\/12 after/)).toBeVisible()
+    await expect(page.getByText(/7 of 10 were published, but only 3 were fully supported/)).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Personalization evidence' }).getByRole('article')).toHaveCount(3)
+    await shot(page, '10-historical-evaluation-evidence', true)
   })
 
   test('sign out clears protected content', async ({ page }) => {
