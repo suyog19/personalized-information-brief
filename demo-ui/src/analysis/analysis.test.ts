@@ -40,11 +40,52 @@ describe('run stages', () => {
     expect(status(r, 'publication').status).toBe('FAILED')
     expect(disposition(r)).toBe('FAILED')
   })
-  it('attention is not enabled unless an attention event is recorded', () => {
-    expect(status(run(), 'attention').status).toBe('NOT_ENABLED')
-    const seen = run({ events: [{ sequence: 1, event_ref: 'x', occurred_at: '2026-01-01T00:00:00Z', actor: 'attention', kind: 'K', summary: 's', data: {} }] })
-    expect(status(seen, 'attention').status).toBe('COMPLETED')
-    expect(status(run({ status: 'FAILED', publication_stopped_at: 'ATTENTION' }), 'attention').status).toBe('WITHHELD')
+  describe('attention stage', () => {
+    const ev = (sequence: number, actor: string, kind: string, data: Record<string, unknown> = {}) =>
+      ({ sequence, event_ref: `e${sequence}`, occurred_at: '2026-01-01T00:00:00Z', actor, kind, summary: 's', data })
+    const call = (n: number) => ev(n, 'model', 'operation.completed', { prompt_version: 'attention-proposal-v0.4', status: 'SUCCEEDED' })
+    const failedEv = ev(9, 'attention', 'attention.failed', { stage: 'attention' })
+    const comp = (selection?: { decision_ref?: string | null } | null) => ({ ...run().composition!, selection })
+    const att = (r: ReturnType<typeof run>) => status(r, 'attention').status
+
+    it('completed when the composition retains an Attention selection', () => {
+      expect(att(run({ events: [call(1), call(2)], composition: comp({ decision_ref: 'd1' }) }))).toBe('COMPLETED')
+    })
+    it('completed Attention followed by composition withholding stays completed', () => {
+      const r = run({ final_brief_status: 'WITHHELD', composition: comp({ decision_ref: 'd1' }) })
+      expect(att(r)).toBe('COMPLETED'); expect(status(r, 'composer').status).toBe('WITHHELD')
+    })
+    it('research review withholding means Attention was not reached', () => {
+      const r = run({ final_brief_status: undefined, composition: null, events: [], publication: { eligible: false, disposition: 'WITHHELD', reason: 'veto' } })
+      expect(att(r)).toBe('NOT_REACHED')
+    })
+    it('failure before model dispatch is FAILED', () => {
+      expect(att(run({ events: [failedEv], composition: null }))).toBe('FAILED')
+    })
+    it('failure after two successful model calls without a decision is FAILED', () => {
+      expect(att(run({ events: [call(1), call(2), failedEv], composition: null }))).toBe('FAILED')
+    })
+    it('stopped at Attention with a documented error is FAILED; without one stays WITHHELD', () => {
+      expect(att(run({ status: 'FAILED', publication_stopped_at: 'ATTENTION', error: 'x' }))).toBe('FAILED')
+      expect(att(run({ status: 'FAILED', publication_stopped_at: 'ATTENTION' }))).toBe('WITHHELD')
+    })
+    it('successful calls without completion evidence are NOT_OBSERVED, never completed', () => {
+      expect(att(run({ events: [call(1), call(2)], composition: null }))).toBe('NOT_OBSERVED')
+      expect(att(run({ events: [call(1)], composition: comp(null) }))).toBe('NOT_OBSERVED')
+    })
+    it('no Attention evidence is NOT_OBSERVED, not "not enabled"', () => {
+      expect(att(run({ events: [], composition: null }))).toBe('NOT_OBSERVED')
+      expect(att(run())).not.toBe('NOT_ENABLED')
+    })
+    it('reduced-detail views stay NOT_EXPOSED', () => {
+      const r = run({ events: [], composition: null })
+      expect(deriveStages(r, false).find(s => s.id === 'attention')!.status).toBe('NOT_EXPOSED')
+    })
+    it('other stage statuses are unaffected by the Attention evidence', () => {
+      const base = deriveStages(run({ events: [] })).filter(s => s.id !== 'attention').map(s => [s.id, s.status])
+      const withAtt = deriveStages(run({ events: [call(1), failedEv] })).filter(s => s.id !== 'attention').map(s => [s.id, s.status])
+      expect(withAtt).toEqual(base)
+    })
   })
   it('classifies PARTIAL as qualified, never as sufficient', () => {
     const r = run({ outcome: { ...run().outcome!, assessment: 'PARTIAL', unmet_requirements: ['x'] } })

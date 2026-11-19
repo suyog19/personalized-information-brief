@@ -131,7 +131,7 @@ describe('standalone demo UI', () => {
     expect(await screen.findByText('Observed journey')).toBeInTheDocument()
     const pub = screen.getByRole('button', { name: /Publication/ })
     expect(within(pub).getByText('Withheld')).toBeInTheDocument()
-    expect(within(screen.getByRole('button', { name: /Attention/ })).getByText(/not enabled/)).toBeInTheDocument()
+    expect(within(screen.getByRole('button', { name: /Attention/ })).getByText('Not reached')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Replay saved history/ }))
     expect(screen.getByText(/Replaying saved history/)).toBeInTheDocument()
     expect(screen.getByText(/Not live/)).toBeInTheDocument()

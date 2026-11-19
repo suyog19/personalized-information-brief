@@ -67,7 +67,9 @@ export function deriveStages(run: ResearchView, detail = true): Stage[] {
   const running = active(run)
   const researchDone = !!run.outcome
   const lastAttempt = run.composition?.attempts.at(-1)
-  const attentionSeen = run.events.some(e => e.actor.toLowerCase() === 'attention')
+  const attentionFailed = run.events.some(e => e.kind === 'attention.failed')
+  const attentionActivity = run.events.some(e => stageOfEvent(e) === 'attention')
+  const attentionDecision = !!run.composition?.selection?.decision_ref
   const stages: Stage[] = []
   const add = (id: StageId, label: string, status: StageStatus, detail: string) => stages.push({ id, label, status, detail })
 
@@ -86,10 +88,19 @@ export function deriveStages(run: ResearchView, detail = true): Stage[] {
   else if (running || run.status === 'FAILED' || run.status === 'CANCELLED') add('review', 'Independent review', 'NOT_REACHED', 'No review recorded')
   else add('review', 'Independent review', 'NOT_OBSERVED', 'Run ended without a recorded review')
 
-  if (run.publication_stopped_at === 'ATTENTION') add('attention', 'Attention', 'WITHHELD', 'Publication stopped at Attention')
+  // Priority: failed > not reached (research review withheld) > completed (committed selection) > not observed.
+  // A successful Attention model call alone is activity, not proof that a decision was committed.
+  const stoppedAtAttention = run.publication_stopped_at === 'ATTENTION'
+  if (attentionFailed || (stoppedAtAttention && run.error)) {
+    add('attention', 'Attention', 'FAILED', 'Attention failed; research retained without a final brief')
+  } else if (stoppedAtAttention) add('attention', 'Attention', 'WITHHELD', 'Publication stopped at Attention')
   else if (!detail) add('attention', 'Attention', 'NOT_EXPOSED', 'Run events are not included in the view available to this account')
-  else if (attentionSeen) add('attention', 'Attention', 'COMPLETED', 'Attention activity recorded in run events')
-  else add('attention', 'Attention', 'NOT_ENABLED', 'No Attention activity recorded; it may not be enabled')
+  else if (attentionDecision) add('attention', 'Attention', 'COMPLETED', 'Attention selection recorded on the composition')
+  else if (running) add('attention', 'Attention', attentionActivity ? 'IN_PROGRESS' : 'NOT_REACHED', attentionActivity ? 'Attention activity recorded' : 'Not reached yet')
+  else if (!attentionActivity && run.publication.disposition === 'WITHHELD' && run.final_brief_status !== 'WITHHELD' && !run.composition) {
+    add('attention', 'Attention', 'NOT_REACHED', 'Withheld upstream, before Attention was reached')
+  } else add('attention', 'Attention', 'NOT_OBSERVED',
+    attentionActivity ? 'Attention model activity was recorded, but no committed Attention decision is visible' : 'No Attention evidence recorded')
 
   if (run.final_brief_status === 'PUBLISHED') add('composer', 'Composer', 'COMPLETED', 'Final brief composed')
   else if (run.final_brief_status === 'WITHHELD') add('composer', 'Composer', 'WITHHELD', lastAttempt?.withholding_reason || 'No faithful final brief could be composed')

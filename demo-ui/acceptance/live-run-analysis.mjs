@@ -69,7 +69,7 @@ for (const [i, item] of list.entries()) {
   const stageText = await page.locator('button.stage').evaluateAll(b => b.map(x => x.textContent.replace(/\s+/g, ' ').trim()))
   const expect = { Research: run.outcome ? 'Completed' : '?', 'Independent review': run.evaluation ? 'Completed' : 'Not observed', Composer: run.final_brief_status === 'PUBLISHED' ? 'Completed' : run.final_brief_status === 'WITHHELD' ? 'Withheld' : run.final_brief_status === 'NOT_COMPOSED' ? 'Not reached' : '?',
     Fidelity: run.composition?.attempts?.some(a => a.fidelity) ? 'Completed' : run.final_brief_status === 'NOT_COMPOSED' ? 'Not reached' : 'Not observed', Publication: run.final_brief_status === 'WITHHELD' || run.publication.disposition === 'WITHHELD' ? 'Withheld' : 'Completed',
-    Attention: events.some(e => e.actor.toLowerCase() === 'attention') ? 'Completed' : 'Not observed / not enabled' }
+    Attention: events.some(e => e.kind === 'attention.failed') ? 'Failed' : run.composition?.selection?.decision_ref ? 'Completed' : 'Not observed' }
   R.stages = Object.fromEntries(STAGES.filter(s => expect[s]).map(s => [s, stageText[STAGES.indexOf(s)]?.includes(expect[s]) ?? false]))
   R.reviewerVerdictShown = run.evaluation ? body.includes(`Verdict: ${run.evaluation.verdict}`) : 'no evaluation recorded'
 

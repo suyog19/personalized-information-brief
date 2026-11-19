@@ -26,6 +26,7 @@ export type Evaluation = {
   checkpoints: { name: string; status: string; summary: string; observation_refs: string[] }[]
 }
 export type Composition = {
+  selection?: { decision_ref?: string | null } | null
   composer_version: string; prompt_version: string; schema_version: string; fidelity_version: string; disposition: string
   attempts: { attempt: number; operation_ref: string; provider?: string | null; model?: string | null; withholding_reason?: string | null
     fidelity?: { review_ref: string; version: string; reviewed_at: string; verdict: string; summary: string; objections: { severity: string; category: string; message: string; context_refs?: string[] }[] } | null }[]
