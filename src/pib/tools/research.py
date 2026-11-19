@@ -37,6 +37,7 @@ InspectionFailureCategory = (
     ]
     | PdfFailureCategory
 )
+InspectionDenialScope = Literal["PRE_WINDOW", "ROBOTS_UNAVAILABLE"]
 
 
 class SourceOperationPermission(Contract):
@@ -123,6 +124,10 @@ class InspectRequest(Contract):
     section: str | None = Field(default=None, min_length=1, max_length=200)
 
 
+class ScopedInspectRequest(InspectRequest):
+    denial_scope_version: Literal["v0.1"]
+
+
 class OriginalNavigationLocator(Contract):
     """A link independently parsed from an acquired original page, never evidence."""
 
@@ -137,6 +142,9 @@ class OriginalNavigationLocator(Contract):
 
 
 class InspectionResult(Contract):
+    denial_scope: InspectionDenialScope | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     snapshot: SnapshotProvenance | None = Field(default=None, exclude_if=lambda v: v is None)
     pdf: PdfPageProvenance | None = Field(default=None, exclude_if=lambda v: v is None)
     extraction_version: Literal["v0.2", "pdf-text-v0.1"] | None = Field(
@@ -176,6 +184,8 @@ class InspectionResult(Contract):
 
     @model_validator(mode="after")
     def pdf_provenance(self) -> "InspectionResult":
+        if self.denial_scope is not None and self.status != SourceToolStatus.DENIED:
+            raise ValueError("Inspection denial scope requires a denied acquisition")
         if self.snapshot is not None and (
             self.acquisition_origin != "CONTROLLED_FIXTURE"
             or self.observation is None

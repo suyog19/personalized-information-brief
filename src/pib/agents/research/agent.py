@@ -13,6 +13,14 @@ from pib.agents.research.contradictions import (
     REVIEW_CONTRADICTION_GUIDANCE,
 )
 from pib.agents.research.discovery import discovery_requests
+from pib.agents.research.inspection_denials import (
+    DENIAL_GUARD_GUIDANCE,
+    DENIAL_GUARD_SUFFIX,
+    UNSUITABLE_PASSAGE_GUIDANCE,
+    CandidateDenial,
+    DirectoryGuardedResearchDecision,
+    GuardedResearchDecision,
+)
 from pib.agents.research.models import (
     DirectoryGapResearchDecision,
     DirectoryResearchDecision,
@@ -551,6 +559,7 @@ class ResearchAgent:
         quote_reference_repair: bool = False,
         quote_source_span: bool = False,
         evidence_isolation: bool = False,
+        inspection_denial_guard: bool = False,
         qualification_provenance_version: Literal["v0.1", "v0.2", "v0.3"] = "v0.1",
         specialization: SpecializationSession | None = None,
     ) -> None:
@@ -573,6 +582,7 @@ class ResearchAgent:
         self._reference_repair = reference_repair
         self._quote_reference_repair = quote_reference_repair
         self._quote_source_span = quote_source_span
+        self._inspection_denial_guard = inspection_denial_guard
         self._evidence_isolation = evidence_isolation
         self.evidence_isolation_context: dict[str, JsonValue] | None = None
         self.quote_reconciliations: list[dict[str, JsonValue]] = []
@@ -590,9 +600,15 @@ class ResearchAgent:
                 )
         return source_access_model(model, input)
 
-    async def decide(self, input: ResearchInput, *, operation_ref: str) -> ResearchDecision:
+    async def decide(
+        self,
+        input: ResearchInput,
+        *,
+        operation_ref: str,
+        inspection_denials: tuple[CandidateDenial, ...] | None = None,
+    ) -> ResearchDecision:
         input = ResearchInput.model_validate_json(input.model_dump_json())
-        decision_type = (
+        decision_type: type[ResearchDecision] = (
             (
                 DirectoryGapResearchDecision
                 if input.curated_sources is not None
@@ -626,6 +642,22 @@ class ResearchAgent:
                 specializations=selected,
                 summary="Investigation allowance exhausted; synthesize retained evidence and gaps.",
             )
+        input_json = research_input_json(input, directory=True)
+        guard_suffix = ""
+        if inspection_denials is not None:
+            if input.gap_requirement_refs is not None:
+                raise ValueError("Inspection denial guard requires ordinary investigation")
+            decision_type = (
+                DirectoryGuardedResearchDecision
+                if input.curated_sources is not None
+                else GuardedResearchDecision
+            )
+            guard_suffix = DENIAL_GUARD_SUFFIX
+            body = json.loads(input_json)
+            body["inspection_denials"] = [
+                denial.model_dump(mode="json") for denial in inspection_denials
+            ]
+            input_json = json.dumps(body)
         response = await self._scoped_model(input).generate(
             ModelRequest(
                 operation_ref=operation_ref,
@@ -639,9 +671,10 @@ class ResearchAgent:
                 + (specialization_instructions(input) if self._specialization is None else "")
                 + (GUIDANCE if input.advisory else "")
                 + (FOCUSED_GUIDANCE if input.focused_scope else "")
-                + gap_recovery_guidance(input),
+                + gap_recovery_guidance(input)
+                + (DENIAL_GUARD_GUIDANCE + UNSUITABLE_PASSAGE_GUIDANCE if guard_suffix else ""),
                 # The audit is context for a single bounded pass, never new evidence.
-                input_json=research_input_json(input, directory=True),
+                input_json=input_json,
                 prompt_version=self._decision_prompt_version
                 + ("-pdf-inspection-v0.1" if pdf_inspection_guidance(input) else "")
                 + (
@@ -653,7 +686,8 @@ class ResearchAgent:
                 + ("-focused-v0.1" if input.focused_scope else "")
                 + ("-curated-directory-v0.2" if input.curated_sources is not None else "")
                 + gap_recovery_suffix(input)
-                + locator_suffix(input),
+                + locator_suffix(input)
+                + guard_suffix,
                 output_schema_version=(
                     "research-decision-directory-gap-v0.3"
                     if input.curated_sources is not None
@@ -661,9 +695,12 @@ class ResearchAgent:
                 )
                 if input.gap_requirement_refs is not None
                 else (
-                    "research-decision-directory-v0.2"
-                    if input.curated_sources is not None
-                    else SCHEMA_VERSION
+                    (
+                        "research-decision-directory-v0.2"
+                        if input.curated_sources is not None
+                        else SCHEMA_VERSION
+                    )
+                    + guard_suffix
                 ),
                 max_output_tokens=self._max_output_tokens,
             ),
@@ -792,6 +829,7 @@ class ResearchAgent:
                     + (CORRECTION_CONTEXT_GUIDANCE if input.correction_context is not None else "")
                     + (WORLD_AUTHORITY_GUIDANCE if authority is not None else "")
                     + gap_recovery_guidance(input)
+                    + (UNSUITABLE_PASSAGE_GUIDANCE if self._inspection_denial_guard else "")
                     + (
                         (
                             " Reference correction v0.2: correct the cited invalid identifiers or "
@@ -862,6 +900,7 @@ class ResearchAgent:
                     )
                     + gap_recovery_suffix(input)
                     + locator_suffix(input)
+                    + (DENIAL_GUARD_SUFFIX if self._inspection_denial_guard else "")
                     + ("-pdf-inspection-v0.1" if pdf_inspection_guidance(input) else "")
                     + (
                         f"-inspection-feedback-{input.inspection_feedback_version}"

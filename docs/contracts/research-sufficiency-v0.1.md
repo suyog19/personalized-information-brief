@@ -142,6 +142,43 @@ do not inherit the extension. Legacy optional v0.1 remains readable but unattrib
 source menus are withheld. No historic record or operation identity is rewritten.
 See [implementation and compatibility](../implementation/acquisition-feedback-v0.1.md).
 
+## Inspection denial guard v0.1
+
+New configured admissions pin `research-inspection-denial-guard:v0.1` with
+inspection feedback v0.2 and source-access v0.1. Ordinary investigation checks
+settled denials before claiming a tool operation. Exact identity uses the
+normalized requested URL, section, offset, window size and applicable extraction
+options. A typed pre-window denial also covers other windows of that requested
+URL. A failure specific to a selector leaves other valid windows available.
+Matching uses run-local checkpoint state and the admission step's source-policy
+identity and access flags. Observation time and unrelated Admin settings revisions
+carry no weight. Another URL retains its own acquisition checks.
+
+The model receives candidate indices and denial scope for candidates already in
+its input. Diagnostic events link to the retained failure without exposing denied
+request details. A decline spends the existing investigation iteration and
+decision capacity. If capacity remains, the model can reconsider once after a
+decline. A second consecutive decline or an exhausted allowance routes to the
+normal synthesis and independent review of retained evidence and gaps. The
+decline creates no tool receipt or evidence.
+
+An admitted policy change can permit a fresh decision. Version v0.1 also admits
+one explicit recheck per URL per run for the same request after a robots response
+of HTTP 502, 503, or 504 without a `Retry-After` header. Current rights, robots and
+network checks apply to every new dispatch. A successful recheck clears the
+applicable working denial while preserving the original receipt and events.
+Runtime still owns operation identity, financial settlement and reconciliation
+of ambiguous calls. Checkpoint recovery reconstructs the decision with its
+recorded source context and allowance. Old admissions retain their original
+request bytes and targeted evidence-gap recovery retains its existing rules.
+
+Guarded decision and synthesis guidance treats a loading or error page as
+unsuitable support for the requested subject. The tool can truthfully record
+an HTTP-success passage and independent review still determines support.
+Deterministic verification uses `tests/unit/test_research_inspection_denials.py`
+and the isolated Dapr/PostgreSQL
+`test_denied_inspection_switches_candidate_through_dapr_and_postgres`.
+
 ## HTML acquisition selection v0.2 (optional admission)
 
 New admissions additionally pin `html-inspection:v0.2`. The inspector may

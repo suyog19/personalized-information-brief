@@ -298,7 +298,7 @@ def load_research_configuration(path: Path) -> ResearchConfiguration:
 
 
 def configured_research_capabilities(configuration: ResearchConfiguration) -> dict[str, JsonValue]:
-    snapshot = research_capability_snapshot()
+    snapshot = research_capability_snapshot(inspection_denial_guard=True)
     if configuration.dev_recovery is not None:
         if os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") != "DEV":
             raise ValueError("DEV recovery admission requires explicit DEV environment")

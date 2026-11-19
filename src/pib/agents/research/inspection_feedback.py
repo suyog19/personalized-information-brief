@@ -2,12 +2,27 @@
 
 import json
 from collections.abc import Mapping
+from urllib.parse import urlsplit
+
+from pydantic import HttpUrl, JsonValue
 
 from pib.agents.research.models import InspectionAttempt, ResearchHistoryItem
-from pib.tools.research import InspectionResult
+from pib.tools.research import InspectionResult, InspectRequest
 
 # Count the actual JSON escaping used by model input, not Unicode characters.
 FEEDBACK_BYTES = 12_288
+
+
+def inspection_url(url: HttpUrl) -> str:
+    return urlsplit(str(url))._replace(fragment="").geturl()
+
+
+def inspection_parameters(request: InspectRequest) -> dict[str, JsonValue]:
+    parameters = request.model_dump(
+        mode="json", exclude={"feedback_version", "denial_scope_version"}
+    )
+    parameters["url"] = inspection_url(request.url)
+    return parameters
 
 
 def feedback_bytes(history: tuple[ResearchHistoryItem, ...]) -> int:

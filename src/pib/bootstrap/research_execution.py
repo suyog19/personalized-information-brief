@@ -3,7 +3,6 @@
 import json
 from collections.abc import Awaitable, Callable
 from typing import Any, Literal, Protocol, cast
-from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ValidationError
 
@@ -29,7 +28,18 @@ from pib.agents.research.discovery import (
     historical_source_leads,
 )
 from pib.agents.research.fulfilment import assess_fulfilment
-from pib.agents.research.inspection_feedback import project_history
+from pib.agents.research.inspection_denials import (
+    DENIAL_GUARD,
+    DENIAL_GUARD_VERSION,
+    GuardedResearchDecision,
+    InspectionDenial,
+    candidate_denials,
+)
+from pib.agents.research.inspection_feedback import (
+    inspection_parameters,
+    inspection_url,
+    project_history,
+)
 from pib.agents.research.models import (
     DirectoryResearchDecision,
     InspectionAttempt,
@@ -177,7 +187,13 @@ from pib.specialization.consumption import SpecializationSession, selection_priv
 from pib.tools.discovery import DISCOVERY_CATALOG_VERSION, DiscoveryCapability, DiscoveryChoice
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.ports import ToolProvider
-from pib.tools.research import InspectionResult, InspectRequest, SearchResult, SourceToolStatus
+from pib.tools.research import (
+    InspectionResult,
+    InspectRequest,
+    ScopedInspectRequest,
+    SearchResult,
+    SourceToolStatus,
+)
 from pib.tools.source_policy import PolicyUnavailable
 
 RESEARCH_DEFINITION = AGENT_VERSION
@@ -221,10 +237,9 @@ def inspection_feedback(
 
     Identity ignores only the HTTP fragment and feedback opt-in. Query ordering,
     exact section text and window size remain meaningful acquisition parameters.
-    A duplicate is advisory; current authorization and ordinary dispatch still bind.
+    This projected duplicate reference is advisory. Dispatch uses its own versioned guard.
     """
-    parameters = request.model_dump(mode="json", exclude={"feedback_version"})
-    parameters["url"] = urlsplit(str(request.url))._replace(fragment="").geturl()
+    parameters = inspection_parameters(request)
     identity = fingerprint(parameters)
     previous = next(
         (
@@ -2219,6 +2234,12 @@ class ResearchExecution:
             if gap_original_value is not None
             else None
         )
+        denial_guard = (
+            optional_versions.get(DENIAL_GUARD) == DENIAL_GUARD_VERSION
+            and gap_original is None
+            and correction_feedback is None
+            and not working.get("gap_recovery_declined")
+        )
         if gap_original is not None:
             if (
                 optional_versions.get("research-evidence-gap-recovery")
@@ -2249,7 +2270,7 @@ class ResearchExecution:
                     - int(working.get("gap_recovery_actions", 0)),
                 )
         retained_allowance = None
-        if optional_versions.get("research-sequence-feasibility") == "v0.1":
+        if denial_guard or optional_versions.get("research-sequence-feasibility") == "v0.1":
             # Read the immutable event before attempting to append changed usage.
             # This is reconstruction only; every new claim uses live accounting.
             lookup_allowance = getattr(self.sessions, "recorded_event", None)
@@ -2275,7 +2296,11 @@ class ResearchExecution:
                 },
             ),
         )
-        if remedy_enabled or optional_versions.get("research-sequence-feasibility") == "v0.1":
+        if (
+            denial_guard
+            or remedy_enabled
+            or optional_versions.get("research-sequence-feasibility") == "v0.1"
+        ):
             # A crash after paid completion but before the route checkpoint must
             # reconstruct identical model inputs. Reuse this action's original
             # context allowance, never its authority to dispatch: every new
@@ -3344,9 +3369,35 @@ class ResearchExecution:
             world_attention_boundary=(optional_versions.get("world-attention-boundary") == "v0.1"),
             model=model,
             max_output_tokens=record.limits.max_output_tokens,
+            inspection_denial_guard=denial_guard,
             world_synthesis_version=(
                 "v0.3" if optional_versions.get("world-synthesis") == "v0.3" else "v0.2"
             ),
+        )
+        denials = (
+            tuple(
+                InspectionDenial.model_validate(item)
+                for item in working.get("inspection_denials", [])
+            )
+            if denial_guard
+            else ()
+        )
+        rechecked_urls = (
+            set(working.get("inspection_rechecked_urls", [])) if denial_guard else set()
+        )
+        inspection_policy_key = (
+            fingerprint(
+                [
+                    launch.program.source_policy_ref,
+                    context.source_access.model_dump(
+                        mode="json", exclude={"observed_at", "settings_version", "catalogue"}
+                    )
+                    if context.source_access is not None
+                    else None,
+                ]
+            )
+            if denial_guard
+            else ""
         )
         if working.get("gap_recovery_declined"):
             decision = ResearchDecision(
@@ -3369,7 +3420,55 @@ class ResearchExecution:
                 specializations=context.selected_specializations,
             )
         else:
-            decision = await agent.decide(context, operation_ref=action_ref + ":decide")
+            decision = await agent.decide(
+                context,
+                operation_ref=action_ref + ":decide",
+                inspection_denials=candidate_denials(
+                    context.candidates, denials, inspection_policy_key, rechecked_urls
+                )
+                if denial_guard
+                else None,
+            )
+        inspect_request: InspectRequest | None = None
+        denied_match = None
+        recheck = False
+        url_key = request_key = ""
+        if decision.action == "inspect":
+            inspect_request = InspectRequest.model_validate(
+                {
+                    "url": decision.url,
+                    "offset": decision.offset,
+                    "max_characters": 6000,
+                    "section": decision.section,
+                    "pdf_version": "v0.1"
+                    if optional_versions.get("pdf-inspection") == "v0.1"
+                    else None,
+                    "extraction_version": "v0.2"
+                    if optional_versions.get("html-inspection") == "v0.2"
+                    else None,
+                    "feedback_version": context.inspection_feedback_version,
+                }
+            )
+            if denial_guard:
+                url_key = fingerprint(inspection_url(inspect_request.url))
+                request_key = fingerprint(inspection_parameters(inspect_request))
+                matches = [
+                    denial
+                    for denial in denials
+                    if denial.matches(url_key, request_key, inspection_policy_key)
+                ]
+                if matches:
+                    denied_match = next(
+                        (denial for denial in reversed(matches) if denial.scope), matches[-1]
+                    )
+                    recheck = (
+                        isinstance(decision, GuardedResearchDecision)
+                        and decision.recheck_denial == "ROBOTS_UNAVAILABLE"
+                        and denied_match.scope == "ROBOTS_UNAVAILABLE"
+                        and denied_match.request_key == request_key
+                        and url_key not in rechecked_urls
+                    )
+        declined_inspection = denied_match is not None and not recheck
         action_keys = (
             [
                 "search:" + " ".join(choice.query.casefold().split())
@@ -3379,7 +3478,7 @@ class ResearchExecution:
             else ["search:" + " ".join((decision.query or "").casefold().split())]
             if decision.action == "search"
             else [f"inspect:{decision.url}:{decision.offset}:{decision.section}"]
-            if decision.action == "inspect"
+            if decision.action == "inspect" and not declined_inspection
             else []
         )
         if gap_original is not None and optional_versions.get("research-evidence-gap-recovery") in {
@@ -3572,6 +3671,8 @@ class ResearchExecution:
                 action_keys
             )
         state["iteration"] = int(state["iteration"]) + 1
+        if denial_guard:
+            state.pop("inspection_previous_decline", None)
         next_history = list(history)
         if isinstance(decision, DirectoryResearchDecision):
             state["curated_source_selection"] = list(decision.curated_source_ids)
@@ -3712,7 +3813,58 @@ class ResearchExecution:
                 context_check,
                 html_selection=optional_versions.get("html-inspection") == "v0.2",
             )
+        if denied_match is not None:
+            reason = (
+                "Bounded recheck of an unavailable robots policy."
+                if recheck
+                else "Inspection declined before dispatch because the prior denial still applies."
+            )
+            finish_decline = declined_inspection and (
+                remaining <= 1 or working.get("inspection_previous_decline") is True
+            )
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":inspection-guard",
+                    actor="runtime",
+                    kind=(
+                        "research.inspection.recheck" if recheck else "research.inspection.declined"
+                    ),
+                    summary=reason,
+                    occurred_at=utc_now(),
+                    data={
+                        "version": DENIAL_GUARD_VERSION,
+                        "prior_action_ref": denied_match.action_ref,
+                        "scope": denied_match.scope or "EXACT_REQUEST",
+                        "same_request": denied_match.request_key == request_key,
+                        "finishes_investigation": finish_decline,
+                    },
+                ),
+            )
+            if declined_inspection:
+                next_history.append(
+                    ResearchHistoryItem(
+                        action_ref=action_ref + ":inspection-guard",
+                        action="inspect",
+                        summary=reason,
+                        specializations=context.selected_specializations,
+                    )
+                )
+                if not finish_decline:
+                    state["inspection_previous_decline"] = True
+                    state["history"] = [item.model_dump(mode="json") for item in next_history[-40:]]
+                    return StepResult(working_state=state)
+                decision = ResearchDecision(
+                    action="finish",
+                    skill="synthesis",
+                    summary=(
+                        "Investigation closed after a declined inspection; disclose remaining gaps."
+                    ),
+                    specializations=context.selected_specializations,
+                )
         if decision.action == "inspect":
+            assert inspect_request is not None
             await context_check()
             curated = directory.for_url(str(decision.url)) if directory else None
             if curated is None and directory is not None:
@@ -3799,31 +3951,16 @@ class ResearchExecution:
                 await check_curated_source()
 
             name = "research.inspect"
+            arguments = inspect_request.model_dump(mode="json")
+            if denial_guard:
+                arguments = ScopedInspectRequest.model_validate(
+                    {**arguments, "denial_scope_version": DENIAL_GUARD_VERSION}
+                ).model_dump(mode="json")
             request = ToolRequest(
                 operation_ref=tool_operation_ref(action_ref, name),
                 tool_name=name,
                 tool_version="v0.1",
-                arguments={
-                    "url": str(decision.url),
-                    "offset": decision.offset,
-                    "max_characters": 6000,
-                    "section": decision.section,
-                    **(
-                        {"pdf_version": "v0.1"}
-                        if optional_versions.get("pdf-inspection") == "v0.1"
-                        else {}
-                    ),
-                    **(
-                        {"extraction_version": "v0.2"}
-                        if optional_versions.get("html-inspection") == "v0.2"
-                        else {}
-                    ),
-                    **(
-                        {"feedback_version": context.inspection_feedback_version}
-                        if context.inspection_feedback_version
-                        else {}
-                    ),
-                },
+                arguments=arguments,
             )
             operation_ref = request.operation_ref
             tool = RuntimeTool(
@@ -3862,6 +3999,26 @@ class ResearchExecution:
             result: SearchResult | InspectionResult
             result_inspection = InspectionResult.model_validate(response.content)
             result = result_inspection
+            if denial_guard:
+                if result.status == SourceToolStatus.DENIED:
+                    denials += (
+                        InspectionDenial(
+                            action_ref=action_ref,
+                            url_key=url_key,
+                            request_key=request_key,
+                            policy_key=inspection_policy_key,
+                            scope=result.denial_scope,
+                        ),
+                    )
+                elif result.status == SourceToolStatus.OK and result.observation:
+                    denials = tuple(
+                        denial
+                        for denial in denials
+                        if not denial.matches(url_key, request_key, inspection_policy_key)
+                    )
+                state["inspection_denials"] = [denial.model_dump(mode="json") for denial in denials]
+                if recheck:
+                    state["inspection_rechecked_urls"] = sorted(rechecked_urls | {url_key})
             if result.status == SourceToolStatus.OK and result_inspection.observation:
                 observation = result_inspection.observation
                 if (
@@ -3971,6 +4128,8 @@ class ResearchExecution:
                 ]
             data["status"] = result.status
             data["reason"] = result.reason
+            if denial_guard and result.denial_scope is not None:
+                data["denial_scope"] = result.denial_scope
             if curated is not None:
                 data["directory_use"] = "INSPECTION_ATTEMPT"
                 data["suggestion_selected"] = curated.source_id in state.get(
@@ -3992,7 +4151,7 @@ class ResearchExecution:
             inspection_key, attempt = None, None
             if context.inspection_feedback_version and result.status != SourceToolStatus.OK:
                 inspection_key, attempt = inspection_feedback(
-                    InspectRequest.model_validate(request.arguments),
+                    inspect_request,
                     result_inspection,
                     history,
                     operation_ref,
