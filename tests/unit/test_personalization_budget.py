@@ -130,6 +130,7 @@ def test_research_only_personalization_cannot_bypass_shared_accounting(monkeypat
         token_capacity=None,
         dev_recovery=None,
         discovery_mode="EXA_METADATA" if paid_discovery else "DISABLED",
+        shared_discovery=None,
         valid=lambda: True,
         discovery_admitted=lambda: False,
     )
@@ -167,6 +168,7 @@ def test_research_and_task_policy_use_identical_funded_model(tmp_path, monkeypat
         token_capacity=None,
         dev_recovery=None,
         discovery_mode="DISABLED",
+        shared_discovery=None,
         valid=lambda: True,
         discovery_admitted=lambda: False,
     )

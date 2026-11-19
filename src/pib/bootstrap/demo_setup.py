@@ -43,6 +43,7 @@ from pib.bootstrap.local_knowledge_setup import initialize as initialize_knowled
 from pib.bootstrap.personalization_budget import require_personalization_budget
 from pib.bootstrap.research import (
     ResearchConfiguration,
+    SharedDiscoveryAdmission,
     install_program,
     load_research_configuration,
 )
@@ -55,6 +56,7 @@ from pib.persistence.research_execution import (
 )
 from pib.runtime.models import ResourceLimits
 from pib.runtime.policy import fingerprint
+from pib.tools.research import DiscoveryRightsGrant
 from pib.tools.source_policy import SourcePolicy, SourcePolicyAuthority
 
 DIRECTORY = Path("/demo")
@@ -88,6 +90,9 @@ def attention_capacity() -> OutputCapacityPolicy:
 
 
 class DemoSettings(Contract):
+    web_discovery: Literal["shared-exa-v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     snapshot_library: SnapshotChoice | None = Field(default=None, exclude_if=lambda v: v is None)
     version: Literal["academic-demo-v1"] = "academic-demo-v1"
     installation: str = Field(pattern=r"^[a-f0-9]{32}$")
@@ -146,7 +151,26 @@ class DemoSettings(Contract):
             )
             if self.capacity_profile != "base-v1"
             else None,
-            discovery_mode="DISABLED",
+            discovery_mode="EXA_METADATA" if self.web_discovery else "DISABLED",
+            discovery_rights=DiscoveryRightsGrant(
+                rights_ref=self.reference + ":shared-exa-v1",
+                expires_at=program.expires_at,
+                retention_until=program.expires_at,
+                allow_query_submission=True,
+                allow_metadata_retention=True,
+                allow_metadata_display=True,
+            )
+            if self.web_discovery
+            else None,
+            shared_discovery=SharedDiscoveryAdmission(
+                approval_ref=self.reference + ":shared-exa-v1",
+                program_ref=program.program_ref,
+                program_fingerprint=fingerprint(program.model_dump(mode="json")),
+                allowance_ref=self.reference,
+                rights_ref=self.reference + ":shared-exa-v1",
+            )
+            if self.web_discovery
+            else None,
             source_rights=(),
             source_policy=SourcePolicyAuthority(
                 installation_id=self.installation,
@@ -311,6 +335,7 @@ async def setup(
     witness: Path = WITNESS,
     *,
     upgrade_limits: bool = False,
+    enable_web_discovery: bool = False,
     snapshot_library: SnapshotChoice | None = None,
 ) -> None:
     if os.name != "posix" or getattr(os, "geteuid", lambda: -1)() != 0:
@@ -321,13 +346,14 @@ async def setup(
         budget_usd=budget_usd,
         capacity_profile=CAPACITY_PROFILE,
         snapshot_library=snapshot_library or DEFAULT_SNAPSHOT_CHOICE,
+        web_discovery="shared-exa-v1",
     )
     for path in (root, witness):
         if path.is_symlink() or not path.is_dir():
             raise ValueError("Dedicated retained demo volumes required")
     settings_path = root / "settings.json"
-    if (root / "limits-upgrade.pending").exists():
-        raise ValueError("Interrupted limits amendment; preserve state for operator review")
+    if (root / "limits-upgrade.pending").exists() or (root / "discovery-upgrade.pending").exists():
+        raise ValueError("Interrupted demo amendment; preserve state for operator review")
     if settings_path.exists():
         settings = DemoSettings.model_validate_json(settings_path.read_text())
         if settings.installation != instance or settings.budget_usd != budget_usd:
@@ -335,6 +361,9 @@ async def setup(
         if snapshot_library is not None and snapshot_library != settings.snapshot_library:
             raise ValueError("Retained snapshot selection differs; use a new isolated installation")
         await verify(database, settings, root, witness)
+        if enable_web_discovery and settings.web_discovery is None:
+            await upgrade_discovery(database, settings, root, witness)
+            return
         if upgrade_limits and settings.capacity_profile != CAPACITY_PROFILE:
             await upgrade_capacity(database, settings, root, witness)
             return
@@ -342,7 +371,7 @@ async def setup(
         return
     if any(root.iterdir()) or any(witness.iterdir()):
         raise ValueError("Partial demo authority; preserve both volumes, never reinitialize")
-    if upgrade_limits:
+    if upgrade_limits or enable_web_discovery:
         raise ValueError("Limits amendment requires an already initialized demo")
     await require_empty(database)
     from pib.bootstrap.demo_snapshots import approved_libraries, prepare_replay_policy
@@ -447,6 +476,13 @@ async def setup(
                     enabled=True,
                     model_id="gpt-6-sol",
                 ),
+                ProviderConfigurationPatch(
+                    provider="exa",
+                    expected_version=next(
+                        r["version"] for r in before_providers["items"] if r["provider"] == "exa"
+                    ),
+                    enabled=True,
+                ),
             ),
             active_llm=ActiveLLMUpdate(
                 provider="openai",
@@ -465,6 +501,50 @@ async def setup(
     await verify(database, proposed, root, witness)
     print(
         "Academic demo initialized; consent OFF; configure your own provider key in Administration."
+    )
+
+
+async def upgrade_discovery(
+    database: Database,
+    settings: DemoSettings,
+    root: Path,
+    witness: Path,
+) -> None:
+    """Explicit drained operator amendment; retain programme, expiry and ledger."""
+    await require_idle(database)
+    updated = settings.model_copy(update={"web_discovery": "shared-exa-v1"})
+    configuration = updated.configuration()
+    if configuration.program != settings.configuration().program:
+        raise ValueError("Discovery amendment cannot replace programme or funding")
+    write_new(
+        root / "discovery-upgrade.pending",
+        {
+            "version": "demo-discovery-amendment-v0.1",
+            "from": fingerprint(settings.model_dump(mode="json")),
+            "to": fingerprint(updated.model_dump(mode="json")),
+        },
+    )
+    archive = root / "discovery-before-shared-exa-v1"
+    directory(archive)
+    for name in ("settings.json", "research.json", "ready.json"):
+        write_new(archive / name, (root / name).read_bytes())
+    write_new(root / "settings.next.json", updated.model_dump(mode="json"))
+    write_new(root / "research.next.json", configuration.model_dump(mode="json"))
+    write_new(
+        root / "ready.next.json",
+        {
+            "settings": fingerprint(updated.model_dump(mode="json")),
+            "configuration": config_digest(root / "research.next.json"),
+        },
+    )
+    for name in ("settings", "research", "ready"):
+        (root / (name + ".next.json")).replace(root / (name + ".json"))
+    await verify(database, updated, root, witness)
+    (root / "discovery-upgrade.pending").unlink()
+    FileSourcePolicyWitness._sync(root)
+    print(
+        "Web discovery enabled persistently within the existing shared allowance; "
+        "no provider calls."
     )
 
 
@@ -611,7 +691,7 @@ async def select_release(
 
 def validate_serving(root: Path, instance: str) -> DemoSettings:
     """Offline startup guard, also on Docker restart; never recreates anything."""
-    if (root / "limits-upgrade.pending").exists():
+    if (root / "limits-upgrade.pending").exists() or (root / "discovery-upgrade.pending").exists():
         raise ValueError("Interrupted limits amendment; no serving or automatic repair")
     settings = DemoSettings.model_validate_json((root / "settings.json").read_text())
     receipt = json.loads((root / "ready.json").read_text())
@@ -664,6 +744,11 @@ def main() -> None:
         help="Explicit local operator amendment; never resets or funds an installation",
     )
     operations.add_argument("--select-release", help="Select within the installed engineering pair")
+    operations.add_argument(
+        "--enable-web-discovery",
+        action="store_true",
+        help="Explicit retained-demo amendment; share original allowance with Exa",
+    )
     parser.add_argument("--expected-release", help="Required previous digest for release selection")
     args = parser.parse_args()
     if bool(args.select_release) != bool(args.expected_release):
@@ -699,6 +784,7 @@ def main() -> None:
                     args.installation,
                     args.budget_usd,
                     upgrade_limits=args.upgrade_limits,
+                    enable_web_discovery=args.enable_web_discovery,
                     snapshot_library=args.snapshot_library,
                 )
             )

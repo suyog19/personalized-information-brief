@@ -175,6 +175,32 @@ def test_demo_defaults_have_shared_finite_allowance_and_no_manufactured_grants()
     assert not cfg.dev_recovery and not cfg.token_capacity
 
 
+@pytest.mark.parametrize("busy", [False, True])
+def test_discovery_operator_requires_idle_before_amendment_and_restart(monkeypatch, busy):
+    calls = []
+    state = {"demo": True, "providers": "live", "owner": "a" * 32, "demo_budget_usd": 100}
+
+    def prepare(value):
+        assert value is state
+        calls.append("idle")
+        if busy:
+            raise dev.Rejected("Drain active work")
+
+    monkeypatch.setattr(dev, "prepare_demo_update", prepare)
+    monkeypatch.setattr(dev, "compose", lambda state, *args: calls.append(args))
+    if busy:
+        with pytest.raises(dev.Rejected, match="Drain"):
+            dev.enable_web_discovery(state)
+        assert calls == ["idle"]
+    else:
+        dev.enable_web_discovery(state)
+        assert calls[0] == "idle"
+        assert calls[1][-1] == "--enable-web-discovery"
+        assert calls[1][0] == "run"
+        assert calls[2][-2:] == ("pii-runtime", "web")
+        assert "--no-build" in calls[2]
+
+
 def test_cloud_role_limits_and_future_capacity_amendment_preserve_original_authority():
     from pib.agents.research.models import ResearchDecision
     from pib.core.errors import PortError

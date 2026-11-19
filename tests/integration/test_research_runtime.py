@@ -1,6 +1,7 @@
 """Synthetic research authority and failure injection on real PostgreSQL/Runtime."""
 
 import asyncio
+import json
 from uuid import uuid4
 
 import pytest
@@ -124,6 +125,48 @@ def request():
         tool_version="v1",
         arguments={"query": "synthetic private query", "limit": 1},
     )
+
+
+def test_shared_discovery_ledger_survives_runtime_receipt_replay(tmp_path):
+    from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
+
+    async def exercise():
+        values, ledger, versions = await prepared()
+        provider = Provider()
+        path = tmp_path / "shared-allowance.json"
+        path.write_text(
+            json.dumps(
+                {
+                    "approval_ref": "synthetic-shared-discovery",
+                    "max_usd": 1,
+                    "max_calls": 3,
+                    "single_attempt_per_operation": True,
+                    "calls": [],
+                }
+            )
+        )
+
+        class FundedTool:
+            def __init__(self):
+                self.budget = LocalAcceptanceBudget(None, path, 0.000002, 0.000010)
+
+            async def execute(self, req):
+                return await self.budget.execute_discovery(req, 0.02, lambda: provider.execute(req))
+
+        response = await client(values, ledger, versions, FundedTool()).execute(request())
+        before = path.read_bytes()
+        restarted = client(
+            values, PostgresRuntimeRepository(values[0], versions), versions, FundedTool()
+        )
+        assert (await restarted.execute(request())) == response
+        assert provider.calls == 1 and path.read_bytes() == before
+        calls = json.loads(before)["calls"]
+        assert len(calls) == 1 and calls[0]["charged_usd"] == 0.01
+        assert calls[0]["input_tokens"] == calls[0]["output_tokens"] == 0
+        usage = (await ledger.get(values[1], values[5].runtime_run_ref)).snapshot.usage
+        assert usage.cost_usd == pytest.approx(0.01)
+
+    run(exercise())
 
 
 @pytest.mark.parametrize(

@@ -127,6 +127,7 @@ def parser() -> argparse.ArgumentParser:
         "invalidate-knowledge",
         "knowledge-preflight",
         "restart-app",
+        "enable-web-discovery",
     ):
         commands.add_parser(name)
     selection = commands.add_parser("select-snapshot-release", help="Idle engineering demo only")
@@ -769,6 +770,38 @@ def prepare_demo_update(state: dict) -> None:
     )
 
 
+def enable_web_discovery(state: dict) -> None:
+    """Explicit retained-demo amendment; caller holds the installation lock."""
+    if not state.get("demo") or state["providers"] != "live":
+        raise Rejected("Web discovery requires an existing live-provider Academic Demo.")
+    prepare_demo_update(state)
+    compose(
+        state,
+        "run",
+        "--rm",
+        "--no-deps",
+        "-T",
+        "demo-setup",
+        "--installation",
+        state["owner"],
+        "--budget-usd",
+        str(state["demo_budget_usd"]),
+        "--enable-web-discovery",
+    )
+    compose(
+        state,
+        "up",
+        "-d",
+        "--no-build",
+        "--no-deps",
+        "--wait",
+        "--wait-timeout",
+        "120",
+        "pii-runtime",
+        "web",
+    )
+
+
 def select_snapshot_release(state: dict, args: argparse.Namespace) -> None:
     """Installation lock + existing quiesce/idle operator; no source-policy mutation."""
     allowed = {
@@ -960,6 +993,7 @@ def main() -> int:
                 "invalidate-knowledge",
                 "knowledge-preflight",
                 "restart-app",
+                "enable-web-discovery",
                 "select-snapshot-release",
             ):
                 stack.enter_context(installation_lock())
@@ -985,6 +1019,8 @@ def main() -> int:
                     compose(state, "logs", "--follow", "--tail", "100")
                 elif args.command == "select-snapshot-release":
                     select_snapshot_release(state, args)
+                elif args.command == "enable-web-discovery":
+                    enable_web_discovery(state)
                 elif args.command == "restart-app":
                     environment(state, require_iam=True)
                     compose(

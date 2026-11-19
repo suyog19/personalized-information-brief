@@ -252,3 +252,112 @@ def test_interrupted_capacity_upgrade_blocks_startup_without_repair(
     with pytest.raises(ValueError, match="Interrupted"):
         asyncio.run(setup(database, instance, root=root, witness=witness))
     assert (root / "accounting/model-ledger.json").read_bytes() == ledger
+
+
+def test_discovery_default_and_explicit_retained_upgrade_preserve_original_stores(
+    database, tmp_path
+):
+    root, witness = tmp_path / "demo", tmp_path / "witness"
+    root.mkdir()
+    witness.mkdir()
+    instance = uuid4().hex
+
+    async def exercise():
+        await setup(database, instance, root=root, witness=witness)
+        fresh = DemoSettings.model_validate_json((root / "settings.json").read_text())
+        assert fresh.web_discovery == "shared-exa-v1"
+        assert fresh.configuration().discovery_admitted()
+        actor = LocalIdentity(instance, email_mode=True).email_principal("operator@example.test")
+        providers = await PostgresOperatorProviderControls(database).list(actor)
+        assert next(p for p in providers["items"] if p["provider"] == "exa")["enabled"]
+        # Decode a pre-feature installation without rewriting its immutable programme.
+        legacy = fresh.model_copy(update={"web_discovery": None})
+        (root / "settings.json").write_text(legacy.model_dump_json())
+        (root / "research.json").write_text(legacy.configuration().model_dump_json())
+        (root / "ready.json").write_text(
+            json.dumps(
+                {
+                    "settings": fingerprint(legacy.model_dump(mode="json")),
+                    "configuration": config_digest(root / "research.json"),
+                }
+            )
+        )
+        originals = {
+            name: (root / name).read_bytes()
+            for name in (
+                "settings.json",
+                "research.json",
+                "ready.json",
+                "accounting/model-ledger.json",
+                "knowledge/authority.json",
+            )
+        }
+        external = {p.name: p.read_bytes() for p in witness.iterdir() if p.is_file()}
+        async with database.transaction() as cx:
+            programmes = await (await cx.execute("SELECT * FROM pii.research_programs")).fetchall()
+        await setup(database, instance, root=root, witness=witness)
+        assert (root / "settings.json").read_bytes() == originals["settings.json"]
+        await setup(database, instance, root=root, witness=witness, enable_web_discovery=True)
+        current = DemoSettings.model_validate_json((root / "settings.json").read_text())
+        assert current.configuration().discovery_admitted()
+        assert current.configuration().program == legacy.configuration().program
+        assert current.created_at == legacy.created_at and current.budget_usd == legacy.budget_usd
+        for name in ("accounting/model-ledger.json", "knowledge/authority.json"):
+            assert (root / name).read_bytes() == originals[name]
+        assert external == {p.name: p.read_bytes() for p in witness.iterdir() if p.is_file()}
+        async with database.transaction() as cx:
+            assert (
+                programmes
+                == await (await cx.execute("SELECT * FROM pii.research_programs")).fetchall()
+            )
+        for name in ("settings.json", "research.json", "ready.json"):
+            assert (root / "discovery-before-shared-exa-v1" / name).read_bytes() == originals[name]
+        retained = {name: (root / name).read_bytes() for name in originals}
+        await setup(database, instance, root=root, witness=witness)
+        await setup(database, instance, root=root, witness=witness, enable_web_discovery=True)
+        assert retained == {name: (root / name).read_bytes() for name in retained}
+
+    asyncio.run(exercise())
+
+
+def test_interrupted_discovery_upgrade_blocks_startup_without_repair(
+    database, tmp_path, monkeypatch
+):
+    from pib.bootstrap import demo_setup
+
+    root, witness = tmp_path / "demo", tmp_path / "witness"
+    root.mkdir()
+    witness.mkdir()
+    instance = uuid4().hex
+    asyncio.run(setup(database, instance, root=root, witness=witness))
+    saved = DemoSettings.model_validate_json((root / "settings.json").read_text())
+    legacy = saved.model_copy(update={"web_discovery": None})
+    (root / "settings.json").write_text(legacy.model_dump_json())
+    (root / "research.json").write_text(legacy.configuration().model_dump_json())
+    (root / "ready.json").write_text(
+        json.dumps(
+            {
+                "settings": fingerprint(legacy.model_dump(mode="json")),
+                "configuration": config_digest(root / "research.json"),
+            }
+        )
+    )
+    ledger = (root / "accounting/model-ledger.json").read_bytes()
+    original = demo_setup.write_new
+
+    def interrupted(path, value, **kwargs):
+        if path.name == "research.next.json":
+            raise OSError("injected discovery staging interruption")
+        return original(path, value, **kwargs)
+
+    monkeypatch.setattr(demo_setup, "write_new", interrupted)
+    with pytest.raises(OSError, match="injected"):
+        asyncio.run(
+            setup(database, instance, root=root, witness=witness, enable_web_discovery=True)
+        )
+    assert (root / "discovery-upgrade.pending").exists()
+    with pytest.raises(ValueError, match="Interrupted"):
+        validate_serving(root, instance)
+    with pytest.raises(ValueError, match="Interrupted"):
+        asyncio.run(setup(database, instance, root=root, witness=witness))
+    assert (root / "accounting/model-ledger.json").read_bytes() == ledger

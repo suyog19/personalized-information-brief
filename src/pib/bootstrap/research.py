@@ -20,6 +20,7 @@ from pydantic import (
     model_validator,
 )
 
+from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
 from pib.adapters.model.provider_control import DatabaseControlledModel
 from pib.adapters.postgres.attention import PostgresAttentionRepository
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
@@ -122,7 +123,21 @@ class DevRecoveryAdmission(Contract):
         return self.expires_at > utc_now() and principal in self.owners
 
 
+class SharedDiscoveryAdmission(Contract):
+    """Explicit supplement to an immutable programme, within its original allowance."""
+
+    version: Literal["shared-discovery-admission-v0.1"] = "shared-discovery-admission-v0.1"
+    approval_ref: str = Field(min_length=1, max_length=512)
+    program_ref: str = Field(min_length=1, max_length=128)
+    program_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    allowance_ref: str = Field(min_length=1, max_length=512)
+    rights_ref: str = Field(min_length=1, max_length=512)
+
+
 class ResearchConfiguration(Contract):
+    shared_discovery: SharedDiscoveryAdmission | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     dev_recovery: DevRecoveryAdmission | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -162,6 +177,17 @@ class ResearchConfiguration(Contract):
 
     @model_validator(mode="after")
     def capacity_binding(self) -> "ResearchConfiguration":
+        if self.shared_discovery is not None and (
+            self.shared_discovery.program_ref != self.program.program_ref
+            or self.shared_discovery.program_fingerprint
+            != fingerprint(self.program.model_dump(mode="json"))
+            or self.shared_discovery.allowance_ref != self.program.approval_ref
+            or self.program.personalization_approval_ref != self.program.approval_ref
+            or self.program.stage != "DEVELOPMENT"
+        ):
+            raise ValueError(
+                "Shared discovery must bind the unchanged Development programme/allowance"
+            )
         if self.dev_recovery is not None and (
             self.dev_recovery.program_ref != self.program.program_ref
             or self.dev_recovery.program_fingerprint
@@ -195,7 +221,12 @@ class ResearchConfiguration(Contract):
     def same_core(
         self, other: "ResearchConfiguration", *, independent_source_policy: bool = False
     ) -> bool:
-        excluded = {"provider_discovery_authority", "discovery_rights", "discovery_mode"}
+        excluded = {
+            "provider_discovery_authority",
+            "discovery_rights",
+            "discovery_mode",
+            "shared_discovery",
+        }
         if independent_source_policy:
             excluded.add("source_policy")  # Optional pin is not the independent authority.
         return self.model_dump(exclude=excluded) == other.model_dump(exclude=excluded)
@@ -242,7 +273,12 @@ class ResearchConfiguration(Contract):
             and grant.allow_query_submission
             and grant.allow_metadata_retention
             and grant.allow_metadata_display
-            and grant.rights_ref == self.program.provider_rights_ref
+            and grant.rights_ref
+            == (
+                self.shared_discovery.rights_ref
+                if self.shared_discovery
+                else self.program.provider_rights_ref
+            )
         )
 
     def valid(self) -> bool:
@@ -341,12 +377,14 @@ class AuthorizedResearchTools:
         snapshot_root: Path | None = None,
         snapshot_release: str | None = None,
         snapshot_locator_metadata: bool = False,
+        shared_discovery_budget: LocalAcceptanceBudget | None = None,
     ) -> None:
         self.controls = controls
         self.secret_store = secret_store
         self.source_policy = source_policy
         self.snapshot_root, self.snapshot_release = snapshot_root, snapshot_release
         self.snapshot_locator_metadata = snapshot_locator_metadata
+        self.shared_discovery_budget = shared_discovery_budget
         self.provider, self.sessions = provider, sessions
         self.path, self.configuration = configuration_path, configuration
         self._eligible: ContextVar[frozenset[str]] = ContextVar(
@@ -798,7 +836,18 @@ class AuthorizedResearchTools:
         elif not self.snapshot_release and self.snapshot_root is not None:
             if urlsplit(str(request.arguments.get("url", ""))).hostname == SNAPSHOT_HOST:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "REPLAY_REQUIRES_SNAPSHOT_MODE")
-        response = await self.provider.execute(request)
+        if (
+            request.tool_name != "research.inspect"
+            and self.shared_discovery_budget is not None
+            and not self.snapshot_release
+        ):
+            response = await self.shared_discovery_budget.execute_discovery(
+                request,
+                self.policy(request.tool_name).max_cost_usd,
+                lambda: self.provider.execute(request),
+            )
+        else:
+            response = await self.provider.execute(request)
         if contains_research_secret_or_payment_data(response.model_dump(mode="json")):
             raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_TOOL_TECHNICAL_PRIVACY_DENIED")
         return response
@@ -949,7 +998,7 @@ def compose_research(
             raise ValueError("Shared conversation funding requires zero paid source discovery")
         research_model: ModelPort = funded_model
     elif configuration.program.personalization_approval_ref:
-        if configuration.discovery_mode != "DISABLED":
+        if configuration.discovery_mode != "DISABLED" and configuration.shared_discovery is None:
             raise ValueError("Personalized paid discovery requires shared aggregate accounting")
         research_model = require_personalization_budget(
             application.model,
@@ -970,6 +1019,10 @@ def compose_research(
             disable_cache_writes=True,
             timeout_seconds=configuration.program.limits.operation_timeout_seconds,
         )
+    if configuration.shared_discovery is not None and not isinstance(
+        research_model, LocalAcceptanceBudget
+    ):
+        raise ValueError("Shared discovery requires the existing inclusive local allowance")
     sessions = PostgresResearchSessions(
         application.database, token_capacity=configuration.token_capacity
     )
@@ -986,6 +1039,7 @@ def compose_research(
                 and current.discovery_admitted()
                 and current.discovery_rights == configuration.discovery_rights
                 and current.discovery_mode == configuration.discovery_mode
+                and current.shared_discovery == configuration.shared_discovery
                 else None
             )
         except (OSError, ValueError):
@@ -1105,6 +1159,10 @@ def compose_research(
         configuration,
         snapshot_root=(Path(os.environ["PIB_DEMO_DIRECTORY"]) / "snapshots")
         if academic_snapshot_environment()
+        else None,
+        shared_discovery_budget=research_model
+        if configuration.shared_discovery is not None
+        and isinstance(research_model, LocalAcceptanceBudget)
         else None,
         controls=controls,
         secret_store=store if dynamic_credentials else None,
