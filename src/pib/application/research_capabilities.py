@@ -4,7 +4,12 @@ from typing import Literal
 
 from pydantic import JsonValue
 
-from pib.agents.research.attention import ATTENTION_PROMPT_VERSION, ATTENTION_REVIEW_PROMPT_VERSION
+from pib.agents.research.attention import (
+    ATTENTION_PROMPT_VERSION,
+    ATTENTION_REVIEW_PROMPT_VERSION,
+    COMMITMENT_AUTHORITY_CAPABILITY,
+    COMMITMENT_AUTHORITY_VERSION,
+)
 from pib.agents.research.skills import WORLD_SYNTHESIS_VERSION
 from pib.application.capabilities import CapabilitySettings
 from pib.core.errors import ErrorCategory
@@ -20,6 +25,7 @@ def research_capability_snapshot(
     *,
     qualified_rendering: bool = True,
     attention_correction: bool = True,
+    attention_commitment_authority: bool = True,
     snapshot_locator_metadata: bool = True,
     source_rights_correction: bool = True,
     inspection_feedback: bool = True,
@@ -73,6 +79,11 @@ def research_capability_snapshot(
             **({"brief-qualified-rendering": "v0.1"} if qualified_rendering else {}),
             "attention-review": "v0.1",
             **({"attention-correction": "v0.1"} if attention_correction else {}),
+            **(
+                {COMMITMENT_AUTHORITY_CAPABILITY: COMMITMENT_AUTHORITY_VERSION}
+                if attention_commitment_authority
+                else {}
+            ),
             "attention-qualifications": "v0.9",
             "attention-qualification-prompt": "attention-proposal-v0.8",
             "attention-qualification-review-prompt": "attention-review-v0.7",
@@ -109,6 +120,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             "research-locator-judgment",
             "brief-reader-composition",
             "brief-selected-writing",
+            COMMITMENT_AUTHORITY_CAPABILITY,
         }
         & result.keys()
     ):
@@ -235,6 +247,15 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             }
             candidate_versions.pop("brief-reader-composition", None)
             candidate_versions.pop("brief-selected-writing", None)
+            if (
+                candidate_versions.pop(
+                    COMMITMENT_AUTHORITY_CAPABILITY, COMMITMENT_AUTHORITY_VERSION
+                )
+                != COMMITMENT_AUTHORITY_VERSION
+            ):
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+                )
             if remedy:
                 candidate_versions.pop("research-review-remedy")
             if sequence:
@@ -258,6 +279,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 selected_writing=False,
                 qualified_rendering=rendering,
                 attention_correction=correction,
+                attention_commitment_authority=False,
                 source_rights_correction=rights,
                 inspection_feedback=feedback,
                 inspection_feedback_version=feedback_version,

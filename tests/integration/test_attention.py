@@ -273,6 +273,7 @@ async def evaluate(
     need=None,
     qualifications=False,
     qualification_partitions=False,
+    commitment_authority=False,
 ):
     values, _, launch, _, _, repository, service, original, gateway, _ = parts
     return await service.evaluate(
@@ -282,6 +283,7 @@ async def evaluate(
         qualifications=qualifications,
         qualification_partitions=qualification_partitions,
         qualification_source_scopes=qualification_partitions,
+        commitment_authority=commitment_authority,
         operation_key=operation_key,
         runtime_run_ref=launch.start.agent_run_id,
         expires_at=await repository.deadline(values[1], values[5].run_ref),
@@ -624,7 +626,8 @@ async def publish(parts, decision):
     await sessions.finish(values[1], values[5].run_ref, intent, completion, composition)
 
 
-def test_three_investigations_defer_reconsider_publish_then_justified_silence():
+@pytest.mark.parametrize("commitment_authority", [False, True])
+def test_three_investigations_defer_reconsider_publish_then_justified_silence(commitment_authority):
     async def exercise():
         first = await prepared()
         owner, tracking = first[0][1], first[7].tracking_ref
@@ -635,8 +638,19 @@ def test_three_investigations_defer_reconsider_publish_then_justified_silence():
         assert not attention_selection(optional, deferred).communicate
         assert len((await first[5].history(owner, (tracking,)))[1]) == 1
         second = await next_investigation(first)
-        sent = await evaluate(second, operation_key="B")
+        sent = await evaluate(second, operation_key="B", commitment_authority=commitment_authority)
         assert len(sent.proposal.commitments) == 1
+        assert sent.proposal.commitments[0].replacement_candidate_ref is not None
+        provider = second[8].provider
+        assert provider.calls[0].output_schema_version == (
+            "attention-v0.1-commitment-authority-v0.1" if commitment_authority else "attention-v0.1"
+        )
+        replay = await evaluate(
+            second, operation_key="B", commitment_authority=commitment_authority
+        )
+        assert replay.model_dump_json() == sent.model_dump_json() and len(provider.calls) == 2
+        exposure, outstanding, _ = await second[5].history(owner, (tracking,))
+        assert not exposure and all(c.state == "OPEN" for c in outstanding)
         await publish(second, sent)
         exposure, outstanding, _ = await second[5].history(owner, (tracking,))
         assert len(exposure) == 1 and not outstanding

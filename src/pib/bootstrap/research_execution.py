@@ -17,7 +17,12 @@ from pib.agents.research.agent import (
     research_input_json,
     research_investigation_binding,
 )
-from pib.agents.research.attention import ATTENTION_PROMPT_VERSION, ATTENTION_REVIEW_PROMPT_VERSION
+from pib.agents.research.attention import (
+    ATTENTION_PROMPT_VERSION,
+    ATTENTION_REVIEW_PROMPT_VERSION,
+    COMMITMENT_AUTHORITY_CAPABILITY,
+    COMMITMENT_AUTHORITY_VERSION,
+)
 from pib.agents.research.discovery import (
     discovery_fingerprint,
     discovery_requests,
@@ -4966,6 +4971,8 @@ class ResearchExecution:
                     ),
                     max_output_tokens=record.limits.max_output_tokens,
                     semantic_meaning=semantic_meaning,
+                    commitment_authority=optional_versions.get(COMMITMENT_AUTHORITY_CAPABILITY)
+                    == COMMITMENT_AUTHORITY_VERSION,
                     qualifications=not semantic_meaning
                     and optional_versions.get("attention-qualifications")
                     in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8", "v0.9"},
