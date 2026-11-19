@@ -58,7 +58,7 @@ for (const [i, item] of list.entries()) {
       unresolvedShown: c.unresolved_requirements.every(x => has(m, x)), limitationsShown: c.limitations.every(x => has(m, x)),
       currentNeedLabelCorrect: brief.current_need ? has(m, 'Answers the current need') && !m.includes('Earlier version of this need') : has(m, 'Earlier version of this need'),
       qualifiedBeforeFindings: c.unresolved_requirements.length === 0 || m.indexOf(norm(c.unresolved_requirements[0])) < m.indexOf('What we found') }
-    R.C.olderBriefLabelledAsNotThisRun = run && !(run.publication.disposition === 'PUBLISHED' && run.final_brief_status === 'PUBLISHED') ? has(m, 'is an earlier publication and is not the result of this run') : 'n/a (latest run is published)'
+    R.C.olderBriefLabelledAsNotThisRun = run && !(run.publication.disposition === 'PUBLISHED' && run.final_brief_status === 'PUBLISHED') ? has(m, 'is a saved publication and is not the result of this run') : 'n/a (latest run is published)'
   } else R.C = { noBrief: true, outcomeCardShown: /withheld|reviewed|not been|failed|cancelled|Not researched/i.test(m), publishedArticlePresent: (await page.getByLabel('Published brief').count()) > 0 }
 
   // ---- D. run analysis (adapts to the account: full Workbench record, or the reduced owner view)
