@@ -563,7 +563,7 @@ def with_delivery_instructions(
     response_type: type[ResearchReviewResponse],
 ) -> type[ResearchReviewResponse]:
     return create_model(
-        response_type.__name__ + "WithDeliveryInstructions",
+        "ResearchReviewWithDeliveryV01",
         __base__=response_type,
         delivery_instructions=(tuple[DeliveryInstruction, ...], Field(max_length=20)),
     )

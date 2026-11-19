@@ -14,7 +14,12 @@ for (const width of [360, 1440]) {
       content: { ...finalBriefFixture.content, title: 'Earlier study' } }
     let removed = false
     const feedback: unknown[] = []
-    let latest = { ...finalBriefFixture, feedback_available: true, attention: {
+    const exactCode = 'def twice(number):\n    return number * 2'
+    let latest = { ...finalBriefFixture, feedback_available: true, quotations: [{
+      finding_ref: finalBriefFixture.content.findings[0].finding_ref,
+      observation_ref: finalBriefFixture.sources[0].observation_ref,
+      text: exactCode, work_title: 'Reviewed source example', author: 'Mira Example', is_code: true,
+    }], attention: {
       importance: 'Answers your question.', urgency: 'No immediate deadline.', priority: 'Ordinary.',
       rationale: 'This study addresses your accepted question.', personalization_influence: 'No personal narrative was used.',
     } }
@@ -66,6 +71,10 @@ for (const width of [360, 1440]) {
     expect(feedback[0]).toMatchObject({ expression: 'Useful for this question.', kind: 'RELEVANCE', scope: 'BRIEF' })
     await expect(brief.getByText('The requested geography remains unstudied.')).toBeVisible()
     await expect(brief.getByRole('link', { name: 'Original study' }).first()).toHaveAttribute('href', 'https://example.org/study')
+    const quote = brief.locator('figure').filter({ hasText: 'Reviewed source example by Mira Example' })
+    await expect(quote).toBeVisible()
+    expect(await quote.locator('pre code').textContent()).toBe(exactCode)
+    await expect(quote.getByRole('link', { name: 'Original study' })).toHaveAttribute('href', 'https://example.org/study')
     await expect(page.getByRole('button', { name: 'View research details' })).toHaveCount(0)
     await page.getByText('Previous briefs', { exact: true }).click()
     await page.getByRole('button', { name: 'Earlier study' }).focus(); await page.keyboard.press('Enter')
