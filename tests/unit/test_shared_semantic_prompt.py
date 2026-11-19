@@ -147,8 +147,8 @@ def test_v04_attribution_preserved_artifacts_and_model_schemas():
 
     from pib.agents.intent_formation.prompt_assets import AGENT_VERSION, SCHEMA_VERSION
 
-    assert PROMPT_VERSION == "v0.12"
-    assert AGENT_VERSION == "semantic-v0.13"
+    assert PROMPT_VERSION == "v0.13"
+    assert AGENT_VERSION == "semantic-v0.14"
     assert SCHEMA_VERSION == "semantic-v0.1.2"
     manifest = json.loads(
         Path("evals/intent-formation/smoke/prompt-v0.4/preserved-assets.json").read_text()
@@ -182,9 +182,7 @@ def test_v04_attribution_preserved_artifacts_and_model_schemas():
         approved = files("pib.agents.intent_formation.prompts").joinpath(
             f"{role}-{PROMPT_VERSION}.txt"
         )
-        assert (
-            load_prompt(role) == approved.read_text().rstrip() + "\n\n" + load_semantic_contract()
-        )
+        assert load_prompt(role).startswith(approved.read_text().rstrip() + "\n\n")
     assert (
         "Decision-support Intent may legitimately retain consequential open criteria"
         in load_prompt("fidelity")

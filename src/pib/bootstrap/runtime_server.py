@@ -120,8 +120,14 @@ def product_api(
         application.telemetry,
         trace_service=execution_trace_service(application.database),
     )
+    from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
+
     orchestrator = ApplicationOrchestrator(
-        application.runtime, application.repository.deployed_versions
+        application.runtime,
+        application.repository.deployed_versions,
+        formation_capacity=application.model.output_capacity_policy
+        if isinstance(application.model, LocalAcceptanceBudget)
+        else None,
     )
     orchestrator.version_resolver = application.repository.version_resolver
     from pib.bootstrap.model_selection import selection_scope
@@ -159,6 +165,7 @@ def product_api(
                 presentation,
                 PostgresConversationRepository(application.database),
                 lambda conversation: PostgresMemory(application.database, conversation),
+                runtime_records=application.repository,
             ),
             presentation,
             knowledge.capability if knowledge else None,

@@ -1,3 +1,13 @@
+export type FormationRecovery = {
+  version: string
+  phase: 'working' | 'repairing' | 'awaiting_input' | 'interrupted'
+  reason: string
+  run_id: string
+  revision: number
+  draft?: { kind: 'user_input'; text: string; run_id: string; revision: number } | null
+  actions: string[]
+  diagnostic_ref?: string | null
+}
 // Product API v0.1 browser projection only. No Runtime or vendor contracts.
 export type User = { emailId: string; status: string; roles: string[] }
 export type Session = { user: User; session: { expiresAt: string } }
@@ -10,6 +20,8 @@ export type Question = {
   allow_skip: boolean
 }
 export type Tracking = {
+  message?: string | null
+  recovery?: FormationRecovery | null
   id: string
   state: 'working' | 'needs_input' | 'saved' | 'error'
   question?: Question
@@ -44,7 +56,7 @@ export async function request<T>(
   options?: { etag?: string }
 ): Promise<T> {
   if (
-    !/^\/(api\/v1\/tracking(?:\/trk_[a-f0-9]{32}(?:\/responses|\/research(?:\/res_[a-f0-9]{32}(?:\/cancel)?)?|\/briefs(?:\/brf_[a-f0-9]{32}|\?before=brf_[a-f0-9]{32})?)?)?|auth\/(?:otp\/(?:request|verify)|logout)|me)$/.test(
+    !/^\/(api\/v1\/tracking(?:\/trk_[a-f0-9]{32}(?:\/responses|\/changes|\/research(?:\/res_[a-f0-9]{32}(?:\/cancel)?)?|\/briefs(?:\/brf_[a-f0-9]{32}|\?before=brf_[a-f0-9]{32})?)?)?|auth\/(?:otp\/(?:request|verify)|logout)|me)$/.test(
       path
     )
   )

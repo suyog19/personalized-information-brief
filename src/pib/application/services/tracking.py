@@ -98,8 +98,6 @@ class TrackingService:
             await self.orchestrator.resume(command.request)
             await self.repository.dispatched(command)
         snapshot = await self.orchestrator.status(record)
-        if snapshot.error and snapshot.error.category == ErrorCategory.CONCURRENCY_CONFLICT:
-            raise ProductError("CONFLICT")
         view = await self.projection.view(record, snapshot)
         ref, version = None, None
         if snapshot.status == "COMPLETED" and snapshot.result_ref:
@@ -130,6 +128,8 @@ class TrackingService:
                         state=view.state,
                         title=view.title,
                         summary=view.description,
+                        message=view.message,
+                        recovery=view.recovery,
                         frequency_label=view.frequency_label,
                         details=view.details,
                         unresolved_information=view.unresolved_information,
@@ -152,9 +152,30 @@ class TrackingService:
         self, principal: Principal, identity: str, message: CreateTracking, expected_token: str
     ) -> TrackingView:
         record = await self.owned(principal, identity)
+        if record.state == "error":
+            snapshot = await self.orchestrator.status(record)
+            view = await self.projection.view(record, snapshot)
+            if view.recovery is None or "edit_request" not in view.recovery.actions:
+                raise ProductError("CONFLICT")
+            if snapshot.usage.reserved_tokens or snapshot.usage.reserved_cost_usd:
+                raise ProductError("CONFLICT")
         changed = self.orchestrator.change_record(
             record, message.message, versions=await self.orchestrator.current_versions()
         )
+        if record.state == "error":
+            refs = await self.projection.continuation_refs(record)
+            changed = changed.model_copy(
+                update={
+                    "start": changed.start.model_copy(
+                        update={
+                            "input": {
+                                **changed.start.input,
+                                "conversation_evidence_refs": list(refs),
+                            },
+                        }
+                    )
+                }
+            )
         changed = changed.model_copy(
             update={"learning_generation": await self.learning_generation(principal)}
         )

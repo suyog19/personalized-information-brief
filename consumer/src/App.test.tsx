@@ -6,6 +6,37 @@ const id = 'trk_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 function response(body: unknown, status = 200) { return new Response(JSON.stringify(body), { status }) }
 beforeEach(() => { vi.stubGlobal('navigator', { locks: { request: async (_name: string, action: () => Promise<unknown>) => action() } }); history.replaceState(null, '', '/'); sessionStorage.clear(); localStorage.clear() })
 afterEach(() => vi.unstubAllGlobals())
+
+test('interrupted deep link retains draft and edits through the exact ETag route once', async () => {
+  history.replaceState(null, '', `/following/${id}`)
+  let changes = 0
+  const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
+    if (url === '/browser/me') return response(current)
+    if (url.endsWith('/changes')) {
+      changes++
+      expect((init?.headers as Record<string, string>)['If-Match']).toBe('"revision-four"')
+      expect(init?.body).toBe(JSON.stringify({ message: 'Compare local cycling routes and distances' }))
+      return response({ id, state: 'working' }, 202)
+    }
+    return new Response(JSON.stringify({ id, state: changes ? 'working' : 'error', message: 'Saving was interrupted.',
+      recovery: { version: 'formation-recovery-v0.1', phase: 'interrupted', reason: 'needs_revision',
+        run_id: 'run:synthetic', revision: 4, actions: ['refresh', 'edit_request'],
+        draft: { kind: 'user_input', text: 'Compare local cycling routes', run_id: 'run:synthetic', revision: 4 } }
+    }), { headers: { ETag: '"revision-four"' } })
+  })
+  vi.stubGlobal('fetch', fetcher); render(<App />)
+  expect(await screen.findByText('Compare local cycling routes')).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Start research' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Edit retained request' }))
+  const input = screen.getByLabelText('Describe your request in your own words')
+  expect(input).toHaveValue('Compare local cycling routes')
+  fireEvent.change(input, { target: { value: 'Compare local cycling routes and distances' } })
+  fireEvent.submit(input.closest('form')!)
+  fireEvent.submit(input.closest('form')!)
+  await screen.findByRole('heading', { name: 'Working on your request' })
+  expect(changes).toBe(1)
+  expect(location.pathname).toBe(`/following/${id}`)
+})
 test('public shell checks session without loading protected content anonymously', async () => {
   const fetcher = vi.fn().mockResolvedValue(response({}, 401)); vi.stubGlobal('fetch', fetcher)
   render(<App />)

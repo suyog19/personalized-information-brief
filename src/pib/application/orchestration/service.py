@@ -9,6 +9,7 @@ from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import VersionEnvelope
 from pib.identity.models import Principal
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
+from pib.model.capacity import OutputCapacityPolicy
 from pib.runtime.models import (
     CancelRequest,
     ResourceLimits,
@@ -24,9 +25,16 @@ from pib.runtime.ports import AgentRuntimePort
 class ApplicationOrchestrator:
     """CREATE selects #1; explicit wait/result outcomes drive the product stage."""
 
-    def __init__(self, runtime: AgentRuntimePort, versions: VersionEnvelope) -> None:
+    def __init__(
+        self,
+        runtime: AgentRuntimePort,
+        versions: VersionEnvelope,
+        *,
+        formation_capacity: OutputCapacityPolicy | None = None,
+    ) -> None:
         self.runtime = runtime
         self.versions = versions
+        self.formation_capacity = formation_capacity or OutputCapacityPolicy()
         self.version_resolver: Callable[[], Awaitable[VersionEnvelope]] | None = None
 
     async def current_versions(self) -> VersionEnvelope:
@@ -55,7 +63,7 @@ class ApplicationOrchestrator:
                     ).model_dump(mode="json"),
                 },
                 versions=versions or self.versions,
-                limits=ResourceLimits(),
+                limits=ResourceLimits(output_capacity_policy=self.formation_capacity),
             ),
         )
 
@@ -95,6 +103,7 @@ class ApplicationOrchestrator:
         return record.model_copy(
             update={
                 "start": request,
+                "previous_run_id": record.start.agent_run_id,
                 "learning_generation": None,
                 "admitted": False,
                 "projected_revision": 0,

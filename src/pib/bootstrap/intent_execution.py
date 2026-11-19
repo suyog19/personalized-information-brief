@@ -4,18 +4,25 @@ import asyncio
 import json
 import time
 from collections.abc import Awaitable, Callable
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel
 
-from pib.agents.intent_formation.agent import IntentFormationAgent
+from pib.agents.intent_formation.agent import (
+    IntentFormationAgent,
+    RepresentationError,
+    _support_refs,
+)
 from pib.agents.intent_formation.canonicalization import (
     CanonicalizationRequest,
     CanonicalizationService,
     CanonicalizationVersions,
+    RepairableValidationError,
 )
 from pib.agents.intent_formation.models import (
+    AgentStep,
     ClarifyDecision,
+    FidelityReview,
     FormationPolicy,
     IntentFormationInput,
     PendingClarification,
@@ -23,9 +30,10 @@ from pib.agents.intent_formation.models import (
     ResponseMode,
     StopDecision,
     UserInput,
+    ValidationFinding,
     WorkingIntent,
 )
-from pib.agents.intent_formation.prompt_assets import AGENT_VERSION, PROMPT_VERSION, SCHEMA_VERSION
+from pib.agents.intent_formation.prompt_assets import AGENT_VERSION, supported_versions
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import Contract, VersionEnvelope
 from pib.identity.models import Principal
@@ -37,7 +45,8 @@ from pib.model.ports import ModelPort
 from pib.observability.ports import TelemetryPort
 from pib.persistence.models import ConversationEvidence
 from pib.persistence.ports import CanonicalIntentRepository
-from pib.runtime.execution import Intake, StepResult
+from pib.runtime.execution import Intake, RuntimeRepository, StepResult
+from pib.runtime.feasibility import RemainingSequence, sequence_scope
 from pib.runtime.memory import DurableMemoryGateway
 from pib.runtime.model import DurableModelGateway
 from pib.runtime.models import HumanInputRequest, ResumeRequest, StartRequest
@@ -109,6 +118,7 @@ class IntentExecution:
         telemetry: TelemetryPort,
         input_token_price_usd: float = 0,
         output_token_price_usd: float = 0,
+        runtime_state: RuntimeRepository | None = None,
         personalization: PersonalizationPort | None = None,
         personalization_task: Callable[[Principal, str], Awaitable[str | None]] | None = None,
         specialization_session: (
@@ -116,6 +126,7 @@ class IntentExecution:
         ) = None,
     ) -> None:
         self.model = model
+        self.runtime_state = runtime_state
         self.memory_factory = memory_factory
         self.canonical_factory = canonical_factory
         self.canonical_repository = canonical_repository
@@ -132,11 +143,10 @@ class IntentExecution:
 
     async def prepare_start(self, request: StartRequest) -> Intake:
         value = IntentStartInput.model_validate(request.input)
-        if (
-            request.agent_definition != AGENT_VERSION
-            or request.versions.agent_definition != AGENT_VERSION
-            or request.versions.prompt != PROMPT_VERSION
-            or request.versions.schema_version != SCHEMA_VERSION
+        if request.agent_definition != request.versions.agent_definition or not supported_versions(
+            request.versions.agent_definition,
+            request.versions.prompt,
+            request.versions.schema_version,
         ):
             raise fail(ErrorCategory.VERSION_INCOMPATIBLE, "AGENT_VERSION_MISMATCH")
         if value.latest_user_input.kind != "NATURAL_LANGUAGE":
@@ -251,10 +261,37 @@ class IntentExecution:
 
     def step_identity(self, record: AgentRunRecord) -> str:
         value = IntentFormationInput.model_validate(record.working_state["semantic_input"])
-        return value.latest_user_input.evidence_ref
+        identity = value.latest_user_input.evidence_ref
+        if record.snapshot.versions.agent_definition == AGENT_VERSION:
+            identity += f":repair:{value.repair_round}:" + (
+                "commit" if record.working_state.get("pending_proposal") else "form"
+            )
+        return identity
 
     async def step(self, record: AgentRunRecord) -> StepResult:
+        try:
+            return await self._step(record)
+        except PortError:
+            raise
+        except Exception:
+            if record.snapshot.versions.agent_definition != AGENT_VERSION:
+                raise
+            # Retain receipts/progress and stop; raw exception text is not product
+            # content and an unclassified failure never authorizes paid redispatch.
+            raise fail(
+                ErrorCategory.INVALID_OPERATION,
+                "INTENT_EXECUTION_UNCLASSIFIED",
+                record.snapshot.agent_run_id,
+            ) from None
+
+    async def _step(self, record: AgentRunRecord) -> StepResult:
         semantic_input = IntentFormationInput.model_validate(record.working_state["semantic_input"])
+        if record.working_state.get("pending_proposal"):
+            step = AgentStep.model_validate(record.working_state["last_step"])
+            reviewed = WorkingIntent.model_validate(record.working_state["reviewed_payload"])
+            return await self._commit(
+                record, semantic_input, step, reviewed, dict(record.working_state)
+            )
         specialization = (
             await self.specialization_session(record.principal, record.snapshot.agent_run_id)
             if self.specialization_session is not None
@@ -270,6 +307,45 @@ class IntentExecution:
             provider = _PersonalizationDispatchModel(
                 provider, self.personalization, record.principal, task_ref
             )
+
+        async def repair_admission(
+            request: ModelRequest, output_type: type[BaseModel]
+        ) -> RemainingSequence | None:
+            if not semantic_input.repair_round:
+                return None
+            lookup = getattr(self.operations, "operation", None)
+            safe = getattr(self.operations, "authority_wait_safe", None)
+            if lookup is None or safe is None or self.runtime_state is None:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "REPAIR_CAPACITY_UNKNOWN")
+            if await lookup(record.principal, record.snapshot.agent_run_id, request.operation_ref):
+                return None  # Exact durable replay owns any ambiguous dispatch.
+            if not await safe(record.principal, record.snapshot.agent_run_id):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "REPAIR_UNRESOLVED_OPERATION")
+            policy = record.limits.output_capacity_policy
+            if policy is None:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "REPAIR_CAPACITY_UNKNOWN")
+            tail_calls = int(request.prompt_version.startswith("formation-"))
+            bound = policy.general  # FidelityReview's existing schema-owned role.
+            return RemainingSequence(
+                scope_fingerprint=sequence_scope(
+                    record.principal,
+                    record.snapshot.agent_run_id,
+                    record.limits,
+                    record.snapshot.versions.model_dump(mode="json"),
+                ),
+                plan_fingerprint=fingerprint(["intent-repair-v0.1", semantic_input.repair_round]),
+                funding_fingerprint=fingerprint(record.limits.model_dump(mode="json")),
+                operation_ref=request.operation_ref,
+                tail_tokens=tail_calls * (bound.max_input_bytes + bound.max_output_tokens),
+                tail_cost_usd=tail_calls
+                * (
+                    bound.max_input_bytes * self.input_token_price_usd
+                    + bound.max_output_tokens * self.output_token_price_usd
+                ),
+                tail_model_calls=tail_calls,
+                tail_steps=1,  # Canonical checkpoint still has to fit.
+            )
+
         durable_model = DurableModelGateway(
             provider=provider,
             repository=self.operations,
@@ -282,6 +358,16 @@ class IntentExecution:
             output_capacity_policy=record.limits.output_capacity_policy,
             input_token_price_usd=self.input_token_price_usd,
             output_token_price_usd=self.output_token_price_usd,
+            admission_check=repair_admission if semantic_input.repair_round else None,
+            funded_sequence_roles=(
+                lambda request, output: {
+                    "general": int(request.prompt_version.startswith("formation-"))
+                }
+            )
+            if semantic_input.repair_round
+            and self.input_token_price_usd > 0
+            and self.output_token_price_usd > 0
+            else None,
         )
         model = _ReviewSnapshotModel(durable_model)
         memory_provider: MemoryPort = self.memory_factory(record.conversation_id)
@@ -303,7 +389,56 @@ class IntentExecution:
             ),
             timeout_seconds=record.limits.operation_timeout_seconds,
         )
+
+        last_working = semantic_input.working_intent or WorkingIntent()
+
+        async def progress(working: WorkingIntent, review: FidelityReview | None) -> None:
+            nonlocal last_working
+            last_working = working
+            if self.runtime_state is None:
+                return
+            current = await self.runtime_state.get(record.principal, record.snapshot.agent_run_id)
+            if current.snapshot.status == "CANCELLED":
+                raise fail(ErrorCategory.RUN_CANCELLED, "RUN_CANCELLED")
+            if self.step_identity(current) != self.step_identity(record):
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "STALE_WORKER")
+            next_record = current.model_copy(
+                update={
+                    "snapshot": current.snapshot.model_copy(
+                        update={"revision": current.snapshot.revision + 1}
+                    ),
+                    "working_state": {
+                        **current.working_state,
+                        "formation_progress": {
+                            "working_intent": working.model_dump(mode="json"),
+                            "review": review.model_dump(mode="json") if review else None,
+                        },
+                    },
+                }
+            )
+            await self.runtime_state.checkpoint(next_record, current.snapshot.revision)
+
+        checked_candidate: WorkingIntent | None = None
+
+        async def candidate_check(working: WorkingIntent) -> None:
+            nonlocal checked_candidate
+            checked_candidate = working
+            await self.canonical_factory(record.snapshot.agent_run_id).check_candidate(
+                principal=record.principal,
+                conversation_id=record.conversation_id,
+                payload=working,
+                provenance_refs=tuple(sorted(_support_refs(working))),
+                current_user_evidence_ref=semantic_input.latest_user_input.evidence_ref,
+                operation_ref=self.step_identity(record) + ":candidate-check",
+            )
+
         agent = IntentFormationAgent(
+            candidate_check=candidate_check
+            if record.snapshot.versions.agent_definition == AGENT_VERSION
+            else None,
+            progress=progress
+            if record.snapshot.versions.agent_definition == AGENT_VERSION
+            else None,
             model=model,
             memory=memory,
             telemetry=self.telemetry,
@@ -312,9 +447,67 @@ class IntentExecution:
             personalization_task_ref=task_ref,
             specialization=specialization,
         )
-        step = await agent.step(semantic_input)
+        try:
+            step = await agent.step(semantic_input)
+        except RepresentationError as error:
+            return self._repair(
+                semantic_input,
+                error.working,
+                error.finding,
+                dict(record.working_state),
+                "agent:" + self.step_identity(record),
+            )
+        except RepairableValidationError as error:
+            assert checked_candidate is not None
+            return self._repair(
+                semantic_input,
+                checked_candidate,
+                error.finding,
+                dict(record.working_state),
+                "preflight:" + self.step_identity(record),
+            )
+        except PortError as error:
+            # Exact gateway schema failure with a durable settled receipt only.
+            # Uncertain charge, generic provider error and unclassified errors stop.
+            lookup = getattr(self.operations, "operation", None)
+            safe = getattr(self.operations, "authority_wait_safe", None)
+            receipt = error.error.model_execution
+            if (
+                record.snapshot.versions.agent_definition == AGENT_VERSION
+                and error.error.code == "MODEL_OUTPUT_SCHEMA"
+                and receipt is not None
+                and receipt.phase == "AFTER_RESPONSE"
+                and lookup is not None
+                and safe is not None
+            ):
+                operation = await lookup(
+                    record.principal, record.snapshot.agent_run_id, receipt.operation_ref
+                )
+                if (
+                    operation is not None
+                    and operation.status == OperationStatus.FAILED
+                    and operation.attribution.get("financial_outcome") == "RECORDED"
+                    and await safe(record.principal, record.snapshot.agent_run_id)
+                ):
+                    return self._repair(
+                        semantic_input,
+                        last_working,
+                        ValidationFinding(
+                            field_path="provider_response",
+                            reason="SCHEMA_INVALID",
+                            candidate_revision=last_working.revision,
+                            support_refs=(semantic_input.latest_user_input.evidence_ref,),
+                            source_classes=(),
+                        ),
+                        dict(record.working_state),
+                        receipt.operation_ref,
+                    )
+            raise
         state = {**record.working_state, "last_step": step.model_dump(mode="json")}
         updated = {**semantic_input.model_dump(), "working_intent": step.working_intent}
+        state["semantic_input"] = IntentFormationInput.model_validate(updated).model_dump(
+            mode="json"
+        )
         decision = step.decision
         if isinstance(decision, ClarifyDecision):
             interaction_ref = "interaction:" + fingerprint(
@@ -344,7 +537,25 @@ class IntentExecution:
             return StepResult(working_state=state, semantic_terminal=True)
         if not isinstance(decision, ProposeDecision) or model.reviewed is None:
             raise fail(ErrorCategory.INVALID_OPERATION, "UNSUPPORTED_AGENT_HANDOFF")
+        if record.snapshot.versions.agent_definition == AGENT_VERSION:
+            state["reviewed_payload"] = model.reviewed.model_dump(mode="json")
+            state["pending_proposal"] = True
+            return StepResult(working_state=state)
+        return await self._commit(record, semantic_input, step, model.reviewed, state)
+
+    async def _commit(
+        self,
+        record: AgentRunRecord,
+        semantic_input: IntentFormationInput,
+        step: AgentStep,
+        reviewed: WorkingIntent,
+        state: dict[str, Any],
+    ) -> StepResult:
+        assert isinstance(step.decision, ProposeDecision)
+        decision = step.decision
         operation_ref = record.snapshot.agent_run_id + ":canonicalize"
+        if record.snapshot.versions.agent_definition == AGENT_VERSION:
+            operation_ref += ":" + fingerprint(decision.proposal.model_dump(mode="json"))
         versions: VersionEnvelope = record.snapshot.versions
         request = CanonicalizationRequest(
             operation_ref=operation_ref,
@@ -352,7 +563,7 @@ class IntentExecution:
             principal=record.principal,
             conversation_id=record.conversation_id,
             proposal=decision.proposal,
-            reviewed_payload=model.reviewed,
+            reviewed_payload=reviewed,
             current_user_evidence_ref=semantic_input.latest_user_input.evidence_ref,
             intent_semantics_version="v0.1",
             expected_current_version=record.working_state["expected_canonical_version"],
@@ -393,6 +604,13 @@ class IntentExecution:
                         }
                     ),
                 )
+            if (
+                isinstance(error, RepairableValidationError)
+                and record.snapshot.versions.agent_definition == AGENT_VERSION
+            ):
+                return self._repair(
+                    semantic_input, step.working_intent, error.finding, state, operation_ref
+                )
             raise
         except TimeoutError:
             # Reconcile the atomic canonical operation before declaring timeout.
@@ -414,9 +632,50 @@ class IntentExecution:
                 ),
                 {"latency_ms": round((time.monotonic() - canonical_started) * 1000)},
             )
+        state["pending_proposal"] = False
         state["canonical_request"] = request.model_dump(mode="json")
         state["canonical_receipt"] = result.receipt.model_dump(mode="json")
         return StepResult(
             working_state=state,
             result_ref=f"{result.receipt.canonical_ref}@{result.receipt.version}",
         )
+
+    def _repair(
+        self,
+        semantic_input: IntentFormationInput,
+        working: WorkingIntent,
+        finding: ValidationFinding,
+        state: dict[str, Any],
+        operation_ref: str,
+    ) -> StepResult:
+        signature = fingerprint(finding.model_dump(exclude={"candidate_revision"}))
+        history = list(state.get("validation_history", []))
+        repeated = any(item["signature"] == signature for item in history)
+        history.append(
+            {
+                "signature": signature,
+                "finding": finding.model_dump(mode="json"),
+                "operation_ref": operation_ref,
+            }
+        )
+        state["validation_history"] = history
+        state["formation_progress"] = {
+            "working_intent": working.model_dump(mode="json"),
+            "review": None,
+        }
+        state["pending_proposal"] = False
+        state["recovery_route"] = "repair"
+        if repeated or semantic_input.repair_round >= 2:
+            state["interruption"] = "REPAIR_EXHAUSTED"
+            return StepResult(working_state=state, semantic_terminal=True)
+        revised = IntentFormationInput.model_validate(
+            {
+                **semantic_input.model_dump(),
+                "working_intent": working,
+                "validation_feedback": [finding],
+                "repair_round": semantic_input.repair_round + 1,
+                "pending_interaction": None,
+            }
+        )
+        state["semantic_input"] = revised.model_dump(mode="json")
+        return StepResult(working_state=state)

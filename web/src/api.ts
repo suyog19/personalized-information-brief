@@ -1,3 +1,13 @@
+export type FormationRecovery = {
+  version: string
+  phase: 'working' | 'repairing' | 'awaiting_input' | 'interrupted'
+  reason: string
+  run_id: string
+  revision: number
+  draft?: { kind: 'user_input'; text: string; run_id: string; revision: number } | null
+  actions: string[]
+  diagnostic_ref?: string | null
+}
 export type User = { emailId: string; status: string; roles: string[] }
 export type Session = { accessToken: string; user: User }
 export type Question = {
@@ -5,6 +15,8 @@ export type Question = {
   allow_text: boolean; allow_skip: boolean; multiple: boolean
 }
 export type Tracking = {
+  message?: string | null
+  recovery?: FormationRecovery | null
   id: string; state: 'working' | 'needs_input' | 'saved' | 'error'
   question?: Question; title?: string; description?: string; summary?: string
   frequency_label?: string; etag?: string

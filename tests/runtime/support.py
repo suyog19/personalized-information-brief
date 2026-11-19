@@ -126,6 +126,17 @@ class TestModel:
                 },
             }
             decision = {"action": "REVIEW_FIDELITY"}
+            if (
+                os.environ.get("PIB_TEST_INTENT_ATTRIBUTION_DEFECT") == "1"
+                and latest["kind"] == "STRUCTURED_RESPONSE"
+            ):
+                # Synthetic Development defect: unaffected goal still cites the old turn.
+                # The model fixture performs reassessment only after application feedback.
+                original_ref = value["evidence"][0]["evidence_ref"]
+                working["goal"]["evidence_refs"] = [original_ref]
+                working["goal"]["authority"] = (
+                    "EARLIER_USER" if value.get("validation_feedback") else "CURRENT_USER"
+                )
             if "semantic-stop" in expression:
                 decision = {
                     "action": "COMPLETE",

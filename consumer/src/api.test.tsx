@@ -2,6 +2,16 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { ApiError, request } from './api'
 import { safeSourceUrl } from './research-api'
 afterEach(() => vi.unstubAllGlobals())
+
+test('retained request changes use the narrow cookie bridge route and exact ETag', async () => {
+  const fetcher = vi.fn().mockResolvedValue(new Response('{"state":"working"}', { status: 202 }))
+  vi.stubGlobal('fetch', fetcher)
+  await request('/api/v1/tracking/trk_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/changes',
+    { message: 'Compare cycling routes' }, undefined, { etag: '"expected-revision"' })
+  expect(fetcher.mock.calls[0][0]).toBe('/browser/api/v1/tracking/trk_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/changes')
+  expect(fetcher.mock.calls[0][1].headers['If-Match']).toBe('"expected-revision"')
+  await expect(request('/api/v1/tracking/trk_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/recover', {})).rejects.toThrow('Unsupported consumer route')
+})
 test('saved ETag is preserved exactly and research admission sends If-Match', async () => {
   const fetcher = vi
     .fn()
