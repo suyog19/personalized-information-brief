@@ -465,6 +465,12 @@ def test_full_personalized_tail_refuses_insufficient_or_unknown_resources(resour
         assert admission["data"]["reason"] != "ADMITTED"
         if resource in {"legacy", "opaque"}:
             assert admission["data"]["reason"] == "PRIVACY_WRAPPER_CAPACITY_UNKNOWN"
+        if resource == "legacy":
+            diagnostics = await research.read(
+                owner, launch.admission.tracking_ref, launch.admission.run_ref, diagnostics=True
+            )
+            assert diagnostics["correction_admission_reason"] == "PRIVACY_CORRECTION_NOT_ADMITTED"
+            assert admission in diagnostics["events"]
         assert not any(
             r.operation_ref.endswith(":post-response:1")
             for r in service.execution.model.privacy_calls
