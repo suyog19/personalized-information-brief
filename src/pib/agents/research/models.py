@@ -174,6 +174,9 @@ class SourceAccessSnapshot(Contract):
 
 
 class ResearchInput(Contract):
+    quotation_sources: (
+        dict[Reference, Literal["DISPLAY_GRANT", "EXCEPTION_REVIEW_REQUIRED"]] | None
+    ) = Field(default=None, exclude_if=lambda value: value is None, max_length=40)
     locator_judgment_version: Literal["v0.1"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )

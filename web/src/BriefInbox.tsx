@@ -12,6 +12,8 @@ export type BriefHeader = {
 type Block = { text: string; finding_refs: string[] }
 export type FinalBrief = BriefHeader & {
   feedback_available?: boolean
+  quotations?: { finding_ref: string; observation_ref: string; text: string;
+    work_title: string; author: string | null; is_code: boolean }[]
   attention?: { importance: string; urgency: string; priority: string; rationale: string; personalization_influence: string } | null
   content: {
     title: string; summary: Block; explanation: Block[]
@@ -61,7 +63,15 @@ export function BriefContent({ brief }: { brief: FinalBrief }) {
       <ul>{values.map((text, index) => <li key={index} className="utterance">{text}</li>)}</ul></section>)}
     {!!brief.content.findings.length && <section aria-label="What we found"><h4>What we found</h4>
       <ol className="research-findings">{brief.content.findings.map(item => <li key={item.finding_ref}>
-        <p className="utterance">{item.text}</p>{citations(item.citation_observation_refs)}
+        <p className="utterance">{item.text}</p>
+        {brief.quotations?.filter(quote => quote.finding_ref === item.finding_ref).map((quote, index) =>
+          <figure key={`${quote.observation_ref}-${index}`}>
+            {quote.is_code ? <pre className="utterance"><code>{quote.text}</code></pre> :
+              <blockquote className="utterance">{quote.text}</blockquote>}
+            <figcaption>{quote.work_title}{quote.author ? ` by ${quote.author}` : ''}
+              {citations([quote.observation_ref])}</figcaption>
+          </figure>)}
+        {citations(item.citation_observation_refs)}
       </li>)}</ol></section>}
     {!!brief.content.explanation.length && <section aria-label="More context"><h4>More context</h4>
       {brief.content.explanation.map((item, index) => <div key={index}>{block(item)}</div>)}</section>}

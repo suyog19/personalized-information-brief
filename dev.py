@@ -97,6 +97,11 @@ def parser() -> argparse.ArgumentParser:
     providers.add_argument("--providers", choices=("live", "simulated"))
     up.add_argument("--demo", action="store_true", help="Academic localhost demo with email login")
     up.add_argument(
+        "--demo-india-quotation-pilot",
+        action="store_true",
+        help="Enable the India short-quotation policy for a new private localhost demo",
+    )
+    up.add_argument(
         "--demo-snapshot-library",
         choices=("pilot-v1", "t0-v1", "t0-v2", "t0-rebench-engineering-v1"),
         help="Initial reviewed snapshot bundle; new isolated Academic Demo only",
@@ -466,6 +471,7 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
                 state["owner"],
                 "--budget-usd",
                 str(state["demo_budget_usd"]),
+                *(["--india-quotation-pilot"] if state.get("demo_india_quotation_pilot") else []),
                 *(
                     ["--snapshot-library", state["demo_snapshot_library"]]
                     if state.get("demo_snapshot_library")
@@ -593,6 +599,14 @@ def up(state: dict, args: argparse.Namespace) -> None:
         raise Rejected("--demo-budget-usd requires --demo")
     if args.demo_snapshot_library and not demo:
         raise Rejected("--demo-snapshot-library requires --demo")
+    if args.demo_india_quotation_pilot and not demo:
+        raise Rejected("--demo-india-quotation-pilot requires --demo")
+    if (
+        args.demo_india_quotation_pilot
+        and state["provision"] != "new"
+        and not state.get("demo_india_quotation_pilot")
+    ):
+        raise Rejected("Quotation policy requires a new isolated demo installation.")
     snapshot_choice = args.demo_snapshot_library or state.get("demo_snapshot_library")
     if (
         state.get("demo")
@@ -636,6 +650,8 @@ def up(state: dict, args: argparse.Namespace) -> None:
         # without this field keep verifying their stored settings, never a new default.
         if snapshot_choice is not None:
             demo_options["demo_snapshot_library"] = snapshot_choice
+        if args.demo_india_quotation_pilot or state.get("demo_india_quotation_pilot"):
+            demo_options["demo_india_quotation_pilot"] = True
         state.update(demo_options)
         candidate.update(demo_options)
         save(state)  # Persist profile intent before creating any protected volume.

@@ -156,6 +156,15 @@ Keep the managed directory at the same absolute path: the existing launcher uses
 that path to identify its Docker resources. Other installations and the legacy
 operator stack are not adopted. Port conflicts never stop unrelated processes.
 
+## India quotation pilot
+
+Use a new developer checkout and the agreed private localhost scope under Indian law.
+Select the policy during initialization with `python dev.py up --demo --demo-india-quotation-pilot`.
+Use distinct loopback ports if another installation is running. PIB records the pilot
+with the installation settings. The same short-quotation rule applies across eligible
+public websites. Paid Research still requires the existing provider prerequisites.
+[Quotation eligibility and bounds](../contracts/final-briefing-v0.1.md#source-bound-quotations-for-242)
+
 ## Daily commands
 
 ```sh

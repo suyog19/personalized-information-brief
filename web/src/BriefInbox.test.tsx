@@ -37,6 +37,20 @@ test('latest and previous briefs retain qualifications and citations', async () 
   expect(location.search).toContain(old.brief_id)
 })
 
+test('published excerpts keep their exact words, author, and source next to the finding', () => {
+  const quote = 'Review before accepting. Check again afterwards.'
+  render(<BriefContent brief={{ ...finalBriefFixture, quotations: [{
+    finding_ref: finalBriefFixture.content.findings[0].finding_ref,
+    observation_ref: finalBriefFixture.sources[0].observation_ref,
+    text: quote, work_title: 'Original study', author: 'Example Author', is_code: false,
+  }] }} />)
+  const figure = screen.getByText(quote).closest('figure')!
+  expect(figure.querySelector('blockquote')?.textContent).toBe(quote)
+  expect(within(figure).getByText(/by Example Author/)).toBeVisible()
+  expect(within(figure).getByRole('link', { name: 'Original study' }))
+    .toHaveAttribute('href', 'https://example.org/study')
+})
+
 test('the opening retains exact prose and citation mappings, with every gap before findings and limitations after', () => {
   const brief = structuredClone(finalBriefFixture)
   brief.content.summary = { text: 'First supported answer.\nA second supported point.', finding_refs: ['finding:1', 'finding:2'] }

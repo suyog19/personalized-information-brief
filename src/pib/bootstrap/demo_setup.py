@@ -47,6 +47,7 @@ from pib.bootstrap.research import (
     install_program,
     load_research_configuration,
 )
+from pib.core.brief_quotation import QUOTATION_POLICY
 from pib.core.types import Contract
 from pib.model.capacity import OperationCapacity, OutputCapacityPolicy
 from pib.persistence.research_execution import (
@@ -90,6 +91,7 @@ def attention_capacity() -> OutputCapacityPolicy:
 
 
 class DemoSettings(Contract):
+    india_quotation_pilot: bool = Field(default=False, exclude_if=lambda value: not value)
     web_discovery: Literal["shared-exa-v1"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -136,6 +138,7 @@ class DemoSettings(Contract):
             ),
         )
         return ResearchConfiguration(
+            quotation_policy=QUOTATION_POLICY if self.india_quotation_pilot else None,
             program=program,
             token_capacity=ResearchTokenCapacity(
                 version="research-capacity-v0.2",
@@ -337,10 +340,12 @@ async def setup(
     upgrade_limits: bool = False,
     enable_web_discovery: bool = False,
     snapshot_library: SnapshotChoice | None = None,
+    india_quotation_pilot: bool = False,
 ) -> None:
     if os.name != "posix" or getattr(os, "geteuid", lambda: -1)() != 0:
         raise ValueError("Demo initialization requires the isolated container operator")
     proposed = DemoSettings(
+        india_quotation_pilot=india_quotation_pilot,
         installation=instance,
         created_at=datetime.now(UTC),
         budget_usd=budget_usd,
@@ -360,6 +365,8 @@ async def setup(
             raise ValueError("Retained demo settings differ; no overwrite or refill")
         if snapshot_library is not None and snapshot_library != settings.snapshot_library:
             raise ValueError("Retained snapshot selection differs; use a new isolated installation")
+        if india_quotation_pilot and not settings.india_quotation_pilot:
+            raise ValueError("Quotation policy requires a new isolated demo installation")
         await verify(database, settings, root, witness)
         if enable_web_discovery and settings.web_discovery is None:
             await upgrade_discovery(database, settings, root, witness)
@@ -733,6 +740,7 @@ def main() -> None:
     parser.add_argument("--installation", required=True)
     parser.add_argument("--budget-usd", type=float, default=100)
     parser.add_argument("--snapshot-library", choices=tuple(APPROVED_RELEASES))
+    parser.add_argument("--india-quotation-pilot", action="store_true")
     operations = parser.add_mutually_exclusive_group()
     operations.add_argument("--check-only", action="store_true", help="Verify; never initialize")
     operations.add_argument(
@@ -786,6 +794,7 @@ def main() -> None:
                     upgrade_limits=args.upgrade_limits,
                     enable_web_discovery=args.enable_web_discovery,
                     snapshot_library=args.snapshot_library,
+                    india_quotation_pilot=args.india_quotation_pilot,
                 )
             )
     except Exception as error:

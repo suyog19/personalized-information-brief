@@ -173,6 +173,22 @@ class BriefApplicationService:
             narrative=brief_narrative(brief.content),
         )
         view["sources"] = citations
+        if not sources_only and brief.composition.attempts[-1].quotations:
+            attempt = brief.composition.attempts[-1]
+            judgments = {
+                judgment.assessment_ref: judgment for judgment in attempt.quotation_judgments
+            }
+            view["quotations"] = [
+                {
+                    "finding_ref": quote.finding_ref,
+                    "observation_ref": quote.observation_ref,
+                    "text": quote.text,
+                    "work_title": judgments[quote.assessment_ref].work_title,
+                    "author": judgments[quote.assessment_ref].author,
+                    "is_code": judgments[quote.assessment_ref].contains_computer_code,
+                }
+                for quote in attempt.quotations
+            ]
         return {"brief_id": brief.brief_ref, "sources": view["sources"]} if sources_only else view
 
     async def feedback(
