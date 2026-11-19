@@ -122,6 +122,21 @@ def test_task_bound_agent_consumption_and_revocation(revoke):
             app.service.execution.step = original_step
         denied = revoke in (True, "retry")
         result = await app.service.advance(start.agent_run_id)
+        if not denied:
+            # The reviewed proposal is durable before a separate canonical commit.
+            # Replay after the lost checkpoint must reuse the two model receipts.
+            assert result["status"] == "RUNNING"
+            assert provider.calls == 2
+            async with db.transaction() as cx:
+                row = await (
+                    await cx.execute(
+                        "SELECT count(*) AS count FROM pii.canonical_versions "
+                        "WHERE conversation_id=%s",
+                        (start.input["conversation_id"],),
+                    )
+                ).fetchone()
+                assert row["count"] == 0
+            result = await app.service.advance(start.agent_run_id)
         assert result["status"] == ("FAILED" if denied else "COMPLETED")
         assert provider.calls == (1 if denied else 2)
         await app.service.advance(start.agent_run_id)

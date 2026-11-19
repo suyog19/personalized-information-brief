@@ -249,3 +249,21 @@ changes were made during this review/fix cycle.
 Both engineering reviews clear PR creation, with the conservative cached-selector
 limitation above. Real-model semantic reliability and the hosted latest-head
 Foundation gate remain separate evidence; no human review or merge is inferred.
+
+
+### Hosted CI checkpoint and personalization fixture correction
+
+Foundation run `44480960443` on `0f27266` passed FAST, Runtime, recurring,
+cohort, browser and four PostgreSQL shards. PostgreSQL shards 2 and 5 failed
+`test_task_bound_agent_consumption_and_revocation[False]` and `[crash]`: the
+fixture expected completion after one advance, before the new reviewed-proposal
+checkpoint had its separate canonical commit. The Foundation gate blocked merge.
+
+The fixture now requires RUNNING, exactly two provider calls and zero canonical
+versions at that checkpoint, then advances to completion and retains the existing
+revocation, lost-checkpoint replay, canonical uniqueness and private-prose checks.
+Its existing CRLF lines were normalized to LF. No application behavior changed.
+All four parameter cases pass on isolated PostgreSQL 17.6 / Python 3.11.18;
+Ruff lint/format and whitespace checks pass. A read-only mount prevented pytest
+cache writes (one warning); it did not affect the database or assertions.
+Latest-head hosted CI remains required before merge.
