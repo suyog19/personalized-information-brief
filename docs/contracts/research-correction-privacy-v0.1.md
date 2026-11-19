@@ -29,6 +29,32 @@ Generic Runtime version equality prevents silently resuming a prior root.
 
 ## Complete prospective envelope
 
+### Academic Demo profile
+
+`academic-demo-correction-v0.1` approves USD 12, 5,000,000 cumulative tokens, 60
+Runtime model calls and 50 steps for new runs of the isolated localhost Academic
+Demo. The profile binds the existing programme fingerprint and expiry and uses the
+existing funded ledger. The shared aggregate allowance, role profiles, six-tool
+limit and one-attempt rule continue to apply. Fresh setup saves the profile and a
+retained demo can explicitly amend future admissions after quiescing serving work.
+[Operator procedure](../development/teammate-demo-setup.md#research-correction).
+
+The profile adds `research-sequence-feasibility:v0.1` and
+`research-correction-privacy:v0.1` to new admission snapshots. Existing recovery
+and acquisition pins keep their original mapping. For a personalized run on this
+profile, Attention can make its ordinary proposal and review. The optional
+Attention correction pair is unavailable at dispatch, so the corrected Research
+tail excludes those two calls and their privacy children. The full planned tail
+with two Composer/Fidelity attempts and both Research repair branches is 20
+model calls, 2,362,112 tokens and USD 5.445120 before any pending selectors and
+prior usage. Admission includes one further Runtime step and zero new tools.
+
+The correction admission records missing admission, unsupported topology or route,
+and resource shortfalls. The diagnostics projection can identify an absent pin for
+an original `PRIVACY_WRAPPER_CAPACITY_UNKNOWN` event without rewriting it.
+
+### Accounting and enforcement
+
 Let `n[r]` be every still-possible substantive call from existing `finishing_roles`:
 synthesis/reference repair, independent review/audit repair, pending selectors,
 enabled Attention/review pairs and configured Composer/Fidelity attempts. Rights

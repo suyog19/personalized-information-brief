@@ -158,6 +158,7 @@ from pib.persistence.models import ConversationEvidence
 from pib.persistence.ports import CanonicalIntentRepository
 from pib.persistence.research import ResearchRepository, ResearchStorageRecord
 from pib.persistence.research_execution import (
+    ACADEMIC_DEMO_CORRECTION_PROFILE,
     ResearchCompletion,
     ResearchEvent,
     ResearchFinancialStatus,
@@ -1636,6 +1637,13 @@ class ResearchExecution:
             advisory_context = await self._personal_context(launch)
             assert self.personal_state is not None
             await self.personal_state.check(principal, run_ref, advisory_context)
+        capacity = launch.token_capacity
+        demo_correction = (
+            capacity is not None and capacity.version == ACADEMIC_DEMO_CORRECTION_PROFILE
+        )
+        attention_correction = optional_versions.get("attention-correction") == "v0.1" and (
+            not demo_correction or advisory_context is None
+        )
         if fingerprint([turn.model_dump(mode="json") for turn in dialogue]) != working.get(
             "dialogue_fingerprint"
         ):
@@ -2792,7 +2800,7 @@ class ResearchExecution:
                     composition_attempts=self.composition_attempts,
                     attention=settings.enable_attention_intelligence
                     and optional_versions.get("attention") is not None,
-                    attention_correction=optional_versions.get("attention-correction") == "v0.1",
+                    attention_correction=attention_correction,
                 ),
                 record.limits.output_capacity_policy,
                 provider=record.snapshot.versions.model_provider,
@@ -4841,7 +4849,15 @@ class ResearchExecution:
                 )
                 if advisory_context is not None:
                     if not bounded_privacy_available or gap_original is not None:
-                        correction_reason = correction_reason or "PRIVACY_WRAPPER_CAPACITY_UNKNOWN"
+                        if correction_reason is None:
+                            if not demo_correction:
+                                correction_reason = "PRIVACY_WRAPPER_CAPACITY_UNKNOWN"
+                            elif optional_versions.get("research-correction-privacy") != "v0.1":
+                                correction_reason = "PRIVACY_CORRECTION_NOT_ADMITTED"
+                            elif gap_original is not None:
+                                correction_reason = "PRIVACY_CORRECTION_ROUTE_UNSUPPORTED"
+                            else:
+                                correction_reason = "PRIVACY_WRAPPER_TOPOLOGY_UNSUPPORTED"
                     elif correction_reason is None:
                         roles = finishing_roles(
                             reference_repair=optional_versions.get("research-reference-repair")
@@ -4859,8 +4875,7 @@ class ResearchExecution:
                             composition_attempts=self.composition_attempts,
                             attention=settings.enable_attention_intelligence
                             and optional_versions.get("attention") is not None,
-                            attention_correction=optional_versions.get("attention-correction")
-                            == "v0.1",
+                            attention_correction=attention_correction,
                         )
                         privacy_envelope = (
                             ResearchSequence(
@@ -5143,7 +5158,7 @@ class ResearchExecution:
                     (need,),
                     model=model,
                     specialization=specialization,
-                    correction=optional_versions.get("attention-correction") == "v0.1",
+                    correction=attention_correction,
                     correction_admission=attention_correction_admission,
                     correction_event=attention_correction_event,
                     operation_key=run_ref + ":attention",

@@ -26,6 +26,7 @@ from pib.bootstrap.developer_auth import (
 from pib.bootstrap.developer_runtime import validate_local_mode
 from pib.bootstrap.durable_runtime import deployed_versions
 from pib.identity.models import AuthorizationRequest, Principal
+from pib.persistence.research_execution import ACADEMIC_DEMO_CORRECTION_PROFILE
 
 
 @pytest.mark.parametrize(
@@ -264,6 +265,105 @@ def test_capacity_amendment_cannot_increase_money_calls_or_override_v1():
             capacity.model_copy(update=update).limits_for(config.program)
     with pytest.raises(ValueError):
         ResearchTokenCapacity.model_validate({**capacity.model_dump(), "max_cost_usd": 100})
+
+
+def test_demo_correction_profile_pins_only_retained_correction_and_fits(monkeypatch):
+    from pib.application.research_sequence import ResearchSequence, finishing_roles
+    from pib.bootstrap.research import configured_research_capabilities
+    from pib.core.errors import PortError
+    from pib.runtime.feasibility import check_sequence_capacity
+    from pib.runtime.models import ResourceUsage
+    from tests.unit.test_research_sequence import record
+
+    legacy = DemoSettings(
+        installation="a" * 32, created_at=datetime.now(UTC), capacity_profile=CAPACITY_PROFILE
+    )
+    saved = legacy.model_copy(update={"capacity_profile": ACADEMIC_DEMO_CORRECTION_PROFILE})
+    old = legacy.configuration()
+    config = DemoSettings.model_validate_json(saved.model_dump_json()).configuration()
+    assert config.program == old.program and config.source_policy == old.source_policy
+    limits = config.effective_limits
+    assert (
+        limits.max_total_tokens,
+        limits.max_cost_usd,
+        limits.max_model_calls,
+        limits.max_steps,
+    ) == (5_000_000, 12, 60, 50)
+    assert limits.max_tool_calls == 6 and limits.max_attempts == 1
+    assert limits.output_capacity_policy == old.effective_limits.output_capacity_policy
+    assert config.token_capacity is not None
+    for update in ({"max_total_tokens": 5_000_001}, {"approval_ref": "another-approval"}):
+        with pytest.raises(ValueError, match="exact Academic Demo approval"):
+            config.token_capacity.model_copy(update=update).limits_for(config.program)
+
+    monkeypatch.delenv("PIB_ACADEMIC_DEMO", raising=False)
+    with pytest.raises(ValueError, match="localhost Academic Demo"):
+        configured_research_capabilities(config)
+    for key, value in {
+        "PIB_DEV_LAUNCHER": "1",
+        "PIB_ACADEMIC_DEMO": "1",
+        "PIB_DEV_AUTH": "simulated_email",
+        "PIB_DEPLOYMENT_ENVIRONMENT": "DEV",
+    }.items():
+        monkeypatch.setenv(key, value)
+    for key in ("PIB_CLOUD_LIVE", "PIB_CLOUD_WORKLOAD", "PIB_BROWSER_ORIGIN"):
+        monkeypatch.delenv(key, raising=False)
+    original_pins = configured_research_capabilities(old)["versions"]
+    pins = configured_research_capabilities(config)["versions"]
+    assert isinstance(original_pins, dict) and isinstance(pins, dict)
+    assert pins == {
+        **original_pins,
+        "research-sequence-feasibility": "v0.1",
+        "research-correction-privacy": "v0.1",
+    }
+
+    roles = finishing_roles(
+        reference_repair=True,
+        audit_repair=True,
+        selectors=0,
+        composition=True,
+        composition_attempts=2,
+        attention=True,
+        attention_correction=False,
+    )
+    tail = (
+        ResearchSequence(
+            roles,
+            limits.output_capacity_policy,
+            provider=config.program.model_provider,
+            input_price=config.program.input_token_price_usd,
+            output_price=config.program.output_token_price_usd,
+            scope="test",
+            funding="test",
+            context="test",
+            privacy_screening=True,
+        )
+        .remaining("correction")
+        .model_copy(update={"tail_steps": 1})
+    )
+    assert (tail.tail_model_calls, tail.tail_tokens, tail.tail_cost_usd) == (
+        20,
+        2_362_112,
+        5.445120,
+    )
+    historical = record().model_copy(update={"limits": old.effective_limits})
+    with pytest.raises(PortError, match="SEQUENCE_CAPACITY_TOKENS"):
+        check_sequence_capacity(historical, tail, 0, 0, model_calls=0)
+    usage = ResourceUsage(model_calls=38, input_tokens=2_000_000, cost_usd=6, steps=49)
+    current = record()
+    current = current.model_copy(
+        update={"limits": limits, "snapshot": current.snapshot.model_copy(update={"usage": usage})}
+    )
+    check_sequence_capacity(current, tail, 0, 0, model_calls=0)
+    costly = current.model_copy(
+        update={
+            "snapshot": current.snapshot.model_copy(
+                update={"usage": usage.model_copy(update={"cost_usd": 7})}
+            )
+        }
+    )
+    with pytest.raises(PortError, match="SEQUENCE_CAPACITY_COST"):
+        check_sequence_capacity(costly, tail, 0, 0, model_calls=0)
 
 
 def test_attention_capacity_keeps_previous_profile_and_rejects_oversized_requests():

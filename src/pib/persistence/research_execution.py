@@ -1,6 +1,7 @@
 """Version-bound research launch, approved programme and observable records."""
 
 from datetime import datetime
+from re import fullmatch
 from typing import Any, Literal, Protocol
 
 from pydantic import AwareDatetime, Field, HttpUrl, model_validator
@@ -16,6 +17,16 @@ from pib.persistence.research import ResearchAdmission, ResearchStorageRecord
 from pib.runtime.models import ResourceLimits, StartRequest
 from pib.runtime.policy import fingerprint
 from pib.tools.research import SourceOperationPermission
+
+ACADEMIC_DEMO_CORRECTION_PROFILE: Literal["academic-demo-correction-v0.1"] = (
+    "academic-demo-correction-v0.1"
+)
+ACADEMIC_DEMO_CORRECTION_LIMITS = {
+    "max_total_tokens": 5_000_000,
+    "max_model_calls": 60,
+    "max_steps": 50,
+    "max_cost_usd": 12,
+}
 
 
 class ResearchToolAllocation(Contract):
@@ -99,9 +110,9 @@ class ResearchProgram(Contract):
 class ResearchTokenCapacity(Contract):
     """Owner-approved admission capacity; never a new financial programme."""
 
-    version: Literal["research-token-capacity-v0.1", "research-capacity-v0.2"] = (
-        "research-token-capacity-v0.1"
-    )
+    version: Literal[
+        "research-token-capacity-v0.1", "research-capacity-v0.2", "academic-demo-correction-v0.1"
+    ] = "research-token-capacity-v0.1"
     output_capacity_policy: OutputCapacityPolicy | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -128,7 +139,7 @@ class ResearchTokenCapacity(Contract):
                 )
             )
             or (
-                self.version == "research-capacity-v0.2"
+                self.version != "research-token-capacity-v0.1"
                 and (
                     self.max_total_tokens < program.limits.max_total_tokens
                     or self.output_capacity_policy is None
@@ -149,10 +160,29 @@ class ResearchTokenCapacity(Contract):
             != program.limits.max_tool_calls
         ):
             raise ValueError("Capacity amendment must preserve the total tool allowance")
+        demo_limits = {}
+        if self.version == ACADEMIC_DEMO_CORRECTION_PROFILE:
+            installation = program.approval_ref.removeprefix("academic-demo-v1:")
+            if (
+                program.stage != "DEVELOPMENT"
+                or fullmatch(r"academic-demo-v1:[a-f0-9]{32}", program.approval_ref) is None
+                or program.program_ref != f"academic-demo-{installation}"
+                or program.personalization_approval_ref != program.approval_ref
+                or self.approval_ref != f"{program.approval_ref}:{self.version}"
+                or self.max_total_tokens != ACADEMIC_DEMO_CORRECTION_LIMITS["max_total_tokens"]
+                or self.tool_allocation is None
+                or any(
+                    getattr(program.limits, limit) > ceiling
+                    for limit, ceiling in ACADEMIC_DEMO_CORRECTION_LIMITS.items()
+                )
+            ):
+                raise ValueError("Correction capacity requires the exact Academic Demo approval")
+            demo_limits = ACADEMIC_DEMO_CORRECTION_LIMITS
         return ResourceLimits.model_validate(
             {
                 **program.limits.model_dump(),
                 "max_total_tokens": self.max_total_tokens,
+                **demo_limits,
                 **(
                     {"output_capacity_policy": self.output_capacity_policy}
                     if self.output_capacity_policy is not None

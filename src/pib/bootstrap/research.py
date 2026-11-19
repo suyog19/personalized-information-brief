@@ -87,6 +87,7 @@ from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.model.ports import ModelPort
 from pib.persistence.final_briefs import PublishedBrief
 from pib.persistence.research_execution import (
+    ACADEMIC_DEMO_CORRECTION_PROFILE,
     ResearchLaunch,
     ResearchProgram,
     ResearchTokenCapacity,
@@ -163,6 +164,13 @@ class ResearchConfiguration(Contract):
     )
 
     @property
+    def academic_correction(self) -> bool:
+        return (
+            self.token_capacity is not None
+            and self.token_capacity.version == ACADEMIC_DEMO_CORRECTION_PROFILE
+        )
+
+    @property
     def effective_limits(self) -> ResourceLimits:
         return (
             self.token_capacity.limits_for(self.program)
@@ -214,6 +222,12 @@ class ResearchConfiguration(Contract):
             raise ValueError("DEV recovery requires the exact finite development programme")
         if self.token_capacity is not None:
             self.token_capacity.limits_for(self.program)
+        if self.academic_correction and (
+            self.dev_recovery is not None
+            or self.source_policy is None
+            or self.program.approval_ref != f"academic-demo-v1:{self.source_policy.installation_id}"
+        ):
+            raise ValueError("Demo correction requires the installation's source authority")
         if self.source_policy is not None and (
             self.source_policy.programme_ref != self.program.program_ref
             or self.source_policy.programme_fingerprint
@@ -310,6 +324,13 @@ def configured_research_capabilities(configuration: ResearchConfiguration) -> di
         versions = snapshot["versions"]
         assert isinstance(versions, dict)
         versions["brief-selected-writing"] = "v0.2"
+    if configuration.academic_correction:
+        if not academic_snapshot_environment():
+            raise ValueError("Research correction profile requires the localhost Academic Demo")
+        versions = snapshot["versions"]
+        assert isinstance(versions, dict)
+        versions["research-sequence-feasibility"] = "v0.1"
+        versions["research-correction-privacy"] = "v0.1"
     if configuration.dev_recovery is not None:
         if os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") != "DEV":
             raise ValueError("DEV recovery admission requires explicit DEV environment")
@@ -1041,6 +1062,8 @@ def compose_research(
     except (OSError, ValueError):
         return None
     if not configuration.valid():
+        return None
+    if configuration.academic_correction and not academic_snapshot_environment():
         return None
     if (
         application.repository.deployed_versions.model_provider
