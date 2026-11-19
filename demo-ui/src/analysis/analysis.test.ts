@@ -6,6 +6,7 @@ import { safeSourceUrl, num, usd, sentence } from './formatters'
 import { STUDIES } from './historical-study-metadata'
 import { run, trace } from '../test/fixtures'
 
+const PUBLISHED_EVENT = { sequence: 5, event_ref: 'p', occurred_at: '2026-01-01T00:00:00Z', actor: 'publication', kind: 'brief.publication.completed', summary: 's', data: {} }
 const status = (r: ReturnType<typeof run>, id: string) => deriveStages(r).find(s => s.id === id)!
 
 describe('run stages', () => {
@@ -40,16 +41,107 @@ describe('run stages', () => {
     expect(status(r, 'publication').status).toBe('FAILED')
     expect(disposition(r)).toBe('FAILED')
   })
-  it('attention is not enabled unless an attention event is recorded', () => {
-    expect(status(run(), 'attention').status).toBe('NOT_ENABLED')
-    const seen = run({ events: [{ sequence: 1, event_ref: 'x', occurred_at: '2026-01-01T00:00:00Z', actor: 'attention', kind: 'K', summary: 's', data: {} }] })
-    expect(status(seen, 'attention').status).toBe('COMPLETED')
-    expect(status(run({ status: 'FAILED', publication_stopped_at: 'ATTENTION' }), 'attention').status).toBe('WITHHELD')
+  describe('attention stage', () => {
+    const ev = (sequence: number, actor: string, kind: string, data: Record<string, unknown> = {}) =>
+      ({ sequence, event_ref: `e${sequence}`, occurred_at: '2026-01-01T00:00:00Z', actor, kind, summary: 's', data })
+    const call = (n: number) => ev(n, 'model', 'operation.completed', { prompt_version: 'attention-proposal-v0.4', status: 'SUCCEEDED' })
+    const failedEv = ev(9, 'attention', 'attention.failed', { stage: 'attention' })
+    const comp = (selection?: { decision_ref?: string | null } | null) => ({ ...run().composition!, selection })
+    const att = (r: ReturnType<typeof run>) => status(r, 'attention').status
+
+    it('completed when the composition retains an Attention selection', () => {
+      expect(att(run({ events: [call(1), call(2)], composition: comp({ decision_ref: 'd1' }) }))).toBe('COMPLETED')
+    })
+    it('completed Attention followed by composition withholding stays completed', () => {
+      const r = run({ final_brief_status: 'WITHHELD', composition: comp({ decision_ref: 'd1' }) })
+      expect(att(r)).toBe('COMPLETED'); expect(status(r, 'composer').status).toBe('WITHHELD')
+    })
+    it('research review withholding means Attention was not reached', () => {
+      const r = run({ final_brief_status: undefined, composition: null, events: [], publication: { eligible: false, disposition: 'WITHHELD', reason: 'veto' } })
+      expect(att(r)).toBe('NOT_REACHED')
+    })
+    it('failure before model dispatch is FAILED', () => {
+      expect(att(run({ events: [failedEv], composition: null }))).toBe('FAILED')
+    })
+    it('failure after two successful model calls without a decision is FAILED', () => {
+      expect(att(run({ events: [call(1), call(2), failedEv], composition: null }))).toBe('FAILED')
+    })
+    it('stopped at Attention with a documented error is FAILED; without one stays WITHHELD', () => {
+      expect(att(run({ status: 'FAILED', publication_stopped_at: 'ATTENTION', error: 'x' }))).toBe('FAILED')
+      expect(att(run({ status: 'FAILED', publication_stopped_at: 'ATTENTION' }))).toBe('WITHHELD')
+    })
+    it('successful calls without completion evidence are NOT_OBSERVED, never completed', () => {
+      expect(att(run({ events: [call(1), call(2)], composition: null }))).toBe('NOT_OBSERVED')
+      expect(att(run({ events: [call(1)], composition: comp(null) }))).toBe('NOT_OBSERVED')
+    })
+    it('no Attention evidence is NOT_OBSERVED, not "not enabled"', () => {
+      expect(att(run({ events: [], composition: null }))).toBe('NOT_OBSERVED')
+      expect(att(run())).not.toBe('NOT_ENABLED')
+    })
+    it('reduced-detail views stay NOT_EXPOSED', () => {
+      const r = run({ events: [], composition: null })
+      expect(deriveStages(r, false).find(s => s.id === 'attention')!.status).toBe('NOT_EXPOSED')
+    })
+    it('other stage statuses are unaffected by the Attention evidence', () => {
+      const base = deriveStages(run({ events: [] })).filter(s => s.id !== 'attention').map(s => [s.id, s.status])
+      const withAtt = deriveStages(run({ events: [call(1), failedEv] })).filter(s => s.id !== 'attention').map(s => [s.id, s.status])
+      expect(withAtt).toEqual(base)
+    })
+  })
+  describe('publication and composer stages', () => {
+    const ev = (kind: string) => ({ sequence: 5, event_ref: 'p', occurred_at: '2026-01-01T00:00:00Z', actor: 'publication', kind, summary: 's', data: {} })
+    const pub = (r: ReturnType<typeof run>, detail = true) => deriveStages(r, detail).find(s => s.id === 'publication')!.status
+    const comp = (r: ReturnType<typeof run>) => status(r, 'composer').status
+    const noComp = { composition: null, final_brief_status: 'NOT_COMPOSED' as const }
+    it('publication COMPLETED only with a published receipt plus the recorded publication event', () => {
+      expect(pub(run({ events: [ev('brief.publication.completed')] }))).toBe('COMPLETED')
+      expect(pub(run({ events: [] }), false)).toBe('COMPLETED')   // reduced owner view: receipt status is authoritative
+      expect(pub(run({ events: [] }))).toBe('NOT_OBSERVED')       // eligible + receipt, but no recorded final publication
+    })
+    it('research eligible but not composed is not a completed publication', () => {
+      expect(pub(run(noComp))).toBe('NOT_REACHED')
+      expect(pub(run(noComp), false)).toBe('NOT_REACHED')
+    })
+    it('research review withheld, final publication withheld, and not-yet-evaluated stay as before', () => {
+      expect(pub(run({ publication: { eligible: false, disposition: 'WITHHELD', reason: 'veto' }, ...noComp }))).toBe('WITHHELD')
+      expect(pub(run({ final_brief_status: 'WITHHELD' }))).toBe('WITHHELD')
+      expect(pub(run({ publication: { eligible: false, disposition: 'NOT_EVALUATED', reason: '' }, ...noComp }))).toBe('NOT_REACHED')
+      expect(pub(run({ status: 'FAILED', publication: { eligible: false, disposition: 'NOT_EVALUATED', reason: '' }, ...noComp }))).toBe('FAILED')
+    })
+    it('composer: completed, withheld, explicit failure, never started, upstream block', () => {
+      expect(comp(run())).toBe('COMPLETED')
+      expect(comp(run({ final_brief_status: 'WITHHELD' }))).toBe('WITHHELD')
+      expect(comp(run({ ...noComp, events: [ev('brief.composition.failed')] }))).toBe('FAILED')
+      expect(comp(run({ ...noComp, events: [] }))).toBe('NOT_REACHED')
+      expect(comp(run({ ...noComp, publication: { eligible: false, disposition: 'WITHHELD', reason: 'veto' } }))).toBe('NOT_REACHED')
+    })
+    it('a composition receipt outranks a stale failure event', () => {
+      expect(comp(run({ events: [ev('brief.composition.failed')] }))).toBe('COMPLETED')
+    })
+    it('intent, research, review and fidelity are unchanged by these events', () => {
+      const ids = ['intent', 'research', 'review', 'fidelity']
+      const pick = (r: ReturnType<typeof run>) => deriveStages(r).filter(s => ids.includes(s.id)).map(s => s.status)
+      expect(pick(run({ events: [ev('brief.composition.failed'), ev('brief.publication.completed')] }))).toEqual(pick(run({ events: [] })))
+    })
   })
   it('classifies PARTIAL as qualified, never as sufficient', () => {
-    const r = run({ outcome: { ...run().outcome!, assessment: 'PARTIAL', unmet_requirements: ['x'] } })
+    const r = run({ outcome: { ...run().outcome!, assessment: 'PARTIAL', unmet_requirements: ['x'] }, events: [PUBLISHED_EVENT] })
     expect(disposition(r)).toBe('PUBLISHED_PARTIAL')
     expect(qualifiers(r).join(' ')).toMatch(/PARTIAL/)
+  })
+  it('overall disposition agrees with the Publication stage (eligibility is not publication)', () => {
+    const stage = (r: ReturnType<typeof run>) => status(r, 'publication').status
+    const eligibleNotComposed = run({ composition: null, final_brief_status: 'NOT_COMPOSED' })
+    expect(disposition(eligibleNotComposed)).toBe('COMPLETED_UNPUBLISHED'); expect(stage(eligibleNotComposed)).toBe('NOT_REACHED')
+    const finalWithheld = run({ final_brief_status: 'WITHHELD' })
+    expect(disposition(finalWithheld)).toBe('FINAL_WITHHELD'); expect(stage(finalWithheld)).toBe('WITHHELD')
+    const withEv = run({ events: [PUBLISHED_EVENT] })
+    expect(disposition(withEv)).toBe('PUBLISHED_SUFFICIENT'); expect(stage(withEv)).toBe('COMPLETED')
+    expect(disposition(run({ events: [{ ...PUBLISHED_EVENT, kind: 'other' }] }))).toBe('COMPLETED_UNPUBLISHED');
+    // reduced owner view (no events): the published receipt is authoritative, as in the stage
+    expect(disposition(run({ events: [] }))).toBe('PUBLISHED_SUFFICIENT')
+    expect(disposition(run({ events: [], final_brief_status: undefined }))).toBe('COMPLETED_UNPUBLISHED')
+    for (const st of ['FAILED', 'CANCELLED', 'REVOKED', 'SUPERSEDED'] as const) expect(disposition(run({ status: st, events: [PUBLISHED_EVENT] }))).toBe(st === 'FAILED' ? 'FAILED' : st)
   })
   it('a prior published brief state cannot make superseded/revoked/cancelled look published', () => {
     for (const s of ['SUPERSEDED', 'REVOKED', 'CANCELLED'] as const) expect(disposition(run({ status: s }))).toBe(s)

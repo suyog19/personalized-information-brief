@@ -58,7 +58,9 @@ for (const [i, item] of list.entries()) {
   const events = [...run.events].sort((a, b) => a.sequence - b.sequence); const keyEvents = events.filter(isKey)
   await nav(`/r/${item.id}?tab=analysis`); await page.getByText('Observed journey').waitFor(); await settle()
   const body = norm(await page.locator('main').innerText())
-  const published = run.publication.disposition === 'PUBLISHED' && run.final_brief_status === 'PUBLISHED'
+  // Final publication: eligibility alone is not publication; needs a PUBLISHED receipt and the recorded publication event.
+  const published = run.publication.disposition === 'PUBLISHED' && run.final_brief_status === 'PUBLISHED' && events.some(e => e.kind === 'brief.publication.completed')
+  const composerFailed = !run.composition && events.some(e => e.kind === 'brief.composition.failed')
 
   // ---- header and outcome labelling
   const claimsOk = (run.outcome?.findings ?? []).every(f => body.includes(norm(f.claim)))
@@ -67,9 +69,10 @@ for (const [i, item] of list.entries()) {
 
   // ---- stage strip vs recorded fields
   const stageText = await page.locator('button.stage').evaluateAll(b => b.map(x => x.textContent.replace(/\s+/g, ' ').trim()))
-  const expect = { Research: run.outcome ? 'Completed' : '?', 'Independent review': run.evaluation ? 'Completed' : 'Not observed', Composer: run.final_brief_status === 'PUBLISHED' ? 'Completed' : run.final_brief_status === 'WITHHELD' ? 'Withheld' : run.final_brief_status === 'NOT_COMPOSED' ? 'Not reached' : '?',
-    Fidelity: run.composition?.attempts?.some(a => a.fidelity) ? 'Completed' : run.final_brief_status === 'NOT_COMPOSED' ? 'Not reached' : 'Not observed', Publication: run.final_brief_status === 'WITHHELD' || run.publication.disposition === 'WITHHELD' ? 'Withheld' : 'Completed',
-    Attention: events.some(e => e.actor.toLowerCase() === 'attention') ? 'Completed' : 'Not observed / not enabled' }
+  const expect = { Research: run.outcome ? 'Completed' : '?', 'Independent review': run.evaluation ? 'Completed' : 'Not observed', Composer: run.final_brief_status === 'PUBLISHED' ? 'Completed' : composerFailed ? 'Failed' : run.final_brief_status === 'WITHHELD' ? 'Withheld' : run.final_brief_status === 'NOT_COMPOSED' ? 'Not reached' : '?',
+    Fidelity: run.composition?.attempts?.some(a => a.fidelity) ? 'Completed' : run.final_brief_status === 'NOT_COMPOSED' ? 'Not reached' : 'Not observed', Publication: run.final_brief_status === 'WITHHELD' || run.publication.disposition === 'WITHHELD' ? 'Withheld' : published ? 'Completed'
+      : run.publication.disposition === 'PUBLISHED' ? (run.final_brief_status === 'NOT_COMPOSED' ? 'Not reached' : 'Not observed') : run.status === 'FAILED' ? 'Failed' : 'Not reached',
+    Attention: events.some(e => e.kind === 'attention.failed') ? 'Failed' : run.composition?.selection?.decision_ref ? 'Completed' : 'Not observed' }
   R.stages = Object.fromEntries(STAGES.filter(s => expect[s]).map(s => [s, stageText[STAGES.indexOf(s)]?.includes(expect[s]) ?? false]))
   R.reviewerVerdictShown = run.evaluation ? body.includes(`Verdict: ${run.evaluation.verdict}`) : 'no evaluation recorded'
 

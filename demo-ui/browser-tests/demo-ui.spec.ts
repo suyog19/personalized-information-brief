@@ -69,7 +69,7 @@ test.describe('truthful states and interaction', () => {
     await shot(page, '02-withheld-desktop')
     await page.getByRole('tab', { name: 'Run analysis' }).click()
     await expect(page.locator('button.stage', { hasText: 'Publication' })).toContainText('Withheld')
-    await expect(page.locator('button.stage', { hasText: 'Attention' })).toContainText('not enabled')
+    await expect(page.locator('button.stage', { hasText: 'Attention' })).toContainText('Not reached')
   })
 
   test('run analysis: stage filter, event selection, replay is labelled as saved history', async ({ page }) => {

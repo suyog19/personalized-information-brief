@@ -131,7 +131,7 @@ describe('standalone demo UI', () => {
     expect(await screen.findByText('Observed journey')).toBeInTheDocument()
     const pub = screen.getByRole('button', { name: /Publication/ })
     expect(within(pub).getByText('Withheld')).toBeInTheDocument()
-    expect(within(screen.getByRole('button', { name: /Attention/ })).getByText(/not enabled/)).toBeInTheDocument()
+    expect(within(screen.getByRole('button', { name: /Attention/ })).getByText('Not reached')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Replay saved history/ }))
     expect(screen.getByText(/Replaying saved history/)).toBeInTheDocument()
     expect(screen.getByText(/Not live/)).toBeInTheDocument()
@@ -317,7 +317,7 @@ describe('standalone demo UI', () => {
   })
 
   it('a published run still says "Supported findings"', async () => {
-    const w = run(); saved({ run: { ...w, events: [], evaluation: null }, bench: w }); open(`/r/${TRK}?tab=analysis`)
+    const w = run({ events: [{ sequence: 5, event_ref: 'p', occurred_at: '2026-01-01T00:00:00Z', actor: 'publication', kind: 'brief.publication.completed', summary: 's', data: {} }] }); saved({ run: { ...w, events: [], evaluation: null }, bench: w }); open(`/r/${TRK}?tab=analysis`)
     await signIn()
     expect(await screen.findByText('Supported findings')).toBeInTheDocument()
     expect(screen.queryByText('Findings proposed by the research agent')).toBeNull()

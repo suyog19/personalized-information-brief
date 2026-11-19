@@ -67,7 +67,11 @@ export function deriveStages(run: ResearchView, detail = true): Stage[] {
   const running = active(run)
   const researchDone = !!run.outcome
   const lastAttempt = run.composition?.attempts.at(-1)
-  const attentionSeen = run.events.some(e => e.actor.toLowerCase() === 'attention')
+  const compositionFailed = run.events.some(e => e.kind === 'brief.composition.failed')
+  const finalPublished = run.events.some(e => e.kind === 'brief.publication.completed')
+  const attentionFailed = run.events.some(e => e.kind === 'attention.failed')
+  const attentionActivity = run.events.some(e => stageOfEvent(e) === 'attention')
+  const attentionDecision = !!run.composition?.selection?.decision_ref
   const stages: Stage[] = []
   const add = (id: StageId, label: string, status: StageStatus, detail: string) => stages.push({ id, label, status, detail })
 
@@ -86,14 +90,24 @@ export function deriveStages(run: ResearchView, detail = true): Stage[] {
   else if (running || run.status === 'FAILED' || run.status === 'CANCELLED') add('review', 'Independent review', 'NOT_REACHED', 'No review recorded')
   else add('review', 'Independent review', 'NOT_OBSERVED', 'Run ended without a recorded review')
 
-  if (run.publication_stopped_at === 'ATTENTION') add('attention', 'Attention', 'WITHHELD', 'Publication stopped at Attention')
+  // Priority: failed > not reached (research review withheld) > completed (committed selection) > not observed.
+  // A successful Attention model call alone is activity, not proof that a decision was committed.
+  const stoppedAtAttention = run.publication_stopped_at === 'ATTENTION'
+  if (attentionFailed || (stoppedAtAttention && run.error)) {
+    add('attention', 'Attention', 'FAILED', 'Attention failed; research retained without a final brief')
+  } else if (stoppedAtAttention) add('attention', 'Attention', 'WITHHELD', 'Publication stopped at Attention')
   else if (!detail) add('attention', 'Attention', 'NOT_EXPOSED', 'Run events are not included in the view available to this account')
-  else if (attentionSeen) add('attention', 'Attention', 'COMPLETED', 'Attention activity recorded in run events')
-  else add('attention', 'Attention', 'NOT_ENABLED', 'No Attention activity recorded; it may not be enabled')
+  else if (attentionDecision) add('attention', 'Attention', 'COMPLETED', 'Attention selection recorded on the composition')
+  else if (running) add('attention', 'Attention', attentionActivity ? 'IN_PROGRESS' : 'NOT_REACHED', attentionActivity ? 'Attention activity recorded' : 'Not reached yet')
+  else if (!attentionActivity && run.publication.disposition === 'WITHHELD' && run.final_brief_status !== 'WITHHELD' && !run.composition) {
+    add('attention', 'Attention', 'NOT_REACHED', 'Withheld upstream, before Attention was reached')
+  } else add('attention', 'Attention', 'NOT_OBSERVED',
+    attentionActivity ? 'Attention model activity was recorded, but no committed Attention decision is visible' : 'No Attention evidence recorded')
 
   if (run.final_brief_status === 'PUBLISHED') add('composer', 'Composer', 'COMPLETED', 'Final brief composed')
   else if (run.final_brief_status === 'WITHHELD') add('composer', 'Composer', 'WITHHELD', lastAttempt?.withholding_reason || 'No faithful final brief could be composed')
   else if (run.composition) add('composer', 'Composer', 'COMPLETED', `Composition ${run.composition.disposition}`)
+  else if (compositionFailed) add('composer', 'Composer', 'FAILED', 'Composition was attempted and failed; no final brief was produced')
   else if (run.final_brief_status === 'NOT_COMPOSED') add('composer', 'Composer', 'NOT_REACHED', 'No final brief was composed for this run')
   else if (!detail) add('composer', 'Composer', 'NOT_EXPOSED', 'The composition receipt is not included in the view available to this account')
   else if (running) add('composer', 'Composer', 'NOT_REACHED', 'Not reached yet')
@@ -108,7 +122,13 @@ export function deriveStages(run: ResearchView, detail = true): Stage[] {
 
   const pub = run.publication
   if (run.final_brief_status === 'WITHHELD' || pub.disposition === 'WITHHELD') add('publication', 'Publication', 'WITHHELD', pub.reason || 'Publication withheld')
-  else if (pub.disposition === 'PUBLISHED') add('publication', 'Publication', 'COMPLETED', pub.reason || 'Published')
+  // publication.disposition PUBLISHED alone is only research eligibility. Final publication needs the composition
+  // receipt to be PUBLISHED as well, and (where events are visible) the recorded brief.publication.completed event.
+  else if (pub.disposition === 'PUBLISHED' && run.final_brief_status === 'PUBLISHED' && (!detail || finalPublished)) add('publication', 'Publication', 'COMPLETED', pub.reason || 'Published')
+  else if (pub.disposition === 'PUBLISHED' && !running && run.status !== 'FAILED') {
+    add('publication', 'Publication', run.final_brief_status === 'NOT_COMPOSED' ? 'NOT_REACHED' : 'NOT_OBSERVED',
+      run.final_brief_status === 'NOT_COMPOSED' ? 'Research was eligible for publication, but no final brief was composed or published' : 'Research was eligible for publication; final publication is not confirmed by the recorded evidence')
+  }
   else if (running) add('publication', 'Publication', 'NOT_REACHED', 'Not reached yet')
   else if (run.status === 'FAILED') add('publication', 'Publication', 'FAILED', run.error || 'Run failed before publication')
   else add('publication', 'Publication', 'NOT_REACHED', 'Publication was not evaluated')
@@ -126,7 +146,11 @@ export function disposition(run: ResearchView | null | undefined): Disposition {
   if (run.status === 'CANCELLED') return 'CANCELLED'
   if (run.status === 'FAILED') return run.publication_stopped_at === 'ATTENTION' ? 'COMPLETED_UNPUBLISHED' : 'FAILED'
   if (run.final_brief_status === 'WITHHELD') return 'FINAL_WITHHELD'
-  const published = run.publication.eligible && run.publication.disposition === 'PUBLISHED'
+  // Eligibility is not publication: a final brief must be PUBLISHED, and when events are visible the recorded
+  // brief.publication.completed event must exist (same rule as the Publication stage). Reduced views have no events.
+  const finalPublished = run.final_brief_status === 'PUBLISHED'
+    && (run.events.length === 0 || run.events.some(e => e.kind === 'brief.publication.completed'))
+  const published = finalPublished && run.publication.eligible && run.publication.disposition === 'PUBLISHED'
     && run.knowledge_commit !== 'CONFLICT' && run.knowledge_commit !== 'WITHHELD'
   if (!published) return run.publication.disposition === 'WITHHELD' ? 'RESEARCH_WITHHELD' : 'COMPLETED_UNPUBLISHED'
   if (!run.outcome || !run.briefing) return 'BRIEFING_UNAVAILABLE'
