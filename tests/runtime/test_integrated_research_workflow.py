@@ -49,22 +49,28 @@ def research_worker(tmp_path):
     """Existing worker-fixture mechanics with an isolated test-only composition."""
     processes = []
 
-    def start(mode):
+    def start(mode, *, module=None, startup_timeout=30):
         ready = tmp_path / (uuid4().hex + ".ready")
         log = (tmp_path / (uuid4().hex + ".log")).open("w", encoding="utf-8")
         process = subprocess.Popen(
-            [sys.executable, "tests/runtime/integrated_research_support.py"],
+            [
+                sys.executable,
+                *(["-m", module] if module else ["tests/runtime/integrated_research_support.py"]),
+            ],
             env={**os.environ, "PIB_TEST_WORKER_READY": str(ready), "PIB_TEST_RESEARCH_CASE": mode},
             stdout=log,
             stderr=subprocess.STDOUT,
         )
         processes.append((process, log))
-        deadline = time.monotonic() + 30
+        deadline = time.monotonic() + startup_timeout
         while not ready.exists() and process.poll() is None and time.monotonic() < deadline:
             time.sleep(0.1)
         if not ready.exists():
             log.flush()
-            pytest.fail("Integrated Dapr worker failed: " + Path(log.name).read_text())
+            pytest.fail(
+                f"Integrated Dapr worker was not ready after {startup_timeout}s "
+                f"(exit code: {process.poll()}): {Path(log.name).read_text()}"
+            )
         return process
 
     yield start

@@ -97,6 +97,11 @@ def parser() -> argparse.ArgumentParser:
     providers.add_argument("--providers", choices=("live", "simulated"))
     up.add_argument("--demo", action="store_true", help="Academic localhost demo with email login")
     up.add_argument(
+        "--demo-india-quotation-pilot",
+        action="store_true",
+        help="Enable the India short-quotation policy for a new private localhost demo",
+    )
+    up.add_argument(
         "--demo-snapshot-library",
         choices=("pilot-v1", "t0-v1", "t0-v2", "t0-rebench-engineering-v1"),
         help="Initial reviewed snapshot bundle; new isolated Academic Demo only",
@@ -128,6 +133,7 @@ def parser() -> argparse.ArgumentParser:
         "knowledge-preflight",
         "restart-app",
         "enable-web-discovery",
+        "enable-research-correction",
     ):
         commands.add_parser(name)
     selection = commands.add_parser("select-snapshot-release", help="Idle engineering demo only")
@@ -466,6 +472,7 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
                 state["owner"],
                 "--budget-usd",
                 str(state["demo_budget_usd"]),
+                *(["--india-quotation-pilot"] if state.get("demo_india_quotation_pilot") else []),
                 *(
                     ["--snapshot-library", state["demo_snapshot_library"]]
                     if state.get("demo_snapshot_library")
@@ -593,6 +600,14 @@ def up(state: dict, args: argparse.Namespace) -> None:
         raise Rejected("--demo-budget-usd requires --demo")
     if args.demo_snapshot_library and not demo:
         raise Rejected("--demo-snapshot-library requires --demo")
+    if args.demo_india_quotation_pilot and not demo:
+        raise Rejected("--demo-india-quotation-pilot requires --demo")
+    if (
+        args.demo_india_quotation_pilot
+        and state["provision"] != "new"
+        and not state.get("demo_india_quotation_pilot")
+    ):
+        raise Rejected("Quotation policy requires a new isolated demo installation.")
     snapshot_choice = args.demo_snapshot_library or state.get("demo_snapshot_library")
     if (
         state.get("demo")
@@ -636,6 +651,8 @@ def up(state: dict, args: argparse.Namespace) -> None:
         # without this field keep verifying their stored settings, never a new default.
         if snapshot_choice is not None:
             demo_options["demo_snapshot_library"] = snapshot_choice
+        if args.demo_india_quotation_pilot or state.get("demo_india_quotation_pilot"):
+            demo_options["demo_india_quotation_pilot"] = True
         state.update(demo_options)
         candidate.update(demo_options)
         save(state)  # Persist profile intent before creating any protected volume.
@@ -770,10 +787,10 @@ def prepare_demo_update(state: dict) -> None:
     )
 
 
-def enable_web_discovery(state: dict) -> None:
+def amend_demo(state: dict, option: str, label: str) -> None:
     """Explicit retained-demo amendment; caller holds the installation lock."""
     if not state.get("demo") or state["providers"] != "live":
-        raise Rejected("Web discovery requires an existing live-provider Academic Demo.")
+        raise Rejected(f"{label} requires an existing live-provider Academic Demo.")
     prepare_demo_update(state)
     compose(
         state,
@@ -786,7 +803,7 @@ def enable_web_discovery(state: dict) -> None:
         state["owner"],
         "--budget-usd",
         str(state["demo_budget_usd"]),
-        "--enable-web-discovery",
+        option,
     )
     compose(
         state,
@@ -800,6 +817,14 @@ def enable_web_discovery(state: dict) -> None:
         "pii-runtime",
         "web",
     )
+
+
+def enable_web_discovery(state: dict) -> None:
+    amend_demo(state, "--enable-web-discovery", "Web discovery")
+
+
+def enable_research_correction(state: dict) -> None:
+    amend_demo(state, "--enable-research-correction", "Research correction")
 
 
 def select_snapshot_release(state: dict, args: argparse.Namespace) -> None:
@@ -994,6 +1019,7 @@ def main() -> int:
                 "knowledge-preflight",
                 "restart-app",
                 "enable-web-discovery",
+                "enable-research-correction",
                 "select-snapshot-release",
             ):
                 stack.enter_context(installation_lock())
@@ -1021,6 +1047,8 @@ def main() -> int:
                     select_snapshot_release(state, args)
                 elif args.command == "enable-web-discovery":
                     enable_web_discovery(state)
+                elif args.command == "enable-research-correction":
+                    enable_research_correction(state)
                 elif args.command == "restart-app":
                     environment(state, require_iam=True)
                     compose(

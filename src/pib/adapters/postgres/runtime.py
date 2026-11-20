@@ -3,7 +3,7 @@
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
-from math import isfinite
+from math import isfinite, ulp
 from typing import Any
 
 import psycopg
@@ -1123,10 +1123,32 @@ class PostgresRuntimeRepository:
                     raise fail(ErrorCategory.INVALID_OPERATION, "INVALID_DEFERRED_OPERATION")
             if not unresolved and operation.status != OperationStatus.DEFERRED:
                 usage["reserved_tokens"] -= int(_amount(previous, "token_reservation"))
-                usage["reserved_cost_usd"] = max(
-                    0,
-                    usage["reserved_cost_usd"] - _amount(previous, "cost_reservation"),
-                )
+                prior_reservation = usage["reserved_cost_usd"]
+                settled_reservation = _amount(previous, "cost_reservation")
+                remainder = max(0.0, prior_reservation - settled_reservation)
+                if (
+                    usage["reserved_tokens"] == 0
+                    and 0 < remainder <= 4 * ulp(prior_reservation)
+                    and (
+                        await (
+                            await connection.execute(
+                                "SELECT 1 FROM pii.operations WHERE run_id=%s "
+                                "AND operation_ref<>%s "
+                                "AND (record->>'status' IN ('STARTED','DEFERRED') OR "
+                                "record->'attribution'->>'financial_outcome'='UNRESOLVED' OR "
+                                "(record->>'status'='FAILED' AND record->>'error_code' IN "
+                                "('MODEL_TIMEOUT','provider_timeout','provider_connection') AND "
+                                "record->'attribution'->>'financial_outcome' IS NULL)) LIMIT 1",
+                                (operation.agent_run_id, operation.operation_ref),
+                            )
+                        ).fetchone()
+                    )
+                    is None
+                ):
+                    # Overlapping reservations can leave a few floating point units
+                    # after the last settlement. An outstanding receipt always wins.
+                    remainder = 0.0
+                usage["reserved_cost_usd"] = remainder
             for key, delta in (usage_delta or {}).items():
                 if key not in {"input_tokens", "output_tokens", "cost_usd", "latency_ms"}:
                     raise fail(ErrorCategory.INVALID_OPERATION, "INVALID_USAGE_DELTA")

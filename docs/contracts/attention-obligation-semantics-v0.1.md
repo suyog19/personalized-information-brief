@@ -1,5 +1,35 @@
 # Attention obligation semantics v0.1
 
+## Model-facing commitment authority, 19 November 2026
+
+The retained Demo cases in issue #241 exposed a mismatch. The proposal schema
+offered `CANCEL` and `SUPERSEDE`, so a response could pass schema validation and
+receive an independent ACCEPT before `validate_attention()` rejected the action.
+
+New Research admissions pin `attention-commitment-authority:v0.1` in the optional
+capability snapshot. Enabled Attention paths suffix their proposal schema and both
+prompt versions with `-commitment-authority-v0.1`. The qualified demo path uses
+proposal schema `attention-v0.3-commitment-authority-v0.1`, proposal prompt
+`attention-proposal-v0.8-commitment-authority-v0.1` and independent review prompt
+`attention-review-v0.7-commitment-authority-v0.1`. The review output schema keeps
+its existing version. The same proposal schema restriction carries through any
+previously authorized bounded correction.
+
+Every resolution must cover one admitted outstanding commitment and use
+`RECONSIDER` with a bounded future time. A replacement must belong to the same
+information need, continue the same obligation and remain eligible for delivery.
+Independent review assesses semantic continuity. Application checks enforce
+coverage, ownership, deadline and candidate disposition. Cancellation and
+supersession remain application actions, and only actual publication fulfils the
+obligation. An invalid action from a nonconforming transport fails parsing before
+review.
+
+An admission without the pin keeps its original instructions, schema, request
+fingerprint and replay path. Both routes use the existing decision receipt and
+reader. Runtime records the proposal schema version against the operation ref.
+Local structured-schema tests cover the OpenAI schema and Anthropic projection.
+Live provider schema acceptance and semantic effectiveness remain unverified.
+
 ## Reference ownership clarification, 17 October 2026
 
 The owner-authorized closure correction makes the existing reference restriction

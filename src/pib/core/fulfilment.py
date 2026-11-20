@@ -13,6 +13,9 @@ from pib.core.types import Contract
 
 FULFILMENT_VERSION = "fulfilment-v0.1"
 FULFILMENT_CAPABILITY_VERSION = "fulfilment-capabilities-v0.1"
+DEMO_FULFILMENT_VERSION = "fulfilment-v0.2-demo"
+DEMO_FULFILMENT_CAPABILITY_VERSION = "fulfilment-capabilities-v0.2-demo"
+DEMO_MIN_INTERVAL_MINUTES = 15
 ACCEPTED_PLAN_VERSION: Literal["accepted-fulfilment-plan-v0.1"] = "accepted-fulfilment-plan-v0.1"
 
 
@@ -37,8 +40,13 @@ def fulfilment_capabilities(
     source_inspection: bool = True,
     historical_context: bool = True,
     source_discovery: bool = False,
+    demo_cadence: bool = False,
 ) -> FulfilmentCapabilities:
+    minimum = DEMO_MIN_INTERVAL_MINUTES if demo_cadence else 60
     return FulfilmentCapabilities(
+        version=DEMO_FULFILMENT_CAPABILITY_VERSION
+        if demo_cadence
+        else FULFILMENT_CAPABILITY_VERSION,
         available_capabilities=(
             "research",
             *(("public_web",) if source_inspection else ()),
@@ -61,7 +69,7 @@ def fulfilment_capabilities(
             "removal": "Removing the need stops monitoring and fences unpublished work.",
         },
         schedules=(
-            "Elapsed intervals of 60 through 527040 minutes, with an explicit timezone.",
+            f"Elapsed intervals of {minimum} through 527040 minutes, with an explicit timezone.",
             "Daily/weekly calendars with explicit IANA timezone, local time and weekdays.",
             "Skip nonexistent DST wall times and execute the first repeated wall time once.",
             "Recover at most the latest eligible missed occurrence; record older misses.",
@@ -143,6 +151,13 @@ class Recurrence(Contract):
         return candidate if self.expires_at is None or candidate < self.expires_at else None
 
 
+class DemoRecurrence(Recurrence):
+    interval_minutes: int | None = Field(ge=DEMO_MIN_INTERVAL_MINUTES, le=527040)
+
+
+ExecutableRecurrence = Recurrence | DemoRecurrence
+
+
 class FulfilmentProposal(Contract):
     assessment: Literal["FEASIBLE", "BLOCKED", "UNSUPPORTED"]
     explanation: str = Field(min_length=1, max_length=3000)
@@ -157,6 +172,18 @@ class FulfilmentProposal(Contract):
         if self.assessment == "FEASIBLE" and self.recurrence is None:
             raise ValueError("feasible recurrence requires an executable proposal")
         return self
+
+
+class DemoFulfilmentProposal(FulfilmentProposal):
+    recurrence: DemoRecurrence | None
+
+
+def fulfilment_proposal_type(version: str) -> type[FulfilmentProposal]:
+    if version == FULFILMENT_VERSION:
+        return FulfilmentProposal
+    if version == DEMO_FULFILMENT_VERSION:
+        return DemoFulfilmentProposal
+    raise ValueError("unknown fulfilment planning version")
 
 
 class AcceptedFulfilmentPlan(Contract):
@@ -175,7 +202,7 @@ class AcceptedFulfilmentPlan(Contract):
     program_ref: str
     program_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     research_versions_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
-    recurrence: Recurrence
+    recurrence: ExecutableRecurrence
     required_capabilities: tuple[
         Literal["research", "public_web", "historical_context", "in_app_brief"], ...
     ] = Field(max_length=4)

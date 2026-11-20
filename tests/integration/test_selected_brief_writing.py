@@ -9,6 +9,11 @@ from pib.adapters.postgres.final_briefs import PostgresFinalBriefs
 from pib.agents.brief_composer import BriefComposer
 from pib.application.research_capabilities import research_capability_snapshot
 from pib.core.attention import attention_selection
+from pib.core.brief_quotation import (
+    QUOTATION_DELIVERY_CAPABILITY,
+    QUOTATION_DELIVERY_VERSION,
+    quotation_candidates,
+)
 from pib.core.errors import PortError
 from pib.core.final_brief import FinalBriefContent, rendering_package
 from tests.integration.test_attention import evaluate, prepared
@@ -135,5 +140,109 @@ def test_selected_writing_requires_exact_immutable_admission_for_retention_and_p
             if briefs:
                 assert briefs[0].composition == composition
             assert len((await repository.history(owner, (record.id,)))[0]) == (0 if withheld else 1)
+
+    asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("reviewed_delivery", [False, True])
+def test_selected_quotation_is_bound_to_inspected_evidence_at_publication(
+    monkeypatch, reviewed_delivery
+):
+    async def configured_fixture(*args, **kwargs):
+        snapshot = research_capability_snapshot(
+            reader_composition=False, inspection_denial_guard=True
+        )
+        snapshot["versions"]["brief-selected-writing"] = "v0.2"
+        if reviewed_delivery:
+            snapshot["versions"][QUOTATION_DELIVERY_CAPABILITY] = QUOTATION_DELIVERY_VERSION
+        return await integrated_fixture(*args, **kwargs, research_capabilities=snapshot)
+
+    monkeypatch.setattr("tests.integration.test_attention.integrated_fixture", configured_fixture)
+
+    async def exercise():
+        parts = await prepared()
+        values, sessions, _, intent, completion, _, _, need, _, _ = parts
+        db, owner, _, _, record, admission, *_ = values
+        decision = await evaluate(parts, qualifications=True, qualification_partitions=True)
+        selection = attention_selection(need, decision)
+        input = need.brief
+        quotes = quotation_candidates(
+            input.outcome.findings,
+            selection,
+            input.assessments,
+            input.observations,
+            display_refs=frozenset(o.observation_ref for o in input.observations),
+            exception_refs=frozenset(),
+        )
+        (quote,) = quotes
+        source = next(s for s in input.observations if s.observation_ref == quote.observation_ref)
+        package = rendering_package(
+            input,
+            selection,
+            version="brief-rendering-package-v0.5",
+            quotes=quotes,
+        )
+        briefing = completion.proposal.briefing
+        content = FinalBriefContent(
+            title=briefing.title,
+            summary={"text": briefing.summary, "finding_refs": selection.selected_refs},
+            findings=briefing.findings,
+            uncertainties=package["required_uncertainties"],
+            limitations=package["required_limitations"],
+            unresolved_requirements=package["unresolved_requirements"],
+        )
+        draft = rendered(package, content)
+        draft["result"]["quotations"] = [
+            {"finding_ref": quote.finding_ref, "assessment_ref": quote.assessment_ref}
+        ]
+        model = ScriptedModel(
+            [
+                draft,
+                {
+                    **ACCEPT,
+                    "quotation_judgments": [
+                        {
+                            "assessment_ref": quote.assessment_ref,
+                            "verdict": "ACCEPT",
+                            "purpose": None,
+                            "work_ref": "fixture-work",
+                            "work_title": source.source_title or str(source.source_url),
+                            "author": None,
+                            "reason": "Synthetic passage with standing display permission.",
+                            "contains_computer_code": False,
+                        }
+                    ],
+                },
+            ]
+        )
+        composition = await BriefComposer(
+            model,
+            rendering_contract_enabled=True,
+            rendering_package_version="brief-rendering-package-v0.4",
+            selected_writing_version="v0.2",
+        ).compose(
+            input,
+            selection=selection,
+            operation_ref="quote-fixture",
+            now=lambda: input.outcome.evaluated_at,
+            quotation_candidates=quotes,
+        )
+        attempt = composition.attempts[-1]
+        forged = quote.model_copy(update={"text": "This text was never inspected."})
+        changed = composition.model_copy(
+            update={"attempts": (attempt.model_copy(update={"quotations": (forged,)}),)}
+        )
+        with pytest.raises(ValueError, match="differs from its admitted inspected passage"):
+            await sessions.finish(owner, admission.run_ref, intent, completion, changed)
+        if reviewed_delivery:
+            # An exact inspected and display-permitted quotation still needs a reviewed
+            # delivery instruction on the new pin, even if a stored draft claims ACCEPT.
+            with pytest.raises(ValueError, match="differs from its admitted inspected passage"):
+                await sessions.finish(owner, admission.run_ref, intent, completion, composition)
+            assert not await PostgresFinalBriefs(db).list(owner, record.id)
+            return
+        await sessions.finish(owner, admission.run_ref, intent, completion, composition)
+        (brief,) = await PostgresFinalBriefs(db).list(owner, record.id)
+        assert brief.composition.attempts[-1].quotations == quotes
 
     asyncio.run(exercise())

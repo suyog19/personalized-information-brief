@@ -7,7 +7,7 @@ from collections.abc import Awaitable, Callable
 from datetime import datetime
 from typing import TYPE_CHECKING, Protocol
 
-from pib.agents.research.attention import assess_attention
+from pib.agents.research.attention import COMMITMENT_AUTHORITY_SUFFIX, assess_attention
 from pib.application.capabilities import CapabilityReader, DisabledCapabilities
 from pib.application.models import TrackingRecord
 from pib.core.attention import (
@@ -188,6 +188,7 @@ class AttentionIntelligence:
         qualification_source_scopes: bool = False,
         qualification_mechanical_coverage: bool = False,
         semantic_meaning: bool = False,
+        commitment_authority: bool = False,
         specialization: SpecializationSession | None = None,
         correction: bool = False,
         correction_admission: Callable[[], Awaitable[None]] | None = None,
@@ -239,6 +240,10 @@ class AttentionIntelligence:
             request_digest = fingerprint([request_digest, "qualification-mechanical-coverage-v0.1"])
         if correction:
             request_digest = fingerprint([request_digest, "attention-correction-v0.1"])
+        if commitment_authority:
+            request_digest = fingerprint(
+                [request_digest, "attention" + COMMITMENT_AUTHORITY_SUFFIX]
+            )
         decision_ref = "atd_" + fingerprint([principal.model_dump(), operation_key])[:32]
         replay = await self.repository.replay(principal, decision_ref, request_digest)
         if replay is not None:
@@ -384,6 +389,7 @@ class AttentionIntelligence:
             qualification_partitions=qualification_partitions,
             qualification_mechanical_coverage=qualification_mechanical_coverage,
             semantic_meaning=semantic_meaning,
+            commitment_authority=commitment_authority,
             requirement_semantics=semantic_meaning,
             obligation_consistency=semantic_meaning,
             reference_ownership=semantic_meaning,

@@ -97,6 +97,7 @@ def product_api(
         application.service.authorization,
         research,
         capabilities=PostgresCapabilities(application.database),
+        demo_cadence=research is not None and research.demo_source_root is not None,
     )
     configuration = application.repository.deployed_versions
     # Presentation invalidation follows presentation-relevant model identity only.

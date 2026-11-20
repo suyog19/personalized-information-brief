@@ -582,6 +582,16 @@ reruns bind the backend-approved predecessor. Cancel addresses the current run.
 Brief history uses the existing `before` cursor, and exact publication reads remain
 the sole source of displayed final content. No API or authority contract changes.
 [Route mapping and live acceptance status](../implementation/consumer-research-brief.md).
+
+## Academic Demo source selection
+
+For Academic Demo source selection, `GET …/research` also returns
+`on_demand_run_id`, the latest manual Research launch for the current saved
+intent version, or `null` before the first manual launch. Send this value as
+`previous_run` for a source-selected Research start. The `run` field can show a
+scheduled investigation. Only manual launches advance the manual predecessor.
+The start validates the predecessor and its terminal status under the tracking lock.
+
 # Consumer browser transport
 
 The optional same-origin `/browser` adapter maps the consumer tracking routes to

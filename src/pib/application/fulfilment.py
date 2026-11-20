@@ -11,11 +11,12 @@ from pib.application.ports import TrackingRepository
 from pib.application.services.research import ResearchApplicationService, research_start_fingerprint
 from pib.core.errors import PortError
 from pib.core.fulfilment import (
+    DEMO_FULFILMENT_VERSION,
     FULFILMENT_VERSION,
     AcceptedFulfilmentPlan,
-    FulfilmentProposal,
-    Recurrence,
+    ExecutableRecurrence,
     fulfilment_capabilities,
+    fulfilment_proposal_type,
 )
 from pib.core.intent_semantics import Authority, Lifecycle
 from pib.core.types import Contract
@@ -49,7 +50,7 @@ class MonitoringSchedule(Contract):
     plan_fingerprint: str | None = None
     plan_ref: str | None = None
     assessment_generation: int = 0
-    recurrence: Recurrence | None = None
+    recurrence: ExecutableRecurrence | None = None
     next_due: AwareDatetime | None = None
     created_at: AwareDatetime
 
@@ -102,8 +103,11 @@ class FulfilmentService:
         authorization: AuthorizationPort,
         research: ResearchApplicationService | None,
         capabilities: CapabilityReader | None = None,
+        *,
+        demo_cadence: bool = False,
     ) -> None:
         self.capabilities = capabilities or DisabledCapabilities()
+        self.demo_cadence = demo_cadence
         self.repository, self.tracking, self.canonical = repository, tracking, canonical
         self.authorization, self.research = authorization, research
         self.cursor = ""
@@ -117,6 +121,8 @@ class FulfilmentService:
             return None
         if (
             plan.valid_until <= utc_now()
+            or schedule.version == DEMO_FULFILMENT_VERSION
+            and not self.demo_cadence
             or plan.program_fingerprint != fingerprint(research.program.model_dump(mode="json"))
             or plan.research_versions_fingerprint
             != fingerprint(research.versions.model_dump(mode="json"))
@@ -218,6 +224,7 @@ class FulfilmentService:
                     edit_token=record.edit_token,
                     canonical_ref=intent.canonical_ref,
                     canonical_version=intent.version,
+                    version=DEMO_FULFILMENT_VERSION if self.demo_cadence else FULFILMENT_VERSION,
                     status=inherited_status or ("ASSESSING" if explicit else "BLOCKED"),
                     reason="Assessing how to fulfil this need."
                     if explicit
@@ -274,6 +281,9 @@ class FulfilmentService:
                 record.edit_token,
                 execution_key=key + ":plan:" + str(schedule.assessment_generation),
                 purpose="fulfilment",
+                fulfilment_version=(
+                    DEMO_FULFILMENT_VERSION if schedule.version == DEMO_FULFILMENT_VERSION else None
+                ),
             )
             run_ref = str(assessment["run_id"])
             events = await research.sessions.events(principal, run_ref)
@@ -295,7 +305,9 @@ class FulfilmentService:
                     ),
                 )
                 return
-            proposal = FulfilmentProposal.model_validate(plan_event["data"].get("proposal"))
+            proposal = fulfilment_proposal_type(schedule.version).model_validate(
+                plan_event["data"].get("proposal")
+            )
             if proposal.assessment != "FEASIBLE":
                 await self.repository.save(
                     principal,

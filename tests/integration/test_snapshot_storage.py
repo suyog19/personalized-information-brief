@@ -15,6 +15,7 @@ from pib.core.snapshots import ResearchSourceBinding
 from pib.persistence.research_execution import ResearchLaunch
 from pib.runtime.models import StartRequest
 from pib.tools.research import InspectionResult
+from tests.capability_support import set_capabilities
 from tests.integration.test_research_storage import setup
 from tests.unit.test_research_configuration import configuration
 from tests.unit.test_snapshot_tools import ROOT, request, tools
@@ -106,6 +107,40 @@ def test_concurrent_first_commands_pin_once_and_launch_commits_atomically(tmp_pa
                 )
             ).fetchone()
         assert row is None
+
+    asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("purpose", ["fulfilment", "research"])
+def test_monitoring_launch_does_not_consume_manual_source_predecessor(tmp_path, purpose):
+    async def exercise():
+        db, owner, sessions, _, manual, _, _, _ = await prepared(tmp_path)
+        await set_capabilities(db, enable_recurring_monitoring=True)
+        background = manual.model_dump(mode="json")
+        background["admission"].update(
+            run_ref="research:" + uuid4().hex,
+            runtime_run_ref="runtime:" + uuid4().hex,
+            idempotency_key="research:" + uuid4().hex,
+            source_binding=None,
+        )
+        background["start"].update(
+            agent_run_id=background["admission"]["runtime_run_ref"],
+            idempotency_key=background["admission"]["idempotency_key"],
+            input={
+                "run_ref": background["admission"]["run_ref"],
+                "purpose": purpose,
+                "execution_key": "scheduled:" + uuid4().hex,
+            },
+        )
+        await sessions.admit(owner, ResearchLaunch.model_validate(background))
+        assert (
+            await sessions.latest(owner, manual.admission.tracking_ref, on_demand_only=True) is None
+        )
+        assert await sessions.admit(owner, manual) == manual
+        assert (
+            await sessions.latest(owner, manual.admission.tracking_ref, on_demand_only=True)
+            == manual
+        )
 
     asyncio.run(exercise())
 

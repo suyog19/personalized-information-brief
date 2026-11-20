@@ -128,6 +128,24 @@ once. Requirements for a different DST policy, monthly calendars, event triggers
 external delivery or mandatory backlogs are unsupported in v0.1. Semantic planning
 must disclose incompatible requirements instead of silently changing them.
 
+### Academic Demo 15-minute cadence
+
+New schedule versions in the isolated localhost Academic Demo use
+`fulfilment-v0.2-demo` and `fulfilment-capabilities-v0.2-demo`. They support elapsed
+intervals from 15 minutes through 366 days. The assessment records its version
+when admitted, and plan adoption validates the retained assessment against the
+schedule's pinned version. The ordinary planning schema retains its 60-minute
+minimum. Existing schedules keep their pinned versions. An owner can request a
+fresh assessment of a previously unsupported cadence by saving an edit.
+
+When the accepted intent explicitly asks to start as soon as monitoring is ready,
+the demo planner can use the assessment's observation time as the interval origin.
+The scheduler can admit the first due occurrence as soon as a plan passes the
+existing checks. A later occurrence can dispatch once the preceding one is
+reconciled, subject to the normal budget, authority and recovery rules.
+
+### Occurrence dispatch and recovery
+
 An occurrence identity hashes the schedule version and canonical UTC due instant.
 The PostgreSQL tracking/schedule lock serializes cursor advancement and recovery;
 unique occurrence constraints and immutable terminal identities survive duplicate

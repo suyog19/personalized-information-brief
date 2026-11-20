@@ -1,6 +1,10 @@
+**Academic Demo Research correction (#244).** Fresh installations take the saved demo correction profile. An existing demo uses the explicit amendment after updating. [Operator procedure](../development/teammate-demo-setup.md#research-correction).
+
 **17 November 2026 ? #212 Composer instruction candidate:** New reader v0.3 admissions use one coherent Composer v0.15 instruction set with unchanged Fidelity v0.16, input and qualified schema. Retained reader versions keep their existing behavior. The latest external candidate passed 10/11 Development cases; full-corpus acceptance remains unproven. A portable, offline-by-default evaluator is included. [Implementation, evidence and limits](../implementation/issue-212-composer-instructions-2026-11-17.md).
 
 **Teammate demo onboarding:** install Git, Python 3.11 and Docker Desktop, download `pib-local.py`, then run its `setup` command. Windows and macOS commands, automatic `main` selection, demo defaults and own-key setup are in the [teammate guide](../development/teammate-demo-setup.md). Existing Platform/operator instructions below retain their separate scope.
+
+**Research inspection diagnostics (#243).** For a new configured Research run, `research.inspection.declined` identifies the prior denied attempt, its scope, and whether the proposed request matched exactly. Run `python -m pytest -q tests/unit/test_research_inspection_denials.py` for unpaid scripted tests. [Contract and Dapr verification](../contracts/research-sufficiency-v0.1.md#inspection-denial-guard-v01)
 
 **Academic demonstrations:** teammates can use a fresh local clone and `python dev.py up --demo` without Platform IAM/AWS setup. Supply your own provider key through the existing Admin UI. This owner-approved localhost exception does not change the normal Platform onboarding below. [Demo quickstart](../development/developer-quickstart.md#academic-demo-mode) · [design and limits](../architecture/academic-demo-mode-v0.1.md).
 
@@ -403,6 +407,13 @@ maintenance; semantic reconsideration uses admitted research/Runtime work, witho
 a new scheduler or automatic paid refresh. Focused fixtures:
 `powershell -File scripts/test-local-dev.ps1 -Attention -TestDatabase pii_attention_tests`.
 This runs synthetic models/IAM only; it does not establish DEV or semantic acceptance.
+
+For the commitment authority regression, run
+`python -m pytest tests/unit/test_attention_commitment_authority.py tests/unit/test_capability_research_admission.py`.
+The tests check new admission and legacy replay routing, provider schema projection,
+and rejection of unauthorized actions. The isolated PostgreSQL regression in
+`tests/integration/test_attention_commitment_replay.py` verifies that reconsidered
+commitments remain open until publication. [Schema versions and provider acceptance status](../contracts/attention-obligation-semantics-v0.1.md#model-facing-commitment-authority-19-november-2026).
 
 **Relationship-aware continuity admission (16 October):** new admissions retrieve
 relevant retained relationships and Event history under normal IAM/rights even when optional

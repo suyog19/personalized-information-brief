@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import AwareDatetime, Field, model_validator
 
+from pib.core.brief_quotation import DeliveryInstruction
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.conversation import FocusedInvestigationScope
 from pib.core.fulfilment import HistoricalResearchContext
@@ -106,6 +107,9 @@ class SufficiencyWorldReviewResponseV06(WorldResearchReviewResponseV06):
 
 
 class IndependentResearchReview(ResearchReviewResponse):
+    delivery_instructions: tuple[DeliveryInstruction, ...] = Field(
+        default=(), exclude_if=lambda v: not v, max_length=20
+    )
     evidence_isolation_fingerprint: str | None = Field(
         default=None, pattern=r"^[a-f0-9]{64}$", exclude_if=lambda value: value is None
     )
@@ -455,6 +459,19 @@ def validate_publication_review(
         ).issubset(known_observations):
             raise ValueError("review has unknown evidence references")
     disposition = review_disposition(proposal, review)
+    finding_refs = {finding.finding_ref for finding in proposal.outcome.findings}
+    for delivery in review.delivery_instructions:
+        if (
+            len(set(delivery.finding_refs)) != len(delivery.finding_refs)
+            or not set(delivery.finding_refs).issubset(finding_refs)
+            or (
+                delivery.requirement_index is not None
+                and delivery.requirement_index >= len(intent.semantic_payload.requirements)
+            )
+        ):
+            raise ValueError(
+                "delivery instruction does not bind to accepted requirements and findings"
+            )
     if review.publication_disposition != disposition:
         raise ValueError("review disposition differs from deterministic gate")
     return disposition

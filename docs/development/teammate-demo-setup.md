@@ -86,9 +86,35 @@ installation; it does not change the checkout from which it was invoked.
 
 The current local capacity profile gives Attention/planning 240,000 input bytes.
 Existing installations retain their recorded profile during ordinary startup and
-`update`; owner-authorized amendments use the stopped/idle root operator
-`demo-setup --upgrade-limits` procedure. No funding or historical run limits change.
+`update`. The stopped/idle `demo-setup --upgrade-limits` procedure remains available
+for the earlier planning-only amendment.
 [Profiles and amendment safeguards](../implementation/demo-attention-capacity-2026-11-18.md).
+
+### Research correction
+
+Fresh Academic Demo installations save `academic-demo-correction-v0.1`. It
+enables the existing privacy-screened retained-evidence correction for eligible new
+Research runs, with USD 12, 5 million cumulative tokens, 60 model calls and 50 steps
+per run. The configured installation-wide shared allowance still applies.
+
+For a retained installation, update and start it on a revision that supports this
+profile. Run the following command with the same `--directory` as setup. Developer
+checkouts use `dev.py enable-research-correction`.
+
+```powershell
+py -3.11 .\pib-local.py enable-research-correction
+```
+
+```sh
+python3.11 ./pib-local.py enable-research-correction
+```
+
+The operator command stops serving and checks that work and accounting have
+settled. It archives the preceding settings, Research configuration and
+readiness receipt, then resumes serving on the saved profile. Restart and
+redeployment reuse those records and the matching volumes. Completed runs keep
+their original limits and review history. An interrupted amendment blocks
+startup for operator inspection. [Correction contract](../contracts/research-correction-privacy-v0.1.md#academic-demo-profile).
 
 The default installation directory is `~/pib-demo` (`%USERPROFILE%\pib-demo`
 on Windows), with its managed checkout under `source/`. The command:
@@ -124,6 +150,16 @@ For a real journey, use a direct public HTTPS original-source URL, clarify and
 save your request, then explicitly start Research. A URL does not guarantee a
 publishable brief. Provider/model availability and source rights remain real constraints.
 
+**Research now** starts a manual investigation. For a recurring request, the
+**Monitoring** view reports the schedule and its next investigation. Monitoring
+supports 15-minute elapsed intervals on new Academic Demo schedule versions.
+With recurring monitoring enabled, save a recurring request with an explicit
+cadence, timezone and start condition. To see the first automatic investigation
+promptly, ask to start as soon as monitoring is ready. After the feasibility
+assessment, check **Request & settings → Monitoring** for **Next investigation**
+and refresh to see the occurrence. To reassess an older unsupported request,
+save an edit in the classic UI.
+
 Research Workbench access is off by default. To opt in for specific users on a
 local Academic Demo, set the existing `PIB_RESEARCH_WORKBENCH_DEV_OWNERS` environment
 variable when launching the backend. Use a comma-separated list of exact `userId`
@@ -155,6 +191,17 @@ The default ports are web 5174 and API 8124, bound only to `127.0.0.1`.
 Keep the managed directory at the same absolute path: the existing launcher uses
 that path to identify its Docker resources. Other installations and the legacy
 operator stack are not adopted. Port conflicts never stop unrelated processes.
+
+## India quotation pilot
+
+Use a new developer checkout and the agreed private localhost scope under Indian law.
+Select the policy during initialization with `python dev.py up --demo --demo-india-quotation-pilot`.
+Use distinct loopback ports if another installation is running. PIB records the pilot
+with the installation settings. The same short-quotation rule applies across eligible
+public websites. Paid Research still requires the existing provider prerequisites.
+New pilot runs offer exact passages only for a reviewed exact-source deliverable.
+For ordinary requests for examples, the Composer can write cited, original illustrations.
+[Quotation eligibility and bounds](../contracts/final-briefing-v0.1.md#source-bound-quotations-for-242)
 
 ## Daily commands
 

@@ -4,9 +4,16 @@ from typing import Literal
 
 from pydantic import JsonValue
 
-from pib.agents.research.attention import ATTENTION_PROMPT_VERSION, ATTENTION_REVIEW_PROMPT_VERSION
+from pib.agents.research.attention import (
+    ATTENTION_PROMPT_VERSION,
+    ATTENTION_REVIEW_PROMPT_VERSION,
+    COMMITMENT_AUTHORITY_CAPABILITY,
+    COMMITMENT_AUTHORITY_VERSION,
+)
+from pib.agents.research.inspection_denials import DENIAL_GUARD, DENIAL_GUARD_VERSION
 from pib.agents.research.skills import WORLD_SYNTHESIS_VERSION
 from pib.application.capabilities import CapabilitySettings
+from pib.core.brief_quotation import QUOTATION_DELIVERY_CAPABILITY, QUOTATION_DELIVERY_VERSION
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import READER_COMPOSITION_VERSIONS
 from pib.core.world import WORLD_CONTEXT_VERSION, WORLD_RETRIEVAL_VERSION
@@ -20,10 +27,12 @@ def research_capability_snapshot(
     *,
     qualified_rendering: bool = True,
     attention_correction: bool = True,
+    attention_commitment_authority: bool = True,
     snapshot_locator_metadata: bool = True,
     source_rights_correction: bool = True,
     inspection_feedback: bool = True,
     inspection_feedback_version: Literal["v0.1", "v0.2"] = "v0.2",
+    inspection_denial_guard: bool = False,
     html_selection: bool = True,
     pdf_inspection: bool = True,
     checkpoint_references: bool = True,
@@ -67,12 +76,18 @@ def research_capability_snapshot(
                 if inspection_feedback
                 else {}
             ),
+            **({DENIAL_GUARD: DENIAL_GUARD_VERSION} if inspection_denial_guard else {}),
             **({"brief-source-rights-correction": "v0.1"} if source_rights_correction else {}),
             "attention": "v0.1",
             "brief-rendering": "v0.2",
             **({"brief-qualified-rendering": "v0.1"} if qualified_rendering else {}),
             "attention-review": "v0.1",
             **({"attention-correction": "v0.1"} if attention_correction else {}),
+            **(
+                {COMMITMENT_AUTHORITY_CAPABILITY: COMMITMENT_AUTHORITY_VERSION}
+                if attention_commitment_authority
+                else {}
+            ),
             "attention-qualifications": "v0.9",
             "attention-qualification-prompt": "attention-proposal-v0.8",
             "attention-qualification-review-prompt": "attention-review-v0.7",
@@ -109,6 +124,9 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             "research-locator-judgment",
             "brief-reader-composition",
             "brief-selected-writing",
+            QUOTATION_DELIVERY_CAPABILITY,
+            COMMITMENT_AUTHORITY_CAPABILITY,
+            DENIAL_GUARD,
         }
         & result.keys()
     ):
@@ -120,6 +138,15 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         # original durable pin. Absence must retain the root's v0.1 semantics.
         candidate = pinned
         pinned_versions = pinned.get("versions") if isinstance(pinned, dict) else None
+        if isinstance(pinned_versions, dict) and DENIAL_GUARD in pinned_versions:
+            if (
+                pinned_versions[DENIAL_GUARD] != DENIAL_GUARD_VERSION
+                or pinned_versions.get("research-inspection-feedback") != "v0.2"
+                or pinned_versions.get("research-source-access") != "v0.1"
+            ):
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+                )
         remedy = isinstance(pinned_versions, dict) and "research-review-remedy" in pinned_versions
         sequence = (
             isinstance(pinned_versions, dict) and "research-sequence-feasibility" in pinned_versions
@@ -154,9 +181,17 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         )
         if isinstance(pinned_versions, dict) and "brief-selected-writing" in pinned_versions:
             if (
-                pinned_versions["brief-selected-writing"] != "v0.1"
+                pinned_versions["brief-selected-writing"] not in ("v0.1", "v0.2")
                 or pinned_versions.get("brief-qualified-rendering") != "v0.1"
                 or pinned_versions.get("brief-rendering") != "v0.2"
+            ):
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+                )
+        if isinstance(pinned_versions, dict) and QUOTATION_DELIVERY_CAPABILITY in pinned_versions:
+            if (
+                pinned_versions[QUOTATION_DELIVERY_CAPABILITY] != QUOTATION_DELIVERY_VERSION
+                or pinned_versions.get("brief-selected-writing") != "v0.2"
             ):
                 raise fail(
                     ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
@@ -235,6 +270,17 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             }
             candidate_versions.pop("brief-reader-composition", None)
             candidate_versions.pop("brief-selected-writing", None)
+            candidate_versions.pop(QUOTATION_DELIVERY_CAPABILITY, None)
+            candidate_versions.pop(DENIAL_GUARD, None)
+            if (
+                candidate_versions.pop(
+                    COMMITMENT_AUTHORITY_CAPABILITY, COMMITMENT_AUTHORITY_VERSION
+                )
+                != COMMITMENT_AUTHORITY_VERSION
+            ):
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+                )
             if remedy:
                 candidate_versions.pop("research-review-remedy")
             if sequence:
@@ -258,6 +304,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 selected_writing=False,
                 qualified_rendering=rendering,
                 attention_correction=correction,
+                attention_commitment_authority=False,
                 source_rights_correction=rights,
                 inspection_feedback=feedback,
                 inspection_feedback_version=feedback_version,
@@ -302,7 +349,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         for key, value in pinned["versions"].items():
             enabled = (
                 admitted.enable_brief_composition and admitted.enable_attention_intelligence
-                if key == "brief-selected-writing"
+                if key in {"brief-selected-writing", QUOTATION_DELIVERY_CAPABILITY}
                 else isinstance(source_binding, dict) and source_binding.get("mode") == "SNAPSHOT"
                 if key == "snapshot-locator-metadata"
                 else True
@@ -310,6 +357,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 in {
                     "research-source-access",
                     "research-inspection-feedback",
+                    DENIAL_GUARD,
                     "research-checkpoint-references",
                     "research-quote-source-span",
                     "research-evidence-isolation",

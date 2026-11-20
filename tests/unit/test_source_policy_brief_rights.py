@@ -48,6 +48,7 @@ def test_existing_brief_only_records_definitive_revocation(tmp_path, change):
         tools = AuthorizedResearchTools(provider, None, path, config, source_policy=access)
         brief = SimpleNamespace(
             brief_ref="fixture:brief",
+            composition=SimpleNamespace(attempts=(SimpleNamespace(quotations=()),)),
             expires_at=permit.expires_at,
             permits=(permit,),
             observations=(result.observation,),

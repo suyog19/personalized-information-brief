@@ -77,6 +77,11 @@ from pib.bootstrap.research_execution import (
     research_capability_snapshot,
     research_versions,
 )
+from pib.core.brief_quotation import (
+    QUOTATION_DELIVERY_CAPABILITY,
+    QUOTATION_DELIVERY_VERSION,
+    QUOTATION_POLICY,
+)
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.snapshots import SNAPSHOT_HOST
 from pib.core.types import Contract
@@ -86,9 +91,11 @@ from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.model.ports import ModelPort
 from pib.persistence.final_briefs import PublishedBrief
 from pib.persistence.research_execution import (
+    ACADEMIC_DEMO_CORRECTION_PROFILE,
     ResearchLaunch,
     ResearchProgram,
     ResearchTokenCapacity,
+    SourcePermit,
     utc_now,
 )
 from pib.runtime.execution import RuntimeService
@@ -135,6 +142,9 @@ class SharedDiscoveryAdmission(Contract):
 
 
 class ResearchConfiguration(Contract):
+    quotation_policy: Literal["brief-quotation-india-demo-v0.1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     shared_discovery: SharedDiscoveryAdmission | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -156,6 +166,13 @@ class ResearchConfiguration(Contract):
         max_length=5,
         exclude_if=lambda v: not v,
     )
+
+    @property
+    def academic_correction(self) -> bool:
+        return (
+            self.token_capacity is not None
+            and self.token_capacity.version == ACADEMIC_DEMO_CORRECTION_PROFILE
+        )
 
     @property
     def effective_limits(self) -> ResourceLimits:
@@ -209,6 +226,12 @@ class ResearchConfiguration(Contract):
             raise ValueError("DEV recovery requires the exact finite development programme")
         if self.token_capacity is not None:
             self.token_capacity.limits_for(self.program)
+        if self.academic_correction and (
+            self.dev_recovery is not None
+            or self.source_policy is None
+            or self.program.approval_ref != f"academic-demo-v1:{self.source_policy.installation_id}"
+        ):
+            raise ValueError("Demo correction requires the installation's source authority")
         if self.source_policy is not None and (
             self.source_policy.programme_ref != self.program.program_ref
             or self.source_policy.programme_fingerprint
@@ -298,7 +321,21 @@ def load_research_configuration(path: Path) -> ResearchConfiguration:
 
 
 def configured_research_capabilities(configuration: ResearchConfiguration) -> dict[str, JsonValue]:
-    snapshot = research_capability_snapshot()
+    snapshot = research_capability_snapshot(inspection_denial_guard=True)
+    if configuration.quotation_policy is not None:
+        if not local_quotation_scope():
+            raise ValueError("quotation exception requires the localhost Academic Demo")
+        versions = snapshot["versions"]
+        assert isinstance(versions, dict)
+        versions["brief-selected-writing"] = "v0.2"
+        versions[QUOTATION_DELIVERY_CAPABILITY] = QUOTATION_DELIVERY_VERSION
+    if configuration.academic_correction:
+        if not academic_snapshot_environment():
+            raise ValueError("Research correction profile requires the localhost Academic Demo")
+        versions = snapshot["versions"]
+        assert isinstance(versions, dict)
+        versions["research-sequence-feasibility"] = "v0.1"
+        versions["research-correction-privacy"] = "v0.1"
     if configuration.dev_recovery is not None:
         if os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") != "DEV":
             raise ValueError("DEV recovery admission requires explicit DEV environment")
@@ -324,6 +361,17 @@ def configured_research_capabilities(configuration: ResearchConfiguration) -> di
         if configuration.dev_recovery.version == "dev-recovery-admission-v0.3":
             optional["research-correction-privacy"] = "v0.1"
     return snapshot
+
+
+def local_quotation_scope() -> bool:
+    return (
+        os.environ.get("PIB_DEV_LAUNCHER") == "1"
+        and os.environ.get("PIB_ACADEMIC_DEMO") == "1"
+        and os.environ.get("PIB_DEV_AUTH") == "simulated_email"
+        and os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") == "DEV"
+        and not os.environ.get("PIB_CLOUD_WORKLOAD")
+        and not os.environ.get("PIB_CLOUD_LIVE")
+    )
 
 
 def source_policy_control(
@@ -912,6 +960,30 @@ class AuthorizedResearchTools:
                 ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_SOURCE_RIGHTS_REVOKED"
             ) from None
 
+    async def quotation_exception_refs(self, permits: tuple[SourcePermit, ...]) -> frozenset[str]:
+        await self._policy_ready()
+        if (
+            not local_quotation_scope()
+            or self.snapshot_release is not None
+            or load_research_configuration(self.path).quotation_policy != QUOTATION_POLICY
+        ):
+            return frozenset()
+        refs = set()
+        for permit in permits:
+            if (
+                permit.display_excerpt
+                or permit.snapshot is not None
+                or not permit.operation_permissions
+                or permit.expires_at <= utc_now()
+            ):
+                continue
+            try:
+                self.provider.inspection.check_quotation_restrictions(permit.source_lineage)
+            except SourceDenied:
+                continue
+            refs.add(permit.observation_ref)
+        return frozenset(refs)
+
     async def revalidate_brief(self, brief: PublishedBrief) -> None:
         if self.snapshot_root is not None and not self.snapshot_release:
             releases = {p.snapshot.release_sha256 for p in brief.permits if p.snapshot}
@@ -928,6 +1000,15 @@ class AuthorizedResearchTools:
         }:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_PERMITS_MISSING")
         try:
+            exception_refs = {
+                quote.observation_ref
+                for quote in brief.composition.attempts[-1].quotations
+                if quote.basis == "INDIA_DEMO_FAIR_DEALING"
+            }
+            if exception_refs and not exception_refs.issubset(
+                await self.quotation_exception_refs(brief.permits)
+            ):
+                raise SourceDenied("Brief quotation authority is unavailable")
             for permit in brief.permits:
                 if permit.expires_at <= utc_now():
                     raise SourceDenied("Brief source rights expired")
@@ -986,6 +1067,8 @@ def compose_research(
     except (OSError, ValueError):
         return None
     if not configuration.valid():
+        return None
+    if configuration.academic_correction and not academic_snapshot_environment():
         return None
     if (
         application.repository.deployed_versions.model_provider
@@ -1226,6 +1309,7 @@ def compose_research(
                 tools=tools,
                 source_directory=configured_source_directory(),
                 telemetry=application.telemetry,
+                demo_cadence=tools.snapshot_root is not None,
                 tracking=PostgresTrackingRepository(application.database),
                 history=PostgresConversationHistory(application.database),
                 personalization=personalization,

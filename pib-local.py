@@ -33,7 +33,16 @@ class SetupError(RuntimeError):
 def parser():
     result = argparse.ArgumentParser(description=__doc__)
     commands = result.add_subparsers(dest="command", required=True)
-    for name in ("setup", "start", "stop", "status", "doctor", "update", "enable-web-discovery"):
+    for name in (
+        "setup",
+        "start",
+        "stop",
+        "status",
+        "doctor",
+        "update",
+        "enable-web-discovery",
+        "enable-research-correction",
+    ):
         command = commands.add_parser(name)
         command.add_argument("--directory", type=Path, default=Path.home() / "pib-demo")
         if name == "setup":
@@ -454,6 +463,15 @@ def operate(directory, source, record, command):
                 ):
                     raise SetupError("Update/start the managed demo before enabling web discovery.")
                 module.enable_web_discovery(state)
+                readiness(module, state, record)
+            elif command == "enable-research-correction":
+                if record["built_revision"] != record["revision"] or not hasattr(
+                    module, "enable_research_correction"
+                ):
+                    raise SetupError(
+                        "Update/start the managed demo before enabling Research correction."
+                    )
+                module.enable_research_correction(state)
                 readiness(module, state, record)
             else:
                 # Verify retained authority without creating/migrating/refilling anything.

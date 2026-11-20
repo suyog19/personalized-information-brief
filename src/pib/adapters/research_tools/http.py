@@ -39,6 +39,7 @@ from pib.tools.research import (
     InspectionResult,
     InspectRequest,
     OriginalNavigationLocator,
+    ScopedInspectRequest,
     SearchRequest,
     SearchResult,
     SourceOperation,
@@ -62,6 +63,12 @@ async def resolve_public_host(host: str) -> tuple[str, ...]:
 
 class SourceDenied(Exception):
     pass
+
+
+class _PreWindowDenied(SourceDenied):
+    def __init__(self, reason: str, *, recheckable: bool = False) -> None:
+        super().__init__(reason)
+        self.recheckable = recheckable
 
 
 class SourceUnavailable(Exception):
@@ -492,6 +499,13 @@ class PublicSourceInspector:
         except SourceDenied:
             return False
 
+    def check_quotation_restrictions(self, urls: tuple[str, ...]) -> None:
+        if not urls:
+            raise SourceDenied("Quotation requires admitted source lineage")
+        for url in urls:
+            admitted_url(url)
+            self._check_restrictions(self.matching_grants(url), ("allow_display",))
+
     async def _get(
         self, client: httpx.AsyncClient, url: str, *, robots: bool = False
     ) -> tuple[int, httpx.Headers, bytes]:
@@ -535,28 +549,35 @@ class PublicSourceInspector:
     async def _robots(self, client: httpx.AsyncClient, url: str) -> None:
         parts = urlsplit(url)
         robots_url = f"https://{parts.netloc}/robots.txt"
-        status, _, body = await self._get(client, robots_url, robots=True)
+        status, headers, body = await self._get(client, robots_url, robots=True)
         if status == 404:
             return
         if status != 200:
-            raise SourceDenied("Robots policy unavailable or redirected; fail closed")
+            raise _PreWindowDenied(
+                "Robots policy unavailable or redirected; fail closed",
+                recheckable=status in {502, 503, 504} and "retry-after" not in headers,
+            )
         parser = RobotFileParser()
         parser.parse(body.decode("utf-8", errors="replace").splitlines())
         if not parser.can_fetch(USER_AGENT, url):
-            raise SourceDenied("Robots policy denies acquisition")
+            raise _PreWindowDenied("Robots policy denies acquisition")
         # Without a persisted host scheduler, fail closed on explicit pacing policy.
         if parser.crawl_delay(USER_AGENT) or parser.request_rate(USER_AGENT):
-            raise SourceDenied("Robots pacing requires an admitted host scheduler")
+            raise _PreWindowDenied("Robots pacing requires an admitted host scheduler")
 
     async def inspect(self, request: InspectRequest, operation_ref: str) -> InspectionResult:
         try:
             async with asyncio.timeout(self.timeout_seconds):
                 return await self._inspect(request, operation_ref)
         except (SourceDenied, ValueError) as exc:
+            denial_scope = None
+            if isinstance(request, ScopedInspectRequest) and isinstance(exc, _PreWindowDenied):
+                denial_scope = "ROBOTS_UNAVAILABLE" if exc.recheckable else "PRE_WINDOW"
             return InspectionResult(
                 status=SourceToolStatus.DENIED,
                 reason=str(exc)[:500],
                 failure_category="DENIED" if request.feedback_version else None,
+                denial_scope=denial_scope,
             )
         except UnsupportedSourceFormat:
             return InspectionResult(
@@ -612,10 +633,15 @@ class PublicSourceInspector:
             headers={"Accept-Encoding": "identity"},
         ) as client:
             for _ in range(6):
-                lineage_grants.append(await self.access_for(url))
+                try:
+                    lineage_grants.append(await self.access_for(url))
+                    await self._robots(client, url)
+                    status, headers, body = await self._get(client, url)
+                except _PreWindowDenied:
+                    raise
+                except SourceDenied as exc:
+                    raise _PreWindowDenied(str(exc)) from None
                 lineage_urls.append(url)
-                await self._robots(client, url)
-                status, headers, body = await self._get(client, url)
                 if status in {301, 302, 303, 307, 308}:
                     location = headers.get("location")
                     if not location:
@@ -1086,7 +1112,12 @@ class ResearchToolProvider:
             )
         if request.tool_name == "research.inspect":
             try:
-                inspection_request = InspectRequest.model_validate(request.arguments)
+                request_type = (
+                    ScopedInspectRequest
+                    if "denial_scope_version" in request.arguments
+                    else InspectRequest
+                )
+                inspection_request = request_type.model_validate(request.arguments)
             except ValidationError:
                 return ExaSearchAdapter._result(
                     SourceToolStatus.INVALID, "Invalid inspection request"

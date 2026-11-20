@@ -342,6 +342,12 @@ class ResearchInput(Contract):
         return self
 
 
+class QuotationResearchInput(ResearchInput):
+    quotation_sources: dict[Reference, Literal["DISPLAY_GRANT", "EXCEPTION_REVIEW_REQUIRED"]] = (
+        Field(max_length=40)
+    )
+
+
 class ResearchDecision(Contract):
     specializations: tuple[SkillRef, ...] = Field(default=(), max_length=2)
     provider_options: ProviderOptions | None = None
