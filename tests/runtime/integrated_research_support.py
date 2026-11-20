@@ -94,6 +94,14 @@ async def count_call(database, kind, operation_ref, run_ref):
         )
 
 
+def synthetic_publication_suffix(operation_ref: str) -> str:
+    """Make distinct, repeatable IDs for the scripted model's publications."""
+    digest = hashlib.sha256(operation_ref.encode()).hexdigest()
+    # Model-authored IDs are screened as text. A letters-only fixture alphabet
+    # keeps random digest digits from accidentally representing payment data.
+    return digest.translate(str.maketrans("0123456789", "ghijklmnop"))
+
+
 class ResearchModel(TestModel):
     def __init__(self, database, mode):
         super().__init__(database)
@@ -664,9 +672,7 @@ class ResearchModel(TestModel):
         )
 
     def proposal(self, value, operation_ref):
-        # The research privacy guard recognizes full typed hash identities.
-        # Truncation can expose a Luhn-valid digit run as apparent card data.
-        suffix = hashlib.sha256(operation_ref.encode()).hexdigest()
+        suffix = synthetic_publication_suffix(operation_ref)
         link = {
             "canonical_ref": value["intent"]["canonical_ref"],
             "canonical_version": value["intent"]["version"],
