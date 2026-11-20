@@ -37,6 +37,7 @@ export function SourcesPane({ brief, run, focusRef }: { brief: FinalBrief | null
   }
   return <div>
     <h2>Sources and claims</h2>
+    {basis === 'brief' && brief?.current_need === false && <p className="note">Selected brief from earlier intent version {brief.need_version}.</p>}
     {available.length > 1 && <div className="toolbar" role="group" aria-label="Claim basis">
       <button className={basis === 'brief' ? '' : 'outline'} aria-pressed={basis === 'brief'} onClick={() => setChosen('brief')}>Published brief</button>
       <button className={basis === 'run' ? '' : 'outline'} aria-pressed={basis === 'run'} onClick={() => setChosen('run')}>Research run</button></div>}

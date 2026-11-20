@@ -1,5 +1,7 @@
 **20 November 2026 — Academic Cloud Demo candidate:** Phase A prepares the replacement of the Platform application with a fresh demo on the existing pib-dev hostname. Deployment awaits explicit approval. [Assessment and operating procedure](../deployment/pib-dev-academic-cloud-demo.md)
 
+**Academic Demo UI account features:** The standalone UI adds personalization consent and independent settings, knowledge review and removal, and saved intent edits through the existing product API. [User flows and verification](../../demo-ui/README.md#personalization-knowledge-and-intent-edits)
+
 **Academic Demo 15-minute monitoring candidate:** New local schedules pin the demo planning version and accept intervals down to 15 minutes. Previously saved schedule versions retain their assessment. [Cadence contract](../contracts/recurring-fulfilment-v0.1.md#academic-demo-15-minute-cadence)
 
 **Academic Demo manual Research fix candidate:** A completed monitoring assessment could cause Start Research to return a conflict before admitting a manual run. The read and admission paths now use the same manual predecessor lookup, and both UIs submit that predecessor for source-selected starts. [Product API contract](../contracts/product-api-v0.1.md#academic-demo-source-selection)

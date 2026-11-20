@@ -4,6 +4,17 @@ import { defineConfig } from '@playwright/test'
 // They never contact a real PIB backend, never log in for real and cannot incur provider cost.
 export default defineConfig({
   testDir: './browser-tests', timeout: 45_000, retries: 0, workers: 1,
-  use: { baseURL: 'http://127.0.0.1:15233', trace: 'off' },
-  webServer: { command: 'npx vite --host 127.0.0.1 --port 15233 --strictPort', url: 'http://127.0.0.1:15233', reuseExistingServer: false, timeout: 60_000 },
+  use: { trace: 'off' },
+  projects: [
+    { name: 'local', use: { baseURL: 'http://127.0.0.1:15233/' } },
+    { name: 'cloud-base', testMatch: '**/account.spec.ts', use: { baseURL: 'http://127.0.0.1:15234/demo/' } },
+  ],
+  webServer: [
+    { command: 'npx vite --mode browser-test --host 127.0.0.1 --port 15233 --strictPort', url: 'http://127.0.0.1:15233', reuseExistingServer: false, timeout: 60_000 },
+    {
+      command: 'npm run build -- --mode browser-test --base=/demo/ --outDir node_modules/.cache/pib-browser-cloud && npx vite preview --mode browser-test --base=/demo/ --outDir node_modules/.cache/pib-browser-cloud --host 127.0.0.1 --port 15234 --strictPort',
+      env: { VITE_PIB_ACADEMIC_CLOUD: '1' },
+      url: 'http://127.0.0.1:15234/demo/', reuseExistingServer: false, timeout: 60_000,
+    },
+  ],
 })

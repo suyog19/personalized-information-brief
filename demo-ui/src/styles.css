@@ -35,6 +35,20 @@ label { display: block; font-weight: 600; margin: 12px 0 4px; }
 .hero { padding: 32px 0 8px; } .hero h1 { font-size: 36px; }
 .req-card { display: block; text-decoration: none; color: inherit; } .req-card:hover { border-color: var(--primary); }
 .req-card strong { display: block; }
+.personalization-invitation { margin: 12px 0 20px; }
+.personalization-invitation h2, .knowledge-heading h2, .intent-edit h3 { margin: 0; }
+.toolbar.knowledge-heading { margin-top: 24px; }
+.knowledge-heading h2 { margin-right: auto; }
+.knowledge-item { margin: 12px 0; }
+.knowledge-setting + .knowledge-setting { border-top: 1px solid var(--hair); margin-top: 12px; padding-top: 12px; }
+.knowledge-setting label { display: flex; gap: 10px; align-items: center; min-height: 44px; margin: 0; cursor: pointer; }
+.knowledge-setting .note { margin-top: 0; }
+.knowledge-setting input { appearance: none; flex: none; width: 42px; height: 24px; min-height: 0; padding: 2px; margin: 0; border: 1px solid var(--muted); border-radius: 20px; background: var(--unknown-bg); cursor: pointer; }
+.knowledge-setting input::before { content: ''; display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--muted); }
+.knowledge-setting input:checked { background: var(--primary); border-color: var(--primary); }
+.knowledge-setting input:checked::before { transform: translateX(18px); background: white; }
+.knowledge-setting input:disabled { opacity: .55; cursor: not-allowed; }
+.intent-edit { margin-top: 12px; }
 .badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid transparent; }
 .badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .tone-ok { color: var(--ok); background: var(--ok-bg); } .tone-caution { color: var(--caution); background: var(--caution-bg); }

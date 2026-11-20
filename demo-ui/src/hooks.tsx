@@ -86,5 +86,8 @@ export function useLoad<T>(load: ((signal: AbortSignal) => Promise<T>) | null, d
     return () => { controller.abort(); if (timer) clearTimeout(timer) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, tick])
-  return { ...state, reload: () => setTick(n => n + 1) }
+  return { ...state, reload: () => {
+    setState({ data: null, error: '', loading: !!fn.current })
+    setTick(n => n + 1)
+  } }
 }
