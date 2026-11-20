@@ -308,6 +308,12 @@ real evidence/accounting and obtain separate owner/security-reviewed recovery.
   first. Docker rejects overlaps with its existing networks. The choice persists.
 - **Unhealthy/migration failure:** inspect `logs`, including `migrate`; fix the cause,
   then rerun `up`. Keep PostgreSQL, workflow state and financial history.
+- **`role "pii_app" does not exist` on macOS:** check the PostgreSQL logs
+  for `bad interpreter: Permission denied` while loading the init script. Update
+  to a checkout where `infra/postgres/init.sh` is tracked as executable. If both
+  `pii_app` and `pii_dapr` are absent, repair the existing volume in place with
+  `docker exec <postgres-container> sh /docker-entrypoint-initdb.d/01-pii.sh`,
+  then rerun `up`.
 - **Interrupted initial provisioning:** preserve both volumes. If the entire
   installation is explicitly disposable, `reset-data` resets the complete owned
   boundary after confirmation; otherwise seek owner-assisted recovery.

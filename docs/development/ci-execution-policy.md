@@ -22,6 +22,9 @@ and separate recurring, browser/consent and cohort jobs. Integration and FAST st
 independently after scope selection. Foundation requires every selected group to
 succeed; faster scheduling does not waive FAST, review or publication checks.
 Each integration job starts its own disposable PostgreSQL and real Dapr stack.
+The shared hosted startup script selects a free loopback port, retries if Docker
+encounters a bind collision, and passes the port to both the test client and Dapr.
+The explicit binding keeps the same port when a Runtime test restarts PostgreSQL.
 Tests remain sequential within a stack; individual parameterized cases are atomic.
 Cancellation, timeout or an unexpected job skip cannot satisfy Foundation.
 Environment-gated browser fixtures
@@ -55,8 +58,7 @@ The planner reserves 90 estimated seconds on PostgreSQL shard 0 for that serial
 operator command before assigning ordinary cases. PostgreSQL module averages were
 refreshed from the complete JUnit files in run 43719067601 attempt 1; original
 timing provenance remains retained. Execution and receipt verification use the
-same reserve and timing digest. This is scheduling capacity within the existing
-eight-minute job, not an increased timeout or spending allowance. See the
+same reserve and timing digest. The reserve only affects test assignment. See the
 [PR #196 scheduling investigation](../implementation/pr196-ci-scheduling.md).
 
 ## Routing and required checks
@@ -90,16 +92,14 @@ merge-authorized); readiness launches verification. There are no Foundation push
 triggers, including after merge. Manual dispatch is separate from PR concurrency;
 avoid dispatching alongside an active PR run. Explicit FULL requires a separately
 approved hosted budget. Cancellation supersedes old runs for the same PR/event;
-timeouts are 2 minutes for scope/gate, 5 for each FAST job, 15 for each Dapr Runtime
-shard, 8 for each database, recurring or browser job, and 9 for the cohort. The
-16 November owner-authorized Runtime headroom covers setup, tests, evidence upload
-and cleanup after a shard passed all 50 tests but exceeded its former eight-minute
-job limit. It does not change application Runtime limits or test selection.
+timeouts are 2 minutes for scope/gate, 5 for each FAST job, 15 for each PostgreSQL
+or Dapr Runtime shard, 8 for recurring and browser jobs, and 12 for the cohort.
+The PostgreSQL and Runtime job limits cover setup, tests, evidence upload and
+cleanup. Test selection and application Runtime limits are independent of these settings.
 The normal scheduling target remains ten minutes; runner queueing and variable cold starts prevent a
 hard wall-clock guarantee. Peak Foundation parallelism is 14 standard Linux jobs.
-Its configured maximum is now 132 runner-minutes:
-`2+5+5+6*8+3*15+8+8+9+2`. The prior eight-minute Runtime configuration bounded
-Foundation at 111 runner-minutes. This is a worst-case ceiling, not a prediction
+Its configured maximum is now 177 runner-minutes:
+`2+5+5+6*15+3*15+8+8+12+2`. This is a worst-case ceiling, not a prediction
 of billed time. These bounds do not authorize paid model calls, bigger runners,
 FULL dispatch or new provider spending.
 Onboarding has cancellation, read-only permission and a 3-minute timeout.
@@ -147,7 +147,8 @@ Rebuild its image with Python 3.11 first, or supply `-TestImage` with a separate
 built 3.11 image. This helper's restricted subset does not enable owned-process
 A12/A13 injection or the browser fixture; record those skips. The complete Linux
 setup uses `bash scripts/start_runtime_tests.sh` with the workflow's explicit
-disposable environment and then the profiles above. Export the sidecar PID from
+disposable environment and then the profiles above. For local runs, set both
+PostgreSQL DSNs to port 55432. Export the sidecar PID from
 `PIB_TEST_DAPRD_PID_FILE` before FULL. Cleanup only the containers/processes you
 created. The script supports an independently named test PostgreSQL container.
 
@@ -167,7 +168,7 @@ observations, projections, local evidence and the initial paid-run approval plan
 
 ## Required eight-user cohort witness
 
-Issue #99 uses a separate nine-minute `cohort` job whenever INTEGRATION is selected.
+Issue #99 uses a separate twelve-minute `cohort` job whenever INTEGRATION is selected.
 It uses `python -m scripts.ci_cohort`, the existing isolated TEST launcher, Linux
 ACL prerequisites, pinned Dapr TEST images and the cohort Playwright configuration
 with bundled Chromium. Foundation requires its success alongside existing jobs.
@@ -201,9 +202,10 @@ observation and mandatory independent-review policy above.
 Historically, two 3 November integration attempts made normal assertion-passing
 progress but exhausted the former seven-minute aggregate step before full
 restart/browser evidence; its limit was then raised to ten minutes within a
-15-minute job. The 14 November parallel layout now uses an eight-minute aggregate
-step within the nine-minute job, informed by the latest successful 363-second
-aggregate execution. It includes owned stack startup, eight journeys, restart
-and browser checks; child test-run (420 seconds), browser and readiness deadlines
-remain unchanged. Required selectors, no-skip enforcement and Foundation remain
-mandatory; this scheduling change authorizes no provider calls.
+15-minute job. The 14 November parallel layout reduced the aggregate limit to
+eight minutes in a nine-minute job. On 20 November the cohort verified all required
+cases in 7m 49s, then reached that step limit during owned TEST resource teardown.
+The aggregate step now has ten minutes in a twelve-minute job. It covers stack
+startup, journeys, restart, browser checks and teardown. Child test-run (420
+seconds), browser and readiness deadlines still apply, along with the required
+selectors, no-skip enforcement and Foundation gate.

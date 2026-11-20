@@ -14,13 +14,13 @@ from pib.agents.research.skills import SYNTHESIS_RECONCILIATION_GUIDANCE
 from pib.core.research import ResearchPublication
 from pib.core.research_review import ResearchReviewResponse
 from pib.model.models import ModelResponse, ModelUsage
-from pib.runtime.policy import fingerprint
 from tests.integration.test_personalized_correction_sequence import (
     PrivacyScript,
     drive,
     fixture,
     run,
 )
+from tests.runtime.integrated_research_support import synthetic_publication_suffix
 
 GAP = "The fictional system's current supported designation remains unverified."
 GOAL = "Establish the measured result and the fictional system's current supported designation."
@@ -64,7 +64,7 @@ class GapScript(PrivacyScript):
             source = value["observations"][0]
             corrected = bool(value.get("correction_feedback"))
             honest = corrected or self.honest_initial
-            suffix = fingerprint(request.operation_ref)
+            suffix = synthetic_publication_suffix(request.operation_ref)
             link = {
                 "canonical_ref": value["intent"]["canonical_ref"],
                 "canonical_version": value["intent"]["version"],

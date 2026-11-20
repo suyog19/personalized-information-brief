@@ -60,7 +60,7 @@ def isolated_test_target(dsn):
     if values["host"] == container:
         assert values["port"] == "5432"
     else:
-        ports = info["HostConfig"]["PortBindings"].get("5432/tcp") or []
+        ports = info["NetworkSettings"]["Ports"].get("5432/tcp") or []
         allowed_binds = {"", "0.0.0.0", "::", "::1" if values["host"] == "::1" else "127.0.0.1"}
         assert any(
             p["HostPort"] == values["port"] and p.get("HostIp", "") in allowed_binds for p in ports
