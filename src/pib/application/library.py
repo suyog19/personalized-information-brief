@@ -23,6 +23,14 @@ from pib.library.chunking import CHUNKER_VERSION, chunk_document, embedding_text
 from pib.library.extraction import ExtractionFailure, extract_document
 from pib.library.models import Claim, LibraryConflict, LibraryLimit, Limits, Upload
 from pib.library.ports import LibraryRepository, PassageEmbedder
+from pib.library.search import (
+    CANDIDATES,
+    DEFAULT_RESULTS,
+    MAX_RESULTS,
+    SEARCH_VERSION,
+    Hit,
+    fuse,
+)
 from pib.observability.models import TelemetryEvent
 from pib.observability.ports import TelemetryPort
 
@@ -41,6 +49,13 @@ EXTENSIONS = {
 }
 LEASE_SECONDS = 600
 MAX_ATTEMPTS = 3
+MAX_QUERY_CHARACTERS = 1000
+MAX_SEARCH_DOCUMENTS = 50
+# Passages below this cosine similarity are shown only when every question word
+# occurs in them. Provisional: on 12 answerable and 10 unanswerable synthetic
+# development questions (BAAI/bge-small-en-v1.5) 0.55 kept every right passage and
+# let one near topic through. Search-only mode prefers recall; step 4 re-measures.
+MIN_MEANING_SIMILARITY = 0.55
 
 
 def media_type(filename: str, content: bytes) -> str:
@@ -119,10 +134,38 @@ def collection_view(row: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def hit_view(hit: Hit) -> dict[str, Any]:
+    return {
+        "document_id": hit.document_id,
+        "title": hit.title,
+        "version": hit.version,
+        "passage": hit.chunk_no,
+        "text": hit.text,
+        "locator": hit.locator,
+        "score": round(hit.score, 6),
+        "matched": hit.matched,
+        "all_terms": hit.all_terms,
+        "keyword_rank": hit.keyword_rank,
+        "meaning_rank": hit.meaning_rank,
+        "similarity": round(hit.similarity, 4) if hit.similarity is not None else None,
+    }
+
+
 class LibraryService:
-    def __init__(self, repository: LibraryRepository, limits: Limits = LIMITS) -> None:
+    def __init__(
+        self,
+        repository: LibraryRepository,
+        limits: Limits = LIMITS,
+        *,
+        embedder: PassageEmbedder | None = None,
+        telemetry: TelemetryPort | None = None,
+        min_meaning_similarity: float = MIN_MEANING_SIMILARITY,
+    ) -> None:
         self.repository = repository
         self.limits = limits
+        self.embedder = embedder
+        self.telemetry = telemetry
+        self.min_meaning_similarity = min_meaning_similarity
 
     def _upload(self, filename: str, content: bytes) -> Upload:
         name = clean_filename(filename)
@@ -259,6 +302,89 @@ class LibraryService:
         if not await self.repository.set_member(principal, collection_id, document_id, member):
             raise ProductError("NOT_FOUND")
         return await self.document(principal, document_id)
+
+    async def search(self, principal: Principal, body: dict[str, Any]) -> dict[str, Any]:
+        """Search-only mode: ranked passages from the owner's documents; no model cost."""
+        if self.embedder is None:
+            raise ProductError("LIBRARY_UNAVAILABLE")
+        if "query" not in body or not set(body) <= {
+            "query",
+            "collection_id",
+            "document_ids",
+            "limit",
+        }:
+            raise ProductError("INVALID_REQUEST")
+        query = clean_text(body["query"], MAX_QUERY_CHARACTERS)
+        limit = body.get("limit", DEFAULT_RESULTS)
+        if type(limit) is not int or not 1 <= limit <= MAX_RESULTS:
+            raise ProductError("INVALID_REQUEST")
+        collection_id = body.get("collection_id")
+        if collection_id is not None:
+            if not isinstance(collection_id, str) or not COLLECTION_ID.fullmatch(collection_id):
+                raise ProductError("INVALID_REQUEST")
+            if not any(
+                r["collection_id"] == collection_id
+                for r in await self.repository.collections(principal)
+            ):
+                raise ProductError("NOT_FOUND")
+        document_ids = body.get("document_ids")
+        if document_ids is not None:
+            if (
+                not isinstance(document_ids, list)
+                or not 1 <= len(document_ids) <= MAX_SEARCH_DOCUMENTS
+                or not all(isinstance(d, str) and DOCUMENT_ID.fullmatch(d) for d in document_ids)
+                or len(set(document_ids)) != len(document_ids)
+            ):
+                raise ProductError("INVALID_REQUEST")
+        started = time.monotonic()
+        try:
+            vector = await asyncio.to_thread(self.embedder.embed_query, query)
+        except Exception:
+            raise ProductError("LIBRARY_UNAVAILABLE") from None
+        if len(vector) != self.embedder.dimensions:
+            raise ProductError("LIBRARY_UNAVAILABLE")
+        found = await self.repository.search(
+            principal,
+            text=query,
+            vector=vector,
+            model=self.embedder.model,
+            model_revision=self.embedder.model_revision,
+            collection_id=collection_id,
+            document_ids=document_ids,
+            candidates=CANDIDATES,
+        )
+        hits = fuse(
+            found["keyword"],
+            found["meaning"],
+            limit=limit,
+            min_meaning_similarity=self.min_meaning_similarity,
+        )
+        if self.telemetry is not None:
+            # Bounded facts only: never the question, passages or titles.
+            self.telemetry.emit(
+                TelemetryEvent(
+                    name="library.search",
+                    agent_run_id="library:search",
+                    trace_ref="library:search:" + uuid4().hex,
+                    attributes={
+                        "search_version": SEARCH_VERSION,
+                        "results": len(hits),
+                        "keyword_candidates": len(found["keyword"]),
+                        "meaning_candidates": len(found["meaning"]),
+                        "searched_documents": found["searched"],
+                        "scoped": collection_id is not None or document_ids is not None,
+                        "duration_ms": int((time.monotonic() - started) * 1000),
+                    },
+                )
+            )
+        return {
+            "query": query,
+            "search_version": SEARCH_VERSION,
+            "model": self.embedder.model,
+            "searched_documents": found["searched"],
+            "processing_documents": found["processing"],
+            "results": [hit_view(h) for h in hits],
+        }
 
 
 class LibraryIngestion:

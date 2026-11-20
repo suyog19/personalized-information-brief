@@ -59,6 +59,19 @@ class LibraryRepository(Protocol):
         self, principal: Principal, collection_id: str, document_id: str, member: bool
     ) -> bool: ...
 
+    async def search(
+        self,
+        principal: Principal,
+        *,
+        text: str,
+        vector: list[float],
+        model: str,
+        model_revision: str,
+        collection_id: str | None,
+        document_ids: list[str] | None,
+        candidates: int,
+    ) -> dict[str, Any]: ...
+
     async def claim(self, *, lease_seconds: int, max_attempts: int) -> Claim | None: ...
 
     async def content(self, claim: Claim) -> bytes | None: ...

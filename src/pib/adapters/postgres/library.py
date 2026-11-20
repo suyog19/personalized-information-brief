@@ -463,3 +463,103 @@ class PostgresLibrary:
                     "AND owner_scope=%s AND document_id=%s AND version=%s",
                     (claim.tenant_scope, claim.owner_scope, claim.document_id, claim.version),
                 )
+
+    # ---- search ------------------------------------------------------------
+    async def search(
+        self,
+        principal: Principal,
+        *,
+        text: str,
+        vector: list[float],
+        model: str,
+        model_revision: str,
+        collection_id: str | None,
+        document_ids: list[str] | None,
+        candidates: int,
+    ) -> dict[str, Any]:
+        """Keyword and meaning candidates over the owner's current READY versions only."""
+        tenant, owner = _scope(principal)
+        params = {
+            "t": tenant,
+            "o": owner,
+            "col": collection_id,
+            "docs": document_ids,
+            "q": text,
+            "v": _vector(vector),
+            "m": model,
+            "r": model_revision,
+            "n": candidates,
+        }
+        # Owner, collection and document filters apply before ranking, so another
+        # owner's passages can never be candidates.
+        in_scope = (
+            "d.tenant_scope=%(t)s AND d.owner_scope=%(o)s "
+            "AND (%(col)s::text IS NULL OR EXISTS (SELECT 1 FROM "
+            "pii.library_collection_members m WHERE m.tenant_scope=d.tenant_scope AND "
+            "m.owner_scope=d.owner_scope AND m.document_id=d.document_id AND "
+            "m.collection_id=%(col)s)) "
+            "AND (%(docs)s::text[] IS NULL OR d.document_id = ANY(%(docs)s::text[]))"
+        )
+        current = (
+            "WITH current AS MATERIALIZED (SELECT d.document_id, d.title, "
+            f"d.current_version AS version FROM pii.library_documents d WHERE {in_scope} "
+            "AND d.current_version IS NOT NULL) "
+        )
+        passages = (
+            "JOIN pii.library_chunks c ON c.tenant_scope=%(t)s AND c.owner_scope=%(o)s "
+            "AND c.document_id=cur.document_id AND c.version=cur.version "
+        )
+        async with self.database.transaction() as cx:
+            await cx.execute("SET LOCAL statement_timeout = '10s'")
+            # Filtered approximate search keeps scanning until enough rows pass.
+            await cx.execute("SET LOCAL hnsw.iterative_scan = 'relaxed_order'")
+            await cx.execute("SET LOCAL hnsw.ef_search = 200")
+            # Questions rarely repeat every word of the passage, so any matching word
+            # makes a keyword candidate; matching all words is kept as a strong signal.
+            # Every candidate also carries its meaning distance for the display floor.
+            keyword = await (
+                await cx.execute(
+                    current + "SELECT cur.document_id, cur.title, c.version, c.chunk_no, "
+                    "c.body, c.locator, ts_rank_cd(c.search, anyq) AS rank, "
+                    "c.search @@ allq AS all_terms, e.embedding <=> %(v)s::vector AS distance "
+                    "FROM current cur "
+                    + passages
+                    + "LEFT JOIN pii.library_embeddings e ON e.tenant_scope=c.tenant_scope AND "
+                    "e.owner_scope=c.owner_scope AND e.document_id=c.document_id AND "
+                    "e.version=c.version AND e.chunk_no=c.chunk_no AND e.model=%(m)s AND "
+                    "e.model_revision=%(r)s, plainto_tsquery('english', %(q)s) allq, "
+                    "CAST(replace(CAST(plainto_tsquery('english', %(q)s) AS text), ' & ', ' | ') "
+                    "AS tsquery) anyq WHERE c.search @@ anyq "
+                    "ORDER BY rank DESC, cur.document_id, c.chunk_no LIMIT %(n)s",
+                    params,
+                )
+            ).fetchall()
+            meaning = await (
+                await cx.execute(
+                    current + "SELECT s.* FROM (SELECT cur.document_id, cur.title, c.version, "
+                    "c.chunk_no, c.body, c.locator, e.embedding <=> %(v)s::vector AS distance "
+                    "FROM current cur "
+                    + passages
+                    + "JOIN pii.library_embeddings e ON e.tenant_scope=c.tenant_scope AND "
+                    "e.owner_scope=c.owner_scope AND e.document_id=c.document_id AND "
+                    "e.version=c.version AND e.chunk_no=c.chunk_no AND e.model=%(m)s AND "
+                    "e.model_revision=%(r)s ORDER BY distance LIMIT %(n)s) s "
+                    "ORDER BY s.distance, s.document_id, s.chunk_no",
+                    params,
+                )
+            ).fetchall()
+            counts = await (
+                await cx.execute(
+                    "SELECT count(*) FILTER (WHERE d.current_version IS NOT NULL) AS searched, "
+                    "count(*) FILTER (WHERE v.ingestion_status IN ('PENDING','PROCESSING')) "
+                    f"AS processing FROM pii.library_documents d {LATEST} WHERE {in_scope}",
+                    params,
+                )
+            ).fetchone()
+        assert counts is not None  # an aggregate always returns one row
+        return {
+            "keyword": [dict(r) for r in keyword],
+            "meaning": [dict(r) for r in meaning],
+            "searched": counts["searched"],
+            "processing": counts["processing"],
+        }

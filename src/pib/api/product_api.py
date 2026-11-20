@@ -860,6 +860,8 @@ class ProductAPI:
             if method == "DELETE":
                 return await library.delete(principal, identity), 200
             raise ProductError("NOT_FOUND")
+        if path == "/api/v1/library/search" and method == "POST":
+            return await library.search(principal, await json_body()), 200
         if path == "/api/v1/library/collections" and method == "POST":
             return await library.create_collection(principal, await json_body()), 201
         collection = re.fullmatch(

@@ -33,4 +33,7 @@ def compose_library(
         )
         return None, None
     repository = PostgresLibrary(database)
-    return LibraryService(repository), LibraryIngestion(repository, embedder, telemetry)
+    return (
+        LibraryService(repository, embedder=embedder, telemetry=telemetry),
+        LibraryIngestion(repository, embedder, telemetry),
+    )
