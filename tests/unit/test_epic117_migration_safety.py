@@ -7,14 +7,16 @@ import pytest
 from tests.integration import test_epic117_initial_migrations as migrations
 
 
-def target(monkeypatch, *, host="localhost", port="55432", labels=None, bind="0.0.0.0"):
+def target(
+    monkeypatch, *, host="localhost", port="55432", labels=None, bind="0.0.0.0", published="55432"
+):
     monkeypatch.setenv("PIB_TEST_POSTGRES_CONTAINER", "synthetic-test-postgres")
     monkeypatch.delenv("PGHOSTADDR", raising=False)
     monkeypatch.delenv("PGSERVICE", raising=False)
     monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     info = {
         "Config": {"Image": "postgres:17", "Labels": labels or {"pib.task": "synthetic-test"}},
-        "HostConfig": {"PortBindings": {"5432/tcp": [{"HostPort": "55432", "HostIp": bind}]}},
+        "NetworkSettings": {"Ports": {"5432/tcp": [{"HostPort": published, "HostIp": bind}]}},
     }
     monkeypatch.setattr(
         migrations.subprocess, "check_output", lambda args: json.dumps([info]).encode()
@@ -27,6 +29,11 @@ def test_explicit_disposable_migration_target_is_portable(monkeypatch, host, por
     assert (
         migrations.isolated_test_target(target(monkeypatch, host=host, port=port))["host"] == host
     )
+
+
+def test_migration_target_accepts_docker_assigned_loopback_port(monkeypatch):
+    dsn = target(monkeypatch, host="127.0.0.1", port="49155", bind="127.0.0.1", published="49155")
+    assert migrations.isolated_test_target(dsn)["port"] == "49155"
 
 
 @pytest.mark.parametrize(

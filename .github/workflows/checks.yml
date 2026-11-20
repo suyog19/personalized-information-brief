@@ -105,10 +105,9 @@ jobs:
       needs.scope.outputs.integration == 'true' &&
       (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    # Allow PostgreSQL shard setup, tests, evidence upload and cleanup to finish.
+    timeout-minutes: 15
     env:
-      PIB_TEST_POSTGRES_DSN: postgresql://postgres:pib-local@localhost:55432/pib_runtime_tests
-      PIB_DAPR_POSTGRES_DSN: host=localhost port=55432 user=postgres password=pib-local dbname=pib sslmode=disable
       PIB_TEST_DAPR: '1'
       PIB_TEST_POSTGRES_CONTAINER: pib-runtime-postgres
       PIB_TEST_DAPRD: /tmp/pib-dapr/daprd
@@ -186,8 +185,6 @@ jobs:
     # Allow setup, test execution, evidence upload and cleanup to finish.
     timeout-minutes: 15
     env:
-      PIB_TEST_POSTGRES_DSN: postgresql://postgres:pib-local@localhost:55432/pib_runtime_tests
-      PIB_DAPR_POSTGRES_DSN: host=localhost port=55432 user=postgres password=pib-local dbname=pib sslmode=disable
       PIB_TEST_DAPR: '1'
       PIB_TEST_POSTGRES_CONTAINER: pib-runtime-postgres
       PIB_TEST_DAPRD: /tmp/pib-dapr/daprd
@@ -248,8 +245,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
-      PIB_TEST_POSTGRES_DSN: postgresql://postgres:pib-local@localhost:55432/pib_runtime_tests
-      PIB_DAPR_POSTGRES_DSN: host=localhost port=55432 user=postgres password=pib-local dbname=pib sslmode=disable
       PIB_TEST_DAPR: '1'
       PIB_TEST_POSTGRES_CONTAINER: pib-runtime-postgres
       PIB_TEST_DAPRD: /tmp/pib-dapr/daprd
@@ -299,8 +294,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     env:
-      PIB_TEST_POSTGRES_DSN: postgresql://postgres:pib-local@localhost:55432/pib_runtime_tests
-      PIB_DAPR_POSTGRES_DSN: host=localhost port=55432 user=postgres password=pib-local dbname=pib sslmode=disable
       PIB_TEST_DAPR: '1'
       PIB_TEST_POSTGRES_CONTAINER: pib-runtime-postgres
       PIB_TEST_DAPRD: /tmp/pib-dapr/daprd

@@ -2,9 +2,26 @@
 set -euo pipefail
 # Disposable database only. No production defaults and no paid model calls.
 container="${PIB_TEST_POSTGRES_CONTAINER:-pib-runtime-postgres}"
+publish=55432:5432
+if [[ -n "${GITHUB_ENV:-}" ]]; then
+  publish=127.0.0.1::5432
+fi
 docker run -d --name "$container" --label pib.task=runtime-tests \
   -e POSTGRES_PASSWORD=pib-local \
-  -e POSTGRES_DB=pib -p 55432:5432 postgres:17
+  -e POSTGRES_DB=pib -p "$publish" postgres:17
+if [[ -n "${GITHUB_ENV:-}" ]]; then
+  # Docker reserves the port and reports the binding for this container.
+  binding=$(docker port "$container" 5432/tcp)
+  if [[ ! "$binding" =~ ^127\.0\.0\.1:([0-9]+)$ ]]; then
+    echo "Expected a loopback port for the disposable PostgreSQL container" >&2
+    exit 1
+  fi
+  port="${BASH_REMATCH[1]}"
+  export PIB_TEST_POSTGRES_DSN="postgresql://postgres:pib-local@127.0.0.1:$port/pib_runtime_tests"
+  export PIB_DAPR_POSTGRES_DSN="host=127.0.0.1 port=$port user=postgres password=pib-local dbname=pib sslmode=disable"
+  printf '%s\n' "PIB_TEST_POSTGRES_DSN=$PIB_TEST_POSTGRES_DSN" \
+    "PIB_DAPR_POSTGRES_DSN=$PIB_DAPR_POSTGRES_DSN" >> "$GITHUB_ENV"
+fi
 # pg_isready can briefly succeed while the initial PostgreSQL cluster is
 # still restarting. Check the actual SQL connection and retry createdb.
 ready=0
