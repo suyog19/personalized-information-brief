@@ -1,0 +1,69 @@
+{
+  "version": "pr222-registry-reconciliation-v0.1",
+  "date": "2026-11-18",
+  "source_revision": "3006f419b2d3c09abf9dda2eb4a45b270285a8a6",
+  "scope": "Four current component-test mapping hashes refreshed after active Research instruction version assertions advance to v0.16. Existing selectors, assertions, roles, coverage and acceptance states stay unchanged. Historical execution receipts are not regenerated.",
+  "registry": {
+    "original_sha256": "e9ed073132eb5cd68af2ed400ddaf13855dd385060c212eb416d44d75de8fc01",
+    "current_sha256": "8511272d11f0d656b6b7f182fbc48d5782eb412bc603faea0f0f1766c1fd4a87"
+  },
+  "changes": [
+    {
+      "record_id": "MAP-RES05-CP1-008",
+      "path": "tests/unit/test_missing_information_fidelity.py",
+      "original_sha256": "26c8619c5cf8c5e94a9e70fa77b731197e929d0371c6747cfb0efbd0fe3ab363",
+      "current_sha256": "ebef7e944d9af2b164591385a5cfd11cd0f1b482d15bdbb49077664fef248ffd"
+    },
+    {
+      "record_id": "MAP-RES05-CP1-009",
+      "path": "tests/unit/test_missing_information_fidelity.py",
+      "original_sha256": "26c8619c5cf8c5e94a9e70fa77b731197e929d0371c6747cfb0efbd0fe3ab363",
+      "current_sha256": "ebef7e944d9af2b164591385a5cfd11cd0f1b482d15bdbb49077664fef248ffd"
+    },
+    {
+      "record_id": "MAP-RES05-CP1-010",
+      "path": "tests/unit/test_missing_information_fidelity.py",
+      "original_sha256": "26c8619c5cf8c5e94a9e70fa77b731197e929d0371c6747cfb0efbd0fe3ab363",
+      "current_sha256": "ebef7e944d9af2b164591385a5cfd11cd0f1b482d15bdbb49077664fef248ffd"
+    },
+    {
+      "record_id": "MAP-RES05-CP1-016",
+      "path": "tests/unit/test_research_agent.py",
+      "original_sha256": "2942653a6b1808c886b07b1695ac77479d0f4e75e1c246302817fe6d9b760d0d",
+      "current_sha256": "d08d30ba261d2889c4980b0cdbdcb59b7ad9ba67b2b397e30a3677e0f013eee3"
+    }
+  ],
+  "preserved": [
+    {
+      "path": "docs/quality/reports/res05-checkpoint1-execution.json",
+      "sha256": "f6ce607b0d86ee879c7eb1be06f9c4746352ba879a8aacff49169cee022af493"
+    },
+    {
+      "path": "docs/quality/reports/res05-checkpoint1.md",
+      "sha256": "28cf734b2dbc4a2e859cc75824e8fe7e0839c2f6f202022a7767cfd55627c38f"
+    },
+    {
+      "path": "docs/quality/reports/res05-final-validation-execution.json",
+      "sha256": "d08a7ed292a237b7b5516e9388a99727dc114a12b76cfed6558b96a088f8bb01"
+    },
+    {
+      "path": "docs/quality/res05-checkpoint1-cases.json",
+      "sha256": "297b3bdd9aec12e3562b86867ce466ede819e7843798cc52ede405fb60090e08"
+    },
+    {
+      "path": "docs/quality/res05-checkpoint1-specification.md",
+      "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83"
+    }
+  ],
+  "replaced_current_report_sha256": {
+    "docs/quality/reports/coverage-v0.1.json": "c4388c2db0b1a30e48bc96ea704764d8e095328af543e9b84fdab0805a9e8bd4",
+    "docs/quality/reports/coverage-v0.1.md": "58411729be92cf7cb7fbde13ffcb8a6c62e19cc720efabbcc4613af18b3ab559"
+  },
+  "verification": {
+    "valid": true,
+    "metrics_unchanged": true,
+    "warnings_unchanged": true,
+    "current_registry_passes": 0
+  },
+  "independent_review": "PENDING; no acceptance or semantic-quality promotion inferred."
+}

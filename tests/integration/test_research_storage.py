@@ -44,8 +44,8 @@ class RetentionPolicy:
         )
 
 
-async def setup(principal=None, semantic_payload=None):
-    database = Database(DSN)
+async def setup(principal=None, semantic_payload=None, *, database=None):
+    database = database or Database(DSN)
     await database.migrate_all(Path("migrations"))
     principal = principal or Principal(user_id="research-test:" + uuid4().hex)
     tracking = PostgresTrackingRepository(database)

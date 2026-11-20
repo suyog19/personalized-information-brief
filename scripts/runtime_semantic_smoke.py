@@ -56,12 +56,15 @@ def main():
     with tempfile.TemporaryDirectory(prefix="pib-smoke-", ignore_cleanup_errors=True) as directory:
         directory = Path(directory)
 
-        def worker(crash=False):
+        def worker(crash_run_id=None):
             ready = directory / (uuid4().hex + ".ready")
             env = {**os.environ, "PIB_TEST_WORKER_READY": str(ready)}
-            if crash:
+            env.pop("PIB_TEST_CRASH_EVENT", None)
+            env.pop("PIB_TEST_CRASH_RUN_ID", None)
+            if crash_run_id:
                 env.update(
                     PIB_TEST_CRASH_EVENT="model.succeeded",
+                    PIB_TEST_CRASH_RUN_ID=crash_run_id,
                     PIB_TEST_CRASH_MARKER=str(directory / "paid-crash.marker"),
                 )
             log = (directory / (uuid4().hex + ".log")).open("w", encoding="utf-8")
@@ -86,7 +89,7 @@ def main():
             )
 
         try:
-            process = worker(crash=True)
+            process = None
             for name, expression in CASES:
                 identity = uuid4().hex
                 start = StartRequest(
@@ -110,6 +113,8 @@ def main():
                         },
                     },
                 )
+                if process is None:
+                    process = worker(crash_run_id=start.agent_run_id)
                 run(app.runtime.start(start))
                 deadline = time.monotonic() + 240
                 resumed = False
@@ -118,6 +123,10 @@ def main():
                     snapshot = status(start)
                     if name == "direct" and process.poll() is not None and not crashed:
                         assert process.returncode == 89
+                        marker = json.loads((directory / "paid-crash.marker").read_text())
+                        assert marker["agent_run_id"] == start.agent_run_id
+                        assert marker["event"] == "model.succeeded"
+                        assert marker["operation_ref"].startswith(start.agent_run_id + ":")
                         process = worker()
                         crashed = True
                     if snapshot.status == RunStatus.WAITING_FOR_USER:

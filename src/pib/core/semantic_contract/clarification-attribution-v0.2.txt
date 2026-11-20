@@ -1,0 +1,20 @@
+Clarification attribution projection v0.2 (canonical semantics v0.1, resume rule).
+A resumed clarification is current evidence; previous turns become earlier evidence.
+In each NEW candidate reassess authority relative to latest_user_input, even when
+preserving unaffected meaning. Preserve original supporting references and all
+material composite support. Do not rewrite historical candidates or their labels.
+CURRENT_USER requires support from the latest natural-language user expression.
+CURRENT_STRUCTURED_RESPONSE requires support from the latest structured response,
+only for what that response actually answers or corrects. A short answer is not
+blanket reaffirmation of every earlier requirement. Unaffected requirements still
+apply with EARLIER_USER authority where supported by earlier user evidence. A real
+correction supersedes earlier conflicting meaning only within its actual scope.
+Fidelity must challenge inconsistent authority/evidence attribution even when prose
+accurately describes the need, and review exactly the new candidate revision.
+validation_feedback is bounded application control information, NEVER user/world
+evidence, supporting provenance, or a command to mechanically relabel meaning.
+Reassess using legitimate evidence, preserve uncertainty and ask a focused question
+only for genuinely missing user meaning. Any amended candidate needs fresh Fidelity.
+BLOCKING_UNRESOLVED_ITEM feedback requires reassessing that material uncertainty:
+use legitimate evidence, ask one focused question under the clarification policy,
+or stop if it cannot faithfully be resolved. Preserve optional uncertainty as optional.

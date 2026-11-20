@@ -1,0 +1,11 @@
+# Applied explicitly by cloudctl only with an independent pre-provisioned host store.
+services:
+  pib-runtime:
+    environment:
+      PIB_SOURCE_POLICY_WITNESS: /source-policy-witness
+    volumes:
+      - type: bind
+        source: ${PIB_SOURCE_POLICY_WITNESS_HOST:?Review independent store outside application restore set}
+        target: /source-policy-witness
+        read_only: true
+        bind: {create_host_path: false}

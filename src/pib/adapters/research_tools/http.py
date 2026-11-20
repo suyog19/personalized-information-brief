@@ -14,6 +14,7 @@ import socket
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from html.parser import HTMLParser
+from typing import cast
 from urllib.parse import parse_qsl, unquote, urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
@@ -21,7 +22,11 @@ import httpx
 from pydantic import JsonValue, ValidationError
 
 from pib.adapters.research_tools.discovery_metadata import normalize_candidates
-from pib.application.capabilities import CapabilityReader, DisabledCapabilities
+from pib.adapters.research_tools.html_content import ContentText
+from pib.adapters.research_tools.pdf import PdfFailure, inspect_pdf
+from pib.application.capabilities import CapabilityReader, CapabilitySettings, DisabledCapabilities
+from pib.application.source_policy import SourcePolicyAccess
+from pib.core.pdf import PdfFailureCategory
 from pib.core.research import RetrievalStatus, SourceObservation
 from pib.core.types import Contract
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
@@ -34,10 +39,12 @@ from pib.tools.research import (
     InspectionResult,
     InspectRequest,
     OriginalNavigationLocator,
+    ScopedInspectRequest,
     SearchRequest,
     SearchResult,
     SourceOperation,
     SourceOperationPermission,
+    SourcePolicyAttribution,
     SourceRightsGrant,
     SourceToolStatus,
     ToolDispatchAmbiguous,
@@ -58,8 +65,24 @@ class SourceDenied(Exception):
     pass
 
 
+class _PreWindowDenied(SourceDenied):
+    def __init__(self, reason: str, *, recheckable: bool = False) -> None:
+        super().__init__(reason)
+        self.recheckable = recheckable
+
+
 class SourceUnavailable(Exception):
     pass
+
+
+class UnsupportedSourceFormat(SourceUnavailable):
+    pass
+
+
+class SourceTooLarge(SourceUnavailable):
+    def __init__(self, pdf: bool) -> None:
+        self.pdf = pdf
+        super().__init__("Source exceeds acquisition size limit")
 
 
 def admitted_url(url: str) -> tuple[str, str]:
@@ -223,9 +246,11 @@ class PublicSourceInspector:
         clock: Clock = lambda: datetime.now(UTC),
         timeout_seconds: float = 20,
         capabilities: CapabilityReader | None = None,
+        source_policy: SourcePolicyAccess | None = None,
         retention_until: Callable[[], datetime | None] = lambda: None,
     ) -> None:
         self.capabilities = capabilities or DisabledCapabilities()
+        self.source_policy = source_policy
         self.retention_until = retention_until
         self.grants = grants
         self.transport = transport
@@ -236,7 +261,9 @@ class PublicSourceInspector:
     def matching_grants(self, url: str) -> tuple[SourceRightsGrant, ...]:
         host, path = admitted_url(url)
         matching = []
-        for grant in self.grants():
+        state = self.source_policy.state() if self.source_policy else None
+        grants = tuple(r.version.grant for r in state.policy.rules) if state else self.grants()
+        for grant in grants:
             prefix = grant.path_prefix.rstrip("/")
             matches = (
                 path == grant.path_prefix
@@ -250,7 +277,15 @@ class PublicSourceInspector:
     def _check_restrictions(
         self, grants: tuple[SourceRightsGrant, ...], fields: tuple[str, ...]
     ) -> None:
+        state = self.source_policy.state() if self.source_policy else None
+        restrictive = (
+            {r.version.grant.rights_ref for r in state.policy.rules if r.restrictions}
+            if state
+            else None
+        )
         for grant in grants:
+            if restrictive is not None and grant.rights_ref not in restrictive:
+                continue
             if any(not getattr(grant, field) for field in fields):
                 raise SourceDenied("Explicit source restriction denies this operation")
 
@@ -259,6 +294,15 @@ class PublicSourceInspector:
     ) -> tuple[SourceRightsGrant, ...]:
         now = self.clock()
         return tuple(g for g in grants if g.expires_at > now and g.retention_until > now)
+
+    def _positive(self, grants: tuple[SourceRightsGrant, ...]) -> tuple[SourceRightsGrant, ...]:
+        state = self.source_policy.state() if self.source_policy else None
+        if state is None:
+            return grants
+        refs = {r.version.grant.rights_ref for r in state.policy.rules if r.positive}
+        return tuple(
+            g for g in grants if g.rights_ref in refs and g.rights_ref not in state.revoked
+        )
 
     @staticmethod
     def _documented(grant: SourceRightsGrant) -> bool:
@@ -278,8 +322,30 @@ class PublicSourceInspector:
         covers original inspection. Retention and display remain separate checks.
         Explicit matching restrictions win; expiry still bounds source authority.
         """
-        matching = self.matching_grants(url)  # URL safety precedes any settings read.
+        admitted_url(url)  # URL safety precedes any settings read.
         settings = await self.capabilities.current()  # Errors grant no permission.
+        if self.source_policy is not None:
+            with self.source_policy.service.witness.guard():
+                return self._operation_permission(url, operation, settings)
+        return self._operation_permission(url, operation, settings)
+
+    def _operation_permission(
+        self, url: str, operation: SourceOperation, settings: CapabilitySettings
+    ) -> SourceOperationPermission:
+        # Read one coherent authority after the asynchronous settings lookup.
+        # The local guard ends before any provider/DNS/source network operation.
+        matching = self.matching_grants(url)
+        state = self.source_policy.state() if self.source_policy else None
+        attribution = (
+            SourcePolicyAttribution(
+                policy_id=state.policy.policy_id,
+                revision=state.policy.revision,
+                epoch=state.epoch,
+                digest=state.policy.digest,
+            )
+            if state
+            else None
+        )
         source_field = "allow_retain" if operation == "store" else "allow_fetch"
         global_field = {
             "fetch": "allow_fetch_all_public",
@@ -287,14 +353,16 @@ class PublicSourceInspector:
             "store": "allow_store_all_public",
         }[operation]
         self._check_restrictions(matching, (source_field,))
+        matching = tuple(g for g in self._positive(matching) if getattr(g, source_field))
         current = self._current_grants(matching)
         for grant in current:
-            if self._documented(grant):
+            if self._documented(grant) and getattr(grant, source_field):
                 return SourceOperationPermission(
                     source_url=url,
                     operation=operation,
                     basis="SOURCE_RIGHTS",
                     authorization_ref=grant.rights_ref,
+                    source_policy=attribution,
                 )
         if len(current) != len(matching):
             # An expired positive grant is not a permanent prohibition against a
@@ -308,6 +376,7 @@ class PublicSourceInspector:
                 basis="ADMIN_PUBLIC",
                 authorization_ref=f"admin-public:v0.1:{settings.version}:{operation}",
                 admin_settings_version=settings.version,
+                source_policy=attribution,
             )
         raise SourceDenied("No current " + operation + " permission for this source path")
 
@@ -322,8 +391,13 @@ class PublicSourceInspector:
             if display
             else ("allow_fetch", "allow_retain"),
         )
-        for grant in self._current_grants(matching):
-            if self._documented(grant):
+        for grant in self._current_grants(self._positive(matching)):
+            if (
+                self._documented(grant)
+                and grant.allow_fetch
+                and grant.allow_retain
+                and (not display or grant.allow_display)
+            ):
                 return grant
         raise SourceDenied("No current fetch, retention and display grant for this source path")
 
@@ -358,6 +432,9 @@ class PublicSourceInspector:
         display: bool,
         permissions: tuple[SourceOperationPermission, ...] = (),
     ) -> None:
+        state = self.source_policy.state() if self.source_policy else None
+        if state and rights_ref in state.revoked:
+            raise SourceDenied("Original source authority explicitly revoked")
         stores = [
             p
             for p in permissions
@@ -378,9 +455,40 @@ class PublicSourceInspector:
                 raise SourceDenied("Invalid original Admin retention attribution")
             matching = self.matching_grants(url)
             self._check_restrictions(matching, ("allow_fetch", "allow_retain"))
-            if len(self._current_grants(matching)) != len(matching):
+            positive = self._positive(matching)
+            if len(self._current_grants(positive)) != len(positive):
                 raise SourceDenied("Original source authority expired")
             return  # Current OFF does not revoke already admitted retained evidence.
+        if state and self.source_policy is not None:
+            self._check_restrictions(
+                self.matching_grants(url),
+                ("allow_fetch", "allow_retain", "allow_display")
+                if display
+                else ("allow_fetch", "allow_retain"),
+            )
+            original = self.source_policy.archived(rights_ref).grant
+            fields = (
+                ("allow_fetch", "allow_retain", "allow_display")
+                if display
+                else ("allow_fetch", "allow_retain")
+            )
+            # Match the original scope, not a later URL/grant replacement.
+            host, path = admitted_url(url)
+            prefix = original.path_prefix.rstrip("/")
+            matches = (
+                path == original.path_prefix
+                if original.path_exact
+                else (not prefix or path == prefix or path.startswith(prefix + "/"))
+            )
+            if (
+                host != original.host.lower()
+                or not matches
+                or not self._current_grants((original,))
+                or not self._documented(original)
+                or any(not getattr(original, field) for field in fields)
+            ):
+                raise SourceDenied("Original source authority unavailable for retained use")
+            return
         if self.grant_for(url, display=display).rights_ref != rights_ref:
             raise SourceDenied("Original source authority replaced or revoked")
 
@@ -390,6 +498,13 @@ class PublicSourceInspector:
             return True
         except SourceDenied:
             return False
+
+    def check_quotation_restrictions(self, urls: tuple[str, ...]) -> None:
+        if not urls:
+            raise SourceDenied("Quotation requires admitted source lineage")
+        for url in urls:
+            admitted_url(url)
+            self._check_restrictions(self.matching_grants(url), ("allow_display",))
 
     async def _get(
         self, client: httpx.AsyncClient, url: str, *, robots: bool = False
@@ -415,12 +530,18 @@ class PublicSourceInspector:
             if response.headers.get("content-encoding", "identity") not in {"identity", ""}:
                 raise SourceUnavailable("Compressed content is not admitted")
             if int(response.headers.get("content-length", "0")) > MAX_BYTES:
-                raise SourceUnavailable("Source exceeds acquisition size limit")
+                raise SourceTooLarge(
+                    response.headers.get("content-type", "").split(";")[0].strip().lower()
+                    == "application/pdf"
+                )
             chunks = bytearray()
             async for chunk in response.aiter_bytes():
                 chunks.extend(chunk)
                 if len(chunks) > MAX_BYTES:
-                    raise SourceUnavailable("Source exceeds acquisition size limit")
+                    raise SourceTooLarge(
+                        response.headers.get("content-type", "").split(";")[0].strip().lower()
+                        == "application/pdf"
+                    )
             if not robots:
                 await self.operation_permission(url, "fetch")
             return response.status_code, response.headers, bytes(chunks)
@@ -428,29 +549,74 @@ class PublicSourceInspector:
     async def _robots(self, client: httpx.AsyncClient, url: str) -> None:
         parts = urlsplit(url)
         robots_url = f"https://{parts.netloc}/robots.txt"
-        status, _, body = await self._get(client, robots_url, robots=True)
+        status, headers, body = await self._get(client, robots_url, robots=True)
         if status == 404:
             return
         if status != 200:
-            raise SourceDenied("Robots policy unavailable or redirected; fail closed")
+            raise _PreWindowDenied(
+                "Robots policy unavailable or redirected; fail closed",
+                recheckable=status in {502, 503, 504} and "retry-after" not in headers,
+            )
         parser = RobotFileParser()
         parser.parse(body.decode("utf-8", errors="replace").splitlines())
         if not parser.can_fetch(USER_AGENT, url):
-            raise SourceDenied("Robots policy denies acquisition")
+            raise _PreWindowDenied("Robots policy denies acquisition")
         # Without a persisted host scheduler, fail closed on explicit pacing policy.
         if parser.crawl_delay(USER_AGENT) or parser.request_rate(USER_AGENT):
-            raise SourceDenied("Robots pacing requires an admitted host scheduler")
+            raise _PreWindowDenied("Robots pacing requires an admitted host scheduler")
 
     async def inspect(self, request: InspectRequest, operation_ref: str) -> InspectionResult:
         try:
             async with asyncio.timeout(self.timeout_seconds):
                 return await self._inspect(request, operation_ref)
         except (SourceDenied, ValueError) as exc:
-            return InspectionResult(status=SourceToolStatus.DENIED, reason=str(exc)[:500])
-        except (SourceUnavailable, httpx.HTTPError, OSError, TimeoutError):
+            denial_scope = None
+            if isinstance(request, ScopedInspectRequest) and isinstance(exc, _PreWindowDenied):
+                denial_scope = "ROBOTS_UNAVAILABLE" if exc.recheckable else "PRE_WINDOW"
+            return InspectionResult(
+                status=SourceToolStatus.DENIED,
+                reason=str(exc)[:500],
+                failure_category="DENIED" if request.feedback_version else None,
+                denial_scope=denial_scope,
+            )
+        except UnsupportedSourceFormat:
             return InspectionResult(
                 status=SourceToolStatus.UNAVAILABLE,
                 reason="Original-source acquisition unavailable; no evidence admitted",
+                failure_category="UNSUPPORTED_FORMAT" if request.feedback_version else None,
+            )
+        except PdfFailure as exc:
+            category = cast(PdfFailureCategory, str(exc))
+            return InspectionResult(
+                status=SourceToolStatus.UNAVAILABLE,
+                reason=f"PDF inspection unavailable ({category}); no evidence admitted",
+                failure_category=category,
+            )
+        except SourceTooLarge as exc:
+            return InspectionResult(
+                status=SourceToolStatus.UNAVAILABLE,
+                reason=(
+                    "Source exceeds acquisition size limit; no evidence admitted"
+                    if request.pdf_version
+                    else "Original-source acquisition unavailable; no evidence admitted"
+                ),
+                failure_category="PDF_LIMIT"
+                if request.pdf_version and exc.pdf
+                else "UNAVAILABLE"
+                if request.feedback_version
+                else None,
+            )
+        except (httpx.TransportError, OSError, TimeoutError):
+            return InspectionResult(
+                status=SourceToolStatus.UNAVAILABLE,
+                reason="Original-source acquisition unavailable; no evidence admitted",
+                failure_category="TRANSPORT_UNAVAILABLE" if request.feedback_version else None,
+            )
+        except (SourceUnavailable, httpx.HTTPError):
+            return InspectionResult(
+                status=SourceToolStatus.UNAVAILABLE,
+                reason="Original-source acquisition unavailable; no evidence admitted",
+                failure_category="UNAVAILABLE" if request.feedback_version else None,
             )
 
     async def _inspect(self, request: InspectRequest, operation_ref: str) -> InspectionResult:
@@ -467,10 +633,15 @@ class PublicSourceInspector:
             headers={"Accept-Encoding": "identity"},
         ) as client:
             for _ in range(6):
-                lineage_grants.append(await self.access_for(url))
+                try:
+                    lineage_grants.append(await self.access_for(url))
+                    await self._robots(client, url)
+                    status, headers, body = await self._get(client, url)
+                except _PreWindowDenied:
+                    raise
+                except SourceDenied as exc:
+                    raise _PreWindowDenied(str(exc)) from None
                 lineage_urls.append(url)
-                await self._robots(client, url)
-                status, headers, body = await self._get(client, url)
                 if status in {301, 302, 303, 307, 308}:
                     location = headers.get("location")
                     if not location:
@@ -497,28 +668,113 @@ class PublicSourceInspector:
         sections: list[tuple[str, int]] = []
         links: list[tuple[str, str | None]] = []
         title: str | None = None
+        extraction_version = None
+        pdf = None
+        pdf_excerpt = None
         if source_type in {"text/html", "application/xhtml+xml"}:
-            parser = _VisibleText()
-            parser.feed(body.decode("utf-8", errors="replace"))
-            text = "".join(parser.parts)
-            sections = parser.sections
-            links = parser.links
-            title = " ".join(parser.title)[:1000] or None
+            html = body.decode("utf-8", errors="replace")
+            if request.extraction_version == "v0.2":
+                content = ContentText()
+                content.feed(html)
+                text, sections, links = content.extract()
+                title = " ".join(content.title)[:1000] or None
+                extraction_version = "v0.2"
+            else:
+                parser = _VisibleText()
+                parser.feed(html)
+                text = "".join(parser.parts)
+                sections = parser.sections
+                links = parser.links
+                title = " ".join(parser.title)[:1000] or None
         elif source_type in {"text/plain", "text/markdown"}:
             text = body.decode("utf-8", errors="replace")
+        elif source_type == "application/pdf" and request.pdf_version == "v0.1":
+            pdf_excerpt, pdf = await inspect_pdf(
+                body, request.section, request.offset, request.max_characters
+            )
+            text = ""  # Only the inspected bounded page window leaves the child.
+            extraction_version = "pdf-text-v0.1"
+            title = f"PDF page {pdf.page_number} of {pdf.page_count} (text layer)"
+            sections = [(f"Page {pdf.page_number}", 0)]
+            if pdf.page_number < pdf.page_count:
+                sections.append((f"Page {pdf.page_number + 1}", 0))
+            # Parsing yields control: revalidate before releasing source-derived content.
+            for prior_url, prior in zip(lineage_urls, lineage_grants, strict=True):
+                current = await self.access_for(prior_url)
+                if (
+                    current.rights_ref != prior.rights_ref
+                    or current.grant != prior.grant
+                    or current.retention_until < prior.retention_until
+                ):
+                    raise SourceDenied("Source lineage grant revoked during acquisition")
         else:
-            raise SourceUnavailable("Unsupported source type; no passage admitted")
+            raise UnsupportedSourceFormat("Unsupported source type; no passage admitted")
         offset = request.offset
-        if request.section:
+        if request.section and pdf is None:
             match = next((pos for name, pos in sections if name == request.section), None)
             if match is None:
-                return InspectionResult(
+                # Failed menus are retained source content, not observations. Legacy
+                # opt-ins without a dependency envelope must not release new menus.
+                menu = (
+                    tuple(
+                        name
+                        for name, _ in sections[:50]
+                        if not contains_research_secret_or_payment_data(name)
+                    )
+                    if request.feedback_version == "v0.2"
+                    else ()
+                )
+                failed = InspectionResult(
+                    extraction_version=extraction_version,
                     status=SourceToolStatus.UNAVAILABLE,
                     reason="Requested section unavailable",
-                    sections=tuple(name for name, _ in sections),
+                    failure_category="SECTION_UNAVAILABLE" if request.feedback_version else None,
+                    sections=menu,
+                    **(
+                        {
+                            "metadata_version": "v0.1",
+                            "display_excerpt": all(
+                                self.display_allowed(item) for item in lineage_urls
+                            ),
+                            "original_url": original,
+                            "final_url": url,
+                            "source_lineage": tuple(lineage_urls),
+                            "lineage_rights_refs": tuple(
+                                item.rights_ref for item in lineage_grants
+                            ),
+                            "rights_ref": access.rights_ref,
+                            "retention_until": min(item.retention_until for item in lineage_grants),
+                            "operation_permissions": tuple(
+                                p for item in lineage_grants for p in item.permissions
+                            ),
+                        }
+                        if menu
+                        else {}
+                    ),
                 )
+                if failed.metadata_version:
+                    while failed.sections and len(failed.model_dump_json().encode()) > 60000:
+                        failed = failed.model_copy(
+                            update={
+                                "sections": failed.sections[:-1],
+                                "sections_omitted": failed.sections_omitted + 1,
+                            }
+                        )
+                    if not failed.sections:
+                        return InspectionResult(
+                            extraction_version=extraction_version,
+                            status=SourceToolStatus.UNAVAILABLE,
+                            reason="Requested section unavailable",
+                            failure_category="SECTION_UNAVAILABLE",
+                            sections_omitted=len(menu),
+                        )
+                return failed
             offset += match
-        excerpt = text[offset : offset + request.max_characters]
+        excerpt = (
+            pdf_excerpt
+            if pdf_excerpt is not None
+            else text[offset : offset + request.max_characters]
+        )
         if not excerpt.strip():
             raise SourceUnavailable("Selected passage is empty or beyond source end")
         if contains_obvious_secret_or_payment_data(excerpt + " " + (title or "")):
@@ -526,9 +782,15 @@ class PublicSourceInspector:
         digest = hashlib.sha256(excerpt.encode("utf-8")).hexdigest()
         observation = SourceObservation(
             observation_ref="obs_"
-            + hashlib.sha256((operation_ref + url + str(offset) + digest).encode()).hexdigest()[
-                :32
-            ],
+            + hashlib.sha256(
+                (
+                    operation_ref
+                    + url
+                    + str(offset)
+                    + digest
+                    + (f":pdf:{pdf.document_sha256}:{pdf.page_number}" if pdf else "")
+                ).encode()
+            ).hexdigest()[:32],
             source_url=url,
             retrieved_at=self.clock(),
             retrieval_status=RetrievalStatus.RETRIEVED,
@@ -537,6 +799,7 @@ class PublicSourceInspector:
             excerpt=excerpt,
             source_title=title,
             source_origin_ref=access.rights_ref,
+            pdf=pdf,
         )
         navigation: list[OriginalNavigationLocator] = []
         seen = {str(httpx.URL(url).copy_with(fragment=None))}
@@ -567,6 +830,8 @@ class PublicSourceInspector:
             except (SourceDenied, ValueError):
                 continue
         result = InspectionResult(
+            pdf=pdf,
+            extraction_version=extraction_version,
             status=SourceToolStatus.OK,
             reason="Authorized original-source passage inspected",
             display_excerpt=all(self.display_allowed(item) for item in lineage_urls),
@@ -576,17 +841,22 @@ class PublicSourceInspector:
             source_lineage=tuple(lineage_urls),
             lineage_rights_refs=tuple(item.rights_ref for item in lineage_grants),
             text_offset=offset,
-            total_characters=len(text),
-            sections=tuple(name for name, _ in sections),
+            total_characters=pdf.page_characters if pdf else len(text),
+            sections=tuple(name for name, _ in sections[:50]),
             source_type=source_type,
-            truncated=offset > 0 or offset + len(excerpt) < len(text),
+            truncated=offset > 0
+            or offset + len(excerpt) < (pdf.page_characters if pdf else len(text)),
             rights_ref=access.rights_ref,
             retention_until=min(item.retention_until for item in lineage_grants),
             attribution_notice=grant.attribution_notice if grant else f"Original source: {url}",
             license_url=grant.license_url if grant else None,
             source_mapping_url=grant.source_mapping_url if grant else None,
             operation_permissions=tuple(p for item in lineage_grants for p in item.permissions)
-            if any(p.basis == "ADMIN_PUBLIC" for item in lineage_grants for p in item.permissions)
+            if any(
+                p.basis == "ADMIN_PUBLIC" or p.source_policy is not None
+                for item in lineage_grants
+                for p in item.permissions
+            )
             else (),
             acquisition_origin=grant.acquisition_origin if grant else "INDEPENDENT_ORIGINAL",
             nav_candidates=tuple(navigation),
@@ -842,7 +1112,12 @@ class ResearchToolProvider:
             )
         if request.tool_name == "research.inspect":
             try:
-                inspection_request = InspectRequest.model_validate(request.arguments)
+                request_type = (
+                    ScopedInspectRequest
+                    if "denial_scope_version" in request.arguments
+                    else InspectRequest
+                )
+                inspection_request = request_type.model_validate(request.arguments)
             except ValidationError:
                 return ExaSearchAdapter._result(
                     SourceToolStatus.INVALID, "Invalid inspection request"
@@ -864,7 +1139,7 @@ class ResearchToolProvider:
                             raise SourceDenied("Cached candidate source rights revoked")
         elif request.tool_name == "research.inspect":
             result_inspect = InspectionResult.model_validate(response.content)
-            if result_inspect.status == SourceToolStatus.OK:
+            if result_inspect.status == SourceToolStatus.OK or result_inspect.metadata_version:
                 if (
                     not result_inspect.source_lineage
                     or len(result_inspect.source_lineage) != len(result_inspect.lineage_rights_refs)

@@ -59,6 +59,51 @@ def test_revision_intake_uses_exact_owned_base_and_immutable_commit_precondition
     assert intake.conversation_id == record.start.input["conversation_id"]
     assert calls == [(principal, intake.conversation_id, 2)]
     assert changed.id == record.id and changed.start.agent_run_id != record.start.agent_run_id
+    continued = changed.start.model_copy(
+        update={
+            "input": {
+                **changed.start.input,
+                "conversation_evidence_refs": [
+                    "failed:edit",
+                    "clarification:answer",
+                    "original:expression",
+                ],
+            }
+        }
+    )
+    continued_intake = asyncio.run(execution.prepare_start(continued))
+    continued_value = IntentFormationInput.model_validate(
+        continued_intake.working_state["semantic_input"]
+    )
+    assert continued_value.conversation_evidence_refs == (
+        "original:expression",
+        "failed:edit",
+        "clarification:answer",
+    )
+    assert continued_value.working_intent.goal == payload.goal
+    assert continued_intake.working_state["expected_canonical_version"] == 2
+    legacy = continued.model_copy(
+        update={
+            "agent_definition": "semantic-v0.13",
+            "versions": continued.versions.model_copy(
+                update={"agent_definition": "semantic-v0.13", "prompt": "v0.12"}
+            ),
+        }
+    )
+    legacy_intake = asyncio.run(execution.prepare_start(legacy))
+    assert legacy_intake.working_state["semantic_input"]["conversation_evidence_refs"] == [
+        "original:expression"
+    ]
+    excessive = continued.model_copy(
+        update={
+            "input": {
+                **continued.input,
+                "conversation_evidence_refs": [f"earlier:{index}" for index in range(20)],
+            }
+        }
+    )
+    with pytest.raises(PortError, match="CONTEXT_INPUT_LIMIT"):
+        asyncio.run(execution.prepare_start(excessive))
     with pytest.raises(PortError, match="REVISION_BASE_UNAVAILABLE"):
         asyncio.run(
             execution.prepare_start(

@@ -8,6 +8,7 @@ COPY src ./src
 RUN python -m pip install --no-cache-dir --no-deps --no-build-isolation '.[runtime,openai,iam]' \
     && useradd --uid 10001 --create-home pii
 COPY migrations ./migrations
+COPY evals/capstone-demo ./evals/capstone-demo
 USER 10001:10001
 EXPOSE 8000
 ENTRYPOINT ["python", "-m", "pib.bootstrap.local_dev"]

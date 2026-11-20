@@ -7,6 +7,7 @@ from psycopg.types.json import Jsonb
 from pib.adapters.postgres.capabilities import PostgresCapabilities
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.research import Connection
+from pib.adapters.postgres.trace_erasure import erase_owner_traces
 from pib.application.models import ProductError
 from pib.core.conversation import ContextManifest, ConversationCompletion, ConversationFence
 from pib.identity.models import Principal
@@ -512,8 +513,10 @@ class PostgresConversations:
             row = await self._locked(cx, scope, tracking_ref, brief_ref, thread_ref)
             if row["revision"] != expected_revision:
                 raise ProductError("CONFLICT")
+            await erase_owner_traces(cx, scope)
             await cx.execute(
-                "UPDATE pii.conversation_threads SET state='UNAVAILABLE',revision=revision+1 "
+                "UPDATE pii.conversation_threads SET "
+                "state='UNAVAILABLE',revision=revision+1,erased_at=clock_timestamp() "
                 "WHERE owner_scope=%s AND thread_ref=%s",
                 (scope, thread_ref),
             )

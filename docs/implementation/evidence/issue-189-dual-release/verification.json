@@ -1,0 +1,326 @@
+{
+  "recorded_at": "2026-11-16T13:49:18.758836+00:00",
+  "scope": "Unpaid deterministic engineering; no experiment/source freeze acceptance",
+  "base_revision": "d57b8c2dd4b374de358e4658c133b856638b4d37",
+  "preparation_revision": "0903461e63ccf719875fa8cf520bb95a7bdf68b5",
+  "branch": "feat/issue-189-dual-release-demo",
+  "application_image_id": "sha256:3e568edcec0de55fb7a073eacc1c3a01fb13e04d93be348bc98f18da0d006754",
+  "bundle": {
+    "choice": "t0-rebench-engineering-v1",
+    "initial": "f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9",
+    "later": "fa50e6a72d901d99397f8685c08dc6ee15b030b05891d6f60494e39ae9976e38",
+    "release_memberships": [
+      18,
+      19
+    ],
+    "unique_assets": 19,
+    "rules": 37,
+    "rights_basis": "CC BY 4.0 for covered C3 author material; existing T0 unchanged",
+    "final_owner_experiment_acceptance": false
+  },
+  "source_integrity": {
+    "evals/capstone-demo/t0/releases/f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9.json": {
+      "sha256": "11d54dfb52d2b5ba78aa3a9d4dffbea0ef20229ef45f7106b7a7c28d0a80efe1",
+      "bytes": 29368,
+      "git_index_matches": true
+    },
+    "evals/capstone-demo/issue-189-staging-v0.1/proposal/release-proposal.json": {
+      "sha256": "135f854cb567f2b110a1a8f2ca2481f99960b9f8a39349d6de433b53a4196ace",
+      "bytes": 31272,
+      "git_index_matches": true
+    },
+    "evals/capstone-demo/issue-189-staging-v0.1/assets/1194a49414199411d74b66bf7f08cfd11e335fa429e602f4776ba80c24dc9034.txt": {
+      "sha256": "1194a49414199411d74b66bf7f08cfd11e335fa429e602f4776ba80c24dc9034",
+      "bytes": 30823,
+      "git_index_matches": true
+    },
+    "evals/capstone-demo/issue-189-staging-v0.1/originals/c3-sections-3-5.html": {
+      "sha256": "e9d28499c1256b1ed9e5f5a175c599dc35849037f4eed1e105fef79309b75bef",
+      "bytes": 93510,
+      "git_index_matches": true
+    },
+    "evals/capstone-demo/issue-189-staging-v0.1/notices/CC-BY-4.0.txt": {
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "bytes": 18657,
+      "git_index_matches": true
+    }
+  },
+  "all_18_t0_worktree_and_git_index_assets_verified": true,
+  "full_original_http_body_locally_retained_or_rehashed": false,
+  "production_and_test_file_hashes": {
+    ".dockerignore": {
+      "worktree_sha256": "2863df7f48025da1a0ff468916c235ac44a12a5fdeee57b439d910e63b5c584f",
+      "git_index_sha256": "2863df7f48025da1a0ff468916c235ac44a12a5fdeee57b439d910e63b5c584f"
+    },
+    "dev.py": {
+      "worktree_sha256": "b911bc0fae9f95be1c47e67fabc4852943f341a85606f435edd2646ead595846",
+      "git_index_sha256": "b911bc0fae9f95be1c47e67fabc4852943f341a85606f435edd2646ead595846"
+    },
+    "scripts/pib_snapshot.py": {
+      "worktree_sha256": "78c1eee180f989e00d4ad10344636665d3ce9f317e2f752877d8e0cf1f464381",
+      "git_index_sha256": "78c1eee180f989e00d4ad10344636665d3ce9f317e2f752877d8e0cf1f464381"
+    },
+    "src/pib/snapshots.py": {
+      "worktree_sha256": "10f5c233c57c4fb3254b55dac03397dcc56f74929b3bfc4c2835607215d7c965",
+      "git_index_sha256": "10f5c233c57c4fb3254b55dac03397dcc56f74929b3bfc4c2835607215d7c965"
+    },
+    "src/pib/bootstrap/demo_snapshots.py": {
+      "worktree_sha256": "9fb764961dfeb0e5a07cf33c376fb2bc875c6ea4c6957f54321e52f13beb493b",
+      "git_index_sha256": "9fb764961dfeb0e5a07cf33c376fb2bc875c6ea4c6957f54321e52f13beb493b"
+    },
+    "src/pib/bootstrap/demo_setup.py": {
+      "worktree_sha256": "1e5db005842a9486b4ffae93dd3564b2bf66a1312809453fc278544b1f782d28",
+      "git_index_sha256": "1e5db005842a9486b4ffae93dd3564b2bf66a1312809453fc278544b1f782d28"
+    },
+    "tests/unit/test_dual_snapshot_bundle.py": {
+      "worktree_sha256": "c248bf2b81edee20a6bd626ad0152277cc50687d8cdd70cac8627240b64326bd",
+      "git_index_sha256": "c248bf2b81edee20a6bd626ad0152277cc50687d8cdd70cac8627240b64326bd"
+    },
+    "tests/unit/test_snapshot_admission.py": {
+      "worktree_sha256": "951e488ee69f77f0fd61f3286922e44d6ec8cc8b3738f0baa2cf5539f3819fa7",
+      "git_index_sha256": "951e488ee69f77f0fd61f3286922e44d6ec8cc8b3738f0baa2cf5539f3819fa7"
+    },
+    "tests/unit/test_developer_launcher.py": {
+      "worktree_sha256": "f2cee9a9bcf4732ea6b7225f8a6e8438cdfb2f4a87f96c6fede3c03353006cc8",
+      "git_index_sha256": "f2cee9a9bcf4732ea6b7225f8a6e8438cdfb2f4a87f96c6fede3c03353006cc8"
+    },
+    "tests/integration/test_dual_snapshot_initialization.py": {
+      "worktree_sha256": "aed55b367b25982ad8291b170390f6b0388f83a08bfd1e56abc60cea004cb64b",
+      "git_index_sha256": "aed55b367b25982ad8291b170390f6b0388f83a08bfd1e56abc60cea004cb64b"
+    }
+  },
+  "pytest_executions_overlap_not_a_unique_total": {
+    "unit": {
+      "tests": 167,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 19,
+      "xml_sha256": "ef8f2ca4b78e4d7cc447f6133ca36db333bea54d799cde9fc25591502333a456"
+    },
+    "initialization": {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "75c0410a8beaca2aeefdbc8edbbb0b47181e3221b77416081923f7bb072b9544"
+    },
+    "storage": {
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "9163067bd750162d708665c2cfc49076205c3cf753119bb6be7fd6229de48ab8"
+    },
+    "posix": {
+      "tests": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "629f560743e652a15c07b6df73c02d353644515b8cc90d97164f9ec582d4c585"
+    },
+    "final-admission": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "e442417839b735ed99137a27c4b9c5b40447eb38b7b149220afef8b12bb4ae32"
+    }
+  },
+  "other_checks": {
+    "final_focused_windows_unit": "97 passed",
+    "ruff_check": "PASS (entire worktree)",
+    "ruff_format_check": "PASS, 1779 files",
+    "mypy": "PASS, --platform linux, 328 source files; app executes in POSIX containers",
+    "frontend": "PASS, SnapshotResearch.test.tsx, 6 tests; TypeScript tsc -b PASS",
+    "offline_source_verifier": "PASS: all 18 T0 members, exact C3 author text, 7 tables/48 rows, policy and capacity arithmetic",
+    "restart": {
+      "fresh_process_after_postgres_restart": true,
+      "source_rules": 37,
+      "source_epoch_unchanged": 2,
+      "retained_files_unchanged_except_selector": true,
+      "witness_unchanged": true,
+      "provider_dispatches": 0,
+      "active_before_restart": "fa50e6a72d901d99397f8685c08dc6ee15b030b05891d6f60494e39ae9976e38",
+      "active_after_readback_and_reverse_cas": "f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9"
+    },
+    "image_packaging": "PASS: both libraries validate; staging contains exactly extract asset + proposal, no coordinator inventory/originals/scripts"
+  },
+  "commands": [
+    "PYTHONPATH=src python -m pytest tests/unit/test_dual_snapshot_bundle.py tests/unit/test_snapshot_admission.py tests/unit/test_snapshot_tools.py tests/unit/test_snapshot_curation.py tests/unit/test_source_policy_lifecycle.py tests/unit/test_source_policy_api.py tests/unit/test_source_policy_witness.py tests/unit/test_academic_demo.py tests/unit/test_developer_launcher.py tests/unit/test_developer_launcher_permissions.py tests/unit/test_developer_launcher_concurrency.py tests/unit/test_demo_readiness.py tests/unit/test_snapshot_demo_runner.py -q",
+    "POSIX root / TEST PostgreSQL: pytest tests/integration/test_academic_demo_initialization.py tests/integration/test_dual_snapshot_initialization.py -q",
+    "POSIX root / TEST PostgreSQL: pytest tests/integration/test_snapshot_storage.py tests/integration/test_source_policy_postgres.py -k 'not real_restore' -q (16 passed, 3 deselected)",
+    "POSIX root / TEST PostgreSQL: pytest tests/unit/test_source_policy_witness.py tests/unit/test_developer_launcher_permissions.py tests/unit/test_dual_snapshot_bundle.py tests/unit/test_snapshot_admission.py tests/integration/test_dual_snapshot_initialization.py -q",
+    "Final POSIX root / TEST PostgreSQL: pytest tests/integration/test_dual_snapshot_initialization.py -q",
+    "python evals/capstone-demo/issue-189-staging-v0.1/verify_candidate.py",
+    "python -m ruff check .; python -m ruff format --check .; python -m mypy --platform linux",
+    "web: npm ci --offline --ignore-scripts --no-audit --no-fund; npm test -- --run src/SnapshotResearch.test.tsx; node_modules/.bin/tsc -b",
+    "docker build --pull=false -t pib-issue-189-dual-release:engineering .; network-none image exact-packaging check"
+  ],
+  "development_findings_corrected": [
+    "Initial new fixtures used Windows default text encoding, a nonempty authority fingerprint and an explicit-Live response assumption; fixed to UTF-8 bytes, exact empty enrollment and existing legacy Live semantics.",
+    "Initial image allowlist admitted the rest of staging. Exact directory exclusions added; final actual image check confirms only two intended files.",
+    "Initial Windows-native mypy reported POSIX-only os APIs (including existing helpers); Linux-target full mypy passes. No native Windows app/operator claim.",
+    "PowerShell stderr/format quoting and a TypeScript working-directory probe were corrected; final build, readback, stop and TypeScript commands passed."
+  ],
+  "resource_scope": {
+    "machine_before": "Docker Linux: 33,508,470,784 bytes / 16 CPUs; host C free 177,396,805,632 bytes",
+    "one_task_owned_postgresql_cluster": "pib-189-dual-20261116-pg",
+    "network": "pib-189-dual-20261116 (internal, no host port)",
+    "retained_volumes": [
+      "pib-189-dual-20261116-postgres",
+      "pib-189-dual-20261116-demo",
+      "pib-189-dual-20261116-witness"
+    ],
+    "historical_stacks_started_or_mounted": false,
+    "final_task_containers_running": 0,
+    "diagnostics": "local-dev-private/issue-189-engineering; stopped containers and all task volumes retained"
+  },
+  "paid_provider_dispatches": 0,
+  "genuine_research_executions": 0,
+  "existing_installations_changed": false,
+  "existing_205_or_financial_records_accessed_or_modified": false,
+  "separate_unresolved_hold_usd_untouched": "0.208014",
+  "unrun": [
+    "full repository suites",
+    "Dapr/browser end-to-end workflow",
+    "real provider/model semantics",
+    "restore/backup tests (3 explicitly deselected)",
+    "Mac hardware",
+    "public DEV deployment",
+    "hosted CI",
+    "#205 campaign"
+  ],
+  "remaining_gates": [
+    "independent engineering/security review",
+    "owner source/materiality/chronology/rubric acceptance before freeze",
+    "baseline/Fidelity decision",
+    "actual installed World/history and original capture readiness",
+    "separate funded execution authority and current model/tariff/reservation feasibility"
+  ],
+  "private_artifact_hashes": {
+    "application-build-final.log": {
+      "sha256": "be86d1d6207392d0af9ba9125ef79232e3bd32ef507142d60ed3573190fa0699",
+      "bytes": 7944
+    },
+    "application-build.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "docs-check.log": {
+      "sha256": "417204b60b1d434293c283008be0253461a0c800145d9757b2fb3b78e85dd48b",
+      "bytes": 410
+    },
+    "final-admission.log": {
+      "sha256": "6b1133c9c485da27ae1086d2fca226f6902de8e16fab7396129246a91b8bcad1",
+      "bytes": 204
+    },
+    "final-admission.xml": {
+      "sha256": "e442417839b735ed99137a27c4b9c5b40447eb38b7b149220afef8b12bb4ae32",
+      "bytes": 412
+    },
+    "final-unit.log": {
+      "sha256": "ed1ade4837ab39f14d5b33ed8dccc1c0c7c1658c373fb9bbb8d133818380ab57",
+      "bytes": 366
+    },
+    "format.log": {
+      "sha256": "cb212f4b78dac9703b47c3fa0a6c0ce5f21adde75c77d53905ebb46ef3ca9ef0",
+      "bytes": 62
+    },
+    "image-build.log": {
+      "sha256": "96e5f76cb37a20ff40885fe7fb7f133f2050003c132a9f063d2f4c1a5b7dedc2",
+      "bytes": 36538
+    },
+    "initialization.log": {
+      "sha256": "19df044ca24111a919a158e2424f30a4dc0cdb3972e9a3217aad459b625e59e8",
+      "bytes": 204
+    },
+    "initialization.xml": {
+      "sha256": "75c0410a8beaca2aeefdbc8edbbb0b47181e3221b77416081923f7bb072b9544",
+      "bytes": 1067
+    },
+    "make_receipt.py": {
+      "sha256": "f73e25ff526348fa3bb84ddc01606b6ddf9c051ef5ef1cfd0fe121487b2931e5",
+      "bytes": 8711
+    },
+    "mypy.log": {
+      "sha256": "e3b5b7fe38f392de9c0f8249ee7c9afa31e6767dd7b351a297fce4a8f08333cd",
+      "bytes": 94
+    },
+    "npm-install.log": {
+      "sha256": "e3478cf3b6cb09aa666e267ec0c8b855e88897b90edc4848ca325ed666e5c837",
+      "bytes": 58
+    },
+    "packaging-final.log": {
+      "sha256": "4317b374d116b46124312e22d969c7edfd4853c82685e2710def1e2730368716",
+      "bytes": 106
+    },
+    "packaging.log": {
+      "sha256": "d39f151ab740f960353cb38f5dc139df8165261381dd07e7c851af47a6f91f31",
+      "bytes": 864
+    },
+    "posix.log": {
+      "sha256": "7663936704a521c0da9f691858e6bf50359b2426f24cf883463a3ad461567836",
+      "bytes": 206
+    },
+    "posix.xml": {
+      "sha256": "629f560743e652a15c07b6df73c02d353644515b8cc90d97164f9ec582d4c585",
+      "bytes": 4953
+    },
+    "restart-after.log": {
+      "sha256": "a63fcf97e62d12b7095f5fed28ce7545569dee48f2efae6c874cbef15e0cee68",
+      "bytes": 454
+    },
+    "restart-before.json": {
+      "sha256": "af1ebb91227f0adc97fafa84c1cf8b6562031a639b9059787a59a2f293999427",
+      "bytes": 10134
+    },
+    "restart-before.log": {
+      "sha256": "81fc4d54d966ffc8db54892ab8e073df7cab94d78776b32b2a76ed67fb239dd7",
+      "bytes": 690
+    },
+    "restart-result.json": {
+      "sha256": "41003eac7c53d5c436b434c5ceb73f5fb55cefbae4eac64bd403d93f4f0b2029",
+      "bytes": 418
+    },
+    "restart_probe.py": {
+      "sha256": "40d6eb67af064ac03c84c151097caed347fda658bdbd8aadfcad191b6de5e8a2",
+      "bytes": 2892
+    },
+    "ruff.log": {
+      "sha256": "af352a86840ad0af3d37ea0d9197f868363a6dac6b1c2ef5d2722f6b41d2d9af",
+      "bytes": 42
+    },
+    "source-integrity.json": {
+      "sha256": "575fc3aecc8bfee5e0edcfc3a92e7b362a6de462d29bf8955f33c77f1e446d37",
+      "bytes": 1860
+    },
+    "stopped-resources.txt": {
+      "sha256": "cb505ea9c25ea934192e1d875b6c7c9f78ba470a5b85c380950c2412744a48d9",
+      "bytes": 354
+    },
+    "storage.log": {
+      "sha256": "f01745f5b41236fe3b3a81de36ae5e4cf5745d2f91aa5feccee20d19364bae0b",
+      "bytes": 234
+    },
+    "storage.xml": {
+      "sha256": "9163067bd750162d708665c2cfc49076205c3cf753119bb6be7fd6229de48ab8",
+      "bytes": 2874
+    },
+    "typescript.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "unit.log": {
+      "sha256": "ea21a29a213b7ac3dd3267baa9ea73257f962fa0adf53adb08556fa003ade5d5",
+      "bytes": 2290
+    },
+    "unit.xml": {
+      "sha256": "ef8f2ca4b78e4d7cc447f6133ca36db333bea54d799cde9fc25591502333a456",
+      "bytes": 29217
+    },
+    "web.log": {
+      "sha256": "89634bda783ce33873e9eed5b7f38c65e08f930134637ba7d3555951edefed5c",
+      "bytes": 1366
+    }
+  }
+}

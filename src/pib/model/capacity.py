@@ -84,7 +84,7 @@ class OutputCapacityPolicy(Contract):
 def operation_role(output_type: type[BaseModel]) -> Role:
     """Schema-owned classification, never model-selected or inferred from user text."""
     names = {c.__name__ for c in output_type.__mro__}
-    if names & {"PrivacyDecision", "TaskPrivacyDecision"}:
+    if names & {"PrivacyDecision", "TaskPrivacyDecision", "NarrativePrivacyDecision"}:
         return "privacy"
     if names & {"ResearchDecision", "SkillSelection"}:
         return "decision"
@@ -100,7 +100,7 @@ def operation_role(output_type: type[BaseModel]) -> Role:
         "AttentionReview",
     }:
         return "evaluation"
-    if names & {"FinalBriefContent", "RenderingResponse"}:
+    if names & {"FinalBriefContent", "QualifiedBriefContent", "RenderingResponse"}:
         return "composition"
     if names & {
         "FulfilmentProposal",

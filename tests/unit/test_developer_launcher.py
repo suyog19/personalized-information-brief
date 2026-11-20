@@ -36,6 +36,66 @@ def test_commands_and_independent_modes():
 
 
 @pytest.mark.parametrize(
+    "arguments",
+    [
+        ["up", "--web-port", "0"],
+        ["up", "--api-port", "65536"],
+        ["up", "--web-port", "9000", "--api-port", "9000"],
+        ["up", "--web-port", "9000"],
+    ],
+)
+def test_invalid_or_changed_ports_refused_before_resource_mutations(
+    monkeypatch, installation, arguments
+):
+    monkeypatch.setattr(dev, "check_resources", lambda *a, **kw: pytest.fail("No resource changes"))
+    with pytest.raises(dev.Rejected, match="[Pp]orts|ports|differ"):
+        dev.up(installation, dev.parser().parse_args(arguments))
+
+
+def test_initial_ports_reach_both_services_and_are_retained(monkeypatch, installation):
+    installation["provision"] = "new"
+    monkeypatch.setattr(dev, "check_resources", lambda *a, **kw: None)
+    monkeypatch.setattr(dev, "docker", lambda *a, **kw: "")
+    monkeypatch.setattr(dev, "status", lambda *a: None)
+    monkeypatch.setattr(
+        dev, "compose", lambda state, *a, **kw: '{"services":{}}' if a[0] == "config" else ""
+    )
+    dev.up(
+        installation, dev.parser().parse_args(["up", "--web-port", "15174", "--api-port", "18124"])
+    )
+    saved = dev.load(create=False)
+    assert saved["web_port"] == 15174 and saved["api_port"] == 18124
+    assert dev.environment(saved)["PIB_HTTP_PORT"] == "18124"
+    value = json.loads(dev.overlay(saved).read_text())
+    assert value["services"]["web"]["ports"] == ["127.0.0.1:15174:5173"]
+
+
+def test_legacy_demo_start_does_not_invent_a_bundle_selection(monkeypatch, installation):
+    installation.update(demo=True, demo_budget_usd=100, iam="simulated_email")
+    monkeypatch.setattr(dev, "check_resources", lambda *a, **kw: None)
+    monkeypatch.setattr(dev, "docker", lambda *a, **kw: "")
+    monkeypatch.setattr(dev, "status", lambda *a: None)
+    monkeypatch.setattr(
+        dev, "compose", lambda state, *a, **kw: '{"services":{}}' if a[0] == "config" else ""
+    )
+    dev.up(installation, dev.parser().parse_args(["up"]))
+    saved = dev.load(create=False)
+    assert "demo_snapshot_library" not in saved
+    setup = json.loads(dev.overlay(saved).read_text())["services"]["demo-setup"]
+    assert "--snapshot-library" not in setup["command"]
+
+
+def test_demo_update_stops_serving_before_read_only_idle_check(monkeypatch, installation):
+    installation.update(demo=True, demo_budget_usd=100)
+    calls = []
+    monkeypatch.setattr(dev, "check_resources", lambda *a: None)
+    monkeypatch.setattr(dev, "compose", lambda state, *a: calls.append(a))
+    dev.prepare_demo_update(installation)
+    assert calls[0] == ("stop", "web", "pii-runtime")
+    assert calls[1][-1] == "--check-idle" and "demo-setup" in calls[1]
+
+
+@pytest.mark.parametrize(
     "arguments,images,expected",
     [
         (["up"], "runtime:local\nweb:local", None),
@@ -130,6 +190,19 @@ def test_mode_environment_does_not_inherit_authority(monkeypatch, installation):
     dev.environment(installation)
 
 
+def test_workbench_allowlist_is_forwarded_only_for_academic_demo(monkeypatch, installation):
+    name = "PIB_RESEARCH_WORKBENCH_DEV_OWNERS"
+    demo = {**installation, "demo": True, "iam": "simulated_email"}
+    monkeypatch.delenv(name, raising=False)
+    assert name not in dev.environment(demo)
+
+    owner = "local-demo:" + demo["owner"] + ":" + "a" * 64
+    monkeypatch.setenv(name, owner)
+    assert dev.environment(demo)[name] == owner
+    assert name not in dev.environment(installation)
+    assert name not in dev.environment({**installation, "iam": "platform"})
+
+
 def test_overlay_isolates_network_storage_and_proxies(installation):
     path = dev.overlay(installation, dev.parser().parse_args(["up"]))
     value = json.loads(path.read_text())
@@ -161,6 +234,68 @@ def test_live_requires_explicit_files_every_time(installation):
     installation["providers"] = "live"
     with pytest.raises(dev.Rejected, match="grants no spending"):
         dev.overlay(installation, dev.parser().parse_args(["up", "--live-providers"]))
+
+
+def test_cloud_overlay_uses_a_static_edge_and_isolated_demo_stores(installation):
+    installation.update(
+        demo=True,
+        demo_budget_usd=4,
+        iam="simulated_email",
+        providers="live",
+        subnet="10.254.222.0/27",
+        cloud={"origin": "https://demo.example.test", "sha": "c" * 40},
+    )
+    overlay = json.loads(dev.overlay(installation).read_text())
+    services = overlay["services"]
+    edge = services["web"]
+    runtime = services["pii-runtime"]
+    assert edge["ports"] == ["0.0.0.0:443:443"]
+    assert edge["volumes"] == [
+        {
+            "type": "bind",
+            "source": str(dev.ROOT.parent.parent / "caddy/data"),
+            "target": "/data",
+            "bind": {"create_host_path": False},
+        }
+    ]
+    assert edge["tmpfs"] == ["/config"]
+    assert edge["build"]["dockerfile"].endswith("/Dockerfile.academic")
+    assert runtime["environment"]["PIB_ACADEMIC_CLOUD_PROXY"] == "10.254.222.2"
+    assert edge["networks"]["default"]["ipv4_address"] == "10.254.222.2"
+    assert set(overlay["networks"]) == {"default"}
+    assert overlay["networks"]["default"]["ipam"]["config"][0]["ip_range"] == "10.254.222.16/28"
+    assert (
+        runtime["environment"]["PIB_LOCAL_ACCEPTANCE_LEDGER"]
+        == "/demo/accounting/model-ledger.json"
+    )
+    assert all(
+        volume["name"].startswith(installation["project"]) for volume in overlay["volumes"].values()
+    )
+    assert (
+        dev.cloud_volume_path(installation, "postgres-data")
+        == dev.ROOT.parent / "data/postgres-data"
+    )
+    assert dev.ROOT.parent not in dev.cloud_volume_path(installation, "demo-source-policy").parents
+
+
+def test_only_cloud_edge_may_publish_public_https():
+    port = {"host_ip": "0.0.0.0", "published": "443", "target": 443, "protocol": "tcp"}
+    dev.check_demo_publications({"web": {"ports": [port]}}, cloud=True)
+    with pytest.raises(dev.Rejected, match="loopback"):
+        dev.check_demo_publications({"web": {"ports": [port]}}, cloud=False)
+    with pytest.raises(dev.Rejected, match="loopback"):
+        dev.check_demo_publications({"pii-runtime": {"ports": [port]}}, cloud=True)
+    with pytest.raises(dev.Rejected, match="loopback"):
+        dev.check_demo_publications({"web": {"ports": [{**port, "target": 8000}]}}, cloud=True)
+    with pytest.raises(dev.Rejected, match="host networking"):
+        dev.check_demo_publications({"web": {"network_mode": "host"}}, cloud=True)
+
+
+def test_cloud_refuses_start_before_legacy_project_is_retired(monkeypatch, installation):
+    installation["cloud"] = {"origin": "https://demo.example.test"}
+    monkeypatch.setattr(dev, "docker", lambda *args, **kwargs: "legacy-container")
+    with pytest.raises(dev.Rejected, match="Retire the legacy"):
+        dev.up(installation, dev.parser().parse_args(["up"]))
 
 
 def test_live_file_mounts_are_explicit_and_preserve_accounting(installation, tmp_path):
@@ -559,3 +694,60 @@ def test_restart_recreates_only_runtime_without_replacing_configuration(monkeypa
             "pii-runtime",
         ),
     ]
+
+
+@pytest.mark.parametrize("refuse", [False, True])
+def test_dual_release_selection_reuses_idle_guard_and_never_repairs(
+    monkeypatch, installation, refuse
+):
+    from pib.bootstrap.demo_snapshots import COMPLETE_T0_RELEASE, DUAL_CHOICE, REBENCH_RELEASE
+
+    installation.update(
+        demo=True, demo_budget_usd=100, iam="simulated_email", demo_snapshot_library=DUAL_CHOICE
+    )
+    calls = []
+    monkeypatch.setattr(dev, "check_resources", lambda *a: None)
+
+    def compose(state, *args):
+        calls.append(args)
+        if refuse and "--select-release" in args:
+            raise dev.Rejected("injected operator refusal")
+
+    monkeypatch.setattr(dev, "compose", compose)
+    args = dev.parser().parse_args(
+        [
+            "select-snapshot-release",
+            "--release",
+            REBENCH_RELEASE,
+            "--expected",
+            COMPLETE_T0_RELEASE,
+        ]
+    )
+    if refuse:
+        with pytest.raises(dev.Rejected, match="operator refusal"):
+            dev.select_snapshot_release(installation, args)
+        assert not any(c[0] == "up" for c in calls)
+    else:
+        dev.select_snapshot_release(installation, args)
+        assert calls[-1][0] == "up" and "--no-build" in calls[-1]
+    assert calls[0] == ("stop", "web", "pii-runtime")
+    assert calls[1][-1] == "--check-idle"
+    assert "--select-release" in calls[2]
+    assert not any("--upgrade-limits" in c for c in calls)
+
+
+def test_release_selection_rejects_legacy_and_foreign_pair_before_stopping(
+    monkeypatch, installation
+):
+    monkeypatch.setattr(dev, "compose", lambda *a: pytest.fail("No Docker mutation"))
+    args = dev.parser().parse_args(
+        [
+            "select-snapshot-release",
+            "--release",
+            "0" * 64,
+            "--expected",
+            "1" * 64,
+        ]
+    )
+    with pytest.raises(dev.Rejected, match="exact pair"):
+        dev.select_snapshot_release(installation, args)

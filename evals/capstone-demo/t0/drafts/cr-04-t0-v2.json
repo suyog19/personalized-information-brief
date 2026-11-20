@@ -1,0 +1,23 @@
+{
+  "allow_display": true,
+  "allow_model_processing": true,
+  "asset_sha256": "2c50e4b52ca11beade61cb38518277b190193e51af9eb5f0c29fc16ed5adaba6",
+  "attribution": "Cricsheet (Stephen Rushe), https://cricsheet.org/ . Match 1490443, https://cricsheet.org/downloads/2025_female_json.zip member 1490443.json. ODC-BY 1.0, https://opendatacommons.org/licenses/by/1-0/ . Deterministic derived scorecard; no endorsement.",
+  "captured_at": "2026-11-15T12:25:25.238846Z",
+  "content_type": "text/plain",
+  "date_note": "Historical match played 2025-11-02; current JSON 1.3.0 revision 2, initially created 2025-11-04. Revision publication timestamp is unknown. ZIP member modified 2026-11-03T18:21:48, timezone unspecified. Captured 2026-11-15T12:25:25.238846+00:00; not claimed to be the exact match-day record. URL fragment identifies the archive member.",
+  "document_id": "cr-04",
+  "effective_at": null,
+  "expires_at": "2027-12-31T23:59:59Z",
+  "kind": "authorized_excerpt",
+  "original_url": "https://cricsheet.org/downloads/2025_female_json.zip#1490443.json",
+  "published_at": null,
+  "publisher": "Cricsheet (Stephen Rushe)",
+  "rights_basis": "ODC-BY 1.0 permits factual/text copying, retention, inference processing and attributed display under its terms; preserve notices and changes, no endorsement. Local replay expiry is a retention bound, not licence expiry.",
+  "size_bytes": 2338,
+  "status": "eligible",
+  "supersedes": null,
+  "tags": [],
+  "title": "India Women vs South Africa Women — ICC Women's World Cup Final 2025-11-02",
+  "version_id": "cr-04-t0-v2"
+}

@@ -14,6 +14,7 @@ from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.final_briefs import store_final_brief
 from pib.adapters.postgres.research import (
     PostgresResearchRepository,
+    latest_research_launch,
     locked_run,
     retained_run,
     storage_record,
@@ -41,9 +42,11 @@ from pib.persistence.research_execution import (
     ResearchFinancialStatus,
     ResearchLaunch,
     ResearchProgram,
+    ResearchTokenCapacity,
     SourcePermit,
     utc_now,
 )
+from pib.runtime.feasibility import RemainingSequence, check_sequence_scope
 from pib.runtime.policy import fail, fingerprint
 from pib.runtime.records import (
     AgentRunRecord,
@@ -53,6 +56,53 @@ from pib.runtime.records import (
 )
 from pib.specialization import SkillCatalogSnapshot, SkillRef, validate_selection
 from pib.specialization.consumption import SkillSelection
+from pib.tools.research import InspectionResult
+
+
+async def validate_evidence_isolation_review(
+    cx: Any, scope: str, run_ref: str, assessment_ref: str, review_fingerprint: str | None
+) -> None:
+    """Bind isolation to the latest review and its immutable owner/run-scoped event."""
+    any_event = await (
+        await cx.execute(
+            "SELECT 1 FROM pii.research_events WHERE owner_scope=%s "
+            "AND run_ref=%s AND body->>'kind'='research.evidence-isolation' LIMIT 1",
+            (scope, run_ref),
+        )
+    ).fetchone()
+    if any_event:
+        started = await (
+            await cx.execute(
+                "SELECT event_ref FROM pii.research_events WHERE owner_scope=%s "
+                "AND run_ref=%s AND body->>'kind'='evaluation.started' "
+                "ORDER BY sequence DESC LIMIT 1",
+                (scope, run_ref),
+            )
+        ).fetchone()
+        if (
+            started is None
+            or not started["event_ref"].endswith(":review-started")
+            or assessment_ref != started["event_ref"].removesuffix("-started")
+        ):
+            raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_ISOLATION_REVIEW_MISMATCH")
+    event = await (
+        await cx.execute(
+            "SELECT body FROM pii.research_events WHERE owner_scope=%s "
+            "AND run_ref=%s AND event_ref=%s",
+            (scope, run_ref, assessment_ref + ":evidence-isolation"),
+        )
+    ).fetchone()
+    data = event["body"].get("data", {}) if event else {}
+    data = data if isinstance(data, dict) else {}
+    expected = (
+        data.get("fingerprint")
+        if event
+        and event["body"].get("kind") == "research.evidence-isolation"
+        and data.get("version") == "v0.1"
+        else None
+    )
+    if (event is not None and not isinstance(expected, str)) or review_fingerprint != expected:
+        raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_ISOLATION_REVIEW_MISMATCH")
 
 
 def validate_platform_skill_receipt(
@@ -147,8 +197,11 @@ class PostgresResearchSessions:
             ).fetchall()
         return tuple(row["run_ref"] for row in rows)
 
-    def __init__(self, database: Database) -> None:
+    def __init__(
+        self, database: Database, *, token_capacity: ResearchTokenCapacity | None = None
+    ) -> None:
         self.database = database
+        self.token_capacity = token_capacity
         self.artifacts = PostgresResearchRepository(database)
         self.private_context_check: Callable[[Principal, str], Awaitable[None]] | None = None
 
@@ -197,6 +250,37 @@ class PostgresResearchSessions:
                 )
             ).fetchall()
         return tuple(SourcePermit.model_validate(row["body"]) for row in rows)
+
+    async def inspection_metadata(
+        self, principal: Principal, run_ref: str
+    ) -> dict[str, InspectionResult]:
+        """Owner-scoped existing receipts, admitted at the same retained-content fence."""
+        async with self.database.transaction() as cx:
+            rows = await (
+                await cx.execute(
+                    "SELECT o.operation_ref,o.record->'result'->'content' AS content "
+                    "FROM pii.operations o JOIN pii.research_runs r ON r.runtime_run_ref=o.run_id "
+                    "WHERE r.owner_scope=%s AND r.run_ref=%s "
+                    "AND o.record->>'kind'='TOOL' AND o.record->>'status'='SUCCEEDED' "
+                    "AND o.record->'attribution'->>'tool'='research.inspect' "
+                    "AND o.record->'result'->'content'->>'metadata_version'='v0.1' "
+                    "ORDER BY o.operation_ref LIMIT 40",
+                    (owner_scope(principal), run_ref),
+                )
+            ).fetchall()
+            if rows:
+                await require_source_storage(
+                    cx,
+                    principal,
+                    run_ref=run_ref,
+                    source_check=self.source_storage_check,
+                    metadata_only=True,
+                )
+            # Preserve the established source-fence-before-run-lock ordering.
+            await retained_run(cx, owner_scope(principal), run_ref)
+        return {
+            row["operation_ref"]: InspectionResult.model_validate(row["content"]) for row in rows
+        }
 
     async def financial_status(self, principal: Principal, run_ref: str) -> ResearchFinancialStatus:
         """Prove settled operation identities without reading model/source content."""
@@ -315,6 +399,22 @@ class PostgresResearchSessions:
         )
 
     async def admit(self, principal: Principal, launch: ResearchLaunch) -> ResearchLaunch:
+        # This authority comes from trusted composition, never the request body.
+        try:
+            launch = ResearchLaunch.model_validate_json(launch.model_dump_json())
+        except ValueError:
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_TOKEN_CAPACITY_MISMATCH"
+            ) from None
+        if launch.token_capacity is not None:
+            if launch.token_capacity != self.token_capacity:
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_TOKEN_CAPACITY_NOT_APPROVED"
+                )
+        elif launch.start.limits != launch.program.limits:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_LIMITS_NOT_APPROVED")
+        if launch.token_capacity is not None and launch.token_capacity.expires_at <= utc_now():
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_TOKEN_CAPACITY_EXPIRED")
         if not await self.program_ready(launch.program):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_NOT_APPROVED")
         if launch.start.principal != principal:
@@ -329,10 +429,25 @@ class PostgresResearchSessions:
             )
         ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FOCUSED_SCOPE_MISMATCH")
-        await self.artifacts.admit(principal, launch.admission)
+        if launch.admission.source_binding is None:
+            await self.artifacts.admit(principal, launch.admission)
         body = launch.model_dump(mode="json")
         digest, scope = fingerprint(body), owner_scope(principal)
         async with self.database.transaction() as cx:
+            if launch.admission.source_binding is not None:
+                # Demo command and immutable launch commit atomically under the item lock.
+                admitted = await self.artifacts.admit_in_transaction(
+                    cx, principal, launch.admission
+                )
+                if admitted.admission != launch.admission:
+                    original_binding = admitted.admission.source_binding
+                    assert original_binding is not None
+                    body["admission"] = admitted.admission.model_dump(mode="json")
+                    body["start"]["input"]["source_binding"] = original_binding.model_dump(
+                        mode="json"
+                    )
+                    launch = ResearchLaunch.model_validate(body)
+                    digest = fingerprint(body)
             if launch.start.input.get("execution_key"):
                 if not (
                     await PostgresCapabilities.in_transaction(cx, fence=True)
@@ -388,22 +503,9 @@ class PostgresResearchSessions:
         self, principal: Principal, tracking_id: str, *, on_demand_only: bool = False
     ) -> ResearchLaunch | None:
         async with self.database.transaction() as cx:
-            row = await (
-                await cx.execute(
-                    "SELECT l.body FROM pii.research_launches l JOIN pii.research_runs r "
-                    "USING(owner_scope,run_ref) JOIN pii.tracking t "
-                    "ON t.owner_scope=r.owner_scope AND t.id=r.tracking_ref "
-                    "WHERE l.owner_scope=%s AND r.tracking_ref=%s AND t.removed_at IS NULL "
-                    "AND t.record->>'canonical_ref'=r.canonical_ref "
-                    "AND (t.record->>'canonical_version')::int=r.canonical_version "
-                    "AND t.record->>'edit_token'=r.edit_token "
-                    "AND r.admission->>'focused_scope_ref' IS NULL "
-                    "AND COALESCE(l.body->'start'->'input'->>'purpose','research')<>'fulfilment' "
-                    "AND (NOT %s OR l.body->'start'->'input'->>'execution_key' IS NULL) "
-                    "ORDER BY r.created_at DESC LIMIT 1",
-                    (owner_scope(principal), tracking_id, on_demand_only),
-                )
-            ).fetchone()
+            row = await latest_research_launch(
+                cx, owner_scope(principal), tracking_id, on_demand_only=on_demand_only
+            )
         return ResearchLaunch.model_validate(row["body"]) if row else None
 
     async def live_record(self, principal: Principal, run_ref: str) -> ResearchStorageRecord:
@@ -494,8 +596,15 @@ class PostgresResearchSessions:
         observation: SourceObservation,
         permit: SourcePermit,
     ) -> None:
-        if permit.observation_ref != observation.observation_ref or permit.expires_at <= utc_now():
+        if (
+            permit.observation_ref != observation.observation_ref
+            or permit.snapshot != observation.snapshot
+            or permit.expires_at <= utc_now()
+            or permit.pdf != observation.pdf
+        ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SOURCE_PERMIT_INVALID")
+        if observation.pdf is not None:
+            observation = SourceObservation.model_validate_json(observation.model_dump_json())
         if (
             not permit.source_lineage
             or len(permit.source_lineage) != len(permit.lineage_rights_refs)
@@ -612,6 +721,51 @@ class PostgresResearchSessions:
                     "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (scope + ":world",)
                 )
             row = await locked_run(cx, scope, run_ref)
+            any_quote_event = await (
+                await cx.execute(
+                    "SELECT 1 FROM pii.research_events WHERE owner_scope=%s "
+                    "AND run_ref=%s AND body->>'kind'='research.quote-reconciliation' LIMIT 1",
+                    (scope, run_ref),
+                )
+            ).fetchone()
+            if any_quote_event:
+                started = await (
+                    await cx.execute(
+                        "SELECT event_ref FROM pii.research_events WHERE owner_scope=%s "
+                        "AND run_ref=%s AND body->>'kind'='evaluation.started' "
+                        "ORDER BY sequence DESC LIMIT 1",
+                        (scope, run_ref),
+                    )
+                ).fetchone()
+                if (
+                    started is None
+                    or not started["event_ref"].endswith(":review-started")
+                    or completion.review.assessment_ref
+                    != started["event_ref"].removesuffix("-started")
+                ):
+                    raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_QUOTE_REVIEW_MISMATCH")
+            quote_event = await (
+                await cx.execute(
+                    "SELECT body FROM pii.research_events WHERE owner_scope=%s "
+                    "AND run_ref=%s AND event_ref=%s",
+                    (scope, run_ref, completion.review.assessment_ref + ":quote-reconciliation"),
+                )
+            ).fetchone()
+            quote_data = quote_event["body"].get("data", {}) if quote_event else {}
+            expected_quote_fingerprint = (
+                quote_data.get("fingerprint") if quote_data.get("version") == "v0.1" else None
+            )
+            if (
+                quote_event is not None and expected_quote_fingerprint is None
+            ) or completion.review.quote_reconciliation_fingerprint != expected_quote_fingerprint:
+                raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_QUOTE_REVIEW_MISMATCH")
+            await validate_evidence_isolation_review(
+                cx,
+                scope,
+                run_ref,
+                completion.review.assessment_ref,
+                completion.review.evidence_isolation_fingerprint,
+            )
             runtime = await (
                 await cx.execute(
                     "SELECT record FROM pii.runs WHERE run_id=%s AND owner_scope=%s",
@@ -1025,6 +1179,25 @@ class PostgresResearchSessions:
                     (fingerprint(publication), scope, run_ref),
                 )
 
+    async def recorded_event(
+        self, principal: Principal, run_ref: str, event_ref: str
+    ) -> ResearchEvent | None:
+        await self._private_access(principal, run_ref)
+        async with self.database.transaction() as cx:
+            await require_source_storage(
+                cx, principal, run_ref=run_ref, source_check=self.source_storage_check
+            )
+            await retained_run(cx, owner_scope(principal), run_ref)
+            row = await (
+                await cx.execute(
+                    "SELECT body FROM pii.research_events "
+                    "WHERE owner_scope=%s AND run_ref=%s AND event_ref=%s",
+                    (owner_scope(principal), run_ref, event_ref),
+                )
+            ).fetchone()
+        await self._private_access(principal, run_ref)
+        return ResearchEvent.model_validate(row["body"]) if row else None
+
     async def events(self, principal: Principal, run_ref: str) -> tuple[dict[str, Any], ...]:
         await self._private_access(principal, run_ref)
         async with self.database.transaction() as cx:
@@ -1047,6 +1220,7 @@ class PostgresResearchSessions:
         operation_ref: str,
         amount: float,
         request_fingerprint: str,
+        sequence: RemainingSequence | None = None,
     ) -> None:
         if amount < 0 or not isfinite(amount):
             raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_RESERVATION_INVALID")
@@ -1096,22 +1270,38 @@ class PostgresResearchSessions:
                 # Even an old reservation may predate provider dispatch. Freeze
                 # every admission; reconciliation reads do not call reserve.
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "RESEARCH_PROGRAM_TARIFF_FROZEN")
+            # Match PostgreSQL's stored float8 -> numeric normalization on replay.
             prior = await (
                 await cx.execute(
-                    "SELECT fingerprint,reserved_usd FROM pii.research_budget_operations "
+                    "SELECT fingerprint,reserved_usd,"
+                    "reserved_usd=%s::double precision::numeric AS reservation_matches "
+                    "FROM pii.research_budget_operations "
                     "WHERE program_ref=%s AND owner_scope=%s AND run_ref=%s AND operation_ref=%s",
-                    (program.program_ref, scope, run_ref, operation_ref),
+                    (amount, program.program_ref, scope, run_ref, operation_ref),
                 )
             ).fetchone()
             if prior:
-                if (
-                    prior["fingerprint"] != request_fingerprint
-                    or float(prior["reserved_usd"]) != amount
-                ):
+                if prior["fingerprint"] != request_fingerprint or not prior["reservation_matches"]:
                     raise fail(
                         ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_BUDGET_OPERATION_CONFLICT"
                     )
                 return
+            tail_cost = 0.0
+            if sequence is not None:
+                sequence = RemainingSequence.model_validate(sequence.model_dump(mode="json"))
+                check_sequence_scope(
+                    sequence,
+                    principal,
+                    launch.start.agent_run_id,
+                    launch.start.limits,
+                    launch.start.versions.model_dump(mode="json"),
+                )
+                if (
+                    sequence.operation_ref != operation_ref
+                    or sequence.funding_fingerprint != fingerprint(program.model_dump(mode="json"))
+                ):
+                    raise fail(ErrorCategory.INVALID_OPERATION, "SEQUENCE_FUNDING_MISMATCH")
+                tail_cost = sequence.tail_cost_usd
             used = await (
                 await cx.execute(
                     "SELECT coalesce(sum("
@@ -1131,7 +1321,7 @@ class PostgresResearchSessions:
             ceiling = program.approved_budget_usd - (
                 program.uat_reserve_usd if released is None else 0
             )
-            if used is None or float(used["exposure"]) + amount > ceiling:
+            if used is None or float(used["exposure"]) + amount + tail_cost > ceiling:
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "RESEARCH_PROJECT_BUDGET_LIMIT")
             await cx.execute(
                 "INSERT INTO pii.research_budget_operations(program_ref,owner_scope,run_ref,"
@@ -1158,15 +1348,15 @@ class PostgresResearchSessions:
             )
             row = await (
                 await cx.execute(
-                    "SELECT reserved_usd,actual_usd FROM pii.research_budget_operations "
+                    "SELECT reserved_usd,actual_usd,"
+                    "actual_usd=%s::double precision::numeric AS actual_matches "
+                    "FROM pii.research_budget_operations "
                     "WHERE program_ref=%s AND owner_scope=%s AND run_ref=%s "
                     "AND operation_ref=%s FOR UPDATE",
-                    (launch.program.program_ref, scope, run_ref, operation_ref),
+                    (amount, launch.program.program_ref, scope, run_ref, operation_ref),
                 )
             ).fetchone()
-            if row is None or (
-                row["actual_usd"] is not None and float(row["actual_usd"]) != amount
-            ):
+            if row is None or (row["actual_usd"] is not None and not row["actual_matches"]):
                 raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_SETTLEMENT_CONFLICT")
             await cx.execute(
                 "UPDATE pii.research_budget_operations SET actual_usd=%s "

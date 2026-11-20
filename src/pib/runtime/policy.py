@@ -3,10 +3,11 @@
 import hashlib
 import json
 import math
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from pib.runtime.models import ResourceLimits
+    from pib.runtime.models import ResourceLimits, RunSnapshot
     from pib.runtime.records import RuntimeOperationRecord
 
 from pib.core.errors import ControlError, ErrorCategory, PortError
@@ -29,6 +30,68 @@ def compatible(recorded: VersionEnvelope, deployed: VersionEnvelope) -> None:
     # v0.1: exact equality of the complete envelope. No implicit migrations.
     if recorded != deployed:
         raise fail(ErrorCategory.VERSION_INCOMPATIBLE, "VERSION_INCOMPATIBLE")
+
+
+def authority_unavailable(error: ControlError) -> bool:
+    return (
+        error.category == ErrorCategory.AUTHORIZATION_DENIED
+        and error.code == "PLATFORM_AUTHORIZATION_UNAVAILABLE"
+        and error.authorization is not None
+        and error.authorization.response_kind == "TRANSIENT"
+        and (
+            error.model_execution is None
+            or (
+                error.model_execution.phase == "BEFORE_DISPATCH"
+                and error.model_execution.operation_ref == error.operation_ref
+            )
+        )
+    )
+
+
+def deferred_authority(operation: "RuntimeOperationRecord") -> bool:
+    return bool(
+        operation.kind == "MODEL"
+        and operation.error is not None
+        and authority_unavailable(operation.error)
+        and operation.error.model_execution is not None
+        and operation.error.model_execution.phase == "BEFORE_DISPATCH"
+        and operation.error.model_execution.operation_ref == operation.operation_ref
+        and operation.error.model_execution.provider_response_ref is None
+        and operation.error.model_execution.cost_usd in {None, 0}
+        and operation.error.model_execution.input_tokens in {None, 0}
+        and operation.error.model_execution.output_tokens in {None, 0}
+        and operation.result is None
+    )
+
+
+def authority_pause(snapshot: "RunSnapshot", error: ControlError) -> "RunSnapshot | None":
+    from pib.runtime.models import DependencyWait
+
+    now = datetime.now(UTC)
+    deadline = snapshot.authority_wait_deadline or now + timedelta(seconds=300)
+    if (
+        snapshot.status not in {"CREATED", "RUNNING"}
+        or not authority_unavailable(error)
+        or snapshot.usage.authority_waits >= 3
+    ):
+        return None
+    assert error.authorization is not None
+    delay = max(
+        15 * 2**snapshot.usage.authority_waits, error.authorization.retry_after_seconds or 0
+    )
+    if now + timedelta(seconds=delay) > deadline:
+        return None
+    return snapshot.model_copy(
+        update={
+            "usage": snapshot.usage.model_copy(
+                update={"authority_waits": snapshot.usage.authority_waits + 1}
+            ),
+            "authority_wait_deadline": deadline,
+            "dependency_wait": DependencyWait(
+                reason=error, not_before=now + timedelta(seconds=delay)
+            ),
+        }
+    )
 
 
 def retryable(error: ControlError) -> bool:

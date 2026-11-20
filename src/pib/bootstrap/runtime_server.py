@@ -76,6 +76,11 @@ def product_api(
     *,
     conversation_funded: bool = False,
 ) -> ProductAPI:
+    from pib.bootstrap.execution_trace import configure_execution_trace, execution_trace_service
+
+    execution_trace = configure_execution_trace(application.database)
+    if execution_trace is not None and knowledge is not None:
+        execution_trace.restore_check = knowledge.capability.restore_fence.verify
     canonical = PostgresCanonicalIntentRepository(application.database)
     from pib.application.personalization import AuthorizedPersonalization
 
@@ -92,6 +97,7 @@ def product_api(
         application.service.authorization,
         research,
         capabilities=PostgresCapabilities(application.database),
+        demo_cadence=research is not None and research.demo_source_root is not None,
     )
     configuration = application.repository.deployed_versions
     # Presentation invalidation follows presentation-relevant model identity only.
@@ -113,13 +119,45 @@ def product_api(
             output_token_price_usd=application.output_token_price_usd,
         ),
         application.telemetry,
+        trace_service=execution_trace_service(application.database),
     )
+    from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
+
     orchestrator = ApplicationOrchestrator(
-        application.runtime, application.repository.deployed_versions
+        application.runtime,
+        application.repository.deployed_versions,
+        formation_capacity=application.model.output_capacity_policy
+        if isinstance(application.model, LocalAcceptanceBudget)
+        else None,
     )
     orchestrator.version_resolver = application.repository.version_resolver
     from pib.bootstrap.model_selection import selection_scope
 
+    async def demo_readiness() -> str | None:
+        from pib.adapters.secrets.configuration import credential_configured
+
+        selected = await PostgresOperatorProviderControls(application.database).active()
+        if not selected["enabled"] or not selected["model_id"]:
+            return "Enable the demo LLM in Administration before creating a request."
+        from pib.bootstrap.research import load_research_configuration
+
+        program = load_research_configuration(
+            Path(os.environ["PIB_RESEARCH_CONFIGURATION"])
+        ).program
+        if (selected["provider"], selected["model_id"]) != (program.model_provider, program.model):
+            return "Select the demo programme's OpenAI / gpt-6-sol LLM in Administration."
+        if not await credential_configured(selected["provider"]):
+            return "Add your own provider API key in Administration before creating a request."
+        return None
+
+    from pib.bootstrap.demo_snapshots import academic_snapshot_environment
+    from pib.bootstrap.developer_auth import LocalIdentity
+
+    workbench_tenant = (
+        f"local-demo:{authentication.instance}"
+        if isinstance(authentication, LocalIdentity) and authentication.email_mode
+        else None
+    )
     return ProductAPI(
         TrackingService(
             PostgresTrackingRepository(application.database),
@@ -128,6 +166,7 @@ def product_api(
                 presentation,
                 PostgresConversationRepository(application.database),
                 lambda conversation: PostgresMemory(application.database, conversation),
+                runtime_records=application.repository,
             ),
             presentation,
             knowledge.capability if knowledge else None,
@@ -140,7 +179,7 @@ def product_api(
             PostgresConversationHistory(application.database),
             application.service.authorization,
             dev_owners=frozenset(
-                Principal(user_id=identity.strip())
+                Principal(user_id=identity.strip(), tenant_id=workbench_tenant)
                 for identity in os.environ.get("PIB_RESEARCH_WORKBENCH_DEV_OWNERS", "").split(",")
                 if identity.strip()
             )
@@ -160,15 +199,29 @@ def product_api(
         if research and research.briefs and knowledge
         else None,
         administration=PostgresOperatorProviderControls(application.database),
+        execution_trace=execution_trace,
+        trace_service=execution_trace_service(application.database),
         capabilities=PostgresCapabilities(application.database),
         credentials=ProviderCredentials(
             configured_secret_store(), PostgresCredentialAudit(application.database)
+        ),
+        source_policy=(
+            access.service
+            if research is not None
+            and (access := getattr(research.rights, "source_policy", None)) is not None
+            else None
         ),
         request_scope=lambda: selection_scope(
             application.database,
             application.input_token_price_usd,
             application.output_token_price_usd,
         ),
+        academic_source_selection=academic_snapshot_environment(),
+        execution_readiness=demo_readiness
+        if isinstance(authentication, LocalIdentity)
+        and authentication.email_mode
+        and os.environ.get("PIB_DEV_PROVIDERS") == "live"
+        else None,
     )
 
 
@@ -300,6 +353,9 @@ class RuntimeAPI:
                     if message["type"] == "lifespan.startup":
                         try:
                             await self.application.database.open()
+                            source_policy = getattr(self.product, "source_policy", None)
+                            if source_policy is not None:
+                                await source_policy.read()
                             self.application.runtime.start_worker()
                             self.worker_initialized = True
                             task = asyncio.create_task(self.reconcile())
@@ -457,7 +513,10 @@ def main(*, local_developer: bool = False) -> None:
     validate_local_mode(dedicated=local_developer)
     if local_developer and not args.local:
         raise ValueError("Dedicated developer composition must be local")
-    base_url, region = os.environ["PIB_IAM_BASE_URL"], os.environ["AWS_REGION"]
+    demo = local_developer and os.environ.get("PIB_DEV_AUTH") == "simulated_email"
+    base_url, region = (
+        ("", "") if demo else (os.environ["PIB_IAM_BASE_URL"], os.environ["AWS_REGION"])
+    )
     from pib.adapters.postgres.database import Database
     from pib.adapters.postgres.pool import PoolSettings
     from pib.adapters.postgres.telemetry import PostgresTelemetry
@@ -476,10 +535,10 @@ def main(*, local_developer: bool = False) -> None:
     provider_name = selection["provider"]
     model = selection["model_id"] or MODELS_BY_PROVIDER[provider_name][0]
     authentication: Any
-    if local_developer and os.environ["PIB_DEV_AUTH"] == "synthetic":
+    if local_developer and os.environ["PIB_DEV_AUTH"] in {"synthetic", "simulated_email"}:
         from pib.bootstrap.developer_auth import LocalIdentity
 
-        authentication = LocalIdentity(os.environ["PIB_DEV_INSTANCE"])
+        authentication = LocalIdentity(os.environ["PIB_DEV_INSTANCE"], email_mode=demo)
     else:
         authentication = PlatformIAM(base_url, region)
     input_price = float(os.environ["PIB_INPUT_TOKEN_PRICE_USD"])
@@ -487,6 +546,14 @@ def main(*, local_developer: bool = False) -> None:
     provider: ModelPort = DatabaseControlledModel(
         PostgresOperatorProviderControls(database),
     )
+    if local_developer and os.environ.get("PIB_CLOUD_LIVE") == "1":
+        provider = DatabaseControlledModel(
+            PostgresOperatorProviderControls(database),
+            expected_provider="openai",
+            expected_model=MODELS_BY_PROVIDER["openai"][0],
+            standard_pricing=True,
+            disable_cache_writes=True,
+        )
     if args.local:
         from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
         from pib.bootstrap.conversation_budget import ConversationFinancialBinding
@@ -525,13 +592,18 @@ def main(*, local_developer: bool = False) -> None:
                 )
                 configured_capacity = load_research_configuration(
                     Path(research_path)
-                ).program.limits.output_capacity_policy
+                ).effective_limits.output_capacity_policy
                 if output_capacity_policy not in (None, configured_capacity):
                     raise ValueError("Runtime and conversation output capacities differ")
                 output_capacity_policy = configured_capacity
             except (OSError, ValueError):
                 pass  # Existing invalid research configuration remains disabled.
         budget_path = os.environ.get("PIB_LOCAL_ACCEPTANCE_LEDGER")
+        from pib.bootstrap.local_budget import load_budget_continuation
+
+        continuation = load_budget_continuation(
+            os.environ.get("PIB_LOCAL_BUDGET_CONTINUATION"), budget_path
+        )
         if feedback_configuration or personal_research or conversation_binding:
             if not budget_path:
                 raise ValueError("C5 requires an explicit inclusive persistent allowance")
@@ -541,6 +613,7 @@ def main(*, local_developer: bool = False) -> None:
                 expected_model=conversation_binding.model if conversation_binding else None,
                 standard_pricing=True,
                 disable_cache_writes=True,
+                timeout_seconds=180 if demo else 120,
             )
         if budget_path:
             provider = LocalAcceptanceBudget(
@@ -548,6 +621,7 @@ def main(*, local_developer: bool = False) -> None:
                 Path(budget_path),
                 input_price,
                 output_price,
+                continuation=continuation,
                 output_capacity_policy=output_capacity_policy,
                 lock_timeout_seconds=float(os.environ.get("PIB_MODEL_LOCK_TIMEOUT_SECONDS", "300")),
             )
@@ -562,7 +636,7 @@ def main(*, local_developer: bool = False) -> None:
                 raise ValueError(
                     "Live developer mode requires explicit governed configuration and ledger"
                 )
-            elif os.environ["PIB_DEV_AUTH"] != "platform":
+            elif os.environ["PIB_DEV_AUTH"] != "platform" and not demo:
                 from pib.bootstrap.developer_runtime import PlatformRequiredLocalModel
 
                 provider = PlatformRequiredLocalModel()
@@ -584,6 +658,18 @@ def main(*, local_developer: bool = False) -> None:
             output_token_price_usd=output_price,
             feedback_configuration=feedback_configuration,
             conversation_binding=conversation_binding,
+            learning_limits=ResourceLimits(
+                max_steps=10,
+                max_model_calls=4,
+                max_tool_calls=0,
+                max_attempts=1,
+                max_output_tokens=4096,
+                max_total_tokens=250000,
+                max_cost_usd=1,
+                operation_timeout_seconds=180,
+            )
+            if demo
+            else None,
             privacy=knowledge_configuration.privacy,
             sanitizer=knowledge_configuration.sanitizer,
             restore_fence=knowledge_configuration.restore_fence,
@@ -616,11 +702,26 @@ def main(*, local_developer: bool = False) -> None:
     # psycopg's async Windows transport needs SelectorEventLoop. Uvicorn accepts
     # a factory; run its server in the same explicitly selected loop.
     surface: Any = api
-    if local_developer and os.environ["PIB_DEV_AUTH"] == "synthetic":
+    if browser_origin := os.environ.get("PIB_BROWSER_ORIGIN"):
+        if not isinstance(authentication, PlatformIAM):
+            raise ValueError("Browser sessions require real Platform IAM")
+        from pib.api.browser_session import BrowserSession
+
+        surface = BrowserSession(surface, origin=browser_origin, iam_base_url=base_url)
+    if local_developer and os.environ["PIB_DEV_AUTH"] in {"synthetic", "simulated_email"}:
         from pib.bootstrap.developer_auth import LocalLogin
 
-        surface = LocalLogin(api, authentication)
-    config = uvicorn.Config(surface, host=args.host, port=args.port, access_log=False, loop="none")
+        surface = LocalLogin(
+            api, authentication, cloud_origin=os.environ.get("PIB_ACADEMIC_CLOUD_ORIGIN")
+        )
+    config = uvicorn.Config(
+        surface,
+        host=args.host,
+        port=args.port,
+        access_log=False,
+        loop="none",
+        forwarded_allow_ips=os.environ.get("PIB_ACADEMIC_CLOUD_PROXY"),
+    )
     with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
         runner.run(uvicorn.Server(config).serve())
 

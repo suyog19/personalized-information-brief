@@ -1,5 +1,23 @@
 # Quality Engineering traceability MVP v0.1
 
+19 November PR #248 refreshes current digests for the Research review and its
+runtime test module. The change adds quotation delivery validation and a fixture
+entry point. Existing selectors, criteria, acceptance states and historical
+receipts stay in place.
+
+18 November PR #222: [current-reference reconciliation](pr222-registry-reconciliation-v0.1.json)
+refreshes four current test mappings after the accepted Research instruction-version
+update. Golden request fingerprints, selectors, criteria, acceptance states and
+historical receipts remain unchanged; only current static reports are regenerated.
+
+14 November PR #186: [current fixture-reference reconciliation](pr186-registry-reconciliation-v0.1.json)
+updates one current focused-investigation test digest after correcting its synthetic
+model-local proposal ID. Only current static coverage reports are regenerated;
+historical receipts/hashes, selectors, assertions, roles, coverage and acceptance
+states remain unchanged. No integrity rule is weakened or semantic pass inferred.
+
+6 November PIB #145: [reviewed current-reference reconciliation](pib145-registry-reconciliation-v0.1.json) updates the current RES-05 source and component-test digests for PR #154. Historical receipts, original hashes, selectors, statuses and acceptance remain unchanged.
+
 24 October Epic #117 continuation: [manual registry reconciliation](epic117-registry-reconciliation-v0.1.json)
 updates twelve current whole-file references across four reviewed source/test files.
 Only current static coverage reports are regenerated. Historical evidence, RES-05

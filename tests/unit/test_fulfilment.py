@@ -6,7 +6,10 @@ import pytest
 from pydantic import ValidationError
 
 from pib.core.fulfilment import (
+    DEMO_FULFILMENT_CAPABILITY_VERSION,
+    DEMO_MIN_INTERVAL_MINUTES,
     AcceptedFulfilmentPlan,
+    DemoRecurrence,
     FulfilmentProposal,
     Recurrence,
     fulfilment_capabilities,
@@ -129,6 +132,37 @@ def test_interval_origin_expiry_and_stable_identity():
     assert occurrence_ref("s1", start) != occurrence_ref("s2", start)
 
 
+def test_demo_interval_has_its_own_minimum_and_catalogue():
+    start = datetime(2026, 10, 15, tzinfo=UTC)
+    hourly = recurrence(
+        kind="INTERVAL",
+        interval_minutes=60,
+        local_hour=None,
+        local_minute=None,
+        weekdays=[],
+        starts_at=start,
+        expires_at=start + timedelta(hours=1),
+    )
+    payload = hourly.model_dump()
+    demo = DemoRecurrence.model_validate({**payload, "interval_minutes": DEMO_MIN_INTERVAL_MINUTES})
+    assert demo.next_after(start, inclusive=True) == start
+    assert demo.next_after(start) == start + timedelta(minutes=DEMO_MIN_INTERVAL_MINUTES)
+    with pytest.raises(ValidationError):
+        Recurrence.model_validate(demo.model_dump())
+    with pytest.raises(ValidationError):
+        DemoRecurrence.model_validate(
+            {**payload, "interval_minutes": DEMO_MIN_INTERVAL_MINUTES - 1}
+        )
+    catalogue = fulfilment_capabilities(brief_composition=True, demo_cadence=True)
+    assert catalogue.version == DEMO_FULFILMENT_CAPABILITY_VERSION
+    assert catalogue.schedules[0].startswith(f"Elapsed intervals of {DEMO_MIN_INTERVAL_MINUTES} ")
+    assert (
+        fulfilment_capabilities(brief_composition=True)
+        .schedules[0]
+        .startswith("Elapsed intervals of 60 ")
+    )
+
+
 @pytest.mark.parametrize(
     "changes",
     [
@@ -188,7 +222,7 @@ def test_historical_evidence_is_not_promoted_to_current_observations():
         remaining_actions=0,
         observed_at=publication.outcome.evaluated_at,
     )
-    with pytest.raises(ValueError, match="foreign citation evidence"):
+    with pytest.raises(ValueError, match="proposal contains unauthorized evidence references"):
         run(
             ResearchAgent(model=Model(publication.model_dump(mode="json"))).propose(
                 current, operation_ref="current-proposal"

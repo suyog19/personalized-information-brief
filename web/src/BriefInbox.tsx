@@ -12,6 +12,8 @@ export type BriefHeader = {
 type Block = { text: string; finding_refs: string[] }
 export type FinalBrief = BriefHeader & {
   feedback_available?: boolean
+  quotations?: { finding_ref: string; observation_ref: string; text: string;
+    work_title: string; author: string | null; is_code: boolean }[]
   attention?: { importance: string; urgency: string; priority: string; rationale: string; personalization_influence: string } | null
   content: {
     title: string; summary: Block; explanation: Block[]
@@ -19,7 +21,7 @@ export type FinalBrief = BriefHeader & {
     uncertainties: string[]; limitations: string[]; unresolved_requirements: string[]
   }
   sources: {
-    observation_ref: string; source_url: string; source_title?: string | null; retrieved_at: string
+    snapshot?: { kind: string; release_sha256: string }; observation_ref: string; source_url: string; source_title?: string | null; retrieved_at: string
     attribution_notice?: string | null; license_url?: string | null; source_mapping_url?: string | null
   }[]
 }
@@ -34,7 +36,7 @@ export function BriefContent({ brief }: { brief: FinalBrief }) {
       const source = brief.sources.find(item => item.observation_ref === ref)
       const url = source && safeSourceUrl(source.source_url)
       return <li key={ref}>{source && url ? <a href={url} target="_blank" rel="noopener noreferrer">
-        {source.source_title || new URL(url).hostname}</a> : 'Source unavailable'}</li>
+        {source.source_title || new URL(url).hostname}</a> : source?.snapshot ? `${source.source_title || 'Snapshot'} (local ${source.snapshot.kind} replay)` : 'Source unavailable'}</li>
     })}</ul>
   }
   function block(value: Block) {
@@ -52,18 +54,29 @@ export function BriefContent({ brief }: { brief: FinalBrief }) {
       <p className="utterance">{brief.attention.personalization_influence}</p>
       <p className="utterance">{brief.attention.urgency}</p>
     </details>}
-    {block(brief.content.summary)}
-    {!!brief.content.findings.length && <section aria-label="What we found"><h4>What we found</h4>
-      <ol className="research-findings">{brief.content.findings.map(item => <li key={item.finding_ref}>
-        <p className="utterance">{item.text}</p>{citations(item.citation_observation_refs)}
-      </li>)}</ol></section>}
-    {!!brief.content.explanation.length && <section aria-label="More context"><h4>More context</h4>
-      {brief.content.explanation.map((item, index) => <div key={index}>{block(item)}</div>)}</section>}
+    <section aria-label="At a glance" className="brief-opening"><h4>At a glance</h4>
+      {block(brief.content.summary)}</section>
     {([
-      ['What remains uncertain', brief.content.uncertainties], ['Limitations', brief.content.limitations],
+      ['What remains uncertain', brief.content.uncertainties],
       ['Questions still unanswered', brief.content.unresolved_requirements],
     ] as const).map(([title, values]) => !!values.length && <section key={title}><h4>{title}</h4>
       <ul>{values.map((text, index) => <li key={index} className="utterance">{text}</li>)}</ul></section>)}
+    {!!brief.content.findings.length && <section aria-label="What we found"><h4>What we found</h4>
+      <ol className="research-findings">{brief.content.findings.map(item => <li key={item.finding_ref}>
+        <p className="utterance">{item.text}</p>
+        {brief.quotations?.filter(quote => quote.finding_ref === item.finding_ref).map((quote, index) =>
+          <figure key={`${quote.observation_ref}-${index}`}>
+            {quote.is_code ? <pre className="utterance"><code>{quote.text}</code></pre> :
+              <blockquote className="utterance">{quote.text}</blockquote>}
+            <figcaption>{quote.work_title}{quote.author ? ` by ${quote.author}` : ''}
+              {citations([quote.observation_ref])}</figcaption>
+          </figure>)}
+        {citations(item.citation_observation_refs)}
+      </li>)}</ol></section>}
+    {!!brief.content.explanation.length && <section aria-label="More context"><h4>More context</h4>
+      {brief.content.explanation.map((item, index) => <div key={index}>{block(item)}</div>)}</section>}
+    {!!brief.content.limitations.length && <section><h4>Limitations</h4>
+      <ul>{brief.content.limitations.map((text, index) => <li key={index} className="utterance">{text}</li>)}</ul></section>}
     <p className="note">Evidence checked through {new Date(brief.evidence_cutoff).toLocaleString()}.</p>
     {!!brief.sources.length && <section aria-label="Brief sources"><h4>Sources</h4>
       <ul className="research-sources">{brief.sources.map(source => {
@@ -71,11 +84,11 @@ export function BriefContent({ brief }: { brief: FinalBrief }) {
         const license = source.license_url && safeSourceUrl(source.license_url)
         const mapping = source.source_mapping_url && safeSourceUrl(source.source_mapping_url)
         return <li key={source.observation_ref}>{url ? <a href={url} target="_blank" rel="noopener noreferrer">
-          {source.source_title || new URL(url).hostname}</a> : 'Source unavailable'}
+          {source.source_title || new URL(url).hostname}</a> : source?.snapshot ? `${source.source_title || 'Snapshot'} (local ${source.snapshot.kind} replay)` : 'Source unavailable'}
           <small> Checked {new Date(source.retrieved_at).toLocaleString()}</small>
           {source.attribution_notice && <small className="utterance">{source.attribution_notice}</small>}
           {license && <small><a href={license} target="_blank" rel="noopener noreferrer">Source licence</a></small>}
-          {mapping && <small><a href={mapping} target="_blank" rel="noopener noreferrer">Original source</a></small>}
+          {mapping && <small>{source.snapshot ? `Original source (attribution only): ${mapping}` : <a href={mapping} target="_blank" rel="noopener noreferrer">Original source</a>}</small>}
         </li>
       })}</ul></section>}
   </article>
@@ -136,7 +149,7 @@ export function BriefInbox({ token, id, refreshKey, onExpired }: {
     } catch (cause) { if (!controller.signal.aborted) failure(cause) }
     finally { if (!controller.signal.aborted) setLoadingMore(false) }
   }
-  return <section id="brief-inbox" aria-labelledby="brief-inbox-heading" className="brief-inbox">
+  return <section id="brief-inbox" tabIndex={-1} aria-labelledby="brief-inbox-heading" className="brief-inbox">
     <h2 id="brief-inbox-heading">Your briefs</h2>
     {error ? <><p role="alert">{error}</p><button className="quiet" onClick={() => setReload(value => value + 1)}>Refresh briefs</button></> :
       !page ? <p role="status">Loading briefs…</p> : <>

@@ -11,6 +11,63 @@ from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 HASH = "b5f724f5c57ffa78045587476567e775d0c1c8855ce7f454eb051102a1e30a56"
 
 
+@pytest.mark.parametrize("baseline", ["", ":gap-baseline"])
+def test_original_review_event_masks_only_complete_application_issued_reference(baseline):
+    identity = "res_abcdef4111111111111111abcdefabcd:research-action:3" + baseline + ":review"
+    assert contains_obvious_secret_or_payment_data(identity)
+    body = {"original_review_ref": identity}
+    assert not contains_research_secret_or_payment_data(body)
+    assert mask_research_opaque_identities(body) == {"original_review_ref": "opaque-identity"}
+    for malformed in (
+        "4111111111111111",
+        "api_key=secret",
+        "password=secret",
+        "Card " + identity,
+        identity + " extra prose",
+        identity[:-1],
+        "https://example.test/" + identity,
+        identity.replace(":3", ":4111111111111111"),
+    ):
+        assert contains_research_secret_or_payment_data({"original_review_ref": malformed})
+    for field in ("summary", "query", "excerpt", "unknown"):
+        assert contains_research_secret_or_payment_data({field: identity})
+
+
+def test_meaning_digest_field_alone_never_grants_privacy_exemption():
+    from pib.core.communication_meaning import CommunicationMeaning
+    from pib.core.final_brief import fingerprint
+    from tests.meaning_digest_support import cardlike_meaning_digest
+
+    meaning = cardlike_meaning_digest(
+        CommunicationMeaning(
+            need_ref="synthetic-need",
+            status="READY",
+            statements=(
+                {
+                    "finding_ref": "finding:1",
+                    "meaning": "Synthetic result.",
+                    "essential_qualifications": (),
+                    "assessment_refs": ("assessment:1",),
+                },
+            ),
+            essential_qualifications=(),
+            unresolved_requirements=(),
+            basis_refs=("outcome:1",),
+        )
+    )
+    digest = fingerprint(meaning.model_dump(mode="json"))
+    assert not contains_research_secret_or_payment_data(meaning.model_dump(mode="json"))
+    for field in ("meaning_fingerprint", "summary", "unknown"):
+        for value in (
+            digest,
+            digest + "x",
+            "Digest " + digest,
+            "4111 1111 1111 1111",
+            "api_key=secret",
+        ):
+            assert contains_research_secret_or_payment_data({field: value})
+
+
 @pytest.mark.parametrize("identity", ["obs_" + HASH[:32], "source:" + HASH])
 def test_competing_observations_accept_only_whole_generated_references(identity):
     assert contains_obvious_secret_or_payment_data(identity)

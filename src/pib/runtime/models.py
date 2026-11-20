@@ -1,7 +1,7 @@
 from enum import StrEnum
 from typing import Self
 
-from pydantic import Field, JsonValue, model_validator
+from pydantic import AwareDatetime, Field, JsonValue, model_validator
 
 from pib.core.errors import ControlError
 from pib.core.types import (
@@ -42,6 +42,7 @@ class ResourceLimits(Contract):
 
 
 class ResourceUsage(Contract):
+    authority_waits: NonNegativeInt = 0
     steps: NonNegativeInt = 0
     model_calls: NonNegativeInt = 0
     tool_calls: NonNegativeInt = 0
@@ -136,7 +137,17 @@ class CancelRequest(RunRequest):
     expected_revision: NonNegativeInt
 
 
+class DependencyWait(Contract):
+    reason: ControlError
+    not_before: AwareDatetime
+    resume_condition: str = "Fresh authorization must succeed before execution continues."
+
+
 class RunSnapshot(Contract):
+    authority_wait_deadline: AwareDatetime | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    dependency_wait: DependencyWait | None = Field(default=None, exclude_if=lambda v: v is None)
     agent_run_id: AgentRunId
     status: RunStatus
     revision: NonNegativeInt
@@ -148,6 +159,11 @@ class RunSnapshot(Contract):
 
     @model_validator(mode="after")
     def coherent_status(self) -> Self:
+        if self.dependency_wait is not None and self.status not in {
+            RunStatus.CREATED,
+            RunStatus.RUNNING,
+        }:
+            raise ValueError("dependency wait belongs to an active run")
         if (self.status == RunStatus.WAITING_FOR_USER) != (self.pending_input is not None):
             raise ValueError("pending input must exist only while waiting")
         if self.error is not None and self.status != RunStatus.FAILED:

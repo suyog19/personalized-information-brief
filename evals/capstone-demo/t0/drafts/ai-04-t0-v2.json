@@ -1,0 +1,23 @@
+{
+  "allow_display": true,
+  "allow_model_processing": true,
+  "asset_sha256": "34352b5d8aaa2a4cd55147d0a7768d6d3448c0cbf8ed5c81cb9d0b1c3d2d746a",
+  "attribution": "GitHub Docs contributors. Application card: GitHub Copilot Agents. https://docs.github.com/en/copilot/responsible-use/agents . CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . PIB attributed extract, sections 6–7 and 9–10; other sections omitted; no endorsement.",
+  "captured_at": "2026-11-15T12:25:12.356514Z",
+  "content_type": "text/plain",
+  "date_note": "Pinned GitHub Docs file revision 8e7396e5e2e02bac9caba10c8d944f938bcd9b52 at 2026-10-28T15:36:59Z; first path commit 2026-06-04 is not asserted as initial web publication. Actual capture 2026-11-15T12:25:12.356514+00:00. Initial frozen baseline; no artificial clock or 2025 publication cutoff.",
+  "document_id": "ai-04",
+  "effective_at": null,
+  "expires_at": "2027-12-31T23:59:59Z",
+  "kind": "authorized_excerpt",
+  "original_url": "https://docs.github.com/en/copilot/responsible-use/agents",
+  "published_at": "2026-10-28T15:36:59Z",
+  "publisher": "GitHub Docs contributors",
+  "rights_basis": "CC BY 4.0 permits factual/text copying, retention, inference processing and attributed display under its terms; preserve notices and changes, no endorsement. Local replay expiry is a retention bound, not licence expiry.",
+  "size_bytes": 48372,
+  "status": "eligible",
+  "supersedes": null,
+  "tags": [],
+  "title": "GitHub Copilot Agents — Performance, limitations and safety controls",
+  "version_id": "ai-04-t0-v2"
+}

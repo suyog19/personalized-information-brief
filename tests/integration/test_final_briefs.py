@@ -28,6 +28,84 @@ pytestmark = pytest.mark.skipif(
 )
 
 
+def test_bound_rights_feedback_digest_preserves_withholding_and_strict_privacy():
+    from pib.core.final_brief import composition_input
+    from pib.memory.source_passages import rights_feedback
+    from tests.unit.test_research_privacy import HASH
+
+    async def exercise():
+        values, sessions, intent, completion, _, repository = await prepared(display=False)
+        db, owner, _, _, record, admission, _, source, _ = values
+        ref = "finding:" + HASH
+        proposal = completion.proposal
+        proposal = proposal.model_copy(
+            update={
+                "outcome": proposal.outcome.model_copy(
+                    update={
+                        "findings": tuple(
+                            f.model_copy(update={"finding_ref": ref})
+                            for f in proposal.outcome.findings
+                        )
+                    }
+                ),
+                "briefing": proposal.briefing.model_copy(
+                    update={
+                        "findings": tuple(
+                            f.model_copy(update={"finding_ref": ref})
+                            for f in proposal.briefing.findings
+                        )
+                    }
+                ),
+            }
+        )
+        completion = completion_fixture(intent, proposal, source)
+        input = composition_input(intent, completion, (source,))
+        content = FinalBriefContent(
+            title="Owned synthetic result",
+            summary={"text": "Supported finding.", "finding_refs": (ref,)},
+            findings=tuple(
+                finding.model_copy(update={"text": source.excerpt})
+                for finding in proposal.briefing.findings
+            ),
+        )
+        reason = rights_feedback(content, (source.excerpt,))
+        assert reason is not None
+        reviewed = accepted(input, content)
+        attempt = reviewed.attempts[0].model_copy(update={"withholding_reason": reason})
+        composition = reviewed.model_copy(
+            update={
+                "attempts": (attempt,),
+                "disposition": "WITHHELD",
+                "application_veto": "source-passage-release-v0.1",
+            }
+        )
+        for bad_reason in (
+            "Altered " + reason,
+            reason + " Card 4111 1111 1111 1111",
+            reason + " password=secret",
+        ):
+            changed = composition.model_copy(
+                update={
+                    "attempts": (attempt.model_copy(update={"withholding_reason": bad_reason}),)
+                }
+            )
+            with pytest.raises(PortError, match="BRIEF_PRIVACY_DENIED"):
+                await sessions.finish(owner, admission.run_ref, intent, completion, changed)
+        await sessions.finish(owner, admission.run_ref, intent, completion, composition)
+        await sessions.finish(owner, admission.run_ref, intent, completion, composition)
+        assert not await repository.list(owner, record.id)
+        async with db.transaction() as cx:
+            stored = await (
+                await cx.execute(
+                    "SELECT body FROM pii.brief_compositions WHERE owner_scope=%s AND run_ref=%s",
+                    (owner_scope(owner), admission.run_ref),
+                )
+            ).fetchone()
+        assert stored["body"] == composition.model_dump(mode="json")
+
+    run(exercise())
+
+
 async def prepared(lifetime=None, *, public_research=False, display=True):
     values, sessions, launch, intent, permit = await integrated_fixture(enable_composition=True)
     db, owner, tracking, orchestrator, record, admission, _, source, proposal = values

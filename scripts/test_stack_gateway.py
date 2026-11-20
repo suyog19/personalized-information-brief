@@ -49,6 +49,7 @@ class Gateway(BaseHTTPRequestHandler):
 
     do_GET = forward
     do_POST = forward
+    do_PUT = forward
     do_PATCH = forward
     do_DELETE = forward
 

@@ -5,6 +5,8 @@ from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager, AsyncExitStack
 from dataclasses import asdict
 from typing import Any, Protocol, TypeVar
+from urllib.parse import parse_qs
+from uuid import uuid4
 
 from pydantic import ValidationError
 
@@ -42,14 +44,23 @@ from pib.application.services.conversations import (
 )
 from pib.application.services.research import ResearchApplicationService
 from pib.application.services.tracking import TrackingService
+from pib.application.source_policy import SourcePolicyService
 from pib.application.workbench import ResearchWorkbench
 from pib.core.attention import AttentionFeedback
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import Contract
 from pib.identity.models import Principal
 from pib.memory.user_knowledge import KnowledgeConflict, KnowledgeDenied
+from pib.model.execution_trace import (
+    ExecutionTraceService,
+    Invocation,
+    flush_trace,
+    invocation_context,
+    prepare_trace,
+)
 from pib.persistence.research_execution import utc_now
 from pib.runtime.policy import fingerprint
+from pib.tools.source_policy import PolicyConflict, SourcePolicy
 
 Message = dict[str, Any]
 Receive = Callable[[], Awaitable[Message]]
@@ -69,6 +80,18 @@ class Authentication(Protocol):
 
 
 ERRORS = {
+    "SNAPSHOT_UNAVAILABLE": (
+        503,
+        "The approved local snapshot library is unavailable or ineligible.",
+    ),
+    "PROVIDER_CONFIGURATION_REQUIRED": (
+        503,
+        "Configure an enabled LLM and your own provider credential in Administration.",
+    ),
+    "KNOWLEDGE_PRIVACY_DENIED": (
+        422,
+        "This information was not admitted by the privacy review. No knowledge was saved.",
+    ),
     "CREDENTIAL_CHANGE_UNCONFIRMED": (
         503,
         "Credential change unconfirmed. Refresh status before retrying.",
@@ -95,7 +118,17 @@ class ProductAPI:
         credentials: ProviderCredentials | None = None,
         capabilities: CapabilityAdministration | None = None,
         request_scope: Callable[[], AbstractAsyncContextManager[None]] | None = None,
+        execution_trace: Any = None,
+        trace_service: ExecutionTraceService | None = None,
+        source_policy: SourcePolicyService | None = None,
+        execution_readiness: Callable[[], Awaitable[str | None]] | None = None,
+        academic_source_selection: bool = False,
     ) -> None:
+        self.trace_service = trace_service
+        self.execution_readiness = execution_readiness
+        self.academic_source_selection = academic_source_selection
+        self.source_policy = source_policy
+        self.execution_trace = execution_trace
         self.capabilities = capabilities
         self.administration = administration
         self.credentials = credentials
@@ -132,6 +165,7 @@ class ProductAPI:
         selection_scope = AsyncExitStack()
         status = 200
         response_headers = []
+        trace_context_owned = False
         view: TrackingView | TrackingList | None
         try:
             headers = dict(scope.get("headers", []))
@@ -148,11 +182,74 @@ class ProductAPI:
                     raise ProductError("UNAVAILABLE") from None
                 raise ProductError("NOT_AUTHENTICATED") from None
             method, path = scope["method"], scope["path"]
+            if self.trace_service is not None and not path.startswith("/api/v1/admin/"):
+                selection_scope.enter_context(
+                    invocation_context(
+                        Invocation(
+                            principal,
+                            "application:" + uuid4().hex,
+                            "",
+                            "application-request",
+                            "application",
+                            "application",
+                            recorder=self.trace_service,
+                            execution_kind="APPLICATION",
+                            defer_io=True,
+                        )
+                    )
+                )
+                trace_context_owned = True
+                await prepare_trace()
             if self.request_scope is not None and not path.startswith("/api/v1/admin/"):
                 await selection_scope.enter_async_context(self.request_scope())
             if path.startswith("/api/v1/admin/"):
                 if self.administration is None or not is_admin(principal):
                     raise ProductError("NOT_FOUND")
+                if path.startswith("/api/v1/admin/llm-traces"):
+                    if self.execution_trace is None:
+                        raise ProductError("NOT_FOUND")
+                    if path == "/api/v1/admin/llm-traces/settings":
+                        if scope.get("query_string", b""):
+                            raise ProductError("INVALID_REQUEST")
+                        if method not in {"GET", "PATCH"}:
+                            raise ProductError("NOT_FOUND")
+                        if (
+                            method == "PATCH"
+                            and headers.get(b"content-type", b"").split(b";", 1)[0]
+                            != b"application/json"
+                        ):
+                            raise ProductError("INVALID_REQUEST")
+                        patch = await self.body(receive) if method == "PATCH" else None
+                        result = await self.execution_trace.settings(principal, patch)
+                    elif path == "/api/v1/admin/llm-traces" and method == "GET":
+                        try:
+                            if len(scope.get("query_string", b"")) > 16384:
+                                raise ProductError("INVALID_REQUEST")
+                            query = parse_qs(
+                                scope.get("query_string", b"").decode("ascii"),
+                                strict_parsing=True,
+                                max_num_fields=6,
+                            )
+                        except (ValueError, UnicodeError):
+                            raise ProductError("INVALID_REQUEST") from None
+                        if any(len(values) != 1 for values in query.values()):
+                            raise ProductError("INVALID_REQUEST")
+                        result = await self.execution_trace.index(
+                            principal, {k: v[0] for k, v in query.items()}
+                        )
+                        if self.trace_service is not None:
+                            result["capture_failure_count"] = self.trace_service.capture_failures
+                    else:
+                        match = re.fullmatch(
+                            r"/api/v1/admin/llm-traces/artifacts/([0-9]{1,19})", path
+                        )
+                        if not match or method != "GET":
+                            raise ProductError("NOT_FOUND")
+                        if scope.get("query_string", b"") or not 0 < int(match[1]) < 2**63:
+                            raise ProductError("INVALID_REQUEST")
+                        result = await self.execution_trace.artifact(principal, int(match[1]))
+                    await self.reply(send, 200, result)
+                    return
                 if scope.get("query_string", b""):
                     raise ProductError("INVALID_REQUEST")
                 if path == "/api/v1/admin/capabilities":
@@ -172,6 +269,27 @@ class ProductAPI:
                     else:
                         raise ProductError("NOT_FOUND")
                     await self.reply(send, 200, settings.model_dump(mode="json"))
+                    return
+                if path in {"/api/v1/admin/source-policy", "/api/v1/admin/source-policy/stage"}:
+                    if self.source_policy is None:
+                        raise ProductError("UNAVAILABLE")
+                    self.source_policy.authorize(principal)
+                    if path.endswith("/stage") and method == "POST":
+                        if (
+                            headers.get(b"content-type", b"").split(b";", 1)[0]
+                            != b"application/json"
+                        ):
+                            raise ProductError("INVALID_REQUEST")
+                        digest = await self.source_policy.stage(
+                            principal, parse(SourcePolicy, await self.body(receive))
+                        )
+                        result = {"staged_digest": digest}
+                    elif path == "/api/v1/admin/source-policy" and method == "GET":
+                        state = await self.source_policy.read()
+                        result = {"state": state.model_dump(mode="json") if state else None}
+                    else:
+                        raise ProductError("NOT_FOUND")
+                    await self.reply(send, 200, result)
                     return
                 credential_route = re.fullmatch(
                     r"/api/v1/admin/providers/([a-z][a-z0-9_]{0,63})/credential", path
@@ -314,8 +432,18 @@ class ProductAPI:
                     {
                         "research_workbench": allowed,
                         **(
+                            {"execution_issue": await self.execution_readiness()}
+                            if self.execution_readiness is not None
+                            else {}
+                        ),
+                        **(
                             {"provider_administration": True}
                             if self.administration is not None and is_admin(principal)
+                            else {}
+                        ),
+                        **(
+                            {"llm_execution_trace": True}
+                            if self.execution_trace is not None and is_admin(principal)
                             else {}
                         ),
                     },
@@ -361,8 +489,6 @@ class ProductAPI:
                     raise ProductError("INVALID_REQUEST")
                 if self.research is None or self.research.briefs is None:
                     raise ProductError("UNAVAILABLE")
-                from urllib.parse import parse_qs
-
                 try:
                     raw_query = scope.get("query_string", b"")
                     if len(raw_query) > 1024:
@@ -455,7 +581,19 @@ class ProductAPI:
                 if self.research is None:
                     await self.service.owned(principal, identity)
                     if method == "GET" and run_ref is None:
-                        await self.reply(send, 200, {"available": False, "run": None})
+                        await self.reply(
+                            send,
+                            200,
+                            {
+                                "available": False,
+                                "run": None,
+                                **(
+                                    {"source_selection": True}
+                                    if self.academic_source_selection
+                                    else {}
+                                ),
+                            },
+                        )
                         return
                     raise ProductError("UNAVAILABLE")
                 if method == "GET" and run_ref is None:
@@ -467,20 +605,52 @@ class ProductAPI:
                         raise ProductError("INVALID_REQUEST")
                     command_body = await self.body(receive)
                     rerun_of = command_body.get("rerun_of")
-                    if command_body != {} and (
+                    source_command = "source_mode" in command_body
+                    if source_command and (
                         run_ref is not None
-                        or set(command_body) != {"rerun_of"}
-                        or not isinstance(rerun_of, str)
-                        or not re.fullmatch(r"res_[a-f0-9]{32}", rerun_of)
+                        or getattr(self.research, "demo_source_root", None) is None
+                        or set(command_body) != {"source_mode", "previous_run"}
+                        or not isinstance(command_body["source_mode"], str)
+                        or command_body["source_mode"] not in {"LIVE", "SNAPSHOT"}
+                        or command_body["previous_run"] is not None
+                        and (
+                            not isinstance(command_body["previous_run"], str)
+                            or not re.fullmatch(r"res_[a-f0-9]{32}", command_body["previous_run"])
+                        )
+                    ):
+                        raise ProductError("INVALID_REQUEST")
+                    if (
+                        not source_command
+                        and command_body != {}
+                        and (
+                            run_ref is not None
+                            or set(command_body) != {"rerun_of"}
+                            or not isinstance(rerun_of, str)
+                            or not re.fullmatch(r"res_[a-f0-9]{32}", rerun_of)
+                        )
                     ):
                         raise ProductError("INVALID_REQUEST")
                     if run_ref is None:
+                        if (
+                            self.execution_readiness is not None
+                            and await self.execution_readiness()
+                        ):
+                            raise ProductError("PROVIDER_CONFIGURATION_REQUIRED")
                         token = headers.get(b"if-match", b"").decode("ascii", errors="ignore")
                         if not re.fullmatch(r'"[a-f0-9]{32}"', token):
                             raise ProductError("INVALID_REQUEST")
-                        research_result = await self.research.start(
-                            principal, identity, token[1:-1], rerun_of
-                        )
+                        if source_command:
+                            research_result = await self.research.start(
+                                principal,
+                                identity,
+                                token[1:-1],
+                                source_mode=command_body["source_mode"],
+                                previous_run=command_body["previous_run"],
+                            )
+                        else:
+                            research_result = await self.research.start(
+                                principal, identity, token[1:-1], rerun_of
+                            )
                     else:
                         research_result = await self.research.cancel(principal, identity, run_ref)
                     status = 202
@@ -498,6 +668,8 @@ class ProductAPI:
                 await self.reply(send, status, result)
                 return
             if method == "POST" and path == "/api/v1/tracking":
+                if self.execution_readiness is not None and await self.execution_readiness():
+                    raise ProductError("PROVIDER_CONFIGURATION_REQUIRED")
                 view = await self.service.create(
                     principal, parse(CreateTracking, await self.body(receive))
                 )
@@ -530,7 +702,7 @@ class ProductAPI:
             else:
                 raise ProductError("NOT_FOUND")
             result = view.model_dump(mode="json", exclude_none=True) if view else {}
-        except KnowledgeConflict:
+        except (KnowledgeConflict, PolicyConflict):
             status, message = ERRORS["CONFLICT"]
             result = {"error": {"code": "CONFLICT", "message": message}}
         except KnowledgeDenied:
@@ -552,7 +724,11 @@ class ProductAPI:
             status, message = ERRORS["UNAVAILABLE"]
             result = {"error": {"code": "UNAVAILABLE", "message": message}}
         finally:
-            await selection_scope.aclose()
+            try:
+                if trace_context_owned:
+                    await flush_trace()
+            finally:
+                await selection_scope.aclose()
         await send(
             {
                 "type": "http.response.start",
@@ -612,7 +788,19 @@ class ProductAPI:
                 idempotency_key=controls.idempotency_key,
             )
         elif path == "/api/v1/knowledge/corrections":
-            return await product.correct(principal, parse(CorrectionMutation, value)), 202
+            if self.execution_readiness is not None and await self.execution_readiness():
+                raise ProductError("PROVIDER_CONFIGURATION_REQUIRED")
+            try:
+                return await product.correct(principal, parse(CorrectionMutation, value)), 202
+            except PortError as error:
+                # Only this pre-write, authenticated correction admission veto is
+                # safe to explain. Other authorization denials remain opaque.
+                if (
+                    error.error.category == ErrorCategory.AUTHORIZATION_DENIED
+                    and error.error.code == "CORRECTION_PRIVACY_DENIED"
+                ):
+                    raise ProductError("KNOWLEDGE_PRIVACY_DENIED") from None
+                raise
         elif path == "/api/v1/knowledge/delete":
             delete = parse(DeleteMutation, value)
             result = await product.capability.delete(

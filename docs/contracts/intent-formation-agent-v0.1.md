@@ -671,3 +671,17 @@ This contract does not define:
 - preservation of the current #1 component pipeline or component topology.
 
 The contract preserves Responsibility #1 capabilities, not today's implementation shape.
+
+## Implementation attribution: bounded recovery (#237)
+
+New `semantic-v0.14` / prompt `v0.13` admissions implement the existing resumed
+clarification authority rule with a versioned common instruction projection.
+Bounded application feedback returns eligible representation defects to Agent #1;
+every amended proposal requires a fresh revision and Fidelity. Canonical validation
+does not rewrite meaning or grant repair for denied evidence. Terminal controls,
+unknown accounting and original resource limits remain authoritative. Explicit
+legacy instruction/operation handling remains available under Runtime's existing
+version compatibility policy. The [implementation and verification matrix](../implementation/issue-237-intent-recovery.md)
+defines the two-round ceiling, checkpoints and additive product projection. This
+records implementation of the existing contract, with no canonical semantic or
+Agent/Runtime responsibility amendment.

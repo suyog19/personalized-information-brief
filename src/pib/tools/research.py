@@ -9,12 +9,35 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 
+from pib.core.pdf import PdfFailureCategory, PdfPageProvenance
 from pib.core.research import SourceObservation
+from pib.core.snapshots import SnapshotProvenance
 from pib.core.types import Contract, NonNegativeInt, Reference
 
 RESEARCH_TOOL_VERSION = "v0.1"
 AcquisitionOrigin = Literal["INDEPENDENT_ORIGINAL", "CONTROLLED_FIXTURE"]
 SourceOperation = Literal["fetch", "inspect", "store"]
+
+
+class SourcePolicyAttribution(Contract):
+    version: Literal["source-policy-attribution-v0.1"] = "source-policy-attribution-v0.1"
+    policy_id: str
+    revision: int = Field(gt=0, strict=True)
+    epoch: int = Field(gt=0, strict=True)
+    digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
+InspectionFailureCategory = (
+    Literal[
+        "SECTION_UNAVAILABLE",
+        "UNSUPPORTED_FORMAT",
+        "TRANSPORT_UNAVAILABLE",
+        "UNAVAILABLE",
+        "DENIED",
+    ]
+    | PdfFailureCategory
+)
+InspectionDenialScope = Literal["PRE_WINDOW", "ROBOTS_UNAVAILABLE"]
 
 
 class SourceOperationPermission(Contract):
@@ -30,6 +53,9 @@ class SourceOperationPermission(Contract):
     basis: Literal["SOURCE_RIGHTS", "ADMIN_PUBLIC"]
     authorization_ref: Reference
     admin_settings_version: NonNegativeInt | None = None
+    source_policy: SourcePolicyAttribution | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def attributable(self) -> "SourceOperationPermission":
@@ -85,10 +111,21 @@ class SearchResult(Contract):
 
 
 class InspectRequest(Contract):
+    pdf_version: Literal["v0.1"] | None = Field(default=None, exclude_if=lambda v: v is None)
+    extraction_version: Literal["v0.2"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    feedback_version: Literal["v0.1", "v0.2"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     url: HttpUrl
     offset: int = Field(default=0, ge=0, le=2_000_000, strict=True)
     max_characters: int = Field(default=6000, ge=100, le=12000, strict=True)
     section: str | None = Field(default=None, min_length=1, max_length=200)
+
+
+class ScopedInspectRequest(InspectRequest):
+    denial_scope_version: Literal["v0.1"]
 
 
 class OriginalNavigationLocator(Contract):
@@ -105,6 +142,21 @@ class OriginalNavigationLocator(Contract):
 
 
 class InspectionResult(Contract):
+    denial_scope: InspectionDenialScope | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    snapshot: SnapshotProvenance | None = Field(default=None, exclude_if=lambda v: v is None)
+    pdf: PdfPageProvenance | None = Field(default=None, exclude_if=lambda v: v is None)
+    extraction_version: Literal["v0.2", "pdf-text-v0.1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    sections_omitted: int = Field(default=0, ge=0, le=50, exclude_if=lambda v: not v)
+    metadata_version: Literal["v0.1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    failure_category: InspectionFailureCategory | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     operation_permissions: tuple[SourceOperationPermission, ...] = Field(
         default=(), max_length=18, exclude_if=lambda value: not value
     )
@@ -129,6 +181,35 @@ class InspectionResult(Contract):
     source_mapping_url: HttpUrl | None = None
     acquisition_origin: AcquisitionOrigin = "INDEPENDENT_ORIGINAL"
     nav_candidates: tuple[OriginalNavigationLocator, ...] = Field(default=(), max_length=20)
+
+    @model_validator(mode="after")
+    def pdf_provenance(self) -> "InspectionResult":
+        if self.denial_scope is not None and self.status != SourceToolStatus.DENIED:
+            raise ValueError("Inspection denial scope requires a denied acquisition")
+        if self.snapshot is not None and (
+            self.acquisition_origin != "CONTROLLED_FIXTURE"
+            or self.observation is None
+            or self.observation.snapshot != self.snapshot
+            or str(self.observation.source_url) != self.snapshot.locator
+        ):
+            raise ValueError("Snapshot observation/provenance differs")
+        if (
+            self.pdf is not None
+            or self.extraction_version == "pdf-text-v0.1"
+            or (self.observation is not None and self.observation.pdf is not None)
+        ):
+            if (
+                self.pdf is None
+                or self.status != SourceToolStatus.OK
+                or self.observation is None
+                or self.observation.pdf != self.pdf
+                or self.extraction_version != "pdf-text-v0.1"
+                or self.text_offset != self.pdf.text_offset
+                or self.total_characters != self.pdf.page_characters
+                or self.source_type != "application/pdf"
+            ):
+                raise ValueError("PDF inspection provenance differs")
+        return self
 
 
 class SourceRightsGrant(Contract):

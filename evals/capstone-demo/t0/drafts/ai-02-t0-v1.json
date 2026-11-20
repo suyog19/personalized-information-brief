@@ -1,0 +1,23 @@
+{
+  "allow_display": true,
+  "allow_model_processing": true,
+  "asset_sha256": "959869881b103a5701291e74b2a4bae235a96c2aaa3da4c7f3c18071b4866e7d",
+  "attribution": "SWE-bench project authors. SWE-bench datasets – Verified definition in project guide. https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/docs/guides/datasets.md . Licence: MIT, https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/LICENSE . Text extraction by PIB; omissions/format changes indicated; no endorsement.",
+  "captured_at": "2026-11-15T11:22:07.967586Z",
+  "content_type": "text/plain",
+  "date_note": "Historical version eligible by 2025-12-31T23:59:59Z; source revision 2025-05-07T00:24:58Z. Actual capture 2026-11-15T11:22:07.967586+00:00; replay is not original retrieval in 2025.",
+  "document_id": "ai-02",
+  "effective_at": null,
+  "expires_at": "2027-12-31T23:59:59Z",
+  "kind": "authorized_excerpt",
+  "original_url": "https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/docs/guides/datasets.md",
+  "published_at": "2025-05-07T00:24:58Z",
+  "publisher": "SWE-bench project authors",
+  "rights_basis": "MIT: copying, modification, retention, model inference processing and attributed excerpt display permitted under the linked licence; preserve notices. Local replay expires 2027-12-31; licence itself is not asserted to expire.",
+  "size_bytes": 5324,
+  "status": "eligible",
+  "supersedes": null,
+  "tags": [],
+  "title": "SWE-bench datasets – Verified definition in project guide",
+  "version_id": "ai-02-t0-v1"
+}

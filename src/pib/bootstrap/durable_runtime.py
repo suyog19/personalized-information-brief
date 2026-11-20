@@ -17,6 +17,7 @@ from pib.agents.intent_formation.canonicalization import (
     CanonicalizationValidator,
 )
 from pib.agents.intent_formation.prompt_assets import AGENT_VERSION, PROMPT_VERSION, SCHEMA_VERSION
+from pib.bootstrap.execution_trace import execution_trace_service
 from pib.bootstrap.intent_execution import IntentExecution
 from pib.bootstrap.specialization import SpecializationPolicy
 from pib.core.types import VersionEnvelope
@@ -77,6 +78,11 @@ def compose_durable(
     personalization_task: Callable[[Principal, str], Awaitable[str | None]] | None = None,
     specialization: SpecializationPolicy | None = None,
 ) -> DurableApplication:
+    from pib.bootstrap.developer_auth import identity_versions
+    from pib.bootstrap.execution_trace import configure_execution_trace
+
+    configure_execution_trace(database)
+    versions = identity_versions(versions, authorization)
     if specialization is not None:
         versions = specialization.versions(versions)
     repository = PostgresRuntimeRepository(database, versions)
@@ -110,6 +116,7 @@ def compose_durable(
         canonical_factory=canonical_factory,
         canonical_repository=canonical_repository,
         operations=repository,
+        runtime_state=repository,
         authorization=authorization,
         telemetry=telemetry,
         input_token_price_usd=input_token_price_usd,
@@ -123,7 +130,11 @@ def compose_durable(
         ),
     )
     service = RuntimeService(
-        repository=repository, execution=execution, authorization=authorization, telemetry=telemetry
+        trace_service=execution_trace_service(database),
+        repository=repository,
+        execution=execution,
+        authorization=authorization,
+        telemetry=telemetry,
     )
     runtime = DaprAgentRuntimeAdapter(
         service=service, deliveries=repository, host=dapr_host, port=dapr_port

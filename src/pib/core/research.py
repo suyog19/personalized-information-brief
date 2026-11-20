@@ -5,12 +5,15 @@ Authentication, authorization, semantic evidence review and persistence fences
 are separate boundary responsibilities.
 """
 
+import hashlib
 import re
 from enum import StrEnum
 from typing import Annotated
 
 from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 
+from pib.core.pdf import PdfPageProvenance
+from pib.core.snapshots import SnapshotProvenance
 from pib.core.types import Contract, PositiveInt, Reference
 from pib.core.world import WorldProposal
 
@@ -87,6 +90,8 @@ class ResearchRun(Contract):
 
 
 class SourceObservation(Contract):
+    snapshot: SnapshotProvenance | None = Field(default=None, exclude_if=lambda v: v is None)
+    pdf: PdfPageProvenance | None = Field(default=None, exclude_if=lambda v: v is None)
     observation_ref: Reference
     source_url: HttpUrl
     retrieved_at: AwareDatetime
@@ -100,6 +105,19 @@ class SourceObservation(Contract):
 
     @model_validator(mode="after")
     def coherent(self) -> "SourceObservation":
+        if self.snapshot is not None and (
+            str(self.source_url) != self.snapshot.locator
+            or self.retrieval_status != RetrievalStatus.RETRIEVED
+        ):
+            raise ValueError("Snapshot source identity differs from replay provenance")
+        if self.pdf is not None and (
+            self.retrieval_status != RetrievalStatus.RETRIEVED
+            or not self.excerpt
+            or not self.content_sha256
+            or self.pdf.text_offset + len(self.excerpt) > self.pdf.page_characters
+            or hashlib.sha256(self.excerpt.encode()).hexdigest() != self.content_sha256
+        ):
+            raise ValueError("PDF provenance requires an admitted page excerpt")
         if self.retrieval_status == RetrievalStatus.UNAVAILABLE and (
             self.excerpt is not None or self.content_sha256 is not None
         ):
@@ -185,6 +203,15 @@ class ResearchPublication(Contract):
     assessments: tuple[EvidenceAssessment, ...] = Field(max_length=600)
 
 
+def supporting_excerpt_present(source: str | None, excerpt: str | None) -> bool:
+    """Existing passage-membership rule; not paraphrase or semantic equivalence."""
+    return excerpt is None or (
+        source is not None
+        and re.sub(r"\n{3,}", "\n\n", excerpt.replace("\r\n", "\n"))
+        in re.sub(r"\n{3,}", "\n\n", source.replace("\r\n", "\n"))
+    )
+
+
 def validate_briefing_references(
     briefing: Briefing,
     outcome: ResearchOutcome,
@@ -213,11 +240,7 @@ def validate_briefing_references(
         # Compare only line-ending/excess-blank-line layout; retain both originals.
         # Preserve indentation, horizontal whitespace and single/paragraph boundaries.
         # Membership is provenance, never semantic equivalence: review the originals.
-        if item.supporting_excerpt is not None and (
-            source.excerpt is None
-            or re.sub(r"\n{3,}", "\n\n", item.supporting_excerpt.replace("\r\n", "\n"))
-            not in re.sub(r"\n{3,}", "\n\n", source.excerpt.replace("\r\n", "\n"))
-        ):
+        if not supporting_excerpt_present(source.excerpt, item.supporting_excerpt):
             raise ValueError("assessment excerpt absent from source observation")
     outcome_findings = {finding.finding_ref: finding for finding in outcome.findings}
     if len(outcome_findings) != len(outcome.findings):

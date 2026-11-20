@@ -1,3 +1,4 @@
+import { independentAdmin, openBuiltFixture, openAdministration } from './fixture-artifact'
 import { test, expect } from '@playwright/test'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -48,17 +49,22 @@ test('ADMIN configuration persists across actual application restart; regular us
     await page.getByLabel('Email code').fill('123456')
     await page.getByRole('button', { name: 'Verify code' }).click()
   }
-  await page.goto(base)
+  await openBuiltFixture(page, base)
   await login('user@example.test')
-  await expect(page.getByRole('button', { name: 'Manage providers' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Administration' })).toHaveCount(0)
+  if (independentAdmin) {
+    await expect(page.getByRole('status')).toHaveText('Provider administration is unavailable.')
+    await expect(page.getByRole('navigation', { name: 'Administration', exact: true })).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'LLM Providers' })).toHaveCount(0)
+  }
   expect((await request.get(base + '/api/v1/admin/providers')).status()).toBe(401)
   expect((await request.get(base + '/api/v1/admin/providers', {
     headers: { Authorization: 'Bearer synthetic-user', 'X-Roles': 'ADMIN' },
   })).status()).toBe(404)
   await page.getByRole('button', { name: 'Sign out' }).click()
   await login('admin@example.test')
-  await page.getByRole('button', { name: 'Manage providers' }).click()
-  await expect(page.getByRole('heading', { name: 'Provider Administration' })).toBeVisible()
+  await openAdministration(page)
+  await expect(page.getByRole('heading', { name: 'LLM Providers' })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: / enabled$/ })).toHaveCount(8)
   for (const toggle of await page.getByRole('checkbox').all()) await expect(toggle).not.toBeChecked()
   await expect(page.getByRole('combobox', { name: 'OpenAI model' })).toHaveValue('')
@@ -68,6 +74,19 @@ test('ADMIN configuration persists across actual application restart; regular us
   await page.getByRole('spinbutton', { name: 'openai budget USD' }).fill('10')
   await page.getByRole('button', { name: 'Save Changes' }).click()
   await expect(page.getByText('All changes saved.')).toBeVisible()
+  // Real API/PostgreSQL round trip for every advertised OpenAI model, including switching back.
+  for (const model of ['gpt-6.1-sol', 'gpt-6.2-sol', 'gpt-6-sol']) {
+    await page.getByRole('combobox', { name: 'OpenAI model' }).selectOption(model)
+    await page.getByRole('button', { name: 'Save Changes', exact: true }).click()
+    await expect(page.getByText('All changes saved.')).toBeVisible()
+    await page.reload()
+    await login('admin@example.test')
+    await openAdministration(page)
+    await expect(page.getByRole('combobox', { name: 'OpenAI model' })).toHaveValue(model)
+    await expect(page.getByRole('checkbox', { name: 'openai enabled' })).toBeChecked()
+    await expect(page.getByRole('spinbutton', { name: 'openai budget USD' })).toHaveValue('10')
+    await expect(page.getByRole('button', { name: 'Save Changes', exact: true })).toBeDisabled()
+  }
   await page.getByLabel('Active LLM provider', { exact: true }).selectOption('anthropic')
   await page.getByLabel('Anthropic model', { exact: true }).selectOption('claude-sonnet-5-5')
   await page.getByLabel('anthropic enabled', { exact: true }).check()

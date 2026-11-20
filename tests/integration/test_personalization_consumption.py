@@ -28,7 +28,20 @@ DSN = os.environ.get("PIB_TEST_POSTGRES_DSN")
 pytestmark = pytest.mark.skipif(not DSN, reason="PIB_TEST_POSTGRES_DSN required")
 
 
-@pytest.mark.parametrize("revoke", [False, True, "retry", "crash"])
+@pytest.mark.parametrize(
+    "revoke",
+    [
+        False,
+        True,
+        "retry",
+        "crash",
+        "checkpoint-delete",
+        "checkpoint-consent",
+        "checkpoint-correction",
+        "checkpoint-task",
+        "committed-replay",
+    ],
+)
 def test_task_bound_agent_consumption_and_revocation(revoke):
     class Authority:
         async def authorize(self, request):
@@ -122,10 +135,55 @@ def test_task_bound_agent_consumption_and_revocation(revoke):
             app.service.execution.step = original_step
         denied = revoke in (True, "retry")
         result = await app.service.advance(start.agent_run_id)
+        if not denied:
+            # The reviewed proposal is durable before a separate canonical commit.
+            # Replay after the lost checkpoint must reuse the two model receipts.
+            assert result["status"] == "RUNNING"
+            assert provider.calls == 2
+            async with db.transaction() as cx:
+                row = await (
+                    await cx.execute(
+                        "SELECT count(*) AS count FROM pii.canonical_versions "
+                        "WHERE conversation_id=%s",
+                        (start.input["conversation_id"],),
+                    )
+                ).fetchone()
+                assert row["count"] == 0
+            if revoke == "checkpoint-delete":
+                await repo.delete(p, "style")
+            elif revoke == "checkpoint-consent":
+                await repo.set_controls(p, learning=True, personalization=False)
+            elif revoke == "checkpoint-correction":
+                await repo.commit(
+                    p,
+                    narrative_id="style",
+                    prose="Prefer detailed summaries; explicitly corrected.",
+                    basis="EXPLICIT",
+                    expected_version=1,
+                    idempotency_key="correct",
+                )
+            elif revoke == "checkpoint-task":
+                await tracking.remove(p, task.id)
+            elif revoke == "committed-replay":
+                original_step = app.service.execution.step
+
+                async def crash_after_commit(record):
+                    committed = await original_step(record)
+                    assert committed.result_ref.endswith("@1")
+                    raise RuntimeError("simulated lost commit checkpoint")
+
+                app.service.execution.step = crash_after_commit
+                with pytest.raises(RuntimeError, match="lost commit checkpoint"):
+                    await app.service.advance(start.agent_run_id)
+                app.service.execution.step = original_step
+                await repo.delete(p, "style")
+            denied = isinstance(revoke, str) and revoke.startswith("checkpoint-")
+            result = await app.service.advance(start.agent_run_id)
         assert result["status"] == ("FAILED" if denied else "COMPLETED")
-        assert provider.calls == (1 if denied else 2)
+        expected_calls = 1 if revoke in (True, "retry") else 2
+        assert provider.calls == expected_calls
         await app.service.advance(start.agent_run_id)
-        assert provider.calls == (1 if denied else 2)
+        assert provider.calls == expected_calls
         async with db.transaction() as cx:
             row = await (
                 await cx.execute(

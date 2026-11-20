@@ -7,22 +7,42 @@ from psycopg.types.json import Jsonb
 from pib.adapters.postgres.attention import attention_published, validate_persisted_selection
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.research import Connection, locked_run, retained_run
+from pib.application.research_capabilities import component_versions
+from pib.core.brief_quotation import (
+    QUOTATION_DELIVERY_CAPABILITY,
+    QUOTATION_DELIVERY_VERSION,
+    quotation_candidates,
+)
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import (
+    QUOTED_FIDELITY,
+    QUOTED_RENDERING_SCHEMA,
+    QUOTED_WRITING_PROMPT,
+    READER_COMPOSITION_VERSIONS,
+    SELECTED_WRITING_PROMPT,
     BriefComposition,
     composition_fingerprint,
     composition_input,
+    presentation_binding,
+    reader_version_for_prompt,
+    selected_writing_profile,
     validate_composition,
 )
 from pib.core.research import SourceObservation
 from pib.identity.models import Principal
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
-from pib.memory.source_passages import brief_narrative, contains_source_passage, restricted_passages
+from pib.memory.source_passages import (
+    brief_narrative,
+    contains_source_passage,
+    restricted_passages,
+    rights_feedback_privacy_text,
+)
 from pib.persistence.final_briefs import PublishedBrief, publication_source_catalog
 from pib.persistence.research_execution import (
     ResearchCompletion,
     ResearchEvent,
+    ResearchLaunch,
     SourcePermit,
     utc_now,
 )
@@ -81,6 +101,98 @@ async def store_final_brief(
     """Called in the research completion transaction, before publication markers."""
     row = await locked_run(cx, scope, run_ref)
     composition = BriefComposition.model_validate_json(composition.model_dump_json())
+    reader_version = reader_version_for_prompt(composition.prompt_version)
+    launch_row = await (
+        await cx.execute(
+            "SELECT body FROM pii.research_launches WHERE owner_scope=%s AND run_ref=%s",
+            (scope, run_ref),
+        )
+    ).fetchone()
+    admitted_versions = (
+        component_versions(ResearchLaunch.model_validate(launch_row["body"]).start)
+        if launch_row is not None
+        else {}
+    )
+    admitted_reader = admitted_versions.get("brief-reader-composition")
+    selected_profile = selected_writing_profile(
+        composition.selection,
+        qualified_rendering=admitted_versions.get("brief-qualified-rendering") == "v0.1"
+        and admitted_versions.get("brief-rendering") == "v0.2",
+        admitted=admitted_versions.get("brief-selected-writing"),
+    )
+    expected_selected = (
+        QUOTED_WRITING_PROMPT
+        if selected_profile == "brief-selected-writing:v0.2"
+        else SELECTED_WRITING_PROMPT
+        if selected_profile is not None
+        else None
+    )
+    actual_selected = (
+        composition.prompt_version
+        if composition.prompt_version in {SELECTED_WRITING_PROMPT, QUOTED_WRITING_PROMPT}
+        else None
+    )
+    if actual_selected != expected_selected:
+        raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_SELECTED_WRITING_NOT_ADMITTED")
+    if selected_profile is not None and (
+        composition.schema_version
+        != (
+            QUOTED_RENDERING_SCHEMA
+            if expected_selected == QUOTED_WRITING_PROMPT
+            else "brief-rendering-response-v0.1"
+        )
+        or composition.fidelity_version
+        != (
+            QUOTED_FIDELITY
+            if expected_selected == QUOTED_WRITING_PROMPT
+            else "brief-fidelity-v0.13"
+        )
+        or any(
+            attempt.fidelity is not None
+            and attempt.fidelity.version != composition.fidelity_version
+            for attempt in composition.attempts
+        )
+    ):
+        raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_SELECTED_WRITING_VERSION_MISMATCH")
+    if (
+        reader_version is not None
+        or (composition.selection is None and admitted_reader in {"v0.2", "v0.3"})
+    ) and admitted_reader != reader_version:
+        raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_READER_NOT_ADMITTED")
+    if reader_version is not None and (
+        composition.selection is not None
+        or composition.schema_version != "final-brief-content-v0.2"
+        or composition.fidelity_version != READER_COMPOSITION_VERSIONS[reader_version][1]
+        or any(
+            attempt.fidelity is not None
+            and attempt.fidelity.version != composition.fidelity_version
+            for attempt in composition.attempts
+        )
+    ):
+        raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_READER_VERSION_MISMATCH")
+    if composition.presentation_binding_fingerprint is not None:
+        # Serialize with consent/correction/deletion before retaining a composition.
+        await cx.execute(
+            "SELECT generation FROM pii.user_knowledge_generations WHERE owner_scope=%s FOR UPDATE",
+            (scope,),
+        )
+        personal = await (
+            await cx.execute(
+                "SELECT context_fingerprint,"
+                "pii.personal_research_live(owner_scope,run_ref) AS live "
+                "FROM pii.personal_research_bindings WHERE owner_scope=%s AND run_ref=%s",
+                (scope, run_ref),
+            )
+        ).fetchone()
+        if (
+            reader_version is None
+            or composition.selection is not None
+            or personal is None
+            or not personal["live"]
+            or presentation_binding(personal["context_fingerprint"])
+            != composition.presentation_binding_fingerprint
+        ):
+            raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "BRIEF_PRESENTATION_BINDING_STALE")
     metadata = None
     if (
         composition.selection is not None
@@ -95,13 +207,21 @@ async def store_final_brief(
         metadata = publication_source_catalog(
             sources, tuple(SourcePermit.model_validate(item["body"]) for item in rows)
         )
-    input = composition_input(intent, completion, sources, publication_sources=metadata)
-    if composition.input_fingerprint != composition_fingerprint(input, composition.selection):
+    input = composition_input(
+        intent,
+        completion,
+        sources,
+        publication_sources=metadata,
+        include_delivery_instructions=expected_selected == QUOTED_WRITING_PROMPT,
+    )
+    if composition.input_fingerprint != composition_fingerprint(
+        input,
+        composition.selection,
+        presentation_binding_fingerprint=composition.presentation_binding_fingerprint,
+    ):
         raise ValueError("composition has mismatched approved research")
     if composition.selection is not None:
         await validate_persisted_selection(cx, scope, run_ref, composition.selection)
-    if contains_research_secret_or_payment_data(composition.model_dump(mode="json")):
-        raise fail(ErrorCategory.INVALID_OPERATION, "BRIEF_PRIVACY_DENIED")
     release_rows = await (
         await cx.execute(
             "SELECT body FROM pii.research_source_permits WHERE owner_scope=%s AND run_ref=%s",
@@ -109,7 +229,48 @@ async def store_final_brief(
         )
     ).fetchall()
     release_permits = tuple(SourcePermit.model_validate(item["body"]) for item in release_rows)
+    if composition.disposition == "PUBLISHED" and composition.attempts[-1].quotations:
+        if composition.selection is None or expected_selected != QUOTED_WRITING_PROMPT:
+            raise ValueError("quotation lacks an admitted selected-writing policy")
+        permitted_quotes = quotation_candidates(
+            input.outcome.findings,
+            composition.selection,
+            input.assessments,
+            sources,
+            display_refs=frozenset(p.observation_ref for p in release_permits if p.display_excerpt),
+            exception_refs=frozenset(
+                p.observation_ref
+                for p in release_permits
+                if p.snapshot is None and p.source_lineage and p.operation_permissions
+            ),
+            delivery_instructions=input.delivery_instructions
+            if admitted_versions.get(QUOTATION_DELIVERY_CAPABILITY) == QUOTATION_DELIVERY_VERSION
+            else None,
+        )
+        if any(quote not in permitted_quotes for quote in composition.attempts[-1].quotations):
+            raise ValueError("quotation differs from its admitted inspected passage")
     passages = restricted_passages(sources, release_permits)
+    privacy_body = composition.model_dump(mode="json")
+    for index, attempt in enumerate(composition.attempts):
+        if attempt.content is not None and attempt.withholding_reason is not None:
+            privacy_body["attempts"][index]["withholding_reason"] = rights_feedback_privacy_text(
+                attempt.content, passages, attempt.withholding_reason
+            )
+    if (
+        composition.selection is not None
+        and composition.selection.version == "brief-selection-v0.4"
+    ):
+        # Authority above binds the exact selection to the committed Attention
+        # decision. Recompute its full digest from the accompanying typed meaning;
+        # only this bound structural leaf is opaque in the scan, never its prose.
+        meaning = composition.communication_meaning
+        if meaning is None or composition.selection.meaning_fingerprint != fingerprint(
+            meaning.model_dump(mode="json")
+        ):
+            raise ValueError("semantic composition lacks bound reviewed meaning")
+        privacy_body["selection"]["meaning_fingerprint"] = "opaque-identity"
+    if contains_research_secret_or_payment_data(privacy_body):
+        raise fail(ErrorCategory.INVALID_OPERATION, "BRIEF_PRIVACY_DENIED")
     if (
         composition.disposition == "PUBLISHED"
         and composition.attempts[-1].content is not None

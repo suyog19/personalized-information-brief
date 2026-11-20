@@ -10,6 +10,7 @@ from pib.adapters.postgres.personal_research import PostgresPersonalResearch
 from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
 from pib.application.knowledge_capability import AuthorizedKnowledgeCapability, TrackingTaskScope
 from pib.application.personalization import AuthorizedPersonalization
+from pib.application.research_capabilities import research_capability_snapshot
 from pib.application.user_understanding import UserUnderstandingService
 from pib.core.errors import PortError
 from pib.core.final_brief import FinalBriefContent, composition_input
@@ -31,9 +32,18 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-async def personal_fixture():
+async def personal_fixture(*, reader=False, reader_version="v0.2"):
     approved = program().model_copy(update={"personalization_approval_ref": "unpaid-fixture"})
-    values, sessions, launch, canonical, permit = await integrated_fixture(approved)
+    values, sessions, launch, canonical, permit = await integrated_fixture(
+        approved,
+        enable_composition=reader,
+        research_capabilities=research_capability_snapshot(
+            reader_composition_version=reader_version
+        )
+        if reader
+        else None,
+        capability_versions={"brief-qualification-rendering": "v0.1"} if reader else None,
+    )
     db, owner, tracking, _, record, admission, _, observation, proposal = values
     await sessions.store_source(owner, admission.run_ref, observation, permit)
     knowledge = PostgresUserKnowledgeRepository(db)

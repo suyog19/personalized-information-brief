@@ -2,7 +2,7 @@ name: Foundation checks
 
 on:
   pull_request:
-    branches: [main, sj-integrated]
+    branches: [main, sj-integrated, consolidated_workflow-fixes]
     types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
   workflow_dispatch:
     inputs:
@@ -19,6 +19,9 @@ permissions:
 concurrency:
   group: foundation-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
+
+env:
+  PIB_CI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 
 jobs:
   scope:
@@ -62,8 +65,12 @@ jobs:
       - run: python -m pip install -e '.[dev,openai,runtime,iam]'
       - name: Prepare native Linux TEST permission checks
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends acl
+          if ! command -v setfacl >/dev/null || ! command -v getfacl >/dev/null; then
+            sudo timeout 90s apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update -qq
+            sudo timeout 60s apt-get install -y --no-install-recommends acl
+          fi
+          setfacl --version
+          getfacl --version
       - run: python scripts/verify.py fast --part python
       - name: Packaging compatibility (FULL only; built once)
         if: needs.scope.outputs.full == 'true'
@@ -86,19 +93,19 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
         working-directory: web
+      - run: npm ci
+        working-directory: consumer
       - run: python3 scripts/verify.py fast --part web
 
   postgres-integration:
-    name: PostgreSQL integration Python 3.11
-    needs: [scope, fast-python, fast-web]
+    name: PostgreSQL integration Python 3.11 (${{ matrix.shard }})
+    needs: [scope]
     if: >-
       always() && !cancelled() && needs.scope.result == 'success' &&
       needs.scope.outputs.integration == 'true' &&
-      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
-      (needs.fast-python.result == 'success' || needs.fast-python.result == 'skipped') &&
-      needs.fast-web.result == 'success'
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 8
     env:
       PIB_TEST_POSTGRES_DSN: postgresql://postgres:pib-local@localhost:55432/pib_runtime_tests
       PIB_DAPR_POSTGRES_DSN: host=localhost port=55432 user=postgres password=pib-local dbname=pib sslmode=disable
@@ -106,6 +113,11 @@ jobs:
       PIB_TEST_POSTGRES_CONTAINER: pib-runtime-postgres
       PIB_TEST_DAPRD: /tmp/pib-dapr/daprd
       PIB_TEST_DAPRD_PID_FILE: /tmp/pib-dapr/current-sidecar.pid
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -123,15 +135,37 @@ jobs:
       - name: PostgreSQL integration
         run: |
           export PIB_TEST_DAPRD_PID="$(cat "$PIB_TEST_DAPRD_PID_FILE")"
-          python -m pytest tests/integration --junitxml=/tmp/postgres-results.xml --basetemp=/tmp/pib-postgres-pytest
+          python -m scripts.ci_partition run --suite postgres --index ${{ matrix.shard }} --directory /tmp/pib-postgres-evidence
+      - name: Independent source-policy operator and restore checks
+        if: matrix.shard == 0
+        run: |
+          sudo env PYTHONPATH="$PWD/src:$PWD" \
+            PIB_TEST_POSTGRES_DSN="$PIB_TEST_POSTGRES_DSN" \
+            PIB_SOURCE_POLICY_TEST_DSN="$PIB_TEST_POSTGRES_DSN" \
+            PIB_TEST_POSTGRES_CONTAINER="$PIB_TEST_POSTGRES_CONTAINER" \
+            "$(command -v python)" -m pytest -q \
+            tests/integration/test_source_policy_postgres.py \
+            tests/integration/test_academic_demo_initialization.py \
+            tests/integration/test_dual_snapshot_initialization.py \
+            tests/unit/test_source_policy_witness.py \
+            tests/unit/test_source_policy_cloud.py \
+            --junitxml=/tmp/source-policy-results.xml --basetemp=/tmp/pib-source-policy-pytest
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: postgres-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          name: postgres-evidence-${{ github.run_id }}-${{ matrix.shard }}-${{ github.run_attempt }}
           path: |
-            /tmp/postgres-results.xml
+            /tmp/pib-postgres-evidence/*-results.xml
+            /tmp/pib-postgres-evidence/*-manifest.json
+            /tmp/source-policy-results.xml
             /tmp/pib-dapr/*.log
-            /tmp/pib-postgres-pytest/**/*.log
+            /tmp/pib-postgres-evidence/pytest/**/*.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-shard-${{ github.run_id }}-postgres-${{ matrix.shard }}-${{ github.run_attempt }}
+          path: /tmp/pib-postgres-evidence/*-manifest.json
+          if-no-files-found: error
       - name: Stop owned disposable PostgreSQL and Dapr
         if: always()
         run: |
@@ -141,16 +175,16 @@ jobs:
           docker rm -f pib-runtime-postgres || true
 
   durable-runtime:
-    name: Runtime Python 3.11 and browser
-    needs: [scope, fast-python, fast-web]
+    name: Runtime Python 3.11 (${{ matrix.shard }})
+    needs: [scope]
     if: >-
       always() && !cancelled() && needs.scope.result == 'success' &&
       needs.scope.outputs.integration == 'true' &&
-      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
-      (needs.fast-python.result == 'success' || needs.fast-python.result == 'skipped') &&
-      needs.fast-web.result == 'success'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    # Named supported Linux host for real Dapr Runtime verification.
+    runs-on: ubuntu-24.04
+    # Allow setup, test execution, evidence upload and cleanup to finish.
+    timeout-minutes: 15
     env:
       PIB_TEST_POSTGRES_DSN: postgresql://postgres:pib-local@localhost:55432/pib_runtime_tests
       PIB_DAPR_POSTGRES_DSN: host=localhost port=55432 user=postgres password=pib-local dbname=pib sslmode=disable
@@ -158,6 +192,11 @@ jobs:
       PIB_TEST_POSTGRES_CONTAINER: pib-runtime-postgres
       PIB_TEST_DAPRD: /tmp/pib-dapr/daprd
       PIB_TEST_DAPRD_PID_FILE: /tmp/pib-dapr/current-sidecar.pid
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0, 1, 2]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -175,50 +214,22 @@ jobs:
       - name: Runtime and A1-A14 failure injection (excluding recurring)
         run: |
           export PIB_TEST_DAPRD_PID="$(cat "$PIB_TEST_DAPRD_PID_FILE")"
-          python -m pytest tests/runtime --ignore=tests/runtime/test_recurring_fulfilment_workflow.py --ignore=tests/runtime/test_admin_recurring_workflow.py --junitxml=/tmp/runtime-results.xml --basetemp=/tmp/pib-runtime-pytest
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('web/package-lock.json') }}
-      - name: Prepare browser regression and synthetic consent boundary
-        working-directory: web
-        run: |
-          # Admin browser fixtures launch the repository-local Python interpreter.
-          python -m venv --system-site-packages ../.venv
-          npm ci
-          npm run build
-          npx playwright install --with-deps chromium
-      - name: Browser regression and synthetic owner HTTP consent (once)
-        env:
-          PIB_CONSENT_TEST_ID: ci-${{ github.run_id }}-${{ github.run_attempt }}
-          PIB_CONSENT_LOCAL_URL: http://127.0.0.1:18145
-        run: |
-          python -m tests.standard_local_server > /tmp/pib-dapr/consent-http.log 2>&1 &
-          server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-          ready=0
-          for attempt in $(seq 1 60); do
-            kill -0 "$server_pid" || break
-            if curl --fail --silent http://127.0.0.1:18145/ >/dev/null; then ready=1; break; fi
-            sleep 1
-          done
-          test "$ready" = 1
-          cd web
-          npm run test:browser
+          python -m scripts.ci_partition run --suite runtime --index ${{ matrix.shard }} --directory /tmp/pib-runtime-evidence
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: runtime-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          name: runtime-evidence-${{ github.run_id }}-${{ matrix.shard }}-${{ github.run_attempt }}
           path: |
-            /tmp/runtime-results.xml
+            /tmp/pib-runtime-evidence/*-results.xml
+            /tmp/pib-runtime-evidence/*-manifest.json
+            /tmp/pib-runtime-evidence/pytest/**/*.log
             /tmp/pib-dapr/*.log
-            /tmp/pib-runtime-pytest/**/*.log
-            web/test-results/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-shard-${{ github.run_id }}-runtime-${{ matrix.shard }}-${{ github.run_attempt }}
+          path: /tmp/pib-runtime-evidence/*-manifest.json
+          if-no-files-found: error
       - name: Stop owned disposable PostgreSQL and Dapr
         if: always()
         run: |
@@ -229,15 +240,13 @@ jobs:
 
   recurring-runtime:
     name: Recurring fulfilment Python 3.11
-    needs: [scope, fast-python, fast-web]
+    needs: [scope]
     if: >-
       always() && !cancelled() && needs.scope.result == 'success' &&
       needs.scope.outputs.integration == 'true' &&
-      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
-      (needs.fast-python.result == 'success' || needs.fast-python.result == 'skipped') &&
-      needs.fast-web.result == 'success'
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 8
     env:
       PIB_TEST_POSTGRES_DSN: postgresql://postgres:pib-local@localhost:55432/pib_runtime_tests
       PIB_DAPR_POSTGRES_DSN: host=localhost port=55432 user=postgres password=pib-local dbname=pib sslmode=disable
@@ -279,18 +288,104 @@ jobs:
           fi
           docker rm -f pib-runtime-postgres || true
 
-  cohort:
-    name: Eight-user TEST cohort and browser
-    needs: [scope, fast-python, fast-web]
+  browser:
+    name: Browser and synthetic consent Python 3.11
+    needs: [scope]
     if: >-
       always() && !cancelled() && needs.scope.result == 'success' &&
       needs.scope.outputs.integration == 'true' &&
-      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
-      (needs.fast-python.result == 'success' || needs.fast-python.result == 'skipped') &&
-      needs.fast-web.result == 'success'
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    # Match the supported browser host used by the cohort; retain native validation.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      PIB_TEST_POSTGRES_DSN: postgresql://postgres:pib-local@localhost:55432/pib_runtime_tests
+      PIB_DAPR_POSTGRES_DSN: host=localhost port=55432 user=postgres password=pib-local dbname=pib sslmode=disable
+      PIB_TEST_DAPR: '1'
+      PIB_TEST_POSTGRES_CONTAINER: pib-runtime-postgres
+      PIB_TEST_DAPRD: /tmp/pib-dapr/daprd
+      PIB_TEST_DAPRD_PID_FILE: /tmp/pib-dapr/current-sidecar.pid
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements-runtime.lock
+      - run: python -m pip install -e '.[dev,openai,runtime,iam]'
+      - name: Start disposable PostgreSQL and real Dapr 1.18.4
+        run: bash scripts/start_runtime_tests.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ubuntu24.04-${{ runner.arch }}-${{ hashFiles('web/package-lock.json') }}
+      - name: Prepare browser regression and synthetic consent boundary
+        working-directory: web
+        run: |
+          # Admin browser fixtures launch the repository-local Python interpreter.
+          python -m venv --system-site-packages ../.venv
+          npm ci
+          npm run build
+          npm run build:admin
+          npm ci --prefix ../consumer
+          npm run build --prefix ../consumer
+          # Use the named runner's libraries; fail closed if native launch fails.
+          npx --no-install playwright install chromium
+          node ../scripts/ci_chromium_smoke.cjs
+      - name: Browser regression and synthetic owner HTTP consent (once)
+        env:
+          PIB_CONSENT_TEST_ID: ci-${{ github.run_id }}-${{ github.run_attempt }}
+          PIB_CONSENT_LOCAL_URL: http://127.0.0.1:18145
+        run: |
+          python -m tests.standard_local_server > /tmp/pib-dapr/consent-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 60); do
+            kill -0 "$server_pid" || break
+            if curl --fail --silent http://127.0.0.1:18145/ >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          cd web
+          npm run test:browser
+          npm run test:browser:admin
+          npm run test:browser --prefix ../consumer
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            /tmp/pib-dapr/*.log
+            web/test-results/
+            consumer/test-results/
+      - name: Stop owned disposable PostgreSQL and Dapr
+        if: always()
+        run: |
+          if test -f "$PIB_TEST_DAPRD_PID_FILE"; then
+            kill "$(cat "$PIB_TEST_DAPRD_PID_FILE")" 2>/dev/null || true
+          fi
+          docker rm -f pib-runtime-postgres || true
+
+  cohort:
+    name: Eight-user TEST cohort and browser
+    needs: [scope]
+    if: >-
+      always() && !cancelled() && needs.scope.result == 'success' &&
+      needs.scope.outputs.integration == 'true' &&
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     # Named supported LTS: use its preinstalled Chromium libraries, verified below.
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 9
     steps:
       - uses: actions/checkout@v4
         with:
@@ -329,7 +424,7 @@ jobs:
           node ../scripts/ci_chromium_smoke.cjs
       - name: Require 8 journeys, 64 sessions, 1 restart and 2 browser tests
         id: cohort
-        timeout-minutes: 7
+        timeout-minutes: 8
         run: python -m scripts.ci_cohort
       - uses: actions/upload-artifact@v4
         if: always() && steps.cohort.outputs.directory != ''
@@ -344,7 +439,7 @@ jobs:
 
   gate:
     name: Foundation gate
-    needs: [scope, fast-python, fast-web, postgres-integration, durable-runtime, recurring-runtime, cohort]
+    needs: [scope, fast-python, fast-web, postgres-integration, durable-runtime, recurring-runtime, browser, cohort]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -360,6 +455,7 @@ jobs:
           POSTGRES_RESULT: ${{ needs.postgres-integration.result }}
           RUNTIME_RESULT: ${{ needs.durable-runtime.result }}
           RECURRING_RESULT: ${{ needs.recurring-runtime.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
           COHORT_RESULT: ${{ needs.cohort.result }}
           DRAFT: ${{ github.event.pull_request.draft || false }}
         run: |
@@ -374,7 +470,7 @@ jobs:
               test "${!result}" = skipped
             fi
           done
-          for boundary in POSTGRES RUNTIME RECURRING COHORT; do
+          for boundary in POSTGRES RUNTIME RECURRING BROWSER COHORT; do
             result="${boundary}_RESULT"
             if test "$INTEGRATION_REQUIRED" = true; then
               test "${!result}" = success
@@ -382,3 +478,20 @@ jobs:
               test "${!result}" = skipped
             fi
           done
+      - uses: actions/checkout@v4
+        if: success() && needs.scope.outputs.integration == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        if: success() && needs.scope.outputs.integration == 'true'
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        if: success() && needs.scope.outputs.integration == 'true'
+        with:
+          pattern: ci-shard-${{ github.run_id }}-*
+          path: /tmp/pib-ci-receipts
+          merge-multiple: true
+      - name: Require complete exact-once integration and Runtime partitions
+        if: success() && needs.scope.outputs.integration == 'true'
+        run: python -m scripts.ci_partition verify --directory /tmp/pib-ci-receipts

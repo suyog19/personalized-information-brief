@@ -37,13 +37,21 @@ from pib.application.services.briefs import BriefApplicationService  # noqa: E40
 from pib.application.services.research import ResearchApplicationService  # noqa: E402
 from pib.application.world import WorldKnowledge
 from pib.bootstrap.durable_runtime import compose_durable, deployed_versions  # noqa: E402
+from pib.bootstrap.execution_trace import execution_trace_service
 from pib.bootstrap.research_execution import ResearchExecution, research_versions  # noqa: E402
 from pib.core.final_brief import (  # noqa: E402
     FidelityResponse,
     FinalBriefContent,
+    QualifiedBriefContent,
     RenderingResponse,
 )
-from pib.core.fulfilment import FulfilmentProposal
+from pib.core.fulfilment import (
+    DEMO_FULFILMENT_CAPABILITY_VERSION,
+    DEMO_FULFILMENT_VERSION,
+    DEMO_MIN_INTERVAL_MINUTES,
+    DemoFulfilmentProposal,
+    FulfilmentProposal,
+)
 from pib.core.research import SourceObservation  # noqa: E402
 from pib.core.research_review import (  # noqa: E402
     ResearchReviewResponse,
@@ -75,10 +83,11 @@ class Authorization(TestAuthorization):
 
 async def count_call(database, kind, operation_ref, run_ref):
     async with database.transaction() as cx:
-        await cx.execute(
-            "CREATE TABLE IF NOT EXISTS pii.test_integrated_research_calls "
-            "(kind text, operation_ref text, run_ref text)"
-        )
+        if not getattr(database, "test_tables_precreated", False):
+            await cx.execute(
+                "CREATE TABLE IF NOT EXISTS pii.test_integrated_research_calls "
+                "(kind text, operation_ref text, run_ref text)"
+            )
         await cx.execute(
             "INSERT INTO pii.test_integrated_research_calls VALUES(%s,%s,%s)",
             (kind, operation_ref, run_ref),
@@ -88,7 +97,16 @@ async def count_call(database, kind, operation_ref, run_ref):
 class ResearchModel(TestModel):
     def __init__(self, database, mode):
         super().__init__(database)
-        self.mode = mode
+        self.isolation_mode = mode.startswith("isolation-")
+        self.isolation_kind = mode
+        self.quote_correction = mode in {"quote-partial", "quote-correction-partial"}
+        self.quote_direct = mode == "quote-partial"
+        self.mode = (
+            "partial"
+            if mode in {"partial-gap-v2", "quote-partial", "quote-correction-partial"}
+            or self.isolation_mode
+            else mode
+        )
         self.brief_mode = mode.removeprefix("brief-") if mode.startswith("brief-") else None
         if self.brief_mode:
             self.mode = (
@@ -96,8 +114,22 @@ class ResearchModel(TestModel):
             )
             if self.brief_mode == "research-veto":
                 self.mode = "veto"
+            if self.brief_mode == "gap-baseline":
+                self.mode = "partial"
 
     async def generate(self, request, output_type):
+        from pib.specialization.consumption import SkillSelection
+
+        if output_type is SkillSelection:
+            return ModelResponse(
+                output={
+                    "references": [],
+                    "rationale": "No specialized expertise needed for this synthetic measurement.",
+                },
+                provider="test",
+                model="test",
+                usage=ModelUsage(),
+            )
         from pib.core.attention import AttentionProposal, AttentionReview
 
         if issubclass(output_type, (AttentionProposal, AttentionReview)):
@@ -140,9 +172,20 @@ class ResearchModel(TestModel):
                     }
                     return response.model_copy(update={"output": output})
             return response
-        if output_type is FulfilmentProposal:
+        if output_type in (FulfilmentProposal, DemoFulfilmentProposal):
             value = json.loads(request.input_json)
             catalogue = value["fulfilment_capability_catalogue"]
+            demo = output_type is DemoFulfilmentProposal
+            assert demo == (self.brief_mode == "demo-recurring")
+            interval = DEMO_MIN_INTERVAL_MINUTES if demo else 60
+            if demo:
+                assert (
+                    request.prompt_version
+                    == request.output_schema_version
+                    == DEMO_FULFILMENT_VERSION
+                )
+                assert catalogue["version"] == DEMO_FULFILMENT_CAPABILITY_VERSION
+                assert f"at least {interval} minutes" in request.instructions
             assert {"pause", "resume", "complete", "reactivate"} <= set(
                 catalogue["monitoring_controls"]
             )
@@ -155,7 +198,7 @@ class ResearchModel(TestModel):
             return ModelResponse(
                 output={
                     "assessment": "FEASIBLE",
-                    "explanation": "Synthetic hourly UTC monitoring.",
+                    "explanation": f"Synthetic {interval}-minute UTC monitoring.",
                     "strategy": "Investigate adaptively with current evidence "
                     "and previous limitations.",
                     "required_capabilities": ["research", "in_app_brief", "historical_context"],
@@ -172,7 +215,7 @@ class ResearchModel(TestModel):
                         "expires_at": (
                             datetime.fromisoformat(value["observed_at"]) + timedelta(hours=3)
                         ).isoformat(),
-                        "interval_minutes": 60,
+                        "interval_minutes": interval,
                         "local_hour": None,
                         "local_minute": None,
                         "weekdays": [],
@@ -184,7 +227,12 @@ class ResearchModel(TestModel):
                 model="test",
                 usage=ModelUsage(input_tokens=10, output_tokens=10, cost_usd=0.0001),
             )
-        if output_type in {FinalBriefContent, FidelityResponse, RenderingResponse}:
+        if output_type in {
+            FinalBriefContent,
+            QualifiedBriefContent,
+            FidelityResponse,
+            RenderingResponse,
+        }:
             value = json.loads(request.input_json)
             package = value.get("rendering_package")
             if package is not None:
@@ -228,7 +276,7 @@ class ResearchModel(TestModel):
                 request.operation_ref,
                 input["outcome"]["run_ref"],
             )
-            if output_type in {FinalBriefContent, RenderingResponse}:
+            if output_type in {FinalBriefContent, QualifiedBriefContent, RenderingResponse}:
                 findings = input["outcome"]["findings"]
                 assessments = {item["assessment_ref"]: item for item in input["assessments"]}
                 output = (
@@ -303,6 +351,8 @@ class ResearchModel(TestModel):
                         "content": output,
                     }
                 }
+            if output_type is QualifiedBriefContent:
+                output = {"content": output, "qualification_renderings": []}
             return ModelResponse(
                 output=output,
                 provider="test",
@@ -317,12 +367,12 @@ class ResearchModel(TestModel):
             ResearchReviewResponse,
             WorldResearchReviewResponse,
             WorldResearchReviewResponseV06,
-        } and not issubclass(output_type, ResearchReviewResponse):
+        } and not issubclass(output_type, (ResearchReviewResponse, ResearchDecision)):
             return await super().generate(request, output_type)
         value = json.loads(request.input_json)
         run_ref = value.get("run_ref") or value["proposal"]["outcome"]["run_ref"]
         await count_call(self.database, output_type.__name__, request.operation_ref, run_ref)
-        if output_type in {
+        if issubclass(output_type, ResearchDecision) or output_type in {
             ResearchDecision,
             DirectoryResearchDecision,
             ResearchPublication,
@@ -370,6 +420,24 @@ class ResearchModel(TestModel):
                     "summary": "Find sources",
                     "query": "synthetic public research",
                 }
+            elif self.mode == "inspection-denial-guard" and not value["observations"]:
+                denials = value["inspection_denials"]
+                declined = any(
+                    h["action_ref"].endswith(":inspection-guard") for h in value["history"]
+                )
+                if len(value["history"]) > 1:
+                    assert denials == [
+                        {"candidate_index": 1, "scope": "PRE_WINDOW", "recheck_available": False}
+                    ]
+                output = {
+                    "action": "inspect",
+                    "skill": "inspection",
+                    "summary": "Inspect a different page" if denials else "Read an original page",
+                    "url": "https://source.example/measurement"
+                    if declined
+                    else "https://source.example/blocked",
+                    "offset": 50 if denials and not declined else 0,
+                }
             elif not value["observations"] and self.mode != "inconclusive":
                 output = {
                     "action": "inspect",
@@ -377,18 +445,58 @@ class ResearchModel(TestModel):
                     "summary": "Read candidate",
                     "url": "https://source.example/measurement",
                 }
+            elif self.isolation_mode and len(value["observations"]) == 1:
+                output = {
+                    "action": "inspect",
+                    "skill": "inspection",
+                    "summary": "Read a second independently admitted fixture source",
+                    "url": "https://other-source.example/measurement",
+                }
             else:
                 output = {"action": "finish", "skill": "synthesis", "summary": "Stop honestly"}
-            if output_type is DirectoryResearchDecision:
+            if issubclass(output_type, DirectoryResearchDecision):
                 output["curated_source_ids"] = ["synthetic-measurement"]
                 if output["action"] == "search":
                     output["gaps"] = ["Measured result"]
                     output["directory_gap_target"] = "Measured result"
         elif output_type in {ResearchPublication, WorldResearchSynthesis}:
-            output = self.proposal(value, request.operation_ref)
+            proposal_ref = (
+                request.operation_ref.removesuffix(":reference-repair:1")
+                if self.quote_correction or self.isolation_mode
+                else request.operation_ref
+            )
+            output = self.proposal(value, proposal_ref)
+            if self.isolation_mode:
+                assert len(value["observations"]) == 2
+                if request.operation_ref.endswith(":reference-repair:1"):
+                    assert value["reference_correction"]["supporting_excerpt_objections"]
+                output["assessments"][0]["supporting_excerpt"] = "Measured result 43."
+                if self.isolation_kind == "isolation-disputed":
+                    output["assessments"][0]["support"] = "DISPUTED"
+                if self.isolation_kind == "isolation-all-invalid":
+                    output["assessments"][1]["supporting_excerpt"] = "Another measurement is 8."
+            if self.quote_correction:
+                source_excerpt = value["observations"][0]["excerpt"]
+                assert source_excerpt == "Measured\n \nresult 42."
+                if request.operation_ref.endswith(":reference-repair:1"):
+                    objection = value["reference_correction"]["supporting_excerpt_objections"][0]
+                    assert not self.quote_direct
+                    assert "exact_source_span_suggestion" not in objection
+                    output["assessments"][0]["supporting_excerpt"] = source_excerpt
+                else:
+                    output["assessments"][0]["supporting_excerpt"] = (
+                        "Measured \n \nresult 42."
+                        if self.quote_direct
+                        else "Measured\n \nresult 41."
+                    )
             if value.get("correction_feedback"):
                 assert value["remaining_actions"] == 0
                 assert value["correction_feedback"]["issues"][0]["observation_refs"]
+                if self.brief_mode == "correction-context":
+                    prior = value["correction_context"]
+                    assert prior["findings"] and prior["assessments"]
+                    assert prior["sufficiency"]["requirements"]
+                    assert prior["review_ref"] == value["correction_feedback"]["assessment_ref"]
                 note = "Synthetic retained-source qualification preserved during correction."
                 output["outcome"]["limitations"] = [*output["outcome"]["limitations"], note]
                 output["briefing"]["limitations"] = [*output["briefing"]["limitations"], note]
@@ -397,6 +505,36 @@ class ResearchModel(TestModel):
         else:
             assert issubclass(output_type, ResearchReviewResponse)
             assert "historical_context" in value
+            if self.isolation_mode:
+                assert self.isolation_kind == "isolation-partial"
+                isolated = value["evidence_isolation"]
+                assert isolated["version"] == "evidence-isolation-v0.1"
+                assert len(isolated["excluded_assessment_refs"]) == 1
+                assert len(isolated["excluded_finding_refs"]) == 1
+                assert len(isolated["original_proposal"]["assessments"]) == 2
+                assert len(isolated["original_proposal"]["outcome"]["findings"]) == 2
+                assert len(isolated["prior_proposal"]["assessments"]) == 2
+                assert isolated["prior_quote_reconciliations"] == []
+                assert len(value["observations"]) == 2
+                assert len(value["proposal"]["outcome"]["findings"]) == 1
+                assert value["proposal"]["outcome"]["findings"][0]["claim"] == (
+                    "Another measurement is 9."
+                )
+            if self.quote_direct:
+                reconciled = value["quote_reconciliations"]
+                assert len(reconciled) == 1
+                assert reconciled[0]["producer_quote"] == "Measured \n \nresult 42."
+                assert reconciled[0]["exact_source_span"] == "Measured\n \nresult 42."
+                assert (
+                    reconciled[0]["observation_ref"]
+                    == (value["observations"][0]["observation_ref"])
+                )
+                assert (
+                    value["proposal"]["assessments"][0]["supporting_excerpt"]
+                    == (reconciled[0]["exact_source_span"])
+                )
+            elif self.quote_correction:
+                assert "quote_reconciliations" not in value
             if value.get("world_knowledge_available"):
                 from pib.core.world import allocated_world_refs
 
@@ -540,7 +678,15 @@ class ResearchModel(TestModel):
         observations = value["observations"]
         findings, assessments, brief_findings = [], [], []
         if observations:
-            source = observations[0]
+            source = (
+                next(
+                    item
+                    for item in observations
+                    if item["source_url"] == "https://source.example/measurement"
+                )
+                if self.isolation_mode
+                else observations[0]
+            )
             claim = "Measured result 42."
             assessments = [
                 {
@@ -567,6 +713,36 @@ class ResearchModel(TestModel):
                     "citation_observation_refs": [source["observation_ref"]],
                 }
             ]
+            if self.isolation_mode:
+                assert len(observations) == 2
+                second = next(
+                    item
+                    for item in observations
+                    if item["source_url"] == "https://other-source.example/measurement"
+                )
+                assessments.append(
+                    {
+                        "assessment_ref": "second-assessment:" + suffix,
+                        "observation_ref": second["observation_ref"],
+                        "claim": "Another measurement is 9.",
+                        "supporting_excerpt": "Another measurement is 9.",
+                        "support": "SUPPORTED",
+                    }
+                )
+                findings.append(
+                    {
+                        "finding_ref": "second-finding:" + suffix,
+                        "claim": "Another measurement is 9.",
+                        "assessment_refs": ["second-assessment:" + suffix],
+                    }
+                )
+                brief_findings.append(
+                    {
+                        "finding_ref": "second-finding:" + suffix,
+                        "text": "Another measurement is 9.",
+                        "citation_observation_refs": [second["observation_ref"]],
+                    }
+                )
         assessment = "INCONCLUSIVE" if not findings else "PARTIAL" if incomplete else "SUFFICIENT"
         knowledge = None
         if self.brief_mode in {
@@ -659,7 +835,7 @@ class RightsTools:
         return fixture_discovery_catalog() if self.catalog()[0] else ()
 
     def catalog(self):
-        return self.mode != "source-only", (
+        scopes = (
             ResearchSourceScope(
                 scope_ref="synthetic-original-source-scope",
                 url_prefix="https://source.example/measurement",
@@ -669,6 +845,18 @@ class RightsTools:
                 description="Controlled synthetic original fixture, not live-source evidence.",
             ),
         )
+        if self.mode.startswith("isolation-"):
+            scopes += (
+                ResearchSourceScope(
+                    scope_ref="second-synthetic-source-scope",
+                    url_prefix="https://other-source.example/measurement",
+                    entrypoints=("https://other-source.example/measurement",),
+                    rights_ref="synthetic-source",
+                    license_ref="controlled-test-owner-permission",
+                    description="Second independent synthetic source fixture.",
+                ),
+            )
+        return self.mode != "source-only", scopes
 
     def policy(self, tool_name):
         return ToolPolicy(
@@ -707,12 +895,54 @@ class RightsTools:
                         "title": "" if self.mode == "brief-attention" else "Measurement",
                         "source_rights_eligible": True,
                     },
+                )
+                + (
+                    (
+                        {
+                            "url": "https://other-source.example/measurement",
+                            "title": "Second",
+                            "source_rights_eligible": True,
+                        },
+                    )
+                    if self.mode.startswith("isolation-")
+                    else ()
+                )
+                + (
+                    (
+                        {
+                            "url": "https://source.example/blocked",
+                            "title": "Blocked source",
+                            "source_rights_eligible": True,
+                        },
+                    )
+                    if self.mode == "inspection-denial-guard"
+                    else ()
                 ),
                 rights_ref="synthetic-discovery",
                 retention_until=datetime.now(UTC) + timedelta(days=1),
             )
             return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0.007)
+        if self.mode == "inspection-denial-guard" and request.arguments["url"] == (
+            "https://source.example/blocked"
+        ):
+            assert request.arguments["denial_scope_version"] == "v0.1"
+            assert request.arguments["offset"] == 0
+            result = InspectionResult(
+                status="DENIED",
+                reason="Robots policy unavailable for the fixture",
+                failure_category="DENIED",
+                denial_scope="PRE_WINDOW",
+            )
+            return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0)
         excerpt = "Measured result 42."
+        source_url = "https://source.example/measurement"
+        if self.mode.startswith("isolation-") and request.arguments.get("url") == (
+            "https://other-source.example/measurement"
+        ):
+            excerpt = "Another measurement is 9."
+            source_url = "https://other-source.example/measurement"
+        if self.mode in {"quote-partial", "quote-correction-partial"}:
+            excerpt = "Measured\n \nresult 42."
         if self.mode == "brief-attention-correction-world":
             excerpt = "Measured \n\n\n\nresult 42."
         if self.mode == "brief-attention":
@@ -726,7 +956,7 @@ class RightsTools:
             excerpt += " Source publication date: October 1, 2026. No time or timezone is provided."
         observation = SourceObservation(
             observation_ref="source:" + hashlib.sha256(request.operation_ref.encode()).hexdigest(),
-            source_url="https://source.example/measurement",
+            source_url=source_url,
             retrieved_at=datetime.now(UTC),
             retrieval_status="RETRIEVED",
             tool_operation_ref=request.operation_ref,
@@ -790,17 +1020,46 @@ def fixture_source_directory(mode):
     return SyntheticDirectory()
 
 
-def application(dsn, mode="supported", *, dapr_host=None):
+class SequenceResearchModel(ResearchModel):
+    """Explicit known synthetic usage for the sequence-finance regression."""
+
+    async def generate(self, request, output_type):
+        response = await super().generate(request, output_type)
+        return response.model_copy(
+            update={"usage": ModelUsage(input_tokens=100, output_tokens=100)}
+        )
+
+
+def application(
+    dsn,
+    mode="supported",
+    *,
+    dapr_host=None,
+    model_factory=None,
+    tools_factory=None,
+    provider_name="test",
+    model_name="test",
+    input_token_price_usd=0,
+    output_token_price_usd=0,
+    precreated_tables=False,
+    tool_allocation=None,
+):
     database = Database(dsn)
+    database.test_tables_precreated = precreated_tables
     authorization = Authorization()
-    model = ResearchModel(database, mode)
+    model = (
+        model_factory
+        or (SequenceResearchModel if mode == "brief-correction-sequence" else ResearchModel)
+    )(database, mode)
     app = compose_durable(
         database=database,
         dapr_host=dapr_host or os.environ.get("PIB_TEST_DAPR_HOST", "127.0.0.1"),
         model=model,
         authorization=authorization,
-        versions=deployed_versions("test", "test"),
+        versions=deployed_versions(provider_name, model_name),
         telemetry=PostgresTelemetry(dsn),
+        input_token_price_usd=input_token_price_usd,
+        output_token_price_usd=output_token_price_usd,
     )
     program = ResearchProgram(
         program_ref="synthetic-integrated-" + mode,
@@ -808,8 +1067,8 @@ def application(dsn, mode="supported", *, dapr_host=None):
         approved_budget_usd=30,
         uat_reserve_usd=6,
         expires_at=datetime(2030, 1, 1, tzinfo=UTC),
-        model_provider="test",
-        model="test",
+        model_provider=provider_name,
+        model=model_name,
         input_token_price_usd=0.000002,
         output_token_price_usd=0.00001,
         tariff_ref="synthetic-tariff",
@@ -831,7 +1090,7 @@ def application(dsn, mode="supported", *, dapr_host=None):
         }
         else None,
         recurring_approval_ref="UNPAID_RECURRING_FIXTURE"
-        if mode in {"brief-recurring", "brief-world-recurring"}
+        if mode in {"brief-recurring", "brief-world-recurring", "brief-demo-recurring"}
         else None,
         world_knowledge_approval_ref="UNPAID_WORLD_FIXTURE"
         if mode
@@ -861,17 +1120,82 @@ def application(dsn, mode="supported", *, dapr_host=None):
         program = program.model_copy(
             update={"limits": program.limits.model_copy(update={"max_model_calls": 12})}
         )
+    if mode == "brief-correction-sequence":
+        from pib.model.capacity import OutputCapacityPolicy
+
+        program = program.model_copy(
+            update={
+                "limits": program.limits.model_copy(
+                    update={
+                        "max_total_tokens": 500000,
+                        "max_model_calls": 24,
+                        "max_steps": 4,
+                        "output_capacity_policy": OutputCapacityPolicy(),
+                    }
+                )
+            }
+        )
     if mode == "brief-correction-last-step":
         program = program.model_copy(
             update={"limits": program.limits.model_copy(update={"max_steps": 4})}
         )
+    if mode == "brief-gap-baseline":
+        from pib.agents.research.specializations import default_specialization_catalog
+        from pib.bootstrap import research_execution as gap_module
+
+        original_input_bytes = gap_module.input_bytes
+
+        def controlled_gap_capacity(request, output_type):
+            value = json.loads(request.input_json)
+            if value.get("gap_recovery") is not None and request.operation_ref.endswith(":decide"):
+                return 240001  # Synthetic unpaid admission refusal, never a provider failure.
+            return original_input_bytes(request, output_type)
+
+        gap_module.input_bytes = controlled_gap_capacity
+        catalog = default_specialization_catalog()
+        grants = catalog.registered_skill_ids(
+            responsibility="understand-world", task_scope="investigation"
+        )
+        program = program.model_copy(
+            update={
+                "specialization_skill_ids": tuple(grants),
+                "limits": program.limits.model_copy(
+                    update={"max_model_calls": 32, "max_steps": 24}
+                ),
+            }
+        )
+    if tool_allocation is not None:
+        program = program.model_copy(
+            update={
+                "tool_allocation": tool_allocation,
+                "limits": program.limits.model_copy(
+                    update={
+                        "max_tool_calls": tool_allocation.initial_tool_calls
+                        + tool_allocation.recovery_tool_calls
+                    }
+                ),
+            }
+        )
     versions = research_versions(program)
+    if mode == "brief-attention-correction-resource":
+        # Retain the legacy 12-call resource witness. Current audit/reference
+        # repair envelopes reserve more finishing calls before investigation.
+        versions = versions.model_copy(
+            update={
+                "capability_versions": {
+                    key: value
+                    for key, value in versions.capability_versions.items()
+                    if key not in {"research-review-audit-repair", "research-reference-repair"}
+                }
+            }
+        )
     sessions = PostgresResearchSessions(database)
     # Test and worker processes share current persisted Admin state, default OFF.
     capabilities = PostgresCapabilities(database)
     operations = PostgresRuntimeRepository(database, versions)
-    tools = RightsTools(database, sessions, mode)
+    tools = (tools_factory or RightsTools)(database, sessions, mode)
     service = RuntimeService(
+        trace_service=execution_trace_service(database),
         repository=operations,
         execution=(
             execution := ResearchExecution(
@@ -884,6 +1208,7 @@ def application(dsn, mode="supported", *, dapr_host=None):
                 authorization=authorization,
                 tools=tools,
                 telemetry=app.telemetry,
+                demo_cadence=mode == "brief-demo-recurring",
                 tracking=PostgresTrackingRepository(database),
                 history=PostgresConversationHistory(database),
                 capabilities=capabilities,
@@ -903,6 +1228,7 @@ def application(dsn, mode="supported", *, dapr_host=None):
         program=program,
         versions=versions,
         capabilities=capabilities,
+        demo_source_root=Path("synthetic-demo-source") if mode == "brief-demo-recurring" else None,
         briefs=BriefApplicationService(
             PostgresTrackingRepository(database),
             PostgresFinalBriefs(database),
@@ -914,6 +1240,30 @@ def application(dsn, mode="supported", *, dapr_host=None):
         final_briefs=PostgresFinalBriefs(database) if mode.startswith("brief-") else None,
     )
     execution.research_history = ResearchHistory(research, sessions)
+    if mode == "inspection-denial-guard":
+        from pib.application.research_capabilities import research_capability_snapshot
+
+        research.research_capabilities = research_capability_snapshot(inspection_denial_guard=True)
+    if mode.startswith("isolation-") or mode in {
+        "partial-gap-v2",
+        "brief-reader",
+        "brief-correction-context",
+        "brief-correction-sequence",
+        "quote-partial",
+        "quote-correction-partial",
+    }:
+        from pib.application.research_capabilities import research_capability_snapshot
+
+        # Existing synthetic source adapter is intentionally the legacy format
+        # cohort; this case isolates the new recovery pin over the same Runtime.
+        research.research_capabilities = research_capability_snapshot(
+            inspection_feedback=False,
+            html_selection=False,
+            pdf_inspection=False,
+        )
+        if mode == "brief-correction-sequence":
+            research.research_capabilities["versions"]["research-sequence-feasibility"] = "v0.1"
+
     if "attention-rights" in mode:
         from pib.application.research_capabilities import research_capability_snapshot
 
@@ -962,8 +1312,8 @@ async def install(app, program):
         )
 
 
-def main():
-    app, _, _ = application(
+def main(application_factory=application):
+    app, _, _ = application_factory(
         os.environ["PIB_TEST_POSTGRES_DSN"], os.environ.get("PIB_TEST_RESEARCH_CASE", "supported")
     )
     app.runtime.start_worker()

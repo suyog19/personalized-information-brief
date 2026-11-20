@@ -271,7 +271,8 @@ def test_independent_attention_veto_cannot_be_bypassed_even_for_valid_alternativ
 
 
 @pytest.mark.parametrize("kind", ["A", "C"])
-def test_composer_minimal_context_and_independent_fidelity_alternative_wording(kind):
+@pytest.mark.parametrize("writing", [None, "v0.1"])
+def test_composer_minimal_context_and_independent_fidelity_alternative_wording(kind, writing):
     context, proposal, review, content = boundary_case(kind)
     brief = context.needs[0].brief
     selection = attention_selection(context.needs[0], decision_for(context, proposal, review))
@@ -293,7 +294,7 @@ def test_composer_minimal_context_and_independent_fidelity_alternative_wording(k
         ]
     )
     composition = asyncio.run(
-        BriefComposer(model).compose(
+        BriefComposer(model, selected_writing_version=writing).compose(
             brief,
             selection=selection,
             communication_meaning=meaning,
@@ -302,6 +303,8 @@ def test_composer_minimal_context_and_independent_fidelity_alternative_wording(k
         )
     )
     assert validate_composition(brief, composition) == content
+    assert composition.prompt_version == "brief-composition-v0.10"
+    assert composition.fidelity_version == "brief-fidelity-v0.12"
     composer_input = json.loads(model.requests[0].input_json)
     assert "approved_research" not in composer_input and "blocked_reason" not in json.dumps(
         composer_input

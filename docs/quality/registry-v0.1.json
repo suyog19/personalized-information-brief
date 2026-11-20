@@ -576,7 +576,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+          "sha256": "0534206d9a0f506ee98518992dbda145023727bc3168a7c68821301a542c247f"
         }
       ],
       "review_ids": [
@@ -599,7 +599,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+          "sha256": "0534206d9a0f506ee98518992dbda145023727bc3168a7c68821301a542c247f"
         }
       ],
       "review_ids": [
@@ -622,7 +622,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+          "sha256": "0534206d9a0f506ee98518992dbda145023727bc3168a7c68821301a542c247f"
         }
       ],
       "review_ids": [
@@ -645,7 +645,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+          "sha256": "0534206d9a0f506ee98518992dbda145023727bc3168a7c68821301a542c247f"
         }
       ],
       "review_ids": [
@@ -852,7 +852,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+          "sha256": "0534206d9a0f506ee98518992dbda145023727bc3168a7c68821301a542c247f"
         }
       ],
       "review_ids": [
@@ -875,7 +875,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+          "sha256": "0534206d9a0f506ee98518992dbda145023727bc3168a7c68821301a542c247f"
         }
       ],
       "review_ids": [
@@ -898,7 +898,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+          "sha256": "0534206d9a0f506ee98518992dbda145023727bc3168a7c68821301a542c247f"
         }
       ],
       "review_ids": [
@@ -921,7 +921,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+          "sha256": "0534206d9a0f506ee98518992dbda145023727bc3168a7c68821301a542c247f"
         }
       ],
       "review_ids": [
@@ -944,7 +944,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+          "sha256": "0534206d9a0f506ee98518992dbda145023727bc3168a7c68821301a542c247f"
         }
       ],
       "review_ids": [
@@ -967,7 +967,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+          "sha256": "0534206d9a0f506ee98518992dbda145023727bc3168a7c68821301a542c247f"
         }
       ],
       "review_ids": [
@@ -990,7 +990,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+          "sha256": "0534206d9a0f506ee98518992dbda145023727bc3168a7c68821301a542c247f"
         }
       ],
       "review_ids": [
@@ -1013,7 +1013,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+          "sha256": "0534206d9a0f506ee98518992dbda145023727bc3168a7c68821301a542c247f"
         }
       ],
       "review_ids": [
@@ -2032,7 +2032,7 @@
         "RES-05"
       ],
       "path": "tests/unit/test_missing_information_fidelity.py",
-      "sha256": "26c8619c5cf8c5e94a9e70fa77b731197e929d0371c6747cfb0efbd0fe3ab363",
+      "sha256": "539bd10f876b96cb1f13d63c06832ddfdcd403557f92c353bcd93ce4442d7188",
       "selector": "test_declared_unmet_comparison_cannot_be_sufficient_even_with_incorrect_acceptance",
       "level": "UNIT",
       "kind": "DETERMINISTIC",
@@ -2048,7 +2048,7 @@
         "RES-05"
       ],
       "path": "tests/unit/test_missing_information_fidelity.py",
-      "sha256": "26c8619c5cf8c5e94a9e70fa77b731197e929d0371c6747cfb0efbd0fe3ab363",
+      "sha256": "539bd10f876b96cb1f13d63c06832ddfdcd403557f92c353bcd93ce4442d7188",
       "selector": "test_input_and_projection_preserve_exact_evidence_and_declared_gaps",
       "level": "UNIT",
       "kind": "DETERMINISTIC",
@@ -2064,7 +2064,7 @@
         "RES-05"
       ],
       "path": "tests/unit/test_missing_information_fidelity.py",
-      "sha256": "26c8619c5cf8c5e94a9e70fa77b731197e929d0371c6747cfb0efbd0fe3ab363",
+      "sha256": "539bd10f876b96cb1f13d63c06832ddfdcd403557f92c353bcd93ce4442d7188",
       "selector": "test_faithful_partial_review_and_final_handoffs_preserve_each_qualification",
       "level": "UNIT",
       "kind": "DETERMINISTIC",
@@ -2144,7 +2144,7 @@
         "RES-05"
       ],
       "path": "tests/unit/test_research_tool_charge.py",
-      "sha256": "7b4205aa88531b4836e2e398d7c761b952ed8f7cd027b5e9d7f72b361781318b",
+      "sha256": "bd58c1c094f8e2dffee3beea76087b6379d6e1a4455d08c9dc1ca9221cbaa7fb",
       "selector": "test_known_changed_tariff_is_charged_failed_with_no_content_or_retry",
       "level": "UNIT",
       "kind": "DETERMINISTIC",
@@ -2160,7 +2160,7 @@
         "RES-05"
       ],
       "path": "tests/unit/test_research_agent.py",
-      "sha256": "2942653a6b1808c886b07b1695ac77479d0f4e75e1c246302817fe6d9b760d0d",
+      "sha256": "c72bce454252ae4332903a8cd3f2df28c0d47bcfeb08f6f1f77c52d2dcd05de1",
       "selector": "test_action_limit_is_enforced_without_paid_retry",
       "level": "UNIT",
       "kind": "DETERMINISTIC",
@@ -2240,7 +2240,7 @@
         "RES-05"
       ],
       "path": "tests/integration/test_focused_investigations.py",
-      "sha256": "47582ca967081a34b68b8d20102f58f8aec2219b118154a9ad5c963870faeb19",
+      "sha256": "d8278fd4e2927394a42b946a8fe490089be7a230fd6d0087ee161a0813f6c27a",
       "selector": "test_child_exact_question_research_review_and_conversation_result_without_parent_effects",
       "level": "INTEGRATION",
       "kind": "DETERMINISTIC",
@@ -2256,7 +2256,7 @@
         "RES-05"
       ],
       "path": "tests/runtime/test_integrated_research_workflow.py",
-      "sha256": "d21a36ec3e234dba270e52961cc2460d06b0753c01dd38083d229aab75f16720",
+      "sha256": "ccaa1056b1d6bc9e4884baf2deac5198519db5e43aff7bbfd09962668b632da2",
       "selector": "test_api_research_qualified_and_material_review_veto",
       "level": "INTEGRATION",
       "kind": "DETERMINISTIC",

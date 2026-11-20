@@ -208,6 +208,22 @@ class FormationPolicy(Contract):
     semantic_guardrails_version: Text = "v0.1"
 
 
+class ValidationFinding(Contract):
+    version: Literal["intent-validation-v0.1"] = "intent-validation-v0.1"
+    field_path: str = Field(max_length=160)
+    reason: Literal[
+        "AUTHORITY_SUPPORT_MISMATCH",
+        "SCHEMA_INVALID",
+        "UNKNOWN_SUPPORT_REFERENCE",
+        "REVISION_MISMATCH",
+        "INVALID_SEMANTIC_COMBINATION",
+        "BLOCKING_UNRESOLVED_ITEM",
+    ] = "AUTHORITY_SUPPORT_MISMATCH"
+    candidate_revision: NonNegativeInt
+    support_refs: tuple[Reference, ...] = Field(max_length=64)
+    source_classes: tuple[str, ...] = Field(max_length=64)
+
+
 class IntentFormationInput(Contract):
     agent_run_id: AgentRunId
     conversation_id: Reference
@@ -220,6 +236,10 @@ class IntentFormationInput(Contract):
     policy: FormationPolicy
     versions: VersionEnvelope
     clarification_count: NonNegativeInt = 0
+    validation_feedback: tuple[ValidationFinding, ...] = Field(
+        default=(), max_length=1, exclude_if=lambda v: not v
+    )
+    repair_round: int = Field(default=0, ge=0, le=2, exclude_if=lambda v: v == 0)
 
 
 class AgentStep(Contract):

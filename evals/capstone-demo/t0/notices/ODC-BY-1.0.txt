@@ -1,0 +1,1 @@
+Contains information from Cricsheet (Stephen Rushe), https://cricsheet.org/ , which is made available under the Open Data Commons Attribution License 1.0, https://opendatacommons.org/licenses/by/1-0/ . Derived scorecard text; no endorsement.

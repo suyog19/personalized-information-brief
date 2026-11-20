@@ -1,0 +1,68 @@
+# Edge half of the unified candidate; pair with compose.runtime.yaml.
+# Nothing launches without --profile release-candidate and the explicit
+# approved image tag and verified mounted EBS path.
+name: pib-dev
+x-logging: &bounded-logs
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+services:
+  consumer-edge:
+    logging: *bounded-logs
+    platform: linux/amd64
+    profiles: ["release-candidate"]
+    image: pib-dev-consumer-edge:${PIB_DEV_IMAGE_TAG:?Specify an approved immutable release tag}
+    build:
+      context: ../../..
+      dockerfile: infra/cloud/pib-dev/Dockerfile.consumer
+    ports:
+      - "443:443"
+    volumes:
+      - type: bind
+        source: ${PIB_DEV_DATA_ROOT:?Verify encrypted data EBS and set root}/caddy/data
+        target: /data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${PIB_DEV_DATA_ROOT:?Verify encrypted data EBS and set root}/caddy/config
+        target: /config
+        bind:
+          create_host_path: false
+    depends_on:
+      pib-runtime: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "caddy", "validate", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      pib-dev-edge:
+        ipv4_address: 172.30.156.2
+    restart: unless-stopped
+
+  operator-edge:
+    logging: *bounded-logs
+    platform: linux/amd64
+    profiles: ["release-candidate"]
+    image: pib-dev-admin-edge:${PIB_DEV_IMAGE_TAG:?Specify an approved immutable release tag}
+    build:
+      context: ../../..
+      dockerfile: infra/cloud/pib-dev/Dockerfile.admin
+    ports:
+      - "127.0.0.1:18080:8080"
+    depends_on:
+      pib-runtime: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "caddy", "validate", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks: [pib-dev-edge]
+    restart: unless-stopped
+
+networks:
+  pib-dev-edge:
+    name: pib-dev-edge
+    ipam:
+      config:
+        - subnet: 172.30.156.0/28
+          ip_range: 172.30.156.8/29

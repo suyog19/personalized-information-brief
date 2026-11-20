@@ -1,0 +1,23 @@
+{
+  "allow_display": true,
+  "allow_model_processing": true,
+  "asset_sha256": "99da8554757db77c39a791112f80e018552504378daa2e2ae8dbd7e5501f4ada",
+  "attribution": "Python Software Foundation and contributors. What’s New in Python 3.14 – Free-threaded improvements and supported phase. https://docs.python.org/3.14/whatsnew/3.14.html . Licence: PSF-2.0, https://docs.python.org/3.14/license.html . Text extraction by PIB; omissions/format changes indicated; no endorsement.",
+  "captured_at": "2026-11-15T11:22:07.446258Z",
+  "content_type": "text/plain",
+  "date_note": "Historical version eligible by 2025-12-31T23:59:59Z; source revision 2025-12-30T13:03:03Z. Actual capture 2026-11-15T11:22:07.446258+00:00; replay is not original retrieval in 2025.",
+  "document_id": "py-03",
+  "effective_at": null,
+  "expires_at": "2027-12-31T23:59:59Z",
+  "kind": "authorized_excerpt",
+  "original_url": "https://docs.python.org/3.14/whatsnew/3.14.html",
+  "published_at": "2025-12-30T13:03:03Z",
+  "publisher": "Python Software Foundation and contributors",
+  "rights_basis": "PSF-2.0: copying, modification, retention, model inference processing and attributed excerpt display permitted under the linked licence; preserve notices. Local replay expires 2027-12-31; licence itself is not asserted to expire.",
+  "size_bytes": 18243,
+  "status": "eligible",
+  "supersedes": null,
+  "tags": [],
+  "title": "What’s New in Python 3.14 – Free-threaded improvements and supported phase",
+  "version_id": "py-03-t0-v1"
+}

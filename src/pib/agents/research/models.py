@@ -6,7 +6,9 @@ from pydantic import AwareDatetime, Field, HttpUrl, JsonValue, model_validator
 
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.conversation import FocusedInvestigationScope
+from pib.core.evidence_gap_recovery import GapRecoveryClosure
 from pib.core.fulfilment import HistoricalResearchContext
+from pib.core.pdf import PdfPageProvenance
 from pib.core.research import (
     Briefing,
     BriefText,
@@ -15,6 +17,8 @@ from pib.core.research import (
     SourceObservation,
 )
 from pib.core.research_correction import ResearchCorrectionFeedback
+from pib.core.research_correction_context import ResearchCorrectionContext
+from pib.core.research_sufficiency import SufficiencyReview
 from pib.core.types import Contract, Reference
 from pib.core.world import WorldIdentity, WorldQuery, WorldRevision, WorldUpdate
 from pib.source_directory import DirectorySnapshot
@@ -26,12 +30,14 @@ from pib.tools.discovery import (
     ProviderOptions,
     RegistryOptions,
 )
-from pib.tools.research import SourceToolStatus
+from pib.tools.research import InspectionFailureCategory, InspectRequest, SourceToolStatus
+from pib.tools.source_policy import SourceAccessObservation
 
 ResearchSkill = Literal["strategy", "discovery", "inspection", "evidence", "synthesis", "knowledge"]
 
 
 class ResearchCandidate(Contract):
+    navigation_locator: Literal[True] | None = Field(default=None, exclude_if=lambda v: v is None)
     curated_source_id: Reference | None = Field(default=None, exclude_if=lambda v: v is None)
     discovery_capability_refs: tuple[Reference, ...] = Field(default=(), max_length=10)
     url: HttpUrl
@@ -40,7 +46,29 @@ class ResearchCandidate(Contract):
     reason: BriefText | None = None
 
 
+class InspectionAttempt(Contract):
+    """Bounded acquisition feedback, never evidence or permission to retry."""
+
+    version: Literal["v0.1", "v0.2"] = "v0.1"
+    tool_operation_ref: Reference | None = Field(default=None, exclude_if=lambda v: v is None)
+    omitted_sections: int = Field(default=0, ge=0, le=50, exclude_if=lambda v: not v)
+    feedback_note: (
+        Literal["COMPACTED", "MENU_PARTIAL", "DUPLICATE_MENU", "SOURCE_METADATA_UNAVAILABLE"] | None
+    ) = Field(default=None, exclude_if=lambda v: v is None)
+    request: InspectRequest | None = Field(default=None, exclude_if=lambda value: value is None)
+    failure_category: InspectionFailureCategory | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    sections: tuple[Annotated[str, Field(min_length=1, max_length=200)], ...] = Field(
+        default=(), max_length=50, exclude_if=lambda value: not value
+    )
+    duplicate_ref: Reference | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
 class ResearchHistoryItem(Contract):
+    inspection: InspectionAttempt | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     curated_source_attribution: dict[str, str] | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
@@ -72,6 +100,10 @@ class ResearchHistoryItem(Contract):
 class ResearchInspectionWindow(Contract):
     """Admitted inspection metadata; section names are locators, never evidence."""
 
+    pdf: PdfPageProvenance | None = Field(default=None, exclude_if=lambda v: v is None)
+    extraction_version: Literal["v0.2", "pdf-text-v0.1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     observation_ref: Reference
     offset: int = Field(ge=0)
     total_characters: int = Field(ge=0)
@@ -83,6 +115,17 @@ class ResearchInspectionWindow(Contract):
     continuation_offset: int | None = Field(
         default=None, ge=0, exclude_if=lambda value: value is None
     )
+
+    @model_validator(mode="after")
+    def pdf_coordinates(self) -> "ResearchInspectionWindow":
+        if self.pdf is not None and (
+            self.offset != self.pdf.text_offset
+            or self.total_characters != self.pdf.page_characters
+            or self.source_type != "application/pdf"
+            or self.extraction_version != "pdf-text-v0.1"
+        ):
+            raise ValueError("PDF window coordinates differ")
+        return self
 
 
 class ResearchDialogueTurn(Contract):
@@ -102,6 +145,9 @@ class ResearchSourceScope(Contract):
     rights_ref: Reference
     license_ref: Reference
     description: str | None = Field(default=None, max_length=500)
+    allowed_operations: tuple[Literal["fetch", "inspect", "store", "display"], ...] = Field(
+        default=(), max_length=4, exclude_if=lambda value: not value
+    )
 
 
 class HistoricalSourceLead(Contract):
@@ -116,7 +162,99 @@ class HistoricalSourceLead(Contract):
     eligibility: Literal["UNKNOWN"] = "UNKNOWN"
 
 
+class SourceAccessSnapshot(Contract):
+    """Admission metadata for exact durable replay, with no operation authority."""
+
+    version: Literal["source-access-snapshot-v0.1"] = "source-access-snapshot-v0.1"
+    source_access: SourceAccessObservation
+    source_scope_fingerprints: tuple[Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")], ...] = Field(
+        default=(), max_length=50
+    )
+    source_scopes_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
 class ResearchInput(Contract):
+    locator_judgment_version: Literal["v0.1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    source_access: SourceAccessObservation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    correction_context: ResearchCorrectionContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+
+    @model_validator(mode="after")
+    def correction_context_binding(self) -> "ResearchInput":
+        prior = self.correction_context
+        if prior is None:
+            return self
+        feedback = self.correction_feedback
+        if (
+            feedback is None
+            or prior.review_ref != feedback.assessment_ref
+            or prior.review_fingerprint != feedback.assessment_fingerprint
+        ):
+            raise ValueError("Correction context differs from retained feedback")
+        known = {o.observation_ref for o in self.observations}
+        findings = {f.finding_ref for f in prior.findings}
+        refs = {
+            ref
+            for a in prior.assessments
+            for ref in (a.observation_ref, *a.competing_observation_refs)
+        }
+        for rendered in prior.rendered_findings:
+            if rendered.finding_ref not in findings:
+                raise ValueError("Correction rendering has unknown prior finding")
+            refs.update(rendered.citation_observation_refs)
+        for update in prior.world_updates or ():
+            refs.update(update.evidence_refs)
+        for issue in feedback.issues:
+            if not set(issue.finding_refs).issubset(findings):
+                raise ValueError("Correction objection has unknown prior finding")
+            refs.update(issue.observation_refs)
+        if prior.sufficiency is not None:
+            if {c.finding_ref for c in prior.sufficiency.claims} != findings:
+                raise ValueError("Correction audit differs from prior findings")
+            for group in (
+                prior.sufficiency.requirements,
+                prior.sufficiency.claims,
+                prior.sufficiency.source_origins,
+            ):
+                for item in group:
+                    refs.update(item.observation_refs)
+        if not refs.issubset(known):
+            raise ValueError("Correction context has unauthorized observation references")
+        return self
+
+    @model_validator(mode="after")
+    def gap_reference_alignment(self) -> "ResearchInput":
+        if self.gap_requirement_refs is not None and (
+            self.gap_recovery is None
+            or len(self.gap_requirement_refs) != len(self.gap_recovery.requirements)
+            or len([r for r in self.gap_requirement_refs if r])
+            != len({r for r in self.gap_requirement_refs if r})
+        ):
+            raise ValueError("gap references must align uniquely with the audit")
+        if self.gap_recovery_closure is not None and self.gap_requirement_refs is None:
+            raise ValueError("closure feedback requires recovery v0.2")
+        return self
+
+    gap_requirement_refs: tuple[Reference | None, ...] | None = Field(
+        default=None, max_length=40, exclude_if=lambda v: v is None
+    )
+    gap_recovery_closure: GapRecoveryClosure | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    pdf_inspection_version: Literal["v0.1"] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    inspection_feedback_version: Literal["v0.1", "v0.2"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    gap_recovery: SufficiencyReview | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     world_authority_version: Literal["v0.1"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -204,6 +342,12 @@ class ResearchInput(Contract):
         return self
 
 
+class QuotationResearchInput(ResearchInput):
+    quotation_sources: dict[Reference, Literal["DISPLAY_GRANT", "EXCEPTION_REVIEW_REQUIRED"]] = (
+        Field(max_length=40)
+    )
+
+
 class ResearchDecision(Contract):
     specializations: tuple[SkillRef, ...] = Field(default=(), max_length=2)
     provider_options: ProviderOptions | None = None
@@ -275,6 +419,16 @@ class DirectoryResearchDecision(ResearchDecision):
 
     curated_source_ids: tuple[Reference, ...] = Field(default=(), max_length=4)
     directory_gap_target: BriefText | None = None
+
+
+class GapResearchDecision(ResearchDecision):
+    """Recovery v0.2 wire; descriptions in gaps are advisory, refs select scope."""
+
+    requirement_refs: tuple[Reference, ...] = Field(default=(), max_length=20)
+
+
+class DirectoryGapResearchDecision(DirectoryResearchDecision):
+    requirement_refs: tuple[Reference, ...] = Field(default=(), max_length=20)
 
 
 class WorldSynthesisUpdates(Contract):

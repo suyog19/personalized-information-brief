@@ -46,23 +46,30 @@ class RevalidatingModel:
         return result
 
 
-_dispatch_scope: ContextVar[Callable[[], Awaitable[None]] | None] = ContextVar(
-    "pii_model_dispatch_scope", default=None
-)
+_dispatch_scope: ContextVar[
+    tuple[Callable[[], Awaitable[None]], Callable[[], Awaitable[None]] | None] | None
+] = ContextVar("pii_model_dispatch_scope", default=None)
 
 
 @asynccontextmanager
-async def model_dispatch_scope(check: Callable[[], Awaitable[None]]) -> AsyncIterator[None]:
+async def model_dispatch_scope(
+    check: Callable[[], Awaitable[None]],
+    *,
+    provider_check: Callable[[], Awaitable[None]] | None = None,
+) -> AsyncIterator[None]:
     """Carry owning capability fences into nested privacy/minimization calls."""
-    token = _dispatch_scope.set(check)
+    token = _dispatch_scope.set((check, provider_check))
     try:
         yield
     finally:
         _dispatch_scope.reset(token)
 
 
-async def revalidate_model_dispatch_scope() -> None:
-    check = _dispatch_scope.get()
+async def revalidate_model_dispatch_scope(*, provider: bool = False) -> None:
+    scope = _dispatch_scope.get()
+    # Full caller checks can acquire the funding lock. Only an explicitly
+    # supplied late check may run inside the already-funded provider path.
+    check = scope[1 if provider else 0] if scope is not None else None
     if check is not None:
         await check()
 

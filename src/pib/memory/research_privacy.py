@@ -16,9 +16,31 @@ _SHA256 = re.compile(r"[a-f0-9]{64}")
 _SELECTION_OPERATION_REFERENCE = re.compile(r"specialization:[a-f0-9]{64}")
 _BRIEF_REFERENCE = re.compile(r"brf_[a-f0-9]{32}")
 _OBSERVATION_REFERENCE = re.compile(r"(?:obs_[a-f0-9]{32}|source:[a-f0-9]{64})")
-# These reviewer fields are software-computed integrity digests, not prose or
+_ORIGINAL_REVIEW_REFERENCE = re.compile(
+    r"res_[a-f0-9]{32}:research-action:[0-9]{1,3}(?::gap-baseline)?:review"
+)
+# These fields are software-computed integrity digests, not prose or
 # model-authored instructions. Malformed values retain the ordinary strict scan.
-_REVIEW_DIGESTS = frozenset({"investigation_fingerprint", "personalization_context_fingerprint"})
+_REVIEW_DIGESTS = frozenset(
+    {
+        "investigation_fingerprint",
+        "personalization_context_fingerprint",
+        "presentation_binding_fingerprint",
+        "source_scope_fingerprints",
+        "source_scopes_fingerprint",
+        "policy_digest",
+        # Application-computed, typed snapshot integrity fields; never prose.
+        "release_sha256",
+        "asset_sha256",
+        # RemainingSequence and OutputCapacityPolicy produce these integrity
+        # digests in application-owned resource events. Only a complete SHA256
+        # is structural; cards, malformed values and narrative remain scanned.
+        "scope_fingerprint",
+        "plan_fingerprint",
+        "funding_fingerprint",
+        "capacity_policy_ref",
+    }
+)
 _IDENTITIES = frozenset(
     {
         "operation_ref",
@@ -112,6 +134,10 @@ _IDENTITIES = frozenset(
 
 
 def _opaque_candidate(value: str, field: str) -> str:
+    # This event value is copied from the retained original review. Recognize
+    # only the complete application-issued operation shape, never free text.
+    if field == "original_review_ref" and _ORIGINAL_REVIEW_REFERENCE.fullmatch(value):
+        return "opaque-identity"
     # Competing evidence uses the same application-issued observation identities
     # as observation_ref. Only a whole generated reference is structural here;
     # malformed references, literal cards and reference-like prose remain strict.

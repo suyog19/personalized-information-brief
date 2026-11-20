@@ -49,6 +49,8 @@ def test_prepared_manifest_is_exact_and_selects_only_the_reviewed_synthesis_tran
         "src/pib/agents/research/agent.py",
         "src/pib/agents/research/models.py",
         "src/pib/agents/research/skills.py",
+        # Local demo cadence support changes the active contract file digest.
+        "src/pib/core/fulfilment.py",
         "src/pib/core/research_review.py",
         # Active quote-layout validation changed; frozen paid authority remains unusable.
         "src/pib/core/research.py",
@@ -67,8 +69,8 @@ def test_prepared_manifest_is_exact_and_selects_only_the_reviewed_synthesis_tran
     # criteria and financial ceiling remain frozen; paid preflight refuses drift.
     assert recorded["agent_version"] == "research-agent-v0.6"
     assert recorded["prompt_version"] == "research-prompt-v0.6"
-    assert active["agent_version"] == "research-agent-v0.15"
-    assert active["prompt_version"] == "research-prompt-v0.15"
+    assert active["agent_version"] == "research-agent-v0.17"
+    assert active["prompt_version"] == "research-prompt-v0.16"
     assert recorded["environment"]["python"].startswith("3.11.")
     assert set(recorded["environment"]) == {"python", "pydantic", "openai", "httpx", "botocore"}
     assert {name for name, case in study.cases().items() if case["paid_synthesis"]} == set(

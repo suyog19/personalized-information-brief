@@ -1,0 +1,23 @@
+{
+  "allow_display": true,
+  "allow_model_processing": true,
+  "asset_sha256": "601cab955a075deb6a3188af6c253ed1bba8259b3bceb3bce7bb3aa1e794f833",
+  "attribution": "Thomas Wouters, Matt Page, Sam Gross / Python PEP authors. PEP 779 – Criteria for supported free-threaded Python. https://peps.python.org/pep-0779/ . Licence: CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/ . Text extraction by PIB; omissions/format changes indicated; no endorsement.",
+  "captured_at": "2026-11-15T11:22:07.416369Z",
+  "content_type": "text/plain",
+  "date_note": "Historical version eligible by 2025-12-31T23:59:59Z; source revision 2025-10-06T13:57:21Z. Actual capture 2026-11-15T11:22:07.416369+00:00; replay is not original retrieval in 2025.",
+  "document_id": "py-02",
+  "effective_at": null,
+  "expires_at": "2027-12-31T23:59:59Z",
+  "kind": "authorized_excerpt",
+  "original_url": "https://peps.python.org/pep-0779/",
+  "published_at": "2025-10-06T13:57:21Z",
+  "publisher": "Thomas Wouters, Matt Page, Sam Gross / Python PEP authors",
+  "rights_basis": "CC0-1.0: copying, modification, retention, model inference processing and attributed excerpt display permitted under the linked licence; preserve notices. Local replay expires 2027-12-31; licence itself is not asserted to expire.",
+  "size_bytes": 9898,
+  "status": "eligible",
+  "supersedes": null,
+  "tags": [],
+  "title": "PEP 779 – Criteria for supported free-threaded Python",
+  "version_id": "py-02-t0-v1"
+}

@@ -3,7 +3,7 @@
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
-from math import isfinite
+from math import isfinite, ulp
 from typing import Any
 
 import psycopg
@@ -525,6 +525,7 @@ class PostgresRuntimeRepository:
                 {
                     **snapshot.model_dump(),
                     "status": RunStatus.CANCELLED,
+                    "dependency_wait": None,
                     "revision": snapshot.revision + 1,
                     "pending_input": None,
                 }
@@ -640,6 +641,99 @@ class PostgresRuntimeRepository:
             await _save(cx, updated, record.snapshot.revision)
             return denied
 
+    async def register_model_child(
+        self,
+        principal: Principal,
+        run_id: str,
+        parent_ref: str,
+        child_ref: str,
+        response_fingerprint: str,
+    ) -> RuntimeOperationRecord:
+        """Bind one post-response child, without storing output or releasing a hold.
+
+        A STARTED parent still cannot be retried. Its original reservation stays
+        inclusive while the separately admitted child runs. No other pending
+        operation gains an exception to the uncertainty fence.
+        """
+        async with self.database.transaction() as cx:
+            record = await _load(cx, run_id, True)
+            _owner(record, principal)
+            if (
+                record.snapshot.status != RunStatus.RUNNING
+                or record.snapshot.versions.capability_versions.get("model-post-response-child")
+                != "v0.1"
+                or child_ref != parent_ref + ":post-response:1"
+                or len(response_fingerprint) != 64
+                or any(c not in "0123456789abcdef" for c in response_fingerprint)
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "MODEL_CHILD_BINDING_INVALID")
+            row = await (
+                await cx.execute(
+                    "SELECT record FROM pii.operations WHERE run_id=%s "
+                    "AND operation_ref=%s FOR UPDATE",
+                    (run_id, parent_ref),
+                )
+            ).fetchone()
+            parent = RuntimeOperationRecord.model_validate(row["record"]) if row else None
+            if (
+                parent is None
+                or parent.kind != OperationKind.MODEL
+                or parent.status != OperationStatus.STARTED
+                or parent.attribution.get("model_parent")
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "MODEL_CHILD_PARENT_INVALID")
+            binding = {
+                "version": "model-post-response-child-v0.1",
+                "operation_ref": child_ref,
+                "response_fingerprint": response_fingerprint,
+            }
+            if parent.attribution.get("model_child", binding) != binding:
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "MODEL_CHILD_BINDING_CONFLICT")
+            parent = parent.model_copy(
+                update={
+                    "attribution": {
+                        **parent.attribution,
+                        "model_child": binding,
+                    }
+                }
+            )
+            await cx.execute(
+                "UPDATE pii.operations SET record=%s WHERE run_id=%s AND operation_ref=%s",
+                (Jsonb(parent.model_dump(mode="json")), run_id, parent_ref),
+            )
+            return parent
+
+    async def authority_wait_safe(self, principal: Principal, run_id: str) -> bool:
+        """Control-only proof, never inference from a missing model receipt."""
+        from pib.runtime.policy import deferred_authority
+
+        async with self.database.transaction() as cx:
+            record = await _load(cx, run_id, True)
+            _owner(record, principal)
+            pending = await (
+                await cx.execute(
+                    "SELECT record FROM pii.operations WHERE run_id=%s AND "
+                    "(record->>'status' IN ('STARTED','DEFERRED') OR "
+                    "record->'attribution'->>'financial_outcome'='UNRESOLVED')",
+                    (run_id,),
+                )
+            ).fetchall()
+            records = [RuntimeOperationRecord.model_validate(row["record"]) for row in pending]
+            return (
+                record.snapshot.status in {RunStatus.CREATED, RunStatus.RUNNING}
+                and all(
+                    op.status == OperationStatus.DEFERRED and deferred_authority(op)
+                    for op in records
+                )
+                and sum(int(_amount(op, "token_reservation")) for op in records)
+                == record.snapshot.usage.reserved_tokens
+                and abs(
+                    sum(_amount(op, "cost_reservation") for op in records)
+                    - record.snapshot.usage.reserved_cost_usd
+                )
+                < 1e-9
+            )
+
     async def begin_operation(
         self,
         principal: Principal,
@@ -691,7 +785,7 @@ class PostgresRuntimeRepository:
                     and previous.kind != OperationKind.CANONICALIZE
                 ):
                     raise fail(ErrorCategory.INVALID_OPERATION, "AMBIGUOUS_OPERATION")
-                if previous.error is not None:
+                if previous.error is not None and previous.status != OperationStatus.DEFERRED:
                     from pib.runtime.policy import retryable
 
                     if not retryable(previous.error):
@@ -709,7 +803,7 @@ class PostgresRuntimeRepository:
             unresolved = await (
                 await connection.execute(
                     "SELECT record FROM pii.operations WHERE run_id=%s "
-                    "AND operation_ref<>%s AND (record->>'status'='STARTED' OR "
+                    "AND operation_ref<>%s AND (record->>'status' IN ('STARTED','DEFERRED') OR "
                     "(record->>'status'='FAILED' AND "
                     "record->'attribution'->>'financial_outcome'='UNRESOLVED')) "
                     "AND record->>'kind' IN ('MODEL','TOOL')",
@@ -718,8 +812,34 @@ class PostgresRuntimeRepository:
             ).fetchall()
             batch_ref = operation.attribution.get("batch_ref")
             members = operation.attribution.get("batch_operation_refs")
+            child_parent_seen = False
             for pending in unresolved:
                 other = RuntimeOperationRecord.model_validate(pending["record"])
+                parent_binding = operation.attribution.get("model_parent")
+                child_binding = other.attribution.get("model_child")
+                if (
+                    record.snapshot.versions.capability_versions.get("model-post-response-child")
+                    == "v0.1"
+                    and operation.kind == other.kind == OperationKind.MODEL
+                    and other.status == OperationStatus.STARTED
+                    and isinstance(parent_binding, dict)
+                    and isinstance(child_binding, dict)
+                    and parent_binding
+                    == {
+                        "operation_ref": other.operation_ref,
+                        "request_fingerprint": other.request_fingerprint,
+                        "response_fingerprint": child_binding.get("response_fingerprint"),
+                    }
+                    and child_binding
+                    == {
+                        "version": "model-post-response-child-v0.1",
+                        "operation_ref": operation.operation_ref,
+                        "response_fingerprint": parent_binding.get("response_fingerprint"),
+                    }
+                    and not other.attribution.get("model_parent")
+                ):
+                    child_parent_seen = True
+                    continue
                 if not (
                     operation.kind == OperationKind.TOOL
                     and batch_ref
@@ -732,6 +852,8 @@ class PostgresRuntimeRepository:
                     and other.attribution.get("batch_operation_refs") == members
                 ):
                     raise fail(ErrorCategory.INVALID_OPERATION, "UNRESOLVED_EXTERNAL_OPERATION")
+            if operation.attribution.get("model_parent") and not child_parent_seen:
+                raise fail(ErrorCategory.INVALID_OPERATION, "MODEL_CHILD_PARENT_INVALID")
             # Never expand/change a batch after its first member was reserved.
             if batch_ref:
                 batch_rows = await (
@@ -748,6 +870,61 @@ class PostgresRuntimeRepository:
                     for r in batch_rows
                 ):
                     raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "TOOL_BATCH_CONFLICT")
+            if previous and previous.status == OperationStatus.DEFERRED:
+                from pib.runtime.policy import authority_unavailable, deferred_authority
+
+                wait = record.snapshot.dependency_wait
+                if (
+                    record.snapshot.versions.capability_versions.get("platform-iam") != "v0.3"
+                    or not deferred_authority(previous)
+                    or wait is None
+                    or wait.not_before > datetime.now(UTC)
+                    or not authority_unavailable(wait.reason)
+                    or (
+                        wait.reason.model_execution is not None
+                        and wait.reason.model_execution.operation_ref != operation.operation_ref
+                    )
+                    or record.snapshot.authority_wait_deadline is None
+                    or record.snapshot.authority_wait_deadline <= datetime.now(UTC)
+                ):
+                    raise fail(ErrorCategory.INVALID_OPERATION, "INVALID_DEFERRED_OPERATION")
+                resumed = previous.model_copy(
+                    update={
+                        "status": OperationStatus.STARTED,
+                        "error": None,
+                        "error_code": None,
+                        "usage": {},
+                        "attribution": {
+                            k: v
+                            for k, v in previous.attribution.items()
+                            if k not in {"financial_outcome", "model_execution_phase"}
+                        },
+                    }
+                )
+                await connection.execute(
+                    "UPDATE pii.operations SET record=%s WHERE run_id=%s AND operation_ref=%s",
+                    (
+                        Jsonb(resumed.model_dump(mode="json")),
+                        operation.agent_run_id,
+                        operation.operation_ref,
+                    ),
+                )
+                cleared = record.model_copy(
+                    update={
+                        "snapshot": record.snapshot.model_copy(
+                            update={
+                                "dependency_wait": None,
+                                "revision": record.snapshot.revision + 1,
+                            }
+                        ),
+                        "updated_at": datetime.now(UTC),
+                    }
+                )
+                await _save(connection, cleared, record.snapshot.revision)
+                return resumed
+            from pib.runtime.feasibility import check_run_sequence
+
+            check_run_sequence(record, operation)
             attempt = (previous.attempt_count if previous else 0) + 1
             limits = record.limits
             usage = record.snapshot.usage.model_dump()
@@ -915,6 +1092,20 @@ class PostgresRuntimeRepository:
                 or previous.request_snapshot != operation.request_snapshot
             ):
                 raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "STALE_OPERATION")
+            if previous.attribution.get("model_child") is not None:
+                if (
+                    operation.attribution.get("model_child", previous.attribution["model_child"])
+                    != (previous.attribution["model_child"])
+                ):
+                    raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "MODEL_CHILD_BINDING_CONFLICT")
+                operation = operation.model_copy(
+                    update={
+                        "attribution": {
+                            **operation.attribution,
+                            "model_child": previous.attribution["model_child"],
+                        }
+                    }
+                )
             usage = record.snapshot.usage.model_dump()
             outcome = operation.attribution.get("financial_outcome")
             unresolved = outcome == "UNRESOLVED" or (
@@ -922,12 +1113,42 @@ class PostgresRuntimeRepository:
                 and operation.error_code
                 in {"MODEL_TIMEOUT", "provider_timeout", "provider_connection"}
             )
-            if not unresolved:
+            if operation.status == OperationStatus.DEFERRED:
+                from pib.runtime.policy import deferred_authority
+
+                if (
+                    not deferred_authority(operation)
+                    or (usage_delta or {}).get("cost_usd") is not None
+                ):
+                    raise fail(ErrorCategory.INVALID_OPERATION, "INVALID_DEFERRED_OPERATION")
+            if not unresolved and operation.status != OperationStatus.DEFERRED:
                 usage["reserved_tokens"] -= int(_amount(previous, "token_reservation"))
-                usage["reserved_cost_usd"] = max(
-                    0,
-                    usage["reserved_cost_usd"] - _amount(previous, "cost_reservation"),
-                )
+                prior_reservation = usage["reserved_cost_usd"]
+                settled_reservation = _amount(previous, "cost_reservation")
+                remainder = max(0.0, prior_reservation - settled_reservation)
+                if (
+                    usage["reserved_tokens"] == 0
+                    and 0 < remainder <= 4 * ulp(prior_reservation)
+                    and (
+                        await (
+                            await connection.execute(
+                                "SELECT 1 FROM pii.operations WHERE run_id=%s "
+                                "AND operation_ref<>%s "
+                                "AND (record->>'status' IN ('STARTED','DEFERRED') OR "
+                                "record->'attribution'->>'financial_outcome'='UNRESOLVED' OR "
+                                "(record->>'status'='FAILED' AND record->>'error_code' IN "
+                                "('MODEL_TIMEOUT','provider_timeout','provider_connection') AND "
+                                "record->'attribution'->>'financial_outcome' IS NULL)) LIMIT 1",
+                                (operation.agent_run_id, operation.operation_ref),
+                            )
+                        ).fetchone()
+                    )
+                    is None
+                ):
+                    # Overlapping reservations can leave a few floating point units
+                    # after the last settlement. An outstanding receipt always wins.
+                    remainder = 0.0
+                usage["reserved_cost_usd"] = remainder
             for key, delta in (usage_delta or {}).items():
                 if key not in {"input_tokens", "output_tokens", "cost_usd", "latency_ms"}:
                     raise fail(ErrorCategory.INVALID_OPERATION, "INVALID_USAGE_DELTA")
@@ -949,6 +1170,12 @@ class PostgresRuntimeRepository:
                     "usage": usage,
                 }
             )
+            if operation.status == OperationStatus.DEFERRED:
+                from pib.runtime.policy import authority_pause
+
+                assert operation.error is not None
+                paused = authority_pause(next_snapshot, operation.error)
+                next_snapshot = paused or next_snapshot.model_copy(update={"dependency_wait": None})
             await _save(
                 connection,
                 AgentRunRecord.model_validate(

@@ -98,11 +98,16 @@ def test_routing_and_foundation_require_cohort():
     assert "python -m scripts.ci_cohort" in workflow
     assert (
         "needs: [scope, fast-python, fast-web, postgres-integration, "
-        "durable-runtime, recurring-runtime, cohort]"
+        "durable-runtime, recurring-runtime, browser, cohort]"
     ) in workflow
-    assert "for boundary in POSTGRES RUNTIME RECURRING COHORT; do" in workflow
+    assert "for boundary in POSTGRES RUNTIME RECURRING BROWSER COHORT; do" in workflow
     cohort = workflow.split("  cohort:\n", 1)[1].split("  gate:\n", 1)[0]
     assert "runs-on: ubuntu-24.04" in cohort
+    assert "    timeout-minutes: 9" in cohort
+    execution = cohort.split(
+        "      - name: Require 8 journeys, 64 sessions, 1 restart and 2 browser tests", 1
+    )[1]
+    assert "        timeout-minutes: 8" in execution.split("      - uses:", 1)[0]
     assert "npx --no-install playwright install chromium" in cohort
     assert "node ../scripts/ci_chromium_smoke.cjs" in cohort
     assert "command -v setfacl" in cohort
@@ -137,7 +142,7 @@ def test_linux_native_manifest_and_evidence_acl_lifecycle(tmp_path):
 
 
 @pytest.mark.skipif(__import__("os").name == "nt", reason="native Linux Foundation Bash gate")
-@pytest.mark.parametrize("boundary", ["POSTGRES", "RUNTIME", "RECURRING", "COHORT"])
+@pytest.mark.parametrize("boundary", ["POSTGRES", "RUNTIME", "RECURRING", "BROWSER", "COHORT"])
 @pytest.mark.parametrize("result", ["success", "failure", "cancelled", "skipped"])
 def test_foundation_executes_every_required_partition_gate(boundary, result):
     import os
@@ -145,11 +150,15 @@ def test_foundation_executes_every_required_partition_gate(boundary, result):
     from pathlib import Path
 
     workflow = (Path(__file__).parents[2] / ".github/workflows/checks.yml").read_text()
-    gate = workflow.split("  gate:\n", 1)[1].split("        run: |\n", 1)[1]
+    gate = (
+        workflow.split("  gate:\n", 1)[1]
+        .split("        run: |\n", 1)[1]
+        .split("      - uses:", 1)[0]
+    )
     environment = dict(os.environ, DRAFT="false", SCOPE_RESULT="success")
     for flag in ("PYTHON", "WEB", "INTEGRATION"):
         environment[flag + "_REQUIRED"] = "true"
-    for check in ("PYTHON", "WEB", "POSTGRES", "RUNTIME", "RECURRING", "COHORT"):
+    for check in ("PYTHON", "WEB", "POSTGRES", "RUNTIME", "RECURRING", "BROWSER", "COHORT"):
         environment[check + "_RESULT"] = "success"
     environment[boundary + "_RESULT"] = result
     completed = subprocess.run(["bash", "-e"], input=gate, text=True, env=environment)
@@ -157,7 +166,7 @@ def test_foundation_executes_every_required_partition_gate(boundary, result):
 
     # Unselected integration partitions must all be skipped, never silently run.
     environment["INTEGRATION_REQUIRED"] = "false"
-    for check in ("POSTGRES", "RUNTIME", "RECURRING", "COHORT"):
+    for check in ("POSTGRES", "RUNTIME", "RECURRING", "BROWSER", "COHORT"):
         environment[check + "_RESULT"] = "skipped"
     environment[boundary + "_RESULT"] = result
     completed = subprocess.run(["bash", "-e"], input=gate, text=True, env=environment)

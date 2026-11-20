@@ -1,3 +1,38 @@
+**Research instruction versions (18 November 2026):** New Research decisions use v0.16; explicit internal replay can select v0.15 without changing its inputs or schemas. Existing Runtime version-mismatch recovery refusals remain binding; updating code does not authorize a retained run or provider spend. [Integration details](../implementation/research-instructions-218-219.md).
+
+**Teammate setup (Windows/macOS):** use the [standalone setup guide](teammate-demo-setup.md) for automatic checkout selection (`main` by default), Academic Demo Mode defaults, readiness checks and retained daily commands. The direct checkout launcher commands below remain supported.
+
+## Academic Demo Mode
+
+For the academic demonstration, use a **fresh checkout** with Python 3.11+ and Docker Desktop's Linux engine:
+
+```sh
+git clone https://github.com/suyog19/personalized-information-brief.git pib-demo
+cd pib-demo
+python dev.py up --demo
+```
+
+Open http://127.0.0.1:5174 and choose **Sign in**. Enter any syntactically valid email; no OTP/account registration. Case and surrounding whitespace are normalized. Every email has USER and ADMIN capabilities. The same email recovers the same installation-scoped history after re-login/restart; another email has separate ordinary history and knowledge. Email ownership is unverified: anyone with access can impersonate another email or change global Admin settings. Use only your own localhost installation and throwaway data. No public hosting or tunnels.
+
+In **Administration → LLM Providers**, add your own OpenAI API key. Startup and credential storage make no provider calls. The initial complete demo programme is pinned to the repository's OpenAI `gpt-6-sol` model and tariff. Existing provider administration remains available; changing the active model/provider can make that immutable programme incompatible. No automatic programme replacement or allowance refill occurs.
+
+Create a short request with a **direct public HTTPS original-source URL**. Clarify as requested, save the canonical request, open Research and start it. Discovery is disabled. Original-source inspection still checks source restrictions, DNS/SSRF, robots, redirects, provenance and retention. Independent review, brief composition and Fidelity must permit publication; a supplied URL does not guarantee a brief. Restricted/unsupported sources, insufficient evidence and denied outcomes remain visible. Avoid paid discovery and private URLs.
+
+In **Knowledge**, explicitly enable learning and personalization (both initially OFF). Enable learning for an eligible conversation and disclose a permissible preference, such as “I prefer concise explanations.” Existing independent minimization/privacy and the Learning Agent decide what to retain. A later request can retrieve eligible advisory context; it does not override the user's current intent. Revocation/generation checks remain active.
+
+Default internal allowance: **USD100 total model spend / 1000 calls**, Research **USD4/run**, one attempt, 90-day programme. This is PIB accounting, **not provider credit or an external billing cap**. Your provider account pays its own charges. Set `--demo-budget-usd 50` only on first initialization if desired (USD4 minimum). No manual approval command is needed inside the demo. Exhausted, uncertain or expired authority is never replenished automatically.
+
+```sh
+python dev.py up --demo --providers simulated  # no model dispatch; truthful unavailable state
+python dev.py up --demo --providers live       # existing data and controls retained
+python dev.py down                            # stop; keep all stores
+python dev.py up --demo                       # verify retained authority and start
+python dev.py up --demo --build               # rebuild after source changes
+python dev.py knowledge-preflight             # unpaid wiring/restore check
+```
+
+Simulation is an unavailable provider, not fake successful research. It supports login and administration, not the AI journey. Browser refresh and backend restart require sign-in again; bearer sessions live in memory for one hour. Logout invalidates that bearer. Tabs hold independent memory-only sessions. Keep `local-dev-private/launcher` and **all six** named volumes together. Never transplant credentials/volumes, delete ledgers or authority files, or reinitialize a partially retained installation. Missing/partial/inconsistent authority fails clearly. Existing non-demo installations cannot be adopted; use a separate fresh directory. The normal persona/Platform procedures below are unchanged. [Approved design and exact bounds](../architecture/academic-demo-mode-v0.1.md).
+
 **25 October 2026: World review authority handoff.** New research admissions give
 synthesis and independent review the same application-allocated World identity pool.
 Allocation is not evidence or publication permission; unauthorized IDs and independent
@@ -286,3 +321,30 @@ real evidence/accounting and obtain separate owner/security-reviewed recovery.
   browser OTP. Default synthetic mode needs neither AWS nor OTP.
 - **Secrets verification failure:** retain both volumes and private launcher state;
   there is no automatic repair. A clean image build does not repair storage.
+
+## Standalone Research evaluation
+
+For captured next-action and complete Research-result assessment, use the
+[external evaluator](../../scripts/research_decision_evaluation/README.md). Its
+default command is offline, imports no PIB application code, and needs no running
+PIB/Docker stack. Use private artifacts outside Git; real judge calls require fresh
+specific approval, dated pricing and a finite total cost ceiling.
+Use repeatable `--case-key` selections with a new `--batch-id` for small approved
+cohorts in the same campaign directory. Previously attempted cases cannot run
+again; full campaign coverage, prior charges and unresolved exposure remain visible.
+The utility applies operator-only output permissions; see its README for Windows
+ACL, POSIX mode and existing-artifact compatibility details.
+
+## Interrupted Intent Formation requests
+
+Both product UIs show retained authorized user wording as draft input while a
+request is being understood, repaired or interrupted. It is not an accepted Intent.
+Automatic representation repair is limited to two rounds and the original
+execution allowance. Refresh checks the same request; it does not admit a paid
+retry. Follow the server-offered action: answer a question, reauthenticate, or
+explicitly edit an eligible retained request through its existing ETag command.
+An edit creates a linked new attempt; the previous outcome remains historical.
+Unknown charges, cancellation, denied evidence and incompatible versions cannot
+be bypassed by retrying. If the request stays interrupted, give the demo operator
+the displayed reference. Preserve the installation's receipts and accounting.
+See the [recovery scope and verification](../implementation/issue-237-intent-recovery.md).

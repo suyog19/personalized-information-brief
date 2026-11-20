@@ -60,7 +60,10 @@ async def fixture():
     def source_check(stored):
         for url, ref in zip(stored.source_lineage, stored.lineage_rights_refs, strict=True):
             inspector.retained_permission(
-                url, ref, display=stored.display_excerpt, permissions=stored.operation_permissions
+                str(url),
+                ref,
+                display=stored.display_excerpt,
+                permissions=stored.operation_permissions,
             )
 
     operations.source_check = sessions.source_storage_check = source_check

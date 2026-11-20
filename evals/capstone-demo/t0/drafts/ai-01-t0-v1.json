@@ -1,0 +1,23 @@
+{
+  "allow_display": true,
+  "allow_model_processing": true,
+  "asset_sha256": "a690561ae0271b119e4c5bfc225d26dffc4341be06ba80baea72dc0c2da4d07c",
+  "attribution": "SWE-bench project authors. SWE-bench – Original benchmark definition and project README. https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/README.md . Licence: MIT, https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/LICENSE . Text extraction by PIB; omissions/format changes indicated; no endorsement.",
+  "captured_at": "2026-11-15T11:22:07.967586Z",
+  "content_type": "text/plain",
+  "date_note": "Historical version eligible by 2025-12-31T23:59:59Z; source revision 2025-12-01T18:31:12Z. Actual capture 2026-11-15T11:22:07.967586+00:00; replay is not original retrieval in 2025.",
+  "document_id": "ai-01",
+  "effective_at": null,
+  "expires_at": "2027-12-31T23:59:59Z",
+  "kind": "authorized_excerpt",
+  "original_url": "https://github.com/SWE-bench/SWE-bench/blob/6551c55bb4075b8dcc35369ec8d331580dda47b9/README.md",
+  "published_at": "2025-12-01T18:31:12Z",
+  "publisher": "SWE-bench project authors",
+  "rights_basis": "MIT: copying, modification, retention, model inference processing and attributed excerpt display permitted under the linked licence; preserve notices. Local replay expires 2027-12-31; licence itself is not asserted to expire.",
+  "size_bytes": 2602,
+  "status": "eligible",
+  "supersedes": null,
+  "tags": [],
+  "title": "SWE-bench – Original benchmark definition and project README",
+  "version_id": "ai-01-t0-v1"
+}

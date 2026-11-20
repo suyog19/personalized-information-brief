@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import AwareDatetime, Field
 
+from pib.core.snapshots import SnapshotProvenance
 from pib.core.types import Contract, Reference
 
 if TYPE_CHECKING:
@@ -23,6 +24,7 @@ class CommunicationStatement(Contract):
 
 
 class PublicationSource(Contract):
+    snapshot: SnapshotProvenance | None = Field(default=None, exclude_if=lambda v: v is None)
     observation_ref: Reference
     source_url: str
     source_title: str | None

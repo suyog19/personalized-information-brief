@@ -19,6 +19,30 @@ PASSAGE = (
 )
 
 
+def test_generated_rights_feedback_ids_require_exact_content_and_rights_binding():
+    from pib.core.final_brief import FinalBriefContent
+    from pib.memory.research_privacy import contains_research_secret_or_payment_data as denied
+    from pib.memory.source_passages import rights_feedback, rights_feedback_privacy_text
+    from tests.unit.test_research_privacy import HASH
+
+    ref = "finding:" + HASH
+    content = FinalBriefContent(
+        title="Synthetic result",
+        summary={"text": "Owned evidence.", "finding_refs": (ref,)},
+        findings=({"finding_ref": ref, "text": PASSAGE, "citation_observation_refs": ("obs:1",)},),
+    )
+    reason = rights_feedback(content, (PASSAGE,))
+    assert reason is not None and denied(reason)
+    assert not denied(rights_feedback_privacy_text(content, (PASSAGE,), reason))
+    # No field-name/prefix exception: wrong source authority or changed generated
+    # text stays strict, as do arbitrary suffixes on genuine generated feedback.
+    assert denied(rights_feedback_privacy_text(content, (), reason))
+    assert denied(rights_feedback_privacy_text(content, (PASSAGE,), "Altered " + reason))
+    for suffix in (" Card 4111 1111 1111 1111", " password=secret", " api_key=secret", " " + HASH):
+        assert denied(rights_feedback_privacy_text(content, (PASSAGE,), reason + suffix))
+    assert ref in reason  # Original records and feedback stay byte-for-byte intact.
+
+
 @pytest.mark.parametrize(
     "copied",
     [

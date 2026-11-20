@@ -58,7 +58,9 @@ def rendered(package, content):
     }
 
 
-def compose(input, selection, responses, attempts=1, version="brief-rendering-package-v0.1"):
+def compose(
+    input, selection, responses, attempts=1, version="brief-rendering-package-v0.1", writing=None
+):
     model = ScriptedModel(responses)
     result = asyncio.run(
         BriefComposer(
@@ -66,6 +68,7 @@ def compose(input, selection, responses, attempts=1, version="brief-rendering-pa
             rendering_contract_enabled=True,
             max_attempts=attempts,
             rendering_package_version=version,
+            selected_writing_version=writing,
         ).compose(
             input,
             selection=selection,
@@ -142,7 +145,10 @@ def test_malformed_or_changed_rendering_is_not_a_legitimate_refusal(defect):
         "brief-rendering-package-v0.4",
     ],
 )
-def test_inseparable_shared_condition_has_cited_unrenderable_outcome_without_retry(version):
+@pytest.mark.parametrize("writing", [None, "v0.1"])
+def test_inseparable_shared_condition_has_cited_unrenderable_outcome_without_retry(
+    version, writing
+):
     import hashlib
 
     from pib.core.brief_qualifications import QualificationCoverage, catalog, catalog_fingerprint
@@ -187,7 +193,9 @@ def test_inseparable_shared_condition_has_cited_unrenderable_outcome_without_ret
             ),
         }
     }
-    result, model = compose(input, selection, [output], attempts=2, version=version)
+    result, model = compose(
+        input, selection, [output], attempts=2, version=version, writing=writing
+    )
     assert len(model.requests) == 1 and len(result.attempts) == 1
     assert result.selection == selection and result.disposition == "WITHHELD"
     assert result.attempts[0].rendering_conflict.affected_refs == tuple(
@@ -286,7 +294,8 @@ def test_rendering_wire_schema_supports_both_explicit_outcomes_without_mixed_pay
     assert list(validator.iter_errors(conflict))
 
 
-def test_required_inconclusive_update_can_render_without_invented_findings():
+@pytest.mark.parametrize("writing", [None, "v0.1"])
+def test_required_inconclusive_update_can_render_without_invented_findings(writing):
     from pib.core.brief_qualifications import QualificationCoverage, catalog, catalog_fingerprint
     from pib.core.final_brief import fingerprint
     from pib.core.research import ResearchAssessment, StopReason
@@ -325,7 +334,8 @@ def test_required_inconclusive_update_can_render_without_invented_findings():
             for q in catalog(input)
         ),
     )
-    package = rendering_package(input, selection)
+    version = "brief-rendering-package-v0.4" if writing else "brief-rendering-package-v0.1"
+    package = rendering_package(input, selection, version=version)
     content = FinalBriefContent(
         title="Required research update",
         summary={
@@ -336,5 +346,10 @@ def test_required_inconclusive_update_can_render_without_invented_findings():
         limitations=package["required_limitations"],
         unresolved_requirements=package["unresolved_requirements"],
     )
-    result, model = compose(input, selection, [rendered(package, content), ACCEPT])
+    result, model = compose(
+        input, selection, [rendered(package, content), ACCEPT], version=version, writing=writing
+    )
     assert validate_composition(input, result) == content and len(model.requests) == 2
+    assert result.prompt_version == (
+        "brief-composition-v0.16" if writing else "brief-composition-v0.8"
+    )

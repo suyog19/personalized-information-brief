@@ -1,0 +1,35 @@
+{
+  "version": "issue225-registry-reconciliation-v0.1",
+  "date": "2026-11-18",
+  "source_revision": "a5fc89059aa7481f18f61f581ef3c878b6ffd8c1",
+  "scope": "Current active-version assertion mapping hashes only. Selectors, criteria, acceptance, coverage states and historical evidence unchanged.",
+  "original_registry_sha256": "8511272d11f0d656b6b7f182fbc48d5782eb412bc603faea0f0f1766c1fd4a87",
+  "current_registry_sha256": "bd59de863ff9e175d4879428b49b1865c46db2c2d7105354b389b2f1b761d6ef",
+  "changes": [
+    {
+      "record_id": "MAP-RES05-CP1-008",
+      "path": "tests/unit/test_missing_information_fidelity.py",
+      "original_sha256": "ebef7e944d9af2b164591385a5cfd11cd0f1b482d15bdbb49077664fef248ffd",
+      "current_sha256": "539bd10f876b96cb1f13d63c06832ddfdcd403557f92c353bcd93ce4442d7188"
+    },
+    {
+      "record_id": "MAP-RES05-CP1-009",
+      "path": "tests/unit/test_missing_information_fidelity.py",
+      "original_sha256": "ebef7e944d9af2b164591385a5cfd11cd0f1b482d15bdbb49077664fef248ffd",
+      "current_sha256": "539bd10f876b96cb1f13d63c06832ddfdcd403557f92c353bcd93ce4442d7188"
+    },
+    {
+      "record_id": "MAP-RES05-CP1-010",
+      "path": "tests/unit/test_missing_information_fidelity.py",
+      "original_sha256": "ebef7e944d9af2b164591385a5cfd11cd0f1b482d15bdbb49077664fef248ffd",
+      "current_sha256": "539bd10f876b96cb1f13d63c06832ddfdcd403557f92c353bcd93ce4442d7188"
+    },
+    {
+      "record_id": "MAP-RES05-CP1-016",
+      "path": "tests/unit/test_research_agent.py",
+      "original_sha256": "d08d30ba261d2889c4980b0cdbdcb59b7ad9ba67b2b397e30a3677e0f013eee3",
+      "current_sha256": "c72bce454252ae4332903a8cd3f2df28c0d47bcfeb08f6f1f77c52d2dcd05de1"
+    }
+  ],
+  "current_registry_passes": 0
+}

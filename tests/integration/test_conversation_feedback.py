@@ -231,9 +231,12 @@ def test_explicit_conversation_feedback_reuses_c5_and_off_on_never_relearns(
                     (owner_scope(owner), ref),
                 )
             ).fetchone()
-        assert (await feedback_runtime.advance(request["request"]["agent_run_id"]))[
-            "status"
-        ] == "COMPLETED"
+        run_ref = request["request"]["agent_run_id"]
+        result = await feedback_runtime.advance(run_ref)
+        record = await feedback_runtime.repository.get(owner, run_ref)
+        assert result["status"] == "COMPLETED", (
+            record.snapshot.error.code if record.snapshot.error else result["status"]
+        )
         outcomes = await dispatcher.effects.reconcile(owner, ref)
         assert outcomes[0].status == ("DISPATCHED" if enabled_at_capture else "DENIED")
         if enabled_at_capture:

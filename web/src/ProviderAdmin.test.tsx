@@ -45,12 +45,31 @@ beforeEach(() => {
       })
       return new Response(JSON.stringify({ items: values.filter(row => updates.some((u: Row) => u.provider === row.provider)), active_llm: active }))
     }
-    return new Response(JSON.stringify({ items: values, supported_models: { openai: ['gpt-6-sol'], anthropic: ['claude-sonnet-5-5', 'claude-opus-5-5'] }, active_llm: active }), { status: readStatus })
+    return new Response(JSON.stringify({ items: values, supported_models: { openai: ['gpt-6-sol', 'gpt-6.1-sol', 'gpt-6.2-sol'], anthropic: ['claude-sonnet-5-5', 'claude-opus-5-5'] }, active_llm: active }), { status: readStatus })
   }))
 })
 function open() { render(<ProviderAdmin token="synthetic-session" onBack={back} onExpired={expired} />) }
 async function loaded() { open(); return await screen.findByRole('button', { name: 'Save Changes' }) }
 const row = (name: string) => screen.getByRole('rowheader', { name: new RegExp(`^${name}`) }).closest('tr')!
+
+it('cycles all advertised OpenAI models through save and remount without resubmitting credentials', async () => {
+  values = values.map(value => value.provider === 'openai' ? { ...value, enabled: true, model_id: 'gpt-6-sol', version: 2 } : value)
+  const user = userEvent.setup(); let view = render(<ProviderAdmin token="synthetic-session" onBack={back} onExpired={expired} />)
+  await screen.findByRole('button', { name: 'Save Changes' })
+  for (const [index, model] of ['gpt-6.1-sol', 'gpt-6.2-sol', 'gpt-6-sol'].entries()) {
+    await user.selectOptions(screen.getByLabelText('OpenAI model'), model)
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }))
+    await screen.findByText('All changes saved.')
+    expect(batches.at(-1)).toEqual([{ provider: 'openai', expected_version: index + 2, model_id: model }])
+    expect(values.find(value => value.provider === 'openai')).toMatchObject({ enabled: true, budget_usd: '0', model_id: model, version: index + 3 })
+    view.unmount(); view = render(<ProviderAdmin token="synthetic-session" onBack={back} onExpired={expired} />)
+    await screen.findByRole('button', { name: 'Save Changes' })
+    expect(screen.getByLabelText('OpenAI model')).toHaveValue(model)
+    expect(screen.getByRole('button', { name: 'Save Changes' })).toBeDisabled()
+  }
+  expect(batches).toHaveLength(3)
+  expect(credentialCalls).toEqual([]); expect(selections).toEqual([])
+})
 
 it('preserves provider-specific models while switching and durably saves active selection', async () => {
   const user = userEvent.setup(); await loaded()

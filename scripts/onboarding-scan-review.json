@@ -23,9 +23,112 @@
     "docs/implementation/evidence/epic117-admin-controls-20261024/global-source-verification.json": {
       "raw_sha256": "819d6f5927e2e84bd123ffa25e514a6d00de4a5a9f3762e81288138c496bf9a2",
       "reason": "Immutable original first-checkpoint engineering report introduced at df766eaf96ac1e147594258b73dc88b5fe1b8fcc; Git blob f7d69dcefa0f9ac392a9cfd56ffc4251f90648b5, 5794 bytes. Preserve all original results, source hashes and 64 CRLF endings. Exact-path .gitattributes recognizes CRLF only; trailing-space, space-before-tab and credential-pattern checks remain active. This JSON has no Markdown links to exempt."
+    },
+    "evals/capstone-demo/t0/originals/AI-01.txt": {
+      "raw_sha256": "f4019976fedbe3027d8a73254773f8ad279841d4839cec5fbc95bebc380df477",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/originals/AI-02.txt": {
+      "raw_sha256": "d44632cc0689197dab526b3850d387d907f1cbba6b39b3c69b91237646279a5e",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/originals/AI-03.txt": {
+      "raw_sha256": "92b9dcc6b6a099719e7b8a2fa9ca2bc9d672577f90dfb2981724e841dc0672e7",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/originals/AI-05.html": {
+      "raw_sha256": "7184cced0e0066c0b57960d8fc587c4ac5fe48cd56c673d12541245026b056a2",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/originals/AI-07.html": {
+      "raw_sha256": "3f1e67c0c73c5e356456f0e544944848a334fc38df4abe5e0001686c886757c1",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/originals/PY-01.txt": {
+      "raw_sha256": "6dab9469486c1ef88c8d8107060a1a8e0d8eeee241fa438f406e119a68369a7b",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/originals/PY-02.txt": {
+      "raw_sha256": "8f63872c90074ae8a73ae75ad1954ac5a5ba9cbd4e1bd4f1b7733fce73faf513",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/originals/PY-03.txt": {
+      "raw_sha256": "d5a79fb4fa3f12e5bac613ca5d6e8f02d0762159ab715167bd8f0aef88571bb9",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/originals/PY-04.txt": {
+      "raw_sha256": "35501a1fb89c6c44ad05d3ea4aae31a33be84b08c9322dcca1edf572c57b324a",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/originals/PY-05.txt": {
+      "raw_sha256": "ff26d5b3199945c7de3a02969076ec363be06b6d328f2899948ff2d32f2491d4",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/originals/PY-06.txt": {
+      "raw_sha256": "39773c64985c715eccea3dd738f52a5588223ecf70de2dcb5e0aeb0a8bec0401",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/assets/0f6e8c90f2339d488b797bafc50ba00e979f4725c28d3fca670d6d38122b9229.txt": {
+      "raw_sha256": "0f6e8c90f2339d488b797bafc50ba00e979f4725c28d3fca670d6d38122b9229",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/assets/252e751697d2124df8133cab4343014dd4e742d36be792557e2898c1ff0e845b.txt": {
+      "raw_sha256": "252e751697d2124df8133cab4343014dd4e742d36be792557e2898c1ff0e845b",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/assets/2a9a6759a01b88ed7dd1906be699c84746c5ef5e2f65bcf822cf6a920164d932.txt": {
+      "raw_sha256": "2a9a6759a01b88ed7dd1906be699c84746c5ef5e2f65bcf822cf6a920164d932",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/assets/4b655b23e87bf90af18e84d72775b63ee3b8ac968dd581de53168e193e15ad7d.txt": {
+      "raw_sha256": "4b655b23e87bf90af18e84d72775b63ee3b8ac968dd581de53168e193e15ad7d",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/assets/569cc38e54ec5ec91b3faf99b99ee97ec5ec879aa980366028ccb89b6bc4c19b.txt": {
+      "raw_sha256": "569cc38e54ec5ec91b3faf99b99ee97ec5ec879aa980366028ccb89b6bc4c19b",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/assets/601cab955a075deb6a3188af6c253ed1bba8259b3bceb3bce7bb3aa1e794f833.txt": {
+      "raw_sha256": "601cab955a075deb6a3188af6c253ed1bba8259b3bceb3bce7bb3aa1e794f833",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/assets/959869881b103a5701291e74b2a4bae235a96c2aaa3da4c7f3c18071b4866e7d.txt": {
+      "raw_sha256": "959869881b103a5701291e74b2a4bae235a96c2aaa3da4c7f3c18071b4866e7d",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/assets/96b750b41efa5914d6cfdf3a4f95c8166ad80452b73ef0b7ada2d7e6cb4d6afa.txt": {
+      "raw_sha256": "96b750b41efa5914d6cfdf3a4f95c8166ad80452b73ef0b7ada2d7e6cb4d6afa",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/assets/99da8554757db77c39a791112f80e018552504378daa2e2ae8dbd7e5501f4ada.txt": {
+      "raw_sha256": "99da8554757db77c39a791112f80e018552504378daa2e2ae8dbd7e5501f4ada",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/assets/a690561ae0271b119e4c5bfc225d26dffc4341be06ba80baea72dc0c2da4d07c.txt": {
+      "raw_sha256": "a690561ae0271b119e4c5bfc225d26dffc4341be06ba80baea72dc0c2da4d07c",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/assets/fb3655d82f40aa7c5a680e87b7d2b486ef6856da2b69d701e0b75ca11a29d804.txt": {
+      "raw_sha256": "fb3655d82f40aa7c5a680e87b7d2b486ef6856da2b69d701e0b75ca11a29d804",
+      "reason": "Issue #194 licensed historical source/extract. Original relative links and RST/Markdown source examples refer to pinned upstream material; not local onboarding links. Rights, exact revision, omitted dependencies and hashes are recorded in the T0 ingestion manifest. Credential-pattern screening remains active."
+    },
+    "evals/capstone-demo/t0/originals/AI-04-t0-v2.md": {
+      "raw_sha256": "a712fa7485f693a1911b3fdb4ca6d70bcb2f96bc2de52337c0ccb6dfdfb55805",
+      "reason": "Issue #194 owner-revised T0. Exact licensed pinned upstream GitHub Docs Markdown/extract; relative references belong to upstream, not this checkout. No includes are resolved; credential checks remain active."
+    },
+    "evals/capstone-demo/t0/assets/34352b5d8aaa2a4cd55147d0a7768d6d3448c0cbf8ed5c81cb9d0b1c3d2d746a.txt": {
+      "raw_sha256": "34352b5d8aaa2a4cd55147d0a7768d6d3448c0cbf8ed5c81cb9d0b1c3d2d746a",
+      "reason": "Issue #194 owner-revised T0. Exact licensed pinned upstream GitHub Docs Markdown/extract; relative references belong to upstream, not this checkout. No includes are resolved; credential checks remain active."
     }
   },
   "non_secret_patterns": [
+    {
+      "path": "tests/unit/test_research_output_privacy_metadata.py",
+      "label": "private key material",
+      "match_sha256": "3021d90eb9437b2d8f30e8363695c4418b5e5f1870801b5c317e9398ee0f572d",
+      "line_sha256": "c30c2da8b083424e3686c467adc5d3089a930e67c1830b97bc646d588e869556",
+      "reason": "Header-only Research output rejection fixture; no key body or private key. Exact path, matched header and complete line are pinned; every other scanner match remains active."
+    },
     {
       "path": "tests/unit/test_user_knowledge_technical_privacy.py",
       "label": "private key material",

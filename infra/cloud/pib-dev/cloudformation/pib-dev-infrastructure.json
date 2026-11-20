@@ -1,0 +1,332 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "PIB DEV on-demand EC2 infrastructure skeleton; DO NOT APPLY without separate owner review and explicit AWS approval.",
+  "Metadata": {
+    "DeploymentStatus": "DRAFT-NON-APPLIED",
+    "Environment": "pib-dev",
+    "ApprovedUse": "read-only template inspection and offline validation only",
+    "ProhibitedAssumptions": "Does not configure DNS/TLS/Docker, Platform IAM role trust, backups, initial encrypted-volume provisioning or safe application stop."
+  },
+  "Parameters": {
+    "ExistingVpcId": {
+      "Type": "AWS::EC2::VPC::Id",
+      "Description": "Review existing Mumbai VPC; must contain the provided public subnet."
+    },
+    "PublicSubnetId": {
+      "Type": "AWS::EC2::Subnet::Id",
+      "Description": "Existing ap-south-1 PUBLIC subnet with 0.0.0.0/0 IGW route; verify VPC association, NACL, SSM Internet access and t3a.large capacity first."
+    },
+    "UbuntuAmiId": {
+      "Type": "AWS::EC2::Image::Id",
+      "Description": "Reviewed Ubuntu 24.04 LTS x86-64 AMI resolved and confirmed in ap-south-1 at APPLY time; DO NOT guess."
+    },
+    "AmiRootDeviceName": {
+      "Type": "String",
+      "AllowedValues": [
+        "/dev/sda1",
+        "/dev/xvda"
+      ],
+      "Description": "Actual EC2 AMI root device name as returned by DescribeImages; verify before applying."
+    },
+    "DataDeviceName": {
+      "Type": "String",
+      "Default": "/dev/sdf",
+      "AllowedPattern": "^/dev/sd[f-p]$",
+      "Description": "EBS attach request name, not a guarantee of Linux NVMe device mapping; identify data volume by UUID/serial before mounting."
+    }
+  },
+  "Resources": {
+    "DevIngressGroup": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "pib-dev HTTPS only; no SSH, PostgreSQL, Dapr, Admin or backend ports",
+        "VpcId": {
+          "Ref": "ExistingVpcId"
+        },
+        "SecurityGroupIngress": [
+          {
+            "Description": "Public TLS to pib-dev user application only",
+            "IpProtocol": "tcp",
+            "FromPort": 443,
+            "ToPort": 443,
+            "CidrIp": "0.0.0.0/0"
+          }
+        ],
+        "SecurityGroupEgress": [
+          {
+            "Description": "Outbound TLS for SSM, Platform DEV IAM and approved providers",
+            "IpProtocol": "tcp",
+            "FromPort": 443,
+            "ToPort": 443,
+            "CidrIp": "0.0.0.0/0"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "PIB"
+          },
+          {
+            "Key": "Environment",
+            "Value": "pib-dev"
+          },
+          {
+            "Key": "Workload",
+            "Value": "on-demand-development"
+          },
+          {
+            "Key": "Name",
+            "Value": "pib-dev-https"
+          }
+        ]
+      }
+    },
+    "InstanceManagementRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "Description": "pib-dev SSM management ONLY; Platform IAM authorization role assumption deliberately excluded pending review",
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ec2.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "PIB"
+          },
+          {
+            "Key": "Environment",
+            "Value": "pib-dev"
+          },
+          {
+            "Key": "Workload",
+            "Value": "on-demand-development"
+          }
+        ]
+      }
+    },
+    "InstanceProfile": {
+      "Type": "AWS::IAM::InstanceProfile",
+      "Properties": {
+        "Roles": [
+          {
+            "Ref": "InstanceManagementRole"
+          }
+        ]
+      }
+    },
+    "DevInstance": {
+      "Type": "AWS::EC2::Instance",
+      "Properties": {
+        "InstanceType": "t3a.large",
+        "ImageId": {
+          "Ref": "UbuntuAmiId"
+        },
+        "IamInstanceProfile": {
+          "Ref": "InstanceProfile"
+        },
+        "DisableApiTermination": true,
+        "InstanceInitiatedShutdownBehavior": "stop",
+        "CreditSpecification": {
+          "CPUCredits": "standard"
+        },
+        "MetadataOptions": {
+          "HttpEndpoint": "enabled",
+          "HttpTokens": "required",
+          "HttpPutResponseHopLimit": 2,
+          "InstanceMetadataTags": "disabled"
+        },
+        "Monitoring": false,
+        "BlockDeviceMappings": [
+          {
+            "DeviceName": {
+              "Ref": "AmiRootDeviceName"
+            },
+            "Ebs": {
+              "VolumeSize": 30,
+              "VolumeType": "gp3",
+              "Encrypted": true,
+              "DeleteOnTermination": true
+            }
+          }
+        ],
+        "NetworkInterfaces": [
+          {
+            "DeviceIndex": "0",
+            "AssociatePublicIpAddress": false,
+            "DeleteOnTermination": true,
+            "SubnetId": {
+              "Ref": "PublicSubnetId"
+            },
+            "GroupSet": [
+              {
+                "Ref": "DevIngressGroup"
+              }
+            ],
+            "Description": "PIB DEV single-ENI public HTTPS with EIP only"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "PIB"
+          },
+          {
+            "Key": "Environment",
+            "Value": "pib-dev"
+          },
+          {
+            "Key": "Workload",
+            "Value": "on-demand-development"
+          },
+          {
+            "Key": "Name",
+            "Value": "pib-dev"
+          }
+        ]
+      }
+    },
+    "DataVolume": {
+      "Type": "AWS::EC2::Volume",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "AvailabilityZone": {
+          "Fn::GetAtt": [
+            "DevInstance",
+            "AvailabilityZone"
+          ]
+        },
+        "Encrypted": true,
+        "Size": 50,
+        "VolumeType": "gp3",
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "PIB"
+          },
+          {
+            "Key": "Environment",
+            "Value": "pib-dev"
+          },
+          {
+            "Key": "Workload",
+            "Value": "on-demand-development"
+          },
+          {
+            "Key": "Name",
+            "Value": "pib-dev-data"
+          },
+          {
+            "Key": "Retention",
+            "Value": "RETAIN-until-explicit-reviewed-deletion"
+          }
+        ]
+      }
+    },
+    "DataVolumeAttachment": {
+      "Type": "AWS::EC2::VolumeAttachment",
+      "Properties": {
+        "Device": {
+          "Ref": "DataDeviceName"
+        },
+        "InstanceId": {
+          "Ref": "DevInstance"
+        },
+        "VolumeId": {
+          "Ref": "DataVolume"
+        }
+      }
+    },
+    "StableAddress": {
+      "Type": "AWS::EC2::EIP",
+      "Properties": {
+        "Domain": "vpc",
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "PIB"
+          },
+          {
+            "Key": "Environment",
+            "Value": "pib-dev"
+          },
+          {
+            "Key": "Workload",
+            "Value": "on-demand-development"
+          },
+          {
+            "Key": "Name",
+            "Value": "pib-dev-ip"
+          }
+        ]
+      }
+    },
+    "StableAddressAssociation": {
+      "Type": "AWS::EC2::EIPAssociation",
+      "Properties": {
+        "AllocationId": {
+          "Fn::GetAtt": [
+            "StableAddress",
+            "AllocationId"
+          ]
+        },
+        "InstanceId": {
+          "Ref": "DevInstance"
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "EnvironmentName": {
+      "Value": "pib-dev"
+    },
+    "InstanceId": {
+      "Value": {
+        "Ref": "DevInstance"
+      },
+      "Description": "No instance exists until this template is explicitly executed."
+    },
+    "PublicIpv4": {
+      "Value": {
+        "Ref": "StableAddress"
+      },
+      "Description": "Stable IP while instance stopped; public IPv4 charges continue."
+    },
+    "DataVolumeId": {
+      "Value": {
+        "Ref": "DataVolume"
+      },
+      "Description": "Retained encrypted 50-GiB EBS, no auto-format/mount/restore."
+    },
+    "SecurityGroupId": {
+      "Value": {
+        "Ref": "DevIngressGroup"
+      }
+    },
+    "ManagementRoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "InstanceManagementRole",
+          "Arn"
+        ]
+      }
+    },
+    "OperatorWarning": {
+      "Value": "Do not expose Admin or backend ports; complete Platform trust, safe-stop and restore gates before deployment."
+    }
+  }
+}

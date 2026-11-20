@@ -1,21 +1,47 @@
 """Pinned optional research contracts shared by execution and publication validation."""
 
+from typing import Literal
+
 from pydantic import JsonValue
 
-from pib.agents.research.attention import ATTENTION_PROMPT_VERSION, ATTENTION_REVIEW_PROMPT_VERSION
+from pib.agents.research.attention import (
+    ATTENTION_PROMPT_VERSION,
+    ATTENTION_REVIEW_PROMPT_VERSION,
+    COMMITMENT_AUTHORITY_CAPABILITY,
+    COMMITMENT_AUTHORITY_VERSION,
+)
+from pib.agents.research.inspection_denials import DENIAL_GUARD, DENIAL_GUARD_VERSION
 from pib.agents.research.skills import WORLD_SYNTHESIS_VERSION
 from pib.application.capabilities import CapabilitySettings
+from pib.core.brief_quotation import QUOTATION_DELIVERY_CAPABILITY, QUOTATION_DELIVERY_VERSION
 from pib.core.errors import ErrorCategory
+from pib.core.final_brief import READER_COMPOSITION_VERSIONS
 from pib.core.world import WORLD_CONTEXT_VERSION, WORLD_RETRIEVAL_VERSION
 from pib.runtime.models import StartRequest
 from pib.runtime.policy import fail
+
+FEEDBACK_VERSIONS: tuple[Literal["v0.1", "v0.2"], ...] = ("v0.1", "v0.2")
 
 
 def research_capability_snapshot(
     *,
     qualified_rendering: bool = True,
     attention_correction: bool = True,
+    attention_commitment_authority: bool = True,
+    snapshot_locator_metadata: bool = True,
     source_rights_correction: bool = True,
+    inspection_feedback: bool = True,
+    inspection_feedback_version: Literal["v0.1", "v0.2"] = "v0.2",
+    inspection_denial_guard: bool = False,
+    html_selection: bool = True,
+    pdf_inspection: bool = True,
+    checkpoint_references: bool = True,
+    quote_source_span: bool = True,
+    evidence_isolation: bool = True,
+    source_access: bool = True,
+    reader_composition: bool = True,
+    reader_composition_version: Literal["v0.1", "v0.2", "v0.3"] = "v0.3",
+    selected_writing: bool = True,
 ) -> dict[str, JsonValue]:
     """Supported optional contracts for new admissions; not another enable switch.
 
@@ -25,12 +51,43 @@ def research_capability_snapshot(
     return {
         "version": "research-capabilities-v0.1",
         "versions": {
+            **(
+                {"brief-selected-writing": "v0.1"}
+                if selected_writing and qualified_rendering
+                else {}
+            ),
+            **(
+                {"brief-reader-composition": reader_composition_version}
+                if reader_composition
+                else {}
+            ),
+            **({"research-source-access": "v0.1"} if source_access else {}),
+            **({"research-evidence-isolation": "v0.1"} if evidence_isolation else {}),
+            **({"research-quote-source-span": "v0.1"} if quote_source_span else {}),
+            **({"research-checkpoint-references": "v0.1"} if checkpoint_references else {}),
+            "research-correction-context": "v0.1",
+            "research-evidence-gap-recovery": "v0.2",
+            "research-finishing-capacity": "v0.2",
+            **({"snapshot-locator-metadata": "v0.1"} if snapshot_locator_metadata else {}),
+            **({"pdf-inspection": "v0.1"} if pdf_inspection else {}),
+            **({"html-inspection": "v0.2"} if html_selection else {}),
+            **(
+                {"research-inspection-feedback": inspection_feedback_version}
+                if inspection_feedback
+                else {}
+            ),
+            **({DENIAL_GUARD: DENIAL_GUARD_VERSION} if inspection_denial_guard else {}),
             **({"brief-source-rights-correction": "v0.1"} if source_rights_correction else {}),
             "attention": "v0.1",
             "brief-rendering": "v0.2",
             **({"brief-qualified-rendering": "v0.1"} if qualified_rendering else {}),
             "attention-review": "v0.1",
             **({"attention-correction": "v0.1"} if attention_correction else {}),
+            **(
+                {COMMITMENT_AUTHORITY_CAPABILITY: COMMITMENT_AUTHORITY_VERSION}
+                if attention_commitment_authority
+                else {}
+            ),
             "attention-qualifications": "v0.9",
             "attention-qualification-prompt": "attention-proposal-v0.8",
             "attention-qualification-review-prompt": "attention-review-v0.7",
@@ -54,30 +111,269 @@ def research_capability_snapshot(
 def component_versions(start: StartRequest) -> dict[str, str]:
     pinned = start.input.get("research_capabilities")
     result = dict(start.versions.capability_versions)
+    # The remedy is opt-in only in the immutable optional snapshot. Never add it
+    # to the strict Runtime root or infer it from current/default capabilities.
+    if (
+        result.get("research-evidence-gap-recovery") == "v0.3"
+        or {
+            "snapshot-locator-metadata",
+            "research-review-remedy",
+            "research-sequence-feasibility",
+            "research-correction-privacy",
+            "research-review-acquisition",
+            "research-locator-judgment",
+            "brief-reader-composition",
+            "brief-selected-writing",
+            QUOTATION_DELIVERY_CAPABILITY,
+            COMMITMENT_AUTHORITY_CAPABILITY,
+            DENIAL_GUARD,
+        }
+        & result.keys()
+    ):
+        raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED")
     if pinned is not None:
-        if pinned not in tuple(
+        admitted = CapabilitySettings.model_validate(start.input.get("admin_capabilities", {}))
+        # Validate the exact legacy snapshot shape as well as new admissions.
+        # This copy is for membership validation ONLY: dispatch below reads the
+        # original durable pin. Absence must retain the root's v0.1 semantics.
+        candidate = pinned
+        pinned_versions = pinned.get("versions") if isinstance(pinned, dict) else None
+        if isinstance(pinned_versions, dict) and DENIAL_GUARD in pinned_versions:
+            if (
+                pinned_versions[DENIAL_GUARD] != DENIAL_GUARD_VERSION
+                or pinned_versions.get("research-inspection-feedback") != "v0.2"
+                or pinned_versions.get("research-source-access") != "v0.1"
+            ):
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+                )
+        remedy = isinstance(pinned_versions, dict) and "research-review-remedy" in pinned_versions
+        sequence = (
+            isinstance(pinned_versions, dict) and "research-sequence-feasibility" in pinned_versions
+        )
+        correction_privacy = (
+            isinstance(pinned_versions, dict) and "research-correction-privacy" in pinned_versions
+        )
+        if (
+            correction_privacy
+            and isinstance(pinned_versions, dict)
+            and (
+                pinned_versions["research-correction-privacy"] != "v0.1"
+                or not sequence
+                or pinned_versions.get("research-correction-context") != "v0.1"
+                or result.get("model-post-response-child") != "v0.1"
+                or start.limits.output_capacity_policy is None
+                or start.limits.max_attempts != 1
+            )
+        ):
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+            )
+        acquisition = (
+            isinstance(pinned_versions, dict) and "research-review-acquisition" in pinned_versions
+        )
+        qualified_gap = (
+            isinstance(pinned_versions, dict)
+            and pinned_versions.get("research-evidence-gap-recovery") == "v0.3"
+        )
+        locator = (
+            isinstance(pinned_versions, dict) and "research-locator-judgment" in pinned_versions
+        )
+        if isinstance(pinned_versions, dict) and "brief-selected-writing" in pinned_versions:
+            if (
+                pinned_versions["brief-selected-writing"] not in ("v0.1", "v0.2")
+                or pinned_versions.get("brief-qualified-rendering") != "v0.1"
+                or pinned_versions.get("brief-rendering") != "v0.2"
+            ):
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+                )
+        if isinstance(pinned_versions, dict) and QUOTATION_DELIVERY_CAPABILITY in pinned_versions:
+            if (
+                pinned_versions[QUOTATION_DELIVERY_CAPABILITY] != QUOTATION_DELIVERY_VERSION
+                or pinned_versions.get("brief-selected-writing") != "v0.2"
+            ):
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+                )
+        if isinstance(pinned_versions, dict) and "brief-reader-composition" in pinned_versions:
+            if (
+                not isinstance(pinned_versions["brief-reader-composition"], str)
+                or pinned_versions["brief-reader-composition"] not in READER_COMPOSITION_VERSIONS
+                or (
+                    pinned_versions["brief-reader-composition"] in {"v0.2", "v0.3"}
+                    and admitted.enable_brief_composition
+                    and result.get("brief-qualification-rendering") != "v0.1"
+                )
+            ):
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+                )
+        if isinstance(pinned_versions, dict) and (
+            (locator and pinned_versions["research-locator-judgment"] != "v0.1")
+            or (qualified_gap and not (acquisition and sequence and remedy))
+        ):
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+            )
+        if isinstance(pinned_versions, dict) and "snapshot-locator-metadata" in pinned_versions:
+            if pinned_versions["snapshot-locator-metadata"] != "v0.1":
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+                )
+        if (
+            acquisition
+            and isinstance(pinned_versions, dict)
+            and (
+                pinned_versions["research-review-acquisition"] != "v0.1"
+                or pinned_versions.get("research-review-remedy") != "v0.1"
+                or pinned_versions.get("research-sequence-feasibility") != "v0.1"
+            )
+        ):
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+            )
+        if (
+            sequence
+            and isinstance(pinned_versions, dict)
+            and (
+                pinned_versions["research-sequence-feasibility"] != "v0.1"
+                or pinned_versions.get("research-evidence-gap-recovery") not in {"v0.2", "v0.3"}
+                or pinned_versions.get("research-finishing-capacity") != "v0.2"
+                or result.get("research-revision") != "v0.2"
+            )
+        ):
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+            )
+        if (
+            isinstance(pinned_versions, dict)
+            and remedy
+            and (
+                pinned_versions["research-review-remedy"] != "v0.1"
+                or pinned_versions.get("research-evidence-gap-recovery") not in {"v0.2", "v0.3"}
+                or pinned_versions.get("research-finishing-capacity") != "v0.2"
+                or result.get("research-revision") != "v0.2"
+                or result.get("evidence-sufficiency") != "v0.1"
+            )
+        ):
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+            )
+        if isinstance(pinned, dict) and isinstance(pinned_versions, dict):
+            candidate_versions = {
+                "research-source-access": "v0.1",
+                "research-correction-context": "v0.1",
+                "research-evidence-gap-recovery": "v0.2",
+                "research-finishing-capacity": "v0.2",
+                **pinned_versions,
+            }
+            candidate_versions.pop("brief-reader-composition", None)
+            candidate_versions.pop("brief-selected-writing", None)
+            candidate_versions.pop(QUOTATION_DELIVERY_CAPABILITY, None)
+            candidate_versions.pop(DENIAL_GUARD, None)
+            if (
+                candidate_versions.pop(
+                    COMMITMENT_AUTHORITY_CAPABILITY, COMMITMENT_AUTHORITY_VERSION
+                )
+                != COMMITMENT_AUTHORITY_VERSION
+            ):
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+                )
+            if remedy:
+                candidate_versions.pop("research-review-remedy")
+            if sequence:
+                candidate_versions.pop("research-sequence-feasibility")
+            if correction_privacy:
+                candidate_versions.pop("research-correction-privacy")
+            if acquisition:
+                candidate_versions.pop("research-review-acquisition")
+            if qualified_gap:
+                candidate_versions["research-evidence-gap-recovery"] = "v0.2"
+            candidate_versions.pop("snapshot-locator-metadata", None)
+            if locator:
+                candidate_versions.pop("research-locator-judgment")
+            candidate = {
+                **pinned,
+                "versions": candidate_versions,
+            }
+        if candidate not in tuple(
             research_capability_snapshot(
+                reader_composition=False,
+                selected_writing=False,
                 qualified_rendering=rendering,
                 attention_correction=correction,
+                attention_commitment_authority=False,
                 source_rights_correction=rights,
+                inspection_feedback=feedback,
+                inspection_feedback_version=feedback_version,
+                html_selection=html_selection,
+                pdf_inspection=pdf_inspection,
+                checkpoint_references=checkpoint_references,
+                quote_source_span=quote_source_span,
+                evidence_isolation=evidence_isolation,
+                snapshot_locator_metadata=False,
             )
             for rendering in (False, True)
             for correction in (False, True)
             for rights in (False, True)
+            for feedback in (False, True)
+            for feedback_version in FEEDBACK_VERSIONS
+            for html_selection in (False, True)
+            for pdf_inspection in (False, True)
+            for checkpoint_references in (False, True)
+            for quote_source_span in (False, True)
+            for evidence_isolation in (False, True)
         ):
             raise fail(
                 ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
             )
         assert isinstance(pinned, dict) and isinstance(pinned["versions"], dict)
         # A legacy optional snapshot cannot inherit a newly supported envelope flag.
+        result.pop("brief-reader-composition", None)
+        result.pop("brief-selected-writing", None)
         result.pop("brief-qualified-rendering", None)
         result.pop("attention-correction", None)
         result.pop("brief-source-rights-correction", None)
-        admitted = CapabilitySettings.model_validate(start.input.get("admin_capabilities", {}))
+        result.pop("research-inspection-feedback", None)
+        result.pop("html-inspection", None)
+        result.pop("pdf-inspection", None)
+        result.pop("snapshot-locator-metadata", None)
+        result.pop("research-checkpoint-references", None)
+        result.pop("research-quote-source-span", None)
+        result.pop("research-evidence-isolation", None)
+        result.pop("research-correction-context", None)
+        result.pop("research-source-access", None)
+        source_binding = start.input.get("source_binding")
         for key, value in pinned["versions"].items():
             enabled = (
-                admitted.enable_brief_composition
-                if key == "brief-source-rights-correction"
+                admitted.enable_brief_composition and admitted.enable_attention_intelligence
+                if key in {"brief-selected-writing", QUOTATION_DELIVERY_CAPABILITY}
+                else isinstance(source_binding, dict) and source_binding.get("mode") == "SNAPSHOT"
+                if key == "snapshot-locator-metadata"
+                else True
+                if key
+                in {
+                    "research-source-access",
+                    "research-inspection-feedback",
+                    DENIAL_GUARD,
+                    "research-checkpoint-references",
+                    "research-quote-source-span",
+                    "research-evidence-isolation",
+                    "html-inspection",
+                    "pdf-inspection",
+                    "research-evidence-gap-recovery",
+                    "research-finishing-capacity",
+                    "research-correction-context",
+                    "research-review-remedy",
+                    "research-sequence-feasibility",
+                    "research-correction-privacy",
+                    "research-review-acquisition",
+                    "research-locator-judgment",
+                }
+                else admitted.enable_brief_composition
+                if key in {"brief-source-rights-correction", "brief-reader-composition"}
                 else admitted.enable_attention_intelligence
                 if key.startswith("attention")
                 or key in {"brief-rendering", "brief-qualified-rendering"}

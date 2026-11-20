@@ -1,0 +1,52 @@
+{
+	admin off
+	auto_https disable_redirects
+}
+
+{$ACADEMIC_HOST} {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+
+	header {
+		Cache-Control "private, no-store"
+		Referrer-Policy no-referrer
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		X-Robots-Tag "noindex, nofollow"
+	}
+
+	@product path /auth/local/login /auth/logout /me /api/v1/*
+	handle @product {
+		reverse_proxy pii-runtime:8000 {
+			header_up X-Forwarded-Proto {scheme}
+			header_up -Cookie
+			header_up -Forwarded
+			header_up -X-Forwarded-Host
+			header_up -X-Forwarded-For
+			header_up -X-Real-IP
+		}
+	}
+
+	@blocked path_regexp (?i)^/(?:api|auth|me|v0[.]1|healthz|metrics|debug|browser)(?:/|$)
+	handle @blocked {
+		respond 404
+	}
+
+	redir /demo /demo/ 308
+	handle_path /demo/* {
+		root * /srv/demo
+		@demoPage not path /assets/*
+		try_files @demoPage {path} /index.html
+		file_server
+	}
+
+	handle {
+		root * /srv/classic
+		@classicPage not path /assets/*
+		try_files @classicPage {path} /index.html
+		file_server
+	}
+}

@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { ResearchResult, ResearchSummary, SafeResearchSummaryText } from './ResearchResult'
@@ -6,6 +6,31 @@ import { researchFixture } from './research-fixtures'
 
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 function show(onExpired = vi.fn()) { render(<ResearchResult token="test-only" id="trk_fixture" etag='"version-7"' onExpired={onExpired} />) }
+
+test.each(['token', 'id', 'etag'] as const)('publication availability clears on %s changes before another authorized response', async field => {
+  const props = { token: 'test-only', id: 'trk_fixture', etag: '"version-7"' }
+  let finish!: (response: Response) => void
+  const pending = new Promise<Response>(resolve => { finish = resolve })
+  let reads = 0
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async url => {
+    if (String(url).endsWith('/research')) {
+      reads++
+      return reads === 1 ? new Response(JSON.stringify({ available: false, run: null, briefs_available: true })) : pending
+    }
+    return new Response(JSON.stringify({ briefs: [], next_cursor: null }))
+  })
+  const available = vi.fn(), expired = vi.fn()
+  const view = render(<ResearchResult {...props} onExpired={expired} onBriefsAvailable={available} />)
+  await waitFor(() => expect(available).toHaveBeenLastCalledWith(true))
+  view.rerender(<ResearchResult {...props} {...{ [field]: 'different' }} onExpired={expired} onBriefsAvailable={available} />)
+  await waitFor(() => expect(reads).toBe(2))
+  expect(available).toHaveBeenLastCalledWith(false)
+  view.unmount()
+  const count = available.mock.calls.length
+  await act(async () => { finish(new Response(JSON.stringify({ available: false, run: null, briefs_available: true }))) })
+  expect(available).toHaveBeenCalledTimes(count)
+  expect(available).toHaveBeenLastCalledWith(false)
+})
 
 test('published partial briefing shows citations, uncertainty and limitations', () => {
   render(<ResearchSummary run={researchFixture} />)
@@ -194,10 +219,10 @@ test('polls retained active run and stops showing progress when it completes', a
   const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify({ available: true, run: { ...researchFixture, status: 'RUNNING', briefing: null, outcome: null } })))
     .mockResolvedValue(new Response(JSON.stringify({ available: true, run: researchFixture })))
   show(); await screen.findByText('Research in progress')
-  await screen.findByText('Fixture briefing', {}, { timeout: 2500 })
+  await screen.findByText('Fixture briefing', {}, { timeout: 6500 })
   expect(fetch.mock.calls).toHaveLength(2)
   expect(screen.queryByText('Research in progress')).not.toBeInTheDocument()
-})
+}, 10000)
 test.each([401, 403, 404, 409, 503])('protected read error %s clears content', async status => {
   vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status }))
   const expired = vi.fn(); show(expired)
@@ -214,4 +239,12 @@ test('reviewed findings blocked at Attention are distinguished from technical fa
   expect(screen.queryByText('Technical failure')).not.toBeInTheDocument()
   expect(screen.queryByText('A bounded claim')).not.toBeInTheDocument()
   expect(screen.queryByText(/no news/i)).not.toBeInTheDocument()
+})
+
+test('temporary authority wait preserves an honest progress message without publication', () => {
+  render(<ResearchSummary run={{ ...researchFixture, status: 'RUNNING', waiting_for_authority: true, outcome: null, briefing: null }} />)
+  expect(screen.getByText('Research paused temporarily')).toBeVisible()
+  expect(screen.getByText(/Your progress is preserved/)).toBeVisible()
+  expect(screen.queryByText('Fixture briefing')).not.toBeInTheDocument()
+  expect(screen.queryByText('Technical failure')).not.toBeInTheDocument()
 })

@@ -20,6 +20,28 @@ def unavailable() -> PortError:
     return fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_UNAVAILABLE")
 
 
+async def latest_research_launch(
+    cx: Connection, scope: str, tracking_ref: str, *, on_demand_only: bool = False
+) -> dict[str, Any] | None:
+    return await (
+        await cx.execute(
+            "SELECT l.body, r.run_ref, s.status FROM pii.research_launches l "
+            "JOIN pii.research_runs r USING(owner_scope,run_ref) "
+            "JOIN pii.tracking t ON t.owner_scope=r.owner_scope AND t.id=r.tracking_ref "
+            "LEFT JOIN pii.runs s ON s.run_id=r.runtime_run_ref "
+            "WHERE l.owner_scope=%s AND r.tracking_ref=%s AND t.removed_at IS NULL "
+            "AND t.record->>'canonical_ref'=r.canonical_ref "
+            "AND (t.record->>'canonical_version')::int=r.canonical_version "
+            "AND t.record->>'edit_token'=r.edit_token "
+            "AND r.admission->>'focused_scope_ref' IS NULL "
+            "AND COALESCE(l.body->'start'->'input'->>'purpose','research')<>'fulfilment' "
+            "AND (NOT %s OR l.body->'start'->'input'->>'execution_key' IS NULL) "
+            "ORDER BY r.created_at DESC,r.run_ref DESC LIMIT 1",
+            (scope, tracking_ref, on_demand_only),
+        )
+    ).fetchone()
+
+
 async def retained_run(cx: Connection, scope: str, run_ref: str) -> dict[str, Any]:
     """Owner/version/retention authority to read; never authority to execute."""
     row = await (
@@ -133,79 +155,106 @@ class PostgresResearchRepository:
         self, principal: Principal, command: ResearchAdmission
     ) -> ResearchStorageRecord:
         command = ResearchAdmission.model_validate_json(command.model_dump_json())
+        async with self.database.transaction() as cx:
+            return await self.admit_in_transaction(cx, principal, command)
+
+    async def admit_in_transaction(
+        self, cx: Connection, principal: Principal, command: ResearchAdmission
+    ) -> ResearchStorageRecord:
+        command = ResearchAdmission.model_validate_json(command.model_dump_json())
         scope = owner_scope(principal)
         digest = fingerprint(command.model_dump(mode="json"))
-        async with self.database.transaction() as cx:
-            tracking = await (
-                await cx.execute(
-                    "SELECT record FROM pii.tracking WHERE owner_scope=%s AND id=%s "
-                    "AND removed_at IS NULL FOR UPDATE",
-                    (scope, command.tracking_ref),
-                )
-            ).fetchone()
-            if tracking is None:
-                raise unavailable()
-            prior = await (
-                await cx.execute(
-                    "SELECT * FROM pii.research_runs WHERE owner_scope=%s "
-                    "AND tracking_ref=%s AND idempotency_key=%s",
-                    (scope, command.tracking_ref, command.idempotency_key),
-                )
-            ).fetchone()
-            if prior is not None:
-                if prior["fingerprint"] != digest:
+        tracking = await (
+            await cx.execute(
+                "SELECT record FROM pii.tracking WHERE owner_scope=%s AND id=%s "
+                "AND removed_at IS NULL FOR UPDATE",
+                (scope, command.tracking_ref),
+            )
+        ).fetchone()
+        if tracking is None:
+            raise unavailable()
+        prior = await (
+            await cx.execute(
+                "SELECT * FROM pii.research_runs WHERE owner_scope=%s "
+                "AND tracking_ref=%s AND idempotency_key=%s",
+                (scope, command.tracking_ref, command.idempotency_key),
+            )
+        ).fetchone()
+        if prior is not None:
+            if prior["fingerprint"] != digest:
+                original = ResearchAdmission.model_validate(prior["admission"])
+                if not (
+                    original.source_binding is not None
+                    and command.source_binding is not None
+                    and original.source_binding.mode == command.source_binding.mode
+                    and original.source_binding.version == command.source_binding.version
+                    and command.model_copy(update={"source_binding": original.source_binding})
+                    == original
+                ):
                     raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "IDEMPOTENCY_CONFLICT")
-                return storage_record(await locked_run(cx, scope, command.run_ref))
-            record = tracking["record"]
-            focused = command.focused_scope_ref is not None
-            if focused:
-                binding = await (
-                    await cx.execute(
-                        "SELECT 1 FROM pii.focused_research_bindings WHERE owner_scope=%s "
-                        "AND run_ref=%s AND scope_fingerprint=%s "
-                        "AND pii.focused_binding_live(owner_scope,run_ref)",
-                        (scope, command.run_ref, command.focused_scope_fingerprint),
-                    )
-                ).fetchone()
-                if binding is None:
-                    raise unavailable()
-            if not focused and (
-                record["state"] != "saved"
-                or record.get("canonical_ref") != command.intent.canonical_ref
-                or record.get("canonical_version") != command.intent.canonical_version
-                or record["edit_token"] != command.expected_edit_token
+                # The release is server-resolved. Concurrent identical commands
+                # recover the first committed pin, never today's active pointer.
+            return storage_record(await locked_run(cx, scope, command.run_ref))
+        if command.source_binding is not None:
+            latest = await latest_research_launch(
+                cx, scope, command.tracking_ref, on_demand_only=True
+            )
+            if (
+                command.previous_run != (latest["run_ref"] if latest else None)
+                or latest
+                and latest["status"] not in {"COMPLETED", "FAILED", "CANCELLED"}
             ):
-                raise unavailable()
-            if await (
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_PREDECESSOR_DIFFERS")
+        record = tracking["record"]
+        focused = command.focused_scope_ref is not None
+        if focused:
+            binding = await (
                 await cx.execute(
-                    "SELECT 1 FROM pii.research_runs WHERE owner_scope=%s AND run_ref=%s",
-                    (scope, command.run_ref),
-                )
-            ).fetchone():
-                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_IDENTITY_CONFLICT")
-            row = await (
-                await cx.execute(
-                    "INSERT INTO pii.research_runs(owner_scope,run_ref,tracking_ref,"
-                    "conversation_id,"
-                    "canonical_ref,canonical_version,edit_token,runtime_run_ref,idempotency_key,"
-                    "fingerprint,admission) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *",
-                    (
-                        scope,
-                        command.run_ref,
-                        command.tracking_ref,
-                        record["start"]["input"]["conversation_id"],
-                        command.intent.canonical_ref,
-                        command.intent.canonical_version,
-                        command.expected_edit_token,
-                        command.runtime_run_ref,
-                        command.idempotency_key,
-                        digest,
-                        Jsonb(command.model_dump(mode="json")),
-                    ),
+                    "SELECT 1 FROM pii.focused_research_bindings WHERE owner_scope=%s "
+                    "AND run_ref=%s AND scope_fingerprint=%s "
+                    "AND pii.focused_binding_live(owner_scope,run_ref)",
+                    (scope, command.run_ref, command.focused_scope_fingerprint),
                 )
             ).fetchone()
-            assert row is not None
-            return storage_record(row)
+            if binding is None:
+                raise unavailable()
+        if not focused and (
+            record["state"] != "saved"
+            or record.get("canonical_ref") != command.intent.canonical_ref
+            or record.get("canonical_version") != command.intent.canonical_version
+            or record["edit_token"] != command.expected_edit_token
+        ):
+            raise unavailable()
+        if await (
+            await cx.execute(
+                "SELECT 1 FROM pii.research_runs WHERE owner_scope=%s AND run_ref=%s",
+                (scope, command.run_ref),
+            )
+        ).fetchone():
+            raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_IDENTITY_CONFLICT")
+        row = await (
+            await cx.execute(
+                "INSERT INTO pii.research_runs(owner_scope,run_ref,tracking_ref,"
+                "conversation_id,"
+                "canonical_ref,canonical_version,edit_token,runtime_run_ref,idempotency_key,"
+                "fingerprint,admission) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *",
+                (
+                    scope,
+                    command.run_ref,
+                    command.tracking_ref,
+                    record["start"]["input"]["conversation_id"],
+                    command.intent.canonical_ref,
+                    command.intent.canonical_version,
+                    command.expected_edit_token,
+                    command.runtime_run_ref,
+                    command.idempotency_key,
+                    digest,
+                    Jsonb(command.model_dump(mode="json")),
+                ),
+            )
+        ).fetchone()
+        assert row is not None
+        return storage_record(row)
 
     async def store_observation(
         self, principal: Principal, run_ref: str, observation: SourceObservation

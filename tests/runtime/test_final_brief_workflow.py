@@ -26,7 +26,9 @@ pytestmark = pytest.mark.skipif(
     "mode",
     [
         "supported",
+        "reader",
         "partial",
+        "gap-baseline",
         "inconclusive",
         "reject",
         "revision",
@@ -34,6 +36,7 @@ pytestmark = pytest.mark.skipif(
         "research-veto",
         "world",
         "attention",
+        "attention-writing",
         "attention-world",
         "attention-correction-world",
         "attention-correction-reject",
@@ -42,13 +45,18 @@ pytestmark = pytest.mark.skipif(
         "attention-rights",
         "attention-rights-repeat",
         "correction",
+        "correction-context",
         "correction-attention-world",
         "correction-persistent",
         "correction-overflow",
         "correction-last-step",
+        "correction-sequence",
     ],
 )
 def test_durable_final_composition_history_and_withholding(research_worker, mode, monkeypatch):
+    selected_writing = mode == "attention-writing"
+    if selected_writing:
+        mode = "attention"
     monkeypatch.setattr(
         ResearchApplicationService, "start", observe_launch(ResearchApplicationService.start)
     )
@@ -56,6 +64,17 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
 
     async def exercise():
         app, research, program = application(DSN, "brief-" + mode)
+        if selected_writing:
+            from pib.application.research_capabilities import research_capability_snapshot
+
+            # Explicit current admission over the same synthetic legacy source
+            # adapter. Other modes remain historical compatibility witnesses.
+            research.research_capabilities = research_capability_snapshot(
+                reader_composition=False,
+                inspection_feedback=False,
+                html_selection=False,
+                pdf_inspection=False,
+            )
         await set_capabilities(
             app.database,
             enable_brief_composition=True,
@@ -111,6 +130,10 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
             admin = await client.get(path + "/workbench", headers=write_headers)
             assert admin.status_code == 200, admin.json()
             diagnostics = admin.json()["research"]
+            if mode == "reader":
+                assert diagnostics["composition"]["prompt_version"] == "brief-composition-v0.15"
+                assert diagnostics["composition"]["fidelity_version"] == "brief-fidelity-v0.16"
+                assert "presentation_binding_fingerprint" not in diagnostics["composition"]
             if mode.startswith("attention-rights"):
                 assert view["status"] == "COMPLETED", diagnostics.get("runtime_error")
                 composition = diagnostics["composition"]
@@ -201,6 +224,15 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                     == 2
                 )
             if mode == "attention-correction-resource":
+                # Explicit legacy-version witness: preserve the original low-call
+                # Attention refusal without weakening current finishing reservations.
+                launch = await research.sessions.launch(principal, ref)
+                assert launch is not None
+                assert launch.start.limits.max_model_calls == program.limits.max_model_calls == 12
+                assert not {
+                    "research-review-audit-repair",
+                    "research-reference-repair",
+                }.intersection(launch.start.versions.capability_versions)
                 # Earlier bounded research repair uses the available correction headroom.
                 evaluations = [
                     e for e in diagnostics["events"] if e["kind"] == "evaluation.completed"
@@ -329,13 +361,36 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
             briefs = listing.json()["briefs"]
             assert len(briefs) == 1
             brief_id = briefs[0]["brief_id"]
-            expected = {"partial": "PARTIAL", "inconclusive": "INCONCLUSIVE"}.get(
-                mode, "SUFFICIENT"
-            )
+            expected = {
+                "partial": "PARTIAL",
+                "gap-baseline": "PARTIAL",
+                "inconclusive": "INCONCLUSIVE",
+            }.get(mode, "SUFFICIENT")
             assert briefs[0]["assessment"] == expected
             assert len(diagnostics["composition"]["attempts"]) == (2 if mode == "revision" else 1)
             route = path + "/briefs/" + brief_id
             detail = (await client.get(route, headers=headers)).json()
+            if mode == "gap-baseline":
+                runtime = await research.sessions.runtime_record(principal, ref)
+                assert program.specialization_skill_ids
+                assert runtime.working_state["gap_recovery_declined"] == "GAP_CAPACITY_INPUT_BOUND"
+                assert runtime.working_state["gap_recovery_actions"] == 0
+                completion = await research.sessions.completion(principal, ref)
+                latest = [e for e in diagnostics["events"] if e["kind"] == "research.decision"][-1]
+                assert (
+                    latest["event_ref"]
+                    == completion.review.assessment_ref.removesuffix(":review") + ":decision"
+                )
+                assert (
+                    len(
+                        [
+                            e
+                            for e in diagnostics["events"]
+                            if e["kind"] == "research.gap-recovery.baseline-retained"
+                        ]
+                    )
+                    == 1
+                )
             if mode == "attention":
                 searches = [e for e in diagnostics["events"] if e["kind"] == "research.search"]
                 assert searches[0]["data"]["missing_optional_titles"] == 1
@@ -343,6 +398,22 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                     "The result describes a July 2026 test, not a new October event."
                     in detail["content"]["limitations"]
                 )
+                retained = await research.sessions.launch(principal, ref)
+                async with app.database.transaction() as cx:
+                    rows = await (
+                        await cx.execute(
+                            "SELECT operation_ref,record->'attribution' AS attribution "
+                            "FROM pii.operations WHERE run_id=%s AND operation_ref LIKE %s",
+                            (retained.start.agent_run_id, "atd_%"),
+                        )
+                    ).fetchall()
+                operations = {r["operation_ref"].rsplit(":", 1)[-1]: r["attribution"] for r in rows}
+                assert set(operations) == {"propose", "review"}
+                suffix = "-commitment-authority-v0.1" if selected_writing else ""
+                assert operations["propose"]["schema_version"] == "attention-v0.3" + suffix
+                assert operations["propose"]["prompt_version"] == "attention-proposal-v0.8" + suffix
+                assert operations["review"]["schema_version"] == "attention-review-v0.3"
+                assert operations["review"]["prompt_version"] == "attention-review-v0.7" + suffix
             if mode in {
                 "attention",
                 "attention-world",
@@ -352,8 +423,16 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                 event = next(
                     e for e in diagnostics["events"] if e["kind"] == "brief.composition.started"
                 )
-                assert event["data"]["prompt_version"] == "brief-composition-v0.11"
+                assert event["data"]["prompt_version"] == (
+                    "brief-composition-v0.16" if selected_writing else "brief-composition-v0.11"
+                )
+                assert event["data"].get("writing_profile") == (
+                    "brief-selected-writing:v0.1" if selected_writing else None
+                )
                 assert event["data"]["fidelity_version"] == "brief-fidelity-v0.13"
+                assert (
+                    diagnostics["composition"]["prompt_version"] == event["data"]["prompt_version"]
+                )
                 assert (
                     detail["attention"]["personalization_influence"]
                     == "No personal narrative was used."

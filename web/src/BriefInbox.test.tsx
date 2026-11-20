@@ -37,6 +37,58 @@ test('latest and previous briefs retain qualifications and citations', async () 
   expect(location.search).toContain(old.brief_id)
 })
 
+test('published excerpts keep their exact words, author, and source next to the finding', () => {
+  const quote = 'Review before accepting. Check again afterwards.'
+  render(<BriefContent brief={{ ...finalBriefFixture, quotations: [{
+    finding_ref: finalBriefFixture.content.findings[0].finding_ref,
+    observation_ref: finalBriefFixture.sources[0].observation_ref,
+    text: quote, work_title: 'Original study', author: 'Example Author', is_code: false,
+  }] }} />)
+  const figure = screen.getByText(quote).closest('figure')!
+  expect(figure.querySelector('blockquote')?.textContent).toBe(quote)
+  expect(within(figure).getByText(/by Example Author/)).toBeVisible()
+  expect(within(figure).getByRole('link', { name: 'Original study' }))
+    .toHaveAttribute('href', 'https://example.org/study')
+})
+
+test('the opening retains exact prose and citation mappings, with every gap before findings and limitations after', () => {
+  const brief = structuredClone(finalBriefFixture)
+  brief.content.summary = { text: 'First supported answer.\nA second supported point.', finding_refs: ['finding:1', 'finding:2'] }
+  brief.content.findings.push({ finding_ref: 'finding:2', text: 'Second finding.', citation_observation_refs: ['source:2', 'source:1'] })
+  brief.sources.push({ ...brief.sources[0], observation_ref: 'source:2', source_url: 'https://example.org/second', source_title: 'Second study' })
+  brief.content.uncertainties = Array.from({ length: 30 }, (_,i) => `Distinct uncertainty ${i + 1}.`)
+  brief.content.unresolved_requirements = Array.from({ length: 20 }, (_,i) => `Unanswered question ${i + 1}.`)
+  brief.content.limitations = Array.from({ length: 100 }, (_,i) => `Distinct limitation ${i + 1}.`)
+  const bytes = JSON.stringify(brief)
+  render(<BriefContent brief={brief} />)
+  const opening = screen.getByRole('region', { name: 'At a glance' })
+  expect(opening.querySelector('p')?.textContent).toBe(brief.content.summary.text)
+  expect(within(opening).getAllByRole('link').map(link => link.getAttribute('href')))
+    .toEqual(['https://example.org/study', 'https://example.org/second'])
+  for (const link of within(opening).getAllByRole('link')) expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  const headings = screen.getAllByRole('heading').map(heading => heading.textContent)
+  expect(headings).toEqual([brief.content.title, 'At a glance', 'What remains uncertain', 'Questions still unanswered', 'What we found', 'Limitations', 'Sources'])
+  for (const text of [...brief.content.uncertainties, ...brief.content.unresolved_requirements, ...brief.content.limitations]) {
+    expect(screen.getAllByText(text)).toHaveLength(1)
+    expect(screen.getByText(text)).toBeVisible()
+  }
+  expect(screen.queryByRole('heading', { name: 'More context' })).not.toBeInTheDocument()
+  expect(JSON.stringify(brief)).toBe(bytes)
+})
+
+test.each([401, 403, 404])('losing detail access (%s) clears a previously read brief on selection', async status => {
+  const fetch = mockFetch()
+  render(<BriefInbox token="test" id="trk_test" onExpired={vi.fn()} />)
+  await screen.findByRole('article', { name: 'Published brief' })
+  // A subsequent selection still uses the owner-authorized detail route, never cached content.
+  fetch.mockImplementation(async () => new Response('{}', { status }))
+  await userEvent.setup().click(screen.getByText('Previous briefs'))
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Earlier study' }))
+  await act(async () => {})
+  expect(screen.queryByRole('article', { name: 'Published brief' })).not.toBeInTheDocument()
+  expect(screen.queryByText(finalBriefFixture.content.summary.text)).not.toBeInTheDocument()
+})
+
 test('saved brief selection survives remount', async () => {
   mockFetch(); history.replaceState(null, '', '/?brief=' + old.brief_id)
   const view = render(<BriefInbox token="test" id="trk_test" onExpired={vi.fn()} />)

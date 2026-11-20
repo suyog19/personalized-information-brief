@@ -8,6 +8,7 @@ from pydantic import BaseModel, ValidationError
 
 from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
 from pib.adapters.research_tools.discovery_metadata import optional_metadata
+from pib.adapters.research_tools.http import SourceDenied, admitted_url
 from pib.agents.brief_composer import BriefComposer
 from pib.agents.research.agent import (
     ResearchAgent,
@@ -15,15 +16,34 @@ from pib.agents.research.agent import (
     research_input_json,
     research_investigation_binding,
 )
-from pib.agents.research.attention import ATTENTION_PROMPT_VERSION, ATTENTION_REVIEW_PROMPT_VERSION
+from pib.agents.research.attention import (
+    ATTENTION_PROMPT_VERSION,
+    ATTENTION_REVIEW_PROMPT_VERSION,
+    COMMITMENT_AUTHORITY_CAPABILITY,
+    COMMITMENT_AUTHORITY_VERSION,
+)
 from pib.agents.research.discovery import (
     discovery_fingerprint,
     discovery_requests,
     historical_source_leads,
 )
 from pib.agents.research.fulfilment import assess_fulfilment
+from pib.agents.research.inspection_denials import (
+    DENIAL_GUARD,
+    DENIAL_GUARD_VERSION,
+    GuardedResearchDecision,
+    InspectionDenial,
+    candidate_denials,
+)
+from pib.agents.research.inspection_feedback import (
+    inspection_parameters,
+    inspection_url,
+    project_history,
+)
 from pib.agents.research.models import (
     DirectoryResearchDecision,
+    InspectionAttempt,
+    QuotationResearchInput,
     ResearchCandidate,
     ResearchDecision,
     ResearchDialogueTurn,
@@ -31,6 +51,8 @@ from pib.agents.research.models import (
     ResearchInput,
     ResearchInspectionWindow,
     ResearchSourceScope,
+    SourceAccessSnapshot,
+    WorldResearchSynthesis,
 )
 from pib.agents.research.skills import (
     AGENT_VERSION,
@@ -42,6 +64,7 @@ from pib.agents.research.skills import (
 from pib.agents.research.specializations import default_specialization_catalog
 from pib.application.attention import AttentionIntelligence
 from pib.application.capabilities import CapabilityReader, DisabledCapabilities
+from pib.application.personalization import presentation_context
 from pib.application.ports import TrackingRepository
 from pib.application.research import ResearchOperationGate
 from pib.application.research_capabilities import component_versions
@@ -50,28 +73,57 @@ from pib.application.research_capabilities import (
 )
 from pib.application.research_history import ResearchHistoryPort
 from pib.application.research_personalization import PersonalResearchState
+from pib.application.research_sequence import ResearchSequence, finishing_roles
 from pib.application.user_understanding import PrivacyReview, TaskPrivacyReview
 from pib.application.workbench import ConversationHistoryPort
 from pib.application.world import WorldKnowledge, WorldResearchTool
 from pib.core.attention import AttentionNeed, AttentionProposalV04, attention_selection
+from pib.core.brief_quotation import (
+    QUOTATION_DELIVERY_CAPABILITY,
+    QUOTATION_DELIVERY_VERSION,
+    BriefQuotation,
+    quotation_candidates,
+)
 from pib.core.errors import ErrorCategory, PortError
+from pib.core.evidence_gap_recovery import (
+    GapRecoveryClosure,
+    material_gap_references,
+    material_gaps,
+    recovery_remaining,
+)
 from pib.core.final_brief import (
     COMPOSER_VERSION,
     FIDELITY_VERSION,
+    QUOTED_FIDELITY,
+    QUOTED_WRITING_PROMPT,
+    READER_COMPOSITION_VERSIONS,
+    SELECTED_WRITING_PROMPT,
     BriefComposition,
     composition_input,
+    selected_writing_profile,
 )
 from pib.core.fulfilment import (
+    DEMO_FULFILMENT_VERSION,
     FULFILMENT_CAPABILITY_VERSION,
     FULFILMENT_VERSION,
     fulfilment_capabilities,
 )
+from pib.core.research import ResearchPublication, SourceObservation
 from pib.core.research_correction import (
     RESEARCH_CORRECTION_VERSION,
     ResearchCorrectionFeedback,
     research_correction_eligible,
 )
+from pib.core.research_correction_context import CorrectionContextOverflow, correction_context
+from pib.core.research_remedy import (
+    ReviewRemedyCheckpoint,
+    acquisition_requirement_refs,
+    classify_review_remedy,
+    remedy_checkpoint,
+    remedy_fingerprint,
+)
 from pib.core.research_review import (
+    ResearchReviewResponse,
     research_revision_allowed,
 )
 from pib.core.research_sufficiency import SUFFICIENCY_VERSION
@@ -99,10 +151,12 @@ from pib.memory.task_privacy import (
     public_research_boundary,
     shared_world_boundary,
 )
-from pib.model.capacity import input_bytes
+from pib.model.capacity import input_bytes, operation_role
 from pib.model.execution import guarded_model_call
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
+from pib.model.prospective import ProspectiveModelTail
+from pib.model.reservation import quote_model_request
 from pib.model.schema import structured_schema
 from pib.observability.ports import TelemetryPort
 from pib.persistence.final_briefs import publication_source_catalog
@@ -110,20 +164,24 @@ from pib.persistence.models import ConversationEvidence
 from pib.persistence.ports import CanonicalIntentRepository
 from pib.persistence.research import ResearchRepository, ResearchStorageRecord
 from pib.persistence.research_execution import (
+    ACADEMIC_DEMO_CORRECTION_PROFILE,
     ResearchCompletion,
     ResearchEvent,
+    ResearchFinancialStatus,
     ResearchLaunch,
     ResearchProgram,
     SourcePermit,
     utc_now,
 )
 from pib.runtime.execution import Intake, StepResult
+from pib.runtime.feasibility import RemainingSequence, check_sequence_capacity, sequence_scope
 from pib.runtime.model import DurableModelGateway
 from pib.runtime.models import ResumeRequest, StartRequest
 from pib.runtime.persistence import RuntimeOperationRepository
 from pib.runtime.policy import fail, fingerprint
 from pib.runtime.records import (
     AgentRunRecord,
+    OperationKind,
     OperationStatus,
     RuntimeOperationRecord,
 )
@@ -140,13 +198,95 @@ from pib.specialization.consumption import SpecializationSession, selection_priv
 from pib.tools.discovery import DISCOVERY_CATALOG_VERSION, DiscoveryCapability, DiscoveryChoice
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.ports import ToolProvider
-from pib.tools.research import InspectionResult, SearchResult, SourceToolStatus
+from pib.tools.research import (
+    InspectionResult,
+    InspectRequest,
+    ScopedInspectRequest,
+    SearchResult,
+    SourceToolStatus,
+)
+from pib.tools.source_policy import PolicyUnavailable
 
 RESEARCH_DEFINITION = AGENT_VERSION
 
 
+def bounded_candidates(
+    candidates: list[ResearchCandidate], *, html_selection: bool = False
+) -> list[ResearchCandidate]:
+    if not html_selection:
+        return candidates[-40:]  # Exact legacy continuation behavior.
+    leads = [item for item in candidates if not item.navigation_locator][-40:]
+    navigation = [item for item in candidates if item.navigation_locator]
+    remaining = 40 - len(leads)
+    return leads + (navigation[-remaining:] if remaining else [])
+
+
+def model_inspection_windows(
+    windows: tuple[ResearchInspectionWindow, ...], observations: tuple[SourceObservation, ...]
+) -> tuple[ResearchInspectionWindow, ...]:
+    by_ref = {o.observation_ref: o for o in observations}
+    result = []
+    for window in windows:
+        observation = by_ref.get(window.observation_ref)
+        if window.pdf is not None and observation is not None:
+            if window.pdf != observation.pdf:
+                raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_PDF_CONTEXT_MISMATCH")
+            # Full mandatory provenance/limitations remain once, on the observation.
+            result.append(window.model_copy(update={"pdf": None}))
+        else:
+            result.append(window)
+    return tuple(result)
+
+
+def inspection_feedback(
+    request: InspectRequest,
+    result: InspectionResult,
+    history: tuple[ResearchHistoryItem, ...],
+    operation_ref: str | None = None,
+) -> tuple[str, InspectionAttempt]:
+    """Project unsuccessful attempts without promoting locators to evidence.
+
+    Identity ignores only the HTTP fragment and feedback opt-in. Query ordering,
+    exact section text and window size remain meaningful acquisition parameters.
+    This projected duplicate reference is advisory. Dispatch uses its own versioned guard.
+    """
+    parameters = inspection_parameters(request)
+    identity = fingerprint(parameters)
+    previous = next(
+        (
+            h.action_ref
+            for h in reversed(history)
+            if h.inspection and h.request_fingerprint == identity
+        ),
+        None,
+    )
+    safe_request = None
+    if result.status != SourceToolStatus.DENIED:
+        try:
+            admitted_url(str(request.url))
+            if not contains_research_secret_or_payment_data(parameters):
+                safe_request = InspectRequest.model_validate(parameters)
+        except (SourceDenied, ValueError):
+            pass
+    return identity, InspectionAttempt(
+        version="v0.2" if request.feedback_version == "v0.2" else "v0.1",
+        tool_operation_ref=operation_ref if result.metadata_version else None,
+        request=safe_request,
+        failure_category="DENIED"
+        if result.status == SourceToolStatus.DENIED
+        else result.failure_category,
+        duplicate_ref=previous,
+    )
+
+
 def finishing_model_calls(
-    *, composition: bool, attention: bool, composition_attempts: int = 2, correction: bool = False
+    *,
+    composition: bool,
+    attention: bool,
+    composition_attempts: int = 2,
+    correction: bool = False,
+    audit_repair: bool = False,
+    reference_repair: bool = False,
 ) -> int:
     """Leave room for synthesis/review and every enabled downstream attempt.
 
@@ -156,6 +296,10 @@ def finishing_model_calls(
     if composition_attempts not in {1, 2}:
         raise ValueError("composition attempts must be 1 or 2")
     calls = 2 + (2 if correction else 0)  # Synthesis/review, plus one retained-evidence correction.
+    if audit_repair:
+        calls += 1 + int(correction)  # One possible audit correction per independent review.
+    if reference_repair:
+        calls += 1 + int(correction)  # Bounded producer correction before fresh review.
     if composition:
         calls += 2 * composition_attempts  # Composer and independent fidelity per attempt.
         if attention:
@@ -189,9 +333,12 @@ def correction_request_headroom(
     synthesis_done: bool,
     primary: bool,
     selector: bool,
+    completed_repairs: int = 0,
 ) -> int:
     """Count each unconsumed finishing call, including the current selector, once."""
-    calls = finishing - selectors_before - int(synthesis_done) + selectors_pending
+    calls = (
+        finishing - selectors_before - int(synthesis_done) + selectors_pending - completed_repairs
+    )
     return calls + int(not primary and not (selector and selectors_pending > 0))
 
 
@@ -256,6 +403,11 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
         runtime="pii-runtime-v0.1",
         runtime_configuration=fingerprint(program.model_dump(mode="json")),
         capability_versions={
+            **(
+                {"research-tool-allocation": program.tool_allocation.version}
+                if program.tool_allocation is not None
+                else {}
+            ),
             "research-finishing-capacity": "v0.1",
             **(
                 {
@@ -287,10 +439,16 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "inspection": "v0.1",
             "research-storage": "v0.1",
             "research-revision": RESEARCH_CORRECTION_VERSION,
+            "research-synthesis-reconciliation": "v0.1",
+            "model-post-response-child": "v0.1",
             "research-contradiction": "v0.1",
             "specialization": "v0.3",
             "evidence-sufficiency": SUFFICIENCY_VERSION,
-            "platform-iam": "v0.2",
+            "research-review-audit-repair": "v0.1",
+            "brief-qualification-rendering": "v0.1",
+            "research-reference-repair": "v0.2",
+            "research-evidence-gap-recovery": "v0.1",
+            "platform-iam": "v0.3",
             **(
                 {"research-personalization": "v0.1"} if program.personalization_approval_ref else {}
             ),
@@ -374,6 +532,11 @@ class ResearchSessionRepository(Protocol):
         completion: ResearchCompletion,
         composition: BriefComposition | None = None,
     ) -> None: ...
+    async def remaining_budget(self, principal: Principal, launch: ResearchLaunch) -> float: ...
+    async def financial_status(
+        self, principal: Principal, run_ref: str
+    ) -> ResearchFinancialStatus: ...
+
     async def reserve(
         self,
         principal: Principal,
@@ -381,6 +544,7 @@ class ResearchSessionRepository(Protocol):
         operation_ref: str,
         amount: float,
         request_fingerprint: str,
+        sequence: RemainingSequence | None = None,
     ) -> None: ...
     async def settle(
         self, principal: Principal, launch: ResearchLaunch, operation_ref: str, amount: float
@@ -398,6 +562,27 @@ class ResearchBudgetOperations:
         gate: ResearchOperationGate,
     ) -> None:
         self.repository, self.sessions, self.launch, self.gate = repository, sessions, launch, gate
+        self.tool_admission: (
+            Callable[[RuntimeOperationRecord], Awaitable[RemainingSequence | None]] | None
+        ) = None
+        self.tool_claimed: Callable[[str], None] | None = None
+
+    async def register_model_child(
+        self,
+        principal: Principal,
+        run_id: str,
+        parent_ref: str,
+        child_ref: str,
+        response_fingerprint: str,
+    ) -> RuntimeOperationRecord:
+        await self.gate.check()
+        register = getattr(self.repository, "register_model_child", None)
+        if register is None:
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_UNKNOWN")
+        return cast(
+            RuntimeOperationRecord,
+            await register(principal, run_id, parent_ref, child_ref, response_fingerprint),
+        )
 
     async def mark_batch_dispatched(
         self,
@@ -413,6 +598,17 @@ class ResearchBudgetOperations:
         self, principal: Principal, operation: RuntimeOperationRecord
     ) -> RuntimeOperationRecord:
         await self.gate.check()
+        if operation.kind == OperationKind.TOOL and self.tool_admission is not None:
+            plan = await self.tool_admission(operation)
+            if plan is not None:
+                operation = operation.model_copy(
+                    update={
+                        "attribution": {
+                            **operation.attribution,
+                            "remaining_sequence": plan.model_dump(mode="json"),
+                        }
+                    }
+                )
         pinned = self.launch.start.input.get("research_capabilities")
         if pinned is not None:
             operation = operation.model_copy(
@@ -429,6 +625,15 @@ class ResearchBudgetOperations:
             operation.operation_ref,
             float(value),
             operation.request_fingerprint,
+            **(
+                {
+                    "sequence": RemainingSequence.model_validate(
+                        operation.attribution["remaining_sequence"]
+                    )
+                }
+                if "remaining_sequence" in operation.attribution
+                else {}
+            ),
         )
         try:
             claimed = await self.repository.begin_operation(principal, operation)
@@ -472,6 +677,8 @@ class ResearchBudgetOperations:
                     principal, self.launch, operation.operation_ref, float(cost)
                 )
             await self._record_usage(principal, claimed, claimed.usage)
+        if operation.kind == OperationKind.TOOL and self.tool_claimed is not None:
+            self.tool_claimed(operation.operation_ref)
         return claimed
 
     async def _record_usage(
@@ -534,7 +741,8 @@ class ResearchBudgetOperations:
                 operation.operation_ref,
                 float(usage_delta.get("cost_usd", 0)),
             )
-        await self._record_usage(principal, operation, usage_delta or {})
+        if operation.status != OperationStatus.DEFERRED:
+            await self._record_usage(principal, operation, usage_delta or {})
         if storage_error is not None:
             raise storage_error
 
@@ -548,10 +756,13 @@ class _AuthorizedResearchModel:
         principal: Principal,
         run_ref: str,
         context_check: Callable[[], Awaitable[None]],
+        *,
+        metadata_check: Callable[[], Awaitable[None]] | None = None,
     ) -> None:
         self.provider, self.gate, self.tools = provider, gate, tools
         self.principal, self.run_ref = principal, run_ref
         self.context_check = context_check
+        self.metadata_check = metadata_check
 
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
         # Byte-count upper bound keeps every admitted Standard request below the
@@ -569,14 +780,103 @@ class _AuthorizedResearchModel:
             await self.gate.check()
             await self.context_check()
             await self.tools.revalidate_evidence(self.principal, self.run_ref)
+            if self.metadata_check is not None:
+                await self.metadata_check()
 
         async def after(result: ModelResponse) -> None:
             await check()
 
-        return await guarded_model_call(self.provider, request, output_type, check, after)
+        if self.metadata_check is None:
+            return await guarded_model_call(self.provider, request, output_type, check, after)
+        # Carry the same authority into nested funded/privacy dispatches as well.
+        from pib.model.guarded import model_dispatch_scope
+
+        async with model_dispatch_scope(check, provider_check=self.metadata_check):
+            return await guarded_model_call(self.provider, request, output_type, check, after)
+
+
+class _BoundPrivacyModel:
+    """One existing privacy screen, one stable child identity, no nested retry."""
+
+    def __init__(self, model: ModelPort, operation_ref: str) -> None:
+        self.model, self.operation_ref, self.calls = model, operation_ref, 0
+
+    async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
+        from pib.model.capacity import operation_role
+
+        if self.calls or operation_role(output_type) != "privacy":
+            raise fail(ErrorCategory.INVALID_OPERATION, "PRIVACY_SCREEN_CALL_BOUND")
+        self.calls += 1
+        return await self.model.generate(
+            request.model_copy(update={"operation_ref": self.operation_ref}), output_type
+        )
+
+
+class _OptionalCorrectionModel:
+    """Only an unclaimed input-limit refusal can decline optional correction."""
+
+    def __init__(
+        self,
+        model: ModelPort,
+        operations: RuntimeOperationRepository,
+        principal: Principal,
+        agent_run_id: str,
+    ) -> None:
+        self.model, self.operations = model, operations
+        self.principal, self.agent_run_id = principal, agent_run_id
+
+    async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
+        try:
+            return await self.model.generate(request, output_type)
+        except PortError as error:
+            if error.error.code == "MODEL_INPUT_CAPACITY" and error.error.model_execution is None:
+                lookup = getattr(self.operations, "operation", None)
+                if (
+                    lookup is not None
+                    and await lookup(self.principal, self.agent_run_id, request.operation_ref)
+                    is None
+                ):
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_CAPACITY_INPUT_BOUND"
+                    ) from None
+            raise
 
 
 class ResearchExecution:
+    def _bounded_privacy_available(
+        self, launch: ResearchLaunch, record: AgentRunRecord, optional_versions: dict[str, str]
+    ) -> bool:
+        # These existing concrete adapters have a zero-model retrieval path and
+        # at most one task-screen call. Arbitrary semantic ports remain opaque.
+        from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy
+        from pib.application.knowledge_capability import AuthorizedKnowledgeCapability
+        from pib.application.personalization import AuthorizedPersonalization
+        from pib.application.user_understanding import UserUnderstandingService
+
+        return (
+            optional_versions.get("research-correction-privacy") == "v0.1"
+            and launch.focused_scope is None
+            and record.limits.max_attempts == 1
+            and record.limits.output_capacity_policy is not None
+            and type(self.privacy) is LocalKnowledgePrivacy
+            and self.privacy.model is self.model
+            and type(self.personalization) is AuthorizedPersonalization
+            and type(self.personalization.knowledge) is AuthorizedKnowledgeCapability
+            and type(self.personalization.knowledge.service) is UserUnderstandingService
+            and (
+                not isinstance(self.model, LocalAcceptanceBudget)
+                or (
+                    self.model.input_price == launch.program.input_token_price_usd
+                    and self.model.output_price == launch.program.output_token_price_usd
+                    and (
+                        self.model.output_capacity_policy is None
+                        or self.model.output_capacity_policy == record.limits.output_capacity_policy
+                    )
+                )
+            )
+            and getattr(self.operations, "register_model_child", None) is not None
+        )
+
     def __init__(
         self,
         *,
@@ -589,6 +889,7 @@ class ResearchExecution:
         tools: ResearchToolsPort,
         telemetry: TelemetryPort,
         tracking: TrackingRepository | None = None,
+        demo_cadence: bool = False,
         history: ConversationHistoryPort | None = None,
         composition_attempts: int = 2,
         capabilities: CapabilityReader | None = None,
@@ -602,6 +903,7 @@ class ResearchExecution:
         | None = None,
     ) -> None:
         self.capabilities = capabilities or DisabledCapabilities()
+        self.demo_cadence = demo_cadence
         self.specialization_catalog = specialization_catalog or default_specialization_catalog()
         self.source_directory = source_directory or SourceDirectory()
         self.specialization_session = specialization_session
@@ -750,7 +1052,12 @@ class ResearchExecution:
             else ()
         )
         continuity: dict[str, Any] = {}
-        directory, lookup_status = self.source_directory.lookup()
+        directory, lookup_status = (
+            SourceDirectory().lookup()
+            if launch.admission.source_binding
+            and launch.admission.source_binding.mode == "SNAPSHOT"
+            else self.source_directory.lookup()
+        )
         directory = DirectorySnapshot.model_validate(
             {
                 **directory.model_dump(),
@@ -758,7 +1065,11 @@ class ResearchExecution:
             }
         )
         directory_state: dict[str, Any] = {
-            "directory_enabled": self.source_directory.enabled,
+            "directory_enabled": self.source_directory.enabled
+            and not (
+                launch.admission.source_binding
+                and launch.admission.source_binding.mode == "SNAPSHOT"
+            ),
             "directory_lookup_at_admission": lookup_status,
         }
         if directory.sources:
@@ -856,6 +1167,21 @@ class ResearchExecution:
         return "research-action:" + str(record.working_state["iteration"])
 
     async def step(self, record: AgentRunRecord) -> StepResult:
+        bind = getattr(self.tools, "for_run", None)
+        if bind is not None:
+            from copy import copy
+
+            launch = await self.sessions.launch(
+                record.principal, str(record.working_state["run_ref"])
+            )
+            if launch is None:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_LAUNCH_UNAVAILABLE")
+            execution = copy(self)
+            execution.tools = bind(launch)
+            return await execution._bound_step(record)
+        return await self._bound_step(record)
+
+    async def _bound_step(self, record: AgentRunRecord) -> StepResult:
         if (
             self.focused_check is not None
             and record.snapshot.versions.capability_versions.get("focused-investigation") == "v0.1"
@@ -975,6 +1301,8 @@ class ResearchExecution:
         operations: ResearchBudgetOperations,
         gate: ResearchOperationGate,
         context_check: Callable[[], Awaitable[None]],
+        *,
+        html_selection: bool = False,
     ) -> StepResult:
         requests = discovery_requests(decision, context.discovery_capabilities, action_ref)
         choices: tuple[ResearchDecision | DiscoveryChoice, ...] = (
@@ -1049,7 +1377,7 @@ class ResearchExecution:
             except BaseException as error:
                 outcomes[request.operation_ref] = error
         candidates = {str(item.url): item for item in context.candidates}
-        history = list(context.history)
+        history = [ResearchHistoryItem.model_validate(h) for h in state.get("history", [])]
         failure: BaseException | None = None
         for request, choice in zip(requests, choices, strict=True):
             capability = next(
@@ -1144,7 +1472,8 @@ class ResearchExecution:
         state["iteration"] = int(str(record.working_state["iteration"])) + len(requests)
         state["history"] = [item.model_dump(mode="json") for item in history[-40:]]
         state["candidates"] = [
-            item.model_dump(mode="json") for item in list(candidates.values())[-40:]
+            item.model_dump(mode="json")
+            for item in bounded_candidates(list(candidates.values()), html_selection=html_selection)
         ]
         return StepResult(working_state=state)
 
@@ -1152,13 +1481,90 @@ class ResearchExecution:
         try:
             return await self._research_step(record)
         except PortError as error:
+            if (
+                error.error.code.startswith("GAP_CAPACITY_")
+                and record.working_state.get("gap_recovery_original") is not None
+                and not record.working_state.get("gap_recovery_evaluated")
+                and record.working_state.get("iteration")
+                == record.working_state.get("gap_recovery_start_iteration")
+                and error.error.operation_ref
+                == str(record.working_state["run_ref"])
+                + ":"
+                + self.step_identity(record)
+                + ":decide"
+            ):
+                # Never roll back newly acquired evidence or a fresh semantic judgment.
+                sources = await self.sessions.observations(
+                    record.principal, str(record.working_state["run_ref"])
+                )
+                if {o.observation_ref for o in sources} != set(
+                    working_ref
+                    for working_ref in cast(
+                        list[str], record.working_state["gap_recovery_observation_refs"]
+                    )
+                ):
+                    raise
+                lookup = getattr(self.operations, "operation", None)
+                if lookup is not None:
+                    ref = (
+                        str(record.working_state["run_ref"])
+                        + ":"
+                        + self.step_identity(record)
+                        + ":propose"
+                    )
+                    prior = await lookup(record.principal, record.snapshot.agent_run_id, ref)
+                    if prior is not None:
+                        # Any attempted synthesis owns its outcome; no semantic rollback.
+                        raise
+                working = dict(record.working_state)
+                working["gap_recovery_declined"] = error.error.code
+                return await self._research_step(
+                    record.model_copy(update={"working_state": working})
+                )
             # Only our unpaid pre-dispatch checks may return to the original veto.
             # Provider/runtime failures and ambiguous charges retain normal failure semantics.
             if (
-                error.error.code.startswith("CORRECTION_CAPACITY_")
+                error.error.code.startswith(("CORRECTION_CAPACITY_", "CORRECTION_SEQUENCE_"))
                 and record.working_state.get("correction_original") is not None
             ):
+                launch = await self.sessions.launch(
+                    record.principal, str(record.working_state["run_ref"])
+                )
+                if launch is None:
+                    raise
+                if component_versions(launch.start).get("research-sequence-feasibility") == "v0.1":
+                    if component_versions(launch.start).get(
+                        "research-evidence-gap-recovery"
+                    ) == "v0.3" and record.working_state.get("gap_recovery_declined"):
+                        raise  # A finishing refusal cannot reopen closed qualified recovery.
+                    getter = getattr(self.operations, "get", None)
+                    safe = getattr(self.operations, "authority_wait_safe", None)
+                    if (
+                        getter is None
+                        or safe is None
+                        or not await safe(record.principal, record.snapshot.agent_run_id)
+                    ):
+                        raise
+                    current = await getter(record.principal, record.snapshot.agent_run_id)
+                    baseline = record.working_state.get("correction_sequence_counters")
+                    if (
+                        baseline
+                        != [current.snapshot.usage.model_calls, current.snapshot.usage.tool_calls]
+                        or current.snapshot.usage.reserved_tokens
+                        or current.snapshot.usage.reserved_cost_usd
+                    ):
+                        raise
+                    financial = await self.sessions.financial_status(
+                        record.principal, str(record.working_state["run_ref"])
+                    )
+                    if financial.unresolved_operation_count or financial.unsettled_operation_count:
+                        raise
                 working = dict(record.working_state)
+                if working.get("review_acquisition"):
+                    working["review_acquisition_closed"] = error.error.code
+                    return await self._research_step(
+                        record.model_copy(update={"working_state": working})
+                    )
                 working["correction_declined"] = error.error.code
                 return await self._research_step(
                     record.model_copy(update={"working_state": working})
@@ -1177,8 +1583,35 @@ class ResearchExecution:
         ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_UNAVAILABLE")
         optional_versions = component_versions(launch.start)
+        pinned_allocation = launch.tool_allocation
+        if optional_versions.get("research-tool-allocation") != (
+            pinned_allocation.version if pinned_allocation is not None else None
+        ):
+            raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_TOOL_ALLOCATION_MISMATCH")
+        # Focused children have their own smaller limits and no acquisition route.
+        allocation = pinned_allocation if launch.focused_scope is None else None
+        remedy_enabled = optional_versions.get("research-review-remedy") == "v0.1"
+        acquisition_enabled = optional_versions.get("research-review-acquisition") == "v0.1"
+        qualified_gap_enabled = optional_versions.get("research-evidence-gap-recovery") == "v0.3"
+        acquisition_event = getattr(self.sessions, "recorded_event", None)
+        acquisition_permission = getattr(self.tools, "inspection_available", None)
+        review_acquisition = working.get("review_acquisition") is True
+        if review_acquisition and not acquisition_enabled:
+            raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_VERSION_MISMATCH")
+        retained_remedy = (
+            ReviewRemedyCheckpoint.model_validate(working["review_remedy"])
+            if "review_remedy" in working
+            else None
+        )
+        if review_acquisition and retained_remedy is None:
+            raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CHECKPOINT_MISMATCH")
+        if retained_remedy is not None and not remedy_enabled:
+            raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_VERSION_MISMATCH")
         bounded_correction = (
             optional_versions.get("research-revision") == "v0.2" and launch.focused_scope is None
+        )
+        bounded_privacy_available = self._bounded_privacy_available(
+            launch, record, optional_versions
         )
         correction_feedback = (
             ResearchCorrectionFeedback.model_validate(working["correction_feedback"])
@@ -1212,6 +1645,13 @@ class ResearchExecution:
             advisory_context = await self._personal_context(launch)
             assert self.personal_state is not None
             await self.personal_state.check(principal, run_ref, advisory_context)
+        capacity = launch.token_capacity
+        demo_correction = (
+            capacity is not None and capacity.version == ACADEMIC_DEMO_CORRECTION_PROFILE
+        )
+        attention_correction = optional_versions.get("attention-correction") == "v0.1" and (
+            not demo_correction or advisory_context is None
+        )
         if fingerprint([turn.model_dump(mode="json") for turn in dialogue]) != working.get(
             "dialogue_fingerprint"
         ):
@@ -1305,6 +1745,43 @@ class ResearchExecution:
                     ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_HISTORY_EXPIRED_OR_CHANGED"
                 )
 
+        async def retain_qualified_baseline(original: ResearchCompletion, reason: str) -> None:
+            # A known decision may have settled, but never conceal an acquisition,
+            # new judgment, or uncertain operation behind the old partial result.
+            assert retained_remedy is not None
+            getter = getattr(self.operations, "get", None)
+            safe = getattr(self.operations, "authority_wait_safe", None)
+            lookup = getattr(self.operations, "operation", None)
+            if getter is None or safe is None or lookup is None:
+                raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CLOSURE_UNSAFE")
+            current = await getter(principal, record.snapshot.agent_run_id)
+            financial = await self.sessions.financial_status(principal, run_ref)
+            if (
+                not await safe(principal, record.snapshot.agent_run_id)
+                or current.snapshot.usage.tool_calls != retained_remedy.tool_calls
+                or current.snapshot.usage.reserved_tokens
+                or current.snapshot.usage.reserved_cost_usd
+                or financial.unresolved_operation_count
+                or financial.unsettled_operation_count
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CLOSURE_UNSAFE")
+            for suffix in (
+                ":propose",
+                ":propose:reference-repair:1",
+                ":review",
+                ":review:audit-repair:1",
+            ):
+                ref = run_ref + ":" + self.step_identity(record) + suffix
+                if await lookup(principal, record.snapshot.agent_run_id, ref) is not None:
+                    raise fail(ErrorCategory.INVALID_OPERATION, "GAP_BASELINE_JUDGMENT_EXISTS")
+            working.update(
+                gap_recovery_declined=reason,
+                gap_recovery_original=original.model_dump(mode="json"),
+                gap_recovery_observation_refs=list(retained_remedy.observation_refs),
+                gap_recovery_used=True,
+            )
+            working.setdefault("gap_recovery_actions", 0)
+
         await context_check()
         # A publication committed before a Runtime checkpoint is safe to recover.
         await self.tools.revalidate_evidence(principal, run_ref)
@@ -1317,6 +1794,260 @@ class ResearchExecution:
             self.artifacts, self.authorization, principal, run_ref, record.snapshot.agent_run_id
         )
         await gate.check()
+        if retained_remedy is not None:
+            remedy_original = ResearchCompletion.model_validate(working["correction_original"])
+            qualified_origin = qualified_gap_enabled and remedy_original.disposition == "QUALIFIED"
+            actual_sources = await self.sessions.observations(principal, run_ref)
+            if review_acquisition:
+                # New evidence may have committed before the Runtime checkpoint.
+                # Original rows must still match exactly; never bind the old
+                # classification to the revised evidence/proposal.
+                actual_sources = tuple(
+                    o
+                    for o in actual_sources
+                    if o.observation_ref in retained_remedy.observation_refs
+                )
+            expected_decision = classify_review_remedy(
+                remedy_original,
+                actual_sources,
+                revisions=retained_remedy.revisions,
+                gap_used=retained_remedy.gap_used,
+                focused=retained_remedy.focused,
+                qualified_gap=qualified_gap_enabled,
+            )
+            if (
+                remedy_original.proposal.outcome.run_ref != run_ref
+                or remedy_original.disposition != ("QUALIFIED" if qualified_origin else "WITHHELD")
+                or remedy_original.review.publication_disposition != remedy_original.disposition
+                or retained_remedy.original_fingerprint
+                != remedy_fingerprint(remedy_original.model_dump(mode="json"))
+                or retained_remedy.focused != (launch.focused_scope is not None)
+                or retained_remedy.decision != expected_decision
+                or set(retained_remedy.observation_refs)
+                != {o.observation_ref for o in actual_sources}
+                or retained_remedy.observations_fingerprint
+                != remedy_fingerprint(
+                    [
+                        o.model_dump(mode="json")
+                        for o in sorted(actual_sources, key=lambda o: o.observation_ref)
+                    ]
+                )
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CHECKPOINT_MISMATCH")
+            if retained_remedy.decision.route == "RETAINED_ONLY":
+                if (
+                    correction_feedback is None
+                    or int(working["review_attempts"]) != 1
+                    or working.get("gap_recovery_used")
+                ):
+                    raise fail(
+                        ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CHECKPOINT_MISMATCH"
+                    )
+            elif review_acquisition:
+                if acquisition_event is None:
+                    raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_UNKNOWN")
+                acquisition_admission = await acquisition_event(
+                    principal, run_ref, run_ref + ":review-acquisition-admission"
+                )
+                if (
+                    retained_remedy.decision.route != "ACQUISITION_CANDIDATE"
+                    or correction_feedback is not None
+                    or working.get("gap_recovery_used") is not True
+                    or int(working["review_attempts"]) != retained_remedy.revisions
+                    or type(working.get("review_acquisition_limit")) is not int
+                    or not 1 <= working["review_acquisition_limit"] <= 3
+                    or not 0
+                    <= int(working.get("gap_recovery_actions", 0))
+                    <= working["review_acquisition_limit"]
+                    or acquisition_admission is None
+                    or acquisition_admission.kind != "research.remedy.acquisition-admission"
+                    or acquisition_admission.data.get("maximum_new_tool_actions")
+                    != working["review_acquisition_limit"]
+                    or acquisition_admission.data.get("original_review_ref")
+                    != retained_remedy.decision.review_ref
+                ):
+                    raise fail(
+                        ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CHECKPOINT_MISMATCH"
+                    )
+                if working.get("review_acquisition_closed"):
+                    getter = getattr(self.operations, "get", None)
+                    safe = getattr(self.operations, "authority_wait_safe", None)
+                    if (
+                        getter is None
+                        or safe is None
+                        or not await safe(principal, record.snapshot.agent_run_id)
+                    ):
+                        raise fail(
+                            ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CLOSURE_UNSAFE"
+                        )
+                    current = await getter(principal, record.snapshot.agent_run_id)
+                    financial = await self.sessions.financial_status(principal, run_ref)
+                    all_sources = await self.sessions.observations(principal, run_ref)
+                    if (
+                        {o.observation_ref for o in all_sources}
+                        != set(retained_remedy.observation_refs)
+                        or current.snapshot.usage.reserved_tokens
+                        or current.snapshot.usage.reserved_cost_usd
+                        or financial.unresolved_operation_count
+                        or financial.unsettled_operation_count
+                    ):
+                        raise fail(
+                            ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CLOSURE_UNSAFE"
+                        )
+                    original_intent = await self.canonical.get_version(
+                        principal,
+                        str(launch.start.input["conversation_id"]),
+                        launch.admission.intent.canonical_version,
+                    )
+                    if (
+                        original_intent is None
+                        or original_intent.canonical_ref != launch.admission.intent.canonical_ref
+                        or remedy_original.proposal.outcome.intent != launch.admission.intent
+                    ):
+                        raise fail(
+                            ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CANONICAL_UNAVAILABLE"
+                        )
+                    await context_check()
+                    await self.sessions.event(
+                        principal,
+                        run_ref,
+                        ResearchEvent(
+                            event_ref=run_ref + ":review-acquisition-closed",
+                            actor="application",
+                            kind="research.remedy.closed",
+                            occurred_at=utc_now(),
+                            summary="Acquisition closed; original partial and "
+                            "known receipts retained."
+                            if qualified_origin
+                            else "Bounded acquisition closed without new evidence; "
+                            "original veto retained.",
+                            data={
+                                "reason": working["review_acquisition_closed"],
+                                "original_review_ref": retained_remedy.decision.review_ref,
+                                "tool_actions": int(working.get("gap_recovery_actions", 0)),
+                            },
+                        ),
+                    )
+                    if int(working.get("gap_recovery_actions", 0)):
+                        # An attempted investigation is not the original reviewed
+                        # investigation. Stop with its veto/receipts intact; never
+                        # publish that unchanged completion as the new outcome.
+                        raise fail(
+                            ErrorCategory.RESOURCE_LIMIT_REACHED,
+                            "RESEARCH_ACQUISITION_NO_NEW_EVIDENCE",
+                        )
+                    if qualified_origin:
+                        await retain_qualified_baseline(
+                            remedy_original, str(working["review_acquisition_closed"])
+                        )
+                    else:
+                        await self.sessions.finish(
+                            principal, run_ref, original_intent, remedy_original
+                        )
+                        return StepResult(
+                            working_state=working, result_ref="research-result:" + run_ref
+                        )
+            elif qualified_origin:
+                closure = working.get("review_remedy_closure")
+                permitted = (
+                    {
+                        "NO_AUTHORIZED_LEAD",
+                        "SOURCE_PERMISSION_UNAVAILABLE",
+                        "FEASIBILITY_UNKNOWN",
+                        "FEASIBILITY_UNAFFORDABLE",
+                    }
+                    if expected_decision.route == "ACQUISITION_CANDIDATE"
+                    else {expected_decision.reason}
+                )
+                if closure not in permitted:
+                    raise fail(
+                        ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CHECKPOINT_MISMATCH"
+                    )
+                await retain_qualified_baseline(remedy_original, str(closure))
+            else:
+                # Phase 2A has no financial feasibility implementation or acquisition
+                # enable switch. This checkpoint can only close the original veto.
+                if (
+                    correction_feedback is not None
+                    or int(working["review_attempts"]) != retained_remedy.revisions
+                    or bool(working.get("gap_recovery_used")) != retained_remedy.gap_used
+                    or record.snapshot.usage.model_calls != retained_remedy.model_calls
+                    or record.snapshot.usage.tool_calls != retained_remedy.tool_calls
+                    or record.snapshot.usage.reserved_tokens
+                    or record.snapshot.usage.reserved_cost_usd
+                ):
+                    raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CLOSURE_UNSAFE")
+                closure = working.get("review_remedy_closure")
+                permitted_closures = (
+                    {
+                        "FEASIBILITY_UNAVAILABLE",
+                        "NO_AUTHORIZED_LEAD",
+                        "SOURCE_PERMISSION_UNAVAILABLE",
+                        *(
+                            {"FEASIBILITY_UNKNOWN", "FEASIBILITY_UNAFFORDABLE"}
+                            if acquisition_enabled
+                            else set()
+                        ),
+                    }
+                    if retained_remedy.decision.route == "ACQUISITION_CANDIDATE"
+                    else {retained_remedy.decision.reason}
+                )
+                if closure not in permitted_closures:
+                    raise fail(
+                        ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CHECKPOINT_MISMATCH"
+                    )
+                lookup = getattr(self.operations, "operation", None)
+                if lookup is not None:
+                    for suffix in (
+                        ":decide",
+                        ":propose",
+                        ":propose:reference-repair:1",
+                        ":review",
+                        ":review:audit-repair:1",
+                    ):
+                        if (
+                            await lookup(
+                                principal,
+                                record.snapshot.agent_run_id,
+                                run_ref + ":" + self.step_identity(record) + suffix,
+                            )
+                            is not None
+                        ):
+                            raise fail(
+                                ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CLOSURE_UNSAFE"
+                            )
+                original_intent = await self.canonical.get_version(
+                    principal,
+                    str(launch.start.input["conversation_id"]),
+                    launch.admission.intent.canonical_version,
+                )
+                if (
+                    original_intent is None
+                    or original_intent.canonical_ref != launch.admission.intent.canonical_ref
+                    or remedy_original.proposal.outcome.intent != launch.admission.intent
+                ):
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CANONICAL_UNAVAILABLE")
+                await context_check()
+                await self.tools.revalidate_evidence(principal, run_ref)
+                await self.sessions.event(
+                    principal,
+                    run_ref,
+                    ResearchEvent(
+                        event_ref=self.step_identity(record) + ":remedy-closed",
+                        actor="application",
+                        kind="research.remedy.closed",
+                        summary="Original independent veto retained; no corrective dispatch.",
+                        occurred_at=utc_now(),
+                        data={
+                            "route": retained_remedy.decision.route,
+                            "reason": working["review_remedy_closure"],
+                            "original_review_ref": retained_remedy.decision.review_ref,
+                            "tool_actions": 0,
+                        },
+                    ),
+                )
+                await self.sessions.finish(principal, run_ref, original_intent, remedy_original)
+                return StepResult(working_state=working, result_ref="research-result:" + run_ref)
         if working.get("correction_declined"):
             original = ResearchCompletion.model_validate(working["correction_original"])
             if (
@@ -1389,7 +2120,54 @@ class ResearchExecution:
         if intent is None or intent.canonical_ref != launch.admission.intent.canonical_ref:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CANONICAL_UNAVAILABLE")
         action_ref = run_ref + ":" + self.step_identity(record)
-        started = await self.sessions.event(
+        if working.get("gap_recovery_declined"):
+            action_ref += ":gap-baseline"
+        source_snapshot = None
+        original_started = None
+        describe_access = getattr(self.tools, "source_access", None)
+        if (
+            optional_versions.get("research-source-access") == "v0.1"
+            and describe_access is not None
+        ):
+            lookup_event = getattr(self.sessions, "recorded_event", None)
+            original_started = (
+                await lookup_event(principal, run_ref, action_ref + ":started")
+                if lookup_event is not None
+                else None
+            )
+            try:
+                if original_started is not None:
+                    if (
+                        original_started.kind != "action.started"
+                        or original_started.actor != "runtime"
+                        or original_started.data.get("iteration") != working["iteration"]
+                    ):
+                        raise PolicyUnavailable("Original source admission differs")
+                    source_snapshot = SourceAccessSnapshot.model_validate(
+                        original_started.data.get("source_access_snapshot")
+                    )
+                else:
+                    access = await describe_access(await self.capabilities.current())
+                    scope_projection = getattr(self.tools, "access_scopes", None)
+                    scopes = (
+                        ()
+                        if access.catalogue == "NOT_ENUMERATED"
+                        else scope_projection()
+                        if scope_projection is not None
+                        else self.tools.catalog()[1]
+                    )
+                    source_snapshot = SourceAccessSnapshot(
+                        source_access=access,
+                        source_scope_fingerprints=tuple(fingerprint(s.scope_ref) for s in scopes),
+                        source_scopes_fingerprint=fingerprint(
+                            [s.model_dump(mode="json") for s in scopes]
+                        ),
+                    )
+            except (ValueError, PolicyUnavailable):
+                raise fail(
+                    ErrorCategory.PERSISTENCE_UNAVAILABLE, "SOURCE_ACCESS_SNAPSHOT_UNAVAILABLE"
+                ) from None
+        started = original_started or await self.sessions.event(
             principal,
             run_ref,
             ResearchEvent(
@@ -1398,11 +2176,20 @@ class ResearchExecution:
                 kind="action.started",
                 summary="Research action admitted against the accepted intent and current limits.",
                 occurred_at=utc_now(),
-                data={"iteration": record.working_state["iteration"]},
+                data={
+                    "iteration": record.working_state["iteration"],
+                    **(
+                        {"source_access_snapshot": source_snapshot.model_dump(mode="json")}
+                        if source_snapshot is not None
+                        else {}
+                    ),
+                },
             ),
         )
         sources = await self.sessions.observations(principal, run_ref)
         allowed_refs = set(working.get("observation_refs", []))
+        if working.get("gap_recovery_declined"):
+            allowed_refs &= set(working["gap_recovery_observation_refs"])
         sources = tuple(source for source in sources if source.observation_ref in allowed_refs)
         history = tuple(
             ResearchHistoryItem.model_validate(item) for item in working.get("history", [])
@@ -1418,12 +2205,16 @@ class ResearchExecution:
             and settings.enable_brief_composition
         )
         finishing_calls = finishing_model_calls(
+            reference_repair=optional_versions.get("research-reference-repair") in {"v0.1", "v0.2"},
+            audit_repair=optional_versions.get("research-review-audit-repair") == "v0.1",
             composition=composition_available,
             attention=settings.enable_attention_intelligence
             and optional_versions.get("attention") is not None,
             composition_attempts=self.composition_attempts,
             correction=bounded_correction
             and advisory_context is None
+            and not review_acquisition
+            and not working.get("gap_recovery_original")
             and int(working["review_attempts"]) == 0,
         )
         selector_calls = (
@@ -1446,9 +2237,68 @@ class ResearchExecution:
                 record.limits.max_model_calls - record.snapshot.usage.model_calls - finishing_calls,
             ),
         )
+        if allocation is not None and not working.get("gap_recovery_used"):
+            remaining = min(
+                remaining,
+                max(0, allocation.initial_tool_calls - record.snapshot.usage.tool_calls),
+            )
         if correction_feedback is not None:
             remaining = 0  # Retained evidence only; independently enforced below before dispatch.
-        await self.sessions.event(
+        gap_original_value = (
+            working.get("correction_original")
+            if review_acquisition
+            else working.get("gap_recovery_original")
+        )
+        gap_original = (
+            ResearchCompletion.model_validate(gap_original_value)
+            if gap_original_value is not None
+            else None
+        )
+        denial_guard = (
+            optional_versions.get(DENIAL_GUARD) == DENIAL_GUARD_VERSION
+            and gap_original is None
+            and correction_feedback is None
+            and not working.get("gap_recovery_declined")
+        )
+        if gap_original is not None:
+            if (
+                optional_versions.get("research-evidence-gap-recovery")
+                not in {"v0.1", "v0.2", "v0.3"}
+                or working.get("gap_recovery_used") is not True
+                or gap_original.proposal.outcome.run_ref != run_ref
+                or (not review_acquisition and not material_gaps(gap_original.review))
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "EVIDENCE_GAP_STATE_MISMATCH")
+            remaining = recovery_remaining(
+                used=True,
+                actions=int(working.get("gap_recovery_actions", 0)),
+                ordinary_remaining=remaining,
+            )
+            if allocation is not None:
+                remaining = min(
+                    remaining,
+                    max(
+                        0,
+                        allocation.recovery_tool_calls
+                        - int(working.get("gap_recovery_actions", 0)),
+                    ),
+                )
+            if review_acquisition:
+                remaining = min(
+                    remaining,
+                    working["review_acquisition_limit"]
+                    - int(working.get("gap_recovery_actions", 0)),
+                )
+        retained_allowance = None
+        if denial_guard or optional_versions.get("research-sequence-feasibility") == "v0.1":
+            # Read the immutable event before attempting to append changed usage.
+            # This is reconstruction only; every new claim uses live accounting.
+            lookup_allowance = getattr(self.sessions, "recorded_event", None)
+            if lookup_allowance is not None:
+                retained_allowance = await lookup_allowance(
+                    principal, run_ref, action_ref + ":allowance"
+                )
+        allowance = retained_allowance or await self.sessions.event(
             principal,
             run_ref,
             ResearchEvent(
@@ -1466,10 +2316,50 @@ class ResearchExecution:
                 },
             ),
         )
+        if (
+            denial_guard
+            or remedy_enabled
+            or optional_versions.get("research-sequence-feasibility") == "v0.1"
+        ):
+            # A crash after paid completion but before the route checkpoint must
+            # reconstruct identical model inputs. Reuse this action's original
+            # context allowance, never its authority to dispatch: every new
+            # operation still faces live Runtime/financial/source admission.
+            admitted_remaining = allowance.data.get("remaining_actions")
+            if (
+                allowance.kind != "execution.allowance"
+                or allowance.actor != "runtime"
+                or allowance.data.get("limits") != record.limits.model_dump(mode="json")
+                or type(admitted_remaining) is not int
+                or not 0 <= admitted_remaining <= 30
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_ALLOWANCE_MISMATCH")
+            remaining = admitted_remaining
         refresh = getattr(self.tools, "refresh", None)
         if refresh is not None:
             await refresh()
         discovery_available, source_scopes = self.tools.catalog()
+        source_access = None
+        if source_snapshot is not None:
+            source_access = source_snapshot.source_access
+            try:
+                replay_scopes = getattr(self.tools, "replay_scopes", None)
+                if source_snapshot.source_scope_fingerprints:
+                    if replay_scopes is None:
+                        raise PolicyUnavailable("Source metadata projection unavailable")
+                    source_scopes = replay_scopes(
+                        source_snapshot.source_scope_fingerprints, source_access.observed_at
+                    )
+                else:
+                    source_scopes = ()
+                if fingerprint([s.model_dump(mode="json") for s in source_scopes]) != (
+                    source_snapshot.source_scopes_fingerprint
+                ):
+                    raise PolicyUnavailable("Admitted source metadata differs")
+            except (ValueError, PolicyUnavailable):
+                raise fail(
+                    ErrorCategory.PERSISTENCE_UNAVAILABLE, "SOURCE_ACCESS_SNAPSHOT_UNAVAILABLE"
+                ) from None
         remaining_cost = max(
             0.0,
             record.limits.max_cost_usd
@@ -1539,7 +2429,63 @@ class ResearchExecution:
                 data=lookup_data,
             ),
         )
+        metadata_loader = getattr(self.sessions, "inspection_metadata", None)
+        metadata = (
+            await metadata_loader(principal, run_ref)
+            if metadata_loader is not None and any(h.inspection for h in history)
+            else {}
+        )
+        model_history = (
+            project_history(history, metadata) if any(h.inspection for h in history) else history
+        )
+        if optional_versions.get("research-inspection-feedback") == "v0.1" and (
+            model_history != history
+        ):
+            lookup = getattr(self.operations, "operation", None)
+            if lookup is not None:
+                for suffix in (
+                    ":decide",
+                    ":propose",
+                    ":propose:reference-repair:1",
+                    ":review",
+                    ":review:audit-repair:1",
+                ):
+                    prior = await lookup(
+                        principal, record.snapshot.agent_run_id, action_ref + suffix
+                    )
+                    if prior is not None:
+                        # Never reinterpret a retained/ambiguous paid operation using
+                        # compacted or previously unattributed source context.
+                        raise fail(
+                            ErrorCategory.AUTHORIZATION_DENIED,
+                            "RESEARCH_LEGACY_FEEDBACK_CONTEXT_UNAVAILABLE",
+                        )
+        raw_windows = tuple(
+            ResearchInspectionWindow.model_validate(item)
+            for item in working.get("inspection_windows", [])
+        )
         context = ResearchInput(
+            locator_judgment_version="v0.1"
+            if optional_versions.get("research-locator-judgment") == "v0.1"
+            else None,
+            pdf_inspection_version="v0.1"
+            if optional_versions.get("pdf-inspection") == "v0.1"
+            else None,
+            inspection_feedback_version=optional_versions.get("research-inspection-feedback")
+            if optional_versions.get("research-inspection-feedback") in {"v0.1", "v0.2"}
+            else None,
+            gap_recovery=gap_original.review.sufficiency if gap_original else None,
+            gap_requirement_refs=(
+                acquisition_requirement_refs(gap_original, retained_remedy.decision)
+                if review_acquisition and retained_remedy is not None
+                else material_gap_references(gap_original.review)
+            )
+            if gap_original
+            and optional_versions.get("research-evidence-gap-recovery") in {"v0.2", "v0.3"}
+            else None,
+            gap_recovery_closure=GapRecoveryClosure.model_validate(working["gap_recovery_closure"])
+            if working.get("gap_recovery_closure")
+            else None,
             # Advice is the immutable admitted snapshot, not a mutable lookup result.
             # Keep decision/replay inputs stable across optional configuration outages.
             # Current lifecycle and independent rights are checked at tool dispatch.
@@ -1588,19 +2534,27 @@ class ResearchExecution:
             discovery_available=discovery_available and bool(discovery_capabilities),
             discovery_capabilities=discovery_capabilities,
             source_scopes=source_scopes,
+            source_access=source_access,
             original_dialogue=dialogue,
             dialogue_status=working.get("dialogue_status", "UNAVAILABLE"),
             dialogue_limitations=tuple(working.get("dialogue_limitations", [])),
-            inspection_windows=tuple(
-                ResearchInspectionWindow.model_validate(item)
-                for item in working.get("inspection_windows", [])
-            ),
+            inspection_windows=model_inspection_windows(raw_windows, sources),
             candidates=tuple(
                 ResearchCandidate.model_validate(item) for item in working.get("candidates", [])
             ),
-            history=history,
+            history=model_history,
             evaluator_objections=tuple(working.get("objections", [])),
             correction_feedback=correction_feedback,
+            correction_context=(
+                correction_context(
+                    intent,
+                    ResearchCompletion.model_validate(working["correction_original"]),
+                    sources,
+                )
+                if correction_feedback is not None
+                and optional_versions.get("research-correction-context") == "v0.1"
+                else None
+            ),
             remaining_actions=remaining,
             observed_at=started.occurred_at,
         )
@@ -1610,8 +2564,26 @@ class ResearchExecution:
             }
         )
         operations = ResearchBudgetOperations(self.operations, self.sessions, launch, gate)
+
+        async def metadata_check() -> None:
+            revalidate = getattr(self.tools, "revalidate_locator_metadata", None)
+            if revalidate is None:
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "SNAPSHOT_LOCATOR_METADATA_UNAVAILABLE"
+                )
+            await revalidate(source_scopes)
+
+        locator_check = (
+            metadata_check if optional_versions.get("snapshot-locator-metadata") == "v0.1" else None
+        )
         guarded = _AuthorizedResearchModel(
-            self.model, gate, self.tools, principal, run_ref, context_check
+            self.model,
+            gate,
+            self.tools,
+            principal,
+            run_ref,
+            context_check,
+            metadata_check=locator_check,
         )
         if launch.focused_scope is not None:
             await context_check()
@@ -1619,7 +2591,8 @@ class ResearchExecution:
                 p.observation_ref: p for p in await self.sessions.permits(principal, run_ref)
             }
             body = context.model_dump(mode="json")
-            bindings = {
+            # System-issued source authority is metadata, not private user evidence.
+            bindings: dict[tuple[str | int, ...], str] = {
                 ("run_ref",): run_ref,
                 **{
                     ("intent", *path): value
@@ -1649,6 +2622,10 @@ class ResearchExecution:
             for index, source_scope in enumerate(source_scopes):
                 for field in ("scope_ref", "rights_ref", "license_ref"):
                     bindings[("source_scopes", index, field)] = getattr(source_scope, field)
+            if context.source_access is not None:
+                digest = context.source_access.policy_digest
+                if digest is not None:
+                    bindings[("source_access", "policy_digest")] = digest
             for index, dialogue_turn in enumerate(dialogue):
                 bindings[("original_dialogue", index, "evidence_ref")] = dialogue_turn.evidence_ref
             for index, source in enumerate(sources):
@@ -1701,6 +2678,14 @@ class ResearchExecution:
                 and await self.privacy.permit_task_output(principal, context.model_dump_json())
             ):
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FOCUSED_CONTEXT_DENIED")
+        correction_privacy_active = (
+            bounded_privacy_available
+            and advisory_context is not None
+            and correction_feedback is not None
+            and gap_original is None
+            and not review_acquisition
+        )
+        privacy_parents: dict[str, RuntimeOperationRecord] = {}
         if advisory_context is not None or launch.focused_scope is not None:
             # Screen before the durable model ledger and independent critic.
             from pib.model.guarded import RevalidatingModel
@@ -1719,13 +2704,74 @@ class ResearchExecution:
                         document = research_output_document(output_type, response.output, context)
                     permitted = await self.privacy.permit_task_context(principal, document)
                 else:
-                    permitted = (
-                        not contains_research_secret_or_payment_data(response.output)
-                        and isinstance(self.privacy, TaskPrivacyReview)
-                        and await self.privacy.permit_task_output(
+
+                    async def permit_output() -> bool:
+                        if contains_research_secret_or_payment_data(response.output):
+                            return False
+                        if not isinstance(self.privacy, TaskPrivacyReview):
+                            return False
+                        from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy
+
+                        if type(self.privacy) is LocalKnowledgePrivacy and issubclass(
+                            output_type,
+                            (ResearchPublication, WorldResearchSynthesis, ResearchReviewResponse),
+                        ):
+                            from pib.application.task_privacy_outputs import (
+                                research_output_document,
+                            )
+
+                            document = research_output_document(
+                                output_type, response.output, context, preserve_original=True
+                            )
+                            return await self.privacy.permit_task_output(
+                                principal, json.dumps(response.output), document=document
+                            )
+                        return await self.privacy.permit_task_output(
                             principal, json.dumps(response.output)
                         )
-                    )
+
+                    if correction_privacy_active:
+                        from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy
+
+                        assert type(self.privacy) is LocalKnowledgePrivacy and sequence is not None
+                        child_ref = request.operation_ref + ":post-response:1"
+                        parent = await operations.register_model_child(
+                            principal,
+                            record.snapshot.agent_run_id,
+                            request.operation_ref,
+                            child_ref,
+                            fingerprint(response.model_dump(mode="json")),
+                        )
+                        privacy_parents[child_ref] = parent
+                        sequence.privacy_parents[child_ref] = request.operation_ref
+                        marker = parent.attribution["model_child"]
+                        assert isinstance(marker, dict)
+                        child_gateway = DurableModelGateway(
+                            provider=guarded,
+                            repository=operations,
+                            principal=principal,
+                            agent_run_id=record.snapshot.agent_run_id,
+                            conversation_id=record.conversation_id,
+                            versions=record.snapshot.versions,
+                            telemetry=self.telemetry,
+                            timeout_seconds=record.limits.operation_timeout_seconds,
+                            output_capacity_policy=record.limits.output_capacity_policy,
+                            input_token_price_usd=launch.program.input_token_price_usd,
+                            output_token_price_usd=launch.program.output_token_price_usd,
+                            admission_check=correction_request_admission,
+                            funded_sequence_roles=funded_sequence_roles,
+                            parent_operation={
+                                "operation_ref": parent.operation_ref,
+                                "request_fingerprint": parent.request_fingerprint,
+                                "response_fingerprint": str(marker["response_fingerprint"]),
+                            },
+                        )
+                        with self.privacy.task_model_scope(
+                            _BoundPrivacyModel(sequence.wrap(child_gateway), child_ref)
+                        ):
+                            permitted = await permit_output()
+                    else:
+                        permitted = await permit_output()
                 if not permitted:
                     raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PRIVATE_OUTPUT_DENIED")
 
@@ -1734,18 +2780,330 @@ class ResearchExecution:
             )
         else:
             personal_model = guarded
+        qualified_baseline = qualified_gap_enabled and bool(working.get("gap_recovery_declined"))
+        sequence = None
+        acquisition_tool_cost = 0.0
+        acquisition_bound_unknown = False
+        if review_acquisition:
+            try:
+                acquisition_tool_cost = max(
+                    self.tools.policy(name).max_cost_usd
+                    for name in {
+                        "research.inspect",
+                        *(c.tool_name for c in context.discovery_capabilities),
+                    }
+                )
+            except (PortError, ValueError):
+                acquisition_bound_unknown = True
+        if optional_versions.get("research-sequence-feasibility") == "v0.1" and (
+            correction_feedback is not None or gap_original is not None
+        ):
+            sequence = ResearchSequence(
+                finishing_roles(
+                    reference_repair=optional_versions.get("research-reference-repair")
+                    in {"v0.1", "v0.2"},
+                    audit_repair=optional_versions.get("research-review-audit-repair") == "v0.1",
+                    selectors=selector_calls,
+                    composition=composition_available,
+                    composition_attempts=self.composition_attempts,
+                    attention=settings.enable_attention_intelligence
+                    and optional_versions.get("attention") is not None,
+                    attention_correction=attention_correction,
+                ),
+                record.limits.output_capacity_policy,
+                provider=record.snapshot.versions.model_provider,
+                input_price=launch.program.input_token_price_usd,
+                output_price=launch.program.output_token_price_usd,
+                scope=sequence_scope(
+                    principal,
+                    record.snapshot.agent_run_id,
+                    record.limits,
+                    record.snapshot.versions.model_dump(mode="json"),
+                ),
+                funding=fingerprint(launch.program.model_dump(mode="json")),
+                context=fingerprint(
+                    [context.model_dump(mode="json"), working.get("correction_original")]
+                ),
+                # Historical qualified-gap paths remain opaque; only the explicit
+                # reviewer-acquisition pin supplies a bounded executable envelope.
+                unknown=(advisory_context is not None and not correction_privacy_active)
+                or launch.focused_scope is not None
+                or (gap_original is not None and not review_acquisition and not qualified_baseline)
+                or acquisition_bound_unknown,
+                acquisition_actions=remaining
+                if review_acquisition and not qualified_baseline
+                else 0,
+                tool_cost_usd=acquisition_tool_cost,
+                privacy_screening=correction_privacy_active,
+            )
+        if sequence is not None and qualified_baseline:
+            # No producer/review can execute when the exact original completion is retained.
+            # Attention evaluation and every other enabled finishing role remain.
+            sequence.finish_synthesis()
+            sequence.roles["evaluation"] -= 1 + int(
+                optional_versions.get("research-review-audit-repair") == "v0.1"
+            )
         correction_review_pending = True
+
+        def funded_sequence_roles(
+            request: ModelRequest, output_type: type[BaseModel]
+        ) -> dict[str, int]:
+            assert sequence is not None
+            return sequence.pending_roles(request.operation_ref, operation_role(output_type))
 
         async def correction_request_admission(
             request: ModelRequest, output_type: type[BaseModel]
-        ) -> None:
+        ) -> RemainingSequence | None:
+            if sequence is not None:
+                lookup = getattr(self.operations, "operation", None)
+                getter = getattr(self.operations, "get", None)
+                safe = getattr(self.operations, "authority_wait_safe", None)
+                if lookup is None or getter is None or safe is None:
+                    raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_UNKNOWN")
+                prior = await lookup(principal, record.snapshot.agent_run_id, request.operation_ref)
+                if prior is not None:
+                    return None  # Existing durable identities own replay/ambiguity.
+                if review_acquisition and sequence.tool_calls:
+                    available = getattr(self.tools, "inspection_available", None)
+                    if available is None or not any(
+                        [await available(str(c.url)) for c in context.candidates]
+                    ):
+                        raise fail(
+                            ErrorCategory.RESOURCE_LIMIT_REACHED,
+                            "CORRECTION_SEQUENCE_NO_AUTHORIZED_LEAD",
+                        )
+                plan = sequence.demand(request, output_type)
+                current = await getter(principal, record.snapshot.agent_run_id)
+                financial = await self.sessions.financial_status(principal, run_ref)
+                parent = privacy_parents.get(request.operation_ref)
+                if parent is not None:
+                    live_parent = await lookup(
+                        principal, record.snapshot.agent_run_id, parent.operation_ref
+                    )
+                    pending_tokens = parent.attribution.get("token_reservation")
+                    pending_cost = parent.attribution.get("cost_reservation")
+                    pending_safe = (
+                        live_parent == parent
+                        and parent.status == OperationStatus.STARTED
+                        and sequence.active.get(parent.operation_ref) is not None
+                        and sequence.active.get(request.operation_ref) == "privacy"
+                        and type(pending_tokens) is int
+                        and isinstance(pending_cost, (int, float))
+                        and current.snapshot.usage.reserved_tokens == pending_tokens
+                        and abs(current.snapshot.usage.reserved_cost_usd - pending_cost) < 1e-9
+                        and financial.unresolved_operation_count == 1
+                        and financial.unsettled_operation_count == 1
+                    )
+                else:
+                    pending_safe = (
+                        await safe(principal, record.snapshot.agent_run_id)
+                        and not current.snapshot.usage.reserved_tokens
+                        and not current.snapshot.usage.reserved_cost_usd
+                        and not financial.unresolved_operation_count
+                        and not financial.unsettled_operation_count
+                    )
+                if not pending_safe:
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_UNRESOLVED"
+                    )
+                quote = quote_model_request(
+                    request,
+                    output_type,
+                    record.snapshot.versions.model_provider,
+                    launch.program.input_token_price_usd,
+                    launch.program.output_token_price_usd,
+                )
+                programme_remaining = await self.sessions.remaining_budget(principal, launch)
+                decision_reason = "FIT"
+                try:
+                    check_sequence_capacity(current, plan, quote.tokens, quote.cost_usd)
+                    if quote.cost_usd + plan.tail_cost_usd > programme_remaining:
+                        raise fail(
+                            ErrorCategory.RESOURCE_LIMIT_REACHED, "SEQUENCE_CAPACITY_PROGRAMME"
+                        )
+                except PortError as error:
+                    if not error.error.code.startswith("SEQUENCE_CAPACITY_"):
+                        raise
+                    decision_reason = error.error.code
+                    # Only this preclaim refusal is eligible for unpaid decline.
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED,
+                        "CORRECTION_SEQUENCE_"
+                        + error.error.code.removeprefix("SEQUENCE_CAPACITY_"),
+                    ) from None
+                finally:
+                    usage = current.snapshot.usage
+                    await self.sessions.event(
+                        principal,
+                        run_ref,
+                        ResearchEvent(
+                            event_ref=request.operation_ref + ":sequence-feasibility",
+                            actor="application",
+                            kind="research.sequence.feasibility",
+                            occurred_at=utc_now(),
+                            summary="Conditional sequence feasibility; no future funds held.",
+                            data={
+                                "version": plan.version,
+                                "plan": {"record_fingerprint": plan.plan_fingerprint},
+                                "scope": {"record_fingerprint": plan.scope_fingerprint},
+                                "funding": {"record_fingerprint": plan.funding_fingerprint},
+                                "review_ref": correction_feedback.assessment_ref
+                                if correction_feedback
+                                else retained_remedy.decision.review_ref
+                                if review_acquisition and retained_remedy
+                                else None,
+                                "reason": decision_reason,
+                                "estimate_kind": "EXACT_CURRENT_PLUS_ROLE_CEILINGS",
+                                "current": {"tokens": quote.tokens, "cost_usd": quote.cost_usd},
+                                "tail": {
+                                    "tokens": plan.tail_tokens,
+                                    "cost_usd": plan.tail_cost_usd,
+                                    "model_calls": plan.tail_model_calls,
+                                    **(
+                                        {
+                                            "tool_calls": plan.tail_tool_calls,
+                                            "steps": plan.tail_steps,
+                                        }
+                                        if review_acquisition
+                                        else {}
+                                    ),
+                                },
+                                "token_shortfall": max(
+                                    0,
+                                    usage.input_tokens
+                                    + usage.output_tokens
+                                    + usage.reserved_tokens
+                                    + quote.tokens
+                                    + plan.tail_tokens
+                                    - current.limits.max_total_tokens,
+                                ),
+                                "run_shortfall": {
+                                    "cost_usd": max(
+                                        0,
+                                        usage.cost_usd
+                                        + usage.reserved_cost_usd
+                                        + quote.cost_usd
+                                        + plan.tail_cost_usd
+                                        - current.limits.max_cost_usd,
+                                    )
+                                },
+                                "programme_shortfall": {
+                                    "cost_usd": max(
+                                        0, quote.cost_usd + plan.tail_cost_usd - programme_remaining
+                                    )
+                                },
+                            },
+                        ),
+                    )
+                return plan
+            if (
+                gap_original is not None
+                and not working.get("gap_recovery_declined")
+                and correction_review_pending
+                # A retained correction after the gap's fresh review owns its own
+                # optional refusal. Do not roll back acquired evidence/judgments.
+                # Already admitted legacy runs retain their original routing.
+                and not (
+                    correction_feedback is not None
+                    and optional_versions.get("research-correction-context") == "v0.1"
+                )
+            ):
+                lookup = getattr(self.operations, "operation", None)
+                prior = (
+                    await lookup(principal, record.snapshot.agent_run_id, request.operation_ref)
+                    if lookup
+                    else None
+                )
+                if prior is not None:
+                    return None  # Existing durable operation identities own replay/ambiguity.
+                getter = getattr(self.operations, "get", None)
+                current = (
+                    await getter(principal, record.snapshot.agent_run_id) if getter else record
+                )
+                proposed = (
+                    await lookup(principal, record.snapshot.agent_run_id, action_ref + ":propose")
+                    if lookup
+                    else None
+                )
+                completed_repairs = 0
+                if lookup:
+                    for suffix in (
+                        ":propose:reference-repair:1",
+                        ":review",
+                        ":review:audit-repair:1",
+                    ):
+                        receipt = await lookup(
+                            principal, record.snapshot.agent_run_id, action_ref + suffix
+                        )
+                        completed_repairs += int(
+                            receipt is not None and receipt.status == OperationStatus.SUCCEEDED
+                        )
+                primary = request.operation_ref in {
+                    action_ref + ":propose",
+                    action_ref + ":propose:reference-repair:1",
+                    action_ref + ":review",
+                    action_ref + ":review:audit-repair:1",
+                }
+                needed = correction_request_headroom(
+                    finishing=finishing_calls,
+                    # v0.2 reconciles live bindings just as retained correction does.
+                    # Legacy admissions retain their original capacity decisions.
+                    selectors_before=selector_calls
+                    if optional_versions.get("research-finishing-capacity") == "v0.2"
+                    else 0,
+                    selectors_pending=finishing_selection_calls(
+                        specialization,
+                        world=world_available,
+                        composition=composition_available,
+                        attention=settings.enable_attention_intelligence
+                        and optional_versions.get("attention") is not None,
+                    )
+                    if optional_versions.get("research-finishing-capacity") == "v0.2"
+                    else 0,
+                    synthesis_done=proposed is not None
+                    and proposed.status == OperationStatus.SUCCEEDED,
+                    primary=primary,
+                    selector=optional_versions.get("research-finishing-capacity") == "v0.2"
+                    and request.operation_ref.startswith("specialization:"),
+                    completed_repairs=completed_repairs,
+                )
+                gap_reason = correction_capacity_reason(current, needed, additional_steps=0)
+                bound = input_bytes(request, output_type)
+                usage = current.snapshot.usage
+                cost = (
+                    bound * launch.program.input_token_price_usd
+                    + request.max_output_tokens * launch.program.output_token_price_usd
+                )
+                if bound > 240000:
+                    gap_reason = "INPUT_BOUND"
+                elif (
+                    usage.input_tokens
+                    + usage.output_tokens
+                    + usage.reserved_tokens
+                    + bound
+                    + request.max_output_tokens
+                    > current.limits.max_total_tokens
+                ):
+                    gap_reason = "TOKEN_RESERVATION"
+                elif usage.cost_usd + usage.reserved_cost_usd + cost > current.limits.max_cost_usd:
+                    gap_reason = "COST_RESERVATION"
+                remaining_budget = getattr(self.sessions, "remaining_budget", None)
+                if remaining_budget and await remaining_budget(principal, launch) < cost:
+                    gap_reason = "PROGRAMME_HEADROOM"
+                if gap_reason:
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED,
+                        "GAP_CAPACITY_" + gap_reason,
+                        request.operation_ref,
+                    )
+                return None
             if correction_feedback is None or not correction_review_pending:
-                return
+                return None
             lookup = getattr(self.operations, "operation", None)
             if lookup is not None:
                 prior = await lookup(principal, record.snapshot.agent_run_id, request.operation_ref)
                 if prior is not None:
-                    return  # Durable replay/ambiguity is owned by the existing claim boundary.
+                    return None  # Durable replay/ambiguity is owned by the existing claim boundary.
             current = record
             getter = getattr(self.operations, "get", None)
             if getter is not None:
@@ -1756,6 +3114,15 @@ class ResearchExecution:
                 else None
             )
             synthesis_done = proposed is not None and proposed.status == OperationStatus.SUCCEEDED
+            completed_repairs = 0
+            if lookup is not None:
+                for suffix in (":propose:reference-repair:1", ":review", ":review:audit-repair:1"):
+                    receipt = await lookup(
+                        principal, record.snapshot.agent_run_id, action_ref + suffix
+                    )
+                    completed_repairs += int(
+                        receipt is not None and receipt.status == OperationStatus.SUCCEEDED
+                    )
             pending_selectors = finishing_selection_calls(
                 specialization,
                 world=world_available,
@@ -1768,8 +3135,15 @@ class ResearchExecution:
                 selectors_before=selector_calls,
                 selectors_pending=pending_selectors,
                 synthesis_done=synthesis_done,
-                primary=request.operation_ref in {action_ref + ":propose", action_ref + ":review"},
+                primary=request.operation_ref
+                in {
+                    action_ref + ":propose",
+                    action_ref + ":review",
+                    action_ref + ":propose:reference-repair:1",
+                    action_ref + ":review:audit-repair:1",
+                },
                 selector=request.operation_ref.startswith("specialization:"),
+                completed_repairs=completed_repairs,
             )
             reason = correction_capacity_reason(current, required, additional_steps=0)
             bound = input_bytes(request, output_type)
@@ -1797,7 +3171,112 @@ class ResearchExecution:
             if reason is not None:
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_CAPACITY_" + reason)
 
-        model = DurableModelGateway(
+            return None
+
+        if allocation is not None and not working.get("gap_recovery_used"):
+
+            async def initial_tool_admission(
+                operation: RuntimeOperationRecord,
+            ) -> RemainingSequence | None:
+                # A phase quota, not a financial forecast of the finishing journey.
+                # The existing atomic Runtime claim repeats this tool-headroom check.
+                lookup = getattr(self.operations, "operation", None)
+                getter = getattr(self.operations, "get", None)
+                if lookup is None or getter is None:
+                    raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "TOOL_ALLOCATION_UNAVAILABLE")
+                if await lookup(principal, record.snapshot.agent_run_id, operation.operation_ref):
+                    return None  # Durable receipts own replay and ambiguity.
+                assert allocation is not None
+                plan = RemainingSequence(
+                    scope_fingerprint=sequence_scope(
+                        principal,
+                        record.snapshot.agent_run_id,
+                        record.limits,
+                        record.snapshot.versions.model_dump(mode="json"),
+                    ),
+                    plan_fingerprint=fingerprint([allocation.model_dump(mode="json"), "initial"]),
+                    funding_fingerprint=fingerprint(launch.program.model_dump(mode="json")),
+                    operation_ref=operation.operation_ref,
+                    tail_tokens=0,
+                    tail_cost_usd=0,
+                    tail_model_calls=0,
+                    tail_tool_calls=allocation.recovery_tool_calls,
+                )
+                current = await getter(principal, record.snapshot.agent_run_id)
+                check_sequence_capacity(current, plan, 0, 0, model_calls=0, tool_calls=1)
+                return plan
+
+            operations.tool_admission = initial_tool_admission
+
+        if review_acquisition and sequence is not None:
+
+            async def tool_sequence_admission(
+                operation: RuntimeOperationRecord,
+            ) -> RemainingSequence | None:
+                lookup = getattr(self.operations, "operation", None)
+                getter = getattr(self.operations, "get", None)
+                safe = getattr(self.operations, "authority_wait_safe", None)
+                if lookup is None or getter is None or safe is None:
+                    raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_UNKNOWN")
+                prior = await lookup(
+                    principal, record.snapshot.agent_run_id, operation.operation_ref
+                )
+                if prior is not None:
+                    return None  # Existing receipts retain replay and ambiguity ownership.
+                assert sequence is not None
+                value = operation.attribution.get("cost_reservation")
+                if not isinstance(value, (int, float)) or isinstance(value, bool):
+                    raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_RESERVATION_INVALID")
+                cost = float(value)
+                plan = sequence.tool_demand(operation.operation_ref, cost)
+                current = await getter(principal, record.snapshot.agent_run_id)
+                financial = await self.sessions.financial_status(principal, run_ref)
+                owned_pending = 0
+                for ref in sequence.claimed_tools:
+                    sibling = await lookup(principal, record.snapshot.agent_run_id, ref)
+                    if (
+                        sibling is not None
+                        and sibling.status == OperationStatus.STARTED
+                        and operation.attribution.get("batch_ref")
+                        and sibling.attribution.get("batch_ref")
+                        == operation.attribution["batch_ref"]
+                        and sibling.attribution.get("batch_operation_refs")
+                        == operation.attribution.get("batch_operation_refs")
+                        and not sibling.attribution.get("dispatch_started")
+                    ):
+                        owned_pending += 1
+                if (
+                    financial.unresolved_operation_count != owned_pending
+                    or financial.unsettled_operation_count != owned_pending
+                    or current.snapshot.usage.reserved_tokens
+                    or (
+                        not owned_pending
+                        and not await safe(principal, record.snapshot.agent_run_id)
+                    )
+                ):
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_UNRESOLVED"
+                    )
+                try:
+                    check_sequence_capacity(current, plan, 0, cost, model_calls=0, tool_calls=1)
+                    if cost + plan.tail_cost_usd > await self.sessions.remaining_budget(
+                        principal, launch
+                    ):
+                        raise fail(
+                            ErrorCategory.RESOURCE_LIMIT_REACHED, "SEQUENCE_CAPACITY_PROGRAMME"
+                        )
+                except PortError as error:
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED,
+                        "CORRECTION_SEQUENCE_"
+                        + error.error.code.removeprefix("SEQUENCE_CAPACITY_"),
+                    ) from None
+                return plan
+
+            operations.tool_admission = tool_sequence_admission
+            operations.tool_claimed = sequence.claim_tool
+
+        model: ModelPort = DurableModelGateway(
             provider=personal_model,
             repository=operations,
             principal=principal,
@@ -1808,28 +3287,63 @@ class ResearchExecution:
             timeout_seconds=record.limits.operation_timeout_seconds,
             output_capacity_policy=record.limits.output_capacity_policy,
             admission_check=correction_request_admission
-            if correction_feedback is not None
+            if correction_feedback is not None or gap_original is not None
             else None,
+            funded_sequence_roles=funded_sequence_roles if correction_privacy_active else None,
             input_token_price_usd=launch.program.input_token_price_usd,
             output_token_price_usd=launch.program.output_token_price_usd,
         )
+        if sequence is not None:
+            model = sequence.wrap(model)
+        if context.correction_context is not None:
+            model = _OptionalCorrectionModel(
+                model, self.operations, principal, record.snapshot.agent_run_id
+            )
+        if locator_check is not None:
+            # Successful durable replay bypasses the raw provider guard. Check
+            # before/after replay without changing request bytes or operation IDs.
+            model = _AuthorizedResearchModel(
+                model,
+                gate,
+                self.tools,
+                principal,
+                run_ref,
+                context_check,
+                metadata_check=locator_check,
+            )
         if launch.start.input.get("purpose") == "fulfilment":
             current_capabilities = await self.capabilities.current()
             if not current_capabilities.enable_recurring_monitoring:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RECURRING_MONITORING_DISABLED")
+            planning_version = launch.start.input.get("fulfilment_version", FULFILMENT_VERSION)
+            if planning_version != FULFILMENT_VERSION and (
+                planning_version != DEMO_FULFILMENT_VERSION or not self.demo_cadence
+            ):
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FULFILMENT_VERSION_UNAVAILABLE")
             capabilities = fulfilment_capabilities(
-                brief_composition=(await self.capabilities.current()).enable_brief_composition,
+                brief_composition=current_capabilities.enable_brief_composition,
                 source_inspection=bool(source_scopes)
-                or all(
-                    getattr(current_capabilities, name)
-                    for name in (
-                        "allow_fetch_all_public",
-                        "allow_inspect_all_public",
-                        "allow_store_all_public",
+                or (
+                    all(
+                        (
+                            source_access.public_fetch,
+                            source_access.public_inspect,
+                            source_access.public_store,
+                        )
+                    )
+                    if source_access is not None
+                    else all(
+                        getattr(current_capabilities, name)
+                        for name in (
+                            "allow_fetch_all_public",
+                            "allow_inspect_all_public",
+                            "allow_store_all_public",
+                        )
                     )
                 ),
                 historical_context=self.research_history is not None,
                 source_discovery=discovery_available,
+                demo_cadence=planning_version == DEMO_FULFILMENT_VERSION,
             )
             fulfilment_proposal = await assess_fulfilment(
                 model,
@@ -1843,6 +3357,7 @@ class ResearchExecution:
                     }
                 ),
                 action_ref + ":fulfilment",
+                version=str(planning_version),
                 max_output_tokens=record.limits.max_output_tokens,
                 specialization=specialization,
             )
@@ -1858,7 +3373,7 @@ class ResearchExecution:
                     summary=fulfilment_proposal.explanation[:2000],
                     occurred_at=utc_now(),
                     data={
-                        "version": FULFILMENT_VERSION,
+                        "version": planning_version,
                         "capability_catalogue_version": capabilities.version,
                         "proposal": fulfilment_proposal.model_dump(mode="json"),
                     },
@@ -1866,6 +3381,11 @@ class ResearchExecution:
             )
             return StepResult(working_state=working, result_ref="fulfilment-result:" + run_ref)
         agent = ResearchAgent(
+            quotation_delivery=optional_versions.get("brief-selected-writing") == "v0.2",
+            evidence_isolation=optional_versions.get("research-evidence-isolation") == "v0.1",
+            quote_source_span=optional_versions.get("research-quote-source-span") == "v0.1",
+            quote_reference_repair=optional_versions.get("research-reference-repair") == "v0.2",
+            reference_repair=optional_versions.get("research-reference-repair") in {"v0.1", "v0.2"},
             specialization=specialization,
             qualification_provenance_version="v0.3"
             if optional_versions.get("attention-qualifications") == "v0.9"
@@ -1877,11 +3397,48 @@ class ResearchExecution:
             world_attention_boundary=(optional_versions.get("world-attention-boundary") == "v0.1"),
             model=model,
             max_output_tokens=record.limits.max_output_tokens,
+            inspection_denial_guard=denial_guard,
             world_synthesis_version=(
                 "v0.3" if optional_versions.get("world-synthesis") == "v0.3" else "v0.2"
             ),
         )
-        if correction_feedback is not None:
+        denials = (
+            tuple(
+                InspectionDenial.model_validate(item)
+                for item in working.get("inspection_denials", [])
+            )
+            if denial_guard
+            else ()
+        )
+        rechecked_urls = (
+            set(working.get("inspection_rechecked_urls", [])) if denial_guard else set()
+        )
+        inspection_policy_key = (
+            fingerprint(
+                [
+                    launch.program.source_policy_ref,
+                    context.source_access.model_dump(
+                        mode="json", exclude={"observed_at", "settings_version", "catalogue"}
+                    )
+                    if context.source_access is not None
+                    else None,
+                ]
+            )
+            if denial_guard
+            else ""
+        )
+        if working.get("gap_recovery_declined"):
+            decision = ResearchDecision(
+                action="finish",
+                skill="synthesis",
+                summary="Recovery closed before acquisition; retain the original review and all "
+                "known receipts for normal publication checks."
+                if qualified_baseline
+                else "Unpaid recovery admission refused; deliver the original independently "
+                "reviewed qualified result with its original evidence.",
+                specializations=context.selected_specializations,
+            )
+        elif correction_feedback is not None:
             # The model authors the correction in synthesis. Application restricts its
             # available capabilities to retained evidence, without paying for tool choice.
             decision = ResearchDecision(
@@ -1891,9 +3448,169 @@ class ResearchExecution:
                 specializations=context.selected_specializations,
             )
         else:
-            decision = await agent.decide(context, operation_ref=action_ref + ":decide")
+            decision = await agent.decide(
+                context,
+                operation_ref=action_ref + ":decide",
+                inspection_denials=candidate_denials(
+                    context.candidates, denials, inspection_policy_key, rechecked_urls
+                )
+                if denial_guard
+                else None,
+            )
+        inspect_request: InspectRequest | None = None
+        denied_match = None
+        recheck = False
+        url_key = request_key = ""
+        if decision.action == "inspect":
+            inspect_request = InspectRequest.model_validate(
+                {
+                    "url": decision.url,
+                    "offset": decision.offset,
+                    "max_characters": 6000,
+                    "section": decision.section,
+                    "pdf_version": "v0.1"
+                    if optional_versions.get("pdf-inspection") == "v0.1"
+                    else None,
+                    "extraction_version": "v0.2"
+                    if optional_versions.get("html-inspection") == "v0.2"
+                    else None,
+                    "feedback_version": context.inspection_feedback_version,
+                }
+            )
+            if denial_guard:
+                url_key = fingerprint(inspection_url(inspect_request.url))
+                request_key = fingerprint(inspection_parameters(inspect_request))
+                matches = [
+                    denial
+                    for denial in denials
+                    if denial.matches(url_key, request_key, inspection_policy_key)
+                ]
+                if matches:
+                    denied_match = next(
+                        (denial for denial in reversed(matches) if denial.scope), matches[-1]
+                    )
+                    recheck = (
+                        isinstance(decision, GuardedResearchDecision)
+                        and decision.recheck_denial == "ROBOTS_UNAVAILABLE"
+                        and denied_match.scope == "ROBOTS_UNAVAILABLE"
+                        and denied_match.request_key == request_key
+                        and url_key not in rechecked_urls
+                    )
+        declined_inspection = denied_match is not None and not recheck
+        action_keys = (
+            [
+                "search:" + " ".join(choice.query.casefold().split())
+                for choice in decision.discovery_choices
+            ]
+            if decision.action == "search_parallel"
+            else ["search:" + " ".join((decision.query or "").casefold().split())]
+            if decision.action == "search"
+            else [f"inspect:{decision.url}:{decision.offset}:{decision.section}"]
+            if decision.action == "inspect" and not declined_inspection
+            else []
+        )
+        if gap_original is not None and optional_versions.get("research-evidence-gap-recovery") in {
+            "v0.2",
+            "v0.3",
+        }:
+            closure_reason = None
+            if working.get("gap_recovery_declined"):
+                closure_reason = "ADMISSION_REFUSED"
+            elif decision.action == "finish":
+                closure_reason = "ACTION_ALLOWANCE_EXHAUSTED" if remaining == 0 else "MODEL_STOP"
+            elif decision.action not in {"search", "search_parallel", "inspect"}:
+                closure_reason = "UNSUPPORTED_ACTION"
+            else:
+                refs = getattr(decision, "requirement_refs", ())
+                allowed = {ref for ref in context.gap_requirement_refs or () if ref}
+                if not refs or len(set(refs)) != len(refs) or not set(refs) <= allowed:
+                    closure_reason = "INVALID_REQUIREMENT_REFERENCE"
+                elif len(set(action_keys)) != len(action_keys) or any(
+                    key in working.get("investigation_action_keys", []) for key in action_keys
+                ):
+                    closure_reason = "DUPLICATE_ACTION"
+                elif len(action_keys) > remaining:
+                    closure_reason = "ACTION_ALLOWANCE_EXHAUSTED"
+                elif review_acquisition and decision.action == "inspect":
+                    if decision.url not in {c.url for c in context.candidates}:
+                        closure_reason = "UNRETAINED_CANDIDATE"
+                    elif acquisition_permission is None or not await acquisition_permission(
+                        str(decision.url)
+                    ):
+                        closure_reason = "SOURCE_PERMISSION_UNAVAILABLE"
+            if closure_reason is not None:
+                closure = GapRecoveryClosure.model_validate(
+                    {
+                        "reason": closure_reason,
+                        "unused_actions": remaining,
+                        "tool_actions": int(working.get("gap_recovery_actions", 0)),
+                    }
+                )
+                working["gap_recovery_closure"] = closure.model_dump(mode="json")
+                context = context.model_copy(update={"gap_recovery_closure": closure})
+                if (
+                    not closure.tool_actions
+                    and not working.get("gap_recovery_declined")
+                    and not review_acquisition
+                ):
+                    # No rollback of acquisition or attempted fresh judgment, including
+                    # a receipt whose paid outcome is ambiguous after an interruption.
+                    actual = await self.sessions.observations(principal, run_ref)
+                    if {o.observation_ref for o in actual} != set(
+                        working["gap_recovery_observation_refs"]
+                    ):
+                        raise fail(ErrorCategory.INVALID_OPERATION, "GAP_BASELINE_EVIDENCE_CHANGED")
+                    lookup = getattr(self.operations, "operation", None)
+                    if lookup is not None:
+                        for suffix in (
+                            ":propose",
+                            ":propose:reference-repair:1",
+                            ":review",
+                            ":review:audit-repair:1",
+                        ):
+                            if (
+                                await lookup(
+                                    principal, record.snapshot.agent_run_id, action_ref + suffix
+                                )
+                                is not None
+                            ):
+                                raise fail(
+                                    ErrorCategory.INVALID_OPERATION, "GAP_BASELINE_JUDGMENT_EXISTS"
+                                )
+                    working["gap_recovery_declined"] = closure_reason
+                decision = ResearchDecision(
+                    action="finish",
+                    skill="synthesis",
+                    summary=f"Targeted recovery closed: {closure_reason}; "
+                    f"{remaining} unused action(s). "
+                    "Retain supported evidence and disclose remaining gaps.",
+                    specializations=context.selected_specializations,
+                )
+                action_keys = []
+        elif gap_original is not None and decision.action != "finish":
+            allowed_gaps = set(material_gaps(gap_original.review))
+            if (
+                decision.action not in {"search", "search_parallel", "inspect"}
+                or not decision.gaps
+                or not set(decision.gaps) <= allowed_gaps
+                or len(action_keys) > remaining
+                or len(set(action_keys)) != len(action_keys)
+                or any(key in working.get("investigation_action_keys", []) for key in action_keys)
+            ):
+                decision = ResearchDecision(
+                    action="finish",
+                    skill="synthesis",
+                    summary="Targeted recovery cannot admit this repeated or out-of-scope action; "
+                    "retain supported evidence and disclose remaining gaps.",
+                    specializations=context.selected_specializations,
+                )
+                action_keys = []
         if correction_feedback is not None and decision.action != "finish":
             raise fail(ErrorCategory.INVALID_OPERATION, "CORRECTION_TOOL_DISPATCH_DENIED")
+        if review_acquisition and sequence is not None:
+            sequence.finish_acquisition_decision(len(action_keys), generated=remaining > 0)
+            if decision.action == "finish":
+                sequence.finish_acquisition()
         if specialization is not None:
             binding = next(
                 (
@@ -1930,9 +3647,17 @@ class ResearchExecution:
             run_ref,
             ResearchEvent(
                 event_ref=action_ref
-                + (":correction-started" if correction_feedback is not None else ":decision"),
+                + (
+                    ":baseline-retained"
+                    if working.get("gap_recovery_declined")
+                    else ":correction-started"
+                    if correction_feedback is not None
+                    else ":decision"
+                ),
                 actor="researcher",
-                kind="research.correction.started"
+                kind="research.gap-recovery.baseline-retained"
+                if working.get("gap_recovery_declined")
+                else "research.correction.started"
                 if correction_feedback is not None
                 else "research.decision",
                 summary=timeline_summary(decision.summary),
@@ -1943,12 +3668,39 @@ class ResearchExecution:
                         "skill": decision.skill,
                         "specializations": [ref.model_dump(mode="json") for ref in selected],
                         "gaps": list(decision.gaps),
+                        **(
+                            {
+                                "requirement_refs": list(getattr(decision, "requirement_refs", ())),
+                                "recovery_status": working.get("gap_recovery_closure", {}).get(
+                                    "reason", "ACTION_ADMITTED"
+                                ),
+                            }
+                            if gap_original
+                            and optional_versions.get("research-evidence-gap-recovery")
+                            in {"v0.2", "v0.3"}
+                            else {}
+                        ),
                     }
                 ),
             ),
         )
         state: dict[str, Any] = dict(working)
+        if optional_versions.get("research-evidence-gap-recovery") in {"v0.1", "v0.2", "v0.3"}:
+            state["investigation_action_keys"] = list(
+                dict.fromkeys(
+                    [
+                        *working.get("investigation_action_keys", []),
+                        *action_keys,
+                    ]
+                )
+            )
+        if gap_original is not None:
+            state["gap_recovery_actions"] = int(working.get("gap_recovery_actions", 0)) + len(
+                action_keys
+            )
         state["iteration"] = int(state["iteration"]) + 1
+        if denial_guard:
+            state.pop("inspection_previous_decline", None)
         next_history = list(history)
         if isinstance(decision, DirectoryResearchDecision):
             state["curated_source_selection"] = list(decision.curated_source_ids)
@@ -2079,9 +3831,68 @@ class ResearchExecution:
             return StepResult(working_state=state)
         if decision.action in {"search", "search_parallel"}:
             return await self._discover(
-                record, context, decision, state, action_ref, operations, gate, context_check
+                record,
+                context,
+                decision,
+                state,
+                action_ref,
+                operations,
+                gate,
+                context_check,
+                html_selection=optional_versions.get("html-inspection") == "v0.2",
             )
+        if denied_match is not None:
+            reason = (
+                "Bounded recheck of an unavailable robots policy."
+                if recheck
+                else "Inspection declined before dispatch because the prior denial still applies."
+            )
+            finish_decline = declined_inspection and (
+                remaining <= 1 or working.get("inspection_previous_decline") is True
+            )
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":inspection-guard",
+                    actor="runtime",
+                    kind=(
+                        "research.inspection.recheck" if recheck else "research.inspection.declined"
+                    ),
+                    summary=reason,
+                    occurred_at=utc_now(),
+                    data={
+                        "version": DENIAL_GUARD_VERSION,
+                        "prior_action_ref": denied_match.action_ref,
+                        "scope": denied_match.scope or "EXACT_REQUEST",
+                        "same_request": denied_match.request_key == request_key,
+                        "finishes_investigation": finish_decline,
+                    },
+                ),
+            )
+            if declined_inspection:
+                next_history.append(
+                    ResearchHistoryItem(
+                        action_ref=action_ref + ":inspection-guard",
+                        action="inspect",
+                        summary=reason,
+                        specializations=context.selected_specializations,
+                    )
+                )
+                if not finish_decline:
+                    state["inspection_previous_decline"] = True
+                    state["history"] = [item.model_dump(mode="json") for item in next_history[-40:]]
+                    return StepResult(working_state=state)
+                decision = ResearchDecision(
+                    action="finish",
+                    skill="synthesis",
+                    summary=(
+                        "Investigation closed after a declined inspection; disclose remaining gaps."
+                    ),
+                    specializations=context.selected_specializations,
+                )
         if decision.action == "inspect":
+            assert inspect_request is not None
             await context_check()
             curated = directory.for_url(str(decision.url)) if directory else None
             if curated is None and directory is not None:
@@ -2135,6 +3946,13 @@ class ResearchExecution:
                 return StepResult(working_state=state)
 
             async def check_curated_source() -> None:
+                if review_acquisition and (
+                    acquisition_permission is None
+                    or not await acquisition_permission(str(decision.url))
+                ):
+                    raise fail(
+                        ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_ACQUISITION_SOURCE_DENIED"
+                    )
                 if curated is not None:
                     current_condition = await self._directory_condition(
                         curated, principal, run_ref, action_ref
@@ -2161,16 +3979,16 @@ class ResearchExecution:
                 await check_curated_source()
 
             name = "research.inspect"
+            arguments = inspect_request.model_dump(mode="json")
+            if denial_guard:
+                arguments = ScopedInspectRequest.model_validate(
+                    {**arguments, "denial_scope_version": DENIAL_GUARD_VERSION}
+                ).model_dump(mode="json")
             request = ToolRequest(
                 operation_ref=tool_operation_ref(action_ref, name),
                 tool_name=name,
                 tool_version="v0.1",
-                arguments={
-                    "url": str(decision.url),
-                    "offset": decision.offset,
-                    "max_characters": 6000,
-                    "section": decision.section,
-                },
+                arguments=arguments,
             )
             operation_ref = request.operation_ref
             tool = RuntimeTool(
@@ -2209,6 +4027,26 @@ class ResearchExecution:
             result: SearchResult | InspectionResult
             result_inspection = InspectionResult.model_validate(response.content)
             result = result_inspection
+            if denial_guard:
+                if result.status == SourceToolStatus.DENIED:
+                    denials += (
+                        InspectionDenial(
+                            action_ref=action_ref,
+                            url_key=url_key,
+                            request_key=request_key,
+                            policy_key=inspection_policy_key,
+                            scope=result.denial_scope,
+                        ),
+                    )
+                elif result.status == SourceToolStatus.OK and result.observation:
+                    denials = tuple(
+                        denial
+                        for denial in denials
+                        if not denial.matches(url_key, request_key, inspection_policy_key)
+                    )
+                state["inspection_denials"] = [denial.model_dump(mode="json") for denial in denials]
+                if recheck:
+                    state["inspection_rechecked_urls"] = sorted(rechecked_urls | {url_key})
             if result.status == SourceToolStatus.OK and result_inspection.observation:
                 observation = result_inspection.observation
                 if (
@@ -2217,6 +4055,9 @@ class ResearchExecution:
                 ):
                     raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_SOURCE_PERMIT_MISSING")
                 permit = SourcePermit(
+                    snapshot=result_inspection.snapshot,
+                    pdf=result_inspection.pdf,
+                    extraction_version=result_inspection.extraction_version,
                     observation_ref=observation.observation_ref,
                     rights_ref=result_inspection.rights_ref,
                     expires_at=min(
@@ -2224,6 +4065,7 @@ class ResearchExecution:
                         (await self.sessions.live_record(principal, run_ref)).expires_at,
                     )
                     if launch.focused_scope
+                    or result_inspection.snapshot is not None
                     or any(
                         p.basis == "ADMIN_PUBLIC" for p in result_inspection.operation_permissions
                     )
@@ -2245,8 +4087,10 @@ class ResearchExecution:
                 state["observation_refs"] = list(
                     dict.fromkeys([*allowed_refs, observation.observation_ref])
                 )
-                windows = {item.observation_ref: item for item in context.inspection_windows}
+                windows = {item.observation_ref: item for item in raw_windows}
                 windows[observation.observation_ref] = ResearchInspectionWindow(
+                    pdf=permit.pdf,
+                    extraction_version=permit.extraction_version,
                     observation_ref=observation.observation_ref,
                     offset=permit.offset,
                     total_characters=result_inspection.total_characters
@@ -2260,7 +4104,12 @@ class ResearchExecution:
                         result_inspection.total_characters or len(observation.excerpt or ""),
                         permit.offset + len(observation.excerpt or ""),
                     )
-                    if permit.truncated
+                    if (
+                        permit.offset + len(observation.excerpt or "")
+                        < result_inspection.total_characters
+                        if permit.pdf and result_inspection.total_characters is not None
+                        else permit.truncated
+                    )
                     else None,
                 )
                 state["inspection_windows"] = [
@@ -2281,21 +4130,34 @@ class ResearchExecution:
                 )
                 candidates = {str(item.url): item for item in context.candidates}
                 for locator in result_inspection.nav_candidates:
-                    candidates[str(locator.url)] = ResearchCandidate(
+                    candidate = ResearchCandidate(
+                        navigation_locator=True
+                        if optional_versions.get("html-inspection") == "v0.2"
+                        else None,
                         curated_source_id=curated.source_id if curated else None,
                         url=locator.url,
                         title=locator.label,
                         eligibility="ELIGIBLE",
                         reason="Independent original-page navigation locator; not evidence.",
                     )
+                    if optional_versions.get("html-inspection") == "v0.2":
+                        candidates.setdefault(str(locator.url), candidate)
+                    else:
+                        candidates[str(locator.url)] = candidate
                 state["candidates"] = [
-                    item.model_dump(mode="json") for item in list(candidates.values())[-40:]
+                    item.model_dump(mode="json")
+                    for item in bounded_candidates(
+                        list(candidates.values()),
+                        html_selection=optional_versions.get("html-inspection") == "v0.2",
+                    )
                 ]
                 data["nav_candidates"] = [
                     locator.model_dump(mode="json") for locator in result_inspection.nav_candidates
                 ]
             data["status"] = result.status
             data["reason"] = result.reason
+            if denial_guard and result.denial_scope is not None:
+                data["denial_scope"] = result.denial_scope
             if curated is not None:
                 data["directory_use"] = "INSPECTION_ATTEMPT"
                 data["suggestion_selected"] = curated.source_id in state.get(
@@ -2314,12 +4176,22 @@ class ResearchExecution:
                     data=timeline_data(data),
                 ),
             )
+            inspection_key, attempt = None, None
+            if context.inspection_feedback_version and result.status != SourceToolStatus.OK:
+                inspection_key, attempt = inspection_feedback(
+                    inspect_request,
+                    result_inspection,
+                    history,
+                    operation_ref,
+                )
             next_history.append(
                 ResearchHistoryItem(
                     action_ref=action_ref,
                     action=decision.action,
                     specializations=context.selected_specializations,
                     summary=timeline_summary(decision.summary) + " Tool outcome: " + result.reason,
+                    request_fingerprint=inspection_key,
+                    inspection=attempt,
                     tool_status=result.status,
                     curated_source_attribution=curated.attribution() if curated else None,
                     discovery_capability_ref=data["discovery_capability_ref"],
@@ -2338,8 +4210,45 @@ class ResearchExecution:
                 specializations=context.selected_specializations,
             )
         )
-        context = context.model_copy(update={"history": tuple(next_history[-40:])})
-        proposal = await agent.propose(context, operation_ref=action_ref + ":propose")
+        context = context.model_copy(
+            update={
+                "history": project_history(tuple(next_history[-40:]), metadata)
+                if any(h.inspection for h in next_history)
+                else tuple(next_history[-40:])
+            }
+        )
+        if optional_versions.get("brief-selected-writing") == "v0.2":
+            proposed_permits = await self.sessions.permits(principal, run_ref)
+            quote_authority = getattr(self.tools, "quotation_exception_refs", None)
+            eligible = await quote_authority(proposed_permits) if quote_authority else frozenset()
+            context = QuotationResearchInput.model_validate(
+                {
+                    **context.model_dump(mode="python"),
+                    "quotation_sources": {
+                        permit.observation_ref: (
+                            "DISPLAY_GRANT"
+                            if permit.display_excerpt
+                            else "EXCEPTION_REVIEW_REQUIRED"
+                        )
+                        for permit in proposed_permits
+                        if permit.display_excerpt or permit.observation_ref in eligible
+                    },
+                }
+            )
+        if review_acquisition and not qualified_baseline:
+            if {o.observation_ref for o in sources} == set(
+                working["gap_recovery_observation_refs"]
+            ):
+                state["review_acquisition_closed"] = "NO_NEW_EVIDENCE"
+                state["history"] = [item.model_dump(mode="json") for item in next_history[-40:]]
+                return await self._research_step(record.model_copy(update={"working_state": state}))
+        proposal = (
+            gap_original.proposal
+            if working.get("gap_recovery_declined") and gap_original is not None
+            else await agent.propose(context, operation_ref=action_ref + ":propose")
+        )
+        if sequence is not None:
+            sequence.finish_synthesis()
         # An exhausted investigation can first consume expertise during synthesis.
         if specialization is not None:
             binding = next(
@@ -2399,61 +4308,109 @@ class ResearchExecution:
                     },
                 ),
             )
+        if agent.quote_reconciliations:
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":review:quote-reconciliation",
+                    actor="application",
+                    kind="research.quote-reconciliation",
+                    summary="Exact source-span reconciliation recorded for independent review.",
+                    occurred_at=utc_now(),
+                    data={
+                        "version": "v0.1",
+                        "fingerprint": fingerprint(agent.quote_reconciliations),
+                    },
+                ),
+            )
+        if agent.evidence_isolation_context:
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":review:evidence-isolation",
+                    actor="application",
+                    kind="research.evidence-isolation",
+                    summary="Evidence isolation recorded for independent review.",
+                    occurred_at=utc_now(),
+                    data={
+                        "version": "v0.1",
+                        "fingerprint": fingerprint(agent.evidence_isolation_context),
+                    },
+                ),
+            )
         review_event = await self.sessions.event(
             principal,
             run_ref,
             ResearchEvent(
                 event_ref=action_ref + ":review-started",
                 actor="evaluator",
-                kind="evaluation.started",
-                summary="Independent source-to-claim and accepted-need assessment.",
+                kind="evaluation.retained.context"
+                if working.get("gap_recovery_declined")
+                else "evaluation.started",
+                summary="Retain prior independent review; no evaluator dispatch."
+                if working.get("gap_recovery_declined")
+                else "Independent source-to-claim and accepted-need assessment.",
                 occurred_at=utc_now(),
                 data={"proposal_ref": proposal.outcome.outcome_ref},
             ),
         )
-        review = await ResearchReviewer(
-            model=model,
-            quote_layout=optional_versions.get("supporting-quote-whitespace") == "v0.2",
-            repair_categories=bounded_correction,
-            specialization=specialization,
-            max_output_tokens=min(5000, record.limits.max_output_tokens),
-            sufficiency_review=optional_versions.get("evidence-sufficiency") == SUFFICIENCY_VERSION,
-        ).review(
-            intent,
-            proposal,
-            sources,
-            advisory=context.advisory,
-            focused_scope=launch.focused_scope,
-            operation_ref=action_ref + ":review",
-            assessed_at=review_event.occurred_at,
-            history=context.history,
-            investigation=context,
-            historical_context=context.historical_context,
-            original_dialogue=context.original_dialogue,
-            qualification_provenance_version="v0.3"
-            if optional_versions.get("attention-qualifications") == "v0.9"
-            else "v0.2"
-            if optional_versions.get("attention-qualifications") == "v0.8"
-            else "v0.1",
-            qualification_provenance=optional_versions.get("attention-qualifications")
-            in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8", "v0.9"},
-            attention_selection_available=(
-                optional_versions.get("attention-research-boundary") == "v0.1"
-            ),
-            dialogue_status=context.dialogue_status,
-            dialogue_limitations=context.dialogue_limitations,
-            world_knowledge_available=context.world_knowledge_available,
-            continuity_review=optional_versions.get("world-review") in {"v0.5", "v0.6", "v0.7"},
-            continuity_review_version=(
-                "v0.7"
-                if optional_versions.get("world-review") == "v0.7"
-                else "v0.6"
-                if optional_versions.get("world-review") == "v0.6"
-                else "v0.5"
-            ),
+        review = (
+            gap_original.review
+            if working.get("gap_recovery_declined") and gap_original
+            else await ResearchReviewer(
+                quotation_delivery=optional_versions.get("brief-selected-writing") == "v0.2",
+                checkpoint_references=optional_versions.get("research-checkpoint-references")
+                == "v0.1",
+                audit_repair=optional_versions.get("research-review-audit-repair") == "v0.1",
+                model=model,
+                quote_layout=optional_versions.get("supporting-quote-whitespace") == "v0.2",
+                repair_categories=bounded_correction,
+                specialization=specialization,
+                max_output_tokens=min(5000, record.limits.max_output_tokens),
+                sufficiency_review=optional_versions.get("evidence-sufficiency")
+                == SUFFICIENCY_VERSION,
+            ).review(
+                intent,
+                proposal,
+                sources,
+                quote_reconciliations=tuple(agent.quote_reconciliations),
+                evidence_isolation_context=agent.evidence_isolation_context,
+                advisory=context.advisory,
+                focused_scope=launch.focused_scope,
+                operation_ref=action_ref + ":review",
+                assessed_at=review_event.occurred_at,
+                history=context.history,
+                investigation=context,
+                historical_context=context.historical_context,
+                original_dialogue=context.original_dialogue,
+                qualification_provenance_version="v0.3"
+                if optional_versions.get("attention-qualifications") == "v0.9"
+                else "v0.2"
+                if optional_versions.get("attention-qualifications") == "v0.8"
+                else "v0.1",
+                qualification_provenance=optional_versions.get("attention-qualifications")
+                in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8", "v0.9"},
+                attention_selection_available=(
+                    optional_versions.get("attention-research-boundary") == "v0.1"
+                ),
+                dialogue_status=context.dialogue_status,
+                dialogue_limitations=context.dialogue_limitations,
+                world_knowledge_available=context.world_knowledge_available,
+                continuity_review=optional_versions.get("world-review") in {"v0.5", "v0.6", "v0.7"},
+                continuity_review_version=(
+                    "v0.7"
+                    if optional_versions.get("world-review") == "v0.7"
+                    else "v0.6"
+                    if optional_versions.get("world-review") == "v0.6"
+                    else "v0.5"
+                ),
+            )
         )
         if (
             review.sufficiency_version
+            and not working.get("gap_recovery_declined")
             and review.investigation_fingerprint != expected_investigation
         ):
             raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REVIEW_CONTEXT_MISMATCH")
@@ -2463,7 +4420,9 @@ class ResearchExecution:
             ResearchEvent(
                 event_ref=action_ref + ":review-result",
                 actor="evaluator",
-                kind="evaluation.completed",
+                kind="evaluation.retained"
+                if working.get("gap_recovery_declined")
+                else "evaluation.completed",
                 summary=timeline_summary(review.summary),
                 occurred_at=utc_now(),
                 data={
@@ -2486,6 +4445,212 @@ class ResearchExecution:
             ),
         )
         correction_review_pending = False
+        if (
+            remedy_enabled
+            and retained_remedy is None
+            and correction_feedback is None
+            and (
+                review.publication_disposition == "WITHHELD"
+                or (
+                    qualified_gap_enabled
+                    and review.publication_disposition == "QUALIFIED"
+                    and material_gaps(review)
+                    and not state.get("gap_recovery_used")
+                )
+            )
+        ):
+            original = ResearchCompletion(
+                proposal=proposal,
+                review=review,
+                disposition=review.publication_disposition,
+            )
+            remedy = classify_review_remedy(
+                original,
+                sources,
+                revisions=int(state["review_attempts"]),
+                gap_used=bool(state.get("gap_recovery_used")),
+                focused=launch.focused_scope is not None,
+                qualified_gap=qualified_gap_enabled,
+            )
+            latest = record
+            get_current = getattr(self.operations, "get", None)
+            if get_current is not None:
+                latest = await get_current(principal, record.snapshot.agent_run_id)
+            checkpoint = remedy_checkpoint(
+                remedy,
+                original,
+                sources,
+                revisions=int(state["review_attempts"]),
+                gap_used=bool(state.get("gap_recovery_used")),
+                focused=launch.focused_scope is not None,
+                model_calls=latest.snapshot.usage.model_calls,
+                tool_calls=latest.snapshot.usage.tool_calls,
+            )
+            state["review_remedy"] = checkpoint.model_dump(mode="json")
+            state["correction_original"] = original.model_dump(mode="json")
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":remedy-classified",
+                    actor="application",
+                    kind="research.remedy.classified",
+                    occurred_at=utc_now(),
+                    summary="Independent objections classified; publication authority unchanged.",
+                    data={
+                        "route": remedy.route,
+                        "reason": remedy.reason,
+                        "original_review_ref": remedy.review_ref,
+                        "requirement_refs": list(remedy.requirement_refs),
+                    },
+                ),
+            )
+            if remedy.route != "RETAINED_ONLY":
+                closure_reason = str(remedy.reason)
+                if remedy.route == "ACQUISITION_CANDIDATE":
+                    # Reviewer text and bounded source_scopes cannot mint a lead.
+                    # Cached eligibility is metadata, not current authority.
+                    # A historical denial cannot replace today's URL check.
+                    leads = context.candidates
+                    inspect_available = getattr(self.tools, "inspection_available", None)
+                    closure_reason = "NO_AUTHORIZED_LEAD"
+                    if leads and inspect_available is None:
+                        closure_reason = "SOURCE_PERMISSION_UNAVAILABLE"
+                    elif inspect_available is not None:
+                        for lead in leads:
+                            if await inspect_available(str(lead.url)):
+                                closure_reason = "FEASIBILITY_UNAVAILABLE"
+                                break
+                    if acquisition_enabled:
+                        retained_admission = (
+                            await acquisition_event(
+                                principal, run_ref, run_ref + ":review-acquisition-admission"
+                            )
+                            if acquisition_event is not None
+                            else None
+                        )
+                        if acquisition_event is None:
+                            closure_reason = "FEASIBILITY_UNKNOWN"
+                        action_limit = min(
+                            3,
+                            allocation.recovery_tool_calls if allocation is not None else 3,
+                            maximum_actions - int(state["iteration"]),
+                            latest.limits.max_steps - latest.snapshot.usage.steps - 1,
+                            latest.limits.max_tool_calls - latest.snapshot.usage.tool_calls,
+                        )
+                        if retained_admission is not None:
+                            if (
+                                retained_admission.kind != "research.remedy.acquisition-admission"
+                                or retained_admission.data.get("original_review_ref")
+                                != remedy.review_ref
+                                or type(retained_admission.data.get("maximum_new_tool_actions"))
+                                is not int
+                                or not 1 <= retained_admission.data["maximum_new_tool_actions"] <= 3
+                            ):
+                                raise fail(
+                                    ErrorCategory.INVALID_OPERATION,
+                                    "RESEARCH_REMEDY_CHECKPOINT_MISMATCH",
+                                )
+                            action_limit = retained_admission.data["maximum_new_tool_actions"]
+                        elif closure_reason == "FEASIBILITY_UNAVAILABLE":
+                            if (
+                                advisory_context is not None
+                                or record.limits.output_capacity_policy is None
+                            ):
+                                closure_reason = "FEASIBILITY_UNKNOWN"
+                            elif action_limit < 1:
+                                closure_reason = "FEASIBILITY_UNAFFORDABLE"
+                        if retained_admission is not None or (
+                            closure_reason == "FEASIBILITY_UNAVAILABLE" and action_limit > 0
+                        ):
+                            await self.sessions.event(
+                                principal,
+                                run_ref,
+                                retained_admission
+                                or ResearchEvent(
+                                    event_ref=run_ref + ":review-acquisition-admission",
+                                    actor="application",
+                                    kind="research.remedy.acquisition-admission",
+                                    occurred_at=utc_now(),
+                                    summary="One bounded acquisition opportunity; each operation "
+                                    "requires live sequence admission.",
+                                    data={
+                                        "original_review_ref": remedy.review_ref,
+                                        "maximum_new_tool_actions": action_limit,
+                                        "feasibility": "CONDITIONAL_PREDISPATCH_CHECK",
+                                    },
+                                ),
+                            )
+                            state.update(
+                                review_acquisition=True,
+                                review_acquisition_limit=action_limit,
+                                gap_recovery_used=True,
+                                gap_recovery_actions=0,
+                                gap_recovery_start_iteration=state["iteration"],
+                                gap_recovery_observation_refs=[o.observation_ref for o in sources],
+                                correction_sequence_counters=[
+                                    latest.snapshot.usage.model_calls,
+                                    latest.snapshot.usage.tool_calls,
+                                ],
+                                history=[
+                                    item.model_dump(mode="json") for item in next_history[-40:]
+                                ],
+                            )
+                            return StepResult(working_state=state)
+                state["review_remedy_closure"] = closure_reason
+                if original.disposition == "QUALIFIED":
+                    # No acquisition was admitted. Preserve the same-step finishing
+                    # opportunity, including Composer/Fidelity, at the inclusive limit.
+                    return await self._research_step(
+                        record.model_copy(update={"working_state": state})
+                    )
+                if (
+                    record.snapshot.usage.steps >= record.limits.max_steps
+                    and original.disposition == "WITHHELD"
+                ):
+                    # Closing an inert route must not require a new Runtime step
+                    # beyond the inclusive allowance of this already admitted step.
+                    await context_check()
+                    await self.tools.revalidate_evidence(principal, run_ref)
+                    # This branch has legitimately settled propose/review receipts
+                    # in the current step. Do not reject those; re-read actual
+                    # accounting and fence unsettled or intervening work instead.
+                    closing = (
+                        await get_current(principal, record.snapshot.agent_run_id)
+                        if get_current is not None
+                        else latest
+                    )
+                    usage = closing.snapshot.usage
+                    if (
+                        usage.reserved_tokens
+                        or usage.reserved_cost_usd
+                        or usage.model_calls != checkpoint.model_calls
+                        or usage.tool_calls != checkpoint.tool_calls
+                        or usage.tool_calls != record.snapshot.usage.tool_calls
+                    ):
+                        raise fail(
+                            ErrorCategory.INVALID_OPERATION, "RESEARCH_REMEDY_CLOSURE_UNSAFE"
+                        )
+                    await self.sessions.event(
+                        principal,
+                        run_ref,
+                        ResearchEvent(
+                            event_ref=action_ref + ":remedy-closed",
+                            actor="application",
+                            kind="research.remedy.closed",
+                            occurred_at=utc_now(),
+                            summary="Original independent veto retained; no corrective dispatch.",
+                            data={
+                                "route": remedy.route,
+                                "reason": closure_reason,
+                                "original_review_ref": remedy.review_ref,
+                                "tool_actions": 0,
+                            },
+                        ),
+                    )
+                    await self.sessions.finish(principal, run_ref, intent, original)
+                    return StepResult(working_state=state, result_ref="research-result:" + run_ref)
+                return StepResult(working_state=state)
         if correction_feedback is not None:
             await self.sessions.event(
                 principal,
@@ -2521,10 +4686,129 @@ class ResearchExecution:
                     },
                 ),
             )
+        if (
+            optional_versions.get("research-evidence-gap-recovery") in {"v0.1", "v0.2", "v0.3"}
+            and not state.get("gap_recovery_used")
+            and launch.focused_scope is None
+            and correction_feedback is None
+            and material_gaps(review)
+            and proposal.outcome.findings
+        ):
+            current = record
+            getter = getattr(self.operations, "get", None)
+            if getter is not None:
+                current = await getter(principal, record.snapshot.agent_run_id)
+            required = (
+                finishing_model_calls(
+                    composition=composition_available,
+                    attention=settings.enable_attention_intelligence
+                    and optional_versions.get("attention") is not None,
+                    composition_attempts=self.composition_attempts,
+                    audit_repair=optional_versions.get("research-review-audit-repair") == "v0.1",
+                    reference_repair=optional_versions.get("research-reference-repair")
+                    in {"v0.1", "v0.2"},
+                )
+                + (
+                    finishing_selection_calls(
+                        specialization,
+                        world=world_available,
+                        composition=composition_available,
+                        attention=settings.enable_attention_intelligence
+                        and optional_versions.get("attention") is not None,
+                    )
+                    if optional_versions.get("research-finishing-capacity") == "v0.2"
+                    else selector_calls
+                )
+                + 2
+            )  # One decision/tool, then full synthesis and fresh review.
+            gap_reason = correction_capacity_reason(current, required, additional_steps=3)
+            if optional_versions.get("research-sequence-feasibility") == "v0.1":
+                # This increment admits no acquisition plan or funding assumption.
+                gap_reason = gap_reason or "FEASIBILITY_UNKNOWN"
+            # The finish decision also consumes an iteration. Remaining Runtime
+            # steps cannot grant acquisition beyond the inclusive action bound.
+            if optional_versions.get(
+                "research-finishing-capacity"
+            ) == "v0.2" and maximum_actions <= int(state["iteration"]):
+                gap_reason = gap_reason or "ACTION_HEADROOM"
+            if current.snapshot.usage.tool_calls >= current.limits.max_tool_calls:
+                gap_reason = gap_reason or "TOOL_HEADROOM"
+            if advisory_context is not None:
+                gap_reason = gap_reason or "PRIVACY_WRAPPER_CAPACITY_UNKNOWN"
+            remaining_budget = getattr(self.sessions, "remaining_budget", None)
+            if remaining_budget is not None and await remaining_budget(principal, launch) <= 0:
+                gap_reason = gap_reason or "PROGRAMME_HEADROOM"
+            state["gap_recovery_used"] = True  # Durable even when declined; never reset on resume.
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":gap-recovery-admission",
+                    actor="application",
+                    kind="research.gap-recovery.admission",
+                    occurred_at=utc_now(),
+                    summary="One targeted evidence-gap pass available."
+                    if gap_reason is None
+                    else "Retain qualified result; targeted recovery lacks permitted capacity.",
+                    data={
+                        "reason": gap_reason or "ADMITTED",
+                        "review_ref": review.assessment_ref,
+                        "maximum_new_tool_actions": 3,
+                        "gaps": list(material_gaps(review)),
+                    },
+                ),
+            )
+            if gap_reason is None:
+                state["gap_recovery_original"] = ResearchCompletion(
+                    proposal=proposal,
+                    review=review,
+                    disposition=review.publication_disposition,
+                ).model_dump(mode="json")
+                state["gap_recovery_actions"] = 0
+                state["gap_recovery_start_iteration"] = state["iteration"]
+                state["gap_recovery_observation_refs"] = [o.observation_ref for o in sources]
+                state["history"] = [item.model_dump(mode="json") for item in next_history[-40:]]
+                return StepResult(working_state=state)
+        if gap_original is not None:
+            state["gap_recovery_evaluated"] = not working.get("gap_recovery_declined")
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":gap-recovery-completed",
+                    actor="application",
+                    kind="research.gap-recovery.completed",
+                    occurred_at=utc_now(),
+                    summary=(
+                        "Original qualified review retained without new acquisition or judgment."
+                        if optional_versions.get("research-evidence-gap-recovery")
+                        in {"v0.2", "v0.3"}
+                        else "Original qualified review retained after unpaid admission refusal."
+                    )
+                    if working.get("gap_recovery_declined")
+                    else "Bounded follow-up received fresh independent evaluation; "
+                    "remaining limitations retained.",
+                    data={
+                        **(
+                            {"closure": working["gap_recovery_closure"]}
+                            if working.get("gap_recovery_closure")
+                            else {}
+                        ),
+                        "tool_actions": state["gap_recovery_actions"],
+                        "review_ref": review.assessment_ref,
+                        "disposition": review.publication_disposition,
+                        "remaining_gaps": list(material_gaps(review)),
+                        "declined": working.get("gap_recovery_declined"),
+                    },
+                ),
+            )
         if bounded_correction and review.publication_disposition == "WITHHELD":
             correction_reason = None
             feedback = None
-            if not research_correction_eligible(review, revisions=int(state["review_attempts"])):
+            privacy_envelope = None
+            if (
+                remedy_enabled and state.get("gap_recovery_used")
+            ) or not research_correction_eligible(review, revisions=int(state["review_attempts"])):
                 correction_reason = (
                     "ATTEMPT_EXHAUSTED"
                     if int(state["review_attempts"])
@@ -2539,11 +4823,30 @@ class ResearchExecution:
                     )
                 except ValueError:
                     correction_reason = "FEEDBACK_OVERFLOW"
+                if (
+                    correction_reason is None
+                    and optional_versions.get("research-correction-context") == "v0.1"
+                ):
+                    try:
+                        correction_context(
+                            intent,
+                            ResearchCompletion(
+                                proposal=proposal,
+                                review=review,
+                                disposition=review.publication_disposition,
+                            ),
+                            sources,
+                        )
+                    except CorrectionContextOverflow:
+                        correction_reason = "CONTEXT_BOUND"
                 current = record
                 getter = getattr(self.operations, "get", None)
                 if getter is not None:
                     current = await getter(principal, record.snapshot.agent_run_id)
                 required = finishing_model_calls(
+                    reference_repair=optional_versions.get("research-reference-repair")
+                    in {"v0.1", "v0.2"},
+                    audit_repair=optional_versions.get("research-review-audit-repair") == "v0.1",
                     composition=composition_available,
                     attention=settings.enable_attention_intelligence
                     and optional_versions.get("attention") is not None,
@@ -2560,9 +4863,106 @@ class ResearchExecution:
                     current, required
                 )
                 if advisory_context is not None:
-                    # PrivacyReview is a semantic port, not a fixed-call financial
-                    # contract. Never infer its hidden call/cost envelope or bypass it.
-                    correction_reason = correction_reason or "PRIVACY_WRAPPER_CAPACITY_UNKNOWN"
+                    if not bounded_privacy_available or gap_original is not None:
+                        if correction_reason is None:
+                            if not demo_correction:
+                                correction_reason = "PRIVACY_WRAPPER_CAPACITY_UNKNOWN"
+                            elif optional_versions.get("research-correction-privacy") != "v0.1":
+                                correction_reason = "PRIVACY_CORRECTION_NOT_ADMITTED"
+                            elif gap_original is not None:
+                                correction_reason = "PRIVACY_CORRECTION_ROUTE_UNSUPPORTED"
+                            else:
+                                correction_reason = "PRIVACY_WRAPPER_TOPOLOGY_UNSUPPORTED"
+                    elif correction_reason is None:
+                        roles = finishing_roles(
+                            reference_repair=optional_versions.get("research-reference-repair")
+                            in {"v0.1", "v0.2"},
+                            audit_repair=optional_versions.get("research-review-audit-repair")
+                            == "v0.1",
+                            selectors=finishing_selection_calls(
+                                specialization,
+                                world=world_available,
+                                composition=composition_available,
+                                attention=settings.enable_attention_intelligence
+                                and optional_versions.get("attention") is not None,
+                            ),
+                            composition=composition_available,
+                            composition_attempts=self.composition_attempts,
+                            attention=settings.enable_attention_intelligence
+                            and optional_versions.get("attention") is not None,
+                            attention_correction=attention_correction,
+                        )
+                        privacy_envelope = (
+                            ResearchSequence(
+                                roles,
+                                current.limits.output_capacity_policy,
+                                provider=current.snapshot.versions.model_provider,
+                                input_price=launch.program.input_token_price_usd,
+                                output_price=launch.program.output_token_price_usd,
+                                scope=sequence_scope(
+                                    principal,
+                                    current.snapshot.agent_run_id,
+                                    current.limits,
+                                    current.snapshot.versions.model_dump(mode="json"),
+                                ),
+                                funding=fingerprint(launch.program.model_dump(mode="json")),
+                                context=fingerprint(
+                                    [
+                                        proposal.model_dump(mode="json"),
+                                        review.model_dump(mode="json"),
+                                    ]
+                                ),
+                                privacy_screening=True,
+                            )
+                            .remaining(action_ref + ":correction-admission")
+                            .model_copy(update={"tail_steps": 1})
+                        )
+                        safe = getattr(self.operations, "authority_wait_safe", None)
+                        financial = await self.sessions.financial_status(principal, run_ref)
+                        if (
+                            safe is None
+                            or not await safe(principal, current.snapshot.agent_run_id)
+                            or current.snapshot.usage.reserved_tokens
+                            or current.snapshot.usage.reserved_cost_usd
+                            or financial.unresolved_operation_count
+                            or financial.unsettled_operation_count
+                        ):
+                            correction_reason = "CORRECTION_SEQUENCE_UNRESOLVED"
+                        else:
+                            try:
+                                check_sequence_capacity(
+                                    current,
+                                    privacy_envelope,
+                                    0,
+                                    0,
+                                    model_calls=0,
+                                )
+                                if privacy_envelope.tail_cost_usd > (
+                                    await self.sessions.remaining_budget(principal, launch)
+                                ):
+                                    correction_reason = "CORRECTION_SEQUENCE_PROGRAMME"
+                                if correction_reason is None and isinstance(
+                                    self.model, LocalAcceptanceBudget
+                                ):
+                                    assert current.limits.output_capacity_policy is not None
+                                    await self.model.preflight_sequence(
+                                        ProspectiveModelTail(
+                                            role_calls={**roles, "privacy": sum(roles.values())},
+                                            policy=current.limits.output_capacity_policy,
+                                            input_price_usd=launch.program.input_token_price_usd,
+                                            output_price_usd=launch.program.output_token_price_usd,
+                                            cost_usd=privacy_envelope.tail_cost_usd,
+                                        )
+                                    )
+                            except PortError as error:
+                                if error.error.code.startswith("CORRECTION_SEQUENCE_FUNDED_"):
+                                    correction_reason = error.error.code
+                                elif error.error.code.startswith("SEQUENCE_CAPACITY_"):
+                                    correction_reason = "CORRECTION_SEQUENCE_" + (
+                                        error.error.code.removeprefix("SEQUENCE_CAPACITY_")
+                                    )
+                                else:
+                                    raise
                 remaining_budget = getattr(self.sessions, "remaining_budget", None)
                 if (
                     correction_reason is None
@@ -2586,12 +4986,36 @@ class ResearchExecution:
                         "original_review_ref": review.assessment_ref,
                         "maximum_new_tools": 0,
                         "future_request_feasibility": "CONDITIONAL_RUNTIME_ADMISSION",
+                        **(
+                            {
+                                "privacy_contract": "research-correction-privacy-v0.1",
+                                "envelope": privacy_envelope.model_dump(mode="json"),
+                                "privacy_calls_bound": privacy_envelope.tail_model_calls // 2,
+                                "capacity_policy_ref": current.limits.output_capacity_policy.digest,
+                                "privacy_input_bytes_bound": (
+                                    current.limits.output_capacity_policy.privacy.max_input_bytes
+                                ),
+                                "privacy_output_tokens_bound": (
+                                    current.limits.output_capacity_policy.privacy.max_output_tokens
+                                ),
+                                "privacy_prompt_version": "local-task-privacy-v0.2",
+                                "privacy_schema_version": "local-knowledge-privacy-decision-v0.1",
+                            }
+                            if privacy_envelope is not None
+                            and current.limits.output_capacity_policy is not None
+                            else {}
+                        ),
                     },
                 ),
             )
             if correction_reason is None:
                 assert feedback is not None
                 state["review_attempts"] = 1
+                if optional_versions.get("research-sequence-feasibility") == "v0.1":
+                    state["correction_sequence_counters"] = [
+                        current.snapshot.usage.model_calls,
+                        current.snapshot.usage.tool_calls,
+                    ]
                 state["correction_feedback"] = feedback.model_dump(mode="json")
                 state["correction_original"] = ResearchCompletion(
                     proposal=proposal, review=review, disposition=review.publication_disposition
@@ -2749,7 +5173,7 @@ class ResearchExecution:
                     (need,),
                     model=model,
                     specialization=specialization,
-                    correction=optional_versions.get("attention-correction") == "v0.1",
+                    correction=attention_correction,
                     correction_admission=attention_correction_admission,
                     correction_event=attention_correction_event,
                     operation_key=run_ref + ":attention",
@@ -2760,6 +5184,8 @@ class ResearchExecution:
                     ),
                     max_output_tokens=record.limits.max_output_tokens,
                     semantic_meaning=semantic_meaning,
+                    commitment_authority=optional_versions.get(COMMITMENT_AUTHORITY_CAPABILITY)
+                    == COMMITMENT_AUTHORITY_VERSION,
                     qualifications=not semantic_meaning
                     and optional_versions.get("attention-qualifications")
                     in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8", "v0.9"},
@@ -2838,6 +5264,29 @@ class ResearchExecution:
                         reason = "PROGRAMME_HEADROOM"
                 return reason
 
+            reader_pin = (
+                optional_versions.get("brief-reader-composition") if selection is None else None
+            )
+            reader_versions = READER_COMPOSITION_VERSIONS[reader_pin] if reader_pin else None
+            selected_profile = selected_writing_profile(
+                selection,
+                qualified_rendering=optional_versions.get("brief-qualified-rendering") == "v0.1"
+                and optional_versions.get("brief-rendering") == "v0.2",
+                admitted=optional_versions.get("brief-selected-writing"),
+            )
+            # Event bodies participate in durable replay fingerprints. Retained
+            # admissions must keep their original event shape as well as prompts.
+            snapshot = launch.start.input.get("research_capabilities")
+            pinned = snapshot.get("versions") if isinstance(snapshot, dict) else None
+            writing_attribution = (
+                {
+                    "writing_profile": selected_profile
+                    or ("brief-reader-composition:" + reader_pin if reader_pin else "legacy")
+                }
+                if isinstance(pinned, dict)
+                and pinned.get("brief-selected-writing") in ("v0.1", "v0.2")
+                else {}
+            )
             await self.sessions.event(
                 principal,
                 run_ref,
@@ -2853,7 +5302,17 @@ class ResearchExecution:
                         ),
                         "historical_approval_ref": launch.program.brief_composition_approval_ref,
                         "composer_version": "brief-composer-v0.1",
-                        "prompt_version": "brief-composition-v0.10"
+                        **writing_attribution,
+                        "prompt_version": QUOTED_WRITING_PROMPT
+                        if selected_profile == "brief-selected-writing:v0.2"
+                        else SELECTED_WRITING_PROMPT
+                        if selected_profile is not None
+                        else reader_versions[0]
+                        if reader_versions is not None
+                        else "brief-composition-v0.12"
+                        if selection is None
+                        and optional_versions.get("brief-qualification-rendering") == "v0.1"
+                        else "brief-composition-v0.10"
                         if semantic_meaning
                         else "brief-composition-v0.11"
                         if selection
@@ -2875,7 +5334,14 @@ class ResearchExecution:
                         else "brief-composition-v0.2"
                         if proposal.world_knowledge is not None
                         else "brief-composition-v0.1",
-                        "fidelity_version": "brief-fidelity-v0.12"
+                        "fidelity_version": QUOTED_FIDELITY
+                        if selected_profile == "brief-selected-writing:v0.2"
+                        else reader_versions[1]
+                        if reader_versions is not None
+                        else "brief-fidelity-v0.14"
+                        if selection is None
+                        and optional_versions.get("brief-qualification-rendering") == "v0.1"
+                        else "brief-fidelity-v0.12"
                         if semantic_meaning
                         else "brief-fidelity-v0.13"
                         if selection
@@ -2903,8 +5369,57 @@ class ResearchExecution:
             try:
                 assert brief_input is not None
                 composing = True
+                reader_composition = reader_versions is not None
+                presentation = None
+                if reader_composition and advisory_context is not None:
+                    assert self.personalization is not None
+                    presentation = await presentation_context(
+                        self.personalization, principal, advisory_context
+                    )
+                # Also fence successful durable replay, which never reaches the provider guard.
+                from pib.model.guarded import RevalidatingModel
+
+                composer_model = (
+                    RevalidatingModel(model, context_check) if reader_composition else model
+                )
+                composition_permits = (
+                    await self.sessions.permits(principal, run_ref)
+                    if selected_profile == "brief-selected-writing:v0.2"
+                    or optional_versions.get("brief-source-rights-correction") == "v0.1"
+                    else ()
+                )
+                quote_authority = getattr(self.tools, "quotation_exception_refs", None)
+                reviewed_quote_delivery = (
+                    optional_versions.get(QUOTATION_DELIVERY_CAPABILITY)
+                    == QUOTATION_DELIVERY_VERSION
+                )
+                quote_candidates: tuple[BriefQuotation, ...] = ()
+                if selected_profile == "brief-selected-writing:v0.2" and selection is not None:
+                    brief_input = brief_input.model_copy(
+                        update={"delivery_instructions": completion.review.delivery_instructions}
+                    )
+                    quote_candidates = quotation_candidates(
+                        brief_input.outcome.findings,
+                        selection,
+                        brief_input.assessments,
+                        sources,
+                        display_refs=frozenset(
+                            p.observation_ref for p in composition_permits if p.display_excerpt
+                        ),
+                        exception_refs=await quote_authority(composition_permits)
+                        if quote_authority
+                        else frozenset(),
+                        delivery_instructions=brief_input.delivery_instructions
+                        if reviewed_quote_delivery
+                        else None,
+                    )
                 composition = await BriefComposer(
-                    model,
+                    composer_model,
+                    reader_composition=reader_composition,
+                    reader_composition_version=reader_pin or "v0.1",
+                    selected_writing_version=optional_versions.get("brief-selected-writing"),
+                    qualification_rendering=optional_versions.get("brief-qualification-rendering")
+                    == "v0.1",
                     specialization=specialization,
                     max_output_tokens=min(5000, record.limits.max_output_tokens),
                     max_attempts=self.composition_attempts,
@@ -2925,9 +5440,10 @@ class ResearchExecution:
                     now=utc_now,
                     selection=selection,
                     communication_meaning=reviewed_meaning,
-                    restricted_source_passages=restricted_passages(
-                        sources, await self.sessions.permits(principal, run_ref)
-                    )
+                    presentation_guidance=presentation,
+                    quotation_candidates=quote_candidates,
+                    reviewed_quote_delivery=reviewed_quote_delivery,
+                    restricted_source_passages=restricted_passages(sources, composition_permits)
                     if optional_versions.get("brief-source-rights-correction") == "v0.1"
                     else (),
                     admit_rights_revision=admit_composer_rights_revision,
@@ -2986,6 +5502,15 @@ class ResearchExecution:
                         "disposition": "ELIGIBLE"
                         if composition.disposition == "PUBLISHED"
                         else "WITHHELD",
+                        **(
+                            {
+                                **writing_attribution,
+                                "prompt_version": composition.prompt_version,
+                                "fidelity_version": composition.fidelity_version,
+                            }
+                            if writing_attribution
+                            else {}
+                        ),
                         "application_veto": composition.application_veto,
                         "attempts": len(composition.attempts),
                         "input_fingerprint": composition.input_fingerprint,
@@ -3002,6 +5527,19 @@ class ResearchExecution:
         else:
             await self.tools.revalidate_evidence(principal, run_ref)
             await context_check()
+            quoted = {
+                quote.observation_ref
+                for quote in composition.attempts[-1].quotations
+                if quote.basis == "INDIA_DEMO_FAIR_DEALING"
+            }
+            if composition.disposition == "PUBLISHED" and quoted:
+                check_quotes = getattr(self.tools, "quotation_exception_refs", None)
+                if not check_quotes or not quoted.issubset(
+                    await check_quotes(await self.sessions.permits(principal, run_ref))
+                ):
+                    raise fail(
+                        ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_QUOTATION_AUTHORITY_REVOKED"
+                    )
             await self.sessions.finish(principal, run_ref, intent, completion, composition)
         state["history"] = [item.model_dump(mode="json") for item in next_history[-40:]]
         if completion.disposition == "WITHHELD" and isinstance(self.model, LocalAcceptanceBudget):

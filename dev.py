@@ -4,7 +4,9 @@ import argparse
 import hashlib
 import ipaddress
 import json
+import math
 import os
+import re
 import secrets
 import shutil
 import subprocess
@@ -91,7 +93,29 @@ def parser() -> argparse.ArgumentParser:
     builds.add_argument("--build", action="store_true")
     builds.add_argument("--clean-build", action="store_true")
     up.add_argument("--platform-iam", action="store_true")
-    up.add_argument("--live-providers", action="store_true")
+    providers = up.add_mutually_exclusive_group()
+    providers.add_argument("--live-providers", action="store_true")
+    providers.add_argument("--providers", choices=("live", "simulated"))
+    up.add_argument("--demo", action="store_true", help="Academic localhost demo with email login")
+    up.add_argument(
+        "--academic-cloud-origin", help="New dedicated Academic Cloud Demo HTTPS origin"
+    )
+    up.add_argument("--cloud-mount-uuid", help="Filesystem UUID for the dedicated cloud checkout")
+    up.add_argument(
+        "--demo-india-quotation-pilot",
+        action="store_true",
+        help="Enable the India short-quotation policy for a new private localhost demo",
+    )
+    up.add_argument(
+        "--demo-snapshot-library",
+        choices=("pilot-v1", "t0-v1", "t0-v2", "t0-rebench-engineering-v1"),
+        help="Initial reviewed snapshot bundle; new isolated Academic Demo only",
+    )
+    up.add_argument("--web-port", type=int, help="Initial loopback web port (default 5174)")
+    up.add_argument("--api-port", type=int, help="Initial loopback API port (default 8124)")
+    up.add_argument(
+        "--demo-budget-usd", type=float, help="Initial internal demo allowance (default 100)"
+    )
     up.add_argument("--subnet", help="Optional unused private Docker subnet, e.g. 10.254.240.0/27")
     up.add_argument(
         "--financial-binding", type=Path, help="Explicit existing governed conversation binding"
@@ -113,8 +137,13 @@ def parser() -> argparse.ArgumentParser:
         "invalidate-knowledge",
         "knowledge-preflight",
         "restart-app",
+        "enable-web-discovery",
+        "enable-research-correction",
     ):
         commands.add_parser(name)
+    selection = commands.add_parser("select-snapshot-release", help="Idle engineering demo only")
+    selection.add_argument("--release", required=True)
+    selection.add_argument("--expected", required=True)
     return result
 
 
@@ -184,8 +213,47 @@ def project_name() -> str:
     return "pib-dev-" + hashlib.sha256(str(ROOT).encode()).hexdigest()[:12]
 
 
+def resources(state: dict) -> tuple[str, ...]:
+    return RESOURCES + (("demo-state", "demo-source-policy") if state.get("demo") else ())
+
+
 def volume_names(state: dict) -> list[str]:
-    return [f"{state['project']}-{name}" for name in RESOURCES]
+    return [f"{state['project']}-{name}" for name in resources(state)]
+
+
+def cloud_release(cloud: dict) -> str:
+    if (
+        sys.platform != "linux"
+        or os.geteuid() != 0
+        or any(os.environ.get(key) for key in ("DOCKER_HOST", "DOCKER_CONTEXT"))
+    ):
+        raise Rejected("Academic Cloud Demo requires root and the local Linux Docker daemon.")
+    mount = ROOT.parent.parent
+    if (
+        ROOT.name != "source"
+        or not os.path.ismount(mount)
+        or docker("context", "show", capture=True).strip() != "default"
+    ):
+        raise Rejected("Place the cloud checkout at <encrypted mount>/<installation>/source.")
+    uuid = subprocess.check_output(
+        ["findmnt", "-n", "-o", "UUID", "--mountpoint", str(mount)], text=True
+    ).strip()
+    if not uuid or uuid != cloud["mount_uuid"]:
+        raise Rejected("Academic Cloud Demo filesystem UUID mismatch.")
+    tls_data = mount / "caddy/data"
+    if not tls_data.is_dir() or tls_data.resolve() != tls_data:
+        raise Rejected("Academic Cloud Demo requires the retained Caddy TLS data directory.")
+    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    dirty = subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)
+    if not re.fullmatch(r"[0-9a-f]{40}", sha) or dirty or cloud.get("sha", sha) != sha:
+        raise Rejected("Academic Cloud Demo requires its exact clean release checkout.")
+    return sha
+
+
+def cloud_volume_path(state: dict, resource: str) -> Path:
+    if resource == "demo-source-policy":
+        return Path("/var/lib/pib-academic-witness") / state["owner"]
+    return ROOT.parent / "data" / resource
 
 
 def check_resources(state: dict, *, create: bool = False) -> None:
@@ -206,12 +274,53 @@ def check_resources(state: dict, *, create: bool = False) -> None:
             raise Rejected(
                 "Storage missing. Refusing to recreate the database or credential storage."
             )
-        for name in expected:
-            docker("volume", "create", "--label", f"{LABEL}={state['owner']}", name, capture=True)
-    for name in expected:
+        if state.get("cloud"):
+            paths = [cloud_volume_path(state, resource) for resource in resources(state)]
+            if any(path.exists() or path.is_symlink() for path in paths):
+                raise Rejected(
+                    "Cloud data paths already exist. Refusing to adopt or recreate them."
+                )
+            for path in paths:
+                path.mkdir(mode=0o700, parents=True)
+        for resource, name in zip(resources(state), expected, strict=True):
+            options = []
+            if state.get("cloud"):
+                options = [
+                    "--opt",
+                    "type=none",
+                    "--opt",
+                    "o=bind",
+                    "--opt",
+                    f"device={cloud_volume_path(state, resource)}",
+                ]
+            docker(
+                "volume",
+                "create",
+                "--label",
+                f"{LABEL}={state['owner']}",
+                *options,
+                name,
+                capture=True,
+            )
+    for resource, name in zip(resources(state), expected, strict=True):
         info = json.loads(docker("volume", "inspect", name, capture=True))[0]
         if (info.get("Labels") or {}).get(LABEL) != state["owner"]:
             raise Rejected(f"Volume {name} is not owned by this launcher. No changes made.")
+        if state.get("cloud"):
+            path = cloud_volume_path(state, resource)
+            if (
+                info.get("Options") != {"device": str(path), "o": "bind", "type": "none"}
+                or path.resolve(strict=True) != path
+                or not path.is_dir()
+            ):
+                raise Rejected(f"Unexpected cloud storage for {resource}. Preserve retained state.")
+    if state.get("cloud") and state.get("cloud_initialized"):
+        for resource, marker in (
+            ("postgres-data", "PG_VERSION"),
+            ("scheduler-data", "default-dapr-scheduler-server-0/dapr-0.1/member"),
+        ):
+            if not (cloud_volume_path(state, resource) / marker).exists():
+                raise Rejected(f"Retained cloud storage missing {resource} marker.")
     # Never stop or replace a container outside this installation.
     ids = docker(
         "ps",
@@ -250,6 +359,9 @@ def environment(state: dict, *, require_iam: bool = False) -> dict[str, str]:
     }
     env["PIB_LOCAL_POSTGRES_PASSWORD"] = state["password"]
     env["PIB_HTTP_PORT"] = str(state.get("api_port", 8124))
+    workbench_owners = "PIB_RESEARCH_WORKBENCH_DEV_OWNERS"
+    if state.get("demo") and state["iam"] == "simulated_email" and workbench_owners in os.environ:
+        env[workbench_owners] = os.environ[workbench_owners]
     if state["iam"] == "platform":
         for name in (
             "AWS_ACCESS_KEY_ID",
@@ -275,6 +387,7 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
         "PIB_DEV_INSTANCE": state["owner"],
         "PIB_DEV_AUTH": state["iam"],
         "PIB_DEV_PROVIDERS": state["providers"],
+        "PIB_ACADEMIC_DEMO": "1" if state.get("demo") else "",
         "PIB_LOCAL_ACCEPTANCE_LEDGER": "",
         "PIB_LOCAL_CONVERSATION_CONFIG": "",
         "PIB_LOCAL_FEEDBACK_CONFIG": "",
@@ -301,7 +414,39 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
             "read_only": True,
         },
     ]
-    if state["providers"] == "live" and args is not None:
+    if state.get("demo"):
+        runtime_env.update(
+            {
+                "PIB_DEMO_DIRECTORY": "/demo",
+                "PIB_DEV_INSTALLATION_ID": state["owner"],
+                "PIB_LOCAL_KNOWLEDGE_AUTHORITY": "/demo/knowledge/authority.json",
+                "PIB_SOURCE_POLICY_WITNESS": "/source-policy-witness",
+            }
+        )
+        if state["providers"] == "live":
+            runtime_env.update(
+                {
+                    "PIB_LOCAL_ACCEPTANCE_LEDGER": "/demo/accounting/model-ledger.json",
+                    "PIB_RESEARCH_CONFIGURATION": "/demo/research.json",
+                }
+            )
+        if cloud := state.get("cloud"):
+            runtime_env.update(
+                PIB_ACADEMIC_CLOUD_ORIGIN=cloud["origin"],
+                PIB_ACADEMIC_CLOUD_PROXY=str(ipaddress.ip_network(state["subnet"])[2]),
+            )
+        mounts.extend(
+            [
+                {"type": "volume", "source": "demo-state", "target": "/demo"},
+                {
+                    "type": "volume",
+                    "source": "demo-source-policy",
+                    "target": "/source-policy-witness",
+                    "read_only": True,
+                },
+            ]
+        )
+    if state["providers"] == "live" and args is not None and not state.get("demo"):
         if not args.ledger or not (args.financial_binding or args.research_config):
             raise Rejected(
                 "--live-providers requires --ledger FILE and --financial-binding FILE "
@@ -400,6 +545,33 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
             {"type": "bind", "source": str(authority_directory), "target": "/local-knowledge"},
         ],
     }
+    if state.get("demo"):
+        services["demo-setup"] = {
+            "image": project + "-runtime:local",
+            "pull_policy": "never",
+            "labels": labels,
+            "profiles": ["operator"],
+            "user": "0:0",
+            "entrypoint": ["python", "-m", "pib.bootstrap.demo_setup"],
+            "command": [
+                "--installation",
+                state["owner"],
+                "--budget-usd",
+                str(state["demo_budget_usd"]),
+                *(["--india-quotation-pilot"] if state.get("demo_india_quotation_pilot") else []),
+                *(
+                    ["--snapshot-library", state["demo_snapshot_library"]]
+                    if state.get("demo_snapshot_library")
+                    else []
+                ),
+            ],
+            "environment": {
+                **runtime_env,
+                "PIB_DEPLOYMENT_ENVIRONMENT": "DEV",
+                "PIB_POSTGRES_DSN": "postgresql://pii_migrator:${PIB_LOCAL_POSTGRES_PASSWORD}@postgres:5432/pii_dev",
+            },
+            "volumes": ["demo-state:/demo", "demo-source-policy:/source-policy-witness"],
+        }
     services["web"] = {
         "image": project + "-web:local",
         "build": {"context": str(ROOT / "web")},
@@ -411,7 +583,8 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
             "PIB_AUTH_TARGET": "https://api-dev.suyogjoshi.com"
             if state["iam"] == "platform"
             else "http://pii-runtime:8000",
-            "VITE_PIB_LOCAL_AUTH": "1" if state["iam"] == "synthetic" else "0",
+            "VITE_PIB_LOCAL_AUTH": "1" if state["iam"] in {"synthetic", "simulated_email"} else "0",
+            "VITE_PIB_ACADEMIC_DEMO": "1" if state.get("demo") else "0",
             "VITE_PIB_SIMULATED": "1" if state["providers"] == "simulated" else "0",
         },
         "volumes": [
@@ -447,10 +620,74 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
     networks = {"default": {"name": project, "labels": labels}}
     if state.get("subnet"):
         networks["default"]["ipam"] = {"config": [{"subnet": state["subnet"]}]}
+    if cloud := state.get("cloud"):
+        sha = cloud["sha"]
+        subnet = ipaddress.ip_network(state["subnet"])
+        # Reserve the static proxy address outside Docker's dynamic allocation range.
+        networks["default"]["ipam"]["config"][0]["ip_range"] = str(list(subnet.subnets())[1])
+        services["web"] = {
+            "image": f"{project}-academic-edge:{sha}-{state['providers']}",
+            "build": {
+                "context": str(ROOT),
+                "dockerfile": "infra/cloud/pib-dev/Dockerfile.academic",
+                "args": {
+                    "ACADEMIC_ORIGIN": cloud["origin"],
+                    "SIMULATED": "1" if state["providers"] == "simulated" else "0",
+                },
+            },
+            "environment": {
+                "ACADEMIC_HOST": cloud["origin"].removeprefix("https://"),
+            },
+            "labels": labels,
+            "depends_on": {"pii-runtime": {"condition": "service_healthy"}},
+            "ports": ["0.0.0.0:443:443"],
+            "volumes": [
+                {
+                    "type": "bind",
+                    "source": str(ROOT.parent.parent / "caddy/data"),
+                    "target": "/data",
+                    "bind": {"create_host_path": False},
+                }
+            ],
+            "tmpfs": ["/config"],
+            "networks": {
+                "default": {"ipv4_address": runtime_env["PIB_ACADEMIC_CLOUD_PROXY"]},
+            },
+        }
+        for service in services.values():
+            if service.get("image", "").endswith(":local"):
+                service["image"] = service["image"].removesuffix(":local") + ":" + sha
+        services["pii-runtime"]["healthcheck"] = {
+            "test": [
+                "CMD",
+                "python",
+                "-c",
+                "import http.client,json,sys; "
+                "c=http.client.HTTPConnection('127.0.0.1',8000,timeout=5); "
+                "c.request('GET','/healthz'); r=c.getresponse(); "
+                "sys.exit(not (r.status == 200 and all(json.load(r).values())))",
+            ],
+        }
+        for name in (
+            "postgres",
+            "dapr-placement",
+            "dapr-scheduler",
+            "pii-runtime-dapr",
+            "pii-runtime",
+            "web",
+        ):
+            services[name].update(
+                restart="no",
+                logging={"driver": "json-file", "options": {"max-size": "10m", "max-file": "3"}},
+            )
+        for service in services.values():
+            service["cap_drop"] = ["NET_RAW", "NET_ADMIN"]
     data = {
         "services": services,
         "networks": networks,
-        "volumes": {name: {"name": f"{project}-{name}", "external": True} for name in RESOURCES},
+        "volumes": {
+            name: {"name": f"{project}-{name}", "external": True} for name in resources(state)
+        },
     }
     data["volumes"]["local-config"] = {"name": project + "-unused-config"}
     # Preserve the existing amd64/Python 3.11 wheel lock and pinned Dapr images.
@@ -483,15 +720,143 @@ def compose(state: dict, *args: str, capture: bool = False) -> str:
     )
 
 
+def check_demo_publications(services: dict, *, cloud: bool) -> None:
+    for name, service in services.items():
+        if service.get("network_mode") == "host":
+            raise Rejected("Academic Demo cannot use host networking.")
+        for port in service.get("ports", []):
+            if port.get("host_ip") in {"127.0.0.1", "::1"}:
+                continue
+            if (
+                cloud
+                and name == "web"
+                and port.get("host_ip") == "0.0.0.0"
+                and str(port.get("published")) == "443"
+                and port.get("target") == 443
+                and port.get("protocol") == "tcp"
+            ):
+                continue
+            raise Rejected(
+                "Academic Demo only publishes loopback ports and its explicit cloud HTTPS edge."
+            )
+
+
 def up(state: dict, args: argparse.Namespace) -> None:
+    cloud = state.get("cloud")
+    if args.academic_cloud_origin or args.cloud_mount_uuid:
+        if (
+            state.get("cloud")
+            or state["provision"] != "new"
+            or not args.demo
+            or not args.cloud_mount_uuid
+            or not args.subnet
+            or not re.fullmatch(
+                r"https://[a-z0-9-]+(?:\.[a-z0-9-]+)+", args.academic_cloud_origin or ""
+            )
+        ):
+            raise Rejected(
+                "Cloud opt-in requires a new demo, exact HTTPS origin, mount UUID and subnet."
+            )
+        cloud = {"origin": args.academic_cloud_origin, "mount_uuid": args.cloud_mount_uuid}
+        cloud["sha"] = cloud_release(cloud)
+    if cloud and (
+        args.demo_india_quotation_pilot
+        or state.get("demo_india_quotation_pilot")
+        or args.demo_snapshot_library not in (None, "t0-v2")
+        or state.get("demo_snapshot_library") not in (None, "t0-v2")
+    ):
+        raise Rejected("Academic Cloud Demo requires its standard snapshot and quotation policy.")
+    if (
+        cloud
+        and docker(
+            "ps", "-aq", "--filter", "label=com.docker.compose.project=pib-dev", capture=True
+        ).strip()
+    ):
+        raise Rejected(
+            "Retire the legacy pib-dev Compose project before starting Academic Cloud Demo."
+        )
+    for key, default in (("web_port", 5174), ("api_port", 8124)):
+        selected_port = getattr(args, key, None)
+        if selected_port is not None:
+            if not 1 <= selected_port <= 65535:
+                raise Rejected("Ports must be between 1 and 65535.")
+            if state["provision"] != "new" and selected_port != state.get(key, default):
+                raise Rejected("Retained installation ports cannot change; use a fresh directory.")
+    web_port = args.web_port if args.web_port is not None else state.get("web_port", 5174)
+    api_port = args.api_port if args.api_port is not None else state.get("api_port", 8124)
+    if web_port == api_port:
+        raise Rejected("Web and API ports must differ.")
+    demo = bool(args.demo or state.get("demo"))
+    if args.demo and not state.get("demo") and state["provision"] != "new":
+        raise Rejected(
+            "Demo requires a new/empty installation; existing installations are not adopted."
+        )
+    if demo and (
+        args.platform_iam or args.ledger or args.financial_binding or args.research_config
+    ):
+        raise Rejected(
+            "Demo uses its own retained local configuration; "
+            "cannot combine Platform or funding files."
+        )
+    if args.demo_budget_usd is not None and not demo:
+        raise Rejected("--demo-budget-usd requires --demo")
+    if args.demo_snapshot_library and not demo:
+        raise Rejected("--demo-snapshot-library requires --demo")
+    if args.demo_india_quotation_pilot and not demo:
+        raise Rejected("--demo-india-quotation-pilot requires --demo")
+    if (
+        args.demo_india_quotation_pilot
+        and state["provision"] != "new"
+        and not state.get("demo_india_quotation_pilot")
+    ):
+        raise Rejected("Quotation policy requires a new isolated demo installation.")
+    snapshot_choice = args.demo_snapshot_library or state.get("demo_snapshot_library")
+    if (
+        state.get("demo")
+        and args.demo_snapshot_library
+        and (
+            "demo_snapshot_library" not in state
+            or snapshot_choice != state["demo_snapshot_library"]
+        )
+    ):
+        raise Rejected("Retained snapshot selection cannot change; use a new installation.")
+    budget = (
+        args.demo_budget_usd
+        if args.demo_budget_usd is not None
+        else state.get("demo_budget_usd", 100)
+    )
+    if not math.isfinite(budget) or not 4 <= budget <= 1000000:
+        raise Rejected("Demo internal budget must be finite and between 4 and 1000000 USD.")
+    if state.get("demo") and budget != state["demo_budget_usd"]:
+        raise Rejected("Retained demo allowance cannot be replaced or replenished.")
+    selected = args.providers or (
+        "live"
+        if args.live_providers or demo and not state.get("demo")
+        else state["providers"]
+        if demo
+        else "simulated"
+    )
+    args.live_providers = selected == "live"
     candidate = dict(
         state,
-        iam="platform" if args.platform_iam else "synthetic",
-        providers="live" if args.live_providers else "simulated",
+        web_port=web_port,
+        api_port=api_port,
+        iam="simulated_email" if demo else "platform" if args.platform_iam else "synthetic",
+        providers=selected,
         live_selected=bool(state.get("live_selected"))
         or state["providers"] == "live"
         or args.live_providers,
     )
+    if demo:
+        demo_options = dict(demo=True, demo_budget_usd=budget)
+        # Unspecified fresh defaults belong to the initializer. Retained launches
+        # without this field keep verifying their stored settings, never a new default.
+        if snapshot_choice is not None:
+            demo_options["demo_snapshot_library"] = snapshot_choice
+        if args.demo_india_quotation_pilot or state.get("demo_india_quotation_pilot"):
+            demo_options["demo_india_quotation_pilot"] = True
+        state.update(demo_options)
+        candidate.update(demo_options)
     if args.subnet:
         try:
             subnet = ipaddress.ip_network(args.subnet)
@@ -515,6 +880,11 @@ def up(state: dict, args: argparse.Namespace) -> None:
         ):
             raise Rejected("Cannot change an existing installation's subnet. Preserve its network.")
         candidate["subnet"] = str(subnet)
+    if cloud:
+        state.update(cloud=cloud, subnet=candidate["subnet"])
+        candidate["cloud"] = cloud
+    if demo:
+        save(state)  # Persist profile intent before creating any protected volume.
     if not args.live_providers and (args.ledger or args.financial_binding or args.research_config):
         raise Rejected("Financial/research files require explicit --live-providers selection.")
     if args.live_providers and args.financial_binding and not args.platform_iam:
@@ -538,6 +908,8 @@ def up(state: dict, args: argparse.Namespace) -> None:
         compose(state, "stop", "pii-runtime", "web")
     overlay(candidate, args)
     config = json.loads(compose(candidate, "config", "--format", "json", capture=True))
+    if demo:
+        check_demo_publications(config["services"], cloud=bool(cloud))
     build_services = [name for name, service in config["services"].items() if "build" in service]
     if args.build or args.clean_build:
         compose(candidate, "build", *(["--no-cache"] if args.clean_build else []), *build_services)
@@ -550,7 +922,7 @@ def up(state: dict, args: argparse.Namespace) -> None:
         ]
         if missing:
             compose(candidate, "build", *missing)
-    if args.live_providers:
+    if args.live_providers and not demo:
         check_live_access(candidate)
     if state["provision"] == "new":
         state["provision"] = "started"
@@ -565,6 +937,14 @@ def up(state: dict, args: argparse.Namespace) -> None:
     compose(candidate, "run", "--rm", "--no-deps", "secret-check")
     candidate["provision"] = "ready"
     save(candidate)
+    if demo:
+        compose(candidate, "up", "-d", "--no-build", "--wait", "postgres")
+        # --wait accepts a running one-shot container; await migrations' exit
+        # before testing whether the protected installation is empty.
+        compose(candidate, "run", "--rm", "--no-deps", "migrate")
+        compose(candidate, "run", "--rm", "--no-deps", "demo-setup")
+        if args.live_providers:
+            check_live_access(candidate)
     compose(
         candidate,
         "up",
@@ -581,7 +961,108 @@ def up(state: dict, args: argparse.Namespace) -> None:
         "pii-runtime",
         "web",
     )
+    if candidate.get("cloud") and not candidate.get("cloud_initialized"):
+        candidate["cloud_initialized"] = True
+        save(candidate)
     status(candidate)
+
+
+def prepare_demo_update(state: dict) -> None:
+    """Stop serving before the operator proves idle state; never release charges.
+
+    The caller holds installation_lock through this check and source replacement.
+    A refusal leaves serving stopped and protected state intact for inspection.
+    """
+    if not state.get("demo") or state["provision"] != "ready":
+        raise Rejected("Only a ready academic demo can be updated by the setup command.")
+    check_resources(state)
+    compose(state, "stop", "web", "pii-runtime")
+    compose(
+        state,
+        "run",
+        "--rm",
+        "--no-deps",
+        "-T",
+        "demo-setup",
+        "--installation",
+        state["owner"],
+        "--budget-usd",
+        str(state["demo_budget_usd"]),
+        "--check-idle",
+    )
+
+
+def amend_demo(state: dict, option: str, label: str) -> None:
+    """Explicit retained-demo amendment; caller holds the installation lock."""
+    if not state.get("demo") or state["providers"] != "live":
+        raise Rejected(f"{label} requires an existing live-provider Academic Demo.")
+    prepare_demo_update(state)
+    compose(
+        state,
+        "run",
+        "--rm",
+        "--no-deps",
+        "-T",
+        "demo-setup",
+        "--installation",
+        state["owner"],
+        "--budget-usd",
+        str(state["demo_budget_usd"]),
+        option,
+    )
+    compose(
+        state,
+        "up",
+        "-d",
+        "--no-build",
+        "--no-deps",
+        "--wait",
+        "--wait-timeout",
+        "120",
+        "pii-runtime",
+        "web",
+    )
+
+
+def enable_web_discovery(state: dict) -> None:
+    amend_demo(state, "--enable-web-discovery", "Web discovery")
+
+
+def enable_research_correction(state: dict) -> None:
+    amend_demo(state, "--enable-research-correction", "Research correction")
+
+
+def select_snapshot_release(state: dict, args: argparse.Namespace) -> None:
+    """Installation lock + existing quiesce/idle operator; no source-policy mutation."""
+    allowed = {
+        "f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9",
+        "fa50e6a72d901d99397f8685c08dc6ee15b030b05891d6f60494e39ae9976e38",
+    }
+    if (
+        not state.get("demo")
+        or state.get("iam") != "simulated_email"
+        or state.get("demo_snapshot_library") != "t0-rebench-engineering-v1"
+        or args.release not in allowed
+        or args.expected not in allowed
+    ):
+        raise Rejected("Select only the exact pair in an opt-in engineering Academic Demo.")
+    prepare_demo_update(state)
+    compose(
+        state,
+        "run",
+        "--rm",
+        "--no-deps",
+        "-T",
+        "demo-setup",
+        "--installation",
+        state["owner"],
+        "--select-release",
+        args.release,
+        "--expected-release",
+        args.expected,
+    )
+    # A refusal above deliberately leaves serving stopped; never repair/reselect on failure.
+    compose(state, "up", "-d", "--no-build", "--no-deps", "--wait", "pii-runtime", "web")
 
 
 def check_live_access(state: dict) -> None:
@@ -647,15 +1128,24 @@ finally:
 
 
 def status(state: dict) -> None:
-    print(f"Local PIB: {state['project']} | IAM: {state['iam']} | providers: {state['providers']}")
+    print(f"PIB: {state['project']} | IAM: {state['iam']} | providers: {state['providers']}")
+    browser = (
+        state["cloud"]["origin"]
+        if state.get("cloud")
+        else f"http://127.0.0.1:{state.get('web_port', 5174)}"
+    )
     print(
-        f"Browser: http://127.0.0.1:{state.get('web_port', 5174)} | "
-        f"API health: http://127.0.0.1:{state.get('api_port', 8124)}/healthz"
+        f"Browser: {browser} | API health: http://127.0.0.1:{state.get('api_port', 8124)}/healthz"
     )
     compose(state, "ps", "--all")
 
 
 def knowledge_command(state: dict, command: str) -> None:
+    if state.get("demo") and command != "knowledge-preflight":
+        raise Rejected(
+            "Academic demo knowledge authority is managed by the one-time demo initializer. "
+            "Preserve retained authority; manual changes need separate review."
+        )
     # Use the saved overlay, retaining live mounts and the exact installation.
     # Never regenerate it without the operator's explicit live funding files.
     config = json.loads((STATE / "compose.json").read_text(encoding="utf-8"))
@@ -737,6 +1227,9 @@ def main() -> int:
                 "invalidate-knowledge",
                 "knowledge-preflight",
                 "restart-app",
+                "enable-web-discovery",
+                "enable-research-correction",
+                "select-snapshot-release",
             ):
                 stack.enter_context(installation_lock())
             if sys.version_info < (3, 11):  # noqa: UP036 - stdlib launcher runs before PIB installation
@@ -749,6 +1242,19 @@ def main() -> int:
                 raise Rejected("Docker must use Linux containers.")
             docker("compose", "version", capture=True)
             state = load(create=args.command == "up")
+            if state.get("cloud"):
+                cloud_release(state["cloud"])
+                if args.command in {
+                    "reset-data",
+                    "initialize-knowledge",
+                    "invalidate-knowledge",
+                    "select-snapshot-release",
+                    "enable-web-discovery",
+                    "enable-research-correction",
+                }:
+                    raise Rejected(
+                        "This operation is unavailable through the Academic Cloud Demo launcher."
+                    )
             if args.command == "up":
                 up(state, args)
             else:
@@ -759,6 +1265,12 @@ def main() -> int:
                     status(state)
                 elif args.command == "logs":
                     compose(state, "logs", "--follow", "--tail", "100")
+                elif args.command == "select-snapshot-release":
+                    select_snapshot_release(state, args)
+                elif args.command == "enable-web-discovery":
+                    enable_web_discovery(state)
+                elif args.command == "enable-research-correction":
+                    enable_research_correction(state)
                 elif args.command == "restart-app":
                     environment(state, require_iam=True)
                     compose(

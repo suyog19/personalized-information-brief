@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import os
+import tempfile
 import time
 from collections.abc import Awaitable, Callable
 from contextvars import ContextVar
@@ -18,11 +19,15 @@ from pib.core.errors import ErrorCategory, ModelFailureDiagnostics, PortError
 from pib.core.types import Contract, PositiveInt, Text
 from pib.model.binding import current_binding
 from pib.model.capacity import OutputCapacityPolicy, check_capacity, input_bytes
+from pib.model.execution import execution_failure
+from pib.model.execution_trace import model_call_context, trace
 from pib.model.guarded import has_model_dispatch_scope, revalidate_model_dispatch_scope
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
+from pib.model.prospective import ProspectiveModelTail, current_model_tail
 from pib.model.wire_schema import accounting_schema_bytes, wire_schema_evidence
 from pib.runtime.policy import fail, fingerprint
+from pib.tools.models import ToolRequest, ToolResponse
 
 
 class LocalBudgetContinuation(Contract):
@@ -145,6 +150,7 @@ class LocalAcceptanceBudget:
         lock_timeout_seconds: float = 300,
     ):
         self.provider, self.path = provider, path
+        self.require_single_attempt = False
         self.input_price, self.output_price = input_price, output_price
         self.continuation = continuation
         self.output_capacity_policy = output_capacity_policy
@@ -161,9 +167,26 @@ class LocalAcceptanceBudget:
         )
 
     def _save(self, ledger: dict[str, Any]) -> None:
-        temporary = self.path.with_suffix(".pending")
-        temporary.write_text(json.dumps(ledger, indent=2) + "\n", encoding="utf-8")
+        # Reservation must be protected and durable before dispatch. A unique
+        # exclusive file avoids following a stale or attacker-created .pending.
+        # On failure retain any private temporary state; never adopt it as a
+        # ledger or silently retry an external operation.
+        descriptor, temporary = tempfile.mkstemp(
+            prefix="." + self.path.name + "-", suffix=".pending", dir=self.path.parent
+        )
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as stream:
+            if os.name == "posix":
+                os.fchmod(stream.fileno(), 0o600)
+            stream.write(json.dumps(ledger, indent=2) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
         os.replace(temporary, self.path)
+        if os.name == "posix":
+            directory = os.open(self.path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
 
     def preflight_bounds(self, request: ModelRequest, output_type: type[BaseModel]) -> None:
         """No reservation or permission; dispatch rechecks the authoritative ledger."""
@@ -188,7 +211,221 @@ class LocalAcceptanceBudget:
             ):
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CONVERSATION_CALL_BOUND")
 
+    def _check_sequence_tail(
+        self,
+        ledger: dict[str, Any],
+        tail: ProspectiveModelTail,
+        *,
+        current_role: str | None = None,
+        current_reservation: float = 0,
+    ) -> None:
+        """Conditional lookahead against this existing sole funded ledger."""
+        try:
+            self._check_sequence_ledger(ledger, tail, current_role, current_reservation)
+        except (ValueError, KeyError, TypeError, AttributeError, OverflowError):
+            raise fail(
+                ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_UNKNOWN"
+            ) from None
+
+    def _check_sequence_ledger(
+        self,
+        ledger: dict[str, Any],
+        tail: ProspectiveModelTail,
+        current_role: str | None,
+        current_reservation: float,
+    ) -> None:
+        calls = ledger.get("calls")
+        if not isinstance(calls, list) or any(
+            not isinstance(c, dict)
+            or c.get("status") != "COMPLETED"
+            or c.get("input_tokens") is None
+            or c.get("output_tokens") is None
+            or not isinstance(c.get("charged_usd"), (int, float))
+            or isinstance(c["charged_usd"], bool)
+            or not math.isfinite(c["charged_usd"])
+            or c["charged_usd"] < 0
+            for c in calls
+        ):
+            raise fail(
+                ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_UNRESOLVED"
+            )
+        incoming = ledger.get("input_token_price_ceiling_usd", self.input_price)
+        outgoing = ledger.get("output_token_price_ceiling_usd", self.output_price)
+        ceiling, maximum = ledger.get("max_usd"), ledger.get("max_calls")
+        if (
+            self.continuation is not None
+            or ledger.get("conversation_continuation")
+            or not ledger.get("approval_ref")
+            or type(maximum) is not int
+            or not isinstance(ceiling, (int, float))
+            or isinstance(ceiling, bool)
+            or not math.isfinite(ceiling)
+            or ceiling <= 0
+            or incoming != self.input_price
+            or outgoing != self.output_price
+            or incoming != tail.input_price_usd
+            or outgoing != tail.output_price_usd
+            or (
+                self.output_capacity_policy is not None
+                and self.output_capacity_policy != tail.policy
+            )
+        ):
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_UNKNOWN")
+        additional = tail.calls + int(current_role is not None)
+        if len(calls) + additional > maximum:
+            raise fail(
+                ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_MODEL_CALLS"
+            )
+        if conversation_spend(ledger) + current_reservation + tail.cost_usd > ceiling:
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_COST")
+        if ledger.get("conversation_binding_fingerprint"):
+            activity = self._conversation_activity.get()
+            admitted = ledger.get("conversation_activities", {}).get(activity)
+            if (
+                not activity
+                or ledger.get("conversation_active") != activity
+                or not admitted
+                or admitted.get("status") != "ADMITTED"
+                or not ledger.get("conversation_capacity_policy")
+                or datetime.fromisoformat(ledger["conversation_expires_at"]) <= datetime.now(UTC)
+            ):
+                raise fail(
+                    ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_UNKNOWN"
+                )
+            from pib.model.capacity import ActivityCapacityPlan
+
+            policy = OutputCapacityPolicy.model_validate(ledger["conversation_capacity_policy"])
+            plan = ActivityCapacityPlan.model_validate(
+                ledger["conversation_capacity_plans"][admitted["mode"]]
+            )
+            if policy != tail.policy:
+                raise fail(
+                    ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_UNKNOWN"
+                )
+            used = calls[admitted["opening_calls"] :]
+            if len(used) + additional > admitted["calls_bound"]:
+                raise fail(
+                    ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_MODEL_CALLS"
+                )
+            if (
+                sum(c["charged_usd"] for c in used) + current_reservation + tail.cost_usd
+                > admitted["amount_bound"]
+            ):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_COST")
+            roles = dict(tail.role_calls)
+            if current_role is not None:
+                roles[current_role] = roles.get(current_role, 0) + 1
+            for role in roles:
+                try:
+                    plan.group(role)
+                except ValueError:
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_ROLES"
+                    ) from None
+            for group in plan.groups:
+                if (
+                    sum(c.get("capacity_role") in group.roles for c in used)
+                    + sum(n for role, n in roles.items() if role in group.roles)
+                    > group.calls
+                ):
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_ROLES"
+                    )
+
+    async def preflight_sequence(self, tail: ProspectiveModelTail) -> None:
+        """No reservation, release, external call or authority amendment."""
+        async with self._lock:
+            try:
+                ledger = json.loads(self.path.read_text(encoding="utf-8-sig"))
+            except (OSError, ValueError):
+                raise fail(
+                    ErrorCategory.RESOURCE_LIMIT_REACHED, "CORRECTION_SEQUENCE_FUNDED_UNKNOWN"
+                ) from None
+            self._check_sequence_tail(ledger, tail)
+
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
+        with model_call_context(request):
+            return await self._generate(request, output_type)
+
+    async def execute_discovery(
+        self,
+        request: ToolRequest,
+        maximum_usd: float,
+        dispatch: Callable[[], Awaitable[ToolResponse]],
+    ) -> ToolResponse:
+        """Charge paid discovery to the same finite allowance as model/privacy work.
+
+        Runtime still owns tool authority, immutable receipts and replay. The local
+        dispatch lock serializes this reservation with every model reservation.
+        Tool calls consume one allowance slot and zero language-model tokens.
+        """
+        if isinstance(maximum_usd, bool) or not math.isfinite(maximum_usd) or maximum_usd <= 0:
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "DISCOVERY_COST_BOUND_REQUIRED")
+        async with self._lock:
+            ledger = json.loads(self.path.read_text(encoding="utf-8-sig"))
+            if ledger.get("conversation_binding_fingerprint") or self._conversation_pre_dispatch:
+                raise fail(
+                    ErrorCategory.RESOURCE_LIMIT_REACHED, "DISCOVERY_SHARED_FUNDING_REQUIRED"
+                )
+            if ledger.get("single_attempt_per_operation") is not True:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_SINGLE_ATTEMPT_REQUIRED")
+            retained = self.continuation.retained_indices(ledger) if self.continuation else set()
+            if any(
+                (
+                    c["status"] != "COMPLETED"
+                    or c.get("input_tokens") is None
+                    or c.get("output_tokens") is None
+                )
+                and i not in retained
+                for i, c in enumerate(ledger["calls"])
+            ):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_ACCEPTANCE_UNSETTLED")
+            operation_hash = fingerprint(request.operation_ref)
+            if any(c["operation_hash"] == operation_hash for c in ledger["calls"]):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_ACCEPTANCE_RETRY_DENIED")
+            if (
+                not ledger.get("approval_ref")
+                or len(ledger["calls"]) >= ledger["max_calls"]
+                or conversation_spend(ledger) + maximum_usd > ledger["max_usd"]
+            ):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_ACCEPTANCE_CEILING")
+            call: dict[str, Any] = {
+                "kind": "DISCOVERY",
+                "accounting_version": "shared-discovery-accounting-v0.1",
+                "operation_hash": operation_hash,
+                "tool_name": request.tool_name,
+                "prompt_version": "discovery:" + request.tool_name + ":" + request.tool_version,
+                "status": "STARTED",
+                "charged_usd": maximum_usd,
+                "reservation_ceiling_usd": maximum_usd,
+            }
+            ledger["calls"].append(call)
+            self._save(ledger)
+            try:
+                response = ToolResponse.model_validate_json((await dispatch()).model_dump_json())
+            except BaseException as error:
+                call["status"] = "AMBIGUOUS_OR_FAILED"
+                call["failure_code"] = (
+                    error.error.code
+                    if isinstance(error, PortError)
+                    else "DISCOVERY_DISPATCH_FAILED"
+                )
+                self._save(ledger)
+                raise
+            call.update(
+                status="COMPLETED",
+                charged_usd=response.cost_usd,
+                input_tokens=0,
+                output_tokens=0,
+            )
+            # The amount is retained even for an overrun. Future dispatch must stop;
+            # no unknown fee is released and no provider response is stored here.
+            if response.cost_usd > maximum_usd:
+                call["status"] = "AMBIGUOUS_OR_FAILED"
+            self._save(ledger)
+            return response
+
+    async def _generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
         if self._conversation_pre_dispatch is not None and not has_model_dispatch_scope():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "CONVERSATION_ACTIVITY_REQUIRED")
         await revalidate_model_dispatch_scope()
@@ -204,6 +441,11 @@ class LocalAcceptanceBudget:
         # persist before provider dispatch; restart retains used/ambiguous slots.
         async with self._lock:
             ledger = json.loads(self.path.read_text(encoding="utf-8-sig"))
+            if (
+                self.require_single_attempt
+                and ledger.get("single_attempt_per_operation") is not True
+            ):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_SINGLE_ATTEMPT_REQUIRED")
             if ledger.get("conversation_binding_fingerprint"):
                 activity = self._conversation_activity.get()
                 admitted = ledger.get("conversation_activities", {}).get(activity)
@@ -309,6 +551,25 @@ class LocalAcceptanceBudget:
                 + accounting_schema_bytes(output_type)
                 + 1024
             ) * input_price + request.max_output_tokens * output_price
+            prospective = current_model_tail()
+            if prospective is not None:
+                try:
+                    if (
+                        request.capacity_role is None
+                        or request.capacity_policy_ref != prospective.policy.digest
+                    ):
+                        raise fail(
+                            ErrorCategory.RESOURCE_LIMIT_REACHED,
+                            "CORRECTION_SEQUENCE_FUNDED_UNKNOWN",
+                        )
+                    self._check_sequence_tail(
+                        ledger,
+                        prospective,
+                        current_role=request.capacity_role,
+                        current_reservation=reservation,
+                    )
+                except PortError as error:
+                    raise execution_failure(error, request, "BEFORE_DISPATCH") from None
             event = ledger.get("conversation_continuation")
             if event and (
                 ledger.get("conversation_campaign_stopped")
@@ -351,6 +612,12 @@ class LocalAcceptanceBudget:
                     call["provider_schema"] = evidence
             self._save(ledger)
             started = time.monotonic()
+            await trace(
+                "LOCAL_LEDGER_RESERVED",
+                reservation_ceiling_usd=reservation,
+                operation_hash=call["operation_hash"],
+                accounting_source="LOCAL_LEDGER",
+            )
             try:
                 response = await self.provider.generate(request, output_type)
             except BaseException as error:
@@ -405,6 +672,14 @@ class LocalAcceptanceBudget:
                 if ledger.get("conversation_continuation"):
                     ledger["conversation_campaign_stopped"] = "PROVIDER_AMBIGUOUS_OR_FAILED"
                 self._save(ledger)
+                await trace(
+                    "LOCAL_LEDGER_OUTCOME",
+                    accounting_source="LOCAL_LEDGER",
+                    financial_outcome="UNRESOLVED",
+                    settled_accounting_usd=None,
+                    held_reservation_ceiling_usd=reservation,
+                    operation_hash=call["operation_hash"],
+                )
                 raise
             if response.usage.input_tokens is not None and response.usage.output_tokens is not None:
                 call.update(
@@ -430,6 +705,18 @@ class LocalAcceptanceBudget:
                 if value is not None:
                     call[key] = value
             self._save(ledger)
+            await trace(
+                "LOCAL_LEDGER_OUTCOME",
+                accounting_source="LOCAL_LEDGER",
+                financial_outcome="SETTLED",
+                settled_accounting_usd=call["charged_usd"],
+                held_reservation_ceiling_usd=0.0,
+                operation_hash=call["operation_hash"],
+                cost_basis="USAGE_TARIFF"
+                if response.usage.input_tokens is not None
+                and response.usage.output_tokens is not None
+                else "CONSERVATIVE_CEILING",
+            )
             if self._conversation_output_check:
                 # Charge/usage is already durably recorded. Reject oversize
                 # semantics before privacy loops, critic calls or owner effects.

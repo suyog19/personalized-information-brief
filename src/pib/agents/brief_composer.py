@@ -7,11 +7,30 @@ from typing import TYPE_CHECKING
 
 from pydantic import ValidationError
 
+from pib.agents.brief_composition_instructions import READER_COMPOSITION_INSTRUCTIONS_V03
+from pib.agents.brief_presentation import (
+    READER_FIDELITY_GUIDANCE,
+    READER_FIDELITY_GUIDANCE_V02,
+    READER_GUIDANCE,
+)
 from pib.agents.brief_qualification_rendering import (
     QUALIFIED_FIDELITY_GUIDANCE,
     QUALIFIED_RENDERING_INSTRUCTIONS,
 )
+from pib.agents.brief_selected_writing import (
+    QUOTATION_DELIVERY_POLICY,
+    QUOTATION_FIDELITY_GUIDANCE,
+    QUOTED_WRITING_INSTRUCTIONS,
+    SELECTED_WRITING_INSTRUCTIONS_V01,
+)
+from pib.agents.pdf_guidance import PDF_EVIDENCE_GUIDANCE
 from pib.core.brief_qualifications import MECHANICAL_COVERAGE_GUIDANCE, catalog, mechanical_coverage
+from pib.core.brief_quotation import (
+    BriefQuotation,
+    QuotationJudgment,
+    resolve_quotations,
+    validate_quotation_judgments,
+)
 from pib.core.brief_selection import BriefSelection, validate_selection
 from pib.core.communication_meaning import CommunicationMeaning, rendering_meaning
 from pib.core.errors import ErrorCategory, PortError
@@ -19,27 +38,42 @@ from pib.core.final_brief import (
     BRIEF_SCHEMA,
     COMPOSER_PROMPT,
     FIDELITY_VERSION,
+    QUOTED_FIDELITY,
+    QUOTED_RENDERING_SCHEMA,
+    QUOTED_WRITING_PROMPT,
+    READER_COMPOSITION_VERSIONS,
+    SELECTED_WRITING_PROMPT,
+    SELECTED_WRITING_VERSION,
     BriefComposition,
     BriefFidelityReview,
     BriefInput,
     CompositionAttempt,
     FidelityResponse,
     FinalBriefContent,
+    QualificationRendering,
+    QualifiedBriefContent,
+    QuotedFidelityResponse,
+    QuotedRenderedBrief,
+    QuotedRenderingResponse,
     RenderingConflict,
     RenderingResponse,
     composer_rendering_context,
     composition_fingerprint,
     fidelity_fingerprint,
+    fingerprint,
+    presentation_binding,
     rendering_package,
     required_qualifications,
+    selected_writing_profile,
     semantic_rendering_package,
     validate_content,
     validate_fidelity_references,
     validate_rendering_conflict,
     validate_selected_content,
 )
+from pib.memory.personalization import AdvisoryContext
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
-from pib.memory.source_passages import brief_narrative, contains_source_passage
+from pib.memory.source_passages import rights_feedback
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 
@@ -227,26 +261,29 @@ no new rights or evidence. If faithful permitted wording is impossible, withhold
 """
 
 
-def rights_feedback(content: FinalBriefContent, passages: tuple[str, ...]) -> str | None:
-    """Same release validator as storage; no source text or deferred context in feedback."""
-    if not contains_source_passage(brief_narrative(content), passages):
-        return None
-    fields = [
-        name
-        for name, value in content.model_dump(mode="json").items()
-        if name != "findings" and contains_source_passage(value, passages)
-    ]
-    fields += [
-        "finding:" + f.finding_ref
-        for f in content.findings
-        if contains_source_passage(f.text, passages)
-    ]
-    return (
-        "source-passage-release-v0.1: prohibited source wording in "
-        + ", ".join(fields or ["adjacent communication fields"])
-        + ". Independently express the same permitted facts; retain citations and all "
-        "qualifications. No additional source text or rights are authorized."
-    )
+def pdf_source_context(
+    input: BriefInput, selection: BriefSelection | None = None
+) -> dict[str, object]:
+    allowed = {o.observation_ref for o in input.observations}
+    if selection is not None:
+        assessments = {a.assessment_ref: a for a in input.assessments}
+        allowed = {
+            assessments[a].observation_ref
+            for f in input.outcome.findings
+            if f.finding_ref in selection.selected_refs
+            for a in f.assessment_refs
+            if assessments[a].support == "SUPPORTED"
+        }
+    pages = {
+        o.observation_ref: o.pdf.model_dump(mode="json")
+        for o in input.observations
+        if o.pdf and o.observation_ref in allowed
+    }
+    return {"pdf_source_extraction": pages} if pages else {}
+
+
+def pdf_guidance(input: BriefInput, selection: BriefSelection | None = None) -> str:
+    return PDF_EVIDENCE_GUIDANCE if pdf_source_context(input, selection) else ""
 
 
 class BriefComposer:
@@ -259,6 +296,10 @@ class BriefComposer:
         mechanical_coverage_enabled: bool = False,
         rendering_contract_enabled: bool = False,
         rendering_package_version: str = "brief-rendering-package-v0.1",
+        qualification_rendering: bool = False,
+        reader_composition: bool = False,
+        reader_composition_version: str = "v0.1",
+        selected_writing_version: str | None = None,
         specialization: "SpecializationSession | None" = None,
     ) -> None:
         if not 1 <= max_output_tokens <= 5000:
@@ -284,6 +325,17 @@ class BriefComposer:
             else model
         )
         self.max_attempts = max_attempts
+        self.qualification_rendering = qualification_rendering
+        self.reader_composition = reader_composition
+        if (
+            not isinstance(reader_composition_version, str)
+            or reader_composition_version not in READER_COMPOSITION_VERSIONS
+        ):
+            raise ValueError("unknown reader composition version")
+        self.reader_composition_version = reader_composition_version
+        if selected_writing_version not in {None, SELECTED_WRITING_VERSION, "v0.2"}:
+            raise ValueError("unknown selected writing version")
+        self.selected_writing_version = selected_writing_version
         self.mechanical_coverage_enabled = mechanical_coverage_enabled
         self.rendering_contract_enabled = rendering_contract_enabled
         if rendering_package_version not in {
@@ -301,11 +353,38 @@ class BriefComposer:
         operation_ref: str,
         now: Callable[[], datetime],
         selection: BriefSelection | None = None,
+        presentation_guidance: AdvisoryContext | None = None,
         communication_meaning: CommunicationMeaning | None = None,
         restricted_source_passages: tuple[str, ...] = (),
+        quotation_candidates: tuple[BriefQuotation, ...] = (),
+        reviewed_quote_delivery: bool = False,
         admit_rights_revision: Callable[[], Awaitable[str | None]] | None = None,
     ) -> BriefComposition:
         input = BriefInput.model_validate_json(input.model_dump_json())
+        reader_enabled = self.reader_composition and selection is None
+        if reader_enabled and not self.qualification_rendering:
+            raise ValueError("reader composition requires qualification rendering")
+        advisory: dict[str, object] = {}
+        binding = None
+        if presentation_guidance is not None:
+            if (
+                not reader_enabled
+                or presentation_guidance.purpose != "presentation"
+                or presentation_guidance.outcome != "AVAILABLE"
+                or not presentation_guidance.narratives
+                or presentation_guidance.generation is None
+                or presentation_guidance.snapshot_ref is None
+            ):
+                raise ValueError("presentation guidance requires an admitted reader context")
+            payload = presentation_guidance.model_payload()
+            original = {**payload, "purpose": "research"}
+            binding = presentation_binding(fingerprint(original))
+            advisory = {"presentation_guidance": payload}
+        combined = {"approved_research": input.model_dump(mode="json"), **advisory}
+        if reader_enabled and contains_research_secret_or_payment_data(combined):
+            raise ValueError("composition context violates technical privacy")
+        if reader_enabled and len(json.dumps(combined).encode()) > 192000:
+            raise ValueError("composition context exceeds bound")
         if contains_research_secret_or_payment_data(input.model_dump(mode="json")):
             raise ValueError("composition context violates technical privacy")
         if len(input.model_dump_json().encode()) > 192000:
@@ -416,8 +495,20 @@ qualification makes communication ineligible, independent fidelity must withhold
         attempts: list[CompositionAttempt] = []
         feedback: list[str] = []
         package = None
+        package_version = self.rendering_package_version
         if self.rendering_contract_enabled and selection is not None:
-            package = rendering_package(input, selection, version=self.rendering_package_version)
+            quoted = (
+                self.selected_writing_version == "v0.2"
+                and self.rendering_package_version == "brief-rendering-package-v0.4"
+                and selected_writing_profile(selection, qualified_rendering=True, admitted="v0.2")
+                is not None
+            )
+            package_version = (
+                "brief-rendering-package-v0.5" if quoted else self.rendering_package_version
+            )
+            package = rendering_package(
+                input, selection, version=package_version, quotes=quotation_candidates
+            )
             if len(json.dumps(package).encode("utf-8")) > 192000:
                 raise ValueError("rendering package exceeds bound")
             selection_payload["mechanical_coverage"] = package["mechanical_coverage"]
@@ -433,7 +524,54 @@ qualification makes communication ineligible, independent fidelity must withhold
                 compose_prompt = "brief-composition-v0.11"
                 fidelity_version = "brief-fidelity-v0.13"
                 composition_instructions = QUALIFIED_RENDERING_INSTRUCTIONS
+                if selected_writing_profile(
+                    selection, qualified_rendering=True, admitted=self.selected_writing_version
+                ):
+                    compose_prompt = SELECTED_WRITING_PROMPT
+                    composition_instructions = SELECTED_WRITING_INSTRUCTIONS_V01
+            if quoted:
+                compose_prompt = QUOTED_WRITING_PROMPT
+                fidelity_version = QUOTED_FIDELITY
+                schema_version = QUOTED_RENDERING_SCHEMA
+                composition_instructions = QUOTED_WRITING_INSTRUCTIONS
+        render_qualifications = self.qualification_rendering and selection is None
+        if render_qualifications:
+            compose_prompt = "brief-composition-v0.12"
+            fidelity_version = "brief-fidelity-v0.14"
+            schema_version = "final-brief-content-v0.2"
+            composition_instructions = COMPOSE_INSTRUCTIONS.replace(
+                "Copy required uncertainty,\nlimitations and unresolved requirements "
+                "exactly into their appropriate arrays;",
+                "Preserve every required uncertainty and limitation. For a faithful independent "
+                "paraphrase, emit qualification_renderings with the exact qualification_ref and "
+                "its proposed text, and put that text in its original uncertainty/limitation "
+                "array. Unmapped entries and unresolved requirements must remain exact. "
+                "Preserve negation, contradictory evidence, quantities, attribution, scope, "
+                "essential caveats and uncertainty; never disguise source quotations as your "
+                "own wording. Keep finding IDs and supported citations unchanged;",
+            )
+            selection_payload["qualification_catalog"] = [
+                q.model_dump(mode="json") for q in catalog(input)
+            ]
+        if reader_enabled:
+            compose_prompt, fidelity_version = READER_COMPOSITION_VERSIONS[
+                self.reader_composition_version
+            ]
+            if self.reader_composition_version == "v0.3":
+                composition_instructions = READER_COMPOSITION_INSTRUCTIONS_V03
+            else:
+                composition_instructions += READER_GUIDANCE
+        quote_free = (
+            compose_prompt == QUOTED_WRITING_PROMPT
+            and reviewed_quote_delivery
+            and not quotation_candidates
+        )
+        quote_response = compose_prompt == QUOTED_WRITING_PROMPT and not quote_free
+        quote_free_suffix = "-no-quotes-v0.1" if quote_free else ""
         for revision in range(self.max_attempts):
+            qualification_renderings: tuple[QualificationRendering, ...] = ()
+            quotations: tuple[BriefQuotation, ...] = ()
+            quotation_judgments: tuple[QuotationJudgment, ...] = ()
             ref = f"{operation_ref}:compose:{revision}"
             content = None
             provider = model = None
@@ -447,16 +585,25 @@ qualification makes communication ineligible, independent fidelity must withhold
                     ModelRequest(
                         operation_ref=ref,
                         instructions=composition_instructions
+                        + (
+                            " No exact source passage is offered. Use cited paraphrases and "
+                            "preserve any recorded exact-source gap."
+                            if quote_free
+                            else ""
+                        )
+                        + pdf_guidance(input, selection)
                         + (world_guidance if package is None else "")
                         + (SOURCE_RIGHTS_GUIDANCE if restricted_source_passages else ""),
                         input_json=json.dumps(
                             {
+                                **pdf_source_context(input, selection),
                                 "rendering_package": composer_rendering_context(package),
                                 "revision_objections": feedback,
                             }
                             if package is not None
                             else {
                                 **selection_payload,
+                                **advisory,
                                 "approved_research": input.model_dump(mode="json"),
                                 "required_uncertainties": sorted(uncertainty),
                                 "required_limitations": sorted(limitations),
@@ -465,15 +612,29 @@ qualification makes communication ineligible, independent fidelity must withhold
                             }
                         ),
                         prompt_version=compose_prompt
+                        + quote_free_suffix
+                        + ("-pdf-evidence-v0.1" if pdf_guidance(input, selection) else "")
                         + ("-source-rights-v0.1" if restricted_source_passages else ""),
-                        output_schema_version=schema_version,
+                        output_schema_version="brief-rendering-response-v0.1"
+                        if quote_free
+                        else schema_version,
                         max_output_tokens=self.max_output_tokens,
                     ),
-                    RenderingResponse if package is not None else FinalBriefContent,
+                    QuotedRenderingResponse
+                    if quote_response
+                    else RenderingResponse
+                    if package is not None
+                    else QualifiedBriefContent
+                    if render_qualifications
+                    else FinalBriefContent,
                 )
                 provider, model = response.provider, response.model
                 if package is not None:
-                    result = RenderingResponse.model_validate(response.output).result
+                    result = (
+                        QuotedRenderingResponse.model_validate(response.output).result
+                        if quote_response
+                        else RenderingResponse.model_validate(response.output).result
+                    )
                     if result.package_fingerprint != package["package_fingerprint"]:
                         raise ValueError("rendering response package mismatch")
                     if isinstance(result, RenderingConflict):
@@ -481,14 +642,38 @@ qualification makes communication ineligible, independent fidelity must withhold
                             raise ValueError("rendering conflict violates technical privacy")
                         assert selection is not None
                         validate_rendering_conflict(
-                            input, selection, result, version=self.rendering_package_version
+                            input,
+                            selection,
+                            result,
+                            version=package_version,
+                            quotes=quotation_candidates,
                         )
                         conflict = result
                         reason = "Rendering conflict requires bounded Attention reassessment."
                     else:
                         content = result.content
+                        if isinstance(result, QuotedRenderedBrief):
+                            quotations = resolve_quotations(result.quotations, quotation_candidates)
+                            cited = {
+                                f.finding_ref: set(f.citation_observation_refs)
+                                for f in content.findings
+                            }
+                            if any(
+                                q.observation_ref not in cited.get(q.finding_ref, set())
+                                for q in quotations
+                            ) or contains_research_secret_or_payment_data(
+                                [q.text for q in quotations]
+                            ):
+                                raise ValueError(
+                                    "quotation has invalid attribution or private text"
+                                )
                 else:
-                    content = FinalBriefContent.model_validate(response.output)
+                    if render_qualifications:
+                        qualified = QualifiedBriefContent.model_validate(response.output)
+                        content = qualified.content
+                        qualification_renderings = qualified.qualification_renderings
+                    else:
+                        content = FinalBriefContent.model_validate(response.output)
                 if conflict is not None:
                     attempts.append(
                         CompositionAttempt(
@@ -503,7 +688,12 @@ qualification makes communication ineligible, independent fidelity must withhold
                     break
                 assert content is not None
                 if selection is None:
-                    validate_content(input, content)
+                    validate_content(
+                        input,
+                        content,
+                        qualification_rendering=render_qualifications,
+                        renderings=qualification_renderings,
+                    )
                 else:
                     validate_selected_content(input, content, selection)
                 evaluated = await self.fidelity_model.generate(
@@ -511,14 +701,43 @@ qualification makes communication ineligible, independent fidelity must withhold
                         operation_ref=f"{operation_ref}:fidelity:{revision}",
                         instructions=FIDELITY_INSTRUCTIONS
                         + (
+                            QUOTATION_FIDELITY_GUIDANCE
+                            if quote_response
+                            else QUOTATION_DELIVERY_POLICY
+                            if quote_free
+                            else ""
+                        )
+                        + pdf_guidance(input)
+                        + (
+                            " Independently compare every qualification_renderings entry with "
+                            "the original qualification_catalog and FULL evidence. Verify semantic "
+                            "equivalence, negation, scope, attribution, material negative evidence "
+                            "and uncertainty. A mapped ID proves identity only, never faithful "
+                            "meaning. Reject any lost or weakened qualification or unsupported "
+                            "addition; source quotations must remain accurate and attributable. "
+                            "Cite qualification_ref in objections where appropriate."
+                            if render_qualifications
+                            else ""
+                        )
+                        + (
                             DISCLOSURE_FIDELITY_GUIDANCE
                             if compose_prompt
-                            in {"brief-composition-v0.9", "brief-composition-v0.11"}
+                            in {
+                                "brief-composition-v0.9",
+                                "brief-composition-v0.11",
+                                SELECTED_WRITING_PROMPT,
+                                QUOTED_WRITING_PROMPT,
+                            }
                             else ""
                         )
                         + (
                             QUALIFIED_FIDELITY_GUIDANCE
-                            if compose_prompt == "brief-composition-v0.11"
+                            if compose_prompt
+                            in {
+                                "brief-composition-v0.11",
+                                SELECTED_WRITING_PROMPT,
+                                QUOTED_WRITING_PROMPT,
+                            }
                             else ""
                         )
                         + (
@@ -552,6 +771,16 @@ Objections may cite exact qualification_ref identifiers as well as original evid
                             if "mechanical_coverage" in selection_payload
                             else ""
                         )
+                        + (
+                            READER_GUIDANCE
+                            + (
+                                READER_FIDELITY_GUIDANCE_V02
+                                if self.reader_composition_version in {"v0.2", "v0.3"}
+                                else READER_FIDELITY_GUIDANCE
+                            )
+                            if reader_enabled
+                            else ""
+                        )
                         + world_guidance
                         + (
                             " Selection coverage is independently reviewed authority to represent "
@@ -563,27 +792,66 @@ Objections may cite exact qualification_ref identifiers as well as original evid
                             else ""
                         ),
                         input_json=json.dumps(
-                            {"rendering_package": package, "brief": content.model_dump(mode="json")}
+                            {
+                                "rendering_package": package,
+                                "brief": content.model_dump(mode="json"),
+                                **(
+                                    {"quotations": [q.model_dump(mode="json") for q in quotations]}
+                                    if compose_prompt == QUOTED_WRITING_PROMPT
+                                    else {}
+                                ),
+                            }
                             if package is not None
                             else {
                                 **selection_payload,
+                                **advisory,
                                 "approved_research": input.model_dump(mode="json"),
                                 "brief": content.model_dump(mode="json"),
+                                **(
+                                    {
+                                        "qualification_renderings": [
+                                            r.model_dump(mode="json")
+                                            for r in qualification_renderings
+                                        ]
+                                    }
+                                    if render_qualifications
+                                    else {}
+                                ),
                             }
                         ),
-                        prompt_version=fidelity_version,
-                        output_schema_version=fidelity_version,
+                        prompt_version=fidelity_version
+                        + quote_free_suffix
+                        + ("-pdf-evidence-v0.1" if pdf_guidance(input) else ""),
+                        output_schema_version=fidelity_version + quote_free_suffix,
                         max_output_tokens=min(2500, self.max_output_tokens),
                     ),
-                    FidelityResponse,
+                    QuotedFidelityResponse if quote_response else FidelityResponse,
                 )
-                output = FidelityResponse.model_validate(evaluated.output)
-                validate_fidelity_references(input, output, selection)
+                if quote_response:
+                    quoted_review = QuotedFidelityResponse.model_validate(evaluated.output)
+                    quotation_judgments = quoted_review.quotation_judgments
+                    output = FidelityResponse.model_validate(
+                        quoted_review.model_dump(exclude={"quotation_judgments"})
+                    )
+                else:
+                    output = FidelityResponse.model_validate(evaluated.output)
+                validate_fidelity_references(
+                    input, output, selection, qualification_rendering=render_qualifications
+                )
                 review = BriefFidelityReview(
                     **output.model_dump(),
                     review_ref=f"{operation_ref}:fidelity:{revision}",
                     version=fidelity_version,
-                    input_fingerprint=fidelity_fingerprint(input, content, selection),
+                    input_fingerprint=fidelity_fingerprint(
+                        input,
+                        content,
+                        selection,
+                        presentation_binding_fingerprint=binding,
+                        quotations=quotations,
+                        qualification_renderings=qualification_renderings
+                        if render_qualifications
+                        else None,
+                    ),
                     reviewed_at=now(),
                     provider=evaluated.provider,
                     model=evaluated.model,
@@ -594,6 +862,9 @@ Objections may cite exact qualification_ref identifiers as well as original evid
                     reason = "Independent fidelity review withheld this composition."
                     feedback = [item.message for item in review.objections] or [review.summary]
                 else:
+                    validate_quotation_judgments(
+                        quotations, quotation_judgments, input.observations
+                    )
                     rights_objection = rights_feedback(content, restricted_source_passages)
                     if rights_objection:
                         reason = rights_objection
@@ -629,6 +900,9 @@ Objections may cite exact qualification_ref identifiers as well as original evid
             attempts.append(
                 CompositionAttempt(
                     attempt=revision,
+                    qualification_renderings=qualification_renderings,
+                    quotations=quotations,
+                    quotation_judgments=quotation_judgments,
                     operation_ref=ref,
                     provider=provider,
                     model=model,
@@ -651,7 +925,13 @@ Objections may cite exact qualification_ref identifiers as well as original evid
             # Full-evidence objections are private to review, not a backchannel into
             # selected-only Composer context. Reassessment requires a new admission.
             if reason is None or (
-                compose_prompt in {"brief-composition-v0.9", "brief-composition-v0.11"}
+                compose_prompt
+                in {
+                    "brief-composition-v0.9",
+                    "brief-composition-v0.11",
+                    SELECTED_WRITING_PROMPT,
+                    QUOTED_WRITING_PROMPT,
+                }
                 and review is not None
                 and rights_objection is None
             ):
@@ -662,7 +942,10 @@ Objections may cite exact qualification_ref identifiers as well as original evid
             schema_version=schema_version,
             prompt_version=compose_prompt,
             fidelity_version=fidelity_version,
-            input_fingerprint=composition_fingerprint(input, selection),
+            presentation_binding_fingerprint=binding,
+            input_fingerprint=composition_fingerprint(
+                input, selection, presentation_binding_fingerprint=binding
+            ),
             attempts=tuple(attempts),
             disposition="PUBLISHED" if attempts[-1].withholding_reason is None else "WITHHELD",
         )
@@ -680,6 +963,7 @@ Objections may cite exact qualification_ref identifiers as well as original evid
             raise ValueError("semantic rendering package exceeds bound")
         assessments = {a.assessment_ref: a for a in input.assessments}
         context = {
+            **pdf_source_context(input, selection),
             "package_fingerprint": package["package_fingerprint"],
             "reviewed_communication_meaning": rendering_meaning(meaning),
             "publication_sources": package["publication_sources"],
@@ -703,9 +987,10 @@ Objections may cite exact qualification_ref identifiers as well as original evid
             response = await self.composition_model.generate(
                 ModelRequest(
                     operation_ref=ref,
-                    instructions=MEANING_RENDERING_INSTRUCTIONS,
+                    instructions=MEANING_RENDERING_INSTRUCTIONS + pdf_guidance(input, selection),
                     input_json=json.dumps(context),
-                    prompt_version="brief-composition-v0.10",
+                    prompt_version="brief-composition-v0.10"
+                    + ("-pdf-evidence-v0.1" if pdf_guidance(input, selection) else ""),
                     output_schema_version="brief-rendering-response-v0.1",
                     max_output_tokens=self.max_output_tokens,
                 ),
@@ -733,14 +1018,15 @@ Objections may cite exact qualification_ref identifiers as well as original evid
                 evaluated = await self.fidelity_model.generate(
                     ModelRequest(
                         operation_ref=operation_ref + ":fidelity:0",
-                        instructions=MEANING_FIDELITY_INSTRUCTIONS,
+                        instructions=MEANING_FIDELITY_INSTRUCTIONS + pdf_guidance(input),
                         input_json=json.dumps(
                             {
                                 "rendering_package": package,
                                 "content": content.model_dump(mode="json"),
                             }
                         ),
-                        prompt_version="brief-fidelity-v0.12",
+                        prompt_version="brief-fidelity-v0.12"
+                        + ("-pdf-evidence-v0.1" if pdf_guidance(input) else ""),
                         output_schema_version="brief-fidelity-v0.12",
                         max_output_tokens=min(3500, self.max_output_tokens),
                     ),

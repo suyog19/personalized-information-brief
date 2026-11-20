@@ -1,4 +1,5 @@
 import json
+from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Any, TypeVar
 
 from pydantic import BaseModel, ValidationError
@@ -18,13 +19,14 @@ from pib.agents.intent_formation.models import (
     ReviewStatus,
     SemanticAction,
     StopDecision,
+    ValidationFinding,
     WorkingIntent,
 )
 from pib.agents.intent_formation.prompt_assets import (
     AGENT_VERSION,
-    PROMPT_VERSION,
     SCHEMA_VERSION,
     load_prompt,
+    supported_versions,
 )
 from pib.agents.intent_formation.semantic_models import FormationResponse
 from pib.core.errors import ControlError, ErrorCategory, PortError
@@ -41,6 +43,14 @@ if TYPE_CHECKING:
     from pib.specialization.consumption import SpecializationSession
 
 Output = TypeVar("Output", bound=BaseModel)
+
+
+class RepresentationError(PortError):
+    def __init__(
+        self, error: ControlError, finding: ValidationFinding, working: WorkingIntent
+    ) -> None:
+        super().__init__(error)
+        self.finding, self.working = finding, working
 
 
 def _support_refs(value: BaseModel) -> set[str]:
@@ -80,10 +90,14 @@ class IntentFormationAgent:
         personalization: PersonalizationPort | None = None,
         personalization_task_ref: str | None = None,
         specialization: "SpecializationSession | None" = None,
+        progress: Callable[[WorkingIntent, FidelityReview | None], Awaitable[None]] | None = None,
+        candidate_check: Callable[[WorkingIntent], Awaitable[None]] | None = None,
     ) -> None:
         if max_cycles < 1 or max_output_tokens < 1:
             raise ValueError("positive Agent operation limits required")
         self._model = model
+        self._progress = progress
+        self._candidate_check = candidate_check
         self._specialization = specialization
         self._memory = memory
         self._telemetry = telemetry
@@ -97,10 +111,8 @@ class IntentFormationAgent:
     async def step(self, input: IntentFormationInput) -> AgentStep:
         # Revalidate, including nested values, at semantic ingress.
         input = IntentFormationInput.model_validate_json(input.model_dump_json())
-        if (
-            input.versions.agent_definition != AGENT_VERSION
-            or input.versions.prompt != PROMPT_VERSION
-            or input.versions.schema_version != SCHEMA_VERSION
+        if not supported_versions(
+            input.versions.agent_definition, input.versions.prompt, input.versions.schema_version
         ):
             raise PortError(
                 ControlError(
@@ -179,9 +191,31 @@ class IntentFormationAgent:
             )
 
         def invalid(code: str) -> PortError:
-            return PortError(
-                ControlError(category=ErrorCategory.INVALID_STRUCTURED_OUTPUT, code=code)
-            )
+            error = ControlError(category=ErrorCategory.INVALID_STRUCTURED_OUTPUT, code=code)
+            reasons = {
+                "agent_schema_validation": "SCHEMA_INVALID",
+                "unknown_evidence_reference": "UNKNOWN_SUPPORT_REFERENCE",
+                "working_revision_mismatch": "REVISION_MISMATCH",
+                "fidelity_revision_mismatch": "REVISION_MISMATCH",
+                "proposal_validation": "SCHEMA_INVALID",
+            }
+            if input.versions.agent_definition == AGENT_VERSION and code in reasons:
+                # These are local checks AFTER a durable, returned model operation.
+                # Adapter failures/unknown charges never gain this repair permission.
+                return RepresentationError(
+                    error,
+                    ValidationFinding.model_validate(
+                        {
+                            "field_path": "candidate",
+                            "reason": reasons[code],
+                            "candidate_revision": working.revision,
+                            "support_refs": sorted(known_refs)[:64],
+                            "source_classes": [],
+                        }
+                    ),
+                    working,
+                )
+            return PortError(error)
 
         def omit_advisory_after_rejection(error: PortError) -> bool:
             nonlocal advisory, working, review
@@ -301,6 +335,10 @@ class IntentFormationAgent:
                 ),
                 "previous_review": review.model_dump(mode="json") if review else None,
             }
+            if input.validation_feedback:
+                payload["validation_feedback"] = [
+                    item.model_dump(mode="json") for item in input.validation_feedback
+                ]
             if advisory is not None:
                 payload["advisory_personalization"] = advisory.model_payload()
 
@@ -310,7 +348,9 @@ class IntentFormationAgent:
                 call_payload: dict[str, Any],
                 operation_ref: str,
             ) -> Output:
-                instructions = load_prompt("formation" if operation == "formation" else "fidelity")
+                instructions = load_prompt(
+                    "formation" if operation == "formation" else "fidelity", input.versions.prompt
+                )
                 await validate_advisory()
                 scoped_model = (
                     self._specialization.model(
@@ -329,7 +369,7 @@ class IntentFormationAgent:
                         operation_ref=operation_ref,
                         instructions=instructions,
                         input_json=json.dumps(call_payload, ensure_ascii=False),
-                        prompt_version=f"{operation}-{PROMPT_VERSION}",
+                        prompt_version=f"{operation}-{input.versions.prompt}",
                         output_schema_version=SCHEMA_VERSION,
                         max_output_tokens=self._max_output_tokens,
                     ),
@@ -355,6 +395,8 @@ class IntentFormationAgent:
             operation_prefix = (
                 f"{input.agent_run_id}:{input.latest_user_input.evidence_ref}:{cycle}"
             )
+            if input.repair_round:
+                operation_prefix += f":repair:{input.repair_round}"
             if advisory is not None:
                 # Bind durable operation identity to this authorized consumption snapshot.
                 # A changed snapshot must never replay an older personalized result.
@@ -372,6 +414,8 @@ class IntentFormationAgent:
             if formed.working_intent.revision != working.revision + 1:
                 raise invalid("working_revision_mismatch")
             working = formed.working_intent
+            if self._progress is not None:
+                await self._progress(working, None)
             event("input_understood", working.revision)
             if working.unresolved_items:
                 event("uncertainty_detected", working.revision)
@@ -398,6 +442,8 @@ class IntentFormationAgent:
                 return AgentStep(working_intent=working, decision=decision)
             if decision.action != SemanticAction.REVIEW_FIDELITY:
                 continue
+            if self._candidate_check is not None:
+                await self._candidate_check(working)
             if review is not None and review.status == ReviewStatus.CLARIFY:
                 raise invalid("review_clarify_not_addressed")
             # Candidate history is observable comparison data, not new user authority.
@@ -414,6 +460,8 @@ class IntentFormationAgent:
                 raise
             if review.reviewed_revision != working.revision:
                 raise invalid("fidelity_revision_mismatch")
+            if self._progress is not None:
+                await self._progress(working, review)
             event(f"fidelity_review_{review.status.value.lower()}", working.revision)
             if review.status != ReviewStatus.PASS:
                 continue

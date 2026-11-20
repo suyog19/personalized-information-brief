@@ -1,0 +1,403 @@
+{
+  "version": "capstone-demo-users-v1",
+  "users": [
+    {
+      "id": "user1",
+      "email": "user1@demo.test",
+      "persona": "Curious computer science student",
+      "area": "AI-Assisted Software Engineering",
+      "level": "Beginner",
+      "personalization_enabled": true,
+      "learning_enabled": false,
+      "statements": [
+        {
+          "id": "user1-s1",
+          "kind": "background",
+          "prose": "I'm a second-year computer science student exploring how AI tools fit into software development.",
+          "applicability": "AI-Assisted Software Engineering"
+        },
+        {
+          "id": "user1-s2",
+          "kind": "existing_knowledge",
+          "prose": "I can write small Python and Java programs and use Git for simple projects, but I have little experience with automated testing or large codebases.",
+          "applicability": "AI-Assisted Software Engineering"
+        },
+        {
+          "id": "user1-s3",
+          "kind": "interests",
+          "prose": "I'm interested in learning what AI coding assistants can do and trying them on small programming projects.",
+          "applicability": "AI-Assisted Software Engineering"
+        },
+        {
+          "id": "user1-s4",
+          "kind": "priorities",
+          "prose": "When trying a coding tool, I want to understand basic benefits, limitations, and ways to check its output.",
+          "applicability": "AI-Assisted Software Engineering"
+        },
+        {
+          "id": "user1-s5",
+          "kind": "presentation_preferences",
+          "prose": "I prefer plain-language explanations, definitions of new terms, and small examples before advanced technical details.",
+          "applicability": "AI-Assisted Software Engineering"
+        }
+      ]
+    },
+    {
+      "id": "user2",
+      "email": "user2@demo.test",
+      "persona": "Practicing software engineer",
+      "area": "AI-Assisted Software Engineering",
+      "level": "Practitioner",
+      "personalization_enabled": true,
+      "learning_enabled": false,
+      "statements": [
+        {
+          "id": "user2-s1",
+          "kind": "background",
+          "prose": "I'm a backend software engineer with about six years of professional development experience.",
+          "applicability": "AI-Assisted Software Engineering"
+        },
+        {
+          "id": "user2-s2",
+          "kind": "existing_knowledge",
+          "prose": "I'm comfortable with API development, automated testing, CI/CD pipelines, code reviews, and basic use of AI coding assistants.",
+          "applicability": "AI-Assisted Software Engineering"
+        },
+        {
+          "id": "user2-s3",
+          "kind": "interests",
+          "prose": "I'm especially interested in AI-assisted test generation for backend APIs and how generated tests fit into our existing review and CI workflows.",
+          "applicability": "AI-Assisted Software Engineering"
+        },
+        {
+          "id": "user2-s4",
+          "kind": "priorities",
+          "prose": "I care about measurable productivity, maintainability, security, and the effort needed to verify AI-generated changes.",
+          "applicability": "AI-Assisted Software Engineering"
+        },
+        {
+          "id": "user2-s5",
+          "kind": "presentation_preferences",
+          "prose": "I prefer concrete implementation examples, meaningful engineering trade-offs, and concise technical explanations.",
+          "applicability": "AI-Assisted Software Engineering"
+        }
+      ]
+    },
+    {
+      "id": "user3",
+      "email": "user3@demo.test",
+      "persona": "AI software engineering research scholar",
+      "area": "AI-Assisted Software Engineering",
+      "level": "Specialist",
+      "personalization_enabled": true,
+      "learning_enabled": false,
+      "statements": [
+        {
+          "id": "user3-s1",
+          "kind": "background",
+          "prose": "I'm a research scholar studying the reliability and evaluation of AI-assisted software engineering.",
+          "applicability": "AI-Assisted Software Engineering"
+        },
+        {
+          "id": "user3-s2",
+          "kind": "existing_knowledge",
+          "prose": "I'm familiar with empirical evaluation of language-model coding agents, benchmark design, and experimental controls; I have introductory knowledge of formal software verification.",
+          "applicability": "AI-Assisted Software Engineering"
+        },
+        {
+          "id": "user3-s3",
+          "kind": "interests",
+          "prose": "I'm especially interested in reproducible studies of coding-agent correctness, benchmark validity, and conflicting research results.",
+          "applicability": "AI-Assisted Software Engineering"
+        },
+        {
+          "id": "user3-s4",
+          "kind": "priorities",
+          "prose": "I care about experimental controls, measurement validity, failure modes, and whether evidence supports a claimed improvement.",
+          "applicability": "AI-Assisted Software Engineering"
+        },
+        {
+          "id": "user3-s5",
+          "kind": "presentation_preferences",
+          "prose": "I prefer primary research, methodological details, quantified results, caveats, and explicit uncertainty.",
+          "applicability": "AI-Assisted Software Engineering"
+        }
+      ]
+    },
+    {
+      "id": "user4",
+      "email": "user4@demo.test",
+      "persona": "Python enthusiast",
+      "area": "Programming Languages & Runtime Evolution",
+      "level": "Beginner",
+      "personalization_enabled": true,
+      "learning_enabled": false,
+      "statements": [
+        {
+          "id": "user4-s1",
+          "kind": "background",
+          "prose": "I'm a self-taught Python enthusiast who mainly writes small automation scripts.",
+          "applicability": "Programming Languages & Runtime Evolution"
+        },
+        {
+          "id": "user4-s2",
+          "kind": "existing_knowledge",
+          "prose": "I understand Python functions, classes, and common libraries, but I have not studied the GIL or concurrency internals in depth.",
+          "applicability": "Programming Languages & Runtime Evolution"
+        },
+        {
+          "id": "user4-s3",
+          "kind": "interests",
+          "prose": "I'm curious about new Python versions, free-threading, and practical ways to learn concurrency.",
+          "applicability": "Programming Languages & Runtime Evolution"
+        },
+        {
+          "id": "user4-s4",
+          "kind": "priorities",
+          "prose": "I want to understand whether Python runtime changes affect my automation scripts and which concurrency concepts would help me understand those changes.",
+          "applicability": "Programming Languages & Runtime Evolution"
+        },
+        {
+          "id": "user4-s5",
+          "kind": "presentation_preferences",
+          "prose": "I prefer intuitive explanations, simple code examples, comparisons, and definitions of runtime terminology.",
+          "applicability": "Programming Languages & Runtime Evolution"
+        }
+      ]
+    },
+    {
+      "id": "user5",
+      "email": "user5@demo.test",
+      "persona": "Experienced backend engineer",
+      "area": "Programming Languages & Runtime Evolution",
+      "level": "Practitioner",
+      "personalization_enabled": true,
+      "learning_enabled": false,
+      "statements": [
+        {
+          "id": "user5-s1",
+          "kind": "background",
+          "prose": "I'm a backend engineer maintaining Python HTTP APIs with mainly I/O-bound work and some CPU-heavy background jobs.",
+          "applicability": "Programming Languages & Runtime Evolution"
+        },
+        {
+          "id": "user5-s2",
+          "kind": "existing_knowledge",
+          "prose": "I work with asyncio, multiprocessing, deployment pipelines, profiling, and operational performance troubleshooting.",
+          "applicability": "Programming Languages & Runtime Evolution"
+        },
+        {
+          "id": "user5-s3",
+          "kind": "interests",
+          "prose": "I'm following Python free-threading, third-party library compatibility, concurrency behavior, and runtime performance.",
+          "applicability": "Programming Languages & Runtime Evolution"
+        },
+        {
+          "id": "user5-s4",
+          "kind": "priorities",
+          "prose": "I care about migration effort, production risk, realistic throughput measurements, and compatibility with our dependencies.",
+          "applicability": "Programming Languages & Runtime Evolution"
+        },
+        {
+          "id": "user5-s5",
+          "kind": "presentation_preferences",
+          "prose": "I prefer workload-specific benchmarks, compatibility caveats, practical migration guidance, and clearly stated trade-offs.",
+          "applicability": "Programming Languages & Runtime Evolution"
+        }
+      ]
+    },
+    {
+      "id": "user6",
+      "email": "user6@demo.test",
+      "persona": "Programming languages researcher",
+      "area": "Programming Languages & Runtime Evolution",
+      "level": "Specialist",
+      "personalization_enabled": true,
+      "learning_enabled": false,
+      "statements": [
+        {
+          "id": "user6-s1",
+          "kind": "background",
+          "prose": "I'm a research scholar focused on programming-language runtimes and concurrency models.",
+          "applicability": "Programming Languages & Runtime Evolution"
+        },
+        {
+          "id": "user6-s2",
+          "kind": "existing_knowledge",
+          "prose": "I'm familiar with runtime architecture, memory models, synchronization, parallelism, and performance experiment design.",
+          "applicability": "Programming Languages & Runtime Evolution"
+        },
+        {
+          "id": "user6-s3",
+          "kind": "interests",
+          "prose": "I'm interested in free-threading implementation decisions, synchronization costs, and comparisons between concurrency models.",
+          "applicability": "Programming Languages & Runtime Evolution"
+        },
+        {
+          "id": "user6-s4",
+          "kind": "priorities",
+          "prose": "I care about reproducible evidence, design assumptions, performance methodology, limitations, and open technical questions.",
+          "applicability": "Programming Languages & Runtime Evolution"
+        },
+        {
+          "id": "user6-s5",
+          "kind": "presentation_preferences",
+          "prose": "I prefer original design documents, technical measurements with methodology, precise terminology, and unresolved issues.",
+          "applicability": "Programming Languages & Runtime Evolution"
+        }
+      ]
+    },
+    {
+      "id": "user7",
+      "email": "user7@demo.test",
+      "persona": "Casual India cricket fan",
+      "area": "International Cricket",
+      "level": "Beginner",
+      "personalization_enabled": true,
+      "learning_enabled": false,
+      "statements": [
+        {
+          "id": "user7-s1",
+          "kind": "background",
+          "prose": "I've recently started following international cricket, especially India's men's and women's teams.",
+          "applicability": "International Cricket"
+        },
+        {
+          "id": "user7-s2",
+          "kind": "existing_knowledge",
+          "prose": "I understand runs, wickets, and overs, but I'm still learning tournament formats and less common cricket statistics.",
+          "applicability": "International Cricket"
+        },
+        {
+          "id": "user7-s3",
+          "kind": "interests",
+          "prose": "I want to follow important India matches, major tournaments, and notable player performances.",
+          "applicability": "International Cricket"
+        },
+        {
+          "id": "user7-s4",
+          "kind": "priorities",
+          "prose": "I care about the significance of a match result or development, not every ball-by-ball detail.",
+          "applicability": "International Cricket"
+        },
+        {
+          "id": "user7-s5",
+          "kind": "presentation_preferences",
+          "prose": "I prefer short, accessible summaries that explain unfamiliar rules and put results in context.",
+          "applicability": "International Cricket"
+        }
+      ]
+    },
+    {
+      "id": "user8",
+      "email": "user8@demo.test",
+      "persona": "Knowledgeable cricket enthusiast",
+      "area": "International Cricket",
+      "level": "Practitioner",
+      "personalization_enabled": true,
+      "learning_enabled": false,
+      "statements": [
+        {
+          "id": "user8-s1",
+          "kind": "background",
+          "prose": "I follow international cricket regularly and watch Test, ODI, and T20 matches.",
+          "applicability": "International Cricket"
+        },
+        {
+          "id": "user8-s2",
+          "kind": "existing_knowledge",
+          "prose": "I understand major tournaments, team roles, playing conditions, and common batting and bowling statistics.",
+          "applicability": "International Cricket"
+        },
+        {
+          "id": "user8-s3",
+          "kind": "interests",
+          "prose": "I'm particularly interested in India team selection, player form, match tactics, and tournament developments.",
+          "applicability": "International Cricket"
+        },
+        {
+          "id": "user8-s4",
+          "kind": "priorities",
+          "prose": "I care most about how team selection and tactical decisions affect India's performance in Tests, ODIs, and T20s.",
+          "applicability": "International Cricket"
+        },
+        {
+          "id": "user8-s5",
+          "kind": "presentation_preferences",
+          "prose": "I prefer match context, relevant statistics, format-specific comparisons, and a distinction between confirmed news and opinion.",
+          "applicability": "International Cricket"
+        }
+      ]
+    },
+    {
+      "id": "user9",
+      "email": "user9@demo.test",
+      "persona": "Cricket statistics analyst",
+      "area": "International Cricket",
+      "level": "Specialist",
+      "personalization_enabled": true,
+      "learning_enabled": false,
+      "statements": [
+        {
+          "id": "user9-s1",
+          "kind": "background",
+          "prose": "I'm an independent analyst who studies international cricket performance using statistical methods.",
+          "applicability": "International Cricket"
+        },
+        {
+          "id": "user9-s2",
+          "kind": "existing_knowledge",
+          "prose": "I'm comfortable with cricket performance metrics, statistical inference, sample sizes, historical comparisons, and confounding factors.",
+          "applicability": "International Cricket"
+        },
+        {
+          "id": "user9-s3",
+          "kind": "interests",
+          "prose": "I investigate player consistency, opposition strength, venue effects, and performance differences across formats.",
+          "applicability": "International Cricket"
+        },
+        {
+          "id": "user9-s4",
+          "kind": "priorities",
+          "prose": "I care about data provenance, sensible comparison groups, uncertainty, and whether a statistical claim is justified.",
+          "applicability": "International Cricket"
+        },
+        {
+          "id": "user9-s5",
+          "kind": "presentation_preferences",
+          "prose": "I prefer sourced numerical evidence, explicit sample sizes, methodological notes, and reproducible comparisons.",
+          "applicability": "International Cricket"
+        }
+      ]
+    },
+    {
+      "id": "user10",
+      "email": "user10@demo.test",
+      "persona": "Neutral control",
+      "area": "Cross-area control",
+      "level": "Control",
+      "personalization_enabled": false,
+      "learning_enabled": false,
+      "statements": []
+    }
+  ],
+  "experiments": {
+    "matched_pair": {
+      "baseline": "user2",
+      "aliases": [
+        "user2-off@demo.test",
+        "user2-on@demo.test"
+      ],
+      "difference": "personalization_enabled only; separate initially empty owners; identical knowledge, intent, release, history, model, prompt, schema and flags required"
+    },
+    "interest_variant": {
+      "baseline": "user2",
+      "alias": "user2-maintenance@demo.test",
+      "statement_id": "user2-s3",
+      "prose": "I'm especially interested in AI-assisted repository maintenance and dependency updates.",
+      "controls": "personalization ON; learning OFF; other statements unchanged"
+    },
+    "feedback": "New feedback preference absent from baseline. Epic #190 must prove reviewed committed learning.",
+    "counterevidence": "Expected answers and benefit rubrics stay outside agent-visible knowledge; source preferences cannot exclude adverse evidence."
+  }
+}

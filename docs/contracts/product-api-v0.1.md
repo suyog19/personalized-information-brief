@@ -60,7 +60,17 @@ Those are server-side concerns.
 
 ## 3. Authentication and identity
 
-All protected operations require authentication through the existing shared platform IAM.
+All protected operations require authentication through the existing shared platform IAM,
+except the explicit owner-approved localhost Academic Demo Mode (#184). Its dedicated
+developer entrypoint reuses LocalIdentity: `POST /auth/local/login` accepts only
+`{"emailId":"user@example.test"}` and returns the existing random, expiring in-memory
+bearer. `/me` returns the installation-scoped Principal projection with USER and ADMIN;
+logout revokes that bearer. No OTP/account verification or Platform/AWS call occurs.
+The browser still cannot supply a trusted Principal or owner. All ordinary ownership,
+tenant, consent, evidence and publication checks below remain unchanged. This mode
+permits impersonation and global Admin access; it is excluded from public DEV and
+production. Existing persona/Platform contracts are unchanged. See the
+[approved design and defaults](../architecture/academic-demo-mode-v0.1.md).
 
 The browser must never supply trusted identity fields such as:
 
@@ -554,3 +564,73 @@ The browser contract exposes:
 The application/backend owns:
 
 > **how that meaning is interpreted, versioned, executed, authorized, persisted and recovered**
+## Increment A browser consumer (5 November 2026)
+
+The independent consumer uses the existing create/list/read/respond routes and
+Platform IAM without changing this contract. Its clarification projection includes
+the existing `question.id`, `multiple`, `allow_text` and `allow_skip` fields; answers
+carry `question_id` plus exactly the selected option(s), explicit text or permitted
+skip. Create has no browser-supplied idempotency key. An uncertain acknowledgement
+must not cause an automatic repeated POST; check owned saved resources and resume
+the exact acknowledged resource instead. [Implementation/topology limits](../implementation/consumer-increment-a.md).
+
+## Independent consumer Research/Brief adapter (5 November 2026)
+
+The consumer now uses the existing per-tracking Research and published-Brief
+routes. Saved-resource ETag is carried unchanged in research start/rerun If-Match;
+reruns bind the backend-approved predecessor. Cancel addresses the current run.
+Brief history uses the existing `before` cursor, and exact publication reads remain
+the sole source of displayed final content. No API or authority contract changes.
+[Route mapping and live acceptance status](../implementation/consumer-research-brief.md).
+
+## Academic Demo source selection
+
+For Academic Demo source selection, `GET …/research` also returns
+`on_demand_run_id`, the latest manual Research launch for the current saved
+intent version, or `null` before the first manual launch. Send this value as
+`previous_run` for a source-selected Research start. The `run` field can show a
+scheduled investigation. Only manual launches advance the manual predecessor.
+The start validates the predecessor and its terminal status under the tracking lock.
+
+# Consumer browser transport
+
+The optional same-origin `/browser` adapter maps the consumer tracking routes to
+this API, injecting the existing Platform IAM bearer from a Secure/HttpOnly host
+cookie server-side. Existing explicit-bearer API routes remain unchanged and do
+not authenticate cookies. `/browser/me` and OTP verification return only user
+and absolute session expiry, never bearer credentials. Every browser POST
+requires the configured trusted HTTPS Origin and JSON. See the
+[Issue #143 contract and acceptance gates](../implementation/issue-143-persistent-browser-session.md).
+## DEV Admin execution discovery amendment (8 November 2026)
+
+`GET /api/v1/admin/llm-traces` requires the existing authenticated ADMIN role in
+the DEV-enabled composition. Optional `user` is the exact Platform userId resolved
+using the authenticated tenant and existing owner fingerprint. Blank means all
+eligible owners in that exact tenant. Optional `q` searches retained diagnostic
+titles and tracking references server-side as literal, case-insensitive substrings.
+`tracking` and `run` retain exact-record selection; `tracking=unbound` selects
+unbound executions. Inputs other than `after` are bounded to 240 characters.
+
+`view=needs` or `view=journeys` returns bounded `cards` with `ref`, `user_id`,
+`owner_scope`, retained `title`, `attempted_at`, `time_basis` and journey count.
+Cards use descending recorded attempt-start time, then owner/reference ascending;
+missing starts fall back to first REQUEST then first recorded lifecycle event.
+`after` is an opaque view/filter-bound keyset cursor. At most 100 cards are returned.
+Default `view=events` retains chronological `items`, at most 100 events per page.
+All views retain full-filter totals, capture gaps and separate financial receipts;
+discovery does not imply complete payload capture. Unknown users/searches return
+empty results; invalid identifiers/cursors return INVALID_REQUEST without fallback.
+
+For tracking selection without a user, `ambiguous_owner` reports whether the full
+selected set spans multiple owners, even if the current event page contains only
+one. The Explorer refuses an ambiguous ownerless deep link rather than infer a
+title/journey/original. Its `record_user` URL field is a selected record's Platform
+userId, separate from global filters; it is translated to the existing API `user`
+field and is not an additional server query parameter or authorization principal.
+
+`GET /api/v1/admin/llm-traces/artifacts/{event_id}` authorizes the same exact tenant,
+then checks and locks the record owner's existing retention/erasure/consent/rights/
+restore state. The actual Admin is audited; selecting a user never impersonates
+that user. All reads remain private/no-store. USER endpoints are unchanged.
+The [v0.3 read authority contract](dev-llm-execution-explorer-v0.3.md) governs this
+narrow diagnostic amendment. No new role, IAM grant, migration or directory exists.
