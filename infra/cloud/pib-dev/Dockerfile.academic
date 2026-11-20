@@ -1,0 +1,21 @@
+FROM node:24-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9 AS classic
+WORKDIR /build
+COPY web/package*.json ./
+RUN npm ci
+COPY web/ ./
+ARG SIMULATED=1
+RUN VITE_PIB_LOCAL_AUTH=1 VITE_PIB_ACADEMIC_DEMO=1 VITE_PIB_ACADEMIC_CLOUD=1 VITE_PIB_SIMULATED="$SIMULATED" npm run build
+
+FROM node:24-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9 AS demo
+WORKDIR /build
+COPY demo-ui/package*.json ./
+RUN npm ci
+COPY demo-ui/ ./
+ARG ACADEMIC_ORIGIN
+RUN VITE_DEMO_UI_LEGACY_URL="$ACADEMIC_ORIGIN" VITE_PIB_ACADEMIC_CLOUD=1 npm run build -- --base=/demo/
+
+FROM caddy:2.11.7-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5
+COPY --from=classic /build/dist/ /srv/classic/
+COPY --from=demo /build/dist/ /srv/demo/
+COPY infra/cloud/pib-dev/Caddyfile.academic /etc/caddy/Caddyfile
+HEALTHCHECK --interval=15s --timeout=3s CMD wget -q -O /dev/null --header="Host: $ACADEMIC_HOST" http://127.0.0.1:8080/

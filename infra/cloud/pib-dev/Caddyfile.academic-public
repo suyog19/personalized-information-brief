@@ -1,0 +1,10 @@
+import /etc/caddy/Caddyfile.platform
+
+{$ACADEMIC_HOST} {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+	reverse_proxy pib-academic-web:8080
+}

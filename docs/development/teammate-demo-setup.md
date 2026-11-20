@@ -131,6 +131,8 @@ Sign in with an email. In **Administration → LLM Providers**, store your own f
 OpenAI key. The initial programme uses `gpt-6-sol` and the repository tariff.
 There is no OTP. Email ownership is unverified and every email has Admin access:
 use only localhost and throwaway data. Do not expose this installation via a tunnel.
+The [Academic Cloud Demo candidate](../deployment/pib-dev-academic-cloud-demo.md)
+uses a dedicated operator-managed pib-dev installation and its own rollout approval.
 
 Setup and key storage make no provider calls. A missing key does not prevent
 installation; the readiness summary explicitly says it is required. A stored key

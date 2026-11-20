@@ -1,3 +1,5 @@
+**Academic Cloud Demo candidate:** An isolated pib-dev deployment option serves both existing demo UIs over HTTPS while retaining the Platform site. [Environment assessment and rollout](docs/deployment/pib-dev-academic-cloud-demo.md)
+
 **Academic Demo 15-minute monitoring candidate:** New localhost demo schedules support 15-minute intervals and can start automatically once the monitoring plan is accepted. [Cadence and recovery](docs/contracts/recurring-fulfilment-v0.1.md#academic-demo-15-minute-cadence)
 
 **Academic Demo manual Research fix candidate:** Source-selected starts in both UIs use the latest manual run as their predecessor. A monitoring assessment or scheduled investigation can no longer cause a false start conflict. [Product API contract](docs/contracts/product-api-v0.1.md#academic-demo-source-selection)

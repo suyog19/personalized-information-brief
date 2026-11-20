@@ -4,7 +4,7 @@ import type { Answer, BriefHeader, ResearchAvailability, ResearchView, Tracking 
 import { ApiError } from '../api'
 import { active, disposition, DISPOSITION_TEXT } from '../analysis/run-view-model'
 import { when } from '../analysis/formatters'
-import { describeError, useAuth, useLoad } from '../hooks'
+import { describeError, routeHref, useAuth, useLoad } from '../hooks'
 import { Badge, Callout, DispositionBadge, ErrorBox, Loading } from '../components/ui'
 import { BriefFeedback, BriefView } from '../components/BriefView'
 import { RunAnalysis } from './RunAnalysis'
@@ -199,13 +199,13 @@ export function RequestDetail({ id, tab, runParam, go }: { id: string; tab: Tab;
   const [runInput, setRunInput] = useState(selectedRun); const [focusRef, setFocusRef] = useState<string | null>(null)
 
   if (tracking.loading) return <Loading what="request" />
-  if (tracking.error || !t) return <><p><a href="/" onClick={e => { e.preventDefault(); go('/') }}>‹ My requests</a></p><ErrorBox message={tracking.error || 'This is no longer available.'} onRetry={tracking.reload} /></>
+  if (tracking.error || !t) return <><p><a href={routeHref('/')} onClick={e => { e.preventDefault(); go('/') }}>‹ My requests</a></p><ErrorBox message={tracking.error || 'This is no longer available.'} onRetry={tracking.reload} /></>
   if (t.state === 'working') return <section role="status"><h1>Working on it…</h1><p><span className="spinner" aria-hidden="true" /> You can leave this page open. It updates when ready.</p></section>
   if (t.state === 'needs_input' && t.question) return <>{actionError && <ErrorBox message={actionError} />}<Clarification key={t.question.id} tracking={t} busy={busy} onAnswer={a => void answer(a)} /></>
   if (t.state === 'error') return <section><h1>We couldn’t save this.</h1><p>Something went wrong. Please try again.</p><button onClick={() => go('/')}>Back to my requests</button></section>
 
   return <div>
-    <nav className="crumbs" aria-label="Breadcrumb"><a href="/" onClick={e => { e.preventDefault(); go('/') }}>My requests</a> / <span aria-current="page">{t.title}</span></nav>
+    <nav className="crumbs" aria-label="Breadcrumb"><a href={routeHref('/')} onClick={e => { e.preventDefault(); go('/') }}>My requests</a> / <span aria-current="page">{t.title}</span></nav>
     <header style={{ margin: '8px 0 0' }}>
       <h1>{t.title}</h1>
       <p style={{ margin: '4px 0' }}>{research.data && !latest && hasBriefs ? <Badge tone="neutral">Earlier published brief · no retained research run</Badge> : research.data ? <DispositionBadge value={disposition(latest)} /> : research.loading ? <Badge tone="neutral">Checking status…</Badge> : <Badge tone="neutral">Saved request</Badge>}

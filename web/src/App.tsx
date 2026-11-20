@@ -327,7 +327,7 @@ export function App() {
         navigateAdmin('/admin/providers')
       }}>Administration</button>}<button className="quiet" disabled={busy} onClick={() => void signOut()}>Sign out</button></nav>}</header>
     <main ref={heading} aria-busy={busy}>
-      {academicDemo ? <p role="status">Academic localhost demo: email ownership is not verified. Every user is an Admin; use throwaway data.</p> : localLogin && <p role="status">Local development only: simulated Admin/User identity.</p>}
+      {academicDemo ? <p role="status">{import.meta.env.VITE_PIB_ACADEMIC_CLOUD === '1' ? 'Academic cloud demo' : 'Academic localhost demo'}: email ownership is not verified. Every user is an Admin; use throwaway data.</p> : localLogin && <p role="status">Local development only: simulated Admin/User identity.</p>}
       {academicDemo && !simulatedProviders && <p role="status">Real providers selected. Add your own API key in Administration. Internal demo allowances do not fund your provider account.</p>}
       {localLogin && !academicDemo && !simulatedProviders && <p role="status">Live providers selected. Real execution requires Platform DEV IAM and separate financial authorization.</p>}
       {session && !adminOpen && executionIssue && <p role="status">{executionIssue}</p>}
