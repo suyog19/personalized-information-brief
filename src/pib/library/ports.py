@@ -1,0 +1,81 @@
+"""PII-owned Library capability ports; vendor runtimes stay behind adapters."""
+
+from typing import Any, Protocol
+
+from pib.identity.models import Principal
+from pib.library.models import Claim, Limits, Upload
+
+
+class PassageEmbedder(Protocol):
+    """Local, unpaid text embedding. Vectors are unit length."""
+
+    model: str
+    model_revision: str
+    dimensions: int
+
+    def embed_passages(self, texts: list[str]) -> list[list[float]]: ...
+
+    def embed_query(self, text: str) -> list[float]: ...
+
+
+class LibraryRepository(Protocol):
+    async def usage(self, principal: Principal) -> dict[str, int]: ...
+
+    async def list_documents(self, principal: Principal) -> list[dict[str, Any]]: ...
+
+    async def document(self, principal: Principal, document_id: str) -> dict[str, Any] | None: ...
+
+    async def create(
+        self,
+        principal: Principal,
+        document_id: str,
+        title: str,
+        upload: Upload,
+        limits: Limits,
+        collection_id: str | None = None,
+    ) -> None: ...
+
+    async def replace(
+        self, principal: Principal, document_id: str, upload: Upload, limits: Limits
+    ) -> bool: ...
+
+    async def rename(self, principal: Principal, document_id: str, title: str) -> bool: ...
+
+    async def delete(self, principal: Principal, document_id: str) -> bool: ...
+
+    async def collections(self, principal: Principal) -> list[dict[str, Any]]: ...
+
+    async def create_collection(
+        self, principal: Principal, collection_id: str, name: str, maximum: int
+    ) -> None: ...
+
+    async def rename_collection(
+        self, principal: Principal, collection_id: str, name: str
+    ) -> bool: ...
+
+    async def delete_collection(self, principal: Principal, collection_id: str) -> bool: ...
+
+    async def set_member(
+        self, principal: Principal, collection_id: str, document_id: str, member: bool
+    ) -> bool: ...
+
+    async def claim(self, *, lease_seconds: int, max_attempts: int) -> Claim | None: ...
+
+    async def content(self, claim: Claim) -> bytes | None: ...
+
+    async def complete(
+        self,
+        claim: Claim,
+        *,
+        extractor_version: str,
+        chunker_version: str,
+        units: int,
+        chunks: list[tuple[str, dict[str, Any]]],
+        vectors: list[list[float]],
+        model: str,
+        model_revision: str,
+    ) -> bool: ...
+
+    async def fail(self, claim: Claim, code: str) -> bool: ...
+
+    async def release(self, claim: Claim) -> None: ...

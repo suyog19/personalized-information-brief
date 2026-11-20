@@ -152,6 +152,9 @@ def product_api(
 
     from pib.bootstrap.demo_snapshots import academic_snapshot_environment
     from pib.bootstrap.developer_auth import LocalIdentity
+    from pib.bootstrap.library import compose_library
+
+    library, library_ingestion = compose_library(application.database, application.telemetry)
 
     workbench_tenant = (
         f"local-demo:{authentication.instance}"
@@ -217,6 +220,8 @@ def product_api(
             application.output_token_price_usd,
         ),
         academic_source_selection=academic_snapshot_environment(),
+        library=library,
+        library_ingestion=library_ingestion,
         execution_readiness=demo_readiness
         if isinstance(authentication, LocalIdentity)
         and authentication.email_mode
@@ -263,6 +268,25 @@ class RuntimeAPI:
                         )
                     )
             await asyncio.sleep(60)
+
+    async def reconcile_library(self) -> None:
+        # Local, unpaid document indexing; durable claims survive restarts.
+        while True:
+            processed = 0
+            ingestion = self.product.library_ingestion if self.product is not None else None
+            if ingestion is not None:
+                try:
+                    processed = await ingestion.sweep()
+                except Exception:
+                    self.application.telemetry.emit(
+                        TelemetryEvent(
+                            name="library.ingestion.unavailable",
+                            agent_run_id="library:reconciler",
+                            trace_ref="library:reconciler",
+                            attributes={"outcome": "PENDING"},
+                        )
+                    )
+            await asyncio.sleep(0.2 if processed else 2)
 
     async def reconcile(self) -> None:
         while True:
@@ -347,6 +371,7 @@ class RuntimeAPI:
             retention: asyncio.Task[None] | None = None
             learning: asyncio.Task[None] | None = None
             monitoring: asyncio.Task[None] | None = None
+            library: asyncio.Task[None] | None = None
             try:
                 while True:
                     message = await receive()
@@ -362,6 +387,7 @@ class RuntimeAPI:
                             presentations = asyncio.create_task(self.reconcile_presentations())
                             retention = asyncio.create_task(self.reconcile_retention())
                             monitoring = asyncio.create_task(self.reconcile_monitoring())
+                            library = asyncio.create_task(self.reconcile_library())
                             if self.learning is not None:
                                 learning = asyncio.create_task(self.reconcile_learning())
                         except Exception:
@@ -376,11 +402,11 @@ class RuntimeAPI:
                     elif message["type"] == "lifespan.shutdown":
                         break
             finally:
-                for pending in (monitoring, learning, retention, presentations, task):
+                for pending in (library, monitoring, learning, retention, presentations, task):
                     if pending is not None:
                         pending.cancel()
                 try:
-                    for pending in (monitoring, learning, retention, presentations, task):
+                    for pending in (library, monitoring, learning, retention, presentations, task):
                         if pending is not None:
                             with contextlib.suppress(asyncio.CancelledError):
                                 await pending

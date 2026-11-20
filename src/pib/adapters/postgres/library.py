@@ -1,0 +1,465 @@
+"""Owner-scoped Library persistence: documents, versions, passages, vectors, collections."""
+
+import json
+from typing import Any
+
+from pib.adapters.postgres.database import Database, owner_scope
+from pib.identity.models import Principal
+from pib.library.models import Claim, LibraryConflict, LibraryLimit, Limits, Upload
+
+DOCUMENT_COLUMNS = (
+    "d.document_id, d.title, d.current_version, d.created_at, d.updated_at, "
+    "v.version, v.original_filename, v.media_type, v.byte_size, v.ingestion_status, "
+    "v.failure_code, v.page_count, v.chunk_count, v.created_at AS version_created_at, "
+    "v.processed_at, COALESCE((SELECT array_agg(m.collection_id ORDER BY m.collection_id) "
+    "FROM pii.library_collection_members m WHERE m.tenant_scope=d.tenant_scope "
+    "AND m.owner_scope=d.owner_scope AND m.document_id=d.document_id), '{}') AS collections"
+)
+# The newest version is what the owner sees; it may still be processing while an
+# older READY version keeps answering searches.
+LATEST = (
+    "JOIN LATERAL (SELECT * FROM pii.library_document_versions v WHERE "
+    "v.tenant_scope=d.tenant_scope AND v.owner_scope=d.owner_scope AND "
+    "v.document_id=d.document_id ORDER BY v.version DESC LIMIT 1) v ON true"
+)
+
+
+def _scope(principal: Principal) -> tuple[str, str]:
+    return principal.tenant_id or "", owner_scope(principal)
+
+
+def _vector(values: list[float]) -> str:
+    return "[" + ",".join(repr(float(v)) for v in values) + "]"
+
+
+class PostgresLibrary:
+    def __init__(self, database: Database) -> None:
+        self.database = database
+
+    # ---- owner reads -------------------------------------------------------
+    async def usage(self, principal: Principal) -> dict[str, int]:
+        async with self.database.transaction() as cx:
+            return await self._usage(cx, *_scope(principal))
+
+    async def _usage(self, cx: Any, tenant: str, owner: str) -> dict[str, int]:
+        row = await (
+            await cx.execute(
+                "SELECT COALESCE(sum(byte_size),0)::bigint AS bytes, "
+                "count(DISTINCT document_id) AS documents, "
+                "count(*) FILTER (WHERE ingestion_status IN ('PENDING','PROCESSING')) AS queued "
+                "FROM pii.library_document_versions WHERE tenant_scope=%s AND owner_scope=%s",
+                (tenant, owner),
+            )
+        ).fetchone()
+        return {"bytes": int(row["bytes"]), "documents": row["documents"], "queued": row["queued"]}
+
+    async def list_documents(self, principal: Principal) -> list[dict[str, Any]]:
+        async with self.database.transaction() as cx:
+            return list(
+                await (
+                    await cx.execute(
+                        f"SELECT {DOCUMENT_COLUMNS} FROM pii.library_documents d {LATEST} "
+                        "WHERE d.tenant_scope=%s AND d.owner_scope=%s "
+                        "ORDER BY d.updated_at DESC, d.document_id",
+                        _scope(principal),
+                    )
+                ).fetchall()
+            )
+
+    async def document(self, principal: Principal, document_id: str) -> dict[str, Any] | None:
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    f"SELECT {DOCUMENT_COLUMNS} FROM pii.library_documents d {LATEST} "
+                    "WHERE d.tenant_scope=%s AND d.owner_scope=%s AND d.document_id=%s",
+                    (*_scope(principal), document_id),
+                )
+            ).fetchone()
+            return dict(row) if row else None
+
+    # ---- owner writes ------------------------------------------------------
+    async def _lock_owner(self, cx: Any, owner: str) -> None:
+        # Serializes one owner's quota checks; other owners are unaffected.
+        await cx.execute("SELECT pg_advisory_xact_lock(710064, hashtext(%s))", (owner,))
+
+    async def _admit(
+        self, cx: Any, tenant: str, owner: str, upload: Upload, limits: Limits, new_document: bool
+    ) -> None:
+        usage = await self._usage(cx, tenant, owner)
+        if usage["bytes"] + len(upload.content) > limits.owner_bytes:
+            raise LibraryLimit("LIBRARY_STORAGE_LIMIT")
+        if new_document and usage["documents"] >= limits.owner_documents:
+            raise LibraryLimit("LIBRARY_DOCUMENT_LIMIT")
+        if usage["queued"] >= limits.owner_queued:
+            raise LibraryLimit("LIBRARY_QUEUE_LIMIT")
+
+    async def _insert_version(
+        self, cx: Any, tenant: str, owner: str, document_id: str, version: int, upload: Upload
+    ) -> None:
+        await cx.execute(
+            "INSERT INTO pii.library_document_versions(tenant_scope,owner_scope,document_id,"
+            "version,original_filename,media_type,byte_size,content_sha256) "
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
+            (
+                tenant,
+                owner,
+                document_id,
+                version,
+                upload.original_filename,
+                upload.media_type,
+                len(upload.content),
+                upload.content_sha256,
+            ),
+        )
+        await cx.execute(
+            "INSERT INTO pii.library_document_contents VALUES (%s,%s,%s,%s,%s)",
+            (tenant, owner, document_id, version, upload.content),
+        )
+
+    async def create(
+        self,
+        principal: Principal,
+        document_id: str,
+        title: str,
+        upload: Upload,
+        limits: Limits,
+        collection_id: str | None = None,
+    ) -> None:
+        tenant, owner = _scope(principal)
+        async with self.database.transaction() as cx:
+            await cx.execute("SET LOCAL statement_timeout = '60s'")
+            await self._lock_owner(cx, owner)
+            await self._admit(cx, tenant, owner, upload, limits, True)
+            if collection_id is not None and not await self._collection_exists(
+                cx, tenant, owner, collection_id
+            ):
+                raise LibraryConflict("Collection not found")
+            await cx.execute(
+                "INSERT INTO pii.library_documents(tenant_scope,owner_scope,document_id,title) "
+                "VALUES (%s,%s,%s,%s)",
+                (tenant, owner, document_id, title),
+            )
+            await self._insert_version(cx, tenant, owner, document_id, 1, upload)
+            if collection_id is not None:
+                await cx.execute(
+                    "INSERT INTO pii.library_collection_members(tenant_scope,owner_scope,"
+                    "collection_id,document_id) VALUES (%s,%s,%s,%s)",
+                    (tenant, owner, collection_id, document_id),
+                )
+
+    async def replace(
+        self, principal: Principal, document_id: str, upload: Upload, limits: Limits
+    ) -> bool:
+        tenant, owner = _scope(principal)
+        async with self.database.transaction() as cx:
+            await cx.execute("SET LOCAL statement_timeout = '60s'")
+            await self._lock_owner(cx, owner)
+            document = await (
+                await cx.execute(
+                    "SELECT 1 FROM pii.library_documents WHERE tenant_scope=%s AND owner_scope=%s "
+                    "AND document_id=%s FOR UPDATE",
+                    (tenant, owner, document_id),
+                )
+            ).fetchone()
+            if document is None:
+                return False
+            latest = await (
+                await cx.execute(
+                    "SELECT version, ingestion_status FROM pii.library_document_versions "
+                    "WHERE tenant_scope=%s AND owner_scope=%s AND document_id=%s "
+                    "ORDER BY version DESC LIMIT 1",
+                    (tenant, owner, document_id),
+                )
+            ).fetchone()
+            if latest and latest["ingestion_status"] in ("PENDING", "PROCESSING"):
+                raise LibraryConflict("A previous upload is still being processed")
+            await self._admit(cx, tenant, owner, upload, limits, False)
+            # A failed newest version is superseded by the replacement.
+            await cx.execute(
+                "DELETE FROM pii.library_document_versions WHERE tenant_scope=%s AND "
+                "owner_scope=%s AND document_id=%s AND ingestion_status='FAILED'",
+                (tenant, owner, document_id),
+            )
+            await self._insert_version(
+                cx, tenant, owner, document_id, (latest["version"] if latest else 0) + 1, upload
+            )
+            await cx.execute(
+                "UPDATE pii.library_documents SET updated_at=now() WHERE tenant_scope=%s "
+                "AND owner_scope=%s AND document_id=%s",
+                (tenant, owner, document_id),
+            )
+            return True
+
+    async def rename(self, principal: Principal, document_id: str, title: str) -> bool:
+        async with self.database.transaction() as cx:
+            result = await cx.execute(
+                "UPDATE pii.library_documents SET title=%s, updated_at=now() "
+                "WHERE tenant_scope=%s AND owner_scope=%s AND document_id=%s",
+                (title, *_scope(principal), document_id),
+            )
+            return result.rowcount == 1
+
+    async def delete(self, principal: Principal, document_id: str) -> bool:
+        # Cascades to every version, original bytes, passage, vector, membership and
+        # any stored answer citation that quoted this document.
+        async with self.database.transaction() as cx:
+            await cx.execute("SET LOCAL statement_timeout = '60s'")
+            result = await cx.execute(
+                "DELETE FROM pii.library_documents WHERE tenant_scope=%s AND owner_scope=%s "
+                "AND document_id=%s",
+                (*_scope(principal), document_id),
+            )
+            return result.rowcount == 1
+
+    # ---- collections -------------------------------------------------------
+    async def _collection_exists(
+        self, cx: Any, tenant: str, owner: str, collection_id: str
+    ) -> bool:
+        row = await (
+            await cx.execute(
+                "SELECT 1 FROM pii.library_collections WHERE tenant_scope=%s AND owner_scope=%s "
+                "AND collection_id=%s",
+                (tenant, owner, collection_id),
+            )
+        ).fetchone()
+        return row is not None
+
+    async def collections(self, principal: Principal) -> list[dict[str, Any]]:
+        async with self.database.transaction() as cx:
+            return list(
+                await (
+                    await cx.execute(
+                        "SELECT c.collection_id, c.name, c.created_at, c.updated_at, "
+                        "(SELECT count(*) FROM pii.library_collection_members m WHERE "
+                        "m.tenant_scope=c.tenant_scope AND m.owner_scope=c.owner_scope AND "
+                        "m.collection_id=c.collection_id) AS document_count "
+                        "FROM pii.library_collections c WHERE c.tenant_scope=%s AND "
+                        "c.owner_scope=%s ORDER BY lower(c.name), c.collection_id",
+                        _scope(principal),
+                    )
+                ).fetchall()
+            )
+
+    async def create_collection(
+        self, principal: Principal, collection_id: str, name: str, maximum: int
+    ) -> None:
+        tenant, owner = _scope(principal)
+        async with self.database.transaction() as cx:
+            await self._lock_owner(cx, owner)
+            count = await (
+                await cx.execute(
+                    "SELECT count(*) AS n FROM pii.library_collections WHERE tenant_scope=%s "
+                    "AND owner_scope=%s",
+                    (tenant, owner),
+                )
+            ).fetchone()
+            if count is None or count["n"] >= maximum:
+                raise LibraryLimit("LIBRARY_COLLECTION_LIMIT")
+            if await self._name_taken(cx, tenant, owner, name, None):
+                raise LibraryConflict("Collection name already used")
+            await cx.execute(
+                "INSERT INTO pii.library_collections(tenant_scope,owner_scope,collection_id,name) "
+                "VALUES (%s,%s,%s,%s)",
+                (tenant, owner, collection_id, name),
+            )
+
+    async def _name_taken(
+        self, cx: Any, tenant: str, owner: str, name: str, collection_id: str | None
+    ) -> bool:
+        row = await (
+            await cx.execute(
+                "SELECT 1 FROM pii.library_collections WHERE tenant_scope=%s AND owner_scope=%s "
+                "AND lower(btrim(name))=lower(btrim(%s)) AND collection_id IS DISTINCT FROM %s",
+                (tenant, owner, name, collection_id),
+            )
+        ).fetchone()
+        return row is not None
+
+    async def rename_collection(self, principal: Principal, collection_id: str, name: str) -> bool:
+        tenant, owner = _scope(principal)
+        async with self.database.transaction() as cx:
+            await self._lock_owner(cx, owner)
+            if await self._name_taken(cx, tenant, owner, name, collection_id):
+                raise LibraryConflict("Collection name already used")
+            result = await cx.execute(
+                "UPDATE pii.library_collections SET name=%s, updated_at=now() WHERE "
+                "tenant_scope=%s AND owner_scope=%s AND collection_id=%s",
+                (name, tenant, owner, collection_id),
+            )
+            return result.rowcount == 1
+
+    async def delete_collection(self, principal: Principal, collection_id: str) -> bool:
+        # Removes the group only; its documents stay in the Library.
+        async with self.database.transaction() as cx:
+            result = await cx.execute(
+                "DELETE FROM pii.library_collections WHERE tenant_scope=%s AND owner_scope=%s "
+                "AND collection_id=%s",
+                (*_scope(principal), collection_id),
+            )
+            return result.rowcount == 1
+
+    async def set_member(
+        self, principal: Principal, collection_id: str, document_id: str, member: bool
+    ) -> bool:
+        tenant, owner = _scope(principal)
+        async with self.database.transaction() as cx:
+            if member:
+                result = await cx.execute(
+                    "INSERT INTO pii.library_collection_members(tenant_scope,owner_scope,"
+                    "collection_id,document_id) SELECT %s,%s,c.collection_id,d.document_id "
+                    "FROM pii.library_collections c JOIN pii.library_documents d ON "
+                    "d.tenant_scope=c.tenant_scope AND d.owner_scope=c.owner_scope "
+                    "WHERE c.tenant_scope=%s AND c.owner_scope=%s AND c.collection_id=%s "
+                    "AND d.document_id=%s ON CONFLICT DO NOTHING RETURNING 1",
+                    (tenant, owner, tenant, owner, collection_id, document_id),
+                )
+                if result.rowcount == 1:
+                    return True
+                # Already a member is success; a missing collection or document is not.
+                row = await (
+                    await cx.execute(
+                        "SELECT 1 FROM pii.library_collection_members WHERE tenant_scope=%s "
+                        "AND owner_scope=%s AND collection_id=%s AND document_id=%s",
+                        (tenant, owner, collection_id, document_id),
+                    )
+                ).fetchone()
+                return row is not None
+            result = await cx.execute(
+                "DELETE FROM pii.library_collection_members WHERE tenant_scope=%s AND "
+                "owner_scope=%s AND collection_id=%s AND document_id=%s",
+                (tenant, owner, collection_id, document_id),
+            )
+            return result.rowcount == 1
+
+    # ---- background ingestion (no principal: keys come from stored rows) -----
+    async def claim(self, *, lease_seconds: int, max_attempts: int) -> Claim | None:
+        async with self.database.transaction() as cx:
+            # Exhausted claims fail visibly instead of retrying forever.
+            await cx.execute(
+                "UPDATE pii.library_document_versions SET ingestion_status='FAILED', "
+                "failure_code='PROCESSING_ATTEMPTS', claimed_at=NULL, processed_at=now() "
+                "WHERE ingestion_status='PROCESSING' AND attempts>=%s AND "
+                "claimed_at < now() - make_interval(secs => %s)",
+                (max_attempts, lease_seconds),
+            )
+            row = await (
+                await cx.execute(
+                    "UPDATE pii.library_document_versions v SET ingestion_status='PROCESSING', "
+                    "claimed_at=clock_timestamp(), attempts=v.attempts+1 FROM ("
+                    "SELECT tenant_scope,owner_scope,document_id,version FROM "
+                    "pii.library_document_versions WHERE ingestion_status='PENDING' OR "
+                    "(ingestion_status='PROCESSING' AND attempts<%s AND "
+                    "claimed_at < now() - make_interval(secs => %s)) "
+                    "ORDER BY created_at, document_id, version LIMIT 1 FOR UPDATE SKIP LOCKED) n "
+                    "WHERE v.tenant_scope=n.tenant_scope AND v.owner_scope=n.owner_scope AND "
+                    "v.document_id=n.document_id AND v.version=n.version RETURNING v.tenant_scope,"
+                    "v.owner_scope,v.document_id,v.version,v.media_type,v.claimed_at,v.attempts",
+                    (max_attempts, lease_seconds),
+                )
+            ).fetchone()
+            return Claim(**row) if row else None
+
+    async def content(self, claim: Claim) -> bytes | None:
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT content FROM pii.library_document_contents WHERE tenant_scope=%s "
+                    "AND owner_scope=%s AND document_id=%s AND version=%s",
+                    (claim.tenant_scope, claim.owner_scope, claim.document_id, claim.version),
+                )
+            ).fetchone()
+            return bytes(row["content"]) if row else None
+
+    async def _held(self, cx: Any, claim: Claim) -> bool:
+        row = await (
+            await cx.execute(
+                "SELECT 1 FROM pii.library_document_versions WHERE tenant_scope=%s AND "
+                "owner_scope=%s AND document_id=%s AND version=%s AND "
+                "ingestion_status='PROCESSING' AND claimed_at=%s FOR UPDATE",
+                (
+                    claim.tenant_scope,
+                    claim.owner_scope,
+                    claim.document_id,
+                    claim.version,
+                    claim.claimed_at,
+                ),
+            )
+        ).fetchone()
+        return row is not None
+
+    async def complete(
+        self,
+        claim: Claim,
+        *,
+        extractor_version: str,
+        chunker_version: str,
+        units: int,
+        chunks: list[tuple[str, dict[str, Any]]],
+        vectors: list[list[float]],
+        model: str,
+        model_revision: str,
+    ) -> bool:
+        """Store passages and vectors and make this version current, atomically."""
+        keys = (claim.tenant_scope, claim.owner_scope, claim.document_id, claim.version)
+        async with self.database.transaction() as cx:
+            await cx.execute("SET LOCAL statement_timeout = '300s'")
+            if not await self._held(cx, claim):
+                return False  # Deleted, replaced or reclaimed meanwhile; nothing to store.
+            async with cx.cursor() as cursor:
+                await cursor.executemany(
+                    "INSERT INTO pii.library_chunks(tenant_scope,owner_scope,document_id,version,"
+                    "chunk_no,body,locator) VALUES (%s,%s,%s,%s,%s,%s,%s::jsonb)",
+                    [
+                        (*keys, number, body, json.dumps(locator))
+                        for number, (body, locator) in enumerate(chunks)
+                    ],
+                )
+                await cursor.executemany(
+                    "INSERT INTO pii.library_embeddings VALUES (%s,%s,%s,%s,%s,%s,%s,%s::vector)",
+                    [
+                        (*keys, number, model, model_revision, _vector(vector))
+                        for number, vector in enumerate(vectors)
+                    ],
+                )
+            await cx.execute(
+                "UPDATE pii.library_document_versions SET ingestion_status='READY', "
+                "failure_code=NULL, claimed_at=NULL, processed_at=now(), chunk_count=%s, "
+                "page_count=%s, chunker_version=%s, extractor_version=%s WHERE tenant_scope=%s "
+                "AND owner_scope=%s AND document_id=%s AND version=%s",
+                (len(chunks), units, chunker_version, extractor_version, *keys),
+            )
+            await cx.execute(
+                "UPDATE pii.library_documents SET current_version=%s, updated_at=now() "
+                "WHERE tenant_scope=%s AND owner_scope=%s AND document_id=%s",
+                (claim.version, *keys[:3]),
+            )
+            # The replaced version, its bytes, passages and vectors are removed now.
+            await cx.execute(
+                "DELETE FROM pii.library_document_versions WHERE tenant_scope=%s AND "
+                "owner_scope=%s AND document_id=%s AND version<%s",
+                keys,
+            )
+            return True
+
+    async def fail(self, claim: Claim, code: str) -> bool:
+        async with self.database.transaction() as cx:
+            if not await self._held(cx, claim):
+                return False
+            await cx.execute(
+                "UPDATE pii.library_document_versions SET ingestion_status='FAILED', "
+                "failure_code=%s, claimed_at=NULL, processed_at=now() WHERE tenant_scope=%s "
+                "AND owner_scope=%s AND document_id=%s AND version=%s",
+                (code, claim.tenant_scope, claim.owner_scope, claim.document_id, claim.version),
+            )
+            return True
+
+    async def release(self, claim: Claim) -> None:
+        """Return a claim untouched (busy worker); the attempt is not counted."""
+        async with self.database.transaction() as cx:
+            if await self._held(cx, claim):
+                await cx.execute(
+                    "UPDATE pii.library_document_versions SET ingestion_status='PENDING', "
+                    "claimed_at=NULL, attempts=GREATEST(attempts-1,0) WHERE tenant_scope=%s "
+                    "AND owner_scope=%s AND document_id=%s AND version=%s",
+                    (claim.tenant_scope, claim.owner_scope, claim.document_id, claim.version),
+                )

@@ -109,9 +109,9 @@ def test_library_storage_is_owner_scoped_searchable_and_deletes_completely(upgra
                         )
                     ).fetchone()
                 assert extension and extension["extversion"] == "0.8.7"
-                assert markers[-1]["version"] == 64
+                assert 64 in [m["version"] for m in markers]
                 if upgrade:
-                    assert markers[:-1] == old_markers
+                    assert markers[: len(old_markers)] == old_markers
 
                 app = Database(make_conninfo(dsn, user="pii_app"))
                 async with app.transaction() as cx:

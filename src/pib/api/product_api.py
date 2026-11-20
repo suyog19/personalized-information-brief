@@ -5,7 +5,7 @@ from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager, AsyncExitStack
 from dataclasses import asdict
 from typing import Any, Protocol, TypeVar
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, unquote
 from uuid import uuid4
 
 from pydantic import ValidationError
@@ -19,6 +19,8 @@ from pib.application.knowledge_product import (
     KnowledgeProduct,
     OwnerMutation,
 )
+from pib.application.library import MAX_FILE_BYTES as LIBRARY_MAX_FILE_BYTES
+from pib.application.library import LibraryIngestion, LibraryService
 from pib.application.models import (
     AnswerTracking,
     CreateTracking,
@@ -96,6 +98,22 @@ ERRORS = {
         503,
         "Credential change unconfirmed. Refresh status before retrying.",
     ),
+    "LIBRARY_UNAVAILABLE": (503, "Your document library is not available in this installation."),
+    "LIBRARY_FILE_TOO_LARGE": (413, "This file is larger than the 25 MB limit."),
+    "LIBRARY_UNSUPPORTED_TYPE": (
+        415,
+        "Upload a PDF, Word (.docx), PowerPoint (.pptx), Markdown or plain text file.",
+    ),
+    "LIBRARY_STORAGE_LIMIT": (
+        409,
+        "Your library has reached its 500 MB limit. Delete documents to add more.",
+    ),
+    "LIBRARY_DOCUMENT_LIMIT": (409, "Your library has reached its document limit."),
+    "LIBRARY_COLLECTION_LIMIT": (409, "You have reached the collection limit."),
+    "LIBRARY_QUEUE_LIMIT": (
+        429,
+        "Several documents are still being processed. Try again when they finish.",
+    ),
     "NOT_AUTHENTICATED": (401, "Please sign in to continue."),
     "NOT_FOUND": (404, "We couldn't find that item."),
     "CONFLICT": (409, "This has changed since you opened it. Please refresh and try again."),
@@ -123,7 +141,11 @@ class ProductAPI:
         source_policy: SourcePolicyService | None = None,
         execution_readiness: Callable[[], Awaitable[str | None]] | None = None,
         academic_source_selection: bool = False,
+        library: LibraryService | None = None,
+        library_ingestion: LibraryIngestion | None = None,
     ) -> None:
+        self.library = library
+        self.library_ingestion = library_ingestion
         self.trace_service = trace_service
         self.execution_readiness = execution_readiness
         self.academic_source_selection = academic_source_selection
@@ -441,6 +463,7 @@ class ProductAPI:
                             if self.administration is not None and is_admin(principal)
                             else {}
                         ),
+                        **({"library": True} if self.library is not None else {}),
                         **(
                             {"llm_execution_trace": True}
                             if self.execution_trace is not None and is_admin(principal)
@@ -658,6 +681,12 @@ class ProductAPI:
                     raise ProductError("NOT_FOUND")
                 await self.reply(send, status, research_result)
                 return
+            if path == "/api/v1/library" or path.startswith("/api/v1/library/"):
+                if scope.get("query_string", b""):
+                    raise ProductError("INVALID_REQUEST")
+                result, status = await self.library_route(principal, method, path, headers, receive)
+                await self.reply(send, status, result)
+                return
             match = re.fullmatch(r"/api/v1/tracking/(trk_[a-f0-9]{32})(/responses|/changes)?", path)
             if method == "POST":
                 content_type = headers.get(b"content-type", b"").split(b";", 1)[0]
@@ -746,6 +775,110 @@ class ProductAPI:
                 "body": b"" if status == 204 else json.dumps(result).encode("utf-8"),
             }
         )
+
+    async def upload(self, receive: Receive, headers: dict[bytes, bytes]) -> bytes:
+        """Raw file body, bounded by the Library's per-file limit."""
+        declared = headers.get(b"content-length")
+        if declared is not None and (
+            not declared.isdigit() or int(declared) > LIBRARY_MAX_FILE_BYTES
+        ):
+            raise ProductError("LIBRARY_FILE_TOO_LARGE")
+        body = bytearray()
+        try:
+            async with asyncio.timeout(300):
+                while True:
+                    message = await receive()
+                    if message["type"] != "http.request":
+                        raise ProductError("INVALID_REQUEST")
+                    body.extend(message.get("body", b""))
+                    if len(body) > LIBRARY_MAX_FILE_BYTES:
+                        raise ProductError("LIBRARY_FILE_TOO_LARGE")
+                    if not message.get("more_body"):
+                        break
+        except TimeoutError:
+            raise ProductError("INVALID_REQUEST") from None
+        return bytes(body)
+
+    async def library_route(
+        self,
+        principal: Principal,
+        method: str,
+        path: str,
+        headers: dict[bytes, bytes],
+        receive: Receive,
+    ) -> tuple[dict[str, Any], int]:
+        if self.library is None:
+            raise ProductError("LIBRARY_UNAVAILABLE")
+        library = self.library
+
+        def header(name: bytes) -> str | None:
+            value = headers.get(name)
+            if value is None:
+                return None
+            try:
+                return unquote(value.decode("ascii"), errors="strict")
+            except (UnicodeError, ValueError):
+                raise ProductError("INVALID_REQUEST") from None
+
+        async def json_body() -> dict[str, Any]:
+            if headers.get(b"content-type", b"").split(b";", 1)[0] != b"application/json":
+                raise ProductError("INVALID_REQUEST")
+            return await self.body(receive)
+
+        if path == "/api/v1/library" and method == "GET":
+            return await library.overview(principal), 200
+        if path == "/api/v1/library/documents" and method == "POST":
+            filename = header(b"x-pib-filename")
+            if filename is None:
+                raise ProductError("INVALID_REQUEST")
+            content = await self.upload(receive, headers)
+            return (
+                await library.upload(
+                    principal,
+                    filename,
+                    content,
+                    header(b"x-pib-title"),
+                    header(b"x-pib-collection"),
+                ),
+                202,
+            )
+        document = re.fullmatch(r"/api/v1/library/documents/(doc_[a-f0-9]{32})(/content)?", path)
+        if document:
+            identity, content_route = document.groups()
+            if content_route:
+                if method != "PUT":
+                    raise ProductError("NOT_FOUND")
+                filename = header(b"x-pib-filename")
+                if filename is None:
+                    raise ProductError("INVALID_REQUEST")
+                content = await self.upload(receive, headers)
+                return await library.replace(principal, identity, filename, content), 202
+            if method == "GET":
+                return await library.document(principal, identity), 200
+            if method == "PATCH":
+                return await library.rename(principal, identity, await json_body()), 200
+            if method == "DELETE":
+                return await library.delete(principal, identity), 200
+            raise ProductError("NOT_FOUND")
+        if path == "/api/v1/library/collections" and method == "POST":
+            return await library.create_collection(principal, await json_body()), 201
+        collection = re.fullmatch(
+            r"/api/v1/library/collections/(col_[a-f0-9]{32})"
+            r"(?:/documents/(doc_[a-f0-9]{32}))?",
+            path,
+        )
+        if collection:
+            identity, member = collection.groups()
+            if member is not None and method in {"PUT", "DELETE"}:
+                return (
+                    await library.set_member(principal, identity, member, method == "PUT"),
+                    200,
+                )
+            if member is None and method == "PATCH":
+                return await library.rename_collection(principal, identity, await json_body()), 200
+            if member is None and method == "DELETE":
+                return await library.delete_collection(principal, identity), 200
+        raise ProductError("NOT_FOUND")
 
     async def reply(self, send: Send, status: int, result: dict[str, Any]) -> None:
         await send(
