@@ -505,6 +505,7 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
         ("dapr-placement", "placement"),
         ("dapr-scheduler", "scheduler"),
         ("pii-runtime-dapr", "sidecar"),
+        ("postgres", "postgres"),
     ):
         services[name]["image"] = project + "-" + suffix + ":local"
     services["pii-runtime"].update(

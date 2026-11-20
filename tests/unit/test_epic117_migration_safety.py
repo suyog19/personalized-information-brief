@@ -15,7 +15,10 @@ def target(
     monkeypatch.delenv("PGSERVICE", raising=False)
     monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     info = {
-        "Config": {"Image": "postgres:17", "Labels": labels or {"pib.task": "synthetic-test"}},
+        "Config": {
+            "Image": "pii-postgres:local-dev",
+            "Labels": labels or {"pib.task": "synthetic-test"},
+        },
         "NetworkSettings": {"Ports": {"5432/tcp": [{"HostPort": published, "HostIp": bind}]}},
     }
     monkeypatch.setattr(

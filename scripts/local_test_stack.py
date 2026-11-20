@@ -574,7 +574,7 @@ def create(owner: str, port: int | None, profile: str = "boundary-v1") -> Path:
     m["resources"] = {"containers": {}, "networks": {}, "volumes": {}}
     m["images"] = {}
     for service, tag in {
-        "postgres": "postgres:17.6-alpine",
+        "postgres": "pii-postgres:local-dev",
         "sidecar": "pii-dapr-sidecar:local-dev",
         "placement": "pii-dapr-placement:local-dev",
         "scheduler": "pii-dapr-scheduler:local-dev",

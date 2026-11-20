@@ -56,7 +56,8 @@ def isolated_test_target(dsn):
     assert labels.get("pib.task") or os.environ.get("GITHUB_ACTIONS") == "true", (
         "Labelled task-owned or hosted disposable TEST container required"
     )
-    assert info["Config"]["Image"].startswith(("postgres:", "postgres@"))
+    # Official image, or the Local DEV/CI build that adds pgvector (infra/postgres).
+    assert info["Config"]["Image"].startswith(("postgres:", "postgres@", "pii-postgres:"))
     if values["host"] == container:
         assert values["port"] == "5432"
     else:

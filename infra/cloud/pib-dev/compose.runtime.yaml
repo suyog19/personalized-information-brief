@@ -10,7 +10,10 @@ services:
     logging: *bounded-logs
     platform: linux/amd64
     profiles: ["release-candidate"]
-    image: postgres:17.6-alpine@sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94
+    # Same pinned Alpine base plus pgvector as Local DEV (infra/postgres/Dockerfile).
+    build:
+      context: ../../postgres
+    image: pib-dev-postgres:${PIB_DEV_IMAGE_TAG:?Use reviewed source SHA}
     # Never silently initialize a replacement DB on a missing/empty mounted path.
     entrypoint: ["/bin/sh", "-ec"]
     command: ["test -s /var/lib/postgresql/data/PG_VERSION || { echo 'Uninitialized pib-dev DB refused' >&2; exit 1; }; exec /usr/local/bin/docker-entrypoint.sh postgres"]

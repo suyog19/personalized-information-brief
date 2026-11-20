@@ -1,7 +1,9 @@
 # Disposable synthetic local acceptance only; no AWS/IAM or cloud provisioning.
 services:
   postgres:
-    image: postgres:17
+    build:
+      context: ./infra/postgres
+    image: pii-postgres:local-dev
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: pib-local
