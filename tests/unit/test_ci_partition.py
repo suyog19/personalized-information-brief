@@ -225,4 +225,4 @@ def test_workflow_parallelism_gate_and_runner_budget():
     assert 6 + 3 + 1 + 1 + 1 + 2 == 14  # Peak below the Free plan's 20-job limit.
     budget = sum(caps.values()) + 5 * caps["postgres-integration"] + 2 * caps["durable-runtime"]
     assert caps["postgres-integration"] == caps["durable-runtime"] == 15
-    assert budget == 174  # Authorized shard headroom, excluding onboarding.
+    assert budget == 177  # Authorized shard and cohort headroom, excluding onboarding.

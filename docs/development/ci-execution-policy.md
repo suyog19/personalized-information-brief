@@ -93,13 +93,13 @@ triggers, including after merge. Manual dispatch is separate from PR concurrency
 avoid dispatching alongside an active PR run. Explicit FULL requires a separately
 approved hosted budget. Cancellation supersedes old runs for the same PR/event;
 timeouts are 2 minutes for scope/gate, 5 for each FAST job, 15 for each PostgreSQL
-or Dapr Runtime shard, 8 for recurring and browser jobs, and 9 for the cohort.
+or Dapr Runtime shard, 8 for recurring and browser jobs, and 12 for the cohort.
 The PostgreSQL and Runtime job limits cover setup, tests, evidence upload and
 cleanup. Test selection and application Runtime limits are independent of these settings.
 The normal scheduling target remains ten minutes; runner queueing and variable cold starts prevent a
 hard wall-clock guarantee. Peak Foundation parallelism is 14 standard Linux jobs.
-Its configured maximum is now 174 runner-minutes:
-`2+5+5+6*15+3*15+8+8+9+2`. This is a worst-case ceiling, not a prediction
+Its configured maximum is now 177 runner-minutes:
+`2+5+5+6*15+3*15+8+8+12+2`. This is a worst-case ceiling, not a prediction
 of billed time. These bounds do not authorize paid model calls, bigger runners,
 FULL dispatch or new provider spending.
 Onboarding has cancellation, read-only permission and a 3-minute timeout.
@@ -168,7 +168,7 @@ observations, projections, local evidence and the initial paid-run approval plan
 
 ## Required eight-user cohort witness
 
-Issue #99 uses a separate nine-minute `cohort` job whenever INTEGRATION is selected.
+Issue #99 uses a separate twelve-minute `cohort` job whenever INTEGRATION is selected.
 It uses `python -m scripts.ci_cohort`, the existing isolated TEST launcher, Linux
 ACL prerequisites, pinned Dapr TEST images and the cohort Playwright configuration
 with bundled Chromium. Foundation requires its success alongside existing jobs.
@@ -202,9 +202,10 @@ observation and mandatory independent-review policy above.
 Historically, two 3 November integration attempts made normal assertion-passing
 progress but exhausted the former seven-minute aggregate step before full
 restart/browser evidence; its limit was then raised to ten minutes within a
-15-minute job. The 14 November parallel layout now uses an eight-minute aggregate
-step within the nine-minute job, informed by the latest successful 363-second
-aggregate execution. It includes owned stack startup, eight journeys, restart
-and browser checks; child test-run (420 seconds), browser and readiness deadlines
-remain unchanged. Required selectors, no-skip enforcement and Foundation remain
-mandatory; this scheduling change authorizes no provider calls.
+15-minute job. The 14 November parallel layout reduced the aggregate limit to
+eight minutes in a nine-minute job. On 20 November the cohort verified all required
+cases in 7m 49s, then reached that step limit during owned TEST resource teardown.
+The aggregate step now has ten minutes in a twelve-minute job. It covers stack
+startup, journeys, restart, browser checks and teardown. Child test-run (420
+seconds), browser and readiness deadlines still apply, along with the required
+selectors, no-skip enforcement and Foundation gate.

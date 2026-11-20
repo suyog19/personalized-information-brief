@@ -103,11 +103,11 @@ def test_routing_and_foundation_require_cohort():
     assert "for boundary in POSTGRES RUNTIME RECURRING BROWSER COHORT; do" in workflow
     cohort = workflow.split("  cohort:\n", 1)[1].split("  gate:\n", 1)[0]
     assert "runs-on: ubuntu-24.04" in cohort
-    assert "    timeout-minutes: 9" in cohort
+    assert "    timeout-minutes: 12" in cohort
     execution = cohort.split(
         "      - name: Require 8 journeys, 64 sessions, 1 restart and 2 browser tests", 1
     )[1]
-    assert "        timeout-minutes: 8" in execution.split("      - uses:", 1)[0]
+    assert "        timeout-minutes: 10" in execution.split("      - uses:", 1)[0]
     assert "npx --no-install playwright install chromium" in cohort
     assert "node ../scripts/ci_chromium_smoke.cjs" in cohort
     assert "command -v setfacl" in cohort
