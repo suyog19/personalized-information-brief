@@ -249,11 +249,20 @@ def test_cloud_overlay_uses_a_static_edge_and_isolated_demo_stores(installation)
     services = overlay["services"]
     edge = services["web"]
     runtime = services["pii-runtime"]
-    assert "ports" not in edge and "volumes" not in edge
+    assert edge["ports"] == ["0.0.0.0:443:443"]
+    assert edge["volumes"] == [
+        {
+            "type": "bind",
+            "source": str(dev.ROOT.parent.parent / "caddy/data"),
+            "target": "/data",
+            "bind": {"create_host_path": False},
+        }
+    ]
+    assert edge["tmpfs"] == ["/config"]
     assert edge["build"]["dockerfile"].endswith("/Dockerfile.academic")
     assert runtime["environment"]["PIB_ACADEMIC_CLOUD_PROXY"] == "10.254.222.2"
     assert edge["networks"]["default"]["ipv4_address"] == "10.254.222.2"
-    assert "academic-ingress" not in runtime.get("networks", {})
+    assert set(overlay["networks"]) == {"default"}
     assert overlay["networks"]["default"]["ipam"]["config"][0]["ip_range"] == "10.254.222.16/28"
     assert (
         runtime["environment"]["PIB_LOCAL_ACCEPTANCE_LEDGER"]
@@ -267,6 +276,26 @@ def test_cloud_overlay_uses_a_static_edge_and_isolated_demo_stores(installation)
         == dev.ROOT.parent / "data/postgres-data"
     )
     assert dev.ROOT.parent not in dev.cloud_volume_path(installation, "demo-source-policy").parents
+
+
+def test_only_cloud_edge_may_publish_public_https():
+    port = {"host_ip": "0.0.0.0", "published": "443", "target": 443, "protocol": "tcp"}
+    dev.check_demo_publications({"web": {"ports": [port]}}, cloud=True)
+    with pytest.raises(dev.Rejected, match="loopback"):
+        dev.check_demo_publications({"web": {"ports": [port]}}, cloud=False)
+    with pytest.raises(dev.Rejected, match="loopback"):
+        dev.check_demo_publications({"pii-runtime": {"ports": [port]}}, cloud=True)
+    with pytest.raises(dev.Rejected, match="loopback"):
+        dev.check_demo_publications({"web": {"ports": [{**port, "target": 8000}]}}, cloud=True)
+    with pytest.raises(dev.Rejected, match="host networking"):
+        dev.check_demo_publications({"web": {"network_mode": "host"}}, cloud=True)
+
+
+def test_cloud_refuses_start_before_legacy_project_is_retired(monkeypatch, installation):
+    installation["cloud"] = {"origin": "https://demo.example.test"}
+    monkeypatch.setattr(dev, "docker", lambda *args, **kwargs: "legacy-container")
+    with pytest.raises(dev.Rejected, match="Retire the legacy"):
+        dev.up(installation, dev.parser().parse_args(["up"]))
 
 
 def test_live_file_mounts_are_explicit_and_preserve_accounting(installation, tmp_path):

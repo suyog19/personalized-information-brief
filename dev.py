@@ -18,7 +18,6 @@ ROOT = Path(__file__).resolve().parent
 STATE = ROOT / "local-dev-private" / "launcher"
 LABEL = "com.pib.local-launcher"
 RESOURCES = ("postgres-data", "scheduler-data", "provider-credentials", "provider-key")
-CLOUD_EDGE_NETWORK = "pib-academic-ingress"
 
 
 class Rejected(RuntimeError):
@@ -241,9 +240,9 @@ def cloud_release(cloud: dict) -> str:
     ).strip()
     if not uuid or uuid != cloud["mount_uuid"]:
         raise Rejected("Academic Cloud Demo filesystem UUID mismatch.")
-    edge = json.loads(docker("network", "inspect", CLOUD_EDGE_NETWORK, capture=True))[0]
-    if edge["Driver"] != "bridge" or not edge["Internal"]:
-        raise Rejected("Academic Cloud Demo requires its dedicated internal ingress bridge.")
+    tls_data = mount / "caddy/data"
+    if not tls_data.is_dir() or tls_data.resolve() != tls_data:
+        raise Rejected("Academic Cloud Demo requires the retained Caddy TLS data directory.")
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     dirty = subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)
     if not re.fullmatch(r"[0-9a-f]{40}", sha) or dirty or cloud.get("sha", sha) != sha:
@@ -638,16 +637,23 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
             },
             "environment": {
                 "ACADEMIC_HOST": cloud["origin"].removeprefix("https://"),
-                "ACADEMIC_ORIGIN": cloud["origin"],
             },
             "labels": labels,
             "depends_on": {"pii-runtime": {"condition": "service_healthy"}},
+            "ports": ["0.0.0.0:443:443"],
+            "volumes": [
+                {
+                    "type": "bind",
+                    "source": str(ROOT.parent.parent / "caddy/data"),
+                    "target": "/data",
+                    "bind": {"create_host_path": False},
+                }
+            ],
+            "tmpfs": ["/config"],
             "networks": {
                 "default": {"ipv4_address": runtime_env["PIB_ACADEMIC_CLOUD_PROXY"]},
-                "academic-ingress": {"aliases": ["pib-academic-web"]},
             },
         }
-        networks["academic-ingress"] = {"name": CLOUD_EDGE_NETWORK, "external": True}
         for service in services.values():
             if service.get("image", "").endswith(":local"):
                 service["image"] = service["image"].removesuffix(":local") + ":" + sha
@@ -714,6 +720,27 @@ def compose(state: dict, *args: str, capture: bool = False) -> str:
     )
 
 
+def check_demo_publications(services: dict, *, cloud: bool) -> None:
+    for name, service in services.items():
+        if service.get("network_mode") == "host":
+            raise Rejected("Academic Demo cannot use host networking.")
+        for port in service.get("ports", []):
+            if port.get("host_ip") in {"127.0.0.1", "::1"}:
+                continue
+            if (
+                cloud
+                and name == "web"
+                and port.get("host_ip") == "0.0.0.0"
+                and str(port.get("published")) == "443"
+                and port.get("target") == 443
+                and port.get("protocol") == "tcp"
+            ):
+                continue
+            raise Rejected(
+                "Academic Demo only publishes loopback ports and its explicit cloud HTTPS edge."
+            )
+
+
 def up(state: dict, args: argparse.Namespace) -> None:
     cloud = state.get("cloud")
     if args.academic_cloud_origin or args.cloud_mount_uuid:
@@ -739,6 +766,15 @@ def up(state: dict, args: argparse.Namespace) -> None:
         or state.get("demo_snapshot_library") not in (None, "t0-v2")
     ):
         raise Rejected("Academic Cloud Demo requires its standard snapshot and quotation policy.")
+    if (
+        cloud
+        and docker(
+            "ps", "-aq", "--filter", "label=com.docker.compose.project=pib-dev", capture=True
+        ).strip()
+    ):
+        raise Rejected(
+            "Retire the legacy pib-dev Compose project before starting Academic Cloud Demo."
+        )
     for key, default in (("web_port", 5174), ("api_port", 8124)):
         selected_port = getattr(args, key, None)
         if selected_port is not None:
@@ -873,11 +909,7 @@ def up(state: dict, args: argparse.Namespace) -> None:
     overlay(candidate, args)
     config = json.loads(compose(candidate, "config", "--format", "json", capture=True))
     if demo:
-        for service in config["services"].values():
-            if service.get("network_mode") == "host" or any(
-                port.get("host_ip") not in {"127.0.0.1", "::1"} for port in service.get("ports", [])
-            ):
-                raise Rejected("Academic demo requires loopback-only service publications.")
+        check_demo_publications(config["services"], cloud=bool(cloud))
     build_services = [name for name, service in config["services"].items() if "build" in service]
     if args.build or args.clean_build:
         compose(candidate, "build", *(["--no-cache"] if args.clean_build else []), *build_services)

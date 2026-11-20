@@ -1,4 +1,4 @@
-**20 November 2026 — Academic Cloud Demo candidate:** Phase A prepares an isolated installation and shared HTTPS routing for both demo UIs on pib-dev. Public rollout awaits the owner decision. [Assessment and operating procedure](../deployment/pib-dev-academic-cloud-demo.md)
+**20 November 2026 — Academic Cloud Demo candidate:** Phase A prepares the replacement of the Platform application with a fresh demo on the existing pib-dev hostname. Deployment awaits explicit approval. [Assessment and operating procedure](../deployment/pib-dev-academic-cloud-demo.md)
 
 **Academic Demo 15-minute monitoring candidate:** New local schedules pin the demo planning version and accept intervals down to 15 minutes. Previously saved schedule versions retain their assessment. [Cadence contract](../contracts/recurring-fulfilment-v0.1.md#academic-demo-15-minute-cadence)
 

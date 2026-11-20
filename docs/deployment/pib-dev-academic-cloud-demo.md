@@ -1,212 +1,259 @@
-﻿# PIB Academic Cloud Demo on pib-dev
+﻿# Replace PIB DEV with Academic Demo
 
-Phase A candidate for owner and security review. The approved rollout is Phase B.
-The existing Platform site serves at <https://pib-dev.suyogjoshi.com/>. The
-proposed classic and new UI addresses are <https://pib-academic.suyogjoshi.com/>
-and <https://pib-academic.suyogjoshi.com/demo/>. The new hostname preserves the
-Platform site's root, its origin-bound `/browser/*` routes and private Admin.
-Both demo applications call the same `/auth/local/login`, `/auth/logout`, `/me`
-and `/api/v1/*` at the demo origin.
+The approved direction is to retire the Platform application and serve the
+classic and new Academic Demo UIs at <https://pib-dev.suyogjoshi.com/> and
+<https://pib-dev.suyogjoshi.com/demo/>. Phase A prepares and reviews the
+replacement. Execute the runbook after merge and explicit deployment approval.
 
-## 20 November 2026 environment assessment
+The new Compose project has one Caddy edge on 443. Caddy serves both static
+builds and proxies the same-origin product API and email-only sign-in to one
+Academic Demo runtime on its own bridge. The only public Docker publication is
+443. The application uses fresh PostgreSQL, Dapr scheduler, installation
+identity, source witness, encrypted provider credentials and financial state.
+Caddy reuses the existing domain, TLS certificate store and TLS-ALPN challenge
+on TCP 443. The new backend receives bearer authentication without cookies
+from the previous site. [Caddy automatic HTTPS](https://caddyserver.com/docs/automatic-https)
 
-The checks were read-only AWS CLI, SSM, Docker and PostgreSQL observations.
-SSM invocations `e414b024-8b45-46c4-90c6-936bcf92b781`,
-`b6c26302-d558-461d-ac48-0f64675b01e7` and
-`8269fb16-a378-49e5-82c5-dddfe429a0ee` retain the host observations.
+## Host assessment on 20 November 2026
+
+Read-only SSM observations `e9a12028-4ff7-4e47-b842-6f848baddd53` and
+`394de8ae-efca-47f3-a1ed-bd5aef4f6381` confirmed the current host and application
+state. SSM invocation `2df159c0-459a-4e8b-9d08-fc69bfdca447` also verified the
+immutable release identity, metadata rules, dispatch lock and unfenced DB
+role. Earlier storage and CPU evidence is in SSM invocation
+`e414b024-8b45-46c4-90c6-936bcf92b781` and EC2/CloudWatch inventory from
+Phase A. No deployment or provider dispatch occurred during assessment.
 
 | Check | Observation |
 | --- | --- |
-| Remote main | `4aec4fc84265f7a9da282c91526fc54af02b9a93` at assessment |
-| Host | EC2 `i-0c486f7aa13ee4121`, `ap-south-1`, t3a.large, Ubuntu 24.04, SSM online |
-| Runtime | Docker 29.9.3, Compose 5.7.0, Caddy 2.11.7 and seven healthy retained services |
-| Ingress | Existing HTTPS returned 200. Only consumer 443 is published externally by Compose. Private operator is on loopback 18080. |
-| Retained release | `4f5c0dce94b8fcb5833f1fd2b30e8b36f68b11e6`, 61 migrations. Manifest SHA-256 `39a2342e96a037f7c038d47e12e1bd85d114fc4b2b11717198bd1c6605b97e11`. |
-| Retained DB | 18 tracking rows, 36 Runtime runs, 18 Research runs and 208 Research accounting rows. This is populated state. |
-| Storage | Encrypted 30 GiB root and 50 GiB app gp3. At inspection, 21 GiB root and about 49 GiB app filesystem free. |
-| Memory | 7,838 MiB total, 6,640 MiB available, zero swap. Retained containers used about 344 MiB at inspection. |
-| CPU | Two vCPUs, Standard credit mode. Seven-day average 24.4%, maximum five-minute sample in the hourly buckets 75.2%, credit balance 392.5 minimum and 864 latest. |
-| DNS | The existing name resolves. The proposed name did not resolve at assessment. Current authoritative DNS uses DomainControl. |
+| EC2 and HTTPS | Mumbai `i-0c486f7aa13ee4121`, t3a.large, current public URL returned 200 |
+| Runtime | Docker 29.9.3, Compose 5.7.0, Caddy 2.11.7, seven healthy Platform services |
+| Retained release | `4f5c0dce94b8fcb5833f1fd2b30e8b36f68b11e6`, schema 61, manifest SHA-256 `39a2342e96a037f7c038d47e12e1bd85d114fc4b2b11717198bd1c6605b97e11` |
+| Work and accounting | All twelve existing drain counts were zero. The retained model ledger has 49 entries. Recheck in the maintenance window and keep all existing receipts and unresolved obligations. |
+| Paths | Encrypted app EBS mounted at `/srv/pib-dev`. Retained database and scheduler are at `postgres/` and `dapr-scheduler/` under that root. TLS data is at `caddy/data/`. The independent old source witness is at `/var/lib/pib-dev-source-policy/pib-dev-demo-20261114`. |
+| Capacity | About 6.5 GiB RAM available, 21 GiB free on encrypted root and 49 GiB free on encrypted app EBS. Standard CPU credit mode. |
 
-**Hold public cutover.** The retained filesystem, installation marker and
-metadata boundary passed preflight. The retained `cloudctl.verify_release`
-rejected its live authority. The programme expired on 14 November at 20:00
-IST, and both configuration validity and discovery admission are false.
-SSM invocations `3569e59f-71a5-4bba-9a70-c9e5067e2889`,
-`db841c95-d3e6-4ce9-aac4-bfbf9f0f6e0b` and
-`b1f25e35-8d02-44c1-a189-e67251f6dc7c` record the checks.
-The running Platform release still serves HTTPS. Keep it running and have the
-owner and security reviewer approve a retained-state recovery or an independently
-verified edge-only rollback before touching public ingress. Preserve the expired
-programme and all prior obligations.
+One stack replaces the other. Allow a maintenance window for shutdown, builds
+and startup. Reserve about 4 GiB for new build layers and initial state. Reuse
+existing AWS resources and monitor CPU credits and disk in the faculty window.
+The expired Platform research programme remains historical evidence. Its expiry
+does not gate retirement or admission into the fresh demo.
 
-A second stack fits the observed memory and disk. The T3a baseline is 30% of
-two vCPUs combined, leaving about 5.6 percentage points of sustained CPU at the
-observed average. Standard mode can throttle if credits run out. Allow roughly
-0.4–0.8 GiB at idle, 1–2 GiB for short demo peaks, and up to 3 GiB of root build
-and layers plus 1 GiB initial demo state. These are planning estimates. Measure
-the private stack before opening ingress, build one release at a time and keep a
-small initial faculty window. Start only with at least 2 GiB available RAM,
-5 GiB free on each filesystem after builds and a healthy legacy stack. Compare
-CPU and credits before and during the window. If CPU remains above baseline
-and credits fall persistently, leave or return demo ingress closed and reduce
-concurrency. If that still fails, seek approval for a separate short-lived host.
-No additional AWS service or EBS capacity is planned. Incremental fixed AWS
-resource cost is zero on current infrastructure. Network egress may be metered.
-[AWS burstable CPU credits](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-credits-baseline-concepts.html)
+## 1. Retire the existing Platform project
 
-Phase A exercised both production bundles through Caddy with local test TLS and
-an isolated Linux Docker Academic Demo stack. The backend used live composition
-with empty credentials. Chromium verified both email-only sign-ins, shared
-identity, Workbench eligibility, Admin capabilities, navigation, refresh and
-sign-out. The protected recurrence toggle survived a runtime recreation.
-The stack rejected request creation without a key. The local idle sample used
-233 MiB across six containers. The routing overlay applied and rolled back in a
-disposable Compose project while preserving the legacy fixture route. This
-rehearsal uses test storage and TLS. AWS mount, DNS, ACME and live cutover
-acceptance are Phase B checks.
-
-## Install privately after approval
-
-1. Recheck eligible remote `main`, CPU credits, capacity, AWS EBS encryption,
-   filesystem UUID, SSM access, active workloads, Caddy config hashes and IMDS
-   confinement. Use the approved source revision and a root-controlled clean
-   checkout at `/srv/pib-dev/academic-demo/source`. Confirm that the sibling data
-   path and the chosen project/network/subnet names are fresh. Choose a free
-   loopback API port and two unused private Docker subnets after inspecting host
-   routes, VPC CIDR and Docker networks. Retain the existing `pib-dev` project,
-   data, software and image references.
-2. Create the separate internal ingress bridge and run the existing demo
-   initializer through the explicit launcher. An example follows. Replace
-   values with those checked on the host.
+1. Verify the approved remote `main` SHA, current EC2 ID, existing DNS/TLS,
+   encrypted EBS UUID, local Docker context and SSM operator access. On the
+   host, list the exact `pib-dev` Compose containers, attached networks and
+   mount paths. Match the inspection checkpoint above or account for any
+   change before executing these commands. Inspect container metadata without
+   printing environment variables. Check for automatic starts of the retired
+   project during the window. Leave other projects and the existing metadata
+   firewall policy alone.
+2. In the existing application, pause active schedules if any and let admitted
+   jobs finish. Close the public and private ingress and recheck under the
+   existing SQL and model dispatch fences. An active or ambiguous dispatch, a
+   missing lock, or an unclean stop calls for diagnosis before proceeding.
+   Historical terminal holds stay on the old stores with their original
+   settlement state.
+3. Run the following as root through the authorized SSM shell after approval.
+   It uses the retained release's functions and settings solely for identity
+   verification, fencing and graceful retirement. The live admission
+   validator and empty-installation commands are outside this sequence.
+   The command is pinned to the observed release. If its identity changes,
+   recheck the paths and project inventory before adapting the procedure.
 
    ```sh
-   cd /srv/pib-dev/academic-demo/source
-   git rev-parse HEAD
-   test -z "$(git status --porcelain)"
-   docker network create --internal --subnet 10.254.218.0/28 pib-academic-ingress
-   python3 dev.py up --demo --providers live --api-port 18124 \
-     --subnet 10.254.219.0/27 \
-     --academic-cloud-origin https://pib-academic.suyogjoshi.com \
-     --cloud-mount-uuid 149b9cd3-55ff-4fd1-a168-80f998ce9b4b
+   set -eu
+   cd /opt/pib-dev/releases/4f5c0dce94b8fcb5833f1fd2b30e8b36f68b11e6/infra/cloud/pib-dev
+   export PIB_SOURCE_POLICY_WITNESS_HOST=/var/lib/pib-dev-source-policy/pib-dev-demo-20261114
+   python3 -B - <<'PY'
+   import hashlib
+   import json
+   from contextlib import ExitStack
+   from pathlib import Path
+
+   import cloudctl
+   from populated_handoff import DatabaseFence, FileFence, check_quiescent, durable, graceful, sessions
+
+   root = Path("/srv/pib-dev")
+   uuid = "149b9cd3-55ff-4fd1-a168-80f998ce9b4b"
+   tag = "4f5c0dce94b8fcb5833f1fd2b30e8b36f68b11e6"
+   mode = dict(workload=True, private_auth=True, live=True, public=True)
+   manifest = root / "release.json"
+   journal = root / "academic-demo-retirement.json"
+   ledger = root / "acceptance/model-ledger.json"
+
+   def digest(path):
+       return hashlib.sha256(path.read_bytes()).hexdigest()
+
+   with cloudctl.locked(root, uuid):
+       if journal.exists() or journal.is_symlink():
+           raise ValueError("Existing retirement receipt. Inspect the last completed step.")
+       installation = json.loads((root / "installation.json").read_text())["installation_id"]
+       cloudctl.preflight(root, installation)
+       cloudctl.verify_metadata_policy(workload=True)
+       release = cloudctl.release_identity(tag, uuid, **mode)
+       release["live_authority_sha256"] = digest(root / "research/cloud-live-authority.json")
+       if release != json.loads(manifest.read_text()):
+           raise ValueError("Retained release files or image tags differ from the manifest")
+       env = cloudctl.environment(root, installation, tag)
+       env.update({"PIB_DEV_" + key.upper(): "1" for key in mode})
+       members = (
+           "consumer-edge", "operator-edge", "pib-runtime", "pii-runtime-dapr",
+           "dapr-scheduler", "dapr-placement", "postgres", "migrate", "secret-check",
+       )
+       ids = cloudctl.execute(
+           ["docker", "ps", "-aq", "--filter", "label=com.docker.compose.project=pib-dev"]
+       ).split()
+       containers = json.loads(cloudctl.execute(["docker", "inspect", *ids]))
+       if sorted(item["Config"]["Labels"]["com.docker.compose.service"] for item in containers) != sorted(members):
+           raise ValueError("Unexpected retained project inventory")
+       one_shots = {"migrate", "secret-check"}
+       image_names = {
+           "consumer-edge": "consumer-edge", "operator-edge": "admin-edge",
+           "pib-runtime": "runtime", "pii-runtime-dapr": "dapr-sidecar",
+           "dapr-scheduler": "dapr-scheduler", "dapr-placement": "dapr-placement",
+       }
+       for item in containers:
+           service = item["Config"]["Labels"]["com.docker.compose.service"]
+           state = item["State"]
+           if service in one_shots:
+               expected = state["Status"] == "exited" and state["ExitCode"] == 0
+           else:
+               expected = state["Status"] == "running"
+           if state["OOMKilled"] or not expected:
+               raise ValueError("Unexpected retained container state")
+           if service in image_names and item["Image"] != release["images"][image_names[service]]:
+               raise ValueError("Retained running image identity differs")
+           if service == "postgres" and not any(
+               m["Source"] == str(root / "postgres")
+               and m["Destination"] == "/var/lib/postgresql/data"
+               for m in item["Mounts"]
+           ):
+               raise ValueError("Unexpected retained PostgreSQL mount")
+
+       receipt = {"phase": "closing-ingress", "installation": installation,
+                  "release": tag, "manifest_sha256": digest(manifest)}
+       durable(journal, receipt)
+       for edge in ("consumer-edge", "operator-edge"):
+           graceful(cloudctl, edge, env)
+
+       with ExitStack() as stack:
+           sql = stack.enter_context(sessions(cloudctl))
+           control = stack.enter_context(sessions(cloudctl))
+           database = DatabaseFence(sql, control)
+           files = FileFence(root)
+           stack.callback(files.close)
+           database.freeze()
+           check_quiescent(database.work_counts())
+           files.acquire(timeout=2)
+           check_quiescent(database.work_counts())
+           original_role, original_mode = database.role_setting(), files.metadata()
+           if original_role not in (None, "off"):
+               raise ValueError("Existing database fence requires operator diagnosis")
+           receipt.update(phase="installing-fences", original_role=original_role,
+                          original_file_mode=original_mode, ledger_sha256=digest(ledger),
+                          database=database.snapshot())
+           durable(journal, receipt)
+           files.install(original_mode)
+           database.install()
+           database.release()
+           files.close()
+           graceful(cloudctl, "pib-runtime", env)
+           check_quiescent(database.work_counts())
+           if database.snapshot() != receipt["database"] or digest(ledger) != receipt["ledger_sha256"]:
+               raise ValueError("Retirement changed a protected evidence witness")
+           files.restore(original_mode)
+           database.restore(original_role)
+           receipt["phase"] = "runtime-stopped"
+           durable(journal, receipt)
+
+       for service in ("pii-runtime-dapr", "dapr-scheduler", "dapr-placement", "postgres"):
+           graceful(cloudctl, service, env)
+       cloudctl.stopped(env)
+       for item in json.loads(cloudctl.execute(["docker", "inspect", *ids])):
+           state = item["State"]
+           if state["Status"] != "exited" or state["OOMKilled"] or state["ExitCode"] not in (0, 143):
+               raise ValueError("Retained process did not exit cleanly")
+       cloudctl.compose("down", env=env)
+       if cloudctl.execute(
+           ["docker", "ps", "-aq", "--filter", "label=com.docker.compose.project=pib-dev"]
+       ).strip():
+           raise ValueError("Legacy project still has containers")
+       receipt["phase"] = "retired"
+       durable(journal, receipt)
+       print("Legacy project retired. Historical data and financial evidence remain on EBS.")
+   PY
    ```
 
-   Live composition with an **empty SecretStore** exercises the actual
-   readiness, source and scheduler wiring. Enter no provider keys, copy no
-   historical data, and submit no research or model request during deployment.
-   Storage is `/srv/pib-dev/academic-demo/data/` (PostgreSQL, Dapr scheduler, demo
-   state and ledger, credential store and key in distinct directories).
-   The independent witness is on encrypted root EBS at
-   `/var/lib/pib-academic-witness/<new-installation-id>`. Retain it separately
-   from any application data restore. Launcher state is under the checkout's
-   ignored `local-dev-private/launcher/`.
-3. Record, in the operator evidence, the new installation ID from launcher
-   state (extract only `owner`), root/volume paths, filesystem IDs, Git SHA,
-   actual image IDs, PostgreSQL schema version/count, application health,
-   capability settings, empty credential status and accounting totals. The
-   candidate has 63 packaged migrations. Record the legacy before/after
-   manifest, runtime/container identity and financial witnesses using scoped
-   counts and read-only hashes. Keep payloads, keys, email addresses and
-   bearer material out of transcripts. Measure idle and private smoke capacity.
-4. Use a disposable preview connected to the internal ingress bridge to verify
-   the production bundles, exact same-origin login and bearer checks before
-   assigning public DNS. Use a local test certificate and an SSM tunnel with
-   the correct hostname and HTTPS origin. Run the public and prior Caddy config
-   validations using the retained image and read-only configuration files.
-   Keep preview certificate storage separate from the existing `pib-dev`
-   certificate store. Rehearse the routing apply and rollback on a disposable
-   Compose project before applying it on the host.
-5. Sign in privately with the approved throwaway Workbench account. Read
-   `/me` through its existing bearer session to verify its installation-specific
-   user ID. Persist the ID in protected operator configuration as
-   `PIB_RESEARCH_WORKBENCH_DEV_OWNERS`, apply it with
-   `python3 dev.py restart-app` during an idle window, and verify
-   `research_workbench` for this account and a control account. Use classic
-   Administration to set `enable_recurring_monitoring` ON through its existing
-   versioned control. Check the saved value after restart. The supported
-   Academic Demo cadence is 15 minutes.
-   [Cadence and financial admission](../contracts/recurring-fulfilment-v0.1.md#academic-demo-15-minute-cadence)
+   The command leaves legacy bind-mounted data, source and immutable receipts
+   on encrypted storage, including old terminal accounting records. It removes
+   the stopped project containers and its Compose networks. Image tags may
+   still be referenced by unrelated retained containers. Preserve existing
+   files and the retirement receipt, keep the source witness separate, and
+   avoid volume/image pruning. The new project's only legacy mount is the
+   Caddy certificate store. If the command is interrupted, inspect the receipt,
+   actual processes and original fence settings before continuing. Never remove
+   a fence or force-kill an application with pending work. The existing
+   [populated handoff](pib-dev-populated-upgrade.md) documents the primitives.
 
-The runtime trusts the forwarded scheme from the single static IP of its own
-Caddy container on the demo bridge. Caddy matches the exact demo Host and emits
-its own upstream scheme after the outer HTTPS site. The runtime compares the
-configured HTTPS origin exactly for login and logout. The inner Caddy listens
-only on Docker networks. The public edge has no direct route to demo PostgreSQL,
-Dapr, health, metrics or raw Runtime endpoints. Application Admin and Workbench
-routes use their existing bearer checks. Every demo email still grants Admin.
-Anyone who knows a demo email can impersonate it, including an allowlisted
-Workbench identity. Use throwaway data and dedicated demo accounts. Keep
-credentials absent through deployment, and keep original trace capture off for
-public faculty use unless the handling of that study data is approved.
+## 2. Start the fresh demo
 
-## Public routing and rollback
+With the old project retired, verify port 443 is free and encrypted EBS and
+metadata confinement are still in place. From an authenticated workstation,
+shallow-clone remote `main` into a fresh staging directory and check its HEAD
+against the approved merged SHA. Transfer the clean checkout, including its
+shallow Git metadata, using the existing hash-verified SSM transfer. Extract to
+the root-controlled `/srv/pib-dev/academic-demo/source` directory. Keep
+GitHub credentials on the workstation. Choose an unused private bridge subnet
+distinct from the old workload bridge and a free loopback API port.
+[Existing SSM transfer evidence](pib-dev-phase2-report-20261106.md)
 
-After private and rollback checks pass, request the DNS operator to add the
-approved demo hostname as a CNAME to `pib-dev.suyogjoshi.com`. Leave the
-original record in place. Apply the routing overlay to **only** the existing
-`consumer-edge` service, using the retained operator and image. The edge will
-recreate once, so schedule a short HTTPS interruption. Its existing certificate
-storage and imported Platform route file stay in use. The new hostname
-obtains its own certificate via Caddy's TLS-ALPN challenge on 443.
+```sh
+set -eu
+cd /srv/pib-dev/academic-demo/source
+test "$(git rev-parse HEAD)" = "${APPROVED_MAIN_SHA:?Set the approved merged main SHA}"
+test -z "$(git status --porcelain)"
+python3 dev.py up --demo --providers live --api-port 18124 \
+  --subnet 10.254.219.0/27 \
+  --academic-cloud-origin https://pib-dev.suyogjoshi.com \
+  --cloud-mount-uuid 149b9cd3-55ff-4fd1-a168-80f998ce9b4b
+```
 
-Under the retained `cloudctl.py` lock, verify its mount, install marker, IMDS
-boundary and unchanged release manifest. Use the actual running release checkout
-under `/opt/pib-dev/releases/<retained-sha>/infra/cloud/pib-dev`, its
-installation ID, EBS UUID and witness. For the observed release the witness path
-is `/var/lib/pib-dev-source-policy/pib-dev-demo-20261114`. Use the existing
-`cloudctl.environment` and set `PIB_DEV_WORKLOAD`, `PIB_DEV_PRIVATE_AUTH`,
-`PIB_DEV_LIVE` and `PIB_DEV_PUBLIC` to `1`. Add these overlay values in memory
-using absolute paths. The existing `deployment.env` and `release.json` stay
-in place.
+The demo initializes its empty SecretStore and existing financial allowances.
+Keep both provider credentials empty throughout deployment verification.
+Preserve `/srv/pib-dev/academic-demo/data/`, launcher state under
+`source/local-dev-private/launcher/` and the new independent witness at
+`/var/lib/pib-academic-witness/<installation-id>`. Record the approved Git SHA,
+running image IDs, installation ID, data paths and schema version/count. The
+source assessed for this PR has 63 packaged migrations.
 
-| Overlay value | Approved source |
-| --- | --- |
-| `PIB_ACADEMIC_HOST` | `pib-academic.suyogjoshi.com` |
-| `PIB_ACADEMIC_PUBLIC_CADDYFILE` | New clean checkout's `infra/cloud/pib-dev/Caddyfile.academic-public` |
-| `PIB_RETAINED_PUBLIC_CADDYFILE` | Verified retained checkout's `infra/cloud/pib-dev/Caddyfile.consumer` |
+If startup needs correction after retirement, close the demo edge, retain the
+new state and diagnose with the pinned demo release. Use the same checkout and
+`python3 dev.py up` for retained startup. Demo containers require an explicit
+launcher start after a host reboot. To restart only the runtime in an idle
+window, use `python3 dev.py restart-app` with the same protected Workbench
+environment. Recovery focuses on the Academic Demo installation.
 
-Use the retained operator's `compose` function with
-`("up", "-d", "--no-deps", "--no-build", "--wait", "--wait-timeout", "60", "consumer-edge")`.
-For apply, pass the absolute path to the new release's
-`compose.academic-ingress.yaml` as `overlay`. For rollback, pass no overlay
-and use the same retained release and command. Both calls must run under
-`cloudctl.locked`, after `cloudctl.preflight` and `cloudctl.verify_release`.
-Record the new edge container and verify that its image ID still matches the
-retained manifest and all non-edge legacy container IDs are identical. Check
-valid TLS and the expected Platform root and browser routes on the old host,
-then check both demo UIs on the new host. A failed cutover or broken original
-route calls for immediate edge rollback and a repeat of the old-host checks.
-Remove the demo DNS record after rollback if retiring the route. Keep both
-sets of data and their accounting. The overlay must be reapplied after a
-retained Platform restart that recreates the edge. Do any Platform release
-upgrade or restore with the demo route withdrawn and revalidate its composition
-before restoring the overlay.
+## 3. Accept the public demo
 
-For a normal demo app restart during an idle window, use the retained checkout,
-project, environment and `python3 dev.py restart-app`. For host reboot, confirm
-the EBS mount, witness path, IMDS rules and retained process health, and use
-`python3 dev.py up` with the same protected Workbench configuration. The demo
-does not auto-start from Docker at boot. Observe the same instance, schema,
-settings, consent, ledger and Dapr scheduler store on restart. Missing state
-requires diagnosis and recovery under existing procedures. Plan a separate
-reviewed handoff for an upgrade or restore of populated cloud demo data.
-
-## Faculty hands-on readiness
-
-- Open both HTTPS addresses. Sign in with the same disposable email in each tab
-  and verify the same identity via `/me`. Reload a deep link, sign in again, and
-  verify sign-out and token revocation in each UI.
-- Verify Admin in classic, Workbench capability for the intended demo identity,
-  Evaluation Evidence and Overall Analysis in the new UI. Fresh installs start
-  with an empty trace index and no published briefs.
-- Confirm Snapshot Library and Live Internet are configured. Verify the
-  scheduler and saved recurrence toggle without attempting live research.
-  Verify unauthorized API and diagnostic paths are denied. Compare the new
-  installation's empty billing ledger before and after these checks.
-- For hands-on request creation, cross-UI visibility, a populated Workbench,
-  timeline, source and citation views, published briefs and a due 15-minute
-  recurrence, schedule the separately approved funded faculty journey. Use
-  only dedicated funded accounts and existing Admin key entry. Verify charges
-  and retained schedule/run state with the existing safeguards before reporting
-  success. Any freshly published briefs must come from that installation's
-  authorized work.
+- Check valid TLS and both URLs, fixed paths and assets. Verify email-only
+  sign-in with one disposable identity in both UIs. Check reload, sign-out
+  and denial for a foreign origin, anonymous Admin and internal routes.
+- From the approved throwaway Workbench account, obtain its new user ID from
+  `/me` and save that ID in the protected operator environment as
+  `PIB_RESEARCH_WORKBENCH_DEV_OWNERS`. Apply it through `dev.py restart-app`
+  during an idle window. Verify Workbench for the intended account, classic
+  Admin, Evaluation Evidence and Overall Analysis.
+- Through existing Admin controls, enable recurring monitoring. Verify the
+  setting persists across restart and inspect existing 15-minute cadence
+  support, scheduler health and research readiness. Check that consent
+  starts off, the model ledger starts empty and test requests without keys
+  leave no provider charges or Research reservations.
+  [Cadence contract](../contracts/recurring-fulfilment-v0.1.md#academic-demo-15-minute-cadence)
+- Faculty can configure dedicated OpenAI and Exa credentials through existing
+  Administration and use the demo's existing allowances and controls.
+  Fresh installs start without published briefs or saved schedules.
+  Confirm populated briefs, Workbench timelines and a due schedule during
+  the faculty exercise. Unverified email grants the existing demo Admin
+  role, so use only disposable accounts and data.
