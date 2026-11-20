@@ -726,14 +726,19 @@ def up(state: dict, args: argparse.Namespace) -> None:
             or not re.fullmatch(
                 r"https://[a-z0-9-]+(?:\.[a-z0-9-]+)+", args.academic_cloud_origin or ""
             )
-            or args.demo_india_quotation_pilot
-            or args.demo_snapshot_library not in (None, "t0-v2")
         ):
             raise Rejected(
                 "Cloud opt-in requires a new demo, exact HTTPS origin, mount UUID and subnet."
             )
         cloud = {"origin": args.academic_cloud_origin, "mount_uuid": args.cloud_mount_uuid}
         cloud["sha"] = cloud_release(cloud)
+    if cloud and (
+        args.demo_india_quotation_pilot
+        or state.get("demo_india_quotation_pilot")
+        or args.demo_snapshot_library not in (None, "t0-v2")
+        or state.get("demo_snapshot_library") not in (None, "t0-v2")
+    ):
+        raise Rejected("Academic Cloud Demo requires its standard snapshot and quotation policy.")
     for key, default in (("web_port", 5174), ("api_port", 8124)):
         selected_port = getattr(args, key, None)
         if selected_port is not None:
