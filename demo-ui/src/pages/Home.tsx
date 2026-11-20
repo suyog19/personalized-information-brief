@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { ApiError } from '../api'
 import { describeError, routeHref, useAuth, useLoad } from '../hooks'
 import { Callout, ErrorBox, Loading } from '../components/ui'
+import { PersonalizationInvitation } from './Knowledge'
 
 export function Home({ go }: { go: (url: string) => void }) {
   const { api, capabilities, expire } = useAuth()
@@ -27,6 +28,7 @@ export function Home({ go }: { go: (url: string) => void }) {
       </form>
       {error && <ErrorBox message={error} />}
     </section>
+    <PersonalizationInvitation />
     <section aria-labelledby="mine-h"><h2 id="mine-h">Your requests</h2>
       {list.loading && <Loading what="your requests" />}
       {list.error && <ErrorBox message={list.error} onRetry={list.reload} />}

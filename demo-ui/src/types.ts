@@ -8,6 +8,19 @@ export type Tracking = {
   details?: { key: string; label: string; value: string }[]; unresolved_information?: string[]
 }
 export type Answer = { question_id: string; message?: string; option_id?: string; option_ids?: string[]; skip?: boolean }
+export type KnowledgeControls = { learning_enabled: boolean; personalization_enabled: boolean; revision: number }
+export type Narrative = {
+  id: string; version: number; prose: string; basis: 'EXPLICIT' | 'OBSERVED' | 'INFERRED' | 'MIXED'; applicability?: string | null
+}
+export type KnowledgeView =
+  | { status: 'UNAVAILABLE' }
+  | { status: 'AVAILABLE' | 'EMPTY'; generation: number; controls: KnowledgeControls; narratives: Narrative[] }
+export type KnowledgeCorrection = { id: string; status: string; outcome?: string | null }
+export type KnowledgeChange =
+  | { kind: 'controls'; learning_enabled: boolean; personalization_enabled: boolean }
+  | { kind: 'corrections'; statement: string }
+  | { kind: 'delete'; narrative_id: string }
+  | { kind: 'clear' }
 export type Capabilities = { research_workbench: boolean; provider_administration?: boolean; llm_execution_trace?: boolean; execution_issue?: string | null }
 
 export type Observation = {

@@ -96,6 +96,12 @@ jobs:
       - run: npm ci
         working-directory: consumer
       - run: python3 scripts/verify.py fast --part web
+      - run: npm ci
+        working-directory: demo-ui
+      - run: npm test
+        working-directory: demo-ui
+      - run: npm run build
+        working-directory: demo-ui
 
   postgres-integration:
     name: PostgreSQL integration Python 3.11 (${{ matrix.shard }})
@@ -320,7 +326,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-ubuntu24.04-${{ runner.arch }}-${{ hashFiles('web/package-lock.json') }}
+          key: playwright-ubuntu24.04-${{ runner.arch }}-${{ hashFiles('web/package-lock.json', 'demo-ui/package-lock.json') }}
       - name: Prepare browser regression and synthetic consent boundary
         working-directory: web
         run: |
@@ -334,6 +340,14 @@ jobs:
           # Use the named runner's libraries; fail closed if native launch fails.
           npx --no-install playwright install chromium
           node ../scripts/ci_chromium_smoke.cjs
+      - name: Prepare Academic Demo UI browser tests
+        working-directory: demo-ui
+        run: |
+          npm ci
+          npx --no-install playwright install chromium
+      - name: Academic Demo UI browser regression at / and /demo/
+        working-directory: demo-ui
+        run: npm run test:browser
       - name: Browser regression and synthetic owner HTTP consent (once)
         env:
           PIB_CONSENT_TEST_ID: ci-${{ github.run_id }}-${{ github.run_attempt }}
@@ -361,6 +375,7 @@ jobs:
             /tmp/pib-dapr/*.log
             web/test-results/
             consumer/test-results/
+            demo-ui/test-results/
       - name: Stop owned disposable PostgreSQL and Dapr
         if: always()
         run: |

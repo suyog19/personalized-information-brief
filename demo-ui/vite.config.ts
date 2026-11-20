@@ -17,7 +17,8 @@ export default defineConfig(({ mode }) => {
       // Same shape as the classic UI's local-auth proxy: the browser's Host and Origin are forwarded
       // untouched (no changeOrigin, no header rewriting), so the backend's own same-origin check on
       // /auth/* and /me stays authoritative: same-origin passes, a foreign Origin is rejected by it.
-      proxy: {
+      // Browser fixtures fully mock the API, including when navigation discards an in-memory session.
+      proxy: mode === 'browser-test' ? undefined : {
         '/auth': { target },
         '/me': { target },
         '/api': { target },

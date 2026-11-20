@@ -60,6 +60,30 @@ def learning_output():
     }
 
 
+def correction_output(value):
+    """Scripted owner-statement echo for the HTTP/browser management journey."""
+    result = learning_output()
+    evidence = value["evidence"][0]
+    statement = evidence["excerpt"]
+    change = result["changes"][0]
+    if statement.startswith("Correct narrative "):
+        for item in value["current_narratives"]:
+            prefix = f"Correct narrative {item['id']} at version {item['version']}. My correction: "
+            if statement.startswith(prefix):
+                statement = statement.removeprefix(prefix)
+                change.update(
+                    operation="REFINE",
+                    affected_refs=[{"id": item["id"], "version": item["version"]}],
+                )
+                break
+        else:
+            result.update(assessment="NO_CHANGE", changes=[])
+            return result
+    change["supporting_evidence_refs"] = [evidence["ref"]]
+    change["proposed_narratives"][0].update(prose=statement, evidence_refs=[evidence["ref"]])
+    return result
+
+
 def install():
     from pib.application.services.research import ResearchApplicationService
 
@@ -180,7 +204,9 @@ def install():
         elif output_type is TaskPrivacyDecision:
             result = {"decision": "PERMIT", "reason": "PERMITTED"}
         elif output_type is LearningResponse:
-            if value["current_narratives"]:
+            if value["mode"] == "CORRECTION":
+                result = correction_output(value)
+            elif value["current_narratives"]:
                 result = learning_output()
                 result.update(assessment="NO_CHANGE", changes=[])
             else:

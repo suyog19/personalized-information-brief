@@ -1,7 +1,7 @@
-import type { Answer, BriefPage, Capabilities, FinalBrief, MonitoringView, ResearchAvailability, ResearchView, Session, Tracking, TraceListing, User, Workbench } from './types'
+import type { Answer, BriefPage, Capabilities, FinalBrief, KnowledgeChange, KnowledgeCorrection, KnowledgeView, MonitoringView, ResearchAvailability, ResearchView, Session, Tracking, TraceListing, User, Workbench } from './types'
 
 export class ApiError extends Error {
-  constructor(public status: number) { super(`Request failed (${status})`) }
+  constructor(public status: number, public code?: string) { super(`Request failed (${status})`) }
 }
 
 type Init = { body?: unknown; method?: string; etag?: string; signal?: AbortSignal }
@@ -17,7 +17,10 @@ async function call<T>(path: string, token?: string, init: Init = {}): Promise<T
     },
     ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
   })
-  if (!response.ok) throw new ApiError(response.status)
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null)
+    throw new ApiError(response.status, payload?.error?.code)
+  }
   if (response.status === 204) return undefined as T
   const value = await response.json()
   const etag = response.headers.get('etag')
@@ -27,6 +30,7 @@ async function call<T>(path: string, token?: string, init: Init = {}): Promise<T
 
 const seg = encodeURIComponent
 const need = (id: string) => `/api/v1/tracking/${seg(id)}`
+const knowledge = '/api/v1/knowledge'
 
 export function createApi(token: string) {
   return {
@@ -35,6 +39,8 @@ export function createApi(token: string) {
     read: (id: string, signal?: AbortSignal) => call<Tracking>(need(id), token, { signal }),
     create: (message: string) => call<Tracking>('/api/v1/tracking', token, { body: { message } }),
     respond: (id: string, answer: Answer) => call<Tracking>(`${need(id)}/responses`, token, { body: answer }),
+    change: (id: string, etag: string, message: string, signal?: AbortSignal) =>
+      call<Tracking>(`${need(id)}/changes`, token, { body: { message }, etag, signal }),
     remove: (id: string) => call<void>(need(id), token, { method: 'DELETE' }),
     research: (id: string, signal?: AbortSignal) => call<ResearchAvailability>(`${need(id)}/research`, token, { signal }),
     startResearch: (id: string, etag: string, body: unknown) => call<ResearchView>(`${need(id)}/research`, token, { body, etag }),
@@ -44,6 +50,12 @@ export function createApi(token: string) {
     briefs: (id: string, before?: string, signal?: AbortSignal) => call<BriefPage>(`${need(id)}/briefs${before ? `?before=${seg(before)}` : ''}`, token, { signal }),
     brief: (id: string, briefId: string, signal?: AbortSignal) => call<FinalBrief>(`${need(id)}/briefs/${seg(briefId)}`, token, { signal }),
     monitoring: (id: string, signal?: AbortSignal) => call<MonitoringView>(`${need(id)}/monitoring`, token, { signal }),
+    knowledge: (signal?: AbortSignal) => call<KnowledgeView>(knowledge, token, { signal }),
+    changeKnowledge: ({ kind, ...fields }: KnowledgeChange, generation: number, key: string, signal: AbortSignal) =>
+      call<KnowledgeView | KnowledgeCorrection | { knowledge: KnowledgeView }>(`${knowledge}/${kind}`, token, {
+        body: { ...fields, expected_generation: generation, idempotency_key: key }, signal,
+      }),
+    correction: (id: string, signal: AbortSignal) => call<KnowledgeCorrection>(`${knowledge}/corrections/${seg(id)}`, token, { signal }),
     traces: (params: URLSearchParams, signal?: AbortSignal) => call<TraceListing>(`/api/v1/admin/llm-traces${params.size ? `?${params}` : ''}`, token, { signal }),
     logout: () => call<void>('/auth/logout', token, { body: {} }),
   }

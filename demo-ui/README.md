@@ -119,17 +119,45 @@ DEMO_UI_URL=http://127.0.0.1:15231 LIVE_EMAIL=you@example.test npm run acceptanc
 | --- | --- |
 | LLM attempt waterfall (RA-07) | Needs a verified join between `ResearchView.run_id` and `TraceEvent.runtime_run_ref`; not established. Use the classic Execution Explorer. |
 | Global publication funnel, model comparison (OA-06/08) | No authorized complete cross-run outcome denominator or matched study in the API. The UI says so. |
-| Edit request, monitoring controls, personalization consent, knowledge, brief conversation, provider admin | Left in the classic app. This UI never changes them, so consent stays as the owner set it. |
+| Monitoring controls, brief conversation, provider administration | Use the classic app. |
 | Saved-run list | The API offers latest run or a known `res_…` id only; the selector takes a pasted id. |
 | Presenter mode, WebGL/3D | Optional; omitted for simplicity. |
+
+## Personalization, knowledge and intent edits
+
+The first-time invitation in **My requests** enables both existing permissions or
+records a decline. **My knowledge** shows the saved choices and lets you change
+learning from conversations and use of saved knowledge independently. Both UIs
+read the same owner-scoped settings. Refresh after making a change in the other UI.
+
+The knowledge list shows each saved statement, its basis and its applicability
+when available. Adding or correcting information submits it for review. Wait
+for confirmation that the change was saved. Deleting an item or clearing the
+list removes active knowledge and can leave source records, execution copies
+or backups subject to retention and cleanup.
+
+Open **Request & settings → Edit intent** on a saved request and describe the
+change in your own words. PIB may ask for clarification before accepting a new
+version. Research still requires an explicit start. Earlier briefs remain
+available from the published-brief history and are labelled with their lineage.
 
 ## Tests
 ```sh
 npm test               # Vitest: pure analysis modules, React behaviour with a mocked fetch, and the dev proxy against a fake backend
 npm run build          # type-check and production build
-npm run test:browser   # Playwright, fully mocked API, own port 15233
+npm run test:browser   # Playwright, mocked API, / on 15233 and a /demo/ production build on 15234
 DEMO_UI_SHOTS=1 npm run test:browser   # also refresh docs/screenshots
 ```
 Fixtures in `src/test` and `browser-tests` are synthetic and test-only; they are never imported by application code. The screenshots in `docs/screenshots` are of those synthetic fixtures, not of real research.
+
+Run `node acceptance/fixture-personalization.mjs` against a disposable instance of
+`tests.snapshot_demo_runner --keep-serving` from an isolated developer checkout.
+Start the demo UI with `DEMO_UI_API_TARGET` pointing to the fixture API. Set
+`PIB_TEST_ACADEMIC_DEMO_URL` to that API origin, `PIB_TEST_DEMO_BROWSER_URL`
+to the fixture’s classic UI origin, `DEMO_UI_URL` to the new UI origin, and
+`PIB_TEST_DEMO_RESTART_CONTAINER` to the fixture runtime container name.
+The script verifies the fixture and drives both UIs and the real owner APIs
+through a runtime restart. Its scripted provider responses cover integration
+and persistence. Real-model semantic quality requires separate acceptance.
 
 **What used what:** `npm test` and `npm run test:browser` use mocked or fake backends. `npm run acceptance:live` uses a running demo (read-only). No provider call is made by any of them.

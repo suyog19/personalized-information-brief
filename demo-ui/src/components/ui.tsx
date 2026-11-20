@@ -13,8 +13,8 @@ export function Callout({ tone = 'neutral', children, role }: { tone?: Tone; chi
   return <div className={`callout ${tone === 'neutral' ? '' : tone}`} role={role}>{children}</div>
 }
 export const Loading = ({ what }: { what: string }) => <p role="status"><span className="spinner" aria-hidden="true" /> Loading {what}…</p>
-export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
-  return <Callout tone="bad" role="alert"><p>{message}</p>{onRetry && <button className="outline" onClick={onRetry}>Refresh</button>}</Callout>
+export function ErrorBox({ message, onRetry, retryLabel = 'Refresh' }: { message: string; onRetry?: () => void; retryLabel?: string }) {
+  return <Callout tone="bad" role="alert"><p>{message}</p>{onRetry && <button className="outline" onClick={onRetry}>{retryLabel}</button>}</Callout>
 }
 export const Tiles = ({ tiles }: { tiles: { label: string; value: string; note?: string }[] }) =>
   <div className="tiles">{tiles.map(t => <div className="tile" key={t.label}><span>{t.label}</span><strong>{t.value}</strong>{t.note && <small>{t.note}</small>}</div>)}</div>
