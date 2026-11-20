@@ -2,25 +2,48 @@
 set -euo pipefail
 # Disposable database only. No production defaults and no paid model calls.
 container="${PIB_TEST_POSTGRES_CONTAINER:-pib-runtime-postgres}"
-publish=55432:5432
+postgres_options=(--name "$container" --label pib.task=runtime-tests
+  -e POSTGRES_PASSWORD=pib-local -e POSTGRES_DB=pib)
 if [[ -n "${GITHUB_ENV:-}" ]]; then
-  publish=127.0.0.1::5432
-fi
-docker run -d --name "$container" --label pib.task=runtime-tests \
-  -e POSTGRES_PASSWORD=pib-local \
-  -e POSTGRES_DB=pib -p "$publish" postgres:17
-if [[ -n "${GITHUB_ENV:-}" ]]; then
-  # Docker reserves the port and reports the binding for this container.
-  binding=$(docker port "$container" 5432/tcp)
-  if [[ ! "$binding" =~ ^127\.0\.0\.1:([0-9]+)$ ]]; then
-    echo "Expected a loopback port for the disposable PostgreSQL container" >&2
-    exit 1
-  fi
-  port="${BASH_REMATCH[1]}"
+  # The Runtime failure-injection suite stops and restarts this container.
+  # Publish a specific port so PostgreSQL and Dapr can reconnect to the same DSNs.
+  for attempt in {1..5}; do
+    port=$(python - <<'PY'
+import socket
+
+with socket.socket() as probe:
+    probe.bind(("127.0.0.1", 0))
+    print(probe.getsockname()[1])
+PY
+)
+    container_id=$(docker create "${postgres_options[@]}" -p "127.0.0.1:$port:5432" postgres:17)
+    if start_output=$(docker start "$container_id" 2>&1); then
+      if binding=$(docker port "$container_id" 5432/tcp 2>/dev/null) &&
+          [[ "$binding" == "127.0.0.1:$port" ]]; then
+        printf '%s\n' "$start_output"
+        break
+      fi
+      echo "Docker did not publish the requested PostgreSQL port $port" >&2
+    else
+      printf '%s\n' "$start_output" >&2
+      if [[ "$start_output" != *"address already in use"* &&
+            "$start_output" != *"port is already allocated"* ]]; then
+        exit 1
+      fi
+    fi
+    # The probe releases its socket before Docker binds. Retry only a bind failure.
+    docker rm -fv "$container_id" >/dev/null
+    if (( attempt == 5 )); then
+      echo "Could not publish a PostgreSQL loopback port after $attempt attempts" >&2
+      exit 1
+    fi
+  done
   export PIB_TEST_POSTGRES_DSN="postgresql://postgres:pib-local@127.0.0.1:$port/pib_runtime_tests"
   export PIB_DAPR_POSTGRES_DSN="host=127.0.0.1 port=$port user=postgres password=pib-local dbname=pib sslmode=disable"
   printf '%s\n' "PIB_TEST_POSTGRES_DSN=$PIB_TEST_POSTGRES_DSN" \
     "PIB_DAPR_POSTGRES_DSN=$PIB_DAPR_POSTGRES_DSN" >> "$GITHUB_ENV"
+else
+  docker run -d "${postgres_options[@]}" -p 55432:5432 postgres:17
 fi
 # pg_isready can briefly succeed while the initial PostgreSQL cluster is
 # still restarting. Check the actual SQL connection and retry createdb.

@@ -31,7 +31,7 @@ def test_explicit_disposable_migration_target_is_portable(monkeypatch, host, por
     )
 
 
-def test_migration_target_accepts_docker_assigned_loopback_port(monkeypatch):
+def test_migration_target_accepts_nondefault_loopback_port(monkeypatch):
     dsn = target(monkeypatch, host="127.0.0.1", port="49155", bind="127.0.0.1", published="49155")
     assert migrations.isolated_test_target(dsn)["port"] == "49155"
 

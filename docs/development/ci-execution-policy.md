@@ -22,8 +22,9 @@ and separate recurring, browser/consent and cohort jobs. Integration and FAST st
 independently after scope selection. Foundation requires every selected group to
 succeed; faster scheduling does not waive FAST, review or publication checks.
 Each integration job starts its own disposable PostgreSQL and real Dapr stack.
-The shared hosted startup script asks Docker for a free loopback port and passes
-the assigned port to both the test client and Dapr.
+The shared hosted startup script selects a free loopback port, retries if Docker
+encounters a bind collision, and passes the port to both the test client and Dapr.
+The explicit binding keeps the same port when a Runtime test restarts PostgreSQL.
 Tests remain sequential within a stack; individual parameterized cases are atomic.
 Cancellation, timeout or an unexpected job skip cannot satisfy Foundation.
 Environment-gated browser fixtures
