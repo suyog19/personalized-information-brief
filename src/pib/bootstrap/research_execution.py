@@ -103,6 +103,7 @@ from pib.core.final_brief import (
     selected_writing_profile,
 )
 from pib.core.fulfilment import (
+    DEMO_FULFILMENT_VERSION,
     FULFILMENT_CAPABILITY_VERSION,
     FULFILMENT_VERSION,
     fulfilment_capabilities,
@@ -888,6 +889,7 @@ class ResearchExecution:
         tools: ResearchToolsPort,
         telemetry: TelemetryPort,
         tracking: TrackingRepository | None = None,
+        demo_cadence: bool = False,
         history: ConversationHistoryPort | None = None,
         composition_attempts: int = 2,
         capabilities: CapabilityReader | None = None,
@@ -901,6 +903,7 @@ class ResearchExecution:
         | None = None,
     ) -> None:
         self.capabilities = capabilities or DisabledCapabilities()
+        self.demo_cadence = demo_cadence
         self.specialization_catalog = specialization_catalog or default_specialization_catalog()
         self.source_directory = source_directory or SourceDirectory()
         self.specialization_session = specialization_session
@@ -3312,8 +3315,13 @@ class ResearchExecution:
             current_capabilities = await self.capabilities.current()
             if not current_capabilities.enable_recurring_monitoring:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RECURRING_MONITORING_DISABLED")
+            planning_version = launch.start.input.get("fulfilment_version", FULFILMENT_VERSION)
+            if planning_version != FULFILMENT_VERSION and (
+                planning_version != DEMO_FULFILMENT_VERSION or not self.demo_cadence
+            ):
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FULFILMENT_VERSION_UNAVAILABLE")
             capabilities = fulfilment_capabilities(
-                brief_composition=(await self.capabilities.current()).enable_brief_composition,
+                brief_composition=current_capabilities.enable_brief_composition,
                 source_inspection=bool(source_scopes)
                 or (
                     all(
@@ -3335,6 +3343,7 @@ class ResearchExecution:
                 ),
                 historical_context=self.research_history is not None,
                 source_discovery=discovery_available,
+                demo_cadence=planning_version == DEMO_FULFILMENT_VERSION,
             )
             fulfilment_proposal = await assess_fulfilment(
                 model,
@@ -3348,6 +3357,7 @@ class ResearchExecution:
                     }
                 ),
                 action_ref + ":fulfilment",
+                version=str(planning_version),
                 max_output_tokens=record.limits.max_output_tokens,
                 specialization=specialization,
             )
@@ -3363,7 +3373,7 @@ class ResearchExecution:
                     summary=fulfilment_proposal.explanation[:2000],
                     occurred_at=utc_now(),
                     data={
-                        "version": FULFILMENT_VERSION,
+                        "version": planning_version,
                         "capability_catalogue_version": capabilities.version,
                         "proposal": fulfilment_proposal.model_dump(mode="json"),
                     },

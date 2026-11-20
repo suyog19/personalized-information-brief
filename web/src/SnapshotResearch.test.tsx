@@ -50,6 +50,19 @@ test('ordinary Research again switches to live without restart or release input'
   expect(JSON.parse(posted[1]!.body as string)).toEqual({ source_mode: 'LIVE', previous_run: researchFixture.run_id })
 })
 
+test('academic Research now uses the manual predecessor after a scheduled run', async () => {
+  vi.stubEnv('VITE_PIB_ACADEMIC_DEMO', '1')
+  const scheduled = { ...researchFixture, scheduled: true, status: 'COMPLETED' }
+  const previous = 'res_' + 'a'.repeat(32)
+  const fetch = vi.spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(new Response(JSON.stringify({ available: true, run: scheduled, source_selection: true, on_demand_run_id: previous })))
+    .mockResolvedValue(new Response(JSON.stringify({ ...scheduled, scheduled: false, status: 'RUNNING' }), { status: 202 }))
+  render(<ResearchResult token="fixture" id="trk_fixture" etag='"version-7"' onExpired={vi.fn()} />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Research now' }))
+  const posted = fetch.mock.calls.find(call => call[1]?.method === 'POST')!
+  expect(JSON.parse(posted[1]!.body as string)).toEqual({ source_mode: 'LIVE', previous_run: previous })
+})
+
 test('replay citations disclose fixture provenance without navigating to replay identifiers', () => {
   const source = { ...researchFixture.observations[0], source_url: 'https://pib-snapshot.invalid/releases/a/documents/b', snapshot: { kind: 'synthetic_fixture', release_sha256: 'a'.repeat(64), version_id: 'b' } }
   render(<SourceReferences run={{ ...researchFixture, observations: [source] }} refs={[source.observation_ref]} />)

@@ -1309,6 +1309,7 @@ def compose_research(
                 tools=tools,
                 source_directory=configured_source_directory(),
                 telemetry=application.telemetry,
+                demo_cadence=tools.snapshot_root is not None,
                 tracking=PostgresTrackingRepository(application.database),
                 history=PostgresConversationHistory(application.database),
                 personalization=personalization,

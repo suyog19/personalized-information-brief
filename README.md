@@ -1,3 +1,7 @@
+**Academic Demo 15-minute monitoring candidate:** New localhost demo schedules support 15-minute intervals and can start automatically once the monitoring plan is accepted. [Cadence and recovery](docs/contracts/recurring-fulfilment-v0.1.md#academic-demo-15-minute-cadence)
+
+**Academic Demo manual Research fix candidate:** Source-selected starts in both UIs use the latest manual run as their predecessor. A monitoring assessment or scheduled investigation can no longer cause a false start conflict. [Product API contract](docs/contracts/product-api-v0.1.md#academic-demo-source-selection)
+
 **Academic Demo Research correction (#244).** Fresh demo installations save the retained-evidence correction profile with USD 12, 5 million tokens, 60 model calls and 50 steps per Research run. Retained installations use the explicit `enable-research-correction` amendment. [Setup and persistence](docs/development/teammate-demo-setup.md#research-correction).
 
 **19 November 2026** — New Attention admissions use a RECONSIDER-only proposal schema (#241). Independent review checks commitment continuity and application validation enforces coverage and deadlines. Fulfilment requires publication. [Contract and verification status](docs/contracts/attention-obligation-semantics-v0.1.md#model-facing-commitment-authority-19-november-2026).

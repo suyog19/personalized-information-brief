@@ -49,6 +49,8 @@ def test_prepared_manifest_is_exact_and_selects_only_the_reviewed_synthesis_tran
         "src/pib/agents/research/agent.py",
         "src/pib/agents/research/models.py",
         "src/pib/agents/research/skills.py",
+        # Local demo cadence support changes the active contract file digest.
+        "src/pib/core/fulfilment.py",
         "src/pib/core/research_review.py",
         # Active quote-layout validation changed; frozen paid authority remains unusable.
         "src/pib/core/research.py",

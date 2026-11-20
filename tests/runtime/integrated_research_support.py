@@ -45,7 +45,13 @@ from pib.core.final_brief import (  # noqa: E402
     QualifiedBriefContent,
     RenderingResponse,
 )
-from pib.core.fulfilment import FulfilmentProposal
+from pib.core.fulfilment import (
+    DEMO_FULFILMENT_CAPABILITY_VERSION,
+    DEMO_FULFILMENT_VERSION,
+    DEMO_MIN_INTERVAL_MINUTES,
+    DemoFulfilmentProposal,
+    FulfilmentProposal,
+)
 from pib.core.research import SourceObservation  # noqa: E402
 from pib.core.research_review import (  # noqa: E402
     ResearchReviewResponse,
@@ -166,9 +172,20 @@ class ResearchModel(TestModel):
                     }
                     return response.model_copy(update={"output": output})
             return response
-        if output_type is FulfilmentProposal:
+        if output_type in (FulfilmentProposal, DemoFulfilmentProposal):
             value = json.loads(request.input_json)
             catalogue = value["fulfilment_capability_catalogue"]
+            demo = output_type is DemoFulfilmentProposal
+            assert demo == (self.brief_mode == "demo-recurring")
+            interval = DEMO_MIN_INTERVAL_MINUTES if demo else 60
+            if demo:
+                assert (
+                    request.prompt_version
+                    == request.output_schema_version
+                    == DEMO_FULFILMENT_VERSION
+                )
+                assert catalogue["version"] == DEMO_FULFILMENT_CAPABILITY_VERSION
+                assert f"at least {interval} minutes" in request.instructions
             assert {"pause", "resume", "complete", "reactivate"} <= set(
                 catalogue["monitoring_controls"]
             )
@@ -181,7 +198,7 @@ class ResearchModel(TestModel):
             return ModelResponse(
                 output={
                     "assessment": "FEASIBLE",
-                    "explanation": "Synthetic hourly UTC monitoring.",
+                    "explanation": f"Synthetic {interval}-minute UTC monitoring.",
                     "strategy": "Investigate adaptively with current evidence "
                     "and previous limitations.",
                     "required_capabilities": ["research", "in_app_brief", "historical_context"],
@@ -198,7 +215,7 @@ class ResearchModel(TestModel):
                         "expires_at": (
                             datetime.fromisoformat(value["observed_at"]) + timedelta(hours=3)
                         ).isoformat(),
-                        "interval_minutes": 60,
+                        "interval_minutes": interval,
                         "local_hour": None,
                         "local_minute": None,
                         "weekdays": [],
@@ -1073,7 +1090,7 @@ def application(
         }
         else None,
         recurring_approval_ref="UNPAID_RECURRING_FIXTURE"
-        if mode in {"brief-recurring", "brief-world-recurring"}
+        if mode in {"brief-recurring", "brief-world-recurring", "brief-demo-recurring"}
         else None,
         world_knowledge_approval_ref="UNPAID_WORLD_FIXTURE"
         if mode
@@ -1191,6 +1208,7 @@ def application(
                 authorization=authorization,
                 tools=tools,
                 telemetry=app.telemetry,
+                demo_cadence=mode == "brief-demo-recurring",
                 tracking=PostgresTrackingRepository(database),
                 history=PostgresConversationHistory(database),
                 capabilities=capabilities,
@@ -1210,6 +1228,7 @@ def application(
         program=program,
         versions=versions,
         capabilities=capabilities,
+        demo_source_root=Path("synthetic-demo-source") if mode == "brief-demo-recurring" else None,
         briefs=BriefApplicationService(
             PostgresTrackingRepository(database),
             PostgresFinalBriefs(database),

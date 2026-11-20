@@ -3,7 +3,7 @@
 import asyncio
 import contextlib
 import os
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
 
@@ -17,6 +17,11 @@ from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.application.models import ChangeCommand, ProductError
 from pib.bootstrap.runtime_server import RuntimeAPI, product_api
 from pib.core.errors import PortError
+from pib.core.fulfilment import (
+    DEMO_FULFILMENT_VERSION,
+    DEMO_MIN_INTERVAL_MINUTES,
+    FULFILMENT_VERSION,
+)
 from pib.identity.models import Principal
 from pib.persistence.models import ConversationEvidence
 from pib.persistence.research_execution import utc_now
@@ -42,6 +47,7 @@ pytestmark = pytest.mark.skipif(
         ("edit", "brief-recurring"),
         ("expiry", "brief-recurring"),
         ("remove", "brief-world-recurring"),
+        ("remove", "brief-demo-recurring"),
     ],
 )
 def test_background_recurring_research_publishes_briefs_and_supplies_history(
@@ -52,8 +58,10 @@ def test_background_recurring_research_publishes_briefs_and_supplies_history(
 
     async def exercise():
         owner = Principal(user_id="runtime-test:recurring-" + uuid4().hex)
+        demo = mode == "brief-demo-recurring"
+        interval = DEMO_MIN_INTERVAL_MINUTES if demo else 60
         meaning = {
-            "text": "Hourly UTC monitoring for three hours",
+            "text": f"Every {interval} minutes in UTC for three hours, starting when ready",
             "authority": "CURRENT_USER",
             "evidence_refs": ["turn:current"],
         }
@@ -83,7 +91,7 @@ def test_background_recurring_research_publishes_briefs_and_supplies_history(
                 evidence_ref="turn:current",
                 conversation_id=str(record.start.input["conversation_id"]),
                 role="user",
-                original_expression="Monitor the measured result hourly in UTC.",
+                original_expression=f"Monitor the measured result every {interval} minutes in UTC.",
             ),
             {},
         )
@@ -102,6 +110,7 @@ def test_background_recurring_research_publishes_briefs_and_supplies_history(
         product = product_api(app, Authentication())
         product.research = research
         product.monitoring.research = research
+        product.monitoring.demo_cadence = demo
         product.workbench.research = research
         product.workbench.dev_owners = frozenset({owner})
         api = RuntimeAPI(app, Authentication(), product=product, monitoring_interval_seconds=1)
@@ -156,6 +165,8 @@ def test_background_recurring_research_publishes_briefs_and_supplies_history(
             schedule = await monitoring.repository.current(owner, record.id)
             plan = await monitoring.repository.accepted_plan(owner, schedule)
             assert plan is not None
+            assert schedule.version == (DEMO_FULFILMENT_VERSION if demo else FULFILMENT_VERSION)
+            assert plan.recurrence.interval_minutes == interval
             async with db.transaction() as cx:
                 before = await (
                     await cx.execute(
@@ -229,7 +240,7 @@ def test_background_recurring_research_publishes_briefs_and_supplies_history(
             assert (await monitoring.repository.current(owner, record.id)).plan_ref == plan.plan_ref
             # Advance only the deterministic scheduler's clock. Real evidence times
             # and provider calls remain synthetic. No manual research start is invoked.
-            future = utc_now() + timedelta(minutes=65)
+            future = plan.recurrence.starts_at + timedelta(minutes=interval + 1)
             monkeypatch.setattr("pib.application.fulfilment.utc_now", lambda: future)
             second = await wait_for_briefs(2)
             assert len({b["brief_id"] for b in second["briefs"]}) == 2
@@ -246,6 +257,8 @@ def test_background_recurring_research_publishes_briefs_and_supplies_history(
                         break
                     await asyncio.sleep(0.5)
             assert diagnostic["schedule"]["plan_run_ref"]
+            due_times = sorted(datetime.fromisoformat(item["due_at"]) for item in done)
+            assert due_times[1] - due_times[0] == timedelta(minutes=interval)
             runs = diagnostic["executions"]
             assert len(runs) >= 2 and any(r["historical_context_refs"] for r in runs)
             assert all(r["publication"]["eligible"] for r in runs)

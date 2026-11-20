@@ -49,7 +49,7 @@ export type ResearchView = {
   final_publications?: { brief_id: string; title: string; published_at: string; need_version: number; current_need: boolean }[]
   events: RunEvent[]
 }
-export type ResearchAvailability = { available: boolean; run: ResearchView | null; briefs_available?: boolean; source_selection?: boolean }
+export type ResearchAvailability = { available: boolean; run: ResearchView | null; briefs_available?: boolean; source_selection?: boolean; on_demand_run_id?: string | null }
 
 export type BriefHeader = { brief_id: string; title: string; published_at: string; evidence_cutoff: string; retention_until: string; need_version: number; current_need: boolean; assessment: 'SUFFICIENT' | 'PARTIAL' | 'INCONCLUSIVE' }
 type Block = { text: string; finding_refs: string[] }

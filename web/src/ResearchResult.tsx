@@ -169,10 +169,11 @@ export function ResearchResult({ token, id, etag, onExpired, onBriefsAvailable }
     commandController.current = controller
     try {
       const path = action === 'cancel' ? `${researchPath(id)}/${encodeURIComponent(value!.run!.run_id)}/cancel` : researchPath(id)
-      const body = action !== 'cancel' && sourceSelection ? { source_mode: sourceMode, previous_run: value?.run?.run_id ?? null } : action === 'rerun' ? { rerun_of: value!.run!.run_id } : {}
+      const predecessor = value?.on_demand_run_id === undefined ? value?.run?.run_id ?? null : value.on_demand_run_id
+      const body = action !== 'cancel' && sourceSelection ? { source_mode: sourceMode, previous_run: predecessor } : action === 'rerun' ? { rerun_of: value!.run!.run_id } : {}
       const run = await request<ResearchView>(path, token, body, controller.signal, action === 'cancel' ? undefined : { etag })
       if (controller.signal.aborted) return
-      setValue(previous => ({ available: previous?.available || false, briefs_available: previous?.briefs_available, source_selection: previous?.source_selection, run })); setRefresh(current => current + 1)
+      setValue(previous => ({ ...previous, available: previous?.available || false, run })); setRefresh(current => current + 1)
     } catch (cause) { if (!controller.signal.aborted) { setValue(null); failure(cause) } }
     finally { inFlight.current = false; if (!controller.signal.aborted) setBusy(false) }
   }

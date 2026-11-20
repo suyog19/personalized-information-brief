@@ -50,7 +50,8 @@ function ResearchActions({ id, etag, avail, onChanged }: { id: string; etag?: st
       if (kind === 'cancel') await api.cancelResearch(id, run!.run_id)
       else {
         if (!etag) throw new ApiError(409)
-        const body = sel ? { source_mode: mode, previous_run: kind === 'rerun' ? run!.run_id : (run?.run_id ?? null) } : kind === 'rerun' ? { rerun_of: run!.run_id } : {}
+        const predecessor = avail.on_demand_run_id === undefined ? run?.run_id ?? null : avail.on_demand_run_id
+        const body = sel ? { source_mode: mode, previous_run: predecessor } : kind === 'rerun' ? { rerun_of: run!.run_id } : {}
         await api.startResearch(id, etag, body)
       }
       setConfirm(null); onChanged()

@@ -20,6 +20,28 @@ def unavailable() -> PortError:
     return fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_UNAVAILABLE")
 
 
+async def latest_research_launch(
+    cx: Connection, scope: str, tracking_ref: str, *, on_demand_only: bool = False
+) -> dict[str, Any] | None:
+    return await (
+        await cx.execute(
+            "SELECT l.body, r.run_ref, s.status FROM pii.research_launches l "
+            "JOIN pii.research_runs r USING(owner_scope,run_ref) "
+            "JOIN pii.tracking t ON t.owner_scope=r.owner_scope AND t.id=r.tracking_ref "
+            "LEFT JOIN pii.runs s ON s.run_id=r.runtime_run_ref "
+            "WHERE l.owner_scope=%s AND r.tracking_ref=%s AND t.removed_at IS NULL "
+            "AND t.record->>'canonical_ref'=r.canonical_ref "
+            "AND (t.record->>'canonical_version')::int=r.canonical_version "
+            "AND t.record->>'edit_token'=r.edit_token "
+            "AND r.admission->>'focused_scope_ref' IS NULL "
+            "AND COALESCE(l.body->'start'->'input'->>'purpose','research')<>'fulfilment' "
+            "AND (NOT %s OR l.body->'start'->'input'->>'execution_key' IS NULL) "
+            "ORDER BY r.created_at DESC,r.run_ref DESC LIMIT 1",
+            (scope, tracking_ref, on_demand_only),
+        )
+    ).fetchone()
+
+
 async def retained_run(cx: Connection, scope: str, run_ref: str) -> dict[str, Any]:
     """Owner/version/retention authority to read; never authority to execute."""
     row = await (
@@ -174,16 +196,9 @@ class PostgresResearchRepository:
                 # recover the first committed pin, never today's active pointer.
             return storage_record(await locked_run(cx, scope, command.run_ref))
         if command.source_binding is not None:
-            latest = await (
-                await cx.execute(
-                    "SELECT r.run_ref,s.status FROM pii.research_runs r "
-                    "LEFT JOIN pii.runs s ON s.run_id=r.runtime_run_ref "
-                    "WHERE r.owner_scope=%s AND r.tracking_ref=%s AND r.edit_token=%s "
-                    "AND r.admission->>'focused_scope_ref' IS NULL "
-                    "ORDER BY r.created_at DESC,r.run_ref DESC LIMIT 1",
-                    (scope, command.tracking_ref, command.expected_edit_token),
-                )
-            ).fetchone()
+            latest = await latest_research_launch(
+                cx, scope, command.tracking_ref, on_demand_only=True
+            )
             if (
                 command.previous_run != (latest["run_ref"] if latest else None)
                 or latest

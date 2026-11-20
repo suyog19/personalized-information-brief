@@ -37,7 +37,7 @@ export type ResearchView = {
   events: { sequence: number; event_ref: string; occurred_at: string; actor: string; kind: string; summary: string; data: Record<string, unknown> }[]
   error?: string | null
 }
-export type ResearchAvailability = { available: boolean; run: ResearchView | null; briefs_available?: boolean; source_selection?: boolean }
+export type ResearchAvailability = { available: boolean; run: ResearchView | null; briefs_available?: boolean; source_selection?: boolean; on_demand_run_id?: string | null }
 export const activeResearch = (value?: ResearchView | null) => value?.status === 'QUEUED' || value?.status === 'RUNNING'
 export const researchPath = (id: string) => `/api/v1/tracking/${encodeURIComponent(id)}/research`
 export const readResearch = (id: string, token: string, signal: AbortSignal) => request<ResearchAvailability>(researchPath(id), token, undefined, signal)

@@ -14,6 +14,7 @@ from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.final_briefs import store_final_brief
 from pib.adapters.postgres.research import (
     PostgresResearchRepository,
+    latest_research_launch,
     locked_run,
     retained_run,
     storage_record,
@@ -502,22 +503,9 @@ class PostgresResearchSessions:
         self, principal: Principal, tracking_id: str, *, on_demand_only: bool = False
     ) -> ResearchLaunch | None:
         async with self.database.transaction() as cx:
-            row = await (
-                await cx.execute(
-                    "SELECT l.body FROM pii.research_launches l JOIN pii.research_runs r "
-                    "USING(owner_scope,run_ref) JOIN pii.tracking t "
-                    "ON t.owner_scope=r.owner_scope AND t.id=r.tracking_ref "
-                    "WHERE l.owner_scope=%s AND r.tracking_ref=%s AND t.removed_at IS NULL "
-                    "AND t.record->>'canonical_ref'=r.canonical_ref "
-                    "AND (t.record->>'canonical_version')::int=r.canonical_version "
-                    "AND t.record->>'edit_token'=r.edit_token "
-                    "AND r.admission->>'focused_scope_ref' IS NULL "
-                    "AND COALESCE(l.body->'start'->'input'->>'purpose','research')<>'fulfilment' "
-                    "AND (NOT %s OR l.body->'start'->'input'->>'execution_key' IS NULL) "
-                    "ORDER BY r.created_at DESC LIMIT 1",
-                    (owner_scope(principal), tracking_id, on_demand_only),
-                )
-            ).fetchone()
+            row = await latest_research_launch(
+                cx, owner_scope(principal), tracking_id, on_demand_only=on_demand_only
+            )
         return ResearchLaunch.model_validate(row["body"]) if row else None
 
     async def live_record(self, principal: Principal, run_ref: str) -> ResearchStorageRecord:
