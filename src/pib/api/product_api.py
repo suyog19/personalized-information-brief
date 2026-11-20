@@ -21,6 +21,7 @@ from pib.application.knowledge_product import (
 )
 from pib.application.library import MAX_FILE_BYTES as LIBRARY_MAX_FILE_BYTES
 from pib.application.library import LibraryIngestion, LibraryService
+from pib.application.library_answers import LibraryAnswers
 from pib.application.models import (
     AnswerTracking,
     CreateTracking,
@@ -110,6 +111,7 @@ ERRORS = {
     ),
     "LIBRARY_DOCUMENT_LIMIT": (409, "Your library has reached its document limit."),
     "LIBRARY_COLLECTION_LIMIT": (409, "You have reached the collection limit."),
+    "LIBRARY_BUSY": (429, "Several questions are being answered. Try again in a moment."),
     "LIBRARY_QUEUE_LIMIT": (
         429,
         "Several documents are still being processed. Try again when they finish.",
@@ -143,9 +145,11 @@ class ProductAPI:
         academic_source_selection: bool = False,
         library: LibraryService | None = None,
         library_ingestion: LibraryIngestion | None = None,
+        library_answers: LibraryAnswers | None = None,
     ) -> None:
         self.library = library
         self.library_ingestion = library_ingestion
+        self.library_answers = library_answers
         self.trace_service = trace_service
         self.execution_readiness = execution_readiness
         self.academic_source_selection = academic_source_selection
@@ -859,6 +863,20 @@ class ProductAPI:
                 return await library.rename(principal, identity, await json_body()), 200
             if method == "DELETE":
                 return await library.delete(principal, identity), 200
+            raise ProductError("NOT_FOUND")
+        if path.startswith("/api/v1/library/answers"):
+            answers = self.library_answers
+            if answers is None:
+                raise ProductError("LIBRARY_UNAVAILABLE")
+            if path == "/api/v1/library/answers" and method == "POST":
+                return await answers.ask(principal, await json_body()), 200
+            if path == "/api/v1/library/answers" and method == "GET":
+                return await answers.history(principal), 200
+            answer = re.fullmatch(r"/api/v1/library/answers/(ans_[a-f0-9]{32})", path)
+            if answer and method == "GET":
+                return await answers.read(principal, answer.group(1)), 200
+            if answer and method == "DELETE":
+                return await answers.delete(principal, answer.group(1)), 200
             raise ProductError("NOT_FOUND")
         if path == "/api/v1/library/search" and method == "POST":
             return await library.search(principal, await json_body()), 200

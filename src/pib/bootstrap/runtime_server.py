@@ -154,7 +154,15 @@ def product_api(
     from pib.bootstrap.developer_auth import LocalIdentity
     from pib.bootstrap.library import compose_library
 
-    library, library_ingestion = compose_library(application.database, application.telemetry)
+    library, library_ingestion, library_answers = compose_library(
+        application.database,
+        application.telemetry,
+        model=application.model,
+        configuration_version=configuration_version,
+        input_token_price_usd=application.input_token_price_usd,
+        output_token_price_usd=application.output_token_price_usd,
+        trace_service=execution_trace_service(application.database),
+    )
 
     workbench_tenant = (
         f"local-demo:{authentication.instance}"
@@ -222,6 +230,7 @@ def product_api(
         academic_source_selection=academic_snapshot_environment(),
         library=library,
         library_ingestion=library_ingestion,
+        library_answers=library_answers,
         execution_readiness=demo_readiness
         if isinstance(authentication, LocalIdentity)
         and authentication.email_mode

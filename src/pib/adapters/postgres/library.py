@@ -563,3 +563,124 @@ class PostgresLibrary:
             "searched": counts["searched"],
             "processing": counts["processing"],
         }
+
+    # ---- answers -----------------------------------------------------------
+    async def save_answer(self, principal: Principal, record: dict[str, Any]) -> None:
+        """Store an answer and its verified citations atomically.
+
+        A citation whose passage was deleted while the answer was being written is
+        not stored; the answer then shows that source as deleted.
+        """
+        tenant, owner = _scope(principal)
+        async with self.database.transaction() as cx:
+            await cx.execute(
+                "INSERT INTO pii.library_answers(tenant_scope,owner_scope,answer_id,question,"
+                "outcome,answer_text,prompt_version,model_provider,model_id,retrieval_version,"
+                "failure_code,checker_version,sentences,unanswered_part,removed_sentences,"
+                "previous_answer_id,scope,model_calls,input_tokens,output_tokens,cost_usd,"
+                "cost_status) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,"
+                "%s::jsonb,%s,%s,%s,%s,%s)",
+                (
+                    tenant,
+                    owner,
+                    record["answer_id"],
+                    record["question"],
+                    record["outcome"],
+                    record["answer_text"],
+                    record["prompt_version"],
+                    record["model_provider"],
+                    record["model_id"],
+                    record["retrieval_version"],
+                    record["failure_code"],
+                    record["checker_version"],
+                    json.dumps(record["sentences"]),
+                    record["unanswered_part"],
+                    record["removed_sentences"],
+                    record["previous_answer_id"],
+                    json.dumps(record["scope"]),
+                    record["model_calls"],
+                    record["input_tokens"],
+                    record["output_tokens"],
+                    record["cost_usd"],
+                    record["cost_status"],
+                ),
+            )
+            async with cx.cursor() as cursor:
+                await cursor.executemany(
+                    "INSERT INTO pii.library_answer_citations(tenant_scope,owner_scope,answer_id,"
+                    "citation_no,sentence_no,document_id,version,chunk_no,quote) "
+                    "SELECT %s,%s,%s,%s,%s,%s,%s,%s,%s WHERE EXISTS (SELECT 1 FROM "
+                    "pii.library_chunks c WHERE c.tenant_scope=%s AND c.owner_scope=%s AND "
+                    "c.document_id=%s AND c.version=%s AND c.chunk_no=%s)",
+                    [
+                        (
+                            tenant,
+                            owner,
+                            record["answer_id"],
+                            number,
+                            citation.sentence_no,
+                            citation.passage.document_id,
+                            citation.passage.version,
+                            citation.passage.chunk_no,
+                            citation.quote[:1000],
+                            tenant,
+                            owner,
+                            citation.passage.document_id,
+                            citation.passage.version,
+                            citation.passage.chunk_no,
+                        )
+                        for number, citation in enumerate(record["citations"], 1)
+                    ],
+                )
+
+    async def answer(
+        self, principal: Principal, answer_id: str
+    ) -> tuple[dict[str, Any], list[dict[str, Any]]] | None:
+        tenant, owner = _scope(principal)
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT * FROM pii.library_answers WHERE tenant_scope=%s AND owner_scope=%s "
+                    "AND answer_id=%s",
+                    (tenant, owner, answer_id),
+                )
+            ).fetchone()
+            if row is None:
+                return None
+            citations = await (
+                await cx.execute(
+                    "SELECT a.citation_no, a.document_id, a.version, a.chunk_no, a.quote, "
+                    "c.locator, d.title FROM pii.library_answer_citations a "
+                    "JOIN pii.library_chunks c ON c.tenant_scope=a.tenant_scope AND "
+                    "c.owner_scope=a.owner_scope AND c.document_id=a.document_id AND "
+                    "c.version=a.version AND c.chunk_no=a.chunk_no "
+                    "JOIN pii.library_documents d ON d.tenant_scope=a.tenant_scope AND "
+                    "d.owner_scope=a.owner_scope AND d.document_id=a.document_id "
+                    "WHERE a.tenant_scope=%s AND a.owner_scope=%s AND a.answer_id=%s "
+                    "ORDER BY a.citation_no",
+                    (tenant, owner, answer_id),
+                )
+            ).fetchall()
+            return dict(row), [dict(c) for c in citations]
+
+    async def answers(self, principal: Principal, limit: int = 50) -> list[dict[str, Any]]:
+        async with self.database.transaction() as cx:
+            return list(
+                await (
+                    await cx.execute(
+                        "SELECT answer_id, question, outcome, created_at FROM pii.library_answers "
+                        "WHERE tenant_scope=%s AND owner_scope=%s "
+                        "ORDER BY created_at DESC, answer_id LIMIT %s",
+                        (*_scope(principal), limit),
+                    )
+                ).fetchall()
+            )
+
+    async def delete_answer(self, principal: Principal, answer_id: str) -> bool:
+        async with self.database.transaction() as cx:
+            result = await cx.execute(
+                "DELETE FROM pii.library_answers WHERE tenant_scope=%s AND owner_scope=%s "
+                "AND answer_id=%s",
+                (*_scope(principal), answer_id),
+            )
+            return result.rowcount == 1
