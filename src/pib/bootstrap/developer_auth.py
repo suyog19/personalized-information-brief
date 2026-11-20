@@ -1,7 +1,8 @@
-"""Dedicated local-only identity adapter. No test-server imports or shared tokens."""
+"""Identity adapter for dedicated local development and Academic Demo installations."""
 
 import asyncio
 import json
+import re
 import secrets
 import time
 from email.errors import HeaderParseError
@@ -16,6 +17,21 @@ from pib.identity.ports import AuthorizationPort
 from pib.runtime.policy import fail, fingerprint
 
 DEMO_POLICY = "academic-demo-auth-v1"
+DNS_LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+
+
+def academic_cloud_host(origin: str) -> str:
+    """A canonical HTTPS origin on the default port, with no wildcard or URL suffix."""
+    host = origin.removeprefix("https://")
+    if (
+        origin != "https://" + host
+        or len(host) > 253
+        or not re.fullmatch(rf"(?:{DNS_LABEL}\.)+{DNS_LABEL}", host)
+        or host.endswith((".localhost", ".local"))
+        or host.rsplit(".", 1)[-1].isdigit()
+    ):
+        raise ValueError("Academic Cloud Demo requires one exact HTTPS DNS origin")
+    return host
 
 
 def normalize_email(value: str) -> str:
@@ -149,8 +165,16 @@ def identity_versions(
 class LocalLogin:
     """Same-origin login only; bearer auth and normal owner checks remain downstream."""
 
-    def __init__(self, app: Any, identity: LocalIdentity) -> None:
+    def __init__(
+        self, app: Any, identity: LocalIdentity, *, cloud_origin: str | None = None
+    ) -> None:
+        if cloud_origin and not identity.email_mode:
+            raise ValueError("Academic Cloud Demo requires email mode")
         self.app, self.identity = app, identity
+        self.cloud_origin = cloud_origin.encode("ascii") if cloud_origin else None
+        self.cloud_host = (
+            academic_cloud_host(cloud_origin).encode("ascii") if cloud_origin else None
+        )
 
     async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
         if scope["type"] != "http" or not (
@@ -160,18 +184,31 @@ class LocalLogin:
             return
         status = 404
         result: dict[str, Any] = {"error": "LOCAL_ROUTE_UNAVAILABLE"}
-        headers = dict(scope.get("headers", []))
+        raw_headers = scope.get("headers", [])
+        headers = dict(raw_headers)
         try:
             # Browser cross-site fetch/form requests cannot mint or revoke sessions.
             origin = headers.get(b"origin")
             host = headers.get(b"host", b"")
-            if urlsplit("http://" + host.decode("ascii")).hostname not in {
+            if self.cloud_host:
+                if (
+                    host != self.cloud_host
+                    or scope.get("scheme") != "https"
+                    or sum(name == b"host" for name, _ in raw_headers) != 1
+                    or sum(name == b"origin" for name, _ in raw_headers) > 1
+                    or (
+                        origin != self.cloud_origin
+                        and (origin is not None or scope["method"] == "POST")
+                    )
+                ):
+                    raise ValueError("Approved same-origin HTTPS request required")
+            elif urlsplit("http://" + host.decode("ascii")).hostname not in {
                 "127.0.0.1",
                 "localhost",
                 "::1",
             }:
                 raise ValueError("Loopback host required")
-            if origin is not None and origin not in (b"http://" + host, b"https://" + host):
+            elif origin is not None and origin not in (b"http://" + host, b"https://" + host):
                 raise ValueError("Same-origin local request required")
             path, method = scope["path"], scope["method"]
             if path == "/auth/local/login" and method == "POST":

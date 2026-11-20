@@ -1,5 +1,6 @@
 """Explicit container-only local entrypoint. Shared/production startup never selects it."""
 
+import ipaddress
 import os
 import sys
 
@@ -12,6 +13,8 @@ from pib.runtime.policy import fail
 
 
 def validate_local_mode(*, dedicated: bool) -> None:
+    cloud_origin = os.environ.get("PIB_ACADEMIC_CLOUD_ORIGIN")
+    cloud_proxy = os.environ.get("PIB_ACADEMIC_CLOUD_PROXY")
     requested = any(
         os.environ.get(name)
         for name in ("PIB_DEV_LAUNCHER", "PIB_DEV_AUTH", "PIB_DEV_PROVIDERS", "PIB_DEV_INSTANCE")
@@ -35,6 +38,20 @@ def validate_local_mode(*, dedicated: bool) -> None:
         or os.environ.get("PIB_BROWSER_ORIGIN")
     ):
         raise ValueError("Simulated email requires the isolated academic demo launcher")
+    if cloud_origin or cloud_proxy:
+        from pib.bootstrap.developer_auth import academic_cloud_host
+
+        if (
+            not dedicated
+            or os.environ.get("PIB_DEV_AUTH") != "simulated_email"
+            or not cloud_origin
+            or not cloud_proxy
+        ):
+            raise ValueError("Cloud origin and proxy require the dedicated Academic Demo")
+        academic_cloud_host(cloud_origin)
+        proxy = ipaddress.IPv4Address(cloud_proxy)
+        if not proxy.is_private or proxy.is_loopback or proxy.is_link_local or proxy.is_unspecified:
+            raise ValueError("Academic Cloud Demo requires one private non-loopback proxy IP")
 
 
 class UnavailableLocalModel:

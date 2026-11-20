@@ -93,3 +93,13 @@ web/dist-admin/
 web/test-results/
 web/playwright-report/
 web/.env*
+!demo-ui/
+!demo-ui/package*.json
+!demo-ui/index.html
+!demo-ui/tsconfig.json
+!demo-ui/vite.config.ts
+!demo-ui/src/
+!demo-ui/src/**
+demo-ui/.env*
+demo-ui/node_modules/
+demo-ui/dist/

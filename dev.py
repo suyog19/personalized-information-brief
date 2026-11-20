@@ -6,6 +6,7 @@ import ipaddress
 import json
 import math
 import os
+import re
 import secrets
 import shutil
 import subprocess
@@ -96,6 +97,10 @@ def parser() -> argparse.ArgumentParser:
     providers.add_argument("--live-providers", action="store_true")
     providers.add_argument("--providers", choices=("live", "simulated"))
     up.add_argument("--demo", action="store_true", help="Academic localhost demo with email login")
+    up.add_argument(
+        "--academic-cloud-origin", help="New dedicated Academic Cloud Demo HTTPS origin"
+    )
+    up.add_argument("--cloud-mount-uuid", help="Filesystem UUID for the dedicated cloud checkout")
     up.add_argument(
         "--demo-india-quotation-pilot",
         action="store_true",
@@ -216,6 +221,41 @@ def volume_names(state: dict) -> list[str]:
     return [f"{state['project']}-{name}" for name in resources(state)]
 
 
+def cloud_release(cloud: dict) -> str:
+    if (
+        sys.platform != "linux"
+        or os.geteuid() != 0
+        or any(os.environ.get(key) for key in ("DOCKER_HOST", "DOCKER_CONTEXT"))
+    ):
+        raise Rejected("Academic Cloud Demo requires root and the local Linux Docker daemon.")
+    mount = ROOT.parent.parent
+    if (
+        ROOT.name != "source"
+        or not os.path.ismount(mount)
+        or docker("context", "show", capture=True).strip() != "default"
+    ):
+        raise Rejected("Place the cloud checkout at <encrypted mount>/<installation>/source.")
+    uuid = subprocess.check_output(
+        ["findmnt", "-n", "-o", "UUID", "--mountpoint", str(mount)], text=True
+    ).strip()
+    if not uuid or uuid != cloud["mount_uuid"]:
+        raise Rejected("Academic Cloud Demo filesystem UUID mismatch.")
+    tls_data = mount / "caddy/data"
+    if not tls_data.is_dir() or tls_data.resolve() != tls_data:
+        raise Rejected("Academic Cloud Demo requires the retained Caddy TLS data directory.")
+    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    dirty = subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)
+    if not re.fullmatch(r"[0-9a-f]{40}", sha) or dirty or cloud.get("sha", sha) != sha:
+        raise Rejected("Academic Cloud Demo requires its exact clean release checkout.")
+    return sha
+
+
+def cloud_volume_path(state: dict, resource: str) -> Path:
+    if resource == "demo-source-policy":
+        return Path("/var/lib/pib-academic-witness") / state["owner"]
+    return ROOT.parent / "data" / resource
+
+
 def check_resources(state: dict, *, create: bool = False) -> None:
     networks = docker("network", "ls", "--format", "{{.Name}}", capture=True).splitlines()
     if state["project"] in networks:
@@ -234,12 +274,53 @@ def check_resources(state: dict, *, create: bool = False) -> None:
             raise Rejected(
                 "Storage missing. Refusing to recreate the database or credential storage."
             )
-        for name in expected:
-            docker("volume", "create", "--label", f"{LABEL}={state['owner']}", name, capture=True)
-    for name in expected:
+        if state.get("cloud"):
+            paths = [cloud_volume_path(state, resource) for resource in resources(state)]
+            if any(path.exists() or path.is_symlink() for path in paths):
+                raise Rejected(
+                    "Cloud data paths already exist. Refusing to adopt or recreate them."
+                )
+            for path in paths:
+                path.mkdir(mode=0o700, parents=True)
+        for resource, name in zip(resources(state), expected, strict=True):
+            options = []
+            if state.get("cloud"):
+                options = [
+                    "--opt",
+                    "type=none",
+                    "--opt",
+                    "o=bind",
+                    "--opt",
+                    f"device={cloud_volume_path(state, resource)}",
+                ]
+            docker(
+                "volume",
+                "create",
+                "--label",
+                f"{LABEL}={state['owner']}",
+                *options,
+                name,
+                capture=True,
+            )
+    for resource, name in zip(resources(state), expected, strict=True):
         info = json.loads(docker("volume", "inspect", name, capture=True))[0]
         if (info.get("Labels") or {}).get(LABEL) != state["owner"]:
             raise Rejected(f"Volume {name} is not owned by this launcher. No changes made.")
+        if state.get("cloud"):
+            path = cloud_volume_path(state, resource)
+            if (
+                info.get("Options") != {"device": str(path), "o": "bind", "type": "none"}
+                or path.resolve(strict=True) != path
+                or not path.is_dir()
+            ):
+                raise Rejected(f"Unexpected cloud storage for {resource}. Preserve retained state.")
+    if state.get("cloud") and state.get("cloud_initialized"):
+        for resource, marker in (
+            ("postgres-data", "PG_VERSION"),
+            ("scheduler-data", "default-dapr-scheduler-server-0/dapr-0.1/member"),
+        ):
+            if not (cloud_volume_path(state, resource) / marker).exists():
+                raise Rejected(f"Retained cloud storage missing {resource} marker.")
     # Never stop or replace a container outside this installation.
     ids = docker(
         "ps",
@@ -348,6 +429,11 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
                     "PIB_LOCAL_ACCEPTANCE_LEDGER": "/demo/accounting/model-ledger.json",
                     "PIB_RESEARCH_CONFIGURATION": "/demo/research.json",
                 }
+            )
+        if cloud := state.get("cloud"):
+            runtime_env.update(
+                PIB_ACADEMIC_CLOUD_ORIGIN=cloud["origin"],
+                PIB_ACADEMIC_CLOUD_PROXY=str(ipaddress.ip_network(state["subnet"])[2]),
             )
         mounts.extend(
             [
@@ -534,6 +620,68 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
     networks = {"default": {"name": project, "labels": labels}}
     if state.get("subnet"):
         networks["default"]["ipam"] = {"config": [{"subnet": state["subnet"]}]}
+    if cloud := state.get("cloud"):
+        sha = cloud["sha"]
+        subnet = ipaddress.ip_network(state["subnet"])
+        # Reserve the static proxy address outside Docker's dynamic allocation range.
+        networks["default"]["ipam"]["config"][0]["ip_range"] = str(list(subnet.subnets())[1])
+        services["web"] = {
+            "image": f"{project}-academic-edge:{sha}-{state['providers']}",
+            "build": {
+                "context": str(ROOT),
+                "dockerfile": "infra/cloud/pib-dev/Dockerfile.academic",
+                "args": {
+                    "ACADEMIC_ORIGIN": cloud["origin"],
+                    "SIMULATED": "1" if state["providers"] == "simulated" else "0",
+                },
+            },
+            "environment": {
+                "ACADEMIC_HOST": cloud["origin"].removeprefix("https://"),
+            },
+            "labels": labels,
+            "depends_on": {"pii-runtime": {"condition": "service_healthy"}},
+            "ports": ["0.0.0.0:443:443"],
+            "volumes": [
+                {
+                    "type": "bind",
+                    "source": str(ROOT.parent.parent / "caddy/data"),
+                    "target": "/data",
+                    "bind": {"create_host_path": False},
+                }
+            ],
+            "tmpfs": ["/config"],
+            "networks": {
+                "default": {"ipv4_address": runtime_env["PIB_ACADEMIC_CLOUD_PROXY"]},
+            },
+        }
+        for service in services.values():
+            if service.get("image", "").endswith(":local"):
+                service["image"] = service["image"].removesuffix(":local") + ":" + sha
+        services["pii-runtime"]["healthcheck"] = {
+            "test": [
+                "CMD",
+                "python",
+                "-c",
+                "import http.client,json,sys; "
+                "c=http.client.HTTPConnection('127.0.0.1',8000,timeout=5); "
+                "c.request('GET','/healthz'); r=c.getresponse(); "
+                "sys.exit(not (r.status == 200 and all(json.load(r).values())))",
+            ],
+        }
+        for name in (
+            "postgres",
+            "dapr-placement",
+            "dapr-scheduler",
+            "pii-runtime-dapr",
+            "pii-runtime",
+            "web",
+        ):
+            services[name].update(
+                restart="no",
+                logging={"driver": "json-file", "options": {"max-size": "10m", "max-file": "3"}},
+            )
+        for service in services.values():
+            service["cap_drop"] = ["NET_RAW", "NET_ADMIN"]
     data = {
         "services": services,
         "networks": networks,
@@ -572,7 +720,61 @@ def compose(state: dict, *args: str, capture: bool = False) -> str:
     )
 
 
+def check_demo_publications(services: dict, *, cloud: bool) -> None:
+    for name, service in services.items():
+        if service.get("network_mode") == "host":
+            raise Rejected("Academic Demo cannot use host networking.")
+        for port in service.get("ports", []):
+            if port.get("host_ip") in {"127.0.0.1", "::1"}:
+                continue
+            if (
+                cloud
+                and name == "web"
+                and port.get("host_ip") == "0.0.0.0"
+                and str(port.get("published")) == "443"
+                and port.get("target") == 443
+                and port.get("protocol") == "tcp"
+            ):
+                continue
+            raise Rejected(
+                "Academic Demo only publishes loopback ports and its explicit cloud HTTPS edge."
+            )
+
+
 def up(state: dict, args: argparse.Namespace) -> None:
+    cloud = state.get("cloud")
+    if args.academic_cloud_origin or args.cloud_mount_uuid:
+        if (
+            state.get("cloud")
+            or state["provision"] != "new"
+            or not args.demo
+            or not args.cloud_mount_uuid
+            or not args.subnet
+            or not re.fullmatch(
+                r"https://[a-z0-9-]+(?:\.[a-z0-9-]+)+", args.academic_cloud_origin or ""
+            )
+        ):
+            raise Rejected(
+                "Cloud opt-in requires a new demo, exact HTTPS origin, mount UUID and subnet."
+            )
+        cloud = {"origin": args.academic_cloud_origin, "mount_uuid": args.cloud_mount_uuid}
+        cloud["sha"] = cloud_release(cloud)
+    if cloud and (
+        args.demo_india_quotation_pilot
+        or state.get("demo_india_quotation_pilot")
+        or args.demo_snapshot_library not in (None, "t0-v2")
+        or state.get("demo_snapshot_library") not in (None, "t0-v2")
+    ):
+        raise Rejected("Academic Cloud Demo requires its standard snapshot and quotation policy.")
+    if (
+        cloud
+        and docker(
+            "ps", "-aq", "--filter", "label=com.docker.compose.project=pib-dev", capture=True
+        ).strip()
+    ):
+        raise Rejected(
+            "Retire the legacy pib-dev Compose project before starting Academic Cloud Demo."
+        )
     for key, default in (("web_port", 5174), ("api_port", 8124)):
         selected_port = getattr(args, key, None)
         if selected_port is not None:
@@ -655,7 +857,6 @@ def up(state: dict, args: argparse.Namespace) -> None:
             demo_options["demo_india_quotation_pilot"] = True
         state.update(demo_options)
         candidate.update(demo_options)
-        save(state)  # Persist profile intent before creating any protected volume.
     if args.subnet:
         try:
             subnet = ipaddress.ip_network(args.subnet)
@@ -679,6 +880,11 @@ def up(state: dict, args: argparse.Namespace) -> None:
         ):
             raise Rejected("Cannot change an existing installation's subnet. Preserve its network.")
         candidate["subnet"] = str(subnet)
+    if cloud:
+        state.update(cloud=cloud, subnet=candidate["subnet"])
+        candidate["cloud"] = cloud
+    if demo:
+        save(state)  # Persist profile intent before creating any protected volume.
     if not args.live_providers and (args.ledger or args.financial_binding or args.research_config):
         raise Rejected("Financial/research files require explicit --live-providers selection.")
     if args.live_providers and args.financial_binding and not args.platform_iam:
@@ -703,11 +909,7 @@ def up(state: dict, args: argparse.Namespace) -> None:
     overlay(candidate, args)
     config = json.loads(compose(candidate, "config", "--format", "json", capture=True))
     if demo:
-        for service in config["services"].values():
-            if service.get("network_mode") == "host" or any(
-                port.get("host_ip") not in {"127.0.0.1", "::1"} for port in service.get("ports", [])
-            ):
-                raise Rejected("Academic demo requires loopback-only service publications.")
+        check_demo_publications(config["services"], cloud=bool(cloud))
     build_services = [name for name, service in config["services"].items() if "build" in service]
     if args.build or args.clean_build:
         compose(candidate, "build", *(["--no-cache"] if args.clean_build else []), *build_services)
@@ -759,6 +961,9 @@ def up(state: dict, args: argparse.Namespace) -> None:
         "pii-runtime",
         "web",
     )
+    if candidate.get("cloud") and not candidate.get("cloud_initialized"):
+        candidate["cloud_initialized"] = True
+        save(candidate)
     status(candidate)
 
 
@@ -923,10 +1128,14 @@ finally:
 
 
 def status(state: dict) -> None:
-    print(f"Local PIB: {state['project']} | IAM: {state['iam']} | providers: {state['providers']}")
+    print(f"PIB: {state['project']} | IAM: {state['iam']} | providers: {state['providers']}")
+    browser = (
+        state["cloud"]["origin"]
+        if state.get("cloud")
+        else f"http://127.0.0.1:{state.get('web_port', 5174)}"
+    )
     print(
-        f"Browser: http://127.0.0.1:{state.get('web_port', 5174)} | "
-        f"API health: http://127.0.0.1:{state.get('api_port', 8124)}/healthz"
+        f"Browser: {browser} | API health: http://127.0.0.1:{state.get('api_port', 8124)}/healthz"
     )
     compose(state, "ps", "--all")
 
@@ -1033,6 +1242,19 @@ def main() -> int:
                 raise Rejected("Docker must use Linux containers.")
             docker("compose", "version", capture=True)
             state = load(create=args.command == "up")
+            if state.get("cloud"):
+                cloud_release(state["cloud"])
+                if args.command in {
+                    "reset-data",
+                    "initialize-knowledge",
+                    "invalidate-knowledge",
+                    "select-snapshot-release",
+                    "enable-web-discovery",
+                    "enable-research-correction",
+                }:
+                    raise Rejected(
+                        "This operation is unavailable through the Academic Cloud Demo launcher."
+                    )
             if args.command == "up":
                 up(state, args)
             else:

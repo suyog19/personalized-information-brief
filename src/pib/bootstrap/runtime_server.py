@@ -711,8 +711,17 @@ def main(*, local_developer: bool = False) -> None:
     if local_developer and os.environ["PIB_DEV_AUTH"] in {"synthetic", "simulated_email"}:
         from pib.bootstrap.developer_auth import LocalLogin
 
-        surface = LocalLogin(api, authentication)
-    config = uvicorn.Config(surface, host=args.host, port=args.port, access_log=False, loop="none")
+        surface = LocalLogin(
+            api, authentication, cloud_origin=os.environ.get("PIB_ACADEMIC_CLOUD_ORIGIN")
+        )
+    config = uvicorn.Config(
+        surface,
+        host=args.host,
+        port=args.port,
+        access_log=False,
+        loop="none",
+        forwarded_allow_ips=os.environ.get("PIB_ACADEMIC_CLOUD_PROXY"),
+    )
     with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
         runner.run(uvicorn.Server(config).serve())
 

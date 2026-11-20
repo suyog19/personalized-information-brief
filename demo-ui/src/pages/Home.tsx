@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { ApiError } from '../api'
-import { describeError, useAuth, useLoad } from '../hooks'
+import { describeError, routeHref, useAuth, useLoad } from '../hooks'
 import { Callout, ErrorBox, Loading } from '../components/ui'
 
 export function Home({ go }: { go: (url: string) => void }) {
@@ -31,7 +31,7 @@ export function Home({ go }: { go: (url: string) => void }) {
       {list.loading && <Loading what="your requests" />}
       {list.error && <ErrorBox message={list.error} onRetry={list.reload} />}
       {list.data && !list.data.items.length && <p>Nothing here yet. Ask your first question above.</p>}
-      {list.data && list.data.items.length > 0 && <div className="grid">{list.data.items.map(item => <a key={item.id} className="card req-card" href={`/r/${item.id}`} onClick={e => { e.preventDefault(); go(`/r/${item.id}`) }}>
+      {list.data && list.data.items.length > 0 && <div className="grid">{list.data.items.map(item => <a key={item.id} className="card req-card" href={routeHref(`/r/${item.id}`)} onClick={e => { e.preventDefault(); go(`/r/${item.id}`) }}>
         <strong>{item.title || (item.state === 'needs_input' ? 'Needs your input' : item.state === 'working' ? 'Working on it…' : 'Could not be saved')}</strong>
         {item.summary && <small>{item.summary}</small>}
         <small>{item.state === 'saved' ? 'Saved request' : item.state === 'needs_input' ? 'Needs your input' : item.state === 'working' ? 'In progress' : 'Not saved'}</small></a>)}</div>}

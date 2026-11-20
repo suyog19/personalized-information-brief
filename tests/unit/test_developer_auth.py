@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from pib.api.product_api import ProductAPI
-from pib.bootstrap.developer_auth import LocalIdentity, LocalLogin
+from pib.bootstrap.developer_auth import LocalIdentity, LocalLogin, academic_cloud_host
 from pib.bootstrap.developer_runtime import (
     PlatformRequiredLocalModel,
     UnavailableLocalModel,
@@ -104,6 +104,98 @@ def test_shared_and_production_modes_fail_closed(monkeypatch):
         monkeypatch.setenv("PIB_DEPLOYMENT_ENVIRONMENT", deployment)
         with pytest.raises(ValueError):
             validate_local_mode(dedicated=True)
+
+
+def test_cloud_email_login_requires_exact_https_host_and_origin():
+    async def run():
+        origin = "https://demo.example.test"
+        auth = LocalIdentity("a" * 32, email_mode=True)
+        api = LocalLogin(ProductAPI(None, auth), auth, cloud_origin=origin)
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=api), base_url=origin
+        ) as client:
+            body = {"emailId": "Faculty@Example.test"}
+            for url, headers in (
+                (origin, {"Origin": "https://foreign.test"}),
+                (origin, {"Origin": "http://demo.example.test"}),
+                (origin, {"Origin": "null"}),
+                (origin, {"Origin": "https://demo.example.test/"}),
+                (origin, {}),
+                (origin, {"Origin": origin, "Host": "demo.example.test:443"}),
+                (origin, {"Origin": origin, "Host": "demo.example.test.evil.test"}),
+                (origin, {"Origin": origin, "Host": "localhost"}),
+                (
+                    origin,
+                    {
+                        "Origin": origin,
+                        "Host": "foreign.test",
+                        "X-Forwarded-Host": "demo.example.test",
+                    },
+                ),
+                ("http://demo.example.test", {"Origin": origin, "X-Forwarded-Proto": "https"}),
+            ):
+                response = await client.post(url + "/auth/local/login", json=body, headers=headers)
+                assert response.status_code == 401
+            response = await client.post("/auth/local/login", json=body, headers={"Origin": origin})
+            assert response.status_code == 200
+            bearer = {"Authorization": "Bearer " + response.json()["accessToken"]}
+            assert (await client.get("/me", headers=bearer)).json()["user"]["userId"] == (
+                auth.email_principal("faculty@example.test").user_id
+            )
+            assert (
+                await client.post("/auth/logout", headers={**bearer, "Origin": origin})
+            ).is_success
+            assert (await client.get("/me", headers=bearer)).status_code == 401
+
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=LocalLogin(ProductAPI(None, auth), auth)),
+            base_url="https://demo.example.test",
+        ) as client:
+            assert (await client.post("/auth/local/login", json=body)).status_code == 401
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "http://demo.example.test",
+        "https://*.example.test",
+        "https://user@demo.example.test",
+        "https://demo.example.test:443",
+        "https://demo.example.test/",
+        "https://127.0.0.1",
+        "https://demo.example.test?x",
+        "https://demo.example.test\n",
+    ],
+)
+def test_cloud_origin_configuration_refuses_ambiguous_url(origin):
+    with pytest.raises(ValueError, match="exact HTTPS"):
+        academic_cloud_host(origin)
+
+
+def test_cloud_configuration_requires_dedicated_academic_mode_and_proxy(monkeypatch):
+    for name, value in {
+        "PIB_DEV_LAUNCHER": "1",
+        "PIB_DEV_AUTH": "simulated_email",
+        "PIB_DEV_PROVIDERS": "simulated",
+        "PIB_DEPLOYMENT_ENVIRONMENT": "DEV",
+        "PIB_ACADEMIC_DEMO": "1",
+        "PIB_ACADEMIC_CLOUD_ORIGIN": "https://demo.example.test",
+        "PIB_ACADEMIC_CLOUD_PROXY": "10.254.241.2",
+    }.items():
+        monkeypatch.setenv(name, value)
+    validate_local_mode(dedicated=True)
+    with pytest.raises(ValueError, match="dedicated"):
+        validate_local_mode(dedicated=False)
+    for mode in ("platform", "synthetic"):
+        monkeypatch.setenv("PIB_DEV_AUTH", mode)
+        with pytest.raises(ValueError, match="Academic Demo"):
+            validate_local_mode(dedicated=True)
+    monkeypatch.setenv("PIB_DEV_AUTH", "simulated_email")
+    monkeypatch.setenv("PIB_ACADEMIC_CLOUD_PROXY", "*")
+    with pytest.raises(ValueError):
+        validate_local_mode(dedicated=True)
 
 
 def test_unavailable_model_never_constructs_transport(monkeypatch):

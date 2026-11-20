@@ -13,12 +13,17 @@ export function useAuth(): Auth {
 
 // Router: path + query only, in the History API. No content is ever placed in a URL.
 export type Route = { path: string; query: URLSearchParams }
-const read = (): Route => ({ path: location.pathname, query: new URLSearchParams(location.search) })
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+export const routeHref = (path: string) => base + path
+const read = (): Route => ({
+  path: location.pathname.slice(base.length) || '/',
+  query: new URLSearchParams(location.search),
+})
 export function useRoute() {
   const [route, setRoute] = useState<Route>(read)
   useEffect(() => { const on = () => setRoute(read()); addEventListener('popstate', on); return () => removeEventListener('popstate', on) }, [])
   const go = useCallback((url: string, replace = false) => {
-    if (replace) history.replaceState(null, '', url); else history.pushState(null, '', url)
+    if (replace) history.replaceState(null, '', routeHref(url)); else history.pushState(null, '', routeHref(url))
     setRoute(read())
   }, [])
   return { route, go }

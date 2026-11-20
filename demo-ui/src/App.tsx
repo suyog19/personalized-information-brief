@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { createApi, demoLogin } from './api'
 import type { Session } from './types'
-import { AuthContext, useRoute } from './hooks'
+import { AuthContext, routeHref, useRoute } from './hooks'
 import type { Auth } from './hooks'
 import { Home } from './pages/Home'
 import { RequestDetail } from './pages/RequestDetail'
@@ -10,15 +10,17 @@ import { Admin } from './pages/Admin'
 import { EvidencePage } from './pages/Evidence'
 import { ErrorBox, Loading } from './components/ui'
 
+const cloudDemo = import.meta.env.VITE_PIB_ACADEMIC_CLOUD === '1'
+
 function Login({ onSession, notice }: { onSession: (s: Session) => void; notice: string }) {
   const [email, setEmail] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState('')
   async function submit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setError('')
-    try { onSession(await demoLogin(email)) } catch { setError('Sign-in is unavailable. Check that the local Academic Demo is running and that this page is opened on 127.0.0.1.') } finally { setBusy(false) }
+    try { onSession(await demoLogin(email)) } catch { setError(cloudDemo ? 'Sign-in is unavailable. Open the Academic Demo at its HTTPS address and try again.' : 'Sign-in is unavailable. Check that the local Academic Demo is running and that this page is opened on 127.0.0.1.') } finally { setBusy(false) }
   }
   return <section className="narrow">
     <h1 tabIndex={-1}>Academic demo sign in</h1>
-    <p>Enter any email address. The local Academic Demo does not verify it, and the backend limits this sign-in to localhost.</p>
+    <p>{cloudDemo ? 'Enter an email address. The Academic Demo does not verify email ownership.' : 'Enter any email address. The local Academic Demo does not verify it, and the backend limits this sign-in to localhost.'}</p>
     {notice && <p role="status">{notice}</p>}
     <form onSubmit={e => void submit(e)}><label htmlFor="email">Email</label>
       <input id="email" type="email" autoComplete="email" value={email} required disabled={busy} onChange={e => setEmail(e.target.value)} />
@@ -65,12 +67,12 @@ export function App() {
 
   const detail = /^\/r\/(trk_[a-f0-9]{32})$/.exec(route.path)
   const auth: Auth | null = session && api && caps ? { api, session, expire, capabilities: caps } : null
-  const link = (path: string, label: string) => <a className="btn quiet" href={path} aria-current={route.path === path ? 'page' : undefined} onClick={e => { e.preventDefault(); go(path) }}>{label}</a>
+  const link = (path: string, label: string) => <a className="btn quiet" href={routeHref(path)} aria-current={route.path === path ? 'page' : undefined} onClick={e => { e.preventDefault(); go(path) }}>{label}</a>
   const tab = (['brief', 'analysis', 'sources', 'settings'] as const).find(t => t === route.query.get('tab')) ?? 'brief'
 
   return <div className="shell">
-    <div className="banner" role="note">Academic localhost demo — email ownership is not verified and demo users are administrators. Use throwaway data only.</div>
-    <header className="topbar"><a className="brand" href="/" onClick={e => { e.preventDefault(); go('/') }}>PIB Academic Demo</a>
+    <div className="banner" role="note">{cloudDemo ? 'Academic cloud demo' : 'Academic localhost demo'} — email ownership is not verified and demo users are administrators. Use throwaway data only.</div>
+    <header className="topbar"><a className="brand" href={routeHref('/')} onClick={e => { e.preventDefault(); go('/') }}>PIB Academic Demo</a>
       {session && <nav aria-label="Main">{link('/', 'My requests')}{link('/evidence', 'Evaluation evidence')}{caps?.admin && caps.trace && link('/admin', 'Overall analysis')}</nav>}
       {session && <><small>{session.user.emailId}</small><button className="quiet" onClick={() => void signOut()}>Sign out</button></>}</header>
     <main className="main" key={viewKey}>

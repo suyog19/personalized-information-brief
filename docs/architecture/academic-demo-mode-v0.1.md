@@ -6,6 +6,13 @@
 
 # Academic Demo Mode v0.1
 
+**Academic Cloud Demo candidate (20 November 2026):** A separately installed
+pib-dev demo can explicitly enable one HTTPS DNS origin and trust one dedicated
+Caddy proxy IP. The email policy, installation-scoped identities, one-hour
+bearers and separate data stores remain the existing Academic Demo mechanisms.
+Ordinary localhost installs retain their existing scope. The separate public
+rollout requires owner approval. [Cloud design and checks](../deployment/pib-dev-academic-cloud-demo.md)
+
 **16 November #189 engineering-only opt-in:** a new isolated installation may select
 the exact R0 plus C3 candidate bundle through the existing empty-state initializer.
 Its 37 exact release grants use existing source policy and independent witness;
