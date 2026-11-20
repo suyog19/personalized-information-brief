@@ -112,9 +112,10 @@ def prerequisites():
         ) from None
     if engine != "linux":
         raise SetupError("Start Docker Desktop with its Linux container engine.")
-    version = execute("docker", "compose", "version", "--short").lstrip("v")
-    if not re.match(r"2\.", version):
-        raise SetupError("Docker Compose v2 is required; update Docker Desktop.")
+    # The Compose CLI plugin (v2 command syntax) continued numbering past 2.x.
+    version = re.match(r"v?(\d+)\.", execute("docker", "compose", "version", "--short"))
+    if not version or int(version.group(1)) < 2:
+        raise SetupError("Docker Compose v2 or newer is required; update Docker Desktop.")
 
 
 @contextmanager

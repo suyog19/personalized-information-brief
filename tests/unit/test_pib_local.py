@@ -316,6 +316,28 @@ def test_prerequisites_windows_and_mac_guidance(bootstrap, monkeypatch):
         bootstrap.prerequisites()
 
 
+def fake_docker(bootstrap, monkeypatch, compose_version):
+    monkeypatch.setattr(sys, "version_info", (3, 11, 0))
+    monkeypatch.setattr(bootstrap.shutil, "which", lambda binary: binary)
+    replies = {"info": "linux", "compose": compose_version}
+    monkeypatch.setattr(
+        bootstrap, "execute", lambda *command: replies.get(command[1], "git version 2")
+    )
+
+
+@pytest.mark.parametrize("version", ["2.39.1", "v2.40.0", "5.6.1", "v10.0.0"])
+def test_compose_v2_or_newer_is_accepted(bootstrap, monkeypatch, version):
+    fake_docker(bootstrap, monkeypatch, version)
+    bootstrap.prerequisites()
+
+
+@pytest.mark.parametrize("version", ["1.29.2", "", "unknown"])
+def test_compose_older_or_unparseable_is_refused(bootstrap, monkeypatch, version):
+    fake_docker(bootstrap, monkeypatch, version)
+    with pytest.raises(bootstrap.SetupError, match="v2 or newer"):
+        bootstrap.prerequisites()
+
+
 @pytest.mark.parametrize("value", ["0", "65536", "x", "-1"])
 def test_invalid_ports(bootstrap, value):
     with pytest.raises(SystemExit):
