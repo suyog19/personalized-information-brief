@@ -870,44 +870,68 @@ class PublicSourceInspector:
 
 
 _SITE_HOST = re.compile(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
+_SITE_SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*://", re.IGNORECASE)
+_SITE_TOKEN = re.compile(r'"[^"]*"|\S+')
+_SITE_OPERATOR = re.compile(r"(-?)site:(\S+)", re.IGNORECASE)
 EXA_MAX_DOMAIN_FILTERS = 10
 
 
-def _site_host(value: str) -> str | None:
-    """Return the bare host named by a site: operand, or None if it is not one."""
-    target = value.split("://", 1)[-1].split("/", 1)[0].split("?", 1)[0].split("#", 1)[0]
-    host = target.strip().strip("\"'").rstrip(".").lower()
-    return host if _SITE_HOST.fullmatch(host) else None
+def _site_filter(operand: str) -> str | None:
+    """Return ``host[/path]`` for a site: operand, or None if it names no valid host.
+
+    Only a leading scheme is removed, so a URL inside a query parameter cannot change
+    the host. Query strings and fragments are dropped; a path prefix is kept because
+    Exa filters accept ``example.com/docs`` entries.
+    """
+    target = _SITE_SCHEME.sub("", operand.strip("\"'"), count=1)
+    target = re.split(r"[?#]", target, maxsplit=1)[0]
+    host, slash, path = target.partition("/")
+    host = host.rstrip(".").lower()
+    if not _SITE_HOST.fullmatch(host):
+        return None
+    return host + slash + path if path else host
 
 
 def exa_search_body(query: str, max_results: int) -> dict[str, JsonValue]:
     """Build the Exa /search body, translating web-search site: operators.
 
     Exa does not interpret Google-style ``site:`` / ``-site:`` operators; it treats
-    them as literal query text, which can suppress every result. Valid host operands
-    become ``includeDomains`` / ``excludeDomains`` and are removed from the query.
-    Paths are dropped because Exa filters by domain. Anything that is not a valid
-    host stays in the query unchanged. The recorded tool query remains the original.
+    them as literal query text, which can suppress every result. Unquoted operators
+    naming a valid host (optionally with a path prefix) become ``includeDomains`` /
+    ``excludeDomains`` and are removed from the query; both filters may be sent and
+    exclusions are honoured. A query without such operators is forwarded verbatim,
+    and the remaining text otherwise keeps its original spacing. The recorded tool
+    query remains the original.
     """
     include: list[str] = []
     exclude: list[str] = []
-    words: list[str] = []
-    for word in query.split():
-        lowered = word.lower()
-        negative = lowered.startswith("-site:")
-        if negative or lowered.startswith("site:"):
-            host = _site_host(word[6 if negative else 5 :])
-            if host is not None:
-                target = exclude if negative else include
-                if host not in target:
-                    target.append(host)
-                continue
-        words.append(word)
-    text = " ".join(words) or " ".join(include) or query
+    removed: list[tuple[int, int]] = []
+    for token in _SITE_TOKEN.finditer(query):
+        operator = _SITE_OPERATOR.fullmatch(token.group())
+        if operator is None:
+            continue
+        value = _site_filter(operator.group(2))
+        if value is None:
+            continue
+        target = exclude if operator.group(1) else include
+        if value not in target:
+            target.append(value)
+        removed.append(token.span())
+    if not removed:
+        return {"query": query, "type": "auto", "numResults": max_results}
+    parts: list[str] = []
+    cursor = 0
+    for begin, finish in removed:
+        parts.append(query[cursor:begin])
+        cursor = finish
+        while cursor < len(query) and query[cursor].isspace():
+            cursor += 1
+    parts.append(query[cursor:])
+    text = "".join(parts).strip() or " ".join(include) or query
     body: dict[str, JsonValue] = {"query": text, "type": "auto", "numResults": max_results}
     if include:
         body["includeDomains"] = list(include[:EXA_MAX_DOMAIN_FILTERS])
-    elif exclude:
+    if exclude:
         body["excludeDomains"] = list(exclude[:EXA_MAX_DOMAIN_FILTERS])
     return body
 

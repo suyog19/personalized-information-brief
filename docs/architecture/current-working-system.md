@@ -1,3 +1,5 @@
+**21 November 2026 - Exa query translation follow-up:** `exa_search_body` keeps `host/path` filters, sends `includeDomains` and `excludeDomains` together, strips only a leading scheme, skips quoted tokens and returns the original query unchanged when no operator is translated.
+
 **21 November 2026 - owner Research progress (proposed):** `ResearchApplicationService.read` adds `progress_projection(events)` for non-diagnostic reads before the source-passage projection. The combined web `ResearchProgress` component renders it outside collapsible result sections. No storage, Runtime, event or authorization change.
 
 **21 November 2026 - Exa query translation:** `ExaSearchAdapter` translates valid `site:` / `-site:` hosts into Exa `includeDomains` / `excludeDomains` (domain only, at most 10) before dispatch. Recorded queries, grants, tariffs and candidate admission are unchanged.
