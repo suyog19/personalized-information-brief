@@ -58,6 +58,15 @@ it('shows nine default OFF settings and saves only edited fields with the persis
   expect(navigation).toHaveBeenLastCalledWith('clean')
 })
 
+it('saves the opt-in review setting when the demo API offers it', async () => {
+  values.continue_after_review_rejection = false
+  const user = userEvent.setup(); open()
+  await user.click(await screen.findByRole('checkbox', { name: /Continue after review rejection/ }))
+  await user.click(screen.getByRole('button', { name: 'Save capabilities' }))
+  await screen.findByText('Capabilities saved.')
+  expect(writes).toEqual([{ expected_version: 0, continue_after_review_rejection: true }])
+})
+
 it('requires refresh after a stale edit, retaining server values and avoiding automatic retry', async () => {
   const user = userEvent.setup(); open()
   await user.click(await screen.findByRole('checkbox', { name: /Enable recurring monitoring/ }))

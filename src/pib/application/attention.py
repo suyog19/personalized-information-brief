@@ -96,6 +96,16 @@ class AttentionIntelligence:
         self.history = history
         self.cursor = ""
 
+    async def review_categories(
+        self, principal: Principal, tracking_ref: str, run_ref: str
+    ) -> list[str] | None:
+        """Only structured findings from this already-authorized owner's decision."""
+        decision_ref = "atd_" + fingerprint([principal.model_dump(), run_ref + ":attention"])[:32]
+        private = await self.repository.private(principal, decision_ref)
+        if private is None or private[1] != ((tracking_ref, run_ref),):
+            return None
+        return sorted({item.category for item in private[0].review.objections})
+
     async def sweep(self) -> None:
         """Bounded unpaid maintenance on the existing lifespan sweep; never admits model work."""
         records = await self.repository.pending_records(self.cursor)

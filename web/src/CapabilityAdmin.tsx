@@ -9,6 +9,7 @@ const groups = [
   ]],
   ['Research & Briefing', [
     ['enable_brief_composition', 'Enable final brief composition', 'Allow new eligible research executions to compose a final brief within existing funding and independent review controls.'],
+    ['continue_after_review_rejection', 'Continue after review rejection', 'Use permitted corrections and show a review report for new demo runs. Publication still requires the applicable checks.'],
     ['enable_recurring_monitoring', 'Enable recurring monitoring', 'Allow new schedules and future occurrences of valid active schedules. User pauses and history are preserved.'],
   ]],
   ['Knowledge & Adaptation', [
@@ -19,7 +20,7 @@ const groups = [
   ]],
 ] as const
 type Flag = typeof groups[number][1][number][0]
-type Settings = Record<Flag, boolean> & { version: number }
+type Settings = Partial<Record<Flag, boolean>> & { version: number }
 
 export function CapabilityAdmin({ token, onExpired, onNavigationState }: {
   token: string; onExpired: () => void
@@ -78,7 +79,10 @@ export function CapabilityAdmin({ token, onExpired, onNavigationState }: {
     setBusy(true); setError(''); setMessage('')
     try {
       const patch: Record<string, number | boolean> = { expected_version: saved.version }
-      for (const [, flags] of groups) for (const [key] of flags) if (saved[key] !== draft[key]) patch[key] = draft[key]
+      for (const [, flags] of groups) for (const [key] of flags) {
+        const value = draft[key]
+        if (value !== undefined && saved[key] !== value) patch[key] = value
+      }
       const value = await request<Settings>('/api/v1/admin/capabilities', token,
         save ? patch : undefined, controller.signal, save ? { method: 'PATCH' } : undefined)
       if (controller.signal.aborted) return
@@ -95,7 +99,7 @@ export function CapabilityAdmin({ token, onExpired, onNavigationState }: {
     {saved && draft && !denied && <>
       {groups.map(([title, flags]) => <fieldset key={title} disabled={busy || conflict}>
         <legend>{title}</legend>
-        {flags.map(([key, label, description]) => <label className="capability-toggle" key={key}>
+        {flags.filter(([key]) => saved[key] !== undefined).map(([key, label, description]) => <label className="capability-toggle" key={key}>
           <input type="checkbox" checked={draft[key]} onChange={event => {
             setDraft({ ...draft, [key]: event.target.checked }); setMessage('')
           }} /><span><strong>{label}</strong>

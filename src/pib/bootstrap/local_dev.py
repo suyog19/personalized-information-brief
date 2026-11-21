@@ -184,6 +184,9 @@ async def migrate_database(
         advanced_privileges = migrations_directory / "0049_advanced_capability_privileges.sql"
         if advanced_privileges.exists():
             await connection.execute(advanced_privileges.read_text(encoding="utf-8"))
+        review_privileges = migrations_directory / "0065_demo_review_continuation_privileges.sql"
+        if review_privileges.exists():
+            await connection.execute(review_privileges.read_text(encoding="utf-8"))
         llm_privileges = migrations_directory / "0051_active_llm_privileges.sql"
         if llm_privileges.exists():
             await connection.execute(llm_privileges.read_text(encoding="utf-8"))

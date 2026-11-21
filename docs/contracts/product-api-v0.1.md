@@ -651,3 +651,15 @@ restore state. The actual Admin is audited; selecting a user never impersonates
 that user. All reads remain private/no-store. USER endpoints are unchanged.
 The [v0.3 read authority contract](dev-llm-execution-explorer-v0.3.md) governs this
 narrow diagnostic amendment. No new role, IAM grant, migration or directory exists.
+
+## Demo review report
+
+In the isolated localhost Academic Demo with Research available, `GET/PATCH /api/v1/admin/capabilities` includes the Boolean `continue_after_review_rejection`, initially `false`. Newly admitted runs capture the selected value. Terminal owner Research reads for opted-in runs can add a `review_report` with ordered checkpoint verdicts and structured issue severities or categories. Detailed reviewer prose remains under the existing Workbench authorization. Existing independent review, correction admission and publication rules apply to both modes.
+
+An opted-in, completed run with a recorded withheld publication and a final Fidelity verdict of
+`REJECT` can also return `withheld_draft` on the owner Research read. This optional field carries
+the last candidate's title, summary, findings, explanation, uncertainties, limitations and
+unresolved requirements as prose. Existing owner, lifecycle, privacy and source-display checks
+apply. A source-passage veto or unsafe candidate leaves the field absent. The standalone Brief
+tab labels the preview **Withheld draft**. Published brief reads and history continue to use
+the independent publication decision.

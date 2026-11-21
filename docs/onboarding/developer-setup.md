@@ -4,6 +4,8 @@
 
 **Teammate demo onboarding:** install Git, Python 3.11 and Docker Desktop, download `pib-local.py`, then run its `setup` command. Windows and macOS commands, automatic `main` selection, demo defaults and own-key setup are in the [teammate guide](../development/teammate-demo-setup.md). Existing Platform/operator instructions below retain their separate scope.
 
+For local review demos, the [teammate guide](../development/teammate-demo-setup.md) also shows how to enable review reports and the standalone Brief tab's withheld draft preview.
+
 **Research inspection diagnostics (#243).** For a new configured Research run, `research.inspection.declined` identifies the prior denied attempt, its scope, and whether the proposed request matched exactly. Run `python -m pytest -q tests/unit/test_research_inspection_denials.py` for unpaid scripted tests. [Contract and Dapr verification](../contracts/research-sufficiency-v0.1.md#inspection-denial-guard-v01)
 
 **Academic demonstrations:** teammates can use a fresh local clone and `python dev.py up --demo` without Platform IAM/AWS setup. Supply your own provider key through the existing Admin UI. This owner-approved localhost exception does not change the normal Platform onboarding below. [Demo quickstart](../development/developer-quickstart.md#academic-demo-mode) · [design and limits](../architecture/academic-demo-mode-v0.1.md).

@@ -201,6 +201,11 @@ withholding/failure events, publication identities and original lineage. The fin
 result view also shows up to 20 recent persisted final snapshots across edits;
 it does not fabricate unavailable historical execution activity.
 
+In the isolated localhost Academic Demo, the existing Admin review-report flag
+also enables a screened, owner-only preview of eligible Fidelity-rejected prose
+through the [Research read](product-api-v0.1.md#demo-review-report). The preview
+uses the recorded final attempt and has no publication identity.
+
 ## Opt-in selection qualification coverage
 
 For newly admitted Attention runs only, `brief-selection-v0.2` adds complete

@@ -152,6 +152,15 @@ export function ResearchSummary({ run }: { run: ResearchView }) {
     {run.status === 'SUPERSEDED' && <p>This research belongs to an earlier intent and is no longer current.</p>}
     {run.status === 'REVOKED' && <p>Access to this research has been revoked.</p>}
     {run.status === 'COMPLETED' && !published && <p>Result withheld. {run.publication.reason}</p>}
+    {!!run.review_report?.length && <details open={run.final_brief_status !== 'PUBLISHED'}>
+      <summary>Review report</summary>
+      <ol>{run.review_report.map((check, index) => <li key={index}>
+        <strong>{check.checkpoint}</strong> · {check.verdict.toLowerCase().replaceAll('_', ' ')}
+        {check.withheld && ' · candidate withheld'}
+        {check.correction && <small> · Correction {check.correction.toLowerCase()}</small>}
+        {!!check.findings?.length && <small> · Findings: {check.findings.join(', ')}</small>}
+      </li>)}</ol>
+    </details>}
     {published && !deliverable && <p>The retained briefing is unavailable. Refresh research to check the saved result.</p>}
     <Developments run={run} />
     {deliverable && run.briefing && <>

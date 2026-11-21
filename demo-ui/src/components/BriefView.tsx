@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import type { FinalBrief } from '../types'
+import type { FinalBrief, WithheldDraft } from '../types'
 import { safeSourceUrl, hostOf, when } from '../analysis/formatters'
 import { ApiError } from '../api'
 import { useAuth } from '../hooks'
@@ -43,6 +43,26 @@ export function BriefView({ brief }: { brief: FinalBrief }) {
         {lic && <small> · <a href={lic} target="_blank" rel="noopener noreferrer">Licence</a></small>}
         {map && !s.snapshot && <small> · <a href={map} target="_blank" rel="noopener noreferrer">Original</a></small>}
         {map && s.snapshot && <small> · Original source (attribution only): {map}</small>}</li> })}</ul></section>}
+  </article>
+}
+
+export function WithheldDraftView({ draft }: { draft: WithheldDraft }) {
+  const sections = [
+    { heading: 'Proposed findings', items: draft.findings },
+    { heading: 'Context', items: draft.explanation },
+    { heading: 'Uncertainties', items: draft.uncertainties },
+    { heading: 'Limitations', items: draft.limitations },
+    { heading: 'Unanswered questions', items: draft.unresolved_requirements },
+  ]
+  return <article className="reading" aria-label="Withheld draft">
+    <p><Badge tone="caution">Withheld draft</Badge></p>
+    <p className="note">Brief Fidelity rejected this draft. Publication was withheld.</p>
+    <h2 className="utterance">{draft.title}</h2>
+    <p className="glance utterance">{draft.summary}</p>
+    {sections.map(({ heading, items }) => items.length > 0 &&
+      <section key={heading}><h3>{heading}</h3>
+        <ul>{items.map((text, index) => <li key={index} className="utterance">{text}</li>)}</ul>
+      </section>)}
   </article>
 }
 

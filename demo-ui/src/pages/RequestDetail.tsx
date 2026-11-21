@@ -6,7 +6,7 @@ import { active, disposition, DISPOSITION_TEXT } from '../analysis/run-view-mode
 import { when } from '../analysis/formatters'
 import { describeError, routeHref, useAuth, useLoad } from '../hooks'
 import { Badge, Callout, DispositionBadge, ErrorBox, Loading } from '../components/ui'
-import { BriefFeedback, BriefView } from '../components/BriefView'
+import { BriefFeedback, BriefView, WithheldDraftView } from '../components/BriefView'
 import { RunAnalysis } from './RunAnalysis'
 import { SourcesPane } from './SourcesPane'
 import { legacyUrl } from '../config'
@@ -87,6 +87,7 @@ function BriefTab({ id, pageLoading, pageError, onRetryBriefs, headline, selecte
   const recordsNoPublication = !!headline && !recordsPublication && (headline.status === 'COMPLETED' || headline.status === 'FAILED')
     && (headline.final_brief_status === 'NOT_COMPOSED' || headline.final_brief_status === 'WITHHELD')
   const published = recordsPublication
+  const draft = d === 'FINAL_WITHHELD' ? headline?.withheld_draft : undefined
   return <div>
     {headline && !recordsPublication && brief.data?.current_need && (recordsNoPublication
       ? <Callout tone="caution"><p style={{ margin: 0 }}>The latest research run is <strong>{DISPOSITION_TEXT[d].label.toLowerCase()}</strong> and recorded no final publication, so the brief below is a saved publication and is not the result of this run.</p></Callout>
@@ -95,7 +96,7 @@ function BriefTab({ id, pageLoading, pageError, onRetryBriefs, headline, selecte
     {pageError && <ErrorBox message={pageError} onRetry={onRetryBriefs} />}
     {!pageLoading && !pageError && !selectedBrief && published && <div className="reading"><h2 style={{ marginTop: 0 }}>Published, but no final brief can be listed</h2>
       <p>This run records a final publication, but the list of published briefs is currently empty. Try again shortly.</p></div>}
-    {!pageLoading && !pageError && !selectedBrief && !published && <div className="reading"><h2 style={{ marginTop: 0 }}>{DISPOSITION_TEXT[d].label}</h2>
+    {!pageLoading && !pageError && !selectedBrief && !published && !draft && <div className="reading"><h2 style={{ marginTop: 0 }}>{DISPOSITION_TEXT[d].label}</h2>
       {d === 'NOT_RESEARCHED' && <p>Research has not started for the current intent. Use <strong>Research now</strong> above when it is available.</p>}
       {d === 'ACTIVE' && <p>Research is in progress. The brief appears here only if it is published. Follow progress in Run analysis.</p>}
       {d === 'RESEARCH_WITHHELD' && <><p>A publication decision of WITHHELD was recorded for this run, so there is no published answer to read. The recorded reason:</p>{headline && <p className="utterance">{headline.publication.reason}</p>}<p className="note">See Run analysis for the independent review and the publication decision.</p></>}
@@ -119,6 +120,17 @@ function BriefTab({ id, pageLoading, pageError, onRetryBriefs, headline, selecte
         {brief.data.feedback_available && <BriefFeedback key={brief.data.brief_id} trackingId={id} briefId={brief.data.brief_id} />}
         <p className="note" style={{ maxWidth: 820, margin: '12px auto' }}>{legacyUrl ? <>Conversation about a brief is available in the <a href={legacyUrl} target="_blank" rel="noopener noreferrer">classic PIB app</a> (separate sign-in).</> : 'Conversation about a brief is not offered in this view.'}</p></>}
     </>}
+    {draft && <WithheldDraftView draft={draft} />}
+    {!!headline?.review_report?.length && <details className="card" open={!published} style={{ maxWidth: 820, margin: '12px auto' }}>
+      <summary>Review report for the latest run</summary>
+      <ol>{headline.review_report.map((check, index) => <li key={index}>
+        <strong>{check.checkpoint}</strong> · {check.verdict.toLowerCase().replaceAll('_', ' ')}
+        {check.withheld && ' · candidate withheld'}
+        {check.correction && <small> · Correction {check.correction.toLowerCase()}</small>}
+        {!!check.findings?.length && <small> · Findings: {check.findings.join(', ')}</small>}
+      </li>)}</ol>
+      <p>See Run analysis for the review details available to this account.</p>
+    </details>}
   </div>
 }
 
