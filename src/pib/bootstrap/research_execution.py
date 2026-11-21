@@ -5287,19 +5287,33 @@ class ResearchExecution:
                 and pinned.get("brief-selected-writing") in ("v0.1", "v0.2")
                 else {}
             )
+            composition_started_ref = action_ref + ":composition-started"
+            recorded_event = getattr(self.sessions, "recorded_event", None)
+            previous_start = (
+                await recorded_event(principal, run_ref, composition_started_ref)
+                if recorded_event is not None
+                else None
+            )
+            # The first admission records current controls. A later Admin edit
+            # must not change the audit snapshot of this already-started attempt.
+            composition_settings = (
+                previous_start.data["admin_capabilities"]
+                if previous_start is not None
+                else (await self.capabilities.current()).model_dump(
+                    mode="json", exclude={"continue_after_review_rejection"}
+                )
+            )
             await self.sessions.event(
                 principal,
                 run_ref,
                 ResearchEvent(
-                    event_ref=action_ref + ":composition-started",
+                    event_ref=composition_started_ref,
                     actor="composer",
                     kind="brief.composition.started",
                     summary="Final brief composition admitted.",
                     occurred_at=utc_now(),
                     data={
-                        "admin_capabilities": (await self.capabilities.current()).model_dump(
-                            mode="json"
-                        ),
+                        "admin_capabilities": composition_settings,
                         "historical_approval_ref": launch.program.brief_composition_approval_ref,
                         "composer_version": "brief-composer-v0.1",
                         **writing_attribution,

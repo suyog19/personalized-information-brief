@@ -51,9 +51,15 @@ pytestmark = pytest.mark.skipif(
         "correction-overflow",
         "correction-last-step",
         "correction-sequence",
+        "research-veto-review-report",
+        "attention-correction-world-review-report",
+        "attention-correction-reject-review-report",
+        "attention-rights-repeat-review-report",
     ],
 )
 def test_durable_final_composition_history_and_withholding(research_worker, mode, monkeypatch):
+    review_report = mode.endswith("-review-report")
+    mode = mode.removesuffix("-review-report")
     selected_writing = mode == "attention-writing"
     if selected_writing:
         mode = "attention"
@@ -64,6 +70,10 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
 
     async def exercise():
         app, research, program = application(DSN, "brief-" + mode)
+        if review_report:
+            from pathlib import Path
+
+            research.demo_source_root = Path("synthetic-review-demo")
         if selected_writing:
             from pib.application.research_capabilities import research_capability_snapshot
 
@@ -77,6 +87,7 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
             )
         await set_capabilities(
             app.database,
+            continue_after_review_rejection=review_report,
             enable_brief_composition=True,
             enable_world_knowledge=mode
             in {
@@ -130,6 +141,23 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
             admin = await client.get(path + "/workbench", headers=write_headers)
             assert admin.status_code == 200, admin.json()
             diagnostics = admin.json()["research"]
+            if review_report:
+                report = view["review_report"]
+                assert report == diagnostics["review_report"]
+                assert report[-1] == {
+                    "checkpoint": "Final publication",
+                    "verdict": "PUBLISHED" if mode == "attention-correction-world" else "WITHHELD",
+                }
+                if mode.startswith("attention-correction"):
+                    attention_reviews = [
+                        row["verdict"] for row in report if row["checkpoint"] == "Attention Review"
+                    ]
+                    assert attention_reviews == [
+                        "WITHHELD",
+                        "WITHHELD" if mode.endswith("reject") else "ACCEPT",
+                    ]
+            else:
+                assert "review_report" not in view
             if mode == "reader":
                 assert diagnostics["composition"]["prompt_version"] == "brief-composition-v0.15"
                 assert diagnostics["composition"]["fidelity_version"] == "brief-fidelity-v0.16"

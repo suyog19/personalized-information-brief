@@ -44,7 +44,13 @@ export type Composition = {
   attempts: { attempt: number; operation_ref: string; provider?: string | null; model?: string | null; withholding_reason?: string | null
     fidelity?: { review_ref: string; version: string; reviewed_at: string; verdict: string; summary: string; objections: { severity: string; category: string; message: string; context_refs?: string[] }[] } | null }[]
 }
+export type WithheldDraft = {
+  title: string; summary: string; findings: string[]; explanation: string[]
+  uncertainties: string[]; limitations: string[]; unresolved_requirements: string[]
+}
 export type ResearchView = {
+  review_report?: { checkpoint: string; verdict: string; withheld?: boolean; findings?: string[]; correction?: string }[]
+  withheld_draft?: WithheldDraft
   run_id: string; status: 'QUEUED' | 'RUNNING' | 'COMPLETED' | 'FAILED' | 'CANCELLED' | 'SUPERSEDED' | 'REVOKED'
   canonical_ref: string; canonical_version: number; retention_until?: string | null
   source_binding?: { mode: 'LIVE' | 'SNAPSHOT'; release_sha256: string | null }

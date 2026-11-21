@@ -1,3 +1,5 @@
+**21 November 2026 — Local demo review reports:** New runs can opt in through the existing Admin capability snapshot. The owner projection uses review events, the persisted Attention decision, and composition and publication records under the existing retention and rights checks. The standalone Brief tab can display screened prose from the final Fidelity-rejected composition. The eligible correction paths and final publication checks apply in both modes. [Product API contract](../contracts/product-api-v0.1.md#demo-review-report)
+
 **21 November 2026 - Exa query translation follow-up:** `exa_search_body` keeps `host/path` filters, sends `includeDomains` and `excludeDomains` together, strips only a leading scheme, skips quoted tokens and returns the original query unchanged when no operator is translated.
 
 **21 November 2026 - owner Research progress (proposed):** `ResearchApplicationService.read` adds `progress_projection(events)` for non-diagnostic reads before the source-passage projection. The combined web `ResearchProgress` component renders it outside collapsible result sections. No storage, Runtime, event or authorization change.

@@ -2,7 +2,10 @@
 
 from types import SimpleNamespace
 
-from pib.application.services.research import progress_projection
+import pytest
+
+from pib.application.capabilities import CapabilitySettings
+from pib.application.services.research import progress_projection, review_report_projection
 from pib.memory.source_passages import WITHHELD_PASSAGE
 from pib.persistence.research_execution import SourcePermit
 from tests.presentation_support import OWNER, run
@@ -124,3 +127,180 @@ def test_owner_read_includes_progress_and_redacts_restricted_source_wording() ->
         assert "progress" not in diagnostic and diagnostic["events"]
 
     run(exercise())
+
+
+@pytest.mark.parametrize(("demo", "admitted"), [(False, True), (True, False), (True, True)])
+def test_review_report_uses_the_demo_mode_pinned_at_admission(tmp_path, demo, admitted) -> None:
+    async def exercise() -> None:
+        service, record, _, _, sessions, _, _, rights = service_fixture()
+        service.demo_source_root = tmp_path if demo else None
+        settings = admitted
+
+        async def current():
+            return CapabilitySettings(continue_after_review_rejection=settings)
+
+        async def events(principal, run_ref):
+            return (
+                {
+                    "kind": "evaluation.completed",
+                    "data": {
+                        "verdict": "REJECT",
+                        "disposition": "WITHHELD",
+                        "issues": [{"severity": "MATERIAL", "summary": "private objection"}],
+                    },
+                },
+                {"kind": "research.correction.admission", "data": {"reason": "PROGRAMME_HEADROOM"}},
+            )
+
+        service.capabilities = SimpleNamespace(current=current)
+        sessions.events = events
+        view = await service.start(OWNER, record.id, record.edit_token)
+        pinned = sessions.value.start.input["admin_capabilities"]
+        assert bool(pinned.get("continue_after_review_rejection")) == (demo and admitted)
+        assert "review_report" not in view
+        settings = not settings
+        sessions.runtime.snapshot.status = "COMPLETED"
+        view = await service.read(OWNER, record.id, view["run_id"])
+        if demo and admitted:
+            assert view["review_report"][0] == {
+                "checkpoint": "Research Review",
+                "verdict": "REJECT",
+                "withheld": True,
+                "findings": ["MATERIAL"],
+                "correction": "UNAVAILABLE",
+            }
+        else:
+            assert "review_report" not in view
+        rights.denied = True
+        assert "review_report" not in await service.read(OWNER, record.id, view["run_id"])
+
+    run(exercise())
+
+
+@pytest.mark.parametrize(
+    ("case", "visible"),
+    [
+        ("rejected", True),
+        ("flag off", False),
+        ("outside demo", False),
+        ("restricted passage", False),
+        ("sensitive data", False),
+        ("source veto", False),
+        ("published after correction", False),
+        ("no final candidate", False),
+    ],
+)
+def test_owner_read_releases_only_the_eligible_withheld_draft(tmp_path, case, visible) -> None:
+    async def exercise() -> None:
+        service, record, _, _, sessions, _, _, rights = service_fixture()
+        service.demo_source_root = None if case == "outside demo" else tmp_path
+
+        async def current():
+            return CapabilitySettings(continue_after_review_rejection=case != "flag off")
+
+        service.capabilities = SimpleNamespace(current=current)
+        await service.start(OWNER, record.id, record.edit_token)
+        intent, proposal, observations = proposal_fixture()
+        sessions.runtime.snapshot.status = "COMPLETED"
+        sessions.sources = observations
+        sessions.result = SimpleNamespace(
+            proposal=proposal,
+            review=review_fixture(intent, proposal, observations),
+            disposition="SUPPORTED",
+        )
+        text = {
+            "restricted passage": observations[0].excerpt,
+            "sensitive data": "The card number is 4111 1111 1111 1111.",
+        }.get(case, "Candidate summary.")
+        rejected = {
+            "content": {
+                "title": "Candidate title",
+                "summary": {"text": text, "finding_refs": []},
+                "findings": [],
+            },
+            "fidelity": {
+                "verdict": "REJECT",
+                "objections": [{"severity": "MATERIAL", "category": "PRESENTATION"}],
+            },
+            "withholding_reason": "Internal review prose",
+        }
+        published = case == "published after correction"
+        disposition = "PUBLISHED" if published else "WITHHELD"
+        attempts = [rejected]
+        if published:
+            attempts.append({"fidelity": {"verdict": "ACCEPT", "objections": []}})
+        if case == "no final candidate":
+            attempts.append({"content": None, "fidelity": None})
+
+        async def composition(principal, run_ref):
+            return {
+                "disposition": disposition,
+                "attempts": attempts,
+                "application_veto": (
+                    "source-passage-release-v0.1" if case == "source veto" else None
+                ),
+            }
+
+        async def events(principal, run_ref):
+            return (
+                {
+                    "kind": "brief.publication.completed",
+                    "data": {"disposition": disposition, "reason": "Fixture decision."},
+                },
+            )
+
+        service.final_briefs = SimpleNamespace(composition=composition)
+        sessions.events = events
+        run_ref = sessions.value.admission.run_ref
+        view = await service.read(OWNER, record.id, run_ref)
+        assert view["publication"]["disposition"] == disposition
+        assert ("withheld_draft" in view) is visible
+        if visible:
+            assert view["withheld_draft"] == {
+                "title": "Candidate title",
+                "summary": "Candidate summary.",
+                "findings": [],
+                "explanation": [],
+                "uncertainties": [],
+                "limitations": [],
+                "unresolved_requirements": [],
+            }
+            assert "composition" not in view
+            assert "Internal review prose" not in str(view)
+            rights.denied = True
+            assert "withheld_draft" not in await service.read(OWNER, record.id, run_ref)
+
+    run(exercise())
+
+
+def test_review_report_preserves_corrections_and_the_separate_release_decision() -> None:
+    events = (
+        {"kind": "evaluation.completed", "data": {"verdict": "REJECT", "disposition": "WITHHELD"}},
+        {"kind": "evaluation.completed", "data": {"verdict": "QUALIFY"}},
+        {"kind": "attention.correction.requested", "data": {"categories": ["OMISSION"]}},
+        {"kind": "brief.publication.completed", "data": {"disposition": "WITHHELD"}},
+    )
+    report = review_report_projection(
+        {"publication": {"disposition": "WITHHELD"}},
+        events,
+        {
+            "attempts": [
+                {"fidelity": {"verdict": "REJECT", "objections": []}},
+                {"fidelity": {"verdict": "ACCEPT", "objections": []}},
+            ]
+        },
+        attention_enabled=True,
+        composition_enabled=True,
+        attention_findings=[],
+    )
+    assert [row["verdict"] for row in report] == [
+        "REJECT",
+        "QUALIFY",
+        "WITHHELD",
+        "ACCEPT",
+        "REJECT",
+        "ACCEPT",
+        "WITHHELD",
+    ]
+    assert report[2]["findings"] == ["OMISSION"]
+    assert report[2]["correction"] == "REQUESTED"

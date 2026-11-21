@@ -72,6 +72,22 @@ test.describe('truthful states and interaction', () => {
     await expect(page.locator('button.stage', { hasText: 'Attention' })).toContainText('Not reached')
   })
 
+  test('withheld demo run shows the review report without publishing a brief', async ({ page }) => {
+    await mockApi(page, { briefs: false, workbench: false, run: runView({
+      publication: { eligible: false, disposition: 'WITHHELD', reason: 'Synthetic material veto' },
+      final_brief_status: 'NOT_COMPOSED',
+      review_report: [
+        { checkpoint: 'Research Review', verdict: 'REJECT', findings: ['MATERIAL'], correction: 'UNAVAILABLE' },
+        { checkpoint: 'Final Brief Fidelity', verdict: 'NOT_REACHED' },
+        { checkpoint: 'Final publication', verdict: 'WITHHELD' },
+      ],
+    }) })
+    await signIn(page, tab('brief'))
+    await expect(page.getByText('Correction unavailable')).toBeVisible()
+    await expect(page.getByText('Final Brief Fidelity')).toBeVisible()
+    await expect(page.getByLabel('Published brief')).toHaveCount(0)
+  })
+
   test('run analysis: stage filter, event selection, replay is labelled as saved history', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
     await mockApi(page)

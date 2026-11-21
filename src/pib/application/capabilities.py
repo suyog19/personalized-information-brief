@@ -17,6 +17,7 @@ FLAGS = (
     "enable_attention_intelligence",
     "enable_personalized_research",
     "enable_feedback_adaptation",
+    "continue_after_review_rejection",
 )
 
 
@@ -31,6 +32,7 @@ class CapabilitySettings(Contract):
     enable_attention_intelligence: StrictBool = False
     enable_personalized_research: StrictBool = False
     enable_feedback_adaptation: StrictBool = False
+    continue_after_review_rejection: StrictBool = Field(default=False, exclude_if=lambda v: not v)
 
 
 class CapabilityPatch(Contract):
@@ -44,6 +46,7 @@ class CapabilityPatch(Contract):
     enable_attention_intelligence: StrictBool | None = None
     enable_personalized_research: StrictBool | None = None
     enable_feedback_adaptation: StrictBool | None = None
+    continue_after_review_rejection: StrictBool | None = None
 
     @model_validator(mode="after")
     def nonempty_boolean_patch(self) -> "CapabilityPatch":
