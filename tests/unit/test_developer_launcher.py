@@ -203,6 +203,20 @@ def test_workbench_allowlist_is_forwarded_only_for_academic_demo(monkeypatch, in
     assert name not in dev.environment({**installation, "iam": "platform"})
 
 
+def test_relaxed_source_passage_opt_in_is_forwarded_only_for_academic_demo(
+    monkeypatch, installation
+):
+    name = "PIB_DEMO_RELAX_SOURCE_PASSAGE_CHECK"
+    demo = {**installation, "demo": True, "iam": "simulated_email"}
+    monkeypatch.delenv(name, raising=False)
+    assert name not in dev.environment(demo)
+
+    monkeypatch.setenv(name, "1")
+    assert dev.environment(demo)[name] == "1"
+    assert name not in dev.environment(installation)
+    assert name not in dev.environment({**installation, "iam": "platform"})
+
+
 def test_overlay_isolates_network_storage_and_proxies(installation):
     path = dev.overlay(installation, dev.parser().parse_args(["up"]))
     value = json.loads(path.read_text())

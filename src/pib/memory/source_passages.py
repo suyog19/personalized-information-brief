@@ -16,6 +16,18 @@ from pib.persistence.research_execution import SourcePermit
 
 SOURCE_PASSAGE_RELEASE_VERSION = "source-passage-release-v0.1"
 WITHHELD_PASSAGE = "[Source passage withheld]"
+RELAXED_SOURCE_PASSAGE_RELEASE = "relaxed-local-demo-v0.1"
+_relaxed_release = False
+
+
+def configure_relaxed_release(enabled: bool) -> None:
+    """Process-wide opt-in set only by the localhost Academic Demo composition root."""
+    global _relaxed_release
+    _relaxed_release = enabled
+
+
+def source_passage_release_relaxed() -> bool:
+    return _relaxed_release
 
 
 def rights_feedback(content: FinalBriefContent, passages: tuple[str, ...]) -> str | None:
@@ -111,6 +123,10 @@ def restricted_passages(
     permits: Iterable[SourcePermit],
     assessments: Iterable[EvidenceAssessment] = (),
 ) -> tuple[str, ...]:
+    if _relaxed_release:
+        # Explicit localhost Academic Demo opt-in: no passage is treated as restricted,
+        # so composition, storage validation and display projection stay consistent.
+        return ()
     by_ref = {p.observation_ref: p for p in permits}
     originals = tuple(observations)
     restricted = {

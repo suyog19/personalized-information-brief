@@ -142,7 +142,11 @@ from pib.memory.research_privacy import (
     contains_research_secret_or_payment_data,
     mask_research_opaque_identities,
 )
-from pib.memory.source_passages import restricted_passages
+from pib.memory.source_passages import (
+    RELAXED_SOURCE_PASSAGE_RELEASE,
+    restricted_passages,
+    source_passage_release_relaxed,
+)
 from pib.memory.task_privacy import (
     TaskPrivacyBuilder,
     TypedTaskPrivacyReview,
@@ -5512,6 +5516,11 @@ class ResearchExecution:
                             else {}
                         ),
                         "application_veto": composition.application_veto,
+                        **(
+                            {"source_passage_release": RELAXED_SOURCE_PASSAGE_RELEASE}
+                            if source_passage_release_relaxed()
+                            else {}
+                        ),
                         "attempts": len(composition.attempts),
                         "input_fingerprint": composition.input_fingerprint,
                         "review_refs": [
