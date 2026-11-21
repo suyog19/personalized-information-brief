@@ -8,7 +8,10 @@ export type Development = {
   evidence_refs: string[]
   time: { state: string; effective_from?: string | null; effective_until?: string | null; planned_for?: string | null; source_published_at?: string | null; source_corrected_at?: string | null; qualification: string }
 }
+export type ResearchProgressStep = { kind: string; actor?: string; summary?: string; occurred_at?: string; operation?: string; latency_ms?: number }
+
 export type ResearchView = {
+  progress?: ResearchProgressStep[]
   demo_again_eligible?: boolean
   source_binding?: { mode: 'LIVE' | 'SNAPSHOT'; release_sha256: string | null }
   waiting_for_authority?: boolean; retry_at?: string

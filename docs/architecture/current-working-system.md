@@ -1,3 +1,5 @@
+**21 November 2026 - owner Research progress (proposed):** `ResearchApplicationService.read` adds `progress_projection(events)` for non-diagnostic reads before the source-passage projection. The combined web `ResearchProgress` component renders it outside collapsible result sections. No storage, Runtime, event or authorization change.
+
 **Academic Cloud Demo candidate:** The fresh Compose project replaces the Platform project on pib-dev. One Caddy edge terminates HTTPS and serves both demo UIs. The demo runtime accepts the exact configured origin through that edge. [Deployment topology](../deployment/pib-dev-academic-cloud-demo.md)
 
 Both demo UIs use the same owner-scoped knowledge controls, generation-fenced mutations, asynchronous correction review, and ETag-fenced intent editing. The standalone UI uses its existing base-aware routes. [Academic Demo UI guide](../../demo-ui/README.md#personalization-knowledge-and-intent-edits)

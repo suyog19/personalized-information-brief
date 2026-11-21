@@ -207,3 +207,6 @@ header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
   .card-title { flex-wrap: wrap; }
 }
 @media (max-width: 420px) { .call-facts, .metric-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.research-progress { margin: .5rem 0; padding-left: 1.25rem; overflow-wrap: anywhere; }
+.research-progress li { margin: .35rem 0; }

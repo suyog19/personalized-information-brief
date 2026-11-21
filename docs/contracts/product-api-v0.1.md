@@ -592,6 +592,23 @@ intent version, or `null` before the first manual launch. Send this value as
 scheduled investigation. Only manual launches advance the manual predecessor.
 The start validates the predecessor and its terminal status under the tracking lock.
 
+## Owner Research progress (21 November 2026, proposed)
+
+Ordinary owner reads of `GET …/research` and `GET …/research/{run_id}` add a
+`progress` array: an allow-listed projection of the run's retained events for
+following Research and brief writing while a run is active. Each item has `kind`
+and optionally `actor`, `summary`, `occurred_at`. Allowed kinds are Research
+decisions, search, inspection, independent evaluation start/completion,
+gap-recovery and correction admission, publication decision, and brief
+composition start/completion/publication. Finishing-phase model completions appear
+as `kind: "operation.completed"` with only `operation` (`propose`, `review`,
+`brief:compose:N`, `brief:fidelity:N`), `occurred_at` and non-negative integer
+`latency_ms`. Event `data`, queries, operation/event identities, prompts, usage and
+cost are never projected, and unknown kinds are omitted. The array is built before
+the existing source-passage projection, so restricted source wording in a summary
+is replaced exactly as elsewhere in the view. The ordinary `events` field remains
+`[]`; Workbench (`diagnostics`) reads are unchanged and do not include `progress`.
+
 # Consumer browser transport
 
 The optional same-origin `/browser` adapter maps the consumer tracking routes to

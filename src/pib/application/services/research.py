@@ -1,5 +1,6 @@
 """Owner-authorized product commands and truthful research read projections."""
 
+import re
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Protocol
@@ -63,6 +64,67 @@ def research_start_fingerprint(
             *(["explicit-rerun", rerun_of, versions.model_dump(mode="json")] if rerun_of else []),
         ]
     )
+
+
+PROGRESS_KINDS = frozenset(
+    {
+        "research.decision",
+        "research.search",
+        "research.inspect",
+        "evaluation.started",
+        "evaluation.completed",
+        "research.gap-recovery.admission",
+        "research.correction.admission",
+        "publication.decision",
+        "brief.composition.started",
+        "brief.composition.completed",
+        "brief.publication.completed",
+    }
+)
+PROGRESS_OPERATION = re.compile(r"propose|review|brief:(?:compose|fidelity):\d+")
+
+
+def progress_projection(events: Any) -> list[dict[str, JsonValue]]:
+    """Owner-visible step timeline: allow-listed kinds and display fields only.
+
+    Event ``data`` payloads, operation identities, prompts, usage and costs are never
+    projected. Finishing-phase model completions are reduced to a short operation
+    label (``propose``, ``review``, ``brief:compose:N``, ``brief:fidelity:N``) plus
+    latency so owners can follow synthesis, review and brief writing.
+    """
+    steps: list[dict[str, JsonValue]] = []
+    for event in events or ():
+        if not isinstance(event, dict):
+            continue
+        kind = event.get("kind")
+        step: dict[str, JsonValue]
+        if kind in PROGRESS_KINDS:
+            step = {"kind": kind}
+            for key in ("actor", "summary", "occurred_at"):
+                if isinstance(event.get(key), str):
+                    step[key] = event[key]
+        elif kind == "operation.completed" and event.get("actor") == "model":
+            raw_data = event.get("data")
+            data: dict[str, Any] = raw_data if isinstance(raw_data, dict) else {}
+            ref = data.get("operation_ref")
+            marker = ":research-action:"
+            if not isinstance(ref, str) or marker not in ref:
+                continue
+            operation = ref.split(marker, 1)[1].partition(":")[2]
+            if not PROGRESS_OPERATION.fullmatch(operation):
+                continue
+            step = {"kind": kind, "operation": operation}
+            if isinstance(event.get("occurred_at"), str):
+                step["occurred_at"] = event["occurred_at"]
+            raw_usage = data.get("usage")
+            usage: dict[str, Any] = raw_usage if isinstance(raw_usage, dict) else {}
+            latency = usage.get("latency_ms")
+            if isinstance(latency, int) and not isinstance(latency, bool) and latency >= 0:
+                step["latency_ms"] = latency
+        else:
+            continue
+        steps.append(step)
+    return steps
 
 
 class ResearchProductRepository(Protocol):
@@ -880,6 +942,10 @@ class ResearchApplicationService:
             raise ProductError("CONFLICT")
         if not await self._allowed(principal, "pii.context.read", identity):
             raise ProductError("NOT_FOUND")
+        if not diagnostics:
+            # Built before the passage projection below so restricted source wording
+            # in any step summary is redacted exactly like the rest of the view.
+            view["progress"] = progress_projection(await self.sessions.events(principal, run_ref))
         if view.get("observations"):
             citations = [
                 {k: v for k, v in item.items() if k != "excerpt"} for item in view["observations"]
