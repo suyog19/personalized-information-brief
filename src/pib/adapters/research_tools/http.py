@@ -10,6 +10,7 @@ import hashlib
 import ipaddress
 import json
 import math
+import re
 import socket
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
@@ -868,6 +869,49 @@ class PublicSourceInspector:
         return result
 
 
+_SITE_HOST = re.compile(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
+EXA_MAX_DOMAIN_FILTERS = 10
+
+
+def _site_host(value: str) -> str | None:
+    """Return the bare host named by a site: operand, or None if it is not one."""
+    target = value.split("://", 1)[-1].split("/", 1)[0].split("?", 1)[0].split("#", 1)[0]
+    host = target.strip().strip("\"'").rstrip(".").lower()
+    return host if _SITE_HOST.fullmatch(host) else None
+
+
+def exa_search_body(query: str, max_results: int) -> dict[str, JsonValue]:
+    """Build the Exa /search body, translating web-search site: operators.
+
+    Exa does not interpret Google-style ``site:`` / ``-site:`` operators; it treats
+    them as literal query text, which can suppress every result. Valid host operands
+    become ``includeDomains`` / ``excludeDomains`` and are removed from the query.
+    Paths are dropped because Exa filters by domain. Anything that is not a valid
+    host stays in the query unchanged. The recorded tool query remains the original.
+    """
+    include: list[str] = []
+    exclude: list[str] = []
+    words: list[str] = []
+    for word in query.split():
+        lowered = word.lower()
+        negative = lowered.startswith("-site:")
+        if negative or lowered.startswith("site:"):
+            host = _site_host(word[6 if negative else 5 :])
+            if host is not None:
+                target = exclude if negative else include
+                if host not in target:
+                    target.append(host)
+                continue
+        words.append(word)
+    text = " ".join(words) or " ".join(include) or query
+    body: dict[str, JsonValue] = {"query": text, "type": "auto", "numResults": max_results}
+    if include:
+        body["includeDomains"] = list(include[:EXA_MAX_DOMAIN_FILTERS])
+    elif exclude:
+        body["excludeDomains"] = list(exclude[:EXA_MAX_DOMAIN_FILTERS])
+    return body
+
+
 class ExaSearchAdapter:
     """Discovery only: no snippets, highlights, text, summaries or provider agents."""
 
@@ -957,11 +1001,7 @@ class ExaSearchAdapter:
                     "POST",
                     "https://api.exa.ai/search",
                     headers={"x-api-key": self.api_key},
-                    json={
-                        "query": request.query,
-                        "type": "auto",
-                        "numResults": request.max_results,
-                    },
+                    json=exa_search_body(request.query, request.max_results),
                 ) as response:
                     data = bytearray()
                     async for chunk in response.aiter_bytes():
