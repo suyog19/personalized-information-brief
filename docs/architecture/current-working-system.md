@@ -1,3 +1,5 @@
+**21 November 2026 - relaxed source-passage opt-in (proposed):** `compose_research` calls `configure_source_passage_release()`; only `academic_snapshot_environment()` may enable it, otherwise startup fails. When enabled, `restricted_passages()` returns no passages process-wide. `dev.py` forwards the variable only for simulated-email demo installations.
+
 **21 November 2026 - owner Research progress (proposed):** `ResearchApplicationService.read` adds `progress_projection(events)` for non-diagnostic reads before the source-passage projection. The combined web `ResearchProgress` component renders it outside collapsible result sections. No storage, Runtime, event or authorization change.
 
 **21 November 2026 - Exa query translation:** `ExaSearchAdapter` translates valid `site:` / `-site:` hosts into Exa `includeDomains` / `excludeDomains` (domain only, at most 10) before dispatch. Recorded queries, grants, tariffs and candidate admission are unchanged.

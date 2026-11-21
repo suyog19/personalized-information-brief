@@ -88,6 +88,7 @@ from pib.core.types import Contract
 from pib.identity.models import Principal
 from pib.memory.personalization import PersonalizationPort
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
+from pib.memory.source_passages import configure_relaxed_release
 from pib.model.ports import ModelPort
 from pib.persistence.final_briefs import PublishedBrief
 from pib.persistence.research_execution import (
@@ -1036,6 +1037,27 @@ class AuthorizedResearchTools:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_RIGHTS_REVOKED") from None
 
 
+RELAX_SOURCE_PASSAGE_ENV = "PIB_DEMO_RELAX_SOURCE_PASSAGE_CHECK"
+
+
+def configure_source_passage_release() -> bool:
+    """Apply the opt-in relaxed source-passage release; default and fallback are strict.
+
+    Only an isolated localhost Academic Demo may enable it. Any other environment that
+    sets the variable is refused at startup instead of silently ignoring the request.
+    """
+    value = os.environ.get(RELAX_SOURCE_PASSAGE_ENV, "")
+    if value not in {"", "0", "1"}:
+        raise ValueError(f"{RELAX_SOURCE_PASSAGE_ENV} must be 0 or 1")
+    enabled = value == "1"
+    if enabled and not academic_snapshot_environment():
+        raise ValueError(
+            f"{RELAX_SOURCE_PASSAGE_ENV}=1 is permitted only in the localhost Academic Demo"
+        )
+    configure_relaxed_release(enabled)
+    return enabled
+
+
 def compose_research(
     application: DurableApplication,
     *,
@@ -1057,6 +1079,7 @@ def compose_research(
         )
     ):
         return None
+    configure_source_passage_release()
     specialization = getattr(application, "specialization", None)
     path_value = os.environ.get("PIB_RESEARCH_CONFIGURATION")
     if not path_value or os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") != "DEV":

@@ -359,9 +359,11 @@ def environment(state: dict, *, require_iam: bool = False) -> dict[str, str]:
     }
     env["PIB_LOCAL_POSTGRES_PASSWORD"] = state["password"]
     env["PIB_HTTP_PORT"] = str(state.get("api_port", 8124))
-    workbench_owners = "PIB_RESEARCH_WORKBENCH_DEV_OWNERS"
-    if state.get("demo") and state["iam"] == "simulated_email" and workbench_owners in os.environ:
-        env[workbench_owners] = os.environ[workbench_owners]
+    if state.get("demo") and state["iam"] == "simulated_email":
+        # Explicit localhost-demo opt-ins only; the runtime re-checks the environment.
+        for name in ("PIB_RESEARCH_WORKBENCH_DEV_OWNERS", "PIB_DEMO_RELAX_SOURCE_PASSAGE_CHECK"):
+            if name in os.environ:
+                env[name] = os.environ[name]
     if state["iam"] == "platform":
         for name in (
             "AWS_ACCESS_KEY_ID",

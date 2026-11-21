@@ -164,6 +164,13 @@ assessment, check **Request & settings → Monitoring** for **Next investigation
 and refresh to see the occurrence. To reassess an older unsupported request,
 save an edit in the classic UI.
 
+**Proposed, owner decision required:** for private local evaluation only, the
+source-passage copy check can be relaxed on a localhost Academic Demo by starting it
+with `PIB_DEMO_RELAX_SOURCE_PASSAGE_CHECK=1` in the environment (for example
+`PIB_DEMO_RELAX_SOURCE_PASSAGE_CHECK=1 python3.11 dev.py up --demo`). It is off by
+default, refused outside the localhost demo, and recorded on each composition. Briefs
+may then reproduce source wording; do not publish or share them as PIB output.
+
 Research Workbench access is off by default. To opt in for specific users on a
 local Academic Demo, set the existing `PIB_RESEARCH_WORKBENCH_DEV_OWNERS` environment
 variable when launching the backend. Use a comma-separated list of exact `userId`
