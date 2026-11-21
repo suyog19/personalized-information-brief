@@ -57,7 +57,9 @@ pytestmark = pytest.mark.skipif(
         "attention-rights-repeat-review-report",
     ],
 )
-def test_durable_final_composition_history_and_withholding(research_worker, mode, monkeypatch):
+def test_durable_final_composition_history_and_withholding(
+    research_worker, mode, monkeypatch, request
+):
     review_report = mode.endswith("-review-report")
     mode = mode.removesuffix("-review-report")
     selected_writing = mode == "attention-writing"
@@ -70,6 +72,21 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
 
     async def exercise():
         app, research, program = application(DSN, "brief-" + mode)
+        settings = await research.capabilities.current()
+
+        def restore_capabilities():
+            run(
+                set_capabilities(
+                    app.database,
+                    continue_after_review_rejection=settings.continue_after_review_rejection,
+                    enable_brief_composition=settings.enable_brief_composition,
+                    enable_world_knowledge=settings.enable_world_knowledge,
+                    enable_attention_intelligence=settings.enable_attention_intelligence,
+                )
+            )
+
+        # Runtime shards share a test database. Preserve the next test's starting controls.
+        request.addfinalizer(restore_capabilities)
         if review_report:
             from pathlib import Path
 
