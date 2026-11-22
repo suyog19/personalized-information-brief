@@ -71,6 +71,7 @@ from pib.application.world import WorldKnowledge
 from pib.bootstrap.demo_snapshots import academic_snapshot_environment
 from pib.bootstrap.durable_runtime import DurableApplication
 from pib.bootstrap.execution_trace import execution_trace_service
+from pib.bootstrap.model_selection import selected_versions, uses_demo_model_selection
 from pib.bootstrap.personalization_budget import require_personalization_budget
 from pib.bootstrap.research_execution import (
     ResearchExecution,
@@ -84,7 +85,7 @@ from pib.core.brief_quotation import (
 )
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.snapshots import SNAPSHOT_HOST
-from pib.core.types import Contract
+from pib.core.types import Contract, VersionEnvelope
 from pib.identity.models import Principal
 from pib.memory.personalization import PersonalizationPort
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
@@ -1070,7 +1071,8 @@ def compose_research(
         return None
     if configuration.academic_correction and not academic_snapshot_environment():
         return None
-    if (
+    demo_model_selection = funded_model is None and uses_demo_model_selection(configuration.program)
+    if not demo_model_selection and (
         application.repository.deployed_versions.model_provider
         != configuration.program.model_provider
         or application.repository.deployed_versions.model != configuration.program.model
@@ -1292,6 +1294,17 @@ def compose_research(
         versions = specialization.versions(versions)
     sessions.source_storage_check = tools.check_stored_source
     operations = PostgresResearchRuntimeRepository(application.database, versions)
+    if demo_model_selection:
+        # The stored programme remains the accounting and source-policy authority.
+        demo_tariff = (
+            configuration.program.input_token_price_usd,
+            configuration.program.output_token_price_usd,
+        )
+
+        async def resolve_versions() -> VersionEnvelope:
+            return await selected_versions(application.database, versions, demo_tariff=demo_tariff)
+
+        operations.version_resolver = resolve_versions
     operations.source_check = tools.check_stored_source
     operations.source_admission_check = tools.check_source_admission
     runtime = RuntimeService(
@@ -1310,6 +1323,7 @@ def compose_research(
                 source_directory=configured_source_directory(),
                 telemetry=application.telemetry,
                 demo_cadence=tools.snapshot_root is not None,
+                bind_run_model=demo_model_selection,
                 tracking=PostgresTrackingRepository(application.database),
                 history=PostgresConversationHistory(application.database),
                 personalization=personalization,
@@ -1343,6 +1357,7 @@ def compose_research(
         token_capacity=configuration.token_capacity,
         capabilities=PostgresCapabilities(application.database),
         versions=versions,
+        version_resolver=operations.version_resolver,
         research_capabilities=snapshot,
         admission_check=recovery.permits if recovery is not None else None,
         briefs=BriefApplicationService(

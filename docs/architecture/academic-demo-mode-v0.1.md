@@ -71,7 +71,7 @@ Required changes: launcher/bootstrap, local identity, guarded local model/Resear
 | Exposure | Existing loopback host publications; dedicated DEV entrypoint only |
 | Identity | local-demo installation tenant and versioned normalized-email fingerprint; no account lookup |
 | Sessions | Existing random bearer, one hour, memory only; no browser credential storage |
-| Provider | OpenAI gpt-6-sol, repository tariff; own key entered in existing Admin SecretStore UI |
+| Provider | OpenAI gpt-6-sol initially, own key entered in the Admin SecretStore UI. New Academic Demo runs use the Admin selection within the original tariff ceilings. |
 | Internal allowance | USD100, 1000 calls, single attempt per operation; existing model-ledger format; configurable at first initialization |
 | Research | Same USD100 aggregate model allowance plus existing PostgreSQL Research accounting; USD4/run, 40 steps, 30 model calls, 6 tools, 2M tokens, 8192 output ceiling, one attempt, 180s |
 | Capacity | Verified pib-dev role bounds through the existing versioned admission-amendment mechanism; no context truncation or forced semantic outcome |
@@ -83,6 +83,10 @@ Required changes: launcher/bootstrap, local identity, guarded local model/Resear
 | User controls | Learning and personalization OFF until explicitly enabled by that owner |
 
 The two USD100 records are not independent USD200 funding partitions: personalized Research reuses the exact shared LocalAcceptanceBudget with LocalKnowledgePrivacy. Internal amounts neither fund external accounts nor enforce provider-account billing limits. No conversation financial-binding file or DEV recovery owner list is needed. Source operation availability is not a website licence or passage-display grant; existing restrictions, SSRF/DNS/robots/redirect checks, provenance and bounded retention still apply.
+
+The [Academic Demo model selection contract](../contracts/llm-provider-selection-v0.1.md#academic-demo-model-selection-v01)
+describes how new admissions record the Admin-selected model alongside the original
+funding and source authority.
 
 ### Owner-directed capacity correction, 14 November 2026
 

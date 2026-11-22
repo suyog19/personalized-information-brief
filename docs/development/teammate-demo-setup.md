@@ -1,4 +1,4 @@
-**Provider model saves (migration 0063):** The supported update aligns PostgreSQL with the existing Administration model catalog, preserving saved settings. Saving a different model does not rebind a retained demo programme: its existing model/funding compatibility guard still applies. [Correction and rollout](../implementation/provider-model-catalog-persistence-2026-11-19.md).
+In the Academic Demo, open **Administration → Providers** and save an enabled OpenAI model, such as `gpt-6.2-sol`. New intent and research runs use the saved selection within the existing tariff ceilings. Each admitted run keeps its model, so switch between runs. The original expiry and allowance apply after the switch. [Model selection contract](../contracts/llm-provider-selection-v0.1.md#academic-demo-model-selection-v01).
 
 In the standalone Academic Demo UI, use **My knowledge** for learning and knowledge-use settings and to review, add, correct or remove knowledge. On saved requests, use **Request & settings → Edit intent**. [Standalone UI setup and user flows](../../demo-ui/README.md#personalization-knowledge-and-intent-edits)
 

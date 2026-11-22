@@ -1,7 +1,7 @@
 """Owner-authorized product commands and truthful research read projections."""
 
 import re
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -333,6 +333,7 @@ class ResearchApplicationService:
         token_capacity: ResearchTokenCapacity | None = None,
         admission_check: Callable[[Principal], bool] | None = None,
         demo_source_root: Path | None = None,
+        version_resolver: Callable[[], Awaitable[VersionEnvelope]] | None = None,
     ) -> None:
         if token_capacity is not None:
             token_capacity.limits_for(program)
@@ -344,7 +345,11 @@ class ResearchApplicationService:
         self.tracking, self.canonical, self.sessions = tracking, canonical, sessions
         self.orchestrator, self.authorization, self.rights = orchestrator, authorization, rights
         self.program, self.versions = program, versions
+        self.version_resolver = version_resolver
         self.briefs, self.final_briefs = briefs, final_briefs
+
+    async def current_versions(self) -> VersionEnvelope:
+        return await self.version_resolver() if self.version_resolver else self.versions
 
     def _recovery_versions(self, start: StartRequest) -> dict[str, str]:
         if self.research_capabilities is None:
@@ -509,6 +514,7 @@ class ResearchApplicationService:
         source_mode: str | None = None,
         previous_run: str | None = None,
         fulfilment_version: str | None = None,
+        expected_versions_fingerprint: str | None = None,
     ) -> dict[str, Any]:
         if self.external_activity_only:
             raise ProductError("UNAVAILABLE")
@@ -657,6 +663,11 @@ class ResearchApplicationService:
             if await self.sessions.runtime_record(principal, run_ref) is None:
                 await self.orchestrator.start_research(recovered.start)
             return await self.read(principal, identity, run_ref)
+        versions = await self.current_versions()
+        if expected_versions_fingerprint is not None and expected_versions_fingerprint != (
+            fingerprint(versions.model_dump(mode="json"))
+        ):
+            raise ProductError("CONFLICT")
         capability_settings = await self.capabilities.current()
         admitted_settings = capability_settings.model_dump(mode="json")
         if self.demo_source_root is None:
@@ -664,7 +675,7 @@ class ResearchApplicationService:
         start = StartRequest(
             agent_run_id=runtime_ref,
             principal=principal,
-            agent_definition=self.versions.agent_definition,
+            agent_definition=versions.agent_definition,
             idempotency_key=admission.idempotency_key,
             input={
                 **(
@@ -700,7 +711,7 @@ class ResearchApplicationService:
                 **({"fulfilment_version": fulfilment_version} if fulfilment_version else {}),
                 **({"rerun_of": rerun_of} if rerun_of is not None else {}),
             },
-            versions=self.versions,
+            versions=versions,
             limits=self.token_capacity.limits_for(self.program)
             if self.token_capacity is not None
             else self.program.limits,
