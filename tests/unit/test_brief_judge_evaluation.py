@@ -25,6 +25,12 @@ PRICING = {
 }
 
 
+@pytest.fixture(autouse=True)
+def rubric_v01(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These checks cover rubric v0.1; v0.2 has its own test module."""
+    monkeypatch.setattr(tool, "DEFAULT_RUBRIC", "v0.1")
+
+
 def observation(ref: str, url: str, excerpt: str) -> dict:
     return {
         "observation_ref": ref,
@@ -159,7 +165,7 @@ def test_rubric_is_digest_locked(monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     assert definition["schema"]["properties"]["rubric_version"]["enum"] == [definition["version"]]
     changed = copy.deepcopy(definition)
     changed["dimensions"]["recency_fit"]["anchors"]["5"] = "Edited without a new version."
-    (tmp_path / tool.RUBRIC_FILE).write_text(json.dumps(changed))
+    (tmp_path / tool.RUBRICS["v0.1"]["file"]).write_text(json.dumps(changed))
     monkeypatch.setattr(tool, "ROOT", tmp_path)
     with pytest.raises(ValueError, match="dimensions_sha256"):
         tool.rubric()

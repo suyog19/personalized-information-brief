@@ -91,12 +91,29 @@ file for later comparison but are **not** sent to the judge, so it is not anchor
 Exa candidate URLs are not retained by PIB, so "relevant candidates not read" is reported
 only as counts.
 
+With rubric v0.2 the judge also sees every page-read attempt with its outcome (OK, DENIED,
+UNAVAILABLE) and reason, and an optional `reference_answer`.
+
+### Reference answers (v0.2, optional)
+
+`--references DIR` adds an answer to the same request from another system (for example a
+public LLM), one `<run_id>.md` per case; every case needs one, or none. The judge treats
+it as unverified: it may only flag possible coverage gaps, never decide whether a claim
+is true, and it lists points only the reference makes and points only the brief makes.
+Judgments with references are stored under a separate `-ref` label, and each admission
+records the reference's digest.
+
 ## Rubric
 
-`rubric-v0.1.json` holds the judge instructions, eight dimensions with 1 to 5 anchors,
-the failure sources (RETRIEVAL, SYNTHESIS, WRITING, NONE) and the strict output schema.
-Its instructions, dimensions and schema are digest-locked in `evaluate.py`: any change
-needs a new rubric file and version, never an edit in place.
+Each `rubric-v*.json` holds the judge instructions, eight dimensions with anchors, the
+failure sources (RETRIEVAL, SYNTHESIS, WRITING, NONE) and the strict output schema. Its
+instructions, dimensions and schema are digest-locked in `evaluate.py`: any change needs
+a new rubric file and version, never an edit in place. Select one with `--rubric`.
+
+| Version | Status | Notes |
+| --- | --- | --- |
+| `v0.1` | Kept | Scores 1 to 5 for every dimension. |
+| `v0.2` | Default | From the 8-request pilot (22 Nov 2026). Scores are `"1"`-`"5"` or `"N/A"`. N/A is required, and only allowed, for grounding and citations when there are no findings and for recency when no page was read (enforced in code). Over-hedging lowers uncertainty honesty; repeated caveats are named under clarity; an honest "cannot answer" still scores 1 for coverage. |
 
 ## Limits
 
