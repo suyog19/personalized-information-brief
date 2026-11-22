@@ -1,5 +1,7 @@
 **Academic Demo Research correction (#244).** Fresh installations take the saved demo correction profile. An existing demo uses the explicit amendment after updating. [Operator procedure](../development/teammate-demo-setup.md#research-correction).
 
+New Academic Demo intent and research runs use the enabled OpenAI model saved in Administration, within the demo's tariff ceilings. [Teammate setup guide](../development/teammate-demo-setup.md).
+
 **17 November 2026 ? #212 Composer instruction candidate:** New reader v0.3 admissions use one coherent Composer v0.15 instruction set with unchanged Fidelity v0.16, input and qualified schema. Retained reader versions keep their existing behavior. The latest external candidate passed 10/11 Development cases; full-corpus acceptance remains unproven. A portable, offline-by-default evaluator is included. [Implementation, evidence and limits](../implementation/issue-212-composer-instructions-2026-11-17.md).
 
 **Teammate demo onboarding:** install Git, Python 3.11 and Docker Desktop, download `pib-local.py`, then run its `setup` command. Windows and macOS commands, automatic `main` selection, demo defaults and own-key setup are in the [teammate guide](../development/teammate-demo-setup.md). Existing Platform/operator instructions below retain their separate scope.

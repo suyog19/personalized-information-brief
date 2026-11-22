@@ -284,8 +284,7 @@ async def verify(
     ledger = LocalAcceptanceBudget(
         DatabaseControlledModel(
             PostgresOperatorProviderControls(database),
-            expected_provider="openai",
-            expected_model="gpt-6-sol",
+            expected_provider=configuration.program.model_provider,
             standard_pricing=True,
             disable_cache_writes=True,
         ),

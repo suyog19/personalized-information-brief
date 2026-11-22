@@ -88,13 +88,18 @@ def compose_durable(
     repository = PostgresRuntimeRepository(database, versions)
     from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
     from pib.adapters.model.provider_control import DatabaseControlledModel
-    from pib.bootstrap.model_selection import selected_versions
+    from pib.bootstrap.model_selection import demo_model_selection_scope, selected_versions
 
     raw = model.provider if isinstance(model, LocalAcceptanceBudget) else model
     if isinstance(raw, DatabaseControlledModel) and raw.expected_model is None:
+        demo_tariff = (
+            (input_token_price_usd, output_token_price_usd)
+            if demo_model_selection_scope()
+            else None
+        )
 
         async def resolve_versions() -> VersionEnvelope:
-            return await selected_versions(database, versions)
+            return await selected_versions(database, versions, demo_tariff=demo_tariff)
 
         repository.version_resolver = resolve_versions
     canonical_repository = PostgresCanonicalIntentRepository(database)
