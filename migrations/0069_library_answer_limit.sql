@@ -47,4 +47,4 @@ DO $$ BEGIN
     END IF;
 END $$;
 
-INSERT INTO pii.schema_migrations(version) VALUES (67);
+INSERT INTO pii.schema_migrations(version) VALUES (69);

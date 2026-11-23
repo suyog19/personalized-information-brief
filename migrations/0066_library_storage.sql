@@ -173,4 +173,4 @@ DO $$ BEGIN
             pii.library_answer_citations TO pii_app;
     END IF;
 END $$;
-INSERT INTO pii.schema_migrations(version) VALUES (64);
+INSERT INTO pii.schema_migrations(version) VALUES (66);

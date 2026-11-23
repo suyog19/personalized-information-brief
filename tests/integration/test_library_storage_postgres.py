@@ -109,7 +109,7 @@ def test_library_storage_is_owner_scoped_searchable_and_deletes_completely(upgra
                         )
                     ).fetchone()
                 assert extension and extension["extversion"] == "0.8.7"
-                assert 64 in [m["version"] for m in markers]
+                assert 66 in [m["version"] for m in markers]
                 if upgrade:
                     assert markers[: len(old_markers)] == old_markers
 

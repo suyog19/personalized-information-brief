@@ -8,4 +8,4 @@ ALTER TABLE pii.library_document_versions
 ALTER TABLE pii.library_document_versions
     ADD CONSTRAINT library_versions_claim_coherent
     CHECK (ingestion_status <> 'PROCESSING' OR claimed_at IS NOT NULL);
-INSERT INTO pii.schema_migrations(version) VALUES (65);
+INSERT INTO pii.schema_migrations(version) VALUES (67);

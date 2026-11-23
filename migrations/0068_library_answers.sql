@@ -1,7 +1,7 @@
 -- Ask My Knowledge 2a step 4: cited answers, independent check and cost record.
 -- Additive. Answers are the owner's private records: not evidence, not canonical
 -- intent and not user-knowledge narratives. Deleting a document removes its
--- citations (0064 cascade); the answer then shows "source deleted" for them.
+-- citations (0066 cascade); the answer then shows "source deleted" for them.
 
 ALTER TABLE pii.library_answers
     ADD COLUMN failure_code text
@@ -31,4 +31,4 @@ ALTER TABLE pii.library_answers
 ALTER TABLE pii.library_answer_citations
     ADD COLUMN sentence_no integer NOT NULL DEFAULT 0 CHECK (sentence_no >= 0);
 
-INSERT INTO pii.schema_migrations(version) VALUES (66);
+INSERT INTO pii.schema_migrations(version) VALUES (68);

@@ -34,7 +34,7 @@ def test_no_migration_database_uses_a_plain_postgres_image():
         assert not re.search(r"(?<![\w/-])postgres:17", text), name
     compose = (ROOT / "compose.yaml").read_text()
     assert "      context: ./infra/postgres\n    image: pii-postgres:local-dev\n" in compose
-    migration = (ROOT / "migrations/0064_library_storage.sql").read_text()
+    migration = (ROOT / "migrations/0066_library_storage.sql").read_text()
     assert migration.startswith("-- Ask My Knowledge")
     assert "CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;" in migration
-    assert migration.rstrip().endswith("INSERT INTO pii.schema_migrations(version) VALUES (64);")
+    assert migration.rstrip().endswith("INSERT INTO pii.schema_migrations(version) VALUES (66);")
