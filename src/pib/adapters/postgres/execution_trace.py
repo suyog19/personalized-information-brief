@@ -603,6 +603,40 @@ class PostgresExecutionTrace:
                 )
             ).fetchall()
             financial = await self._financial(cx, selection, selection_params)
+            telemetry_rows = await (
+                await cx.execute(
+                    selection + " SELECT coalesce(a.event->>'name', a.event->>'event', 'unknown') AS event_name,"
+                    "count(*) AS count, max(a.id) AS latest_id "
+                    "FROM pii.audit a "
+                    "WHERE (%s='' AND %s='' AND %s='' AND %s='') "
+                    "OR a.run_id IN (SELECT runtime_run_ref FROM selected_runs) "
+                    "GROUP BY 1 ORDER BY count DESC, event_name ASC LIMIT 50",
+                    (
+                        *selection_params,
+                        filters.get("run", ""),
+                        filters.get("tracking", ""),
+                        filters.get("user", ""),
+                        filters.get("q", ""),
+                    ),
+                )
+            ).fetchall()
+            recent_telemetry = await (
+                await cx.execute(
+                    selection + " SELECT a.id, a.run_id, coalesce(a.event->>'name', a.event->>'event', 'unknown') AS event_name,"
+                    "a.event->>'occurred_at' AS occurred_at, a.event->'attributes' AS attributes "
+                    "FROM pii.audit a "
+                    "WHERE (%s='' AND %s='' AND %s='' AND %s='') "
+                    "OR a.run_id IN (SELECT runtime_run_ref FROM selected_runs) "
+                    "ORDER BY a.id DESC LIMIT 25",
+                    (
+                        *selection_params,
+                        filters.get("run", ""),
+                        filters.get("tracking", ""),
+                        filters.get("user", ""),
+                        filters.get("q", ""),
+                    ),
+                )
+            ).fetchall()
         return {
             **(
                 discovery
@@ -622,6 +656,32 @@ class PostgresExecutionTrace:
             "more_gaps": len(gaps) > 100,
             "completeness": "GAPS_PRESENT" if gaps else "KNOWN_INDEX_ONLY",
             "financial": financial,
+            "operational_telemetry": {
+                "counts": [
+                    {
+                        "event_name": r["event_name"],
+                        "count": int(r["count"]),
+                        "otel_span_name": (
+                            "gen_ai.chat"
+                            if r["event_name"].startswith("model.")
+                            else "gen_ai.agent.invoke"
+                            if r["event_name"].startswith("run.")
+                            else "pib." + r["event_name"]
+                        ),
+                    }
+                    for r in telemetry_rows
+                ],
+                "recent": [
+                    {
+                        "id": int(r["id"]),
+                        "run_id": r["run_id"],
+                        "event_name": r["event_name"],
+                        "occurred_at": r["occurred_at"],
+                        "attributes": r["attributes"] or {},
+                    }
+                    for r in recent_telemetry
+                ],
+            },
         }
 
     async def artifact(self, principal: Principal, event_id: int) -> dict[str, Any]:

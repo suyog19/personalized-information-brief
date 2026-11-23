@@ -17,8 +17,8 @@ export function ProviderCredential({ provider, status, draft, disabled, onChange
     {draft ? <>
       <p>{draft.action === 'delete' ? 'Removal pending' : configured ? 'Replacement pending' : 'Addition pending'}</p>
       {draft.action === 'put' && <input type="password" aria-label={`${provider} new credential`}
-        autoComplete="off" spellCheck={false} maxLength={4096} required value={draft.value}
-        disabled={disabled} onChange={event => onChange({ ...draft, value: event.target.value })} />}
+        autoComplete="off" spellCheck={false} maxLength={4096} required placeholder={`Paste ${provider} API key…`} value={draft.value}
+        disabled={disabled} onChange={event => onChange({ ...draft, value: event.target.value.replace(/\s+/g, '') })} />}
       <button type="button" className="quiet" disabled={disabled}
         onClick={() => onChange()}>Cancel credential edit</button>
     </> : status.revision && <>

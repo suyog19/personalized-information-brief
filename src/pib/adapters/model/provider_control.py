@@ -65,7 +65,7 @@ class DatabaseControlledModel:
                     ErrorCategory.AUTHORIZATION_DENIED, "PROVIDER_DISABLED_OR_MODEL_UNSELECTED"
                 )
             binding = current_binding()
-            if name == "anthropic" and binding is None:
+            if name in {"anthropic"} and binding is None:
                 raise fail(ErrorCategory.VERSION_INCOMPATIBLE, "MODEL_TARIFF_BINDING_REQUIRED")
             if binding is not None:
                 if (name, model) != (binding.provider, binding.model):
@@ -110,6 +110,28 @@ class DatabaseControlledModel:
             from pib.adapters.model.scoped_anthropic import ScopedAnthropicModel
 
             return ScopedAnthropicModel(
+                api_key=credential,
+                model=model,
+                timeout_seconds=self.timeout_seconds,
+                standard_pricing=self.standard_pricing,
+                disable_cache_writes=self.disable_cache_writes,
+            )
+        if name == "gemini":
+            from pib.adapters.model.scoped_gemini import ScopedGeminiModel
+
+            return ScopedGeminiModel(
+                api_key=credential,
+                model=model,
+                timeout_seconds=self.timeout_seconds,
+                standard_pricing=self.standard_pricing,
+                disable_cache_writes=self.disable_cache_writes,
+            )
+        if name in {"groq", "cerebras", "openrouter"}:
+            from typing import cast, Literal
+            from pib.adapters.model.scoped_compatible import ScopedOpenAICompatibleModel
+
+            return ScopedOpenAICompatibleModel(
+                provider=cast(Literal["groq", "cerebras", "openrouter"], name),
                 api_key=credential,
                 model=model,
                 timeout_seconds=self.timeout_seconds,

@@ -20,7 +20,15 @@ function Denied() {
 
 function Dashboard() {
   const { api, expire } = useAuth()
-  const first = useLoad<TraceListing>(signal => api.traces(new URLSearchParams(), signal), [])
+  const [runFilter, setRunFilter] = useState('')
+  const [trackingFilter, setTrackingFilter] = useState('')
+  const [applied, setApplied] = useState<{ run: string; tracking: string }>({ run: '', tracking: '' })
+  const first = useLoad<TraceListing>(signal => {
+    const p = new URLSearchParams()
+    if (applied.run) p.set('run', applied.run)
+    if (applied.tracking) p.set('tracking', applied.tracking)
+    return api.traces(p, signal)
+  }, [applied.run, applied.tracking])
   const [more, setMore] = useState<{ events: TraceEvent[]; listing: TraceListing } | null>(null)
   const [busy, setBusy] = useState(false); const [moreError, setMoreError] = useState(''); const [denied, setDenied] = useState(false)
   const listing = more?.listing ?? first.data
@@ -32,7 +40,10 @@ function Dashboard() {
     if (!cursor || busy) return
     setBusy(true); setMoreError('')
     try {
-      const params = new URLSearchParams({ after: cursor }); const page = await api.traces(params)
+      const params = new URLSearchParams({ after: cursor })
+      if (applied.run) params.set('run', applied.run)
+      if (applied.tracking) params.set('tracking', applied.tracking)
+      const page = await api.traces(params)
       if (page.next === cursor) { setMoreError('The index cursor did not advance. Refresh to retry.'); return }
       setMore(prev => ({ events: mergeEvents(prev?.events ?? [], page.items), listing: page }))
     } catch (cause) {
@@ -46,6 +57,14 @@ function Dashboard() {
   return <div>
     <h1>Overall analysis</h1>
     <p className="note">Execution diagnostics from the authorized Admin trace index. Original prompts and responses are never shown here{legacyAdminUrl ? <>; <a href={legacyAdminUrl} target="_blank" rel="noopener noreferrer">investigate in the classic Execution Explorer</a> (separate sign-in)</> : ''}.</p>
+    <form className="toolbar" onSubmit={e => { e.preventDefault(); setMore(null); setApplied({ run: runFilter.trim(), tracking: trackingFilter.trim() }) }}>
+      <label htmlFor="filter-run">Run ID</label>
+      <input id="filter-run" value={runFilter} onChange={e => setRunFilter(e.target.value)} placeholder="res_... or runtime run_id" style={{ width: 220 }} />
+      <label htmlFor="filter-trk">Information Need ID</label>
+      <input id="filter-trk" value={trackingFilter} onChange={e => setTrackingFilter(e.target.value)} placeholder="trk_..." style={{ width: 220 }} />
+      <button className="outline" type="submit">Apply filter</button>
+      {(applied.run || applied.tracking) && <button type="button" className="quiet" onClick={() => { setRunFilter(''); setTrackingFilter(''); setMore(null); setApplied({ run: '', tracking: '' }) }}>Clear</button>}
+    </form>
     {first.loading && <Loading what="execution index" />}
     {first.error && <ErrorBox message={first.error} onRetry={first.reload} />}
     {listing && m && <>
@@ -56,6 +75,12 @@ function Dashboard() {
       <h3>Server full filter</h3>
       <Tiles tiles={[
         { label: 'Provider requests (server count)', value: num(listing.totals?.provider_attempts), note: 'Captured REQUEST events across the full filter' },
+        { label: 'Receipt reuses (REPLAYED)', value: num(listing.totals?.receipt_reuses), note: 'Idempotent cache/receipt hits' },
+        { label: 'Known provider input tokens', value: num(listing.totals?.known_provider_input_tokens), note: 'Full filter' },
+        { label: 'Known provider output tokens', value: num(listing.totals?.known_provider_output_tokens), note: 'Full filter' },
+        { label: 'Known reasoning tokens', value: num(listing.totals?.known_reasoning_tokens), note: 'Thinking / reasoning overhead' },
+        { label: 'Known cache-read / write tokens', value: `${num(listing.totals?.known_cache_read_tokens)} / ${num(listing.totals?.known_cache_write_tokens)}`, note: 'Prompt cache efficiency' },
+        { label: 'Admitted reservations ceiling', value: known(listing.totals?.admitted_reservations_usd), note: 'ATTEMPT_STARTED ceilings' },
         { label: 'Runtime ACCOUNTED', value: known(listing.totals?.known_settled_accounting_usd), note: 'Not a provider invoice' },
         { label: 'Current known reservations', value: known(listing.financial?.summary.known_currently_reserved_usd), note: 'Ceilings, not cost' },
         { label: 'Known unresolved ceiling', value: known(listing.financial?.summary.known_unresolved_reservation_ceiling_usd) },
@@ -115,8 +140,27 @@ function Dashboard() {
         <div className="card"><strong>Reservations and unresolved ceiling</strong><br /><small>Server full filter</small>
           <p>Reserved {known(listing.financial?.summary.known_currently_reserved_usd)}<br />Unresolved ceiling {known(listing.financial?.summary.known_unresolved_reservation_ceiling_usd)}</p>
           <small>Operations with unknown reservation: {num(listing.financial?.summary.unknown_reserved_operations)} · unknown unresolved ceiling: {num(listing.financial?.summary.unknown_unresolved_ceiling_operations)}</small></div>
+        <div className="card"><strong>Research + Paid Tools Ledger</strong><br /><small>Server full filter (pii.research_budget_operations)</small>
+          <p>Settled {known(listing.financial?.research_run_ledger_including_tools?.known_settled_accounting_usd)}<br />Held ceiling {known(listing.financial?.research_run_ledger_including_tools?.held_reservation_ceiling_usd)}</p>
+          <small>Reservations: {num(listing.financial?.research_run_ledger_including_tools?.model_and_tool_reservations)} · Unsettled: {num(listing.financial?.research_run_ledger_including_tools?.unsettled_reservations)}</small></div>
       </div>
+      {!!listing.financial?.operations?.length && <details className="card" style={{ marginTop: 12 }}>
+        <summary>Per-Operation Financial Breakdown ({listing.financial.operations.length}{listing.financial.more_operations ? '+' : ''})</summary>
+        <div className="scroll-x"><table>
+          <thead><tr><th>Run ID</th><th>Operation</th><th>Status</th><th>Attempts</th><th>Outcome</th><th>Currently reserved</th><th>Runtime settled</th><th>Research ledger settled</th></tr></thead>
+          <tbody>{listing.financial.operations.map(op => <tr key={`${op.run_id}:${op.operation_ref}`}>
+            <td><code>{op.run_id.slice(0, 22)}…</code></td><td><code>{op.operation_ref}</code></td><td>{op.status}</td><td>{op.attempts}</td>
+            <td>{op.financial_outcome ?? UNKNOWN}</td><td>{known(op.currently_reserved_usd)}</td><td>{known(op.latest_attempt_settled_accounting_usd)}</td><td>{known(op.research_settled_accounting_usd)}</td>
+          </tr>)}</tbody>
+        </table></div>
+      </details>}
       {listing.financial?.more_operations && <p className="note">Operation receipts are truncated by the server; the server summary still covers the full filter.</p>}
+
+      {listing.operational_telemetry && <>
+        <h2>Operational Telemetry &amp; OpenTelemetry GenAI Mapping (pii.audit)</h2>
+        <BarChart title="Operational audit events by lifecycle kind" scope="Full filter in pii.audit"
+          bars={listing.operational_telemetry.counts.map(c => ({ label: `${c.event_name} (${c.otel_span_name})`, value: c.count }))} />
+      </>}
 
       <h2>Capture coverage</h2>
       <div className="scroll-x"><table><caption className="sr-only">Capture coverage</caption><tbody>

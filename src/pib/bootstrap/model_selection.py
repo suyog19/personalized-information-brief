@@ -42,7 +42,11 @@ def uses_demo_model_selection(program: ResearchProgram) -> bool:
 def demo_model_allowed(
     provider: str, model: str | None, input_ceiling: float, output_ceiling: float
 ) -> bool:
-    if provider != "openai" or model is None or not supported_model(provider, model):
+    if (
+        provider not in {"openai", "gemini", "anthropic", "groq", "cerebras", "openrouter"}
+        or model is None
+        or not supported_model(provider, model)
+    ):
         return False
     rates = STANDARD_TOKEN_PRICES[provider].get(model)
     return rates is not None and rates[0] <= input_ceiling and rates[1] <= output_ceiling

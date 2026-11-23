@@ -325,6 +325,14 @@ class ExecutionTraceService:
                         else {}
                     )
                     if isinstance(usage, dict):
+                        if "prompt_tokens" in usage and "input_tokens" not in event["provider_usage"]:
+                            pt = usage.get("prompt_tokens")
+                            if type(pt) is int and 0 <= pt < 2**31:
+                                event["provider_usage"]["input_tokens"] = pt
+                        if "completion_tokens" in usage and "output_tokens" not in event["provider_usage"]:
+                            ct = usage.get("completion_tokens")
+                            if type(ct) is int and 0 <= ct < 2**31:
+                                event["provider_usage"]["output_tokens"] = ct
                         for container in ("input_tokens_details", "output_tokens_details"):
                             details = usage.get(container)
                             if isinstance(details, dict):
@@ -335,6 +343,27 @@ class ExecutionTraceService:
                                         if k in USAGE_COUNTS and type(v) is int and 0 <= v < 2**31
                                     }
                                 )
+                    gemini_usage = (
+                        envelope.get("usageMetadata", {}) if isinstance(envelope, dict) else {}
+                    )
+                    if isinstance(gemini_usage, dict) and gemini_usage:
+                        mapped = {
+                            "input_tokens": gemini_usage.get("promptTokenCount"),
+                            "output_tokens": (gemini_usage.get("candidatesTokenCount") or 0)
+                            + (gemini_usage.get("thoughtsTokenCount") or 0)
+                            if type(gemini_usage.get("candidatesTokenCount")) is int
+                            else None,
+                            "total_tokens": gemini_usage.get("totalTokenCount"),
+                            "cached_tokens": gemini_usage.get("cachedContentTokenCount"),
+                            "reasoning_tokens": gemini_usage.get("thoughtsTokenCount"),
+                        }
+                        event["provider_usage"].update(
+                            {
+                                k: v
+                                for k, v in mapped.items()
+                                if k in USAGE_COUNTS and type(v) is int and 0 <= v < 2**31
+                            }
+                        )
                 except (ValueError, TypeError, UnicodeError, RecursionError):
                     pass
             if not enabled:

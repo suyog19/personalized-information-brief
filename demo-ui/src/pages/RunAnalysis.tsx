@@ -1,10 +1,83 @@
 import { useState } from 'react'
-import type { ResearchView } from '../types'
-import { DISPOSITION_TEXT, deriveStages, disposition, qualifiers, usageTiles } from '../analysis/run-view-model'
+import type { ResearchProgressStep, ResearchView, TraceListing } from '../types'
+import { DISPOSITION_TEXT, active, deriveStages, disposition, qualifiers, usageTiles } from '../analysis/run-view-model'
 import type { StageId } from '../analysis/run-view-model'
-import { humanize, when } from '../analysis/formatters'
+import { UNKNOWN, humanize, num, usd, when } from '../analysis/formatters'
+import { loadedMetrics } from '../analysis/trace-metrics'
+import { useAuth, useLoad } from '../hooks'
 import { Badge, Callout, DispositionBadge, StageBadge, Tiles } from '../components/ui'
 import { Timeline } from '../components/Timeline'
+import { legacyAdminUrl } from '../config'
+
+const STEP_LABELS: Record<string, string> = {
+  'research.decision': 'Researcher decided', 'research.search': 'Web search', 'research.inspect': 'Page read',
+  'evaluation.started': 'Independent review started', 'evaluation.completed': 'Independent review finished',
+  'research.gap-recovery.admission': 'Gap recovery check', 'research.correction.admission': 'Correction check',
+  'publication.decision': 'Research approved for brief writing',
+  'brief.composition.started': 'Brief writing started', 'brief.composition.completed': 'Brief writing finished',
+  'brief.publication.completed': 'Brief publication',
+}
+
+function stepLabel(step: ResearchProgressStep): string {
+  if (step.kind !== 'operation.completed') return STEP_LABELS[step.kind] || step.kind
+  if (step.operation === 'propose') return 'Findings drafted from inspected pages'
+  if (step.operation === 'review') return 'Independent reviewer assessed the findings'
+  const match = /^brief:(compose|fidelity):(\d+)$/.exec(step.operation || '')
+  if (!match) return 'Model step completed'
+  const draft = Number(match[2]) + 1
+  return match[1] === 'compose' ? `Brief draft ${draft} written` : `Fidelity check of draft ${draft} done`
+}
+
+export function LiveProgressPanel({ run }: { run: ResearchView }) {
+  const steps = run.progress ?? []
+  const isRunning = active(run)
+  if (!steps.length && !isRunning) return null
+  const split = steps.findIndex(s => s.kind === 'brief.composition.started')
+  const research = split < 0 ? steps : steps.slice(0, split)
+  const brief = split < 0 ? [] : steps.slice(split)
+  const briefDone = brief.some(s => s.kind === 'brief.publication.completed')
+  const renderSteps = (list: ResearchProgressStep[], activeFlag: boolean, activeText: string) => (
+    <ol>{list.map((s, i) => <li key={i}>
+      <span aria-hidden="true">✓ </span><strong>{stepLabel(s)}</strong>
+      {s.occurred_at && <small> · {new Date(s.occurred_at).toLocaleTimeString()}</small>}
+      {typeof s.latency_ms === 'number' && <small> · {(s.latency_ms / 1000).toFixed(1)} s</small>}
+      {s.summary && s.kind !== 'operation.completed' && <div><small className="utterance">{s.summary}</small></div>}
+    </li>)}{activeFlag && <li aria-live="polite"><span aria-hidden="true">⏳ </span><strong>{activeText}</strong></li>}</ol>
+  )
+  return <section className="card" aria-label="Owner-visible step progress" style={{ marginBottom: 16 }}>
+    <h3 style={{ marginTop: 0 }}>Research steps</h3>
+    {renderSteps(research, isRunning && split < 0, 'Research in progress…')}
+    {split >= 0 && <><h3>Brief writing steps</h3>{renderSteps(brief, isRunning && !briefDone, 'Writing and checking the brief…')}</>}
+  </section>
+}
+
+function RunTraceWaterfall({ runId }: { runId: string }) {
+  const { api, capabilities } = useAuth()
+  const trace = useLoad<TraceListing>(
+    capabilities.admin && capabilities.trace ? signal => api.traces(new URLSearchParams({ run: runId }), signal) : null,
+    [runId, capabilities.admin, capabilities.trace]
+  )
+  if (!capabilities.admin || !capabilities.trace || !trace.data) return null
+  const listing = trace.data
+  const m = loadedMetrics(listing, listing.items)
+  return <section className="card" aria-label="Per-Run LLM Execution Waterfall (RA-07)" style={{ marginTop: 16 }}>
+    <h3 style={{ marginTop: 0 }}>Per-Run LLM Execution Waterfall (RA-07)</h3>
+    <p className="note">Scoped to <code>{runId}</code> via <code>research_run_ref</code>. Server full-filter totals and loaded attempt metrics for this run.</p>
+    <Tiles tiles={[
+      { label: 'Provider requests', value: num(listing.totals?.provider_attempts) },
+      { label: 'Receipt reuses (REPLAYED)', value: num(listing.totals?.receipt_reuses) },
+      { label: 'Input / Output tokens', value: `${num(listing.totals?.known_provider_input_tokens)} / ${num(listing.totals?.known_provider_output_tokens)}` },
+      { label: 'Reasoning / Cache-read', value: `${num(listing.totals?.known_reasoning_tokens)} / ${num(listing.totals?.known_cache_read_tokens)}` },
+      { label: 'Median / P95 latency', value: `${m.latency.medianMs !== undefined ? `${Math.round(m.latency.medianMs)} ms` : UNKNOWN} / ${m.latency.p95Ms !== undefined ? `${Math.round(m.latency.p95Ms)} ms` : UNKNOWN}` },
+      { label: 'Runtime ACCOUNTED', value: usd(typeof listing.totals?.known_settled_accounting_usd === 'number' ? listing.totals.known_settled_accounting_usd : undefined, 6) },
+    ]} />
+    {legacyAdminUrl && <p className="note" style={{ marginTop: 8 }}>
+      <a href={`${legacyAdminUrl}?run=${encodeURIComponent(runId)}`} target="_blank" rel="noopener noreferrer">
+        Inspect raw prompt &amp; response payloads for {runId} in Execution Explorer →
+      </a>
+    </p>}
+  </section>
+}
 
 function StageStrip({ run, detail, selected, onSelect }: { run: ResearchView; detail: boolean; selected: StageId | null; onSelect: (id: StageId | null) => void }) {
   const stages = deriveStages(run, detail)
@@ -72,6 +145,8 @@ export function RunAnalysis({ run, detail, latestLabel, onOpenSources }: { run: 
     <Tiles tiles={usageTiles(run)} />
     <p className="note">Runtime recorded cost and the reservation ceiling are different things and are never added. They are not a provider invoice. Unknown means the value was not provided.</p>
     {!detail && <Callout tone="caution"><p style={{ margin: 0 }}><strong>Detailed run records are not available to this account.</strong> The event history, independent evaluation and composition receipts are included only in the Research Workbench view, which this account is not permitted to read. Their absence below is <em>not</em> evidence that nothing happened. The outcome, publication decision, sources and usage shown here are the owner-visible record.</p></Callout>}
+    <LiveProgressPanel run={run} />
+    <RunTraceWaterfall runId={run.run_id} />
     <StageStrip run={run} detail={detail} selected={stage} onSelect={setStage} />
     {detail ? <Timeline run={run} stageFilter={stage} onSelectEvidence={onOpenSources} /> : <section aria-labelledby="timeline-h"><h2 id="timeline-h">Recorded events</h2><p>The recorded event timeline and replay need Research Workbench access and are unavailable for this account.</p></section>}
     <Why run={run} detail={detail} />

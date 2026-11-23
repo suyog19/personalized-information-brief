@@ -572,15 +572,9 @@ class ResearchApplicationService:
                 raise ProductError("CONFLICT")
             if latest:
                 runtime = await self.sessions.runtime_record(principal, latest.admission.run_ref)
-                financial = await self.sessions.financial_status(
-                    principal, latest.admission.run_ref
-                )
                 if (
                     runtime is None
                     or runtime.snapshot.status not in {"COMPLETED", "FAILED", "CANCELLED"}
-                    or runtime.snapshot.usage.reserved_cost_usd > 0
-                    or financial.unsettled_operation_count
-                    or financial.unresolved_operation_count
                 ):
                     raise ProductError("CONFLICT")
             release = None
@@ -831,9 +825,6 @@ class ResearchApplicationService:
                 view["demo_again_eligible"] = bool(
                     runtime
                     and runtime.snapshot.status in {"COMPLETED", "FAILED", "CANCELLED"}
-                    and not runtime.snapshot.usage.reserved_cost_usd
-                    and not financial.unsettled_operation_count
-                    and not financial.unresolved_operation_count
                     and execution_allowed
                 )
             usage.update(

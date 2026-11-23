@@ -9,7 +9,20 @@ from pib.application.model_catalog import MODELS_BY_PROVIDER, supported_model
 from pib.core.types import Contract
 from pib.identity.models import Principal
 
-PROVIDERS = ("openai", "anthropic", "exa", "tavily", "parallel", "brave", "perplexity", "firecrawl")
+PROVIDERS = (
+    "openai",
+    "anthropic",
+    "gemini",
+    "groq",
+    "cerebras",
+    "openrouter",
+    "exa",
+    "tavily",
+    "parallel",
+    "brave",
+    "perplexity",
+    "firecrawl",
+)
 SUPPORTED_MODELS = MODELS_BY_PROVIDER["openai"]
 
 
@@ -67,7 +80,7 @@ class ActiveLLMUpdate(Contract):
 
 
 class ProviderConfigurationBatch(Contract):
-    updates: tuple[ProviderConfigurationPatch, ...] = Field(default=(), max_length=8)
+    updates: tuple[ProviderConfigurationPatch, ...] = Field(default=(), max_length=12)
     active_llm: ActiveLLMUpdate | None = None
 
     @model_validator(mode="after")

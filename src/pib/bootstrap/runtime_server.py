@@ -155,7 +155,7 @@ def product_api(
                 program.input_token_price_usd,
                 program.output_token_price_usd,
             ):
-                return "Select an OpenAI model within the demo's pricing limits in Administration."
+                return "Select an enabled model within the demo's pricing limits in Administration."
         elif (selected["provider"], selected["model_id"]) != (
             program.model_provider,
             program.model,
@@ -627,7 +627,7 @@ def main(*, local_developer: bool = False) -> None:
             if not budget_path:
                 raise ValueError("C5 requires an explicit inclusive persistent allowance")
             expected_provider = conversation_binding.provider if conversation_binding else None
-            if expected_provider is None and demo_model_selection_scope():
+            if expected_provider is None and not demo_model_selection_scope():
                 expected_provider = "openai"
             provider = DatabaseControlledModel(
                 PostgresOperatorProviderControls(database),

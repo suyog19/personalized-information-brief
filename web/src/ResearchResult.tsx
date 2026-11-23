@@ -4,6 +4,7 @@ import { ApiError, request } from './api'
 import { activeResearch, readResearch, researchPath, safeSourceUrl } from './research-api'
 import type { ResearchAvailability, ResearchProgressStep, ResearchView } from './research-api'
 import { BriefInbox } from './BriefInbox'
+import { SvgEvidenceGraph } from './OverallAnalysisAdmin'
 
 export function SourceReferences({ run, refs, diagnostic = false, citationOnly = false }: { run: ResearchView; refs: string[]; diagnostic?: boolean; citationOnly?: boolean }) {
   return <ul className="research-sources">{refs.map(ref => {
@@ -165,6 +166,7 @@ export function ResearchSummary({ run }: { run: ResearchView }) {
     <Developments run={run} />
     {deliverable && run.briefing && <>
       <h3>{run.briefing.title}</h3><SafeResearchSummaryText text={run.briefing.summary} run={run} />
+      <SvgEvidenceGraph findings={run.briefing.findings} observations={run.observations} />
       <ol className="research-findings">{run.briefing.findings.map(finding => <li key={finding.finding_ref}>
         <p className="utterance">{finding.text}</p>
         {run.outcome?.findings.find(item => item.finding_ref === finding.finding_ref)?.uncertainty && <p className="note">{run.outcome.findings.find(item => item.finding_ref === finding.finding_ref)!.uncertainty}</p>}

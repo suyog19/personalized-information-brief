@@ -1183,7 +1183,10 @@ def compose_research(
             continue
         # Existing shared conversation funding explicitly excludes paid source
         # discovery. Never bypass that bound for a newly wired provider.
-        if funded_model is not None or configuration.program.personalization_approval_ref:
+        if funded_model is not None or (
+            configuration.program.personalization_approval_ref
+            and configuration.shared_discovery is None
+        ):
             continue
 
         def rights(provider_name: str = name) -> DiscoveryRightsGrant | None:

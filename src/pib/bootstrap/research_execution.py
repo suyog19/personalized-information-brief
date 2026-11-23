@@ -743,6 +743,20 @@ class ResearchBudgetOperations:
                 operation.operation_ref,
                 float(usage_delta.get("cost_usd", 0)),
             )
+        elif (
+            os.environ.get("PIB_ACADEMIC_DEMO") == "1"
+            and operation.status == OperationStatus.FAILED
+            and operation.attribution.get("model_execution_phase") == "DISPATCH"
+            and operation.usage.get("cost_usd") is None
+        ):
+            # In Academic Demo Mode, a 0-token HTTP rejection (e.g. 429 rate-limit)
+            # during dispatch is settled at 0.0 so the user can rerun research.
+            await self.sessions.settle(
+                principal,
+                self.launch,
+                operation.operation_ref,
+                0.0,
+            )
         if operation.status != OperationStatus.DEFERRED:
             await self._record_usage(principal, operation, usage_delta or {})
         if storage_error is not None:
