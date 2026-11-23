@@ -684,3 +684,90 @@ class PostgresLibrary:
                 (*_scope(principal), answer_id),
             )
             return result.rowcount == 1
+
+    # ---- answer limit (installation-wide brake inside the shared model ledger) --
+    USAGE = (
+        "SELECT COALESCE(sum(CASE WHEN status='SETTLED' THEN settled_calls "
+        "ELSE reserved_calls END),0)::integer AS calls, "
+        "COALESCE(sum(CASE WHEN status='SETTLED' THEN settled_usd ELSE reserved_usd END),0) "
+        "AS usd, count(*) FILTER (WHERE status='RESERVED')::integer AS open, "
+        "count(*) FILTER (WHERE status='UNKNOWN')::integer AS unknown "
+        "FROM pii.library_answer_admissions"
+    )
+
+    async def answer_limit(self) -> dict[str, Any]:
+        async with self.database.transaction() as cx:
+            limit = await (await cx.execute("SELECT * FROM pii.library_answer_limit")).fetchone()
+            usage = await (await cx.execute(self.USAGE)).fetchone()
+            history = await (
+                await cx.execute(
+                    "SELECT changed_at, changed_by, old_max_calls, old_max_usd, new_max_calls, "
+                    "new_max_usd, new_version FROM pii.library_answer_limit_changes "
+                    "ORDER BY change_no DESC LIMIT 20"
+                )
+            ).fetchall()
+        assert limit is not None and usage is not None
+        return {"limit": dict(limit), "usage": dict(usage), "history": [dict(r) for r in history]}
+
+    async def set_answer_limit(
+        self, principal: Principal, max_calls: int, max_usd: Any, expected_version: int
+    ) -> None:
+        async with self.database.transaction() as cx:
+            before = await (
+                await cx.execute("SELECT * FROM pii.library_answer_limit FOR UPDATE")
+            ).fetchone()
+            if before is None or before["version"] != expected_version:
+                raise LibraryConflict("Limit changed meanwhile")
+            await cx.execute(
+                "UPDATE pii.library_answer_limit SET max_calls=%s, max_usd=%s, "
+                "version=version+1, updated_at=clock_timestamp(), updated_by=%s",
+                (max_calls, max_usd, principal.user_id),
+            )
+            await cx.execute(
+                "INSERT INTO pii.library_answer_limit_changes(changed_by,old_max_calls,"
+                "old_max_usd,new_max_calls,new_max_usd,new_version) VALUES (%s,%s,%s,%s,%s,%s)",
+                (
+                    principal.user_id,
+                    before["max_calls"],
+                    before["max_usd"],
+                    max_calls,
+                    max_usd,
+                    before["version"] + 1,
+                ),
+            )
+
+    async def admit_answer(self, answer_id: str, calls: int, usd: Any) -> bool:
+        """Reserve an answer's worst case if it fits under both limits."""
+        async with self.database.transaction() as cx:
+            # The singleton row lock serializes every admission and limit change.
+            limit = await (
+                await cx.execute(
+                    "SELECT max_calls, max_usd FROM pii.library_answer_limit FOR UPDATE"
+                )
+            ).fetchone()
+            usage = await (await cx.execute(self.USAGE)).fetchone()
+            assert limit is not None and usage is not None
+            if usage["calls"] + calls > limit["max_calls"] or usage["usd"] + usd > limit["max_usd"]:
+                return False
+            await cx.execute(
+                "INSERT INTO pii.library_answer_admissions(answer_id,reserved_calls,reserved_usd) "
+                "VALUES (%s,%s,%s)",
+                (answer_id, calls, usd),
+            )
+            return True
+
+    async def settle_answer(self, answer_id: str, *, known: bool, calls: int, usd: Any) -> None:
+        """Replace a reservation with recorded use; an unknown charge keeps it."""
+        async with self.database.transaction() as cx:
+            if known:
+                await cx.execute(
+                    "UPDATE pii.library_answer_admissions SET status='SETTLED', settled_calls=%s,"
+                    " settled_usd=%s, settled_at=now() WHERE answer_id=%s AND status='RESERVED'",
+                    (calls, usd, answer_id),
+                )
+            else:
+                await cx.execute(
+                    "UPDATE pii.library_answer_admissions SET status='UNKNOWN', settled_at=now() "
+                    "WHERE answer_id=%s AND status='RESERVED'",
+                    (answer_id,),
+                )

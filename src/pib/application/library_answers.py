@@ -13,6 +13,7 @@ visibly as MODEL_UNAVAILABLE and the matching passages are still shown.
 import asyncio
 import json
 import time
+from collections.abc import Callable
 from decimal import Decimal
 from typing import Any, TypeVar
 from uuid import uuid4
@@ -48,6 +49,7 @@ from pib.library.answer import (
     verify,
     writer_input,
 )
+from pib.library.models import LibraryConflict
 from pib.library.ports import LibraryRepository
 from pib.library.search import SEARCH_VERSION
 from pib.model.binding import ModelBinding, current_binding, model_binding
@@ -59,6 +61,7 @@ from pib.model.execution_trace import (
 )
 from pib.model.models import ModelRequest, ModelResponse, ModelUsage
 from pib.model.ports import ModelPort
+from pib.model.wire_schema import accounting_schema_bytes
 from pib.observability.models import TelemetryEvent
 from pib.observability.ports import TelemetryPort
 
@@ -162,9 +165,11 @@ class LibraryAnswers:
         input_token_price_usd: float = 0,
         output_token_price_usd: float = 0,
         trace_service: ExecutionTraceService | None = None,
+        wallet: Callable[[], dict[str, Any] | None] | None = None,
     ) -> None:
         self.repository = repository
         self.library = library
+        self.wallet = wallet
         self.model = model
         self.telemetry = telemetry
         self.configuration_version = configuration_version
@@ -290,8 +295,16 @@ class LibraryAnswers:
         }
         usage: list[ModelUsage | None] = []
         removal: dict[str, int] = {}
+        admitted = False
         if passages:
             try:
+                if self.model is not None:
+                    # The answer's worst case must fit under the Library limit
+                    # before any model call; the shared ledger then applies too.
+                    reserved = self._reservation(question, passages, previous)
+                    admitted = await self.repository.admit_answer(answer_id, 2, reserved)
+                    if not admitted:
+                        raise _CallFailed("ANSWER_LIMIT_REACHED")
                 async with asyncio.timeout(ANSWER_TIMEOUT_SECONDS):
                     verified, draft = await self._generate(
                         principal, answer_id, question, passages, previous, record, usage
@@ -330,6 +343,13 @@ class LibraryAnswers:
             else "UNKNOWN",
         )
         await self.repository.save_answer(principal, record)
+        if admitted:
+            await self.repository.settle_answer(
+                answer_id,
+                known=record["cost_status"] != "UNKNOWN",
+                calls=calls,
+                usd=record["cost_usd"] or Decimal(0),
+            )
         self._report(answer_id, record, len(passages), removal, started)
         stored = await self.repository.answer(principal, answer_id)
         view = answer_view(*stored) if stored else {"id": answer_id, "outcome": record["outcome"]}
@@ -339,6 +359,84 @@ class LibraryAnswers:
         view["searched_documents"] = found["searched_documents"]
         view["processing_documents"] = found["processing_documents"]
         return view
+
+    def _reservation(
+        self, question: str, passages: list[Passage], previous: dict[str, str] | None
+    ) -> Decimal:
+        """Largest amount the writer and checker calls could cost (bytes as tokens)."""
+        if not (self.input_price > 0 and self.output_price > 0):
+            raise _CallFailed("ANSWER_UNPRICED")
+        provider = self.configuration_version.partition(":")[0]
+        writer = json.dumps(
+            writer_input(question, passages, previous), ensure_ascii=False, separators=(",", ":")
+        )
+        incoming = (
+            len(WRITER_INSTRUCTIONS.encode())
+            + len(writer.encode())
+            + accounting_schema_bytes(AnswerDraft, provider)
+            + len(CHECKER_INSTRUCTIONS.encode())
+            + MAX_INPUT_BYTES
+            + accounting_schema_bytes(AnswerCheck, provider)
+            + 2 * 1024
+        )
+        outgoing = MAX_WRITER_OUTPUT_TOKENS + MAX_CHECKER_OUTPUT_TOKENS
+        return Decimal(str(round(incoming * self.input_price + outgoing * self.output_price, 8)))
+
+    # ---- answer limit (Admin) ----------------------------------------------
+    async def limit(self) -> dict[str, Any]:
+        found = await self.repository.answer_limit()
+        limit, usage = found["limit"], found["usage"]
+        wallet = self.wallet() if self.wallet is not None else None
+        return {
+            "max_calls": limit["max_calls"],
+            "max_usd": float(limit["max_usd"]),
+            "version": limit["version"],
+            "updated_at": _time(limit["updated_at"]),
+            "updated_by": limit["updated_by"],
+            "used_calls": usage["calls"],
+            "used_usd": round(float(usage["usd"]), 6),
+            "approximate_questions_left": max(0, (limit["max_calls"] - usage["calls"]) // 2),
+            "open_reservations": usage["open"],
+            "unknown_charges": usage["unknown"],
+            "shared_wallet": wallet,
+            "history": [
+                {
+                    "changed_at": _time(h["changed_at"]),
+                    "changed_by": h["changed_by"],
+                    "from": {"max_calls": h["old_max_calls"], "max_usd": float(h["old_max_usd"])},
+                    "to": {"max_calls": h["new_max_calls"], "max_usd": float(h["new_max_usd"])},
+                    "version": h["new_version"],
+                }
+                for h in found["history"]
+            ],
+            "note": "Raising this limit does not add money. It lets Ask My Knowledge use more "
+            "of the shared model allowance, leaving less for other features.",
+        }
+
+    async def change_limit(self, principal: Principal, body: dict[str, Any]) -> dict[str, Any]:
+        if set(body) != {"max_calls", "max_usd", "expected_version"}:
+            raise ProductError("INVALID_REQUEST")
+        calls, usd, version = body["max_calls"], body["max_usd"], body["expected_version"]
+        if (
+            type(calls) is not int
+            or type(version) is not int
+            or type(usd) not in (int, float)
+            or not 0 <= calls <= 1_000_000
+            or not 0 <= usd <= 1_000_000
+            or usd != usd
+        ):
+            raise ProductError("INVALID_REQUEST")
+        amount = Decimal(str(round(float(usd), 6)))
+        wallet = self.wallet() if self.wallet is not None else None
+        if wallet is not None and (
+            calls > wallet["max_calls"] or amount > Decimal(str(wallet["max_usd"]))
+        ):
+            raise ProductError("LIBRARY_LIMIT_ABOVE_WALLET")
+        try:
+            await self.repository.set_answer_limit(principal, calls, amount, version)
+        except LibraryConflict:
+            raise ProductError("CONFLICT") from None
+        return await self.limit()
 
     async def _generate(
         self,

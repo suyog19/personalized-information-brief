@@ -1,6 +1,6 @@
 # Ask My Knowledge answer limit — design v0.1
 
-**Status:** Proposed. Requested by the developer on 23 November 2026; not built.
+**Status:** Approved by the developer on 23 November 2026; implemented in migrations 0067 (tables) and 0068 (application-role privileges, reapplied after local DEV's broad grants).
 **Scope:** Ask My Knowledge cited answers (`POST /api/v1/library/answers`) only. Search, upload and indexing are local and free and are not affected.
 
 ## Problem
@@ -26,7 +26,7 @@ Both apply: an answer is admitted only if it fits under both. `0` turns paid ans
 
 Admission happens before any model call, inside one database transaction under a per-installation lock:
 
-1. **Reserve the worst case.** The answer reserves 2 calls and the largest amount its two calls could cost: request bytes plus output tokens at the configured tariff. That is about $0.30 at $2/$10 per million tokens, while a typical real answer costs about $0.025.
+1. **Reserve the worst case.** The answer reserves 2 calls and the largest amount its two calls could cost: request bytes plus output tokens at the configured tariff. That is about $0.18 at $2/$10 per million tokens, while a typical real answer is estimated at about $0.025.
 2. **Refuse if it doesn't fit.** If `used + reserved + this reservation` would exceed either limit, the answer fails with `ANSWER_LIMIT_REACHED`. No model is called, and the matching passages are still shown.
 3. **Settle after the answer.** The reservation is replaced by what the answer actually recorded:
    - `KNOWN`: the actual calls and cost.
@@ -41,10 +41,10 @@ Usage is counted per installation, not per user, because the money being protect
 ## Raising or lowering the limit
 
 - **Who:** Admin users only (in the Academic Demo the demo identity is Admin).
-- **How:** `GET /api/v1/admin/library-limit` returns the limit, current use, open reservations, the version and the change history. `PATCH /api/v1/admin/library-limit` with `{"max_calls", "max_usd", "expected_version"}` changes it, refusing a stale version (the existing optimistic-concurrency pattern used by other Admin settings). The Library screen (step 5) will show a simple control for this.
+- **How:** `GET /api/v1/admin/library-limit` returns the limit, current use, open reservations, unknown charges, the shared ledger's totals (when readable), the version and the last 20 changes. `PATCH /api/v1/admin/library-limit` with `{"max_calls", "max_usd", "expected_version"}` changes it, refusing a stale version (the existing optimistic-concurrency pattern used by other Admin settings). The Library screen (step 5) will show a simple control for this.
 - **Rules:**
   - The limit can never be set above the shared ledger's own ceilings.
-  - Lowering it below current use is allowed; new answers then stop until it is raised.
+  - Lowering it below current use is allowed; new answers then stop until it is raised. A limit change is a stale-version conflict (`CONFLICT`) if someone else changed it first, and `LIBRARY_LIMIT_ABOVE_WALLET` if it exceeds the shared ledger.
   - Every change is appended to a history with who made it, when, and the old and new values. History is never edited or deleted.
 - **Raising the limit is not a refill.** It lets Ask My Knowledge use more of money that already exists in the shared ledger, leaving less for other features. The Admin screen will say so in plain words, and it will show what the shared ledger has left when that can be read without provider calls.
 
@@ -54,13 +54,13 @@ Usage is counted per installation, not per user, because the money being protect
 - **When the limit is reached:** "Ask My Knowledge has reached its answer limit. An Admin can raise it in Administration. Matching passages are shown below."
 - **Each answer** keeps its own recorded cost, as today.
 
-## Storage (migration 0067, additive)
+## Storage (migrations 0067–0068, additive)
 
 - `pii.library_answer_limit`: a single row with `max_calls`, `max_usd`, `version`, `updated_at` and `updated_by`.
 - `pii.library_answer_limit_changes`: append-only, one row per change, with old and new values, who made it and when.
 - `pii.library_answer_admissions`: one row per admitted answer, with reserved calls and dollars, a status (`RESERVED`, `SETTLED`, `UNKNOWN`), and settled calls and dollars.
 
-These tables hold no question or document text.
+These tables hold no question or document text. The serving role may read the limit and update it, append to the history, and insert and settle admissions; it cannot edit or delete history or delete admissions (0068, reapplied after local DEV's broad grants).
 
 ## Out of scope / unchanged
 

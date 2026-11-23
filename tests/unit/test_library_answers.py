@@ -5,6 +5,7 @@ Fixtures establish control-path behaviour only, not real-model answer quality.
 
 import asyncio
 from datetime import UTC, datetime
+from decimal import Decimal
 
 import httpx
 import pytest
@@ -166,8 +167,65 @@ class Library:
 
 
 class Repository:
-    def __init__(self):
+    def __init__(self, max_calls=200, max_usd=Decimal(10)):
         self.saved = {}
+        self.max_calls, self.max_usd, self.version = max_calls, max_usd, 1
+        self.admissions = {}
+        self.changes = []
+
+    def _usage(self):
+        calls = usd = 0
+        for a in self.admissions.values():
+            settled = a["status"] == "SETTLED"
+            calls += a["settled_calls"] if settled else a["reserved_calls"]
+            usd += a["settled_usd"] if settled else a["reserved_usd"]
+        return calls, usd
+
+    async def admit_answer(self, answer_id, calls, usd):
+        used_calls, used_usd = self._usage()
+        if used_calls + calls > self.max_calls or used_usd + usd > self.max_usd:
+            return False
+        self.admissions[answer_id] = {
+            "reserved_calls": calls,
+            "reserved_usd": usd,
+            "status": "RESERVED",
+        }
+        return True
+
+    async def settle_answer(self, answer_id, *, known, calls, usd):
+        entry = self.admissions[answer_id]
+        if known:
+            entry.update(status="SETTLED", settled_calls=calls, settled_usd=usd)
+        else:
+            entry["status"] = "UNKNOWN"
+
+    async def answer_limit(self):
+        calls, usd = self._usage()
+        statuses = [a["status"] for a in self.admissions.values()]
+        return {
+            "limit": {
+                "max_calls": self.max_calls,
+                "max_usd": self.max_usd,
+                "version": self.version,
+                "updated_at": None,
+                "updated_by": None,
+            },
+            "usage": {
+                "calls": calls,
+                "usd": usd,
+                "open": statuses.count("RESERVED"),
+                "unknown": statuses.count("UNKNOWN"),
+            },
+            "history": [],
+        }
+
+    async def set_answer_limit(self, principal, max_calls, max_usd, expected_version):
+        from pib.library.models import LibraryConflict
+
+        if expected_version != self.version:
+            raise LibraryConflict("stale")
+        self.changes.append((principal.user_id, self.max_calls, max_calls))
+        self.max_calls, self.max_usd, self.version = max_calls, max_usd, self.version + 1
 
     async def save_answer(self, principal, record):
         self.saved[record["answer_id"]] = (principal.user_id, record)
@@ -233,8 +291,9 @@ class Telemetry:
         self.events.append(event)
 
 
-def answers(model, hits=(PRICING, APPROVAL)):
-    repository, library, telemetry = Repository(), Library(list(hits)), Telemetry()
+def answers(model, hits=(PRICING, APPROVAL), repository=None, wallet=None):
+    repository = repository or Repository()
+    library, telemetry = Library(list(hits)), Telemetry()
     service = LibraryAnswers(
         repository,
         library,
@@ -243,6 +302,7 @@ def answers(model, hits=(PRICING, APPROVAL)):
         configuration_version="openai:gpt-6-sol",
         input_token_price_usd=0.000002,
         output_token_price_usd=0.00001,
+        wallet=wallet,
     )
     return service, repository, library, telemetry
 
@@ -518,5 +578,159 @@ def test_answer_routes_are_owner_scoped():
                 json={"question": "Why?"},
             )
             assert response.json()["error"]["code"] == "LIBRARY_UNAVAILABLE"
+
+    asyncio.run(exercise())
+
+
+# ---- answer limit -------------------------------------------------------------
+
+
+def test_limit_refuses_before_any_model_call_and_settles_to_real_use():
+    repository = Repository(max_calls=4)
+    model = Model(DRAFT, CHECK, DRAFT, CHECK)
+    service, *_ = answers(model, repository=repository)
+    first = ask(service)
+    assert first["outcome"] == "ANSWERED"
+    (admission,) = repository.admissions.values()
+    # Reserved the worst case (about $0.18), settled to the recorded $0.006.
+    assert Decimal("0.15") < admission["reserved_usd"] < Decimal("0.25")
+    assert admission["status"] == "SETTLED" and admission["settled_calls"] == 2
+    assert admission["settled_usd"] == Decimal("0.006")
+    assert ask(service)["outcome"] == "ANSWERED"  # 4 of 4 calls now used
+    refused = ask(service)
+    assert refused["failure_code"] == "ANSWER_LIMIT_REACHED"
+    assert refused["closest"] and refused["cost"]["model_calls"] == 0
+    assert len(model.requests) == 4  # no call was made for the refused question
+    limit = asyncio.run(service.limit())
+    assert limit["used_calls"] == 4 and limit["approximate_questions_left"] == 0
+
+
+def test_dollar_limit_counts_worst_case_while_answers_are_open():
+    # $0.40 holds one open $0.30 reservation; a second worst case (~$0.18) won't fit.
+    repository = Repository(max_usd=Decimal("0.40"))
+    service, *_ = answers(Model(), repository=repository)
+    assert asyncio.run(repository.admit_answer("ans_" + "1" * 32, 2, Decimal("0.30")))
+    assert ask(service)["failure_code"] == "ANSWER_LIMIT_REACHED"
+
+
+def test_unknown_charge_keeps_its_reservation_and_crashes_stay_counted():
+    dispatched = PortError(
+        ControlError(
+            category=ErrorCategory.MODEL_UNAVAILABLE,
+            code="PROVIDER_HTTP_FAILURE",
+            model_execution=ModelExecutionEvidence(operation_ref="x", phase="DISPATCH"),
+        )
+    )
+    repository = Repository()
+    service, *_ = answers(Model(dispatched), repository=repository)
+    assert ask(service)["cost"]["status"] == "UNKNOWN"
+    (entry,) = repository.admissions.values()
+    assert entry["status"] == "UNKNOWN"
+    used = asyncio.run(service.limit())
+    assert used["used_calls"] == 2 and used["unknown_charges"] == 1
+
+    class Crash(Model):
+        async def generate(self, request, output_type):
+            raise asyncio.CancelledError
+
+    repository = Repository()
+    service, *_ = answers(Crash(), repository=repository)
+    with pytest.raises(asyncio.CancelledError):
+        ask(service)
+    assert [a["status"] for a in repository.admissions.values()] == ["RESERVED"]
+    assert asyncio.run(service.limit())["open_reservations"] == 1
+
+
+def test_no_admission_without_a_model_call_and_unpriced_models_are_refused():
+    repository = Repository()
+    service, *_ = answers(Model(), hits=(), repository=repository)
+    assert ask(service)["outcome"] == "NOT_FOUND"
+    service, *_ = answers(None, repository=repository)
+    assert ask(service)["failure_code"] == "MODEL_UNAVAILABLE"
+    assert repository.admissions == {}
+    unpriced = LibraryAnswers(
+        repository, Library([PRICING]), Model(), Telemetry(), configuration_version="openai:x"
+    )
+    assert ask(unpriced)["failure_code"] == "ANSWER_UNPRICED"
+    # A pre-dispatch refusal settles to zero use.
+    refused = fail(ErrorCategory.AUTHORIZATION_DENIED, "PROVIDER_DISABLED_OR_MODEL_UNSELECTED")
+    service, *_ = answers(Model(refused), repository=repository)
+    ask(service)
+    (entry,) = repository.admissions.values()
+    assert entry["status"] == "SETTLED" and entry["settled_calls"] == 0
+
+
+def test_admin_can_raise_the_limit_up_to_the_shared_wallet_only():
+    wallet = {"max_calls": 1000, "max_usd": 100.0, "used_calls": 10, "used_or_held_usd": 1.5}
+    repository = Repository()
+    service, *_ = answers(Model(), repository=repository, wallet=lambda: wallet)
+    admin = Principal(user_id="admin", roles=("ADMIN",))
+    shown = asyncio.run(service.limit())
+    assert shown["max_calls"] == 200 and shown["shared_wallet"] == wallet
+    assert "does not add money" in shown["note"]
+    raised = asyncio.run(
+        service.change_limit(admin, {"max_calls": 400, "max_usd": 20, "expected_version": 1})
+    )
+    assert raised["max_calls"] == 400 and raised["max_usd"] == 20 and raised["version"] == 2
+    assert repository.changes == [("admin", 200, 400)]
+    with pytest.raises(ProductError, match="CONFLICT"):
+        asyncio.run(
+            service.change_limit(admin, {"max_calls": 500, "max_usd": 20, "expected_version": 1})
+        )
+    with pytest.raises(ProductError, match="LIBRARY_LIMIT_ABOVE_WALLET"):
+        asyncio.run(
+            service.change_limit(admin, {"max_calls": 1001, "max_usd": 20, "expected_version": 2})
+        )
+    with pytest.raises(ProductError, match="LIBRARY_LIMIT_ABOVE_WALLET"):
+        asyncio.run(
+            service.change_limit(admin, {"max_calls": 10, "max_usd": 100.5, "expected_version": 2})
+        )
+    for bad in (
+        {"max_calls": -1, "max_usd": 1, "expected_version": 2},
+        {"max_calls": 1.5, "max_usd": 1, "expected_version": 2},
+        {"max_calls": 1, "max_usd": float("nan"), "expected_version": 2},
+        {"max_calls": True, "max_usd": 1, "expected_version": 2},
+        {"max_calls": 1, "max_usd": 1},
+    ):
+        with pytest.raises(ProductError, match="INVALID_REQUEST"):
+            asyncio.run(service.change_limit(admin, bad))
+    # Zero turns paid answers off; nothing is called.
+    asyncio.run(service.change_limit(admin, {"max_calls": 0, "max_usd": 0, "expected_version": 2}))
+    assert ask(service)["failure_code"] == "ANSWER_LIMIT_REACHED"
+
+
+def test_limit_route_is_admin_only():
+    class Administration:
+        pass
+
+    async def exercise():
+        service, _, library, _ = answers(Model())
+        api = ProductAPI(None, Authority(), library=library, library_answers=service)
+        api.administration = Administration()
+
+        class Roles:
+            async def authenticate(self, token):
+                return Principal(user_id=token, roles=("ADMIN",) if token == "admin" else ())
+
+        api.authentication = Roles()
+        transport = httpx.ASGITransport(app=api)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as http:
+            admin = {"Authorization": "Bearer admin"}
+            user = {"Authorization": "Bearer user"}
+            path = "/api/v1/admin/library-limit"
+            assert (await http.get(path, headers=user)).status_code == 404
+            shown = await http.get(path, headers=admin)
+            assert shown.status_code == 200 and shown.json()["max_calls"] == 200
+            changed = await http.patch(
+                path,
+                headers=admin,
+                json={"max_calls": 300, "max_usd": 15, "expected_version": 1},
+            )
+            assert changed.status_code == 200 and changed.json()["max_calls"] == 300
+            assert (
+                await http.patch(
+                    path, headers=user, json={"max_calls": 9, "max_usd": 1, "expected_version": 2}
+                )
+            ).status_code == 404
 
     asyncio.run(exercise())

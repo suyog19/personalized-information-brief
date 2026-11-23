@@ -1,6 +1,8 @@
 """Compose Ask My Knowledge when its local embedding model is present."""
 
+import json
 import os
+from typing import Any
 
 from pib.adapters.embedding.bge_onnx import BgeOnnxEmbedder, EmbeddingUnavailable
 from pib.adapters.postgres.database import Database
@@ -12,6 +14,33 @@ from pib.model.execution_trace import ExecutionTraceService
 from pib.model.ports import ModelPort
 from pib.observability.models import TelemetryEvent
 from pib.observability.ports import TelemetryPort
+
+
+def shared_wallet(model: ModelPort | None) -> Any:
+    """Content-free view of the shared local model ledger, when this process has one.
+
+    Read-only: totals and use only, never call details. None when the model is not
+    a local ledger (the Library limit is then capped only by its own range).
+    """
+    from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget, conversation_spend
+
+    if not isinstance(model, LocalAcceptanceBudget):
+        return None
+
+    def read() -> dict[str, Any] | None:
+        try:
+            ledger = json.loads(model.path.read_text(encoding="utf-8-sig"))
+            used = conversation_spend(ledger)
+            return {
+                "max_calls": int(ledger["max_calls"]),
+                "max_usd": float(ledger["max_usd"]),
+                "used_calls": len(ledger["calls"]),
+                "used_or_held_usd": round(used, 6),
+            }
+        except Exception:
+            return None  # Unreadable or unresolved: shown as unknown, never guessed.
+
+    return read
 
 
 def compose_library(
@@ -63,5 +92,6 @@ def compose_library(
         input_token_price_usd=input_token_price_usd,
         output_token_price_usd=output_token_price_usd,
         trace_service=library_trace,
+        wallet=shared_wallet(model),
     )
     return service, LibraryIngestion(repository, embedder, telemetry), answers

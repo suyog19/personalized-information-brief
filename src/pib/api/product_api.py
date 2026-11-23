@@ -111,6 +111,10 @@ ERRORS = {
     ),
     "LIBRARY_DOCUMENT_LIMIT": (409, "Your library has reached its document limit."),
     "LIBRARY_COLLECTION_LIMIT": (409, "You have reached the collection limit."),
+    "LIBRARY_LIMIT_ABOVE_WALLET": (
+        409,
+        "The Ask My Knowledge limit cannot be higher than the shared model allowance.",
+    ),
     "LIBRARY_BUSY": (429, "Several questions are being answered. Try again in a moment."),
     "LIBRARY_QUEUE_LIMIT": (
         429,
@@ -278,6 +282,24 @@ class ProductAPI:
                     return
                 if scope.get("query_string", b""):
                     raise ProductError("INVALID_REQUEST")
+                if path == "/api/v1/admin/library-limit":
+                    if self.library_answers is None:
+                        raise ProductError("NOT_FOUND")
+                    if method == "GET":
+                        limit = await self.library_answers.limit()
+                    elif method == "PATCH":
+                        if (
+                            headers.get(b"content-type", b"").split(b";", 1)[0]
+                            != b"application/json"
+                        ):
+                            raise ProductError("INVALID_REQUEST")
+                        limit = await self.library_answers.change_limit(
+                            principal, await self.body(receive)
+                        )
+                    else:
+                        raise ProductError("NOT_FOUND")
+                    await self.reply(send, 200, limit)
+                    return
                 if path == "/api/v1/admin/capabilities":
                     if self.capabilities is None:
                         raise ProductError("UNAVAILABLE")
@@ -830,7 +852,20 @@ class ProductAPI:
             return await self.body(receive)
 
         if path == "/api/v1/library" and method == "GET":
-            return await library.overview(principal), 200
+            overview = await library.overview(principal)
+            if self.library_answers is not None:
+                limit = await self.library_answers.limit()
+                overview["answers"] = {
+                    k: limit[k]
+                    for k in (
+                        "max_calls",
+                        "max_usd",
+                        "used_calls",
+                        "used_usd",
+                        "approximate_questions_left",
+                    )
+                }
+            return overview, 200
         if path == "/api/v1/library/documents" and method == "POST":
             filename = header(b"x-pib-filename")
             if filename is None:
