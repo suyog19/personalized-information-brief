@@ -99,6 +99,44 @@ describe('standalone demo UI', () => {
     expect(screen.queryByText(/independent review withheld publication/i)).toBeNull()   // the cause is the recorded reason, not asserted
     expect(screen.getByText('Material veto reason')).toBeInTheDocument()
     expect(screen.queryByLabelText('Published brief')).toBeNull()
+    expect(screen.queryByText(/Review report for the latest run/)).toBeNull()
+  })
+
+  it('shows the opted-in review report for a blocked run', async () => {
+    saved({ run: run({
+      publication: { eligible: false, disposition: 'WITHHELD', reason: 'Material veto reason' },
+      final_brief_status: 'NOT_COMPOSED',
+      review_report: [
+        { checkpoint: 'Research Review', verdict: 'REJECT', withheld: true, findings: ['MATERIAL'] },
+        { checkpoint: 'Final Brief Fidelity', verdict: 'NOT_REACHED' },
+        { checkpoint: 'Final publication', verdict: 'WITHHELD' },
+      ],
+    }) }); open(`/r/${TRK}`)
+    await signIn()
+    const report = (await screen.findByText('Review report for the latest run')).closest('details')!
+    expect(report).toHaveAttribute('open')
+    expect(report).toHaveTextContent(/Research Review · reject · candidate withheld/)
+    expect(report).toHaveTextContent(/Final Brief Fidelity · not reached/)
+    expect(screen.queryByText('Answer summary')).toBeNull()
+  })
+
+  it('shows a rejected draft and its review report in the Brief tab', async () => {
+    saved({ run: run({
+      publication: { eligible: false, disposition: 'WITHHELD', reason: 'Fidelity rejected the draft.' },
+      final_brief_status: 'WITHHELD',
+      withheld_draft: {
+        title: 'Candidate title', summary: 'Candidate summary.', findings: ['Candidate finding.'],
+        explanation: [], uncertainties: [], limitations: [], unresolved_requirements: [],
+      },
+      review_report: [{ checkpoint: 'Final Brief Fidelity', verdict: 'REJECT', withheld: true, findings: ['PRESENTATION'] }],
+    }) }); open(`/r/${TRK}`)
+    await signIn()
+    const draft = await screen.findByRole('article', { name: 'Withheld draft' })
+    expect(within(draft).getByText('Candidate summary.')).toBeInTheDocument()
+    expect(within(draft).getByText('Candidate finding.')).toBeInTheDocument()
+    expect(screen.getByText(/Findings: PRESENTATION/)).toBeInTheDocument()
+    expect(screen.queryByRole('article', { name: 'Published brief' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Send feedback' })).toBeNull()
   })
 
   it('an older brief is labelled as earlier and does not make a withheld latest run look published', async () => {

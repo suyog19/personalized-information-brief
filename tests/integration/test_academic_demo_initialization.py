@@ -77,6 +77,7 @@ def test_one_time_initialization_preserves_settings_usage_and_missing_authority(
                         provider="openai",
                         expected_version=current["version"],
                         enabled=False,
+                        model_id="gpt-6.2-sol",
                     ),
                 )
             ),
@@ -89,7 +90,9 @@ def test_one_time_initialization_preserves_settings_usage_and_missing_authority(
         ledger_path.write_text(json.dumps(ledger))
         retained = ledger_path.read_bytes()
         await setup(database, instance, root=root, witness=witness)
-        assert not (await controls.active())["enabled"]
+        active = await controls.active()
+        assert not active["enabled"]
+        assert active["model_id"] == "gpt-6.2-sol"
         assert ledger_path.read_bytes() == retained
         assert (root / "settings.json").read_bytes() == settings
         assert (root / "research.json").read_bytes() == config

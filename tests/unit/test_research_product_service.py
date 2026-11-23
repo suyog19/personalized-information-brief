@@ -218,6 +218,48 @@ def service_fixture():
     return service, record, tracking, reader, sessions, orchestrator, authorization, rights
 
 
+def test_new_research_uses_selected_model_and_replay_keeps_original_versions():
+    async def exercise():
+        service, record, _, _, sessions, orchestrator, *_ = service_fixture()
+        original = service.program.model_dump(mode="json")
+        selected = "gpt-6-sol"
+
+        async def current_versions():
+            return service.versions.model_copy(
+                update={"model_provider": "openai", "model": selected}
+            )
+
+        service.version_resolver = current_versions
+        first = await service.start(OWNER, record.id, record.edit_token)
+        saved = sessions.value
+        assert first["versions"]["model"] == "gpt-6-sol"
+
+        selected = "gpt-6.2-sol"
+        replay = await service.start(OWNER, record.id, record.edit_token)
+        assert replay["run_id"] == first["run_id"]
+        assert replay["versions"] == first["versions"]
+        assert len(orchestrator.calls) == 1
+
+        sessions.runtime.snapshot.status = "COMPLETED"
+        with pytest.raises(ProductError, match="CONFLICT"):
+            await service.start(
+                OWNER,
+                record.id,
+                record.edit_token,
+                rerun_of=first["run_id"],
+                expected_versions_fingerprint=fingerprint(first["versions"]),
+            )
+        assert sessions.admits == 1
+        second = await service.start(OWNER, record.id, record.edit_token, rerun_of=first["run_id"])
+        assert second["run_id"] != first["run_id"]
+        assert second["versions"]["model"] == "gpt-6.2-sol"
+        assert orchestrator.calls[-1].versions.model == "gpt-6.2-sol"
+        assert sessions.value.program.model_dump(mode="json") == original
+        assert sessions.launches[first["run_id"]] == saved
+
+    run(exercise())
+
+
 @pytest.mark.parametrize("token_limit", [500_000, 2_000_000])
 def test_token_capacity_changes_only_future_run_tokens_and_retains_authority(token_limit):
     async def exercise():

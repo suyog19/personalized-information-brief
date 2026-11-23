@@ -8,6 +8,16 @@
 
 **Library storage foundation (migration 0066, pgvector):** Local DEV, CI and the pib-dev candidate now build PostgreSQL from `infra/postgres/Dockerfile`: the same pinned `postgres:17.6-alpine` digest plus pgvector 0.8.7 (commit-pinned, portable build). Keeping the Alpine/musl base leaves the collation provider and existing volumes unchanged. Migration 0066 adds owner-scoped Library tables (collections, documents, versions, original bytes, chunks with full-text search, 384-dimension embeddings, cited answers). Nothing is exposed through the API or UI yet and no model is called; the Library is separate from canonical intent, user knowledge and evidence. The first start after this change builds the database image once (about a minute). Rollback to the plain image is not supported once 0066 has run.
 
+New intent and research admissions in the localhost and `pib-dev` Academic Demos resolve the enabled, tariff-compatible OpenAI model from Administration. The version envelope records the model. Research accounting and source authority still use the original programme fingerprint. [Model selection contract](../contracts/llm-provider-selection-v0.1.md#academic-demo-model-selection-v01)
+
+**21 November 2026 — Local demo review reports:** New runs can opt in through the existing Admin capability snapshot. The owner projection uses review events, the persisted Attention decision, and composition and publication records under the existing retention and rights checks. The standalone Brief tab can display screened prose from the final Fidelity-rejected composition. The eligible correction paths and final publication checks apply in both modes. [Product API contract](../contracts/product-api-v0.1.md#demo-review-report)
+
+**21 November 2026 - Exa query translation follow-up:** `exa_search_body` keeps `host/path` filters, sends `includeDomains` and `excludeDomains` together, strips only a leading scheme, skips quoted tokens and returns the original query unchanged when no operator is translated.
+
+**21 November 2026 - owner Research progress (proposed):** `ResearchApplicationService.read` adds `progress_projection(events)` for non-diagnostic reads before the source-passage projection. The combined web `ResearchProgress` component renders it outside collapsible result sections. No storage, Runtime, event or authorization change.
+
+**21 November 2026 - Exa query translation:** `ExaSearchAdapter` translates valid `site:` / `-site:` hosts into Exa `includeDomains` / `excludeDomains` (domain only, at most 10) before dispatch. Recorded queries, grants, tariffs and candidate admission are unchanged.
+
 **Academic Cloud Demo candidate:** The fresh Compose project replaces the Platform project on pib-dev. One Caddy edge terminates HTTPS and serves both demo UIs. The demo runtime accepts the exact configured origin through that edge. [Deployment topology](../deployment/pib-dev-academic-cloud-demo.md)
 
 Both demo UIs use the same owner-scoped knowledge controls, generation-fenced mutations, asynchronous correction review, and ETag-fenced intent editing. The standalone UI uses its existing base-aware routes. [Academic Demo UI guide](../../demo-ui/README.md#personalization-knowledge-and-intent-edits)

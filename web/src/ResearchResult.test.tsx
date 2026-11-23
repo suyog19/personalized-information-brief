@@ -1,7 +1,7 @@
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
-import { ResearchResult, ResearchSummary, SafeResearchSummaryText } from './ResearchResult'
+import { ResearchProgress, ResearchResult, ResearchSummary, SafeResearchSummaryText } from './ResearchResult'
 import { researchFixture } from './research-fixtures'
 
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
@@ -247,4 +247,43 @@ test('temporary authority wait preserves an honest progress message without publ
   expect(screen.getByText(/Your progress is preserved/)).toBeVisible()
   expect(screen.queryByText('Fixture briefing')).not.toBeInTheDocument()
   expect(screen.queryByText('Technical failure')).not.toBeInTheDocument()
+})
+
+const progress = [
+  { kind: 'research.search', actor: 'tool', summary: 'received 7, kept 7', occurred_at: '2026-11-21T07:09:03Z' },
+  { kind: 'research.inspect', actor: 'tool', summary: 'Authorized original-source passage inspected' },
+  { kind: 'operation.completed', operation: 'propose', latency_ms: 13400 },
+  { kind: 'brief.composition.started', actor: 'composer', summary: 'Final brief composition admitted.' },
+  { kind: 'operation.completed', operation: 'brief:compose:0', latency_ms: 8100 },
+  { kind: 'operation.completed', operation: 'brief:fidelity:0', latency_ms: 3500 },
+]
+
+test('running research shows completed steps and the current brief-writing step', () => {
+  render(<ResearchProgress run={{ ...researchFixture, status: 'RUNNING', progress }} />)
+  const research = screen.getByRole('heading', { name: 'Research steps' }).nextElementSibling as HTMLElement
+  expect(within(research).getByText('Web search')).toBeVisible()
+  expect(within(research).getByText('received 7, kept 7')).toBeVisible()
+  expect(within(research).getByText('Findings drafted from inspected pages')).toBeVisible()
+  expect(within(research).queryByText('Research in progress…')).toBeNull()
+  const brief = screen.getByRole('heading', { name: 'Brief writing steps' }).nextElementSibling as HTMLElement
+  expect(within(brief).getByText('Brief draft 1 written')).toBeVisible()
+  expect(within(brief).getByText('Fidelity check of draft 1 done')).toBeVisible()
+  expect(within(brief).getByText('Writing and checking the brief…')).toBeVisible()
+})
+
+test('completed published research keeps both step lists visible outside the collapsed result', async () => {
+  const run = { ...researchFixture, status: 'COMPLETED', final_brief_status: 'PUBLISHED', progress: [...progress, { kind: 'brief.publication.completed', actor: 'publication', summary: 'Final brief durably published.' }] }
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async url => String(url).endsWith('/research')
+    ? new Response(JSON.stringify({ available: true, run }))
+    : new Response(JSON.stringify({ briefs: [], next_cursor: null })))
+  show()
+  expect(await screen.findByRole('heading', { name: 'Research steps' })).toBeVisible()
+  expect(screen.getByRole('heading', { name: 'Brief writing steps' })).toBeVisible()
+  expect(screen.getByText('Brief publication')).toBeVisible()
+  expect(screen.queryByText('Writing and checking the brief…')).toBeNull()
+})
+
+test('no progress is rendered for an idle run without steps', () => {
+  const view = render(<ResearchProgress run={{ ...researchFixture, status: 'COMPLETED', progress: [] }} />)
+  expect(view.container).toBeEmptyDOMElement()
 })

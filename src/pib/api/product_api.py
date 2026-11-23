@@ -311,12 +311,19 @@ class ProductAPI:
                             != b"application/json"
                         ):
                             raise ProductError("INVALID_REQUEST")
-                        settings = await self.capabilities.update(
-                            principal, parse(CapabilityPatch, await self.body(receive))
-                        )
+                        capability_patch = parse(CapabilityPatch, await self.body(receive))
+                        if capability_patch.continue_after_review_rejection is not None and (
+                            not self.academic_source_selection or self.research is None
+                        ):
+                            raise ProductError("NOT_FOUND")
+                        settings = await self.capabilities.update(principal, capability_patch)
                     else:
                         raise ProductError("NOT_FOUND")
-                    await self.reply(send, 200, settings.model_dump(mode="json"))
+                    setting = "continue_after_review_rejection"
+                    body = settings.model_dump(mode="json", exclude={setting})
+                    if self.academic_source_selection and self.research is not None:
+                        body[setting] = settings.continue_after_review_rejection
+                    await self.reply(send, 200, body)
                     return
                 if path in {"/api/v1/admin/source-policy", "/api/v1/admin/source-policy/stage"}:
                     if self.source_policy is None:

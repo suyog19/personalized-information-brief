@@ -2,6 +2,7 @@
 
 import json
 from collections.abc import Awaitable, Callable
+from contextlib import AbstractContextManager, nullcontext
 from typing import Any, Literal, Protocol, cast
 
 from pydantic import BaseModel, ValidationError
@@ -151,6 +152,7 @@ from pib.memory.task_privacy import (
     public_research_boundary,
     shared_world_boundary,
 )
+from pib.model.binding import ModelBinding, model_binding
 from pib.model.capacity import input_bytes, operation_role
 from pib.model.execution import guarded_model_call
 from pib.model.models import ModelRequest, ModelResponse
@@ -901,9 +903,11 @@ class ResearchExecution:
         source_directory: SourceDirectory | None = None,
         specialization_session: Callable[[Principal, str], Awaitable[SpecializationSession | None]]
         | None = None,
+        bind_run_model: bool = False,
     ) -> None:
         self.capabilities = capabilities or DisabledCapabilities()
         self.demo_cadence = demo_cadence
+        self.bind_run_model = bind_run_model
         self.specialization_catalog = specialization_catalog or default_specialization_catalog()
         self.source_directory = source_directory or SourceDirectory()
         self.specialization_session = specialization_session
@@ -934,6 +938,18 @@ class ResearchExecution:
             privacy,
         )
 
+    def _run_model_scope(self, launch: ResearchLaunch) -> AbstractContextManager[None]:
+        if not self.bind_run_model:
+            return nullcontext()
+        return model_binding(
+            ModelBinding(
+                launch.start.versions.model_provider,
+                launch.start.versions.model,
+                launch.program.input_token_price_usd,
+                launch.program.output_token_price_usd,
+            )
+        )
+
     async def _personal_context(self, launch: ResearchLaunch) -> AdvisoryContext:
         if not (await self.capabilities.current()).enable_personalized_research:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PERSONALIZED_RESEARCH_DISABLED")
@@ -949,12 +965,13 @@ class ResearchExecution:
             if not (await self.capabilities.current()).enable_personalized_research:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PERSONALIZED_RESEARCH_DISABLED")
 
-        async with model_dispatch_scope(check):
-            context = await self.personalization.retrieve(
-                launch.start.principal,
-                launch.admission.tracking_ref,
-                "research",
-            )
+        with self._run_model_scope(launch):
+            async with model_dispatch_scope(check):
+                context = await self.personalization.retrieve(
+                    launch.start.principal,
+                    launch.admission.tracking_ref,
+                    "research",
+                )
         if not (await self.capabilities.current()).enable_personalized_research:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PERSONALIZED_RESEARCH_DISABLED")
         return context
@@ -1178,7 +1195,8 @@ class ResearchExecution:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_LAUNCH_UNAVAILABLE")
             execution = copy(self)
             execution.tools = bind(launch)
-            return await execution._bound_step(record)
+            with self._run_model_scope(launch):
+                return await execution._bound_step(record)
         return await self._bound_step(record)
 
     async def _bound_step(self, record: AgentRunRecord) -> StepResult:
@@ -5287,19 +5305,33 @@ class ResearchExecution:
                 and pinned.get("brief-selected-writing") in ("v0.1", "v0.2")
                 else {}
             )
+            composition_started_ref = action_ref + ":composition-started"
+            recorded_event = getattr(self.sessions, "recorded_event", None)
+            previous_start = (
+                await recorded_event(principal, run_ref, composition_started_ref)
+                if recorded_event is not None
+                else None
+            )
+            # The first admission records current controls. A later Admin edit
+            # must not change the audit snapshot of this already-started attempt.
+            composition_settings = (
+                previous_start.data["admin_capabilities"]
+                if previous_start is not None
+                else (await self.capabilities.current()).model_dump(
+                    mode="json", exclude={"continue_after_review_rejection"}
+                )
+            )
             await self.sessions.event(
                 principal,
                 run_ref,
                 ResearchEvent(
-                    event_ref=action_ref + ":composition-started",
+                    event_ref=composition_started_ref,
                     actor="composer",
                     kind="brief.composition.started",
                     summary="Final brief composition admitted.",
                     occurred_at=utc_now(),
                     data={
-                        "admin_capabilities": (await self.capabilities.current()).model_dump(
-                            mode="json"
-                        ),
+                        "admin_capabilities": composition_settings,
                         "historical_approval_ref": launch.program.brief_composition_approval_ref,
                         "composer_version": "brief-composer-v0.1",
                         **writing_attribution,

@@ -75,6 +75,9 @@ def test_catalog_models_persist_with_audit_and_unchanged_authority(upgrade):
                         ).fetchall()
                 await migrate_database(database, migrations_directory=Path("migrations"))
                 if upgrade:
+                    # The demo review migration appends one default-off setting to the retained row.
+                    for row in before_upgrade["admin_capabilities"]:
+                        row["continue_after_review_rejection"] = False
                     assert await protected_state(database) == before_upgrade
                     async with database.transaction() as cx:
                         markers = await (

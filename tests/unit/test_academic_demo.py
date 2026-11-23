@@ -138,6 +138,191 @@ def test_email_login_admin_logout_restart_and_durable_authorization(monkeypatch)
     asyncio.run(exercise())
 
 
+@pytest.mark.parametrize("cloud", [False, True], ids=["localhost", "academic-cloud"])
+def test_demo_uses_admin_model_for_intent_and_research_without_restart(
+    tmp_path, monkeypatch, cloud
+):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
+    from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy
+    from pib.adapters.model.provider_control import DatabaseControlledModel
+    from pib.adapters.postgres.database import Database
+    from pib.adapters.postgres.operator_controls import PostgresOperatorProviderControls
+    from pib.adapters.postgres.tracking import PostgresTrackingRepository
+    from pib.adapters.secrets.memory import MemorySecretStore
+    from pib.application.model_catalog import STANDARD_TOKEN_PRICES
+    from pib.bootstrap.durable_runtime import compose_durable
+    from pib.bootstrap.model_selection import uses_demo_model_selection
+    from pib.bootstrap.runtime_server import product_api
+    from pib.core.errors import PortError
+
+    instance = "a" * 32
+    settings = DemoSettings(installation=instance, created_at=datetime.now(UTC))
+    configuration = settings.configuration()
+    research_path = tmp_path / "research.json"
+    research_json = configuration.model_dump_json()
+    research_path.write_text(research_json, encoding="utf-8")
+    for key, value in {
+        "PIB_DEV_LAUNCHER": "1",
+        "PIB_ACADEMIC_DEMO": "1",
+        "PIB_DEV_AUTH": "simulated_email",
+        "PIB_DEV_PROVIDERS": "live",
+        "PIB_DEV_INSTANCE": instance,
+        "PIB_DEPLOYMENT_ENVIRONMENT": "DEV",
+        "PIB_DEMO_DIRECTORY": str(tmp_path),
+        "PIB_RESEARCH_CONFIGURATION": str(research_path),
+        "PIB_SECRET_BACKEND": "environment",
+    }.items():
+        monkeypatch.setenv(key, value)
+    for key in (
+        "PIB_CLOUD_LIVE",
+        "PIB_CLOUD_WORKLOAD",
+        "PIB_BROWSER_ORIGIN",
+        "PIB_ACADEMIC_CLOUD_ORIGIN",
+        "PIB_ACADEMIC_CLOUD_PROXY",
+        "PIB_RESEARCH_WORKBENCH_DEV_OWNERS",
+    ):
+        monkeypatch.delenv(key, raising=False)
+
+    program = configuration.program
+    assert uses_demo_model_selection(program)
+    with monkeypatch.context() as hosted:
+        hosted.setenv("PIB_ACADEMIC_CLOUD_ORIGIN", "https://demo.example.test")
+        assert not uses_demo_model_selection(program)
+    if cloud:
+        monkeypatch.setenv("PIB_ACADEMIC_CLOUD_ORIGIN", "https://demo.example.test")
+        monkeypatch.setenv("PIB_ACADEMIC_CLOUD_PROXY", "10.254.219.2")
+        validate_local_mode(dedicated=True)
+        assert uses_demo_model_selection(program)
+    with monkeypatch.context() as legacy:
+        legacy.setenv("PIB_CLOUD_LIVE", "1")
+        assert not uses_demo_model_selection(program)
+
+    ledger_path = tmp_path / "ledger.json"
+    ledger_json = json.dumps(
+        {
+            "approval_ref": program.approval_ref,
+            "single_attempt_per_operation": True,
+            "max_usd": settings.budget_usd,
+            "max_calls": 1000,
+            "calls": [],
+            "input_token_price_ceiling_usd": program.input_token_price_usd,
+            "output_token_price_ceiling_usd": program.output_token_price_usd,
+        }
+    )
+    ledger_path.write_text(ledger_json, encoding="utf-8")
+    selection = {"provider": "openai", "model_id": "gpt-6-sol", "enabled": True}
+    monkeypatch.setattr(
+        PostgresOperatorProviderControls, "active", AsyncMock(return_value=selection)
+    )
+    monkeypatch.setattr(PostgresTrackingRepository, "create", AsyncMock())
+    monkeypatch.setattr(PostgresTrackingRepository, "admitted", AsyncMock())
+    monkeypatch.setattr("pib.bootstrap.research.source_policy_control", lambda config: None)
+    monkeypatch.setattr("pib.bootstrap.execution_trace.execution_trace_service", lambda db: None)
+    monkeypatch.setattr("pib.bootstrap.research.execution_trace_service", lambda db: None)
+    monkeypatch.setattr(
+        "pib.adapters.secrets.configuration.credential_configured", AsyncMock(return_value=True)
+    )
+    identity = LocalIdentity(instance, email_mode=True)
+    database = Database("fixture:unused")
+    raw = DatabaseControlledModel(
+        PostgresOperatorProviderControls(database),
+        expected_provider="openai",
+        standard_pricing=True,
+        disable_cache_writes=True,
+        secret_store=MemorySecretStore(),
+    )
+    model = LocalAcceptanceBudget(
+        raw, ledger_path, program.input_token_price_usd, program.output_token_price_usd
+    )
+    transport = AsyncMock(side_effect=AssertionError("Unexpected provider dispatch"))
+    monkeypatch.setattr(raw, "generate", transport)
+    knowledge = SimpleNamespace(
+        capability=SimpleNamespace(
+            _authorize=AsyncMock(),
+            restore_fence=SimpleNamespace(verify=AsyncMock(return_value=True)),
+            service=SimpleNamespace(
+                privacy_review=LocalKnowledgePrivacy(model),
+                repository=SimpleNamespace(
+                    generation=AsyncMock(return_value=0),
+                    controls=AsyncMock(return_value=SimpleNamespace(learning_enabled=False)),
+                ),
+            ),
+        )
+    )
+
+    def startup():
+        application = compose_durable(
+            database=database,
+            model=model,
+            authorization=identity,
+            versions=deployed_versions(selection["provider"], selection["model_id"]),
+            input_token_price_usd=program.input_token_price_usd,
+            output_token_price_usd=program.output_token_price_usd,
+        )
+        application.runtime.start = AsyncMock()
+        return application, product_api(application, identity, knowledge)
+
+    async def exercise():
+        application, product = startup()
+        research = product.research
+        assert research is not None and research.program == program
+        runtime = application.runtime.execution_services[research.versions.agent_definition]
+        first = await runtime.repository.current_versions()
+        assert first.model == "gpt-6-sol"
+
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(product),
+            base_url="http://localhost",
+            headers={"Authorization": "Bearer " + identity.login("owner@example.test")},
+        ) as client:
+            for selected in ("gpt-6.1-sol", "gpt-6.2-sol"):
+                selection["model_id"] = selected
+                assert (await client.get("/api/v1/capabilities")).json()["execution_issue"] is None
+                created = await client.post("/api/v1/tracking", json={"message": "A fixture need"})
+                assert created.status_code == 202, created.text
+                assert application.runtime.start.await_args.args[0].versions.model == selected
+                assert (await research.current_versions()).model == selected
+                assert (await runtime.repository.current_versions()).model == selected
+                assert runtime.repository.record_versions(first) == first
+
+            restarted, fresh = startup()
+            assert (await restarted.repository.current_versions()).model == "gpt-6.2-sol"
+            assert fresh.research is not None and fresh.research.program == program
+            assert (await fresh.research.current_versions()).model == "gpt-6.2-sol"
+
+            with monkeypatch.context() as rates:
+                rates.setitem(
+                    STANDARD_TOKEN_PRICES["openai"],
+                    "gpt-6.2-sol",
+                    (program.input_token_price_usd, program.output_token_price_usd * 2),
+                )
+                blocked = await client.get("/api/v1/capabilities")
+                assert "pricing limits" in blocked.json()["execution_issue"]
+                with pytest.raises(PortError, match="DEMO_LLM_CONFIGURATION_REQUIRED"):
+                    await research.current_versions()
+                with pytest.raises(PortError, match="DEMO_LLM_CONFIGURATION_REQUIRED"):
+                    await application.repository.current_versions()
+
+            selection.update(provider="anthropic", model_id="claude-sonnet-5-5")
+            blocked = await client.get("/api/v1/capabilities")
+            assert "Select an OpenAI model" in blocked.json()["execution_issue"]
+            assert (
+                await client.post("/api/v1/tracking", json={"message": "Blocked"})
+            ).status_code == 503
+            with pytest.raises(PortError, match="DEMO_LLM_CONFIGURATION_REQUIRED"):
+                await research.current_versions()
+            with pytest.raises(PortError, match="DEMO_LLM_CONFIGURATION_REQUIRED"):
+                await application.repository.current_versions()
+
+    asyncio.run(exercise())
+    transport.assert_not_awaited()
+    assert ledger_path.read_text(encoding="utf-8") == ledger_json
+    assert research_path.read_text(encoding="utf-8") == research_json
+
+
 def test_demo_requires_dedicated_local_environment(monkeypatch):
     for name, value in {
         "PIB_DEV_LAUNCHER": "1",

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ApiError, request } from './api'
 import { activeResearch, readResearch, researchPath, safeSourceUrl } from './research-api'
-import type { ResearchAvailability, ResearchView } from './research-api'
+import type { ResearchAvailability, ResearchProgressStep, ResearchView } from './research-api'
 import { BriefInbox } from './BriefInbox'
 
 export function SourceReferences({ run, refs, diagnostic = false, citationOnly = false }: { run: ResearchView; refs: string[]; diagnostic?: boolean; citationOnly?: boolean }) {
@@ -87,6 +87,54 @@ export function Developments({ run }: { run: ResearchView }) {
   </section>
 }
 
+const STEP_LABELS: Record<string, string> = {
+  'research.decision': 'Researcher decided', 'research.search': 'Web search', 'research.inspect': 'Page read',
+  'evaluation.started': 'Independent review started', 'evaluation.completed': 'Independent review finished',
+  'research.gap-recovery.admission': 'Gap recovery check', 'research.correction.admission': 'Correction check',
+  'publication.decision': 'Research approved for brief writing',
+  'brief.composition.started': 'Brief writing started', 'brief.composition.completed': 'Brief writing finished',
+  'brief.publication.completed': 'Brief publication',
+}
+
+function stepLabel(step: ResearchProgressStep): string {
+  if (step.kind !== 'operation.completed') return STEP_LABELS[step.kind] || step.kind
+  if (step.operation === 'propose') return 'Findings drafted from inspected pages'
+  if (step.operation === 'review') return 'Independent reviewer assessed the findings'
+  const match = /^brief:(compose|fidelity):(\d+)$/.exec(step.operation || '')
+  if (!match) return 'Model step completed'
+  const draft = Number(match[2]) + 1
+  return match[1] === 'compose' ? `Brief draft ${draft} written` : `Fidelity check of draft ${draft} done`
+}
+
+function StepList({ steps, active, activeText }: { steps: ResearchProgressStep[]; active: boolean; activeText: string }) {
+  return <ol className="research-progress">
+    {steps.map((step, index) => <li key={index}>
+      <span aria-hidden="true">✓ </span><strong>{stepLabel(step)}</strong>
+      {step.occurred_at && <small> · {new Date(step.occurred_at).toLocaleTimeString()}</small>}
+      {typeof step.latency_ms === 'number' && <small> · {(step.latency_ms / 1000).toFixed(1)} s</small>}
+      {step.summary && step.kind !== 'operation.completed' && <div><small>{step.summary}</small></div>}
+    </li>)}
+    {active && <li aria-live="polite"><span aria-hidden="true">⏳ </span><strong>{activeText}</strong></li>}
+  </ol>
+}
+
+/** Owner-visible step timeline; stays outside collapsible result sections. */
+export function ResearchProgress({ run }: { run: ResearchView }) {
+  const steps = run.progress || []
+  const active = activeResearch(run)
+  if (!steps.length && !active) return null
+  const split = steps.findIndex(step => step.kind === 'brief.composition.started')
+  const research = split < 0 ? steps : steps.slice(0, split)
+  const brief = split < 0 ? [] : steps.slice(split)
+  const briefDone = brief.some(step => step.kind === 'brief.publication.completed')
+  return <div className="research-progress-panel">
+    <h3>Research steps</h3>
+    <StepList steps={research} active={active && split < 0} activeText="Research in progress…" />
+    {split >= 0 && <><h3>Brief writing steps</h3>
+      <StepList steps={brief} active={active && !briefDone} activeText="Writing and checking the brief…" /></>}
+  </div>
+}
+
 export function ResearchSummary({ run }: { run: ResearchView }) {
   const completed = run.status === 'COMPLETED'
   const published = completed && run.publication.eligible && run.publication.disposition === 'PUBLISHED'
@@ -104,6 +152,15 @@ export function ResearchSummary({ run }: { run: ResearchView }) {
     {run.status === 'SUPERSEDED' && <p>This research belongs to an earlier intent and is no longer current.</p>}
     {run.status === 'REVOKED' && <p>Access to this research has been revoked.</p>}
     {run.status === 'COMPLETED' && !published && <p>Result withheld. {run.publication.reason}</p>}
+    {!!run.review_report?.length && <details open={run.final_brief_status !== 'PUBLISHED'}>
+      <summary>Review report</summary>
+      <ol>{run.review_report.map((check, index) => <li key={index}>
+        <strong>{check.checkpoint}</strong> · {check.verdict.toLowerCase().replaceAll('_', ' ')}
+        {check.withheld && ' · candidate withheld'}
+        {check.correction && <small> · Correction {check.correction.toLowerCase()}</small>}
+        {!!check.findings?.length && <small> · Findings: {check.findings.join(', ')}</small>}
+      </li>)}</ol>
+    </details>}
     {published && !deliverable && <p>The retained briefing is unavailable. Refresh research to check the saved result.</p>}
     <Developments run={run} />
     {deliverable && run.briefing && <>
@@ -182,6 +239,7 @@ export function ResearchResult({ token, id, etag, onExpired, onBriefsAvailable }
     <h2 id="research-heading">Research</h2>
     {sourceSelection && <label>Research source <select aria-label="Research source" value={sourceMode} disabled={busy || activeResearch(value?.run)} onChange={event => setSourceMode(event.target.value as 'LIVE' | 'SNAPSHOT')}><option value="LIVE">Live Internet</option><option value="SNAPSHOT">Snapshot Library</option></select></label>}
     {value?.run?.source_binding && <p className="note">Research source: {value.run.source_binding.mode === 'SNAPSHOT' ? 'Snapshot Library' : 'Live Internet'}. This attribution belongs to the retained run.</p>}
+    {value?.run && <ResearchProgress run={value.run} />}
     {error ? <><p role="alert">{error}</p><button className="quiet" disabled={busy} onClick={() => setRefresh(current => current + 1)}>Refresh research</button></> :
       !value ? <p role="status">Loading research…</p> : value.run ? <>
         {value.run.final_brief_status === 'PUBLISHED' ? <details><summary>Research result</summary><ResearchSummary run={value.run} /></details> : <ResearchSummary run={value.run} />}

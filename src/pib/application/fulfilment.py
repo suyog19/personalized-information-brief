@@ -9,7 +9,7 @@ from pib.application.capabilities import CapabilityReader, DisabledCapabilities
 from pib.application.models import ProductError, TrackingRecord
 from pib.application.ports import TrackingRepository
 from pib.application.services.research import ResearchApplicationService, research_start_fingerprint
-from pib.core.errors import PortError
+from pib.core.errors import ErrorCategory, PortError
 from pib.core.fulfilment import (
     DEMO_FULFILMENT_VERSION,
     FULFILMENT_VERSION,
@@ -124,8 +124,6 @@ class FulfilmentService:
             or schedule.version == DEMO_FULFILMENT_VERSION
             and not self.demo_cadence
             or plan.program_fingerprint != fingerprint(research.program.model_dump(mode="json"))
-            or plan.research_versions_fingerprint
-            != fingerprint(research.versions.model_dump(mode="json"))
             or not set(plan.required_capabilities).issubset(
                 fulfilment_capabilities(
                     brief_composition=(await self.capabilities.current()).enable_brief_composition
@@ -133,6 +131,14 @@ class FulfilmentService:
             )
             or not await research.available(principal, schedule.tracking_ref)
         ):
+            return None
+        try:
+            versions = await research.current_versions()
+        except PortError as error:
+            if error.error.category == ErrorCategory.VERSION_INCOMPATIBLE:
+                return None
+            raise
+        if plan.research_versions_fingerprint != fingerprint(versions.model_dump(mode="json")):
             return None
         return plan
 
@@ -372,9 +378,7 @@ class FulfilmentService:
                 proposal_fingerprint=adopted.plan_fingerprint or "",
                 program_ref=research.program.program_ref,
                 program_fingerprint=fingerprint(research.program.model_dump(mode="json")),
-                research_versions_fingerprint=fingerprint(
-                    research.versions.model_dump(mode="json")
-                ),
+                research_versions_fingerprint=fingerprint(assessment["versions"]),
                 recurrence=recurrence,
                 required_capabilities=proposal.required_capabilities,
                 basis_refs=proposal.basis_refs,
@@ -387,7 +391,8 @@ class FulfilmentService:
                 principal, adopted.model_copy(update={"plan_ref": plan_ref}), plan
             )
         if schedule.status == "ACTIVE":
-            if await self.executable_plan(principal, schedule) is None:
+            active_plan = await self.executable_plan(principal, schedule)
+            if active_plan is None:
                 await self.repository.transition(
                     principal,
                     schedule,
@@ -397,10 +402,14 @@ class FulfilmentService:
                 return
             occurrence = await self.repository.due(principal, schedule, utc_now())
             if occurrence:
-                await self.dispatch(principal, schedule, occurrence)
+                await self.dispatch(principal, schedule, occurrence, active_plan)
 
     async def dispatch(
-        self, principal: Principal, schedule: MonitoringSchedule, occurrence: dict[str, Any]
+        self,
+        principal: Principal,
+        schedule: MonitoringSchedule,
+        occurrence: dict[str, Any],
+        plan: AcceptedFulfilmentPlan,
     ) -> None:
         assert self.research is not None
         if not (await self.capabilities.current()).enable_recurring_monitoring:
@@ -435,7 +444,11 @@ class FulfilmentService:
             principal, ref, "res_" + stable[:32], "research-runtime:" + stable
         ):
             result = await self.research.start(
-                principal, schedule.tracking_ref, schedule.edit_token, execution_key=ref
+                principal,
+                schedule.tracking_ref,
+                schedule.edit_token,
+                execution_key=ref,
+                expected_versions_fingerprint=plan.research_versions_fingerprint,
             )
         else:
             if (

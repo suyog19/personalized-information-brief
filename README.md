@@ -1,5 +1,9 @@
 **Academic Cloud Demo candidate:** The pib-dev replacement serves both existing demo UIs over HTTPS from a fresh installation. [Environment assessment and rollout](docs/deployment/pib-dev-academic-cloud-demo.md)
 
+New Academic Demo intent and research runs use the OpenAI model saved in Administration when it fits the current tariff. Each admitted run retains its model. [Demo setup guide](docs/development/teammate-demo-setup.md)
+
+**Local Academic Demo review reports:** In classic Admin capability settings, enable **Continue after review rejection** to show the checkpoints and final release decision on new demo runs. The standalone Brief tab can also show an eligible Fidelity-rejected draft. [Demo setup guide](docs/development/teammate-demo-setup.md)
+
 The standalone Academic Demo UI supports first-time personalization consent, independent learning and knowledge-use settings, knowledge management, and saved intent edits. [Academic Demo UI guide](demo-ui/README.md#personalization-knowledge-and-intent-edits)
 
 **Academic Demo 15-minute monitoring candidate:** New localhost demo schedules support 15-minute intervals and can start automatically once the monitoring plan is accepted. [Cadence and recovery](docs/contracts/recurring-fulfilment-v0.1.md#academic-demo-15-minute-cadence)

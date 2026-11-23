@@ -131,7 +131,11 @@ def product_api(
         else None,
     )
     orchestrator.version_resolver = application.repository.version_resolver
-    from pib.bootstrap.model_selection import selection_scope
+    from pib.bootstrap.model_selection import (
+        demo_model_allowed,
+        selection_scope,
+        uses_demo_model_selection,
+    )
 
     async def demo_readiness() -> str | None:
         from pib.adapters.secrets.configuration import credential_configured
@@ -144,8 +148,22 @@ def product_api(
         program = load_research_configuration(
             Path(os.environ["PIB_RESEARCH_CONFIGURATION"])
         ).program
-        if (selected["provider"], selected["model_id"]) != (program.model_provider, program.model):
-            return "Select the demo programme's OpenAI / gpt-6-sol LLM in Administration."
+        if not conversation_funded and uses_demo_model_selection(program):
+            if not demo_model_allowed(
+                selected["provider"],
+                selected["model_id"],
+                program.input_token_price_usd,
+                program.output_token_price_usd,
+            ):
+                return "Select an OpenAI model within the demo's pricing limits in Administration."
+        elif (selected["provider"], selected["model_id"]) != (
+            program.model_provider,
+            program.model,
+        ):
+            return (
+                f"Select the demo programme's {program.model_provider} / "
+                f"{program.model} LLM in Administration."
+            )
         if not await credential_configured(selected["provider"]):
             return "Add your own provider API key in Administration before creating a request."
         return None
@@ -595,6 +613,7 @@ def main(*, local_developer: bool = False) -> None:
         from pib.bootstrap.feedback_execution import FeedbackConfiguration
         from pib.bootstrap.local_knowledge_configuration import load_local_knowledge_configuration
         from pib.bootstrap.local_runtime import compose_local_runtime
+        from pib.bootstrap.model_selection import demo_model_selection_scope
         from pib.bootstrap.research import load_research_configuration
 
         conversation_path = os.environ.get("PIB_LOCAL_CONVERSATION_CONFIG")
@@ -642,9 +661,12 @@ def main(*, local_developer: bool = False) -> None:
         if feedback_configuration or personal_research or conversation_binding:
             if not budget_path:
                 raise ValueError("C5 requires an explicit inclusive persistent allowance")
+            expected_provider = conversation_binding.provider if conversation_binding else None
+            if expected_provider is None and demo_model_selection_scope():
+                expected_provider = "openai"
             provider = DatabaseControlledModel(
                 PostgresOperatorProviderControls(database),
-                expected_provider=conversation_binding.provider if conversation_binding else None,
+                expected_provider=expected_provider,
                 expected_model=conversation_binding.model if conversation_binding else None,
                 standard_pricing=True,
                 disable_cache_writes=True,

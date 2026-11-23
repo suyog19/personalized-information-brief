@@ -125,6 +125,17 @@ def test_authenticated_api_strict_patch_conflict_and_current_role_denial():
             assert response.status_code == 200
             assert response.headers["cache-control"] == "private, no-store"
             before = response.json()
+            assert "continue_after_review_rejection" not in before
+            assert (
+                await client.patch(
+                    path,
+                    headers=headers,
+                    json={
+                        "expected_version": before["version"],
+                        "continue_after_review_rejection": True,
+                    },
+                )
+            ).status_code == 404
             for invalid in (None, "true", 1):
                 assert (
                     await client.patch(
@@ -159,6 +170,17 @@ def test_authenticated_api_strict_patch_conflict_and_current_role_denial():
                     path, headers={"Authorization": "Bearer expired-session"}, json=patch
                 )
             ).status_code == 401
+            api.academic_source_selection = True
+            api.research = object()
+            demo = (await client.get(path, headers=headers)).json()
+            assert demo["continue_after_review_rejection"] is False
+            enabled = await client.patch(
+                path,
+                headers=headers,
+                json={"expected_version": demo["version"], "continue_after_review_rejection": True},
+            )
+            assert enabled.status_code == 200
+            assert enabled.json()["continue_after_review_rejection"] is True
 
     with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
         runner.run(scenario())
@@ -175,7 +197,12 @@ def test_bootstrap_capability_privileges_with_real_application_login():
         controls = PostgresCapabilities(app)
         value = await controls.read(ADMIN)
         changed = await controls.update(
-            ADMIN, CapabilityPatch(expected_version=value.version, enable_brief_composition=False)
+            ADMIN,
+            CapabilityPatch(
+                expected_version=value.version,
+                enable_brief_composition=False,
+                continue_after_review_rejection=False,
+            ),
         )
         assert changed.version == value.version + 1
         for query in (

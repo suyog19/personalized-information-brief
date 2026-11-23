@@ -1,10 +1,11 @@
 """Owner-authorized product commands and truthful research read projections."""
 
-from collections.abc import Callable
+import re
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any, Protocol
 
-from pydantic import JsonValue
+from pydantic import JsonValue, ValidationError
 
 from pib.application.attention import AttentionIntelligence
 from pib.application.capabilities import CapabilityReader, DisabledCapabilities
@@ -15,13 +16,16 @@ from pib.application.research_capabilities import component_versions
 from pib.application.services.briefs import BriefApplicationService
 from pib.application.world import WorldKnowledge
 from pib.core.errors import ErrorCategory, PortError
+from pib.core.final_brief import FinalBriefContent
 from pib.core.fulfilment import DEMO_FULFILMENT_VERSION
 from pib.core.research import CanonicalIntentLink
 from pib.core.snapshots import ResearchSourceBinding
 from pib.core.types import VersionEnvelope
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
+from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.memory.source_passages import (
+    brief_narrative,
     contains_source_passage,
     passage_safe_projection,
     research_narrative,
@@ -63,6 +67,217 @@ def research_start_fingerprint(
             *(["explicit-rerun", rerun_of, versions.model_dump(mode="json")] if rerun_of else []),
         ]
     )
+
+
+PROGRESS_KINDS = frozenset(
+    {
+        "research.decision",
+        "research.search",
+        "research.inspect",
+        "evaluation.started",
+        "evaluation.completed",
+        "research.gap-recovery.admission",
+        "research.correction.admission",
+        "publication.decision",
+        "brief.composition.started",
+        "brief.composition.completed",
+        "brief.publication.completed",
+    }
+)
+PROGRESS_OPERATION = re.compile(r"propose|review|brief:(?:compose|fidelity):\d+")
+
+
+def review_report_projection(
+    view: dict[str, Any],
+    events: tuple[dict[str, Any], ...],
+    composition: dict[str, Any] | None,
+    *,
+    attention_enabled: bool,
+    composition_enabled: bool,
+    attention_findings: list[str] | None = None,
+) -> list[dict[str, Any]]:
+    """Project only verdicts and structured findings, never private review prose."""
+    research: list[dict[str, Any]] = []
+    attention: list[dict[str, Any]] = []
+    fidelity: list[dict[str, Any]] = []
+    publication: list[dict[str, Any]] = []
+    for event in events:
+        kind, data = event.get("kind"), event.get("data", {})
+        if kind == "evaluation.completed" and data.get("verdict") in {
+            "ACCEPT",
+            "QUALIFY",
+            "REJECT",
+        }:
+            research.append(
+                {
+                    "checkpoint": "Research Review",
+                    "verdict": data["verdict"],
+                    "withheld": data.get("disposition") == "WITHHELD",
+                    "findings": [
+                        issue["severity"]
+                        for issue in data.get("issues", ())
+                        if issue.get("severity") in {"MINOR", "MATERIAL", "CRITICAL"}
+                    ],
+                }
+            )
+        elif kind == "research.correction.admission" and research:
+            research[-1]["correction"] = (
+                "ADMITTED" if data.get("reason") == "ADMITTED" else "UNAVAILABLE"
+            )
+        elif kind == "research.remedy.acquisition-admission" and research:
+            research[-1]["correction"] = "ADMITTED"
+        elif kind == "research.remedy.closed" and research:
+            research[-1]["correction"] = "CLOSED"
+        elif kind in {
+            "attention.correction.requested",
+            "attention.correction.declined",
+            "attention.correction.failed",
+        }:
+            # A declined correction can follow the same original objection.
+            if kind != "attention.correction.declined" or not attention:
+                attention.append(
+                    {
+                        "checkpoint": "Attention Review",
+                        "verdict": "WITHHELD",
+                        "findings": data["categories"],
+                    }
+                )
+            if kind == "attention.correction.requested":
+                attention[-1]["correction"] = "REQUESTED"
+            elif kind == "attention.correction.declined":
+                attention[-1]["correction"] = "UNAVAILABLE"
+        elif kind == "brief.publication.completed":
+            publication = [{"checkpoint": "Final publication", "verdict": data["disposition"]}]
+        elif kind == "attention.failed" and not attention:
+            attention.append({"checkpoint": "Attention Review", "verdict": "FAILED"})
+        elif kind == "brief.composition.failed":
+            fidelity.append({"checkpoint": "Final Brief Fidelity", "verdict": "NOT_OBSERVED"})
+    if attention_findings is not None:
+        attention.append(
+            {"checkpoint": "Attention Review", "verdict": "ACCEPT", "findings": attention_findings}
+        )
+    for attempt in (composition or {}).get("attempts", ()):
+        review = attempt.get("fidelity")
+        if review:
+            fidelity.append(
+                {
+                    "checkpoint": "Final Brief Fidelity",
+                    "verdict": review["verdict"],
+                    "withheld": any(item["severity"] != "MINOR" for item in review["objections"]),
+                    "findings": [item["category"] for item in review["objections"]],
+                }
+            )
+    if (
+        not publication
+        and composition_enabled
+        and (view["publication"]["disposition"] == "WITHHELD" or view.get("publication_stopped_at"))
+    ):
+        publication = [{"checkpoint": "Final publication", "verdict": "WITHHELD"}]
+    return [
+        *(research or [{"checkpoint": "Research Review", "verdict": "NOT_REACHED"}]),
+        *(
+            attention
+            or [
+                {
+                    "checkpoint": "Attention Review",
+                    "verdict": "NOT_REACHED" if attention_enabled else "NOT_ENABLED",
+                }
+            ]
+        ),
+        *(
+            fidelity
+            or [
+                {
+                    "checkpoint": "Final Brief Fidelity",
+                    "verdict": "NOT_REACHED" if composition_enabled else "NOT_ENABLED",
+                }
+            ]
+        ),
+        *(
+            publication
+            or [
+                {
+                    "checkpoint": "Final publication",
+                    "verdict": "NOT_REACHED" if composition_enabled else "NOT_ENABLED",
+                }
+            ]
+        ),
+    ]
+
+
+def withheld_draft_projection(
+    composition: dict[str, Any], passages: tuple[str, ...]
+) -> dict[str, JsonValue] | None:
+    """Release only the screened prose of the final rejected candidate."""
+    attempts = composition.get("attempts")
+    if composition.get("disposition") != "WITHHELD" or composition.get("application_veto"):
+        return None
+    if not attempts:
+        return None
+    final = attempts[-1]
+    if (final.get("fidelity") or {}).get("verdict") != "REJECT":
+        return None
+    try:
+        content = FinalBriefContent.model_validate(final.get("content"))
+    except ValidationError:
+        return None
+    narrative = brief_narrative(content)
+    if contains_source_passage(narrative, passages) or contains_research_secret_or_payment_data(
+        " ".join(narrative)
+    ):
+        return None
+    return {
+        "title": content.title,
+        "summary": content.summary.text,
+        "findings": [finding.text for finding in content.findings],
+        "explanation": [block.text for block in content.explanation],
+        "uncertainties": list(content.uncertainties),
+        "limitations": list(content.limitations),
+        "unresolved_requirements": list(content.unresolved_requirements),
+    }
+
+
+def progress_projection(events: Any) -> list[dict[str, JsonValue]]:
+    """Owner-visible step timeline: allow-listed kinds and display fields only.
+
+    Event ``data`` payloads, operation identities, prompts, usage and costs are never
+    projected. Finishing-phase model completions are reduced to a short operation
+    label (``propose``, ``review``, ``brief:compose:N``, ``brief:fidelity:N``) plus
+    latency so owners can follow synthesis, review and brief writing.
+    """
+    steps: list[dict[str, JsonValue]] = []
+    for event in events or ():
+        if not isinstance(event, dict):
+            continue
+        kind = event.get("kind")
+        step: dict[str, JsonValue]
+        if kind in PROGRESS_KINDS:
+            step = {"kind": kind}
+            for key in ("actor", "summary", "occurred_at"):
+                if isinstance(event.get(key), str):
+                    step[key] = event[key]
+        elif kind == "operation.completed" and event.get("actor") == "model":
+            raw_data = event.get("data")
+            data: dict[str, Any] = raw_data if isinstance(raw_data, dict) else {}
+            ref = data.get("operation_ref")
+            marker = ":research-action:"
+            if not isinstance(ref, str) or marker not in ref:
+                continue
+            operation = ref.split(marker, 1)[1].partition(":")[2]
+            if not PROGRESS_OPERATION.fullmatch(operation):
+                continue
+            step = {"kind": kind, "operation": operation}
+            if isinstance(event.get("occurred_at"), str):
+                step["occurred_at"] = event["occurred_at"]
+            raw_usage = data.get("usage")
+            usage: dict[str, Any] = raw_usage if isinstance(raw_usage, dict) else {}
+            latency = usage.get("latency_ms")
+            if isinstance(latency, int) and not isinstance(latency, bool) and latency >= 0:
+                step["latency_ms"] = latency
+        else:
+            continue
+        steps.append(step)
+    return steps
 
 
 class ResearchProductRepository(Protocol):
@@ -118,6 +333,7 @@ class ResearchApplicationService:
         token_capacity: ResearchTokenCapacity | None = None,
         admission_check: Callable[[Principal], bool] | None = None,
         demo_source_root: Path | None = None,
+        version_resolver: Callable[[], Awaitable[VersionEnvelope]] | None = None,
     ) -> None:
         if token_capacity is not None:
             token_capacity.limits_for(program)
@@ -129,7 +345,11 @@ class ResearchApplicationService:
         self.tracking, self.canonical, self.sessions = tracking, canonical, sessions
         self.orchestrator, self.authorization, self.rights = orchestrator, authorization, rights
         self.program, self.versions = program, versions
+        self.version_resolver = version_resolver
         self.briefs, self.final_briefs = briefs, final_briefs
+
+    async def current_versions(self) -> VersionEnvelope:
+        return await self.version_resolver() if self.version_resolver else self.versions
 
     def _recovery_versions(self, start: StartRequest) -> dict[str, str]:
         if self.research_capabilities is None:
@@ -294,6 +514,7 @@ class ResearchApplicationService:
         source_mode: str | None = None,
         previous_run: str | None = None,
         fulfilment_version: str | None = None,
+        expected_versions_fingerprint: str | None = None,
     ) -> dict[str, Any]:
         if self.external_activity_only:
             raise ProductError("UNAVAILABLE")
@@ -442,11 +663,19 @@ class ResearchApplicationService:
             if await self.sessions.runtime_record(principal, run_ref) is None:
                 await self.orchestrator.start_research(recovered.start)
             return await self.read(principal, identity, run_ref)
+        versions = await self.current_versions()
+        if expected_versions_fingerprint is not None and expected_versions_fingerprint != (
+            fingerprint(versions.model_dump(mode="json"))
+        ):
+            raise ProductError("CONFLICT")
         capability_settings = await self.capabilities.current()
+        admitted_settings = capability_settings.model_dump(mode="json")
+        if self.demo_source_root is None:
+            admitted_settings.pop("continue_after_review_rejection", None)
         start = StartRequest(
             agent_run_id=runtime_ref,
             principal=principal,
-            agent_definition=self.versions.agent_definition,
+            agent_definition=versions.agent_definition,
             idempotency_key=admission.idempotency_key,
             input={
                 **(
@@ -458,7 +687,7 @@ class ResearchApplicationService:
                     else {}
                 ),
                 "run_ref": run_ref,
-                "admin_capabilities": capability_settings.model_dump(mode="json"),
+                "admin_capabilities": admitted_settings,
                 **(
                     {"research_capabilities": self.research_capabilities}
                     if self.research_capabilities is not None
@@ -482,7 +711,7 @@ class ResearchApplicationService:
                 **({"fulfilment_version": fulfilment_version} if fulfilment_version else {}),
                 **({"rerun_of": rerun_of} if rerun_of is not None else {}),
             },
-            versions=self.versions,
+            versions=versions,
             limits=self.token_capacity.limits_for(self.program)
             if self.token_capacity is not None
             else self.program.limits,
@@ -588,6 +817,8 @@ class ResearchApplicationService:
             }
             return view
         execution_allowed = await self._allowed(principal, "pii.research.execute", identity)
+        withheld_receipt = None
+        withheld_draft = None
         try:
             await self.sessions.retained_record(principal, run_ref)
             if not self.rights.ready() or not await self.sessions.program_ready(launch.program):
@@ -790,6 +1021,8 @@ class ResearchApplicationService:
                         )
                         if final_event:
                             result = final_event["data"]
+                            if result["disposition"] == "WITHHELD":
+                                withheld_receipt = receipt
                             view["publication"] = {
                                 "eligible": result["disposition"] == "PUBLISHED",
                                 "disposition": result["disposition"],
@@ -846,6 +1079,39 @@ class ResearchApplicationService:
                                 "resources. The reviewed research is retained; "
                                 "no final brief was published."
                             )
+            admitted = launch.start.input.get("admin_capabilities")
+            if (
+                self.demo_source_root is not None
+                and isinstance(admitted, dict)
+                and admitted.get("continue_after_review_rejection") is True
+                and view["status"] in {"COMPLETED", "FAILED"}
+            ):
+                attention_enabled = "attention-review" in component_versions(launch.start)
+                view["review_report"] = review_report_projection(
+                    view,
+                    tuple(view["events"])
+                    if diagnostics
+                    else await self.sessions.events(principal, run_ref),
+                    receipt if completion is not None and self.final_briefs is not None else None,
+                    attention_enabled=attention_enabled,
+                    composition_enabled=admitted.get("enable_brief_composition") is True,
+                    attention_findings=await self.attention.review_categories(
+                        principal, identity, run_ref
+                    )
+                    if attention_enabled and self.attention is not None
+                    else None,
+                )
+                if (
+                    view["status"] == "COMPLETED"
+                    and completion is not None
+                    and withheld_receipt is not None
+                ):
+                    withheld_draft = withheld_draft_projection(
+                        withheld_receipt,
+                        restricted_passages(
+                            sources, permits.values(), completion.proposal.assessments
+                        ),
+                    )
             await self.sessions.retained_record(principal, run_ref)
             await self.rights.revalidate_evidence(principal, run_ref)
             if self.world_knowledge:
@@ -856,6 +1122,7 @@ class ResearchApplicationService:
                 and error.error.category == ErrorCategory.PERSISTENCE_UNAVAILABLE
             ):
                 raise
+            withheld_draft = None
             view.update(
                 status="REVOKED",
                 observations=[],
@@ -869,6 +1136,7 @@ class ResearchApplicationService:
                 composition=None,
                 publication_stopped_at=None,
             )
+            view.pop("review_report", None)
             view["publication"] = {
                 "eligible": False,
                 "disposition": "WITHHELD",
@@ -880,6 +1148,10 @@ class ResearchApplicationService:
             raise ProductError("CONFLICT")
         if not await self._allowed(principal, "pii.context.read", identity):
             raise ProductError("NOT_FOUND")
+        if not diagnostics:
+            # Built before the passage projection below so restricted source wording
+            # in any step summary is redacted exactly like the rest of the view.
+            view["progress"] = progress_projection(await self.sessions.events(principal, run_ref))
         if view.get("observations"):
             citations = [
                 {k: v for k, v in item.items() if k != "excerpt"} for item in view["observations"]
@@ -891,6 +1163,8 @@ class ResearchApplicationService:
             )
             for item, citation in zip(view["observations"], citations, strict=True):
                 item.update(citation)
+        if withheld_draft is not None:
+            view["withheld_draft"] = withheld_draft
         return view
 
     async def cancel(self, principal: Principal, identity: str, run_ref: str) -> dict[str, Any]:
