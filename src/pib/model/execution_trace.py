@@ -325,11 +325,17 @@ class ExecutionTraceService:
                         else {}
                     )
                     if isinstance(usage, dict):
-                        if "prompt_tokens" in usage and "input_tokens" not in event["provider_usage"]:
+                        if (
+                            "prompt_tokens" in usage
+                            and "input_tokens" not in event["provider_usage"]
+                        ):
                             pt = usage.get("prompt_tokens")
                             if type(pt) is int and 0 <= pt < 2**31:
                                 event["provider_usage"]["input_tokens"] = pt
-                        if "completion_tokens" in usage and "output_tokens" not in event["provider_usage"]:
+                        if (
+                            "completion_tokens" in usage
+                            and "output_tokens" not in event["provider_usage"]
+                        ):
                             ct = usage.get("completion_tokens")
                             if type(ct) is int and 0 <= ct < 2**31:
                                 event["provider_usage"]["output_tokens"] = ct

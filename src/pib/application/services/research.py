@@ -71,6 +71,7 @@ def research_start_fingerprint(
 
 PROGRESS_KINDS = frozenset(
     {
+        "research.checkpoint_resumed",
         "research.decision",
         "research.search",
         "research.inspect",
@@ -509,6 +510,7 @@ class ResearchApplicationService:
         token: str,
         rerun_of: str | None = None,
         *,
+        resume_from: str | None = None,
         execution_key: str | None = None,
         purpose: str = "research",
         source_mode: str | None = None,
@@ -518,6 +520,8 @@ class ResearchApplicationService:
     ) -> dict[str, Any]:
         if self.external_activity_only:
             raise ProductError("UNAVAILABLE")
+        if resume_from is not None and (rerun_of is not None or execution_key is not None):
+            raise ProductError("INVALID_REQUEST")
         if fulfilment_version is not None and (
             fulfilment_version != DEMO_FULFILMENT_VERSION
             or purpose != "fulfilment"
@@ -557,6 +561,7 @@ class ResearchApplicationService:
                     "academic-source-command-v0.1",
                     source_mode,
                     previous_run,
+                    *(["resume:" + resume_from] if resume_from else []),
                 ]
             )
             recovered = await self.sessions.launch(principal, "res_" + demo_stable[:32])
@@ -590,9 +595,68 @@ class ResearchApplicationService:
             source_binding = ResearchSourceBinding(mode=source_mode, release_sha256=release)
         prior = (
             await self.sessions.latest(principal, identity, on_demand_only=True)
-            if rerun_of is None and execution_key is None and source_mode is None
+            if rerun_of is None
+            and resume_from is None
+            and execution_key is None
+            and source_mode is None
             else None
         )
+        resume_checkpoint: dict[str, Any] | None = None
+        resume_sources: list[tuple[Any, Any]] = []
+        if resume_from is not None:
+            from datetime import UTC, datetime
+
+            predecessor = await self.sessions.launch(principal, resume_from)
+            if predecessor is None or predecessor.admission.tracking_ref != identity:
+                raise ProductError("NOT_FOUND")
+            if (
+                predecessor.admission.expected_edit_token != token
+                or predecessor.admission.intent.canonical_ref != record.canonical_ref
+                or predecessor.admission.intent.canonical_version != record.canonical_version
+            ):
+                raise ProductError("CONFLICT")
+            await self.sessions.live_record(principal, resume_from)
+            await self.rights.revalidate_evidence(principal, resume_from)
+            prior_runtime = await self.sessions.runtime_record(principal, resume_from)
+            financial = await self.sessions.financial_status(principal, resume_from)
+            if (
+                prior_runtime is None
+                or prior_runtime.snapshot.status != "FAILED"
+                or financial.unsettled_operation_count > 0
+                or int(prior_runtime.working_state.get("iteration", 0)) <= 0
+            ):
+                raise ProductError("CONFLICT")
+            if self.demo_source_root is None and not self._rerun_eligible(
+                predecessor, prior_runtime, financial
+            ):
+                raise ProductError("CONFLICT")
+            now = datetime.now(UTC)
+            prior_obs = await self.sessions.observations(principal, resume_from)
+            prior_permits = {
+                p.observation_ref: p for p in await self.sessions.permits(principal, resume_from)
+            }
+            valid_obs_refs: set[str] = set()
+            for obs in prior_obs:
+                permit = prior_permits.get(obs.observation_ref)
+                if permit is not None and permit.expires_at > now:
+                    resume_sources.append((obs, permit))
+                    valid_obs_refs.add(obs.observation_ref)
+            ws = prior_runtime.working_state
+            resume_checkpoint = {
+                "iteration": int(ws.get("iteration", 0)),
+                "review_attempts": 0,
+                "candidates": list(ws.get("candidates", ())),
+                "history": list(ws.get("history", ())),
+                "observation_refs": [
+                    ref for ref in ws.get("observation_refs", ()) if ref in valid_obs_refs
+                ],
+                "inspection_windows": list(ws.get("inspection_windows", ())),
+                "objections": list(ws.get("objections", ())),
+            }
+            if "selected_specializations" in ws:
+                resume_checkpoint["selected_specializations"] = list(
+                    ws.get("selected_specializations", ())
+                )
         if rerun_of is not None:
             predecessor = await self.sessions.launch(principal, rerun_of)
             if predecessor is None or predecessor.admission.tracking_ref != identity:
@@ -632,7 +696,7 @@ class ResearchApplicationService:
             self.versions,
             execution_key=execution_key,
             purpose=purpose,
-            rerun_of=rerun_of,
+            rerun_of=rerun_of or (f"resume:{resume_from}" if resume_from else None),
         )
         run_ref, runtime_ref = "res_" + stable[:32], "research-runtime:" + stable
         admission = ResearchAdmission(
@@ -704,6 +768,11 @@ class ResearchApplicationService:
                 **({"execution_key": execution_key, "purpose": purpose} if execution_key else {}),
                 **({"fulfilment_version": fulfilment_version} if fulfilment_version else {}),
                 **({"rerun_of": rerun_of} if rerun_of is not None else {}),
+                **(
+                    {"resume_from": resume_from, "resume_checkpoint": resume_checkpoint}
+                    if resume_from is not None and resume_checkpoint is not None
+                    else {}
+                ),
             },
             versions=versions,
             limits=self.token_capacity.limits_for(self.program)
@@ -718,6 +787,8 @@ class ResearchApplicationService:
                 program=self.program,
             ),
         )
+        for obs, permit in resume_sources:
+            await self.sessions.store_source(principal, run_ref, obs, permit)
         if rerun_of is not None and launch.start.input.get("research_capabilities") != (
             self.research_capabilities
         ):
@@ -836,6 +907,17 @@ class ResearchApplicationService:
                 execution_allowed
                 and await self.sessions.program_ready(self.program)
                 and self._rerun_eligible(launch, runtime, financial)
+            )
+            completed_steps = int(runtime.working_state.get("iteration", 0)) if runtime else 0
+            view["completed_steps"] = completed_steps
+            view["resumed_from"] = launch.start.input.get("resume_from")
+            view["resume_eligible"] = bool(
+                runtime
+                and runtime.snapshot.status == "FAILED"
+                and completed_steps > 0
+                and financial.unsettled_operation_count == 0
+                and execution_allowed
+                and (view["rerun_eligible"] or view.get("demo_again_eligible"))
             )
             completion = await self.sessions.completion(principal, run_ref)
             sources = await self.sessions.observations(principal, run_ref)

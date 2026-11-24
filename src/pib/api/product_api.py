@@ -612,17 +612,28 @@ class ProductAPI:
                         raise ProductError("INVALID_REQUEST")
                     command_body = await self.body(receive)
                     rerun_of = command_body.get("rerun_of")
+                    resume_from = command_body.get("resume_from")
                     source_command = "source_mode" in command_body
                     if source_command and (
                         run_ref is not None
                         or getattr(self.research, "demo_source_root", None) is None
-                        or set(command_body) != {"source_mode", "previous_run"}
+                        or not set(command_body).issubset(
+                            {"source_mode", "previous_run", "resume_from"}
+                        )
+                        or "previous_run" not in command_body
                         or not isinstance(command_body["source_mode"], str)
                         or command_body["source_mode"] not in {"LIVE", "SNAPSHOT"}
                         or command_body["previous_run"] is not None
                         and (
                             not isinstance(command_body["previous_run"], str)
                             or not re.fullmatch(r"res_[a-f0-9]{32}", command_body["previous_run"])
+                        )
+                        or (
+                            resume_from is not None
+                            and (
+                                not isinstance(resume_from, str)
+                                or not re.fullmatch(r"res_[a-f0-9]{32}", resume_from)
+                            )
                         )
                     ):
                         raise ProductError("INVALID_REQUEST")
@@ -631,9 +642,21 @@ class ProductAPI:
                         and command_body != {}
                         and (
                             run_ref is not None
-                            or set(command_body) != {"rerun_of"}
-                            or not isinstance(rerun_of, str)
-                            or not re.fullmatch(r"res_[a-f0-9]{32}", rerun_of)
+                            or set(command_body) not in ({"rerun_of"}, {"resume_from"})
+                            or (
+                                "rerun_of" in command_body
+                                and (
+                                    not isinstance(rerun_of, str)
+                                    or not re.fullmatch(r"res_[a-f0-9]{32}", rerun_of)
+                                )
+                            )
+                            or (
+                                "resume_from" in command_body
+                                and (
+                                    not isinstance(resume_from, str)
+                                    or not re.fullmatch(r"res_[a-f0-9]{32}", resume_from)
+                                )
+                            )
                         )
                     ):
                         raise ProductError("INVALID_REQUEST")
@@ -653,10 +676,11 @@ class ProductAPI:
                                 token[1:-1],
                                 source_mode=command_body["source_mode"],
                                 previous_run=command_body["previous_run"],
+                                resume_from=resume_from,
                             )
                         else:
                             research_result = await self.research.start(
-                                principal, identity, token[1:-1], rerun_of
+                                principal, identity, token[1:-1], rerun_of, resume_from=resume_from
                             )
                     else:
                         research_result = await self.research.cancel(principal, identity, run_ref)

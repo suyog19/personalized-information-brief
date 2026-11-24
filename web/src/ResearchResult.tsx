@@ -89,6 +89,7 @@ export function Developments({ run }: { run: ResearchView }) {
 }
 
 const STEP_LABELS: Record<string, string> = {
+  'research.checkpoint_resumed': 'Resumed from checkpoint',
   'research.decision': 'Researcher decided', 'research.search': 'Web search', 'research.inspect': 'Page read',
   'evaluation.started': 'Independent review started', 'evaluation.completed': 'Independent review finished',
   'research.gap-recovery.admission': 'Gap recovery check', 'research.correction.admission': 'Correction check',
@@ -221,7 +222,7 @@ export function ResearchResult({ token, id, etag, onExpired, onBriefsAvailable }
     void poll()
     return () => { controller.abort(); clearTimeout(timer); availability.current?.(false) }
   }, [token, id, etag, refresh])
-  async function command(action: 'start' | 'cancel' | 'rerun' = 'start') {
+  async function command(action: 'start' | 'cancel' | 'rerun' | 'resume' = 'start') {
     if (inFlight.current) return
     inFlight.current = true; setBusy(true); setError('')
     const controller = new AbortController()
@@ -229,7 +230,13 @@ export function ResearchResult({ token, id, etag, onExpired, onBriefsAvailable }
     try {
       const path = action === 'cancel' ? `${researchPath(id)}/${encodeURIComponent(value!.run!.run_id)}/cancel` : researchPath(id)
       const predecessor = value?.on_demand_run_id === undefined ? value?.run?.run_id ?? null : value.on_demand_run_id
-      const body = action !== 'cancel' && sourceSelection ? { source_mode: sourceMode, previous_run: predecessor } : action === 'rerun' ? { rerun_of: value!.run!.run_id } : {}
+      const body = action === 'resume'
+        ? (sourceSelection ? { source_mode: sourceMode, previous_run: predecessor, resume_from: value!.run!.run_id } : { resume_from: value!.run!.run_id })
+        : action !== 'cancel' && sourceSelection
+          ? { source_mode: sourceMode, previous_run: predecessor }
+          : action === 'rerun'
+            ? { rerun_of: value!.run!.run_id }
+            : {}
       const run = await request<ResearchView>(path, token, body, controller.signal, action === 'cancel' ? undefined : { etag })
       if (controller.signal.aborted) return
       setValue(previous => ({ ...previous, available: previous?.available || false, run })); setRefresh(current => current + 1)
@@ -241,6 +248,7 @@ export function ResearchResult({ token, id, etag, onExpired, onBriefsAvailable }
     <h2 id="research-heading">Research</h2>
     {sourceSelection && <label>Research source <select aria-label="Research source" value={sourceMode} disabled={busy || activeResearch(value?.run)} onChange={event => setSourceMode(event.target.value as 'LIVE' | 'SNAPSHOT')}><option value="LIVE">Live Internet</option><option value="SNAPSHOT">Snapshot Library</option></select></label>}
     {value?.run?.source_binding && <p className="note">Research source: {value.run.source_binding.mode === 'SNAPSHOT' ? 'Snapshot Library' : 'Live Internet'}. This attribution belongs to the retained run.</p>}
+    {value?.run?.resumed_from && <p className="note">Resumed safely from checkpoint of prior run <code>{value.run.resumed_from}</code> (prior run preserved untouched).</p>}
     {value?.run && <ResearchProgress run={value.run} />}
     {error ? <><p role="alert">{error}</p><button className="quiet" disabled={busy} onClick={() => setRefresh(current => current + 1)}>Refresh research</button></> :
       !value ? <p role="status">Loading research…</p> : value.run ? <>
@@ -251,7 +259,14 @@ export function ResearchResult({ token, id, etag, onExpired, onBriefsAvailable }
         {value.available && !value.run.scheduled && (value.run.rerun_eligible === true || sourceSelection && value.run.demo_again_eligible === true) && (value.run.status === 'COMPLETED' || value.run.status === 'FAILED' || sourceSelection && value.run.status === 'CANCELLED') && <div className="research-rerun">
           {value.run.status === 'FAILED' && !sourceSelection && <p className="note">The server has confirmed that this failed run is settled and eligible for a new attempt.</p>}
           <p className="note" id="research-rerun-notice">This starts a new research run within your approved budget.</p>
-          <button className="quiet" disabled={busy || !etag} aria-describedby="research-rerun-notice" onClick={() => void command('rerun')}>Research again</button>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            {value.run.status === 'FAILED' && value.run.resume_eligible === true && (
+              <button disabled={busy || !etag} onClick={() => void command('resume')}>
+                Resume from checkpoint{value.run.completed_steps ? ` (step ${value.run.completed_steps})` : ''}
+              </button>
+            )}
+            <button className="quiet" disabled={busy || !etag} aria-describedby="research-rerun-notice" onClick={() => void command('rerun')}>Research again</button>
+          </div>
         </div>}</> :
       <><p>Not researched yet.</p>{value.available ? <button disabled={busy || !etag} onClick={() => void command()}>Research now</button> :
         <p className="note">Research is currently unavailable under the current execution, source access or budget controls.</p>}</>}

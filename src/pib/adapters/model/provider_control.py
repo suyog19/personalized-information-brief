@@ -127,7 +127,8 @@ class DatabaseControlledModel:
                 disable_cache_writes=self.disable_cache_writes,
             )
         if name in {"groq", "cerebras", "openrouter"}:
-            from typing import cast, Literal
+            from typing import Literal, cast
+
             from pib.adapters.model.scoped_compatible import ScopedOpenAICompatibleModel
 
             return ScopedOpenAICompatibleModel(

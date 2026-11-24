@@ -82,8 +82,8 @@ class GeminiModelAdapter:
 
         system_text = (
             f"{request.instructions}\n\n"
-            "You MUST respond with a single valid JSON object conforming strictly to this JSON Schema "
-            "(do not wrap in markdown code fences):\n"
+            "You MUST respond with a single valid JSON object conforming strictly to this "
+            "JSON Schema (do not wrap in markdown code fences):\n"
             f"{json.dumps(schema, separators=(',', ':'))}"
         )
         payload: dict[str, Any] = {
@@ -119,7 +119,10 @@ class GeminiModelAdapter:
             ) as client:
                 for candidate_model in candidate_models:
                     endpoint_model = candidate_model
-                    url = f"https://generativelanguage.googleapis.com/v1beta/models/{candidate_model}:generateContent"
+                    url = (
+                        "https://generativelanguage.googleapis.com/v1beta/models/"
+                        f"{candidate_model}:generateContent"
+                    )
                     outbound = client.build_request(
                         "POST",
                         url,
@@ -226,7 +229,11 @@ class GeminiModelAdapter:
                 )
                 raise failure(ErrorCategory.INVALID_STRUCTURED_OUTPUT, code)
             parts = (candidate.get("content") or {}).get("parts") or []
-            texts = [part["text"] for part in parts if isinstance(part, dict) and "text" in part and not part.get("thought")]
+            texts = [
+                part["text"]
+                for part in parts
+                if isinstance(part, dict) and "text" in part and not part.get("thought")
+            ]
             if not texts:
                 raise ValueError("Empty Gemini response content")
             raw_text = texts[-1].strip()

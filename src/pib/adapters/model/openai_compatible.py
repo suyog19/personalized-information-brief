@@ -98,8 +98,9 @@ class OpenAICompatibleAdapter:
 
         system_text = (
             f"{request.instructions}\n\n"
-            "You MUST respond with a single valid JSON object conforming strictly to this JSON Schema "
-            "(do not wrap in markdown code fences and do not include any <think> tags or explanation outside JSON):\n"
+            "You MUST respond with a single valid JSON object conforming strictly to this "
+            "JSON Schema (do not wrap in markdown code fences and do not include any "
+            "<think> tags or explanation outside JSON):\n"
             f"{json.dumps(schema, separators=(',', ':'))}"
         )
         candidate_models = (
@@ -363,14 +364,99 @@ class OpenAICompatibleAdapter:
                     if "recheck_denial" in decoded:
                         decoded["recheck_denial"] = None
                 decision_obj = decoded.get("decision")
-                if isinstance(decision_obj, dict) and decision_obj.get("kind") == "REQUEST_USER_INPUT":
+                if (
+                    isinstance(decision_obj, dict)
+                    and decision_obj.get("kind") == "REQUEST_USER_INPUT"
+                ):
                     req_obj = decision_obj.get("request")
                     if isinstance(req_obj, dict):
                         candidates_list = req_obj.get("candidates")
-                        if not candidates_list and req_obj.get("response_mode") in {"SINGLE_SELECT", "MULTI_SELECT"}:
+                        if not candidates_list and req_obj.get("response_mode") in {
+                            "SINGLE_SELECT",
+                            "MULTI_SELECT",
+                        }:
                             req_obj["response_mode"] = "FREE_TEXT"
                             req_obj["allow_free_text"] = True
                             req_obj["candidate_refs"] = []
+                issues_list = decoded.get("issues")
+                if isinstance(issues_list, list):
+                    for issue in issues_list:
+                        if isinstance(issue, dict) and isinstance(
+                            issue.get("observation_refs"), list
+                        ):
+                            issue["observation_refs"] = [
+                                r
+                                for r in issue["observation_refs"]
+                                if isinstance(r, str) and not r.startswith("tool:")
+                            ]
+                sufficiency_obj = decoded.get("sufficiency")
+                if isinstance(sufficiency_obj, dict):
+                    reqs = sufficiency_obj.get("requirements")
+                    if isinstance(reqs, list):
+                        for req in reqs:
+                            if isinstance(req, dict) and isinstance(
+                                req.get("observation_refs"), list
+                            ):
+                                cleaned_refs = [
+                                    r
+                                    for r in req["observation_refs"]
+                                    if isinstance(r, str) and not r.startswith("tool:")
+                                ]
+                                req["observation_refs"] = cleaned_refs
+                                if not cleaned_refs and req.get("status") in {
+                                    "ESTABLISHED",
+                                    "REPORTING_OMISSION_ESTABLISHED",
+                                }:
+                                    req["status"] = "UNINSPECTED"
+                    claims = sufficiency_obj.get("claims")
+                    if isinstance(claims, list):
+                        for clm in claims:
+                            if isinstance(clm, dict) and isinstance(
+                                clm.get("observation_refs"), list
+                            ):
+                                clm["observation_refs"] = [
+                                    r
+                                    for r in clm["observation_refs"]
+                                    if isinstance(r, str) and not r.startswith("tool:")
+                                ]
+                    if isinstance(sufficiency_obj.get("source_origins"), list):
+                        cleaned_origins = []
+                        for item in sufficiency_obj["source_origins"]:
+                            if isinstance(item, dict) and isinstance(
+                                item.get("observation_refs"), list
+                            ):
+                                refs = [
+                                    r
+                                    for r in item["observation_refs"]
+                                    if isinstance(r, str) and not r.startswith("tool:")
+                                ]
+                                if refs:
+                                    item["observation_refs"] = refs
+                                    cleaned_origins.append(item)
+                        sufficiency_obj["source_origins"] = cleaned_origins
+                outcome_obj = decoded.get("outcome")
+                briefing_obj = decoded.get("briefing")
+                if (
+                    isinstance(outcome_obj, dict)
+                    and outcome_obj.get("assessment") == "INCONCLUSIVE"
+                ):
+                    if outcome_obj.get("findings"):
+                        lims = list(outcome_obj.get("limitations") or [])
+                        for fnd in outcome_obj["findings"]:
+                            if isinstance(fnd, dict) and isinstance(fnd.get("claim"), str):
+                                if fnd["claim"] not in lims:
+                                    lims.append(fnd["claim"])
+                        outcome_obj["limitations"] = lims[:20]
+                        outcome_obj["findings"] = []
+                    if isinstance(briefing_obj, dict) and briefing_obj.get("findings"):
+                        briefing_obj["findings"] = []
+                    if isinstance(decoded.get("assessments"), list):
+                        decoded["assessments"] = [
+                            a for a in decoded["assessments"]
+                            if isinstance(a, dict)
+                            and isinstance(a.get("observation_ref"), str)
+                            and not a["observation_ref"].startswith("tool:")
+                        ]
             value = output_type.model_validate_json(json.dumps(decoded))
             output = json.loads(value.model_dump_json())
             if not isinstance(output, dict):

@@ -68,12 +68,14 @@ def formation_recovery(snapshot: RunSnapshot) -> tuple[FormationRecovery, str]:
             http_fail = (error.diagnostics.http_failure if error.diagnostics else None)
             if http_fail and getattr(http_fail, "error_code", None) == "credit_balance_exhausted":
                 message = (
-                    "The selected LLM provider reported insufficient quota / exhausted credit balance "
-                    "(HTTP 429). Switch to Gemini or update your API key in Administration, then edit or retry your request."
+                    "The selected LLM provider reported insufficient quota / exhausted "
+                    "credit balance (HTTP 429). Switch providers or update your API key "
+                    "in Administration, then edit or retry your request."
                 )
             else:
                 message = (
-                    "The LLM provider could not complete this request (check your API key, model or quota in Administration). "
+                    "The LLM provider could not complete this request (check your API key, "
+                    "model or quota in Administration). "
                     "You can update Administration and edit the retained request below."
                 )
             recovery = recovery.model_copy(

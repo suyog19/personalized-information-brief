@@ -29,6 +29,9 @@ export type ResearchView = {
   final_publications?: { brief_id: string; title: string; published_at: string; need_version: number; current_need: boolean }[]
   rerun_of?: string | null
   rerun_eligible?: boolean
+  resume_eligible?: boolean
+  resumed_from?: string | null
+  completed_steps?: number
   run_id: string; status: 'QUEUED' | 'RUNNING' | 'COMPLETED' | 'FAILED' | 'CANCELLED' | 'SUPERSEDED' | 'REVOKED'
   retention_until?: string | null
   canonical_ref: string; canonical_version: number

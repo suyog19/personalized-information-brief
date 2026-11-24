@@ -605,7 +605,9 @@ class PostgresExecutionTrace:
             financial = await self._financial(cx, selection, selection_params)
             telemetry_rows = await (
                 await cx.execute(
-                    selection + " SELECT coalesce(a.event->>'name', a.event->>'event', 'unknown') AS event_name,"
+                    selection
+                    + " SELECT coalesce(a.event->>'name', a.event->>'event', 'unknown')"
+                    " AS event_name,"
                     "count(*) AS count, max(a.id) AS latest_id "
                     "FROM pii.audit a "
                     "WHERE (%s='' AND %s='' AND %s='' AND %s='') "
@@ -622,7 +624,9 @@ class PostgresExecutionTrace:
             ).fetchall()
             recent_telemetry = await (
                 await cx.execute(
-                    selection + " SELECT a.id, a.run_id, coalesce(a.event->>'name', a.event->>'event', 'unknown') AS event_name,"
+                    selection
+                    + " SELECT a.id, a.run_id,"
+                    " coalesce(a.event->>'name', a.event->>'event', 'unknown') AS event_name,"
                     "a.event->>'occurred_at' AS occurred_at, a.event->'attributes' AS attributes "
                     "FROM pii.audit a "
                     "WHERE (%s='' AND %s='' AND %s='' AND %s='') "
