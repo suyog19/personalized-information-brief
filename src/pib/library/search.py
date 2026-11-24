@@ -7,11 +7,14 @@ so PostgreSQL text ranks and cosine similarities never need a common scale.
 from dataclasses import dataclass, field
 from typing import Any
 
-SEARCH_VERSION = "library-search-v0.1"
+SEARCH_VERSION = "library-search-v0.2"
 RRF_K = 60
 CANDIDATES = 40
 DEFAULT_RESULTS = 8
 MAX_RESULTS = 20
+# A keyword candidate is shown when its words carry this share of the question's
+# rarity weight (BM25 idf), even below the meaning floor.
+MIN_KEYWORD_COVERAGE = 0.6
 
 
 @dataclass
@@ -27,6 +30,7 @@ class Hit:
     meaning_rank: int | None = None
     similarity: float | None = None
     all_terms: bool = False
+    coverage: float | None = None
     matched: list[str] = field(default_factory=list)
 
 
@@ -44,9 +48,11 @@ def fuse(
     """Merge candidates that each source has already ordered best first.
 
     Rows carry their meaning `distance` (None when no vector for this model) and
-    keyword rows say whether `all_terms` of the question occur. A passage is shown
-    when every question word occurs in it, or when its meaning similarity reaches
-    `min_meaning_similarity`: nearest neighbours and single shared words exist
+    keyword rows say whether `all_terms` of the question occur and what share of
+    the question's rarity weight their words carry (`coverage`). A passage is shown
+    when every question word occurs in it, when its words carry at least
+    MIN_KEYWORD_COVERAGE of that weight, or when its meaning similarity reaches
+    `min_meaning_similarity`: nearest neighbours and single shared common words exist
     even for a question the library cannot answer.
     """
     hits: dict[tuple[str, int, int], Hit] = {}
@@ -68,6 +74,8 @@ def fuse(
         entry = hit(row)
         entry.keyword_rank = rank
         entry.all_terms = bool(row.get("all_terms"))
+        if row.get("coverage") is not None:
+            entry.coverage = float(row["coverage"])
         if row.get("distance") is not None:
             entry.similarity = 1.0 - float(row["distance"])
         entry.score += 1 / (RRF_K + rank)
@@ -81,7 +89,9 @@ def fuse(
     shown = [
         h
         for h in hits.values()
-        if h.all_terms or (h.similarity is not None and h.similarity >= min_meaning_similarity)
+        if h.all_terms
+        or (h.coverage is not None and h.coverage >= MIN_KEYWORD_COVERAGE)
+        or (h.similarity is not None and h.similarity >= min_meaning_similarity)
     ]
     ordered = sorted(
         shown,

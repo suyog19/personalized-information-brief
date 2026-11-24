@@ -9,12 +9,13 @@ authority beyond the owner's own Library; answers are not evidence.
 
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Annotated, Any, Literal, Self
 
 from pydantic import Field, model_validator
 
 from pib.core.types import Contract
+from pib.library.context import Part
 
 WRITER_VERSION = "library-answer-writer-v0.1"
 CHECKER_VERSION = "library-answer-checker-v0.1"
@@ -121,6 +122,17 @@ class Passage:
     chunk_no: int
     text: str
     locator: dict[str, Any]
+    # The stored passages this text joins (the found passage and its neighbours).
+    parts: tuple[Part, ...] = ()
+
+    def cited_part(self, quote: str) -> "Passage":
+        """The stored passage that holds a verified quote, for the citation."""
+        for part in self.parts:
+            if quote in _normal(part.text):
+                return replace(
+                    self, chunk_no=part.chunk_no, text=part.text, locator=part.locator, parts=()
+                )
+        return self
 
 
 def location(locator: dict[str, Any]) -> str | None:
@@ -136,6 +148,8 @@ def location(locator: dict[str, Any]) -> str | None:
         parts.append(f"page {start}" if start == end else f"pages {start}-{end}")
     if locator.get("headings"):
         parts.append(" > ".join(str(h) for h in locator["headings"]))
+    if locator.get("section"):
+        parts.append(f"section {locator['section']}")
     return ", ".join(parts) or None
 
 
@@ -231,7 +245,8 @@ def verify(draft: AnswerDraft, check: AnswerCheck, passages: list[Passage]) -> V
                 ):
                     reason = "QUOTE_NOT_FOUND"
                     break
-                found.append(VerifiedCitation(len(kept), passage, _normal(quote.quote)))
+                quoted = _normal(quote.quote)
+                found.append(VerifiedCitation(len(kept), passage.cited_part(quoted), quoted))
         if reason != "NONE" or not found:
             reasons[reason] = reasons.get(reason, 0) + 1
             continue

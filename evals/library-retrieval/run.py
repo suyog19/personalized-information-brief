@@ -44,7 +44,7 @@ from pib.library.search import MAX_RESULTS, SEARCH_VERSION  # noqa: E402
 OWNER = Principal(user_id="retrieval-eval-owner", tenant_id="retrieval-eval", roles=())
 CUTOFFS = (1, 3, 8, 20)
 SENT_TO_MODEL = 8  # pib.library.answer.MAX_PASSAGES: what the answer writer sees.
-EVAL_VERSION = "library-retrieval-eval-v0.1"
+EVAL_VERSION = "library-retrieval-eval-v0.2"
 
 
 class Telemetry:
@@ -102,6 +102,34 @@ def score(case: dict[str, Any], results: list[dict[str, Any]], names: dict[str, 
     return None
 
 
+async def diagnose(
+    repository: PostgresLibrary, embedder: Any, case: dict[str, Any], names: dict[str, str]
+) -> dict[str, Any]:
+    """For a miss: the evidence passage's rank in each half of the search, of 200."""
+    query = case["question"]
+    found = await repository.search(
+        OWNER,
+        text=query,
+        vector=embedder.embed_query(query),
+        model=embedder.model,
+        model_revision=embedder.model_revision,
+        collection_id=None,
+        document_ids=None,
+        candidates=200,
+    )
+    evidence = [normal(e) for e in case["evidence"]]
+
+    def rank(rows: list[dict[str, Any]]) -> int | None:
+        for number, row in enumerate(rows, 1):
+            if names.get(row["document_id"]) == case["document"] and any(
+                e in normal(row["body"]) for e in evidence
+            ):
+                return number
+        return None
+
+    return {"keyword_rank": rank(found["keyword"]), "meaning_rank": rank(found["meaning"])}
+
+
 def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
     if not rows:
         return {"cases": 0}
@@ -110,6 +138,10 @@ def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
     for k in CUTOFFS:
         out[f"hit@{k}"] = round(sum(1 for r in ranks if r is not None and r <= k) / len(rows), 3)
     out["mrr@20"] = round(sum(1 / r for r in ranks if r is not None) / len(rows), 3)
+    out["in_writer_context"] = round(sum(1 for r in rows if r["in_writer_context"]) / len(rows), 3)
+    out["writer_context_characters"] = round(
+        sum(r["writer_context_characters"] for r in rows) / len(rows)
+    )
     return out
 
 
@@ -157,6 +189,14 @@ async def evaluate(
                     invalid.append(case["id"])  # Evidence must exist in the extracted text.
                     continue
                 rank = score(case, results, names)
+                # What the answer writer actually receives: found passages and neighbours.
+                context = await service.context(OWNER, results, SENT_TO_MODEL)
+                in_context = any(
+                    names.get(c["document_id"]) == case["document"]
+                    and any(e in normal(c["text"]) for e in evidence)
+                    for c in context
+                )
+                context_characters = sum(len(c["text"]) for c in context)
                 rows.append(
                     {
                         "id": case["id"],
@@ -164,9 +204,14 @@ async def evaluate(
                         "format": formats.get(case["document"], "?"),
                         "kind": case["kind"],
                         "rank": rank,
+                        "in_writer_context": in_context,
+                        "writer_context_characters": context_characters,
                         # Evidence cut across passages cannot be found whole by any ranking.
                         "split": not any(e in c for c in document for e in evidence),
                         "top_document": names.get(results[0]["document_id"]) if results else None,
+                        "diagnosis": None
+                        if rank is not None and rank <= SENT_TO_MODEL
+                        else await diagnose(repository, embedder, case, names),
                     }
                 )
         finally:
@@ -204,6 +249,7 @@ async def evaluate(
         "missed_top8": sorted(
             r["id"] for r in rows if r["rank"] is None or r["rank"] > SENT_TO_MODEL
         ),
+        "missed_writer_context": sorted(r["id"] for r in rows if not r["in_writer_context"]),
         "invalid_cases": invalid,
         "absent_questions": absent,
         "cases": rows,
@@ -220,7 +266,8 @@ def print_report(report: dict[str, Any]) -> None:
             return f"  {name:<28} -"
         return (
             f"  {name:<28} n={s['cases']:<3} hit@1 {s['hit@1']:.2f}  hit@3 {s['hit@3']:.2f}  "
-            f"hit@8 {s['hit@8']:.2f}  hit@20 {s['hit@20']:.2f}  mrr {s['mrr@20']:.2f}"
+            f"hit@8 {s['hit@8']:.2f}  hit@20 {s['hit@20']:.2f}  mrr {s['mrr@20']:.2f}  "
+            f"writer {s['in_writer_context']:.2f} ({s['writer_context_characters']} chars)"
         )
 
     print(f"\n{report['label']} / {report['partition']}  {report['versions']}")
@@ -233,6 +280,10 @@ def print_report(report: dict[str, Any]) -> None:
         for name, s in report[group].items():
             print(line(name, s))
     print("missed top 8:", ", ".join(report["missed_top8"]) or "none")
+    print("not in writer context:", ", ".join(report["missed_writer_context"]) or "none")
+    for row in report["cases"]:
+        if row["diagnosis"]:
+            print(f"  {row['id']}: rank {row['rank']}, ranks of 200 by half {row['diagnosis']}")
     print(
         "evidence split across passages:",
         ", ".join(report["evidence_split_across_passages"]) or "none",

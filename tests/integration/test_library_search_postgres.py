@@ -155,3 +155,70 @@ def test_search_is_owner_scoped_current_only_filterable_and_cited():
                 )
 
     asyncio.run(scenario())
+
+
+def test_rare_words_and_word_families_rank_and_neighbours_widen_the_writer_context():
+    async def scenario():
+        assert DSN
+        name = "pii_library_ranking_tests_" + uuid4().hex
+        async with await psycopg.AsyncConnection.connect(DSN, autocommit=True) as admin:
+            await admin.execute(
+                SQL("CREATE DATABASE {} TEMPLATE template0").format(Identifier(name))
+            )
+            try:
+                dsn = make_conninfo(DSN, dbname=name)
+                await migrate_database(Database(dsn), migrations_directory=Path("migrations"))
+                repository = PostgresLibrary(Database(make_conninfo(dsn, user="pii_app")))
+                embedder = HashEmbedder()
+                service = LibraryService(
+                    repository, embedder=embedder, telemetry=Telemetry(), min_meaning_similarity=0.3
+                )
+                ingestion = LibraryIngestion(repository, embedder, Telemetry())
+                filler = (
+                    " The personal data of the person concerned must be processed fairly,"
+                    " and personal data must be kept accurate and secure at all times."
+                )
+                sections = [
+                    f"{n}. Personal data rules for topic {n}." + filler * 3 for n in range(1, 7)
+                ]
+                # Section 4 is the only one about employment; its lead-in sits in section 4
+                # just before it, split by the chunker into a neighbouring passage.
+                sections[3] = (
+                    "4. (1) A controller may process personal data for certain uses."
+                    + filler * 2
+                    + "\n\n(2) For the purposes of employment, an employer may process the"
+                    " personal data of its staff to provide benefits." + filler * 2
+                )
+                await service.upload(OWNER, "law.txt", "\n\n".join(sections).encode())
+                await ingestion.sweep()
+
+                found = await service.search(
+                    OWNER,
+                    {"query": "Can an employer use the personal data of an employee?", "limit": 8},
+                )
+                top = found["results"][0]
+                # "employee" matches "employment" and "employer" by family, and that rare
+                # word outweighs "personal" and "data", which occur in every passage.
+                assert "employment" in top["text"]
+                assert top["keyword_rank"] == 1 and top["locator"]["section"] == "4"
+
+                context = await service.context(OWNER, found["results"], 1)
+                (passage,) = context
+                assert [p.chunk_no for p in passage["parts"]] == [
+                    top["passage"] - 1,
+                    top["passage"],
+                ]
+                assert passage["text"].startswith("4. (1) A controller may process")
+                assert "topic 5" not in passage["text"]  # the next section is not added
+                assert passage["text"].count(filler.strip()[:40]) == 4
+
+                # Passages are read only within the owner's scope.
+                keys = [(top["document_id"], top["version"], top["passage"])]
+                assert len(await repository.passages(OWNER, keys)) == 1
+                assert await repository.passages(OTHER, keys) == []
+            finally:
+                await admin.execute(
+                    SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(Identifier(name))
+                )
+
+    asyncio.run(scenario())

@@ -49,6 +49,7 @@ from pib.library.answer import (
     verify,
     writer_input,
 )
+from pib.library.context import CONTEXT_VERSION
 from pib.library.models import LibraryConflict
 from pib.library.ports import LibraryRepository
 from pib.library.search import SEARCH_VERSION
@@ -264,6 +265,7 @@ class LibraryAnswers:
         found = await self.library.search(
             principal, {"query": query[:1000], "limit": MAX_PASSAGES, **scope}
         )
+        # Each found passage reaches the writer with its neighbours in the same section.
         passages = [
             Passage(
                 number,
@@ -273,8 +275,11 @@ class LibraryAnswers:
                 hit["passage"],
                 hit["text"],
                 hit["locator"],
+                hit["parts"],
             )
-            for number, hit in enumerate(found["results"], 1)
+            for number, hit in enumerate(
+                await self.library.context(principal, found["results"], MAX_PASSAGES), 1
+            )
         ]
         record: dict[str, Any] = {
             "answer_id": answer_id,
@@ -283,7 +288,7 @@ class LibraryAnswers:
             "scope": scope,
             "prompt_version": WRITER_VERSION,
             "checker_version": None,
-            "retrieval_version": SEARCH_VERSION,
+            "retrieval_version": f"{SEARCH_VERSION}+{CONTEXT_VERSION}",
             "model_provider": None,
             "model_id": None,
             "outcome": "NOT_FOUND",

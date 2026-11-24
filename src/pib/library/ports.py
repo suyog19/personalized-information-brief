@@ -72,6 +72,10 @@ class LibraryRepository(Protocol):
         candidates: int,
     ) -> dict[str, Any]: ...
 
+    async def passages(
+        self, principal: Principal, keys: list[tuple[str, int, int]]
+    ) -> list[dict[str, Any]]: ...
+
     async def save_answer(self, principal: Principal, record: dict[str, Any]) -> None: ...
 
     async def answer(

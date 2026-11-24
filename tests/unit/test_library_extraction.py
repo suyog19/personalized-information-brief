@@ -9,7 +9,7 @@ import pytest
 from pib.application.library import clean_filename, media_type
 from pib.application.models import ProductError
 from pib.library import extract_worker as w
-from pib.library.chunking import MAX_CHARACTERS, chunk_document, embedding_text
+from pib.library.chunking import MAX_BODY_CHARACTERS, chunk_document, embedding_text, new_text
 from pib.library.extraction import ExtractionFailure, extract_document
 from tests.library_fixtures import make_docx, make_pdf, make_pptx
 
@@ -96,8 +96,11 @@ def test_long_paragraphs_split_within_the_model_input_size():
     document = extract((sentence * 200).encode(), w.TEXT)
     chunks = chunk_document(document)
     assert len(chunks) > 5
-    assert all(len(c.body) <= MAX_CHARACTERS for c in chunks)
-    assert "".join(c.body.replace(" ", "") for c in chunks) == (sentence * 200).replace(" ", "")
+    assert all(len(c.body) <= MAX_BODY_CHARACTERS for c in chunks)
+    # Each passage after the first repeats one sentence; without it the text is exact.
+    assert all(c.locator["overlap"] == len(sentence) for c in chunks[1:])
+    rebuilt = "".join(new_text(c.body, c.locator).replace(" ", "") for c in chunks)
+    assert rebuilt == (sentence * 200).replace(" ", "")
 
 
 @pytest.mark.parametrize(

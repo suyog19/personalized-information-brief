@@ -24,6 +24,7 @@ from pib.library.answer import (
     location,
     verify,
 )
+from pib.library.context import widen
 from pib.model.content_free_trace import ContentFreeTraceSink
 from pib.model.models import ModelResponse, ModelUsage
 from pib.runtime.policy import fail
@@ -164,6 +165,10 @@ class Library:
             "searched_documents": 1,
             "processing_documents": 0,
         }
+
+    async def context(self, principal, results, limit):
+        # The real widening, with no stored neighbours in these fakes.
+        return widen(results, [], limit=limit)
 
 
 class Repository:

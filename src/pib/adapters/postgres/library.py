@@ -24,6 +24,12 @@ LATEST = (
 )
 
 
+# BM25 parameters (the common defaults) and the shortest stem matched as a word family.
+BM25_K1 = 1.2
+BM25_B = 0.75
+FAMILY_MIN = 5
+
+
 def _scope(principal: Principal) -> tuple[str, str]:
     return principal.tenant_id or "", owner_scope(principal)
 
@@ -514,23 +520,58 @@ class PostgresLibrary:
             # Filtered approximate search keeps scanning until enough rows pass.
             await cx.execute("SET LOCAL hnsw.iterative_scan = 'relaxed_order'")
             await cx.execute("SET LOCAL hnsw.ef_search = 200")
-            # Questions rarely repeat every word of the passage, so any matching word
-            # makes a keyword candidate; matching all words is kept as a strong signal.
-            # Every candidate also carries its meaning distance for the display floor.
+            # Keyword candidates are ranked by BM25: a word scores by how rare it is
+            # among the passages in scope, so words that occur almost everywhere (in
+            # a data protection law, "personal" and "data") cannot outweigh the rare
+            # word that identifies the passage. Words match by family: an English
+            # stem without its trailing vowels, when five letters or longer, matches
+            # every stem it begins (employee, employer and employment). Matching all
+            # exact words is kept as a strong signal for the display floor, and every
+            # candidate carries its meaning distance.
             keyword = await (
                 await cx.execute(
-                    current + "SELECT cur.document_id, cur.title, c.version, c.chunk_no, "
-                    "c.body, c.locator, ts_rank_cd(c.search, anyq) AS rank, "
-                    "c.search @@ allq AS all_terms, e.embedding <=> %(v)s::vector AS distance "
-                    "FROM current cur "
-                    + passages
-                    + "LEFT JOIN pii.library_embeddings e ON e.tenant_scope=c.tenant_scope AND "
-                    "e.owner_scope=c.owner_scope AND e.document_id=c.document_id AND "
-                    "e.version=c.version AND e.chunk_no=c.chunk_no AND e.model=%(m)s AND "
-                    "e.model_revision=%(r)s, plainto_tsquery('english', %(q)s) allq, "
-                    "CAST(replace(CAST(plainto_tsquery('english', %(q)s) AS text), ' & ', ' | ') "
-                    "AS tsquery) anyq WHERE c.search @@ anyq "
-                    "ORDER BY rank DESC, cur.document_id, c.chunk_no LIMIT %(n)s",
+                    current + ", terms AS (SELECT DISTINCT u.lexeme, CASE WHEN length(f) >= "
+                    f"{FAMILY_MIN} THEN f END AS family FROM "
+                    "unnest(to_tsvector('english', %(q)s)) u, "
+                    "regexp_replace(u.lexeme, '[aeiouy]+$', '') f), "
+                    "anyq AS (SELECT CAST(string_agg(CASE WHEN family IS NULL THEN "
+                    "quote_literal(lexeme) ELSE quote_literal(family) || ':*' END, ' | ') "
+                    "AS tsquery) AS q FROM terms), "
+                    "scoped AS MATERIALIZED (SELECT cur.document_id, cur.title, c.version, "
+                    "c.chunk_no, c.body, c.locator, c.search, length(c.search) AS dl "
+                    "FROM current cur " + passages + "), stats AS (SELECT count(*)::float8 AS n, "
+                    "GREATEST(avg(dl), 1)::float8 AS avgdl FROM scoped), "
+                    "matched AS MATERIALIZED (SELECT s.* FROM scoped s, anyq "
+                    "WHERE s.search @@ anyq.q), "
+                    "tf AS (SELECT m.document_id, m.version, m.chunk_no, t.lexeme AS term, "
+                    "sum(COALESCE(array_length(x.positions, 1), 1))::float8 AS tf "
+                    "FROM matched m CROSS JOIN LATERAL unnest(m.search) x JOIN terms t ON "
+                    "x.lexeme = t.lexeme OR (t.family IS NOT NULL AND "
+                    "left(x.lexeme, length(t.family)) = t.family) GROUP BY 1, 2, 3, 4), "
+                    "df AS (SELECT term, count(*)::float8 AS df FROM tf GROUP BY term), "
+                    "idf AS (SELECT t.lexeme AS term, "
+                    "ln(1 + (stats.n - COALESCE(df.df, 0) + 0.5) / "
+                    "(COALESCE(df.df, 0) + 0.5)) AS idf FROM terms t LEFT JOIN df ON "
+                    "df.term = t.lexeme CROSS JOIN stats), "
+                    "total AS (SELECT sum(idf) AS idf FROM idf), "
+                    "scores AS (SELECT tf.document_id, tf.version, tf.chunk_no, "
+                    "sum(idf.idf * tf.tf * "
+                    f"({BM25_K1} + 1) / (tf.tf + {BM25_K1} * (1 - {BM25_B} + {BM25_B} * "
+                    "m.dl / stats.avgdl))) AS rank, sum(idf.idf) AS matched_idf "
+                    "FROM tf JOIN idf USING (term) "
+                    "JOIN matched m USING (document_id, version, chunk_no) CROSS JOIN stats "
+                    "GROUP BY 1, 2, 3) "
+                    "SELECT m.document_id, m.title, m.version, m.chunk_no, m.body, m.locator, "
+                    "sc.rank, m.search @@ allq AS all_terms, "
+                    "sc.matched_idf / NULLIF(total.idf, 0) AS coverage, "
+                    "e.embedding <=> %(v)s::vector AS distance FROM scores sc "
+                    "JOIN matched m USING (document_id, version, chunk_no) "
+                    "LEFT JOIN pii.library_embeddings e ON e.tenant_scope=%(t)s AND "
+                    "e.owner_scope=%(o)s AND e.document_id=m.document_id AND "
+                    "e.version=m.version AND e.chunk_no=m.chunk_no AND e.model=%(m)s AND "
+                    "e.model_revision=%(r)s CROSS JOIN total, "
+                    "plainto_tsquery('english', %(q)s) allq "
+                    "ORDER BY sc.rank DESC, m.document_id, m.chunk_no LIMIT %(n)s",
                     params,
                 )
             ).fetchall()
@@ -563,6 +604,32 @@ class PostgresLibrary:
             "searched": counts["searched"],
             "processing": counts["processing"],
         }
+
+    async def passages(
+        self, principal: Principal, keys: list[tuple[str, int, int]]
+    ) -> list[dict[str, Any]]:
+        """The owner's stored passages for (document, version, passage) keys."""
+        if not keys:
+            return []
+        tenant, owner = _scope(principal)
+        async with self.database.transaction() as cx:
+            rows = await (
+                await cx.execute(
+                    "SELECT c.document_id, c.version, c.chunk_no, c.body, c.locator "
+                    "FROM unnest(%s::text[], %s::int[], %s::int[]) AS k(document_id, version, "
+                    "chunk_no) JOIN pii.library_chunks c ON c.tenant_scope=%s AND "
+                    "c.owner_scope=%s AND c.document_id=k.document_id AND "
+                    "c.version=k.version AND c.chunk_no=k.chunk_no",
+                    (
+                        [k[0] for k in keys],
+                        [k[1] for k in keys],
+                        [k[2] for k in keys],
+                        tenant,
+                        owner,
+                    ),
+                )
+            ).fetchall()
+        return [dict(r) for r in rows]
 
     # ---- answers -----------------------------------------------------------
     async def save_answer(self, principal: Principal, record: dict[str, Any]) -> None:

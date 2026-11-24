@@ -16,7 +16,7 @@ import zipfile
 from typing import Any
 from xml.etree import ElementTree
 
-EXTRACTOR_VERSION = "library-extract-v0.1"
+EXTRACTOR_VERSION = "library-extract-v0.2"
 MAX_DOCUMENT_BYTES = 25 * 1024 * 1024
 MAX_UNZIPPED_BYTES = 200 * 1024 * 1024
 MAX_XML_PART_BYTES = 64 * 1024 * 1024
@@ -300,10 +300,7 @@ def _pdf(body: bytes, out: Collector) -> int:
         count = len(reader.pages)
         if count > MAX_PAGES:
             raise Rejected("DOCUMENT_LIMIT")
-        for number, page in enumerate(reader.pages, start=1):
-            text = page.extract_text() or ""
-            for paragraph in re.split(r"\n\s*\n", text):
-                out.add(paragraph, page=number)
+        _pdf_blocks([_pdf_lines(page) for page in reader.pages], out)
         return count
     except FileNotDecryptedError:
         raise Rejected("DOCUMENT_ENCRYPTED") from None
@@ -311,6 +308,162 @@ def _pdf(body: bytes, out: Collector) -> int:
         raise Rejected("DOCUMENT_LIMIT") from None
     except (PdfReadError, ValueError, KeyError, TypeError, AttributeError, IndexError):
         raise Rejected("DOCUMENT_UNREADABLE") from None
+
+
+BOLD = re.compile(r"(?i)bold|black|heavy|semibold|demibold")
+# A style run is a heading when larger than body text (or bold body text), short,
+# at most three lines, and not ending like a sentence or clause.
+HEADING_SCALE = 1.15
+SMALL_SCALE = 0.85
+HEADING_MAX_CHARACTERS = 160
+RUNNING_MIN_PAGES = 3
+RUNNING_MAX_CHARACTERS = 80
+
+
+def _pdf_lines(page: Any) -> list[tuple[str, float, bool]]:
+    """(text, dominant font size, bold) per line, from pypdf's own text output.
+
+    The visitor receives exactly the text extract_text returns, piece by piece, with
+    its font, so line text is unchanged and only style is added. A vertical gap
+    clearly wider than the page's usual line spacing becomes an empty line, which
+    marks a paragraph break.
+    """
+    lines: list[tuple[str, float, bool]] = []
+    tops: list[float | None] = []
+    parts: list[str] = []
+    styles: dict[tuple[float, bool], int] = {}
+    top: list[float | None] = [None]
+
+    def finish() -> None:
+        text = "".join(parts)
+        size, bold = max(styles, key=lambda k: styles[k]) if styles else (0.0, False)
+        lines.append((text, size, bold))
+        tops.append(top[0])
+        parts.clear()
+        styles.clear()
+        top[0] = None
+
+    def visit(text: str, cm: Any, tm: Any, font: Any, font_size: Any) -> None:
+        try:
+            scale = abs(float(tm[3]) * float(cm[3])) or 1.0
+            size = round(float(font_size or 0) * scale * 2) / 2
+            y = float(tm[5]) * float(cm[3]) + float(cm[5])
+        except (TypeError, ValueError, IndexError):
+            size, y = 0.0, None
+        name = str(font.get("/BaseFont", "")) if hasattr(font, "get") else ""
+        pieces = text.split("\n")
+        for index, piece in enumerate(pieces):
+            if index:
+                finish()
+            if piece:
+                if top[0] is None and piece.strip():
+                    top[0] = y
+                parts.append(piece)
+                weight = sum(not c.isspace() for c in piece)
+                if weight:
+                    key = (size, bool(BOLD.search(name)))
+                    styles[key] = styles.get(key, 0) + weight
+
+    page.extract_text(visitor_text=visit)
+    if parts:
+        finish()
+    gaps = sorted(
+        a - b
+        for a, b in zip(tops, tops[1:], strict=False)
+        if a is not None and b is not None and a - b > 0
+    )
+    if not gaps:
+        return lines
+    usual = gaps[len(gaps) // 2]
+    spaced: list[tuple[str, float, bool]] = [lines[0]]
+    for index in range(1, len(lines)):
+        above, here = tops[index - 1], tops[index]
+        if above is not None and here is not None and above - here > usual * 1.4:
+            spaced.append(("", 0.0, False))
+        spaced.append(lines[index])
+    return spaced
+
+
+def _running_key(text: str) -> str:
+    return re.sub(r"\d+", "#", " ".join(text.split())).lower()
+
+
+def _flush(paragraph: list[str], page: int, out: Collector) -> None:
+    if paragraph:
+        for part in re.split(r"\n\s*\n", "\n".join(paragraph)):
+            out.add(part, page=page)
+        paragraph.clear()
+
+
+def _pdf_blocks(pages: list[list[tuple[str, float, bool]]], out: Collector) -> None:
+    """Headings from font size and weight; running headers and footers removed."""
+    weights: dict[float, int] = {}
+    for lines in pages:
+        for text, size, _ in lines:
+            weights[size] = weights.get(size, 0) + len(text.strip())
+    body = max(weights, key=lambda k: weights[k]) if weights else 0.0
+    # A short line repeated at the same edge (top or bottom) of many pages is a
+    # running header or footer. Page numbers are ignored when comparing.
+    edges: dict[tuple[str, str], int] = {}
+    for lines in pages:
+        filled = [t for t, _, _ in lines if t.strip()]
+        for key in {("top", _running_key(t)) for t in filled[:2]} | {
+            ("bottom", _running_key(t)) for t in filled[-2:]
+        }:
+            edges[key] = edges.get(key, 0) + 1
+    running = {
+        k
+        for k, n in edges.items()
+        if n >= max(RUNNING_MIN_PAGES, len(pages) * 0.3) and len(k[1]) <= RUNNING_MAX_CHARACTERS
+    }
+    heading_sizes = sorted(
+        {s for lines in pages for _, s, _ in lines if body and s >= body * HEADING_SCALE},
+        reverse=True,
+    )
+    for number, lines in enumerate(pages, start=1):
+        present = [line for line in lines if line[0].strip()]
+        top = {id(x) for x in present[:2]}
+        bottom = {id(x) for x in present[-2:]}
+        runs: list[tuple[list[str], float, bool]] = []
+        for line in lines:
+            text, size, bold = line
+            if not text.strip():
+                runs.append(([], 0.0, False))  # paragraph break
+                continue
+            repeated = _running_key(text)
+            if (id(line) in top and ("top", repeated) in running) or (
+                id(line) in bottom and ("bottom", repeated) in running
+            ):
+                continue
+            if runs and runs[-1][0] and runs[-1][1:] == (size, bold):
+                runs[-1][0].append(text)
+            else:
+                runs.append(([text], size, bold))
+        paragraph: list[str] = []
+        for texts, size, bold in runs:
+            if not texts:
+                _flush(paragraph, number, out)
+                continue
+            joined = " ".join(" ".join(texts).split())
+            larger = bool(body) and size >= body * HEADING_SCALE
+            emphasised = bold and bool(body) and abs(size - body) < 0.5
+            if (
+                (larger or emphasised)
+                and len(texts) <= 3
+                and len(joined) <= HEADING_MAX_CHARACTERS
+                and not re.search(r"[.,;:]$", joined)
+                and any(c.isalpha() for c in joined)
+            ):
+                _flush(paragraph, number, out)
+                level = heading_sizes.index(size) + 1 if larger else len(heading_sizes) + 1
+                out.add(joined, level=min(level, 6), page=number)
+            elif body and 0 < size <= body * SMALL_SCALE:
+                # Margin notes and footnotes stay apart from the body text they sit beside.
+                _flush(paragraph, number, out)
+                out.add("\n".join(texts), page=number)
+            else:
+                paragraph.extend(texts)
+        _flush(paragraph, number, out)
 
 
 def main() -> None:

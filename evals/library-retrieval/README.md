@@ -54,6 +54,11 @@ exists in its extracted document and that partitions share no questions.
   most**: the answer writer receives the top 8 passages.
 - `mrr@20`: mean reciprocal rank. With a small library, hit@8 saturates; hit@1, hit@3
   and MRR show how a larger library would push answers out of the top 8.
+- `in_writer_context`: share of cases whose evidence is in what the answer writer
+  actually receives: the top 8 results, each widened by its neighbouring passages in
+  the same section. `writer_context_characters` is its average size.
+- `diagnosis` (for misses): the evidence passage's rank in each half of the search
+  (keyword and meaning) out of 200 candidates.
 - `evidence_split_across_passages`: evidence cut between two passages, which no
   ranking can find whole (a chunking problem, not a ranking one).
 
@@ -61,3 +66,18 @@ exists in its extracted document and that partitions share no questions.
 
 Put your own files and a `cases.jsonl` in `local/` (git-ignored) and add `--local`.
 Results from such runs are written as `*-local.json` and are not committed.
+
+## Results so far
+
+| Measurement | Cases | Rank 1 | Top 3 | Top 8 | Reaches writer | MRR |
+|---|---|---|---|---|---|---|
+| Baseline, development | 60 | 0.85 | 0.93 | 0.97 | 0.97 | 0.90 |
+| Steps 2–3, development | 60 | 0.87 | 0.93 | 0.97 | 0.98 | 0.91 |
+| Baseline, development + one real 21-page statute (local) | 62 | 0.73 | 0.84 | 0.90 | 0.90 | 0.79 |
+| Steps 2–3, development + the same statute (local) | 62 | 0.82 | 0.90 | 0.95 | 0.97 | 0.87 |
+| Baseline, held back | 23 | 0.83 | 0.96 | 0.96 | 0.96 | 0.89 |
+| Steps 2–3, held back | 23 | 0.74 | 0.91 | 1.00 | 1.00 | 0.84 |
+
+Before steps 2–3 the writer received exactly the top 8, so "reaches writer" equals
+top 8 for the baselines. On the held-back set more answers now reach the writer, but
+fewer rank first: the reranker step targets ranking order.

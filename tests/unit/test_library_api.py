@@ -208,7 +208,7 @@ def test_ingestion_outcomes_and_telemetry_without_document_text():
         ingestion = LibraryIngestion(ok, Embedder(), telemetry)
         assert await ingestion.process(ok.claim_value) == "READY"
         assert ok.completed["model"] == "test-model" and len(ok.completed["vectors"]) == 1
-        assert ok.completed["chunker_version"] == "library-chunk-v0.1"
+        assert ok.completed["chunker_version"] == "library-chunk-v0.2"
 
         empty = IngestionRepository("   ")
         assert (

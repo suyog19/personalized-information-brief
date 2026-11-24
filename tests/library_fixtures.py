@@ -125,3 +125,89 @@ def make_pdf(pages: list[list[str]]) -> bytes:
         xref,
     )
     return bytes(out)
+
+
+LINE_CHARACTERS = 95
+LINES_PER_PAGE = 52
+
+
+def _wrap(text: str, width: int) -> list[str]:
+    lines: list[str] = []
+    current = ""
+    for word in text.split():
+        if current and len(current) + 1 + len(word) > width:
+            lines.append(current)
+            current = word
+        else:
+            current = f"{current} {word}".strip()
+    if current:
+        lines.append(current)
+    return lines
+
+
+def make_text_pdf(
+    paragraphs: list[tuple[int, str]],
+    *,
+    styled_headings: bool,
+    running_header: str | None = None,
+) -> bytes:
+    """A text PDF with wrapped lines, blank lines between paragraphs and page breaks.
+
+    With styled_headings, headings use a larger bold font, as in most manuals; without,
+    every line uses the same font, as in gazettes and many scanned-then-OCRed files.
+    A running header (with # for the page number) repeats at the top of every page.
+    """
+
+    def new_page() -> list[tuple[str, str]]:
+        return (
+            [("F1", running_header.replace("#", str(len(pages) + 1))), ("F1", "")]
+            if running_header
+            else []
+        )
+
+    pages: list[list[tuple[str, str]]] = []
+    pages.append(new_page())
+    for level, text in paragraphs:
+        font = "F2" if (level and styled_headings) else "F1"
+        lines = _wrap(text, LINE_CHARACTERS if font == "F1" else 70)
+        if len(pages[-1]) + len(lines) + 1 > LINES_PER_PAGE:
+            pages.append(new_page())
+        for line in lines:
+            pages[-1].append((font, line))
+        pages[-1].append(("F1", ""))
+    objects: list[bytes] = []
+    kids = " ".join(f"{3 + i * 2} 0 R" for i in range(len(pages)))
+    objects.append(b"<< /Type /Catalog /Pages 2 0 R >>")
+    objects.append(f"<< /Type /Pages /Kids [{kids}] /Count {len(pages)} >>".encode())
+    regular = 3 + len(pages) * 2
+    for index, page_lines in enumerate(pages):
+        content_ref = 4 + index * 2
+        objects.append(
+            f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+            f"/Resources << /Font << /F1 {regular} 0 R /F2 {regular + 1} 0 R >> >> "
+            f"/Contents {content_ref} 0 R >>".encode()
+        )
+        commands = ["BT", "14 TL", "56 740 Td"]
+        for font, line in page_lines:
+            size = 13 if font == "F2" else 10
+            safe = line.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+            commands.append(f"/{font} {size} Tf ({safe}) Tj T*" if line else "T*")
+        commands.append("ET")
+        stream = "\n".join(commands).encode("latin-1")
+        objects.append(b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream")
+    objects.append(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+    objects.append(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>")
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for number, body in enumerate(objects, start=1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n" % number + body + b"\nendobj\n"
+    xref = len(out)
+    out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1)
+    for offset in offsets:
+        out += b"%010d 00000 n \n" % offset
+    out += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (
+        len(objects) + 1,
+        xref,
+    )
+    return bytes(out)

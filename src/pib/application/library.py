@@ -20,6 +20,7 @@ from pib.core.errors import PortError
 from pib.identity.models import Principal
 from pib.library import extract_worker as formats
 from pib.library.chunking import CHUNKER_VERSION, chunk_document, embedding_text
+from pib.library.context import neighbour_keys, widen
 from pib.library.extraction import ExtractionFailure, extract_document
 from pib.library.models import Claim, LibraryConflict, LibraryLimit, Limits, Upload
 from pib.library.ports import LibraryRepository, PassageEmbedder
@@ -385,6 +386,13 @@ class LibraryService:
             "processing_documents": found["processing"],
             "results": [hit_view(h) for h in hits],
         }
+
+    async def context(
+        self, principal: Principal, results: list[dict[str, Any]], limit: int
+    ) -> list[dict[str, Any]]:
+        """The first `limit` results, each widened by its neighbouring passages."""
+        keys = neighbour_keys(results, limit)
+        return widen(results, await self.repository.passages(principal, keys), limit=limit)
 
 
 class LibraryIngestion:
