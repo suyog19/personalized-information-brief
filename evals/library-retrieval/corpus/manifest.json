@@ -1,0 +1,72 @@
+{
+  "corpus_version": "library-retrieval-corpus-v0.1",
+  "note": "Synthetic documents written for this evaluation. No real people, companies or user records. Several documents deliberately resemble each other, as real libraries do.",
+  "documents": [
+    {
+      "name": "veridia-information-act",
+      "source": "veridia-information-act.txt",
+      "format": "pdf-plain",
+      "shape": "Long single-topic statute; numbered sections and clauses, no visual headings"
+    },
+    {
+      "name": "master-services-agreement",
+      "source": "master-services-agreement.md",
+      "format": "docx",
+      "shape": "Contract with Word heading styles"
+    },
+    {
+      "name": "employee-handbook",
+      "source": "employee-handbook.md",
+      "format": "md",
+      "shape": "Policy handbook with nested Markdown headings"
+    },
+    {
+      "name": "product-strategy-deck",
+      "source": "product-strategy-deck.md",
+      "format": "pptx",
+      "shape": "Slide deck; several answers only in speaker notes"
+    },
+    {
+      "name": "pump-operating-manual",
+      "source": "pump-operating-manual.md",
+      "format": "pdf-styled",
+      "shape": "Technical manual PDF with bold headings and error codes"
+    },
+    {
+      "name": "board-meeting-notes",
+      "source": "board-meeting-notes.txt",
+      "format": "txt",
+      "shape": "Unstructured prose minutes with no headings"
+    },
+    {
+      "name": "packaging-supply-agreement",
+      "source": "packaging-supply-agreement.txt",
+      "format": "pdf-plain",
+      "shape": "Second contract with similar clauses but different terms (distractor for the services agreement)"
+    },
+    {
+      "name": "customer-privacy-notice",
+      "source": "customer-privacy-notice.md",
+      "format": "md",
+      "shape": "Privacy notice overlapping the statute's topics with different rules"
+    },
+    {
+      "name": "information-security-policy",
+      "source": "information-security-policy.md",
+      "format": "docx",
+      "shape": "Security policy overlapping the handbook's security section"
+    },
+    {
+      "name": "board-meeting-notes-may",
+      "source": "board-meeting-notes-may.txt",
+      "format": "txt",
+      "shape": "Earlier meeting of the same board with different figures"
+    },
+    {
+      "name": "quarterly-business-review-deck",
+      "source": "quarterly-business-review-deck.md",
+      "format": "pptx",
+      "shape": "Earlier deck of the same product with different metrics"
+    }
+  ]
+}

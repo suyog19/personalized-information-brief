@@ -1,0 +1,703 @@
+{
+  "eval_version": "library-retrieval-eval-v0.1",
+  "label": "baseline",
+  "partition": "development",
+  "measured_at": "2026-11-24T12:47:47+00:00",
+  "versions": {
+    "chunker": "library-chunk-v0.1",
+    "search": "library-search-v0.1",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "embedding_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+  },
+  "corpus_digest": "5e073bb1c7b23e2dc56e75273c92b830ebaef4cf0a58214da2e1ea64270ce4ed",
+  "cases_digest": "174ff6a19b937c5a984c3afd09c0350920e762ec0252166b2ea707087b8d8cf2",
+  "local_documents_included": false,
+  "index_seconds": 15.1,
+  "passages": {
+    "board-meeting-notes": 4,
+    "board-meeting-notes-may": 2,
+    "customer-privacy-notice": 10,
+    "employee-handbook": 11,
+    "information-security-policy": 10,
+    "master-services-agreement": 11,
+    "packaging-supply-agreement": 4,
+    "product-strategy-deck": 11,
+    "pump-operating-manual": 4,
+    "quarterly-business-review-deck": 7,
+    "veridia-information-act": 15
+  },
+  "overall": {
+    "cases": 60,
+    "hit@1": 0.85,
+    "hit@3": 0.933,
+    "hit@8": 0.967,
+    "hit@20": 0.967,
+    "mrr@20": 0.896
+  },
+  "by_kind": {
+    "definition": {
+      "cases": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@8": 1.0,
+      "hit@20": 1.0,
+      "mrr@20": 1.0
+    },
+    "keyword": {
+      "cases": 7,
+      "hit@1": 0.857,
+      "hit@3": 1.0,
+      "hit@8": 1.0,
+      "hit@20": 1.0,
+      "mrr@20": 0.929
+    },
+    "notes": {
+      "cases": 4,
+      "hit@1": 0.75,
+      "hit@3": 1.0,
+      "hit@8": 1.0,
+      "hit@20": 1.0,
+      "mrr@20": 0.875
+    },
+    "number": {
+      "cases": 6,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@8": 1.0,
+      "hit@20": 1.0,
+      "mrr@20": 1.0
+    },
+    "paraphrase": {
+      "cases": 38,
+      "hit@1": 0.816,
+      "hit@3": 0.895,
+      "hit@8": 0.947,
+      "hit@20": 0.947,
+      "mrr@20": 0.863
+    },
+    "word-form": {
+      "cases": 4,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@8": 1.0,
+      "hit@20": 1.0,
+      "mrr@20": 1.0
+    }
+  },
+  "by_format": {
+    "docx": {
+      "cases": 11,
+      "hit@1": 0.818,
+      "hit@3": 0.909,
+      "hit@8": 1.0,
+      "hit@20": 1.0,
+      "mrr@20": 0.882
+    },
+    "md": {
+      "cases": 10,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@8": 1.0,
+      "hit@20": 1.0,
+      "mrr@20": 1.0
+    },
+    "pdf-plain": {
+      "cases": 13,
+      "hit@1": 0.615,
+      "hit@3": 0.846,
+      "hit@8": 0.923,
+      "hit@20": 0.923,
+      "mrr@20": 0.737
+    },
+    "pdf-styled": {
+      "cases": 8,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@8": 1.0,
+      "hit@20": 1.0,
+      "mrr@20": 1.0
+    },
+    "pptx": {
+      "cases": 9,
+      "hit@1": 0.778,
+      "hit@3": 0.889,
+      "hit@8": 0.889,
+      "hit@20": 0.889,
+      "mrr@20": 0.833
+    },
+    "txt": {
+      "cases": 9,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@8": 1.0,
+      "hit@20": 1.0,
+      "mrr@20": 1.0
+    }
+  },
+  "evidence_split_across_passages": [],
+  "missed_top8": [
+    "dev-001",
+    "dev-033"
+  ],
+  "invalid_cases": [],
+  "absent_questions": [
+    {
+      "id": "dev-absent-01",
+      "returned_top8": 8
+    },
+    {
+      "id": "dev-absent-02",
+      "returned_top8": 1
+    },
+    {
+      "id": "dev-absent-03",
+      "returned_top8": 8
+    },
+    {
+      "id": "dev-absent-04",
+      "returned_top8": 4
+    }
+  ],
+  "cases": [
+    {
+      "id": "dev-001",
+      "document": "veridia-information-act",
+      "format": "pdf-plain",
+      "kind": "paraphrase",
+      "rank": null,
+      "split": false,
+      "top_document": "veridia-information-act"
+    },
+    {
+      "id": "dev-002",
+      "document": "veridia-information-act",
+      "format": "pdf-plain",
+      "kind": "paraphrase",
+      "rank": 4,
+      "split": false,
+      "top_document": "veridia-information-act"
+    },
+    {
+      "id": "dev-003",
+      "document": "veridia-information-act",
+      "format": "pdf-plain",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "veridia-information-act"
+    },
+    {
+      "id": "dev-004",
+      "document": "veridia-information-act",
+      "format": "pdf-plain",
+      "kind": "definition",
+      "rank": 1,
+      "split": false,
+      "top_document": "veridia-information-act"
+    },
+    {
+      "id": "dev-005",
+      "document": "veridia-information-act",
+      "format": "pdf-plain",
+      "kind": "paraphrase",
+      "rank": 2,
+      "split": false,
+      "top_document": "veridia-information-act"
+    },
+    {
+      "id": "dev-006",
+      "document": "veridia-information-act",
+      "format": "pdf-plain",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "veridia-information-act"
+    },
+    {
+      "id": "dev-007",
+      "document": "veridia-information-act",
+      "format": "pdf-plain",
+      "kind": "number",
+      "rank": 1,
+      "split": false,
+      "top_document": "veridia-information-act"
+    },
+    {
+      "id": "dev-008",
+      "document": "veridia-information-act",
+      "format": "pdf-plain",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "veridia-information-act"
+    },
+    {
+      "id": "dev-009",
+      "document": "veridia-information-act",
+      "format": "pdf-plain",
+      "kind": "number",
+      "rank": 1,
+      "split": false,
+      "top_document": "veridia-information-act"
+    },
+    {
+      "id": "dev-010",
+      "document": "veridia-information-act",
+      "format": "pdf-plain",
+      "kind": "keyword",
+      "rank": 1,
+      "split": false,
+      "top_document": "veridia-information-act"
+    },
+    {
+      "id": "dev-011",
+      "document": "master-services-agreement",
+      "format": "docx",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "master-services-agreement"
+    },
+    {
+      "id": "dev-012",
+      "document": "master-services-agreement",
+      "format": "docx",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "master-services-agreement"
+    },
+    {
+      "id": "dev-013",
+      "document": "master-services-agreement",
+      "format": "docx",
+      "kind": "number",
+      "rank": 1,
+      "split": false,
+      "top_document": "master-services-agreement"
+    },
+    {
+      "id": "dev-014",
+      "document": "master-services-agreement",
+      "format": "docx",
+      "kind": "paraphrase",
+      "rank": 5,
+      "split": false,
+      "top_document": "packaging-supply-agreement"
+    },
+    {
+      "id": "dev-015",
+      "document": "master-services-agreement",
+      "format": "docx",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "master-services-agreement"
+    },
+    {
+      "id": "dev-016",
+      "document": "master-services-agreement",
+      "format": "docx",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "master-services-agreement"
+    },
+    {
+      "id": "dev-017",
+      "document": "master-services-agreement",
+      "format": "docx",
+      "kind": "keyword",
+      "rank": 2,
+      "split": false,
+      "top_document": "packaging-supply-agreement"
+    },
+    {
+      "id": "dev-018",
+      "document": "master-services-agreement",
+      "format": "docx",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "master-services-agreement"
+    },
+    {
+      "id": "dev-019",
+      "document": "employee-handbook",
+      "format": "md",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "employee-handbook"
+    },
+    {
+      "id": "dev-020",
+      "document": "employee-handbook",
+      "format": "md",
+      "kind": "keyword",
+      "rank": 1,
+      "split": false,
+      "top_document": "employee-handbook"
+    },
+    {
+      "id": "dev-021",
+      "document": "employee-handbook",
+      "format": "md",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "employee-handbook"
+    },
+    {
+      "id": "dev-022",
+      "document": "employee-handbook",
+      "format": "md",
+      "kind": "word-form",
+      "rank": 1,
+      "split": false,
+      "top_document": "employee-handbook"
+    },
+    {
+      "id": "dev-023",
+      "document": "employee-handbook",
+      "format": "md",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "employee-handbook"
+    },
+    {
+      "id": "dev-024",
+      "document": "employee-handbook",
+      "format": "md",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "employee-handbook"
+    },
+    {
+      "id": "dev-025",
+      "document": "employee-handbook",
+      "format": "md",
+      "kind": "word-form",
+      "rank": 1,
+      "split": false,
+      "top_document": "employee-handbook"
+    },
+    {
+      "id": "dev-026",
+      "document": "employee-handbook",
+      "format": "md",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "employee-handbook"
+    },
+    {
+      "id": "dev-027",
+      "document": "product-strategy-deck",
+      "format": "pptx",
+      "kind": "notes",
+      "rank": 1,
+      "split": false,
+      "top_document": "product-strategy-deck"
+    },
+    {
+      "id": "dev-028",
+      "document": "product-strategy-deck",
+      "format": "pptx",
+      "kind": "keyword",
+      "rank": 1,
+      "split": false,
+      "top_document": "product-strategy-deck"
+    },
+    {
+      "id": "dev-029",
+      "document": "product-strategy-deck",
+      "format": "pptx",
+      "kind": "notes",
+      "rank": 2,
+      "split": false,
+      "top_document": "quarterly-business-review-deck"
+    },
+    {
+      "id": "dev-030",
+      "document": "product-strategy-deck",
+      "format": "pptx",
+      "kind": "notes",
+      "rank": 1,
+      "split": false,
+      "top_document": "product-strategy-deck"
+    },
+    {
+      "id": "dev-031",
+      "document": "product-strategy-deck",
+      "format": "pptx",
+      "kind": "keyword",
+      "rank": 1,
+      "split": false,
+      "top_document": "product-strategy-deck"
+    },
+    {
+      "id": "dev-032",
+      "document": "product-strategy-deck",
+      "format": "pptx",
+      "kind": "notes",
+      "rank": 1,
+      "split": false,
+      "top_document": "product-strategy-deck"
+    },
+    {
+      "id": "dev-033",
+      "document": "product-strategy-deck",
+      "format": "pptx",
+      "kind": "paraphrase",
+      "rank": null,
+      "split": false,
+      "top_document": "board-meeting-notes"
+    },
+    {
+      "id": "dev-034",
+      "document": "pump-operating-manual",
+      "format": "pdf-styled",
+      "kind": "keyword",
+      "rank": 1,
+      "split": false,
+      "top_document": "pump-operating-manual"
+    },
+    {
+      "id": "dev-035",
+      "document": "pump-operating-manual",
+      "format": "pdf-styled",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "pump-operating-manual"
+    },
+    {
+      "id": "dev-036",
+      "document": "pump-operating-manual",
+      "format": "pdf-styled",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "pump-operating-manual"
+    },
+    {
+      "id": "dev-037",
+      "document": "pump-operating-manual",
+      "format": "pdf-styled",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "pump-operating-manual"
+    },
+    {
+      "id": "dev-038",
+      "document": "pump-operating-manual",
+      "format": "pdf-styled",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "pump-operating-manual"
+    },
+    {
+      "id": "dev-039",
+      "document": "pump-operating-manual",
+      "format": "pdf-styled",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "pump-operating-manual"
+    },
+    {
+      "id": "dev-040",
+      "document": "pump-operating-manual",
+      "format": "pdf-styled",
+      "kind": "keyword",
+      "rank": 1,
+      "split": false,
+      "top_document": "pump-operating-manual"
+    },
+    {
+      "id": "dev-041",
+      "document": "pump-operating-manual",
+      "format": "pdf-styled",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "pump-operating-manual"
+    },
+    {
+      "id": "dev-042",
+      "document": "board-meeting-notes",
+      "format": "txt",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "board-meeting-notes"
+    },
+    {
+      "id": "dev-043",
+      "document": "board-meeting-notes",
+      "format": "txt",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "board-meeting-notes"
+    },
+    {
+      "id": "dev-044",
+      "document": "board-meeting-notes",
+      "format": "txt",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "board-meeting-notes"
+    },
+    {
+      "id": "dev-045",
+      "document": "board-meeting-notes",
+      "format": "txt",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "board-meeting-notes"
+    },
+    {
+      "id": "dev-046",
+      "document": "board-meeting-notes",
+      "format": "txt",
+      "kind": "number",
+      "rank": 1,
+      "split": false,
+      "top_document": "board-meeting-notes"
+    },
+    {
+      "id": "dev-047",
+      "document": "board-meeting-notes",
+      "format": "txt",
+      "kind": "word-form",
+      "rank": 1,
+      "split": false,
+      "top_document": "board-meeting-notes"
+    },
+    {
+      "id": "dev-048",
+      "document": "board-meeting-notes",
+      "format": "txt",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "board-meeting-notes"
+    },
+    {
+      "id": "dev-049",
+      "document": "packaging-supply-agreement",
+      "format": "pdf-plain",
+      "kind": "paraphrase",
+      "rank": 2,
+      "split": false,
+      "top_document": "packaging-supply-agreement"
+    },
+    {
+      "id": "dev-050",
+      "document": "packaging-supply-agreement",
+      "format": "pdf-plain",
+      "kind": "number",
+      "rank": 1,
+      "split": false,
+      "top_document": "packaging-supply-agreement"
+    },
+    {
+      "id": "dev-051",
+      "document": "packaging-supply-agreement",
+      "format": "pdf-plain",
+      "kind": "paraphrase",
+      "rank": 3,
+      "split": false,
+      "top_document": "packaging-supply-agreement"
+    },
+    {
+      "id": "dev-052",
+      "document": "customer-privacy-notice",
+      "format": "md",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "customer-privacy-notice"
+    },
+    {
+      "id": "dev-053",
+      "document": "customer-privacy-notice",
+      "format": "md",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "customer-privacy-notice"
+    },
+    {
+      "id": "dev-054",
+      "document": "information-security-policy",
+      "format": "docx",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "information-security-policy"
+    },
+    {
+      "id": "dev-055",
+      "document": "information-security-policy",
+      "format": "docx",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "information-security-policy"
+    },
+    {
+      "id": "dev-056",
+      "document": "information-security-policy",
+      "format": "docx",
+      "kind": "word-form",
+      "rank": 1,
+      "split": false,
+      "top_document": "information-security-policy"
+    },
+    {
+      "id": "dev-057",
+      "document": "board-meeting-notes-may",
+      "format": "txt",
+      "kind": "number",
+      "rank": 1,
+      "split": false,
+      "top_document": "board-meeting-notes-may"
+    },
+    {
+      "id": "dev-058",
+      "document": "board-meeting-notes-may",
+      "format": "txt",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "board-meeting-notes-may"
+    },
+    {
+      "id": "dev-059",
+      "document": "quarterly-business-review-deck",
+      "format": "pptx",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "quarterly-business-review-deck"
+    },
+    {
+      "id": "dev-060",
+      "document": "quarterly-business-review-deck",
+      "format": "pptx",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "quarterly-business-review-deck"
+    }
+  ]
+}

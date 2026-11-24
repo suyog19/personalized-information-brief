@@ -1,0 +1,63 @@
+# Ask My Knowledge retrieval evaluation
+
+Measures how often PIB's search puts the passage that answers a question into the
+results the answer writer sees. It measures **retrieval only**, not answer quality:
+no model or provider is called, and it costs nothing.
+
+## What it runs
+
+`launch.py` starts a throwaway pgvector PostgreSQL on a private Docker network and
+runs `run.py` inside a PIB runtime image (which carries the pinned embedding model),
+with this checkout's source mounted read-only. `run.py` uses the real pipeline:
+upload, extraction, chunking, embedding, storage and hybrid search. Containers,
+network and database are removed afterwards. No demo or DEV installation is touched.
+
+```bash
+python3.11 evals/library-retrieval/launch.py --label baseline
+```
+
+Results are written to `results/<label>-<partition>.json`.
+
+## Corpus
+
+Eleven synthetic documents (no real people, companies or user records) in the five
+supported formats, chosen for shapes that make retrieval hard:
+
+- a long single-topic statute typeset as a plain PDF with no visual headings;
+- contracts, policies, decks and board notes that deliberately resemble each other
+  (two contracts, a handbook and a security policy, two board meetings, two decks);
+- answers that exist only in slide speaker notes;
+- unstructured prose with no headings.
+
+Sources are plain text in `corpus/`; `render.py` turns them into PDF, Word,
+PowerPoint, Markdown and text files deterministically. `corpus_digest` in each result
+identifies exactly what was measured.
+
+## Cases and partitions
+
+Each case names its document and an exact **evidence** phrase. A result counts as
+found when a returned passage from that document contains the evidence (case and
+whitespace ignored), so scores stay comparable when chunking changes.
+
+- `cases/development.jsonl`: used while improving search. Includes four questions
+  with no answer anywhere (`absent`), reported for information only.
+- `cases/holdout.jsonl`: held back. Measure it only at checkpoints (baseline and the
+  end of each improvement step) and never tune against its individual cases.
+  `--partition holdout --confirm-holdout`.
+
+`tests/unit/test_library_retrieval_eval.py` checks offline that every evidence phrase
+exists in its extracted document and that partitions share no questions.
+
+## Metrics
+
+- `hit@k`: share of cases whose evidence is in the top k results. **hit@8 matters
+  most**: the answer writer receives the top 8 passages.
+- `mrr@20`: mean reciprocal rank. With a small library, hit@8 saturates; hit@1, hit@3
+  and MRR show how a larger library would push answers out of the top 8.
+- `evidence_split_across_passages`: evidence cut between two passages, which no
+  ranking can find whole (a chunking problem, not a ranking one).
+
+## Private local documents (optional)
+
+Put your own files and a `cases.jsonl` in `local/` (git-ignored) and add `--local`.
+Results from such runs are written as `*-local.json` and are not committed.
