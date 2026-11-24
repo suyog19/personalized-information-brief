@@ -788,8 +788,10 @@ class ResearchApplicationService:
                 program=self.program,
             ),
         )
-        for obs, permit in resume_sources:
-            await self.sessions.store_source(principal, run_ref, obs, permit)
+        store_source = getattr(self.sessions, "store_source", None)
+        if store_source is not None:
+            for obs, permit in resume_sources:
+                await store_source(principal, run_ref, obs, permit)
         if rerun_of is not None and launch.start.input.get("research_capabilities") != (
             self.research_capabilities
         ):

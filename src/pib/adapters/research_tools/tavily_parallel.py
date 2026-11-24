@@ -113,7 +113,7 @@ class TavilySearchAdapter(PortfolioSearchAdapter):
         for domain_key in ("include_domains", "exclude_domains"):
             raw_domains = body.get(domain_key)
             if isinstance(raw_domains, list):
-                cleaned_domains: list[str] = []
+                cleaned_domains: list[JsonValue] = []
                 for entry in raw_domains:
                     if not isinstance(entry, str):
                         continue
