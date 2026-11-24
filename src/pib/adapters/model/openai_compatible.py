@@ -252,6 +252,7 @@ class OpenAICompatibleAdapter:
             if contains_credential(decoded, self._credential.get_secret_value()):
                 raise failure(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "provider_credential_echo")
             if isinstance(decoded, dict):
+
                 def _trim_query(value: Any, limit: int = 380) -> Any:
                     if not isinstance(value, str) or len(value) <= limit:
                         return value
@@ -452,7 +453,8 @@ class OpenAICompatibleAdapter:
                         briefing_obj["findings"] = []
                     if isinstance(decoded.get("assessments"), list):
                         decoded["assessments"] = [
-                            a for a in decoded["assessments"]
+                            a
+                            for a in decoded["assessments"]
                             if isinstance(a, dict)
                             and isinstance(a.get("observation_ref"), str)
                             and not a["observation_ref"].startswith("tool:")

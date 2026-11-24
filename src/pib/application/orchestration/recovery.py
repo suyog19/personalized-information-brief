@@ -65,7 +65,7 @@ def formation_recovery(snapshot: RunSnapshot) -> tuple[FormationRecovery, str]:
                 }
             )
         elif error.diagnostics or error.category in {"TIMEOUT", "PERSISTENCE_UNAVAILABLE"}:
-            http_fail = (error.diagnostics.http_failure if error.diagnostics else None)
+            http_fail = error.diagnostics.http_failure if error.diagnostics else None
             if http_fail and getattr(http_fail, "error_code", None) == "credit_balance_exhausted":
                 message = (
                     "The selected LLM provider reported insufficient quota / exhausted "

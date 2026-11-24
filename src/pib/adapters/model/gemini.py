@@ -223,9 +223,7 @@ class GeminiModelAdapter:
             }
             if finish_reason != "STOP":
                 code = (
-                    "provider_incomplete"
-                    if finish_reason == "MAX_TOKENS"
-                    else "provider_refusal"
+                    "provider_incomplete" if finish_reason == "MAX_TOKENS" else "provider_refusal"
                 )
                 raise failure(ErrorCategory.INVALID_STRUCTURED_OUTPUT, code)
             parts = (candidate.get("content") or {}).get("parts") or []

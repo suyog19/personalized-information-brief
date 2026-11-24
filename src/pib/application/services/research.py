@@ -577,10 +577,11 @@ class ResearchApplicationService:
                 raise ProductError("CONFLICT")
             if latest:
                 runtime = await self.sessions.runtime_record(principal, latest.admission.run_ref)
-                if (
-                    runtime is None
-                    or runtime.snapshot.status not in {"COMPLETED", "FAILED", "CANCELLED"}
-                ):
+                if runtime is None or runtime.snapshot.status not in {
+                    "COMPLETED",
+                    "FAILED",
+                    "CANCELLED",
+                }:
                     raise ProductError("CONFLICT")
             release = None
             if source_mode == "SNAPSHOT":

@@ -1178,9 +1178,7 @@ class ResearchExecution:
             "dialogue_status": dialogue_status,
             "dialogue_limitations": list(dialogue_limits),
             "historical_refs": list(history_refs),
-            "historical_fingerprint": fingerprint(
-                [v.model_dump(mode="json") for v in historical]
-            ),
+            "historical_fingerprint": fingerprint([v.model_dump(mode="json") for v in historical]),
         }
         if isinstance(resume_from, str) and checkpoint is not None:
             for key in (
