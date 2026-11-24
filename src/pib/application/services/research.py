@@ -583,6 +583,11 @@ class ResearchApplicationService:
                     "CANCELLED",
                 }:
                     raise ProductError("CONFLICT")
+                financial = await self.sessions.financial_status(
+                    principal, latest.admission.run_ref
+                )
+                if financial.unsettled_operation_count > 0:
+                    raise ProductError("CONFLICT")
             release = None
             if source_mode == "SNAPSHOT":
                 from pib.snapshots import SnapshotLibrary

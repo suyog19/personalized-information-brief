@@ -81,7 +81,7 @@ def formation_recovery(snapshot: RunSnapshot) -> tuple[FormationRecovery, str]:
             recovery = recovery.model_copy(
                 update={
                     "reason": "reconciliation_required",
-                    "actions": ("refresh", "edit_request"),
+                    "actions": ("refresh", "edit_request") if http_fail else ("refresh",),
                 }
             )
         elif error.category == "RESOURCE_LIMIT_REACHED":
