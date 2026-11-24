@@ -306,9 +306,9 @@ def test_demo_uses_admin_model_for_intent_and_research_without_restart(
                 with pytest.raises(PortError, match="DEMO_LLM_CONFIGURATION_REQUIRED"):
                     await application.repository.current_versions()
 
-            selection.update(provider="anthropic", model_id="claude-sonnet-5-5")
+            selection.update(provider="unsupported", model_id="unsupported-model")
             blocked = await client.get("/api/v1/capabilities")
-            assert "Select an OpenAI model" in blocked.json()["execution_issue"]
+            assert "Select an enabled model" in blocked.json()["execution_issue"]
             assert (
                 await client.post("/api/v1/tracking", json={"message": "Blocked"})
             ).status_code == 503

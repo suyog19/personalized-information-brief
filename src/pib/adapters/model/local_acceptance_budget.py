@@ -671,6 +671,26 @@ class LocalAcceptanceBudget:
                 # failed operation or release its conservative reservation.
                 if ledger.get("conversation_continuation"):
                     ledger["conversation_campaign_stopped"] = "PROVIDER_AMBIGUOUS_OR_FAILED"
+                if os.environ.get("PIB_ACADEMIC_DEMO") == "1":
+                    ev = call.get("execution_evidence", {})
+                    if (
+                        ev.get("input_tokens") is not None
+                        and ev.get("output_tokens") is not None
+                        and isinstance(ev.get("cost_usd"), (int, float))
+                    ):
+                        # In Academic Demo Mode, if a response arrived with known token usage
+                        # (e.g. local_schema_validation after response), settle the actual known
+                        # cost so the demo ledger does not brick future runs.
+                        call["status"] = "COMPLETED"
+                        call["input_tokens"] = ev["input_tokens"]
+                        call["output_tokens"] = ev["output_tokens"]
+                        call["charged_usd"] = ev["cost_usd"]
+                    elif (
+                        call.get("diagnostics", {}).get("financial_exposure") == "UNCONFIRMED"
+                        and ev.get("input_tokens") is None
+                    ):
+                        # Pre-generation HTTP rejection (e.g. 401/403/429 insufficient_quota)
+                        ledger["calls"].pop()
                 self._save(ledger)
                 await trace(
                     "LOCAL_LEDGER_OUTCOME",

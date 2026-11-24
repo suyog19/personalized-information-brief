@@ -4,6 +4,7 @@ import type { ProviderNavigationState } from './ProviderAdmin'
 import { CapabilityAdmin } from './CapabilityAdmin'
 import { TraceSettingsAdmin } from './TraceSettingsAdmin'
 import { ExecutionTraceAdmin } from './ExecutionTraceAdmin'
+import { OverallAnalysisAdmin } from './OverallAnalysisAdmin'
 
 export function Admin({ token, traceAllowed, path, navigate, onBack, onExpired, onNavigationState, backLabel = '‹ Back to following' }: {
   token: string; traceAllowed: boolean; path: string; navigate: (url: string, replace?: boolean) => void;
@@ -15,7 +16,10 @@ export function Admin({ token, traceAllowed, path, navigate, onBack, onExpired, 
   const callback = useRef(onNavigationState); callback.current = onNavigationState
   const navigationState = useCallback((state: ProviderNavigationState) => callback.current(state), [])
   const pages = [
-    ...(traceAllowed ? [{ group: 'Monitoring', title: 'LLM Execution Explorer', path: '/admin/executions' }] : []),
+    ...(traceAllowed ? [
+      { group: 'Monitoring', title: 'LLM Execution Explorer', path: '/admin/executions' },
+      { group: 'Monitoring', title: 'Overall Analysis & Benchmarks', path: '/admin/analysis' },
+    ] : []),
     { group: 'Configuration', title: 'LLM Providers', path: '/admin/providers' },
     { group: 'Configuration', title: 'Capabilities', path: '/admin/capabilities' },
     ...(traceAllowed ? [{ group: 'Configuration', title: 'Trace Settings', path: '/admin/trace-settings' }] : []),
@@ -33,12 +37,13 @@ export function Admin({ token, traceAllowed, path, navigate, onBack, onExpired, 
       <button className="quiet" onClick={onBack}>{backLabel}</button>
     </aside>
     <div className="admin-content" id="admin-content" ref={content} tabIndex={-1}>
-      {pathname !== '/admin/executions' && <><nav className="breadcrumbs" aria-label="Admin breadcrumbs">Administration / {page?.group ?? 'Unavailable'} / {page?.title ?? 'Page unavailable'}</nav>
+      {pathname !== '/admin/executions' && pathname !== '/admin/analysis' && <><nav className="breadcrumbs" aria-label="Admin breadcrumbs">Administration / {page?.group ?? 'Unavailable'} / {page?.title ?? 'Page unavailable'}</nav>
         {pathname !== '/admin/providers' && <h1 tabIndex={-1}>{page?.title ?? 'Page unavailable'}</h1>}</>}
       {!page ? <p role="alert">This administration page is unavailable or not authorized. Choose an available screen.</p> :
         pathname === '/admin/providers' ? <ProviderAdmin token={token} onBack={onBack} onExpired={onExpired} onNavigationState={navigationState} /> :
         pathname === '/admin/capabilities' ? <CapabilityAdmin token={token} onExpired={onExpired} onNavigationState={navigationState} /> :
         pathname === '/admin/trace-settings' ? <TraceSettingsAdmin token={token} onExpired={onExpired} onNavigationState={navigationState} /> :
+        pathname === '/admin/analysis' ? <OverallAnalysisAdmin token={token} onExpired={onExpired} navigate={navigate} /> :
         <ExecutionTraceAdmin token={token} onExpired={onExpired} location={path} navigate={navigate} />}
     </div>
   </div>
