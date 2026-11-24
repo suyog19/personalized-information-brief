@@ -644,9 +644,9 @@ class PostgresLibrary:
                 "INSERT INTO pii.library_answers(tenant_scope,owner_scope,answer_id,question,"
                 "outcome,answer_text,prompt_version,model_provider,model_id,retrieval_version,"
                 "failure_code,checker_version,sentences,unanswered_part,removed_sentences,"
-                "previous_answer_id,scope,model_calls,input_tokens,output_tokens,cost_usd,"
-                "cost_status) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,"
-                "%s::jsonb,%s,%s,%s,%s,%s)",
+                "removed,previous_answer_id,scope,model_calls,input_tokens,output_tokens,"
+                "cost_usd,cost_status) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,"
+                "%s,%s,%s::jsonb,%s,%s::jsonb,%s,%s,%s,%s,%s)",
                 (
                     tenant,
                     owner,
@@ -663,6 +663,7 @@ class PostgresLibrary:
                     json.dumps(record["sentences"]),
                     record["unanswered_part"],
                     record["removed_sentences"],
+                    json.dumps(record.get("removed", [])),
                     record["previous_answer_id"],
                     json.dumps(record["scope"]),
                     record["model_calls"],

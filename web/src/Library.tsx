@@ -198,6 +198,17 @@ export function Library({ token, onExpired, admin, simulated }: Props) {
   </section>
 }
 
+const removedReason: Record<string, string> = {
+  NOT_IN_PASSAGES: 'not stated in the sources',
+  CONTRADICTED: 'contradicted by the sources',
+  OVERSTATED: 'says more than the sources',
+  WRONG_CITATION: 'cited the wrong source',
+  QUOTE_NOT_FOUND: 'quote not found in the source',
+  CHECK_MISSING: 'not checked',
+  CHECK_DUPLICATED: 'checked inconsistently',
+  NO_QUOTES: 'no supporting quote',
+}
+
 function AnswerView({ answer, heading, scopeLabel, onFollowUp, onDelete }: {
   answer: LibraryAnswer; heading: RefObject<HTMLHeadingElement | null>; scopeLabel: string; onFollowUp: () => void; onDelete: () => void
 }) {
@@ -227,6 +238,11 @@ function AnswerView({ answer, heading, scopeLabel, onFollowUp, onDelete }: {
     {answer.outcome !== 'ANSWERED' && !!answer.closest?.length && <details className="library-closest" open>
       <summary>{answer.outcome === 'NOT_FOUND' ? 'Closest passages' : 'Matching passages'}</summary>
       <ol>{answer.closest.slice(0, 5).map((p, i) => <li key={i}><strong>{p.title}</strong><blockquote>{p.text.length > 600 ? p.text.slice(0, 600) + '…' : p.text}</blockquote></li>)}</ol>
+    </details>}
+    {!!answer.removed?.length && <details className="library-removed">
+      <summary>Removed by the check ({answer.removed.length})</summary>
+      <p className="note">These drafted sentences were not shown because the independent check could not confirm them in the quoted text.</p>
+      <ul>{answer.removed.map((r, i) => <li key={i}>{r.text} <span className="note">({removedReason[r.reason] ?? 'not confirmed'})</span></li>)}</ul>
     </details>}
     <p className="note">{cost} · {when(answer.created_at)}</p>
     <div className="library-actions">

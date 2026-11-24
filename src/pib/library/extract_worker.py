@@ -16,7 +16,7 @@ import zipfile
 from typing import Any
 from xml.etree import ElementTree
 
-EXTRACTOR_VERSION = "library-extract-v0.2"
+EXTRACTOR_VERSION = "library-extract-v0.3"
 MAX_DOCUMENT_BYTES = 25 * 1024 * 1024
 MAX_UNZIPPED_BYTES = 200 * 1024 * 1024
 MAX_XML_PART_BYTES = 64 * 1024 * 1024
@@ -367,6 +367,7 @@ def _pdf_lines(page: Any) -> list[tuple[str, float, bool]]:
     page.extract_text(visitor_text=visit)
     if parts:
         finish()
+    lines, tops = _reading_order(lines, tops)
     gaps = sorted(
         a - b
         for a, b in zip(tops, tops[1:], strict=False)
@@ -382,6 +383,48 @@ def _pdf_lines(page: Any) -> list[tuple[str, float, bool]]:
             spaced.append(("", 0.0, False))
         spaced.append(lines[index])
     return spaced
+
+
+def _reading_order(
+    lines: list[tuple[str, float, bool]], tops: list[float | None]
+) -> tuple[list[tuple[str, float, bool]], list[float | None]]:
+    """Put text a PDF draws late but places above everything else back at the top.
+
+    PDFs store text in drawing order, not reading order. A masthead, banner or page
+    header is often drawn after the body although it sits at the top of the page;
+    read in drawing order it lands after the body and its lines become headings for
+    the following pages. The page is split into runs where the text jumps back up
+    the page; a run lying wholly above the page's first run moves before it, top
+    first. Side notes and second columns overlap the first run vertically and keep
+    their place, so ordinary layouts are unchanged.
+    """
+    runs: list[list[int]] = []
+    for index, top in enumerate(tops):
+        previous = tops[index - 1] if index else None
+        if not runs or (top is not None and previous is not None and top > previous + 1):
+            runs.append([index])
+        else:
+            runs[-1].append(index)
+    if len(runs) < 2:
+        return lines, tops
+
+    def known(run: list[int]) -> list[float]:
+        return [t for i in run if (t := tops[i]) is not None]
+
+    first = known(runs[0])
+    if not first:
+        return lines, tops
+    ceiling = max(first)
+    above: list[list[int]] = []
+    rest: list[list[int]] = [runs[0]]
+    for run in runs[1:]:
+        placed = known(run)
+        (above if placed and min(placed) > ceiling + 1 else rest).append(run)
+    if not above:
+        return lines, tops
+    above.sort(key=lambda run: -max(known(run)))
+    order = [i for run in above + rest for i in run]
+    return [lines[i] for i in order], [tops[i] for i in order]
 
 
 def _running_key(text: str) -> str:

@@ -172,3 +172,22 @@ def test_a_citation_points_at_the_part_that_holds_the_quote():
 
 async def _verify(draft, check, passages):
     return verify(draft, check, passages)
+
+
+def test_text_drawn_late_but_placed_at_the_top_is_read_first():
+    # Body drawn first (y 700 down to 500), then a masthead drawn last at the top.
+    body = [(f"Body line {n}", 10.0, False) for n in range(5)]
+    masthead = [("GAZETTE MASTHEAD", 14.0, True), ("Ministry banner", 12.0, False)]
+    lines, tops = w._reading_order(
+        body + masthead, [700.0, 680.0, 660.0, 640.0, 620.0, 790.0, 770.0]
+    )
+    assert [text for text, _, _ in lines][:2] == ["GAZETTE MASTHEAD", "Ministry banner"]
+    assert tops[:2] == [790.0, 770.0] and len(lines) == 7
+
+
+def test_side_notes_and_second_columns_keep_their_drawing_order():
+    lines = [(f"Line {n}", 10.0, False) for n in range(6)]
+    # A side note (back up to 680) and a second column (back up to 700) overlap the
+    # first run vertically, so nothing moves.
+    tops: list[float | None] = [700.0, 680.0, 660.0, 680.0, 700.0, 660.0]
+    assert w._reading_order(lines, tops) == (lines, tops)

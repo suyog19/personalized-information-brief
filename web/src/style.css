@@ -237,10 +237,12 @@ button.link:hover:not(:disabled) { background: none; color: #163d2c; }
 button.cite:hover:not(:disabled) { background: #c4d6bc; }
 .library-citations { list-style: none; padding: 0; margin: 12px 0; }
 .library-citations li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #d9dfd5; }
-.library-citations li::before, .library-rows li::before, .library-closest li::before, .library-uploads li::before { content: none; }
+.library-citations li::before, .library-rows li::before, .library-closest li::before, .library-uploads li::before, .library-removed li::before { content: none; }
 .library blockquote { margin: 6px 0 0; border-left: 3px solid #879887; padding-left: 12px; font-size: 15px; color: #344d42; white-space: pre-wrap; }
 .library-closest { margin: 12px 0; }
-.library-closest summary { cursor: pointer; font-weight: 600; padding-block: 6px; }
+.library-closest summary, .library-removed summary { cursor: pointer; font-weight: 600; padding-block: 6px; }
+.library-removed { margin: 12px 0; }
+.library-removed ul { margin: 6px 0 0; padding-left: 20px; }
 .library-closest ol { list-style: none; padding: 0; margin: 0; }
 .library-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .library-recent { margin: 24px 0; }

@@ -32,7 +32,8 @@ const answered: LibraryAnswer = {
     { number: 1, deleted: false, document_id: 'doc_' + '1'.repeat(32), title: 'Supplier contract', version: 1, passage: 3, location: 'page 4, Penalties', quote: '2% of the order value per week' },
     { number: 2, deleted: true },
   ],
-  removed_sentences: 1, previous_answer_id: null, scope: { collection_id: COL },
+  removed_sentences: 1, removed: [{ text: 'Penalties double in winter.', reason: 'OVERSTATED' }],
+  previous_answer_id: null, scope: { collection_id: COL },
   cost: { status: 'KNOWN', usd: 0.0234, model_calls: 2 }, created_at: new Date().toISOString(),
   closest: [], searched_documents: 1, processing_documents: 1,
 }
@@ -86,6 +87,9 @@ test('asks within a collection and shows checked sentences, quoted sources and d
   expect(within(article).getByText(/page 4, Penalties/)).toBeVisible()
   expect(within(article).getByText(/Source deleted/)).toBeVisible()
   expect(within(article).getByText(/1 unsupported sentence was removed/)).toBeVisible()
+  await user.click(within(article).getByText('Removed by the check (1)'))
+  expect(within(article).getByText('Penalties double in winter.')).toBeVisible()
+  expect(within(article).getByText('(says more than the sources)')).toBeVisible()
   expect(within(article).getByText(/Not answered from your documents: how penalties are invoiced/)).toBeVisible()
   expect(within(article).getByText(/1 document is still processing and was not searched/)).toBeVisible()
   expect(within(article).getByText(/Cost \$0\.02/)).toBeVisible()

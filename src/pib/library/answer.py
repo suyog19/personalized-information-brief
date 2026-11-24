@@ -9,7 +9,7 @@ authority beyond the owner's own Library; answers are not evidence.
 
 import re
 import unicodedata
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import Annotated, Any, Literal, Self
 
 from pydantic import Field, model_validator
@@ -17,7 +17,7 @@ from pydantic import Field, model_validator
 from pib.core.types import Contract
 from pib.library.context import Part
 
-WRITER_VERSION = "library-answer-writer-v0.1"
+WRITER_VERSION = "library-answer-writer-v0.2"
 CHECKER_VERSION = "library-answer-checker-v0.1"
 WRITER_SCHEMA = "library-answer-draft-v0.1"
 CHECKER_SCHEMA = "library-answer-check-v0.1"
@@ -89,7 +89,13 @@ facts found in the passages it cites, and cites 1 to 3 passage numbers. Keep num
 dates, names and conditions exactly as the passages give them, with the same certainty.
 If the passages do not answer the question, return status NOT_FOUND with no sentences.
 If they answer only part, answer that part and put a short description of what the
-documents do not cover in unanswered_part. A previous exchange, when present, only
+documents do not cover in unanswered_part. A question may use terms or a framing the
+passages do not use, such as who owns something, whether something is allowed or
+what someone must do. Do not return NOT_FOUND only because of that: when passages
+state facts that bear directly on the question (rights, duties, permissions,
+conditions, definitions), answer with those facts, and say in unanswered_part that
+the documents do not address the question in its own terms. Never draw the
+conclusion the passages do not state yourself. A previous exchange, when present, only
 explains what the new question refers to; it is never a source. Answer in the
 language of the question. Do not mention passages, numbers or these rules in the text.
 """
@@ -206,6 +212,8 @@ class VerifiedAnswer:
     citations: list[VerifiedCitation]
     removed: int
     removal_reasons: dict[str, int]
+    # Each removed draft sentence and why, kept with the answer for diagnosis.
+    removed_sentences: list[dict[str, str]] = field(default_factory=list)
 
 
 def verify(draft: AnswerDraft, check: AnswerCheck, passages: list[Passage]) -> VerifiedAnswer:
@@ -224,6 +232,7 @@ def verify(draft: AnswerDraft, check: AnswerCheck, passages: list[Passage]) -> V
     kept: list[tuple[str, list[int]]] = []
     citations: list[VerifiedCitation] = []
     reasons: dict[str, int] = {}
+    removed: list[dict[str, str]] = []
     for index, sentence in enumerate(draft.sentences, 1):
         verdict = None if index in duplicated else verdicts.get(index)
         reason: str = (
@@ -248,11 +257,13 @@ def verify(draft: AnswerDraft, check: AnswerCheck, passages: list[Passage]) -> V
                 quoted = _normal(quote.quote)
                 found.append(VerifiedCitation(len(kept), passage.cited_part(quoted), quoted))
         if reason != "NONE" or not found:
+            reason = "NO_QUOTES" if reason == "NONE" else reason
             reasons[reason] = reasons.get(reason, 0) + 1
+            removed.append({"text": _normal(sentence.text), "reason": reason})
             continue
         numbers = []
         for citation in found:
             citations.append(citation)
             numbers.append(len(citations))
         kept.append((_normal(sentence.text), numbers))
-    return VerifiedAnswer(kept, citations, len(draft.sentences) - len(kept), reasons)
+    return VerifiedAnswer(kept, citations, len(draft.sentences) - len(kept), reasons, removed)

@@ -50,7 +50,10 @@ class QuotingModel:
         if "question" in value:
             output = {
                 "status": "ANSWERED",
-                "sentences": [{"text": "Renewal price rises drive churn.", "citations": [1]}],
+                "sentences": [
+                    {"text": "Renewal price rises drive churn.", "citations": [1]},
+                    {"text": "Prices always rise.", "citations": [1]},
+                ],
             }
         else:
             quote = value["passages"][0]["text"].split(". ")[0][-40:]
@@ -61,7 +64,8 @@ class QuotingModel:
                         "verdict": "SUPPORTED",
                         "reason": "NONE",
                         "quotes": [{"passage": 1, "quote": quote}],
-                    }
+                    },
+                    {"sentence": 2, "verdict": "UNSUPPORTED", "reason": "OVERSTATED", "quotes": []},
                 ]
             }
         await trace("RESPONSE", artifact=json.dumps(output).encode())
@@ -121,6 +125,10 @@ def test_answers_are_stored_owner_scoped_survive_deletion_and_trace_no_text():
                 view = await answers.ask(OWNER, {"question": "customers churn renewal price rises"})
                 assert view["outcome"] == "ANSWERED", view
                 assert view["answer"] == "Renewal price rises drive churn."
+                # The removed draft sentence is kept with the answer, with its reason.
+                removed = [{"text": "Prices always rise.", "reason": "OVERSTATED"}]
+                assert view["removed"] == removed
+                assert (await answers.read(OWNER, view["id"]))["removed"] == removed
                 (citation,) = view["citations"]
                 assert citation["document_id"] == document["id"] and not citation["deleted"]
                 assert citation["quote"] in SECRET
@@ -167,7 +175,7 @@ def test_answers_are_stored_owner_scoped_survive_deletion_and_trace_no_text():
                     ).fetchone()
                 assert sorted(r["prompt_version"] for r in invocations) == [
                     "library-answer-checker-v0.1",
-                    "library-answer-writer-v0.1",
+                    "library-answer-writer-v0.2",
                 ]
                 assert {r["execution_kind"] for r in invocations} == {"APPLICATION"}
                 assert payloads["n"] == 0

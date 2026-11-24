@@ -135,6 +135,8 @@ def answer_view(row: dict[str, Any], citations: list[dict[str, Any]]) -> dict[st
             for n in numbers
         ],
         "removed_sentences": row["removed_sentences"],
+        # What the independent check removed and why (empty for older answers).
+        "removed": [{"text": r["text"], "reason": r["reason"]} for r in row.get("removed") or []],
         "previous_answer_id": row["previous_answer_id"],
         "scope": row["scope"],
         "model": {"provider": row["model_provider"], "model": row["model_id"]},
@@ -297,6 +299,7 @@ class LibraryAnswers:
             "sentences": [],
             "unanswered_part": None,
             "removed_sentences": 0,
+            "removed": [],
             "citations": [],
         }
         usage: list[ModelUsage | None] = []
@@ -328,6 +331,7 @@ class LibraryAnswers:
                     )
                 if verified is not None:
                     record["removed_sentences"] = verified.removed
+                    record["removed"] = verified.removed_sentences
                     removal = verified.removal_reasons
             except _CallFailed as failure:
                 record.update(outcome="FAILED", failure_code=failure.code)

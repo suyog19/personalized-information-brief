@@ -32,6 +32,7 @@ export type LibraryAnswer = {
   unanswered_part: string | null
   citations: Citation[]
   removed_sentences: number
+  removed?: { text: string; reason: string }[]
   previous_answer_id: string | null
   scope: Scope
   cost: { status: 'KNOWN' | 'UNKNOWN' | 'NONE'; usd: number | null; model_calls: number }

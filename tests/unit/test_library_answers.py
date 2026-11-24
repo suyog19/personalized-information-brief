@@ -97,6 +97,12 @@ def test_only_sentences_with_verbatim_support_from_their_own_citations_survive()
     assert [(c.sentence_no, c.passage.number) for c in result.citations] == [(0, 1), (1, 2)]
     assert result.citations[0].quote == "churn when the renewal price rises above ten percent"
     assert result.removed == 4
+    assert result.removed_sentences == [
+        {"text": "Prices rise every January.", "reason": "NOT_IN_PASSAGES"},
+        {"text": "Discounts need approval.", "reason": "QUOTE_NOT_FOUND"},
+        {"text": "Churn follows price rises.", "reason": "QUOTE_NOT_FOUND"},
+        {"text": "The renewal price matters.", "reason": "CHECK_MISSING"},
+    ]
     assert result.removal_reasons == {
         "NOT_IN_PASSAGES": 1,
         "QUOTE_NOT_FOUND": 2,
@@ -339,6 +345,9 @@ def test_answer_is_checked_cited_costed_and_reported_without_content():
     assert view["outcome"] == "ANSWERED" and view["failure_code"] is None
     assert view["answer"] == "Customers leave when renewals rise above ten percent."
     assert view["removed_sentences"] == 1
+    assert view["removed"] == [
+        {"text": "Prices always rise in January.", "reason": "NOT_IN_PASSAGES"}
+    ]
     assert view["unanswered_part"] == "how many customers left"
     (citation,) = view["citations"]
     assert citation["title"] == "Pricing" and citation["location"] == "page 1"
@@ -739,3 +748,14 @@ def test_limit_route_is_admin_only():
             ).status_code == 404
 
     asyncio.run(exercise())
+
+
+def test_writer_answers_from_related_facts_when_the_question_uses_other_terms():
+    """The instruction exists and stays bounded: related facts, no own conclusion."""
+    from pib.library.answer import WRITER_INSTRUCTIONS, WRITER_VERSION
+
+    assert WRITER_VERSION == "library-answer-writer-v0.2"
+    text = " ".join(WRITER_INSTRUCTIONS.split())
+    assert "Do not return NOT_FOUND only because of that" in text
+    assert "Never draw the conclusion the passages do not state yourself." in text
+    assert "Do not use outside knowledge" in text

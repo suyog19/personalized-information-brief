@@ -78,6 +78,9 @@ Results from such runs are written as `*-local.json` and are not committed.
 | Baseline, held back | 23 | 0.83 | 0.96 | 0.96 | 0.96 | 0.89 |
 | Steps 2–3, held back | 23 | 0.74 | 0.91 | 1.00 | 1.00 | 0.84 |
 
+PDF reading-order fix (`library-extract-v0.3`) measured unchanged on all three sets
+(`results/reading-order-*.json`): none of these documents draws text out of order.
+
 Before steps 2–3 the writer received exactly the top 8, so "reaches writer" equals
 top 8 for the baselines. On the held-back set more answers now reach the writer, but
 fewer rank first: the reranker step targets ranking order.
