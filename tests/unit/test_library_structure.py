@@ -5,7 +5,7 @@ import asyncio
 from pib.library import extract_worker as w
 from pib.library.answer import AnswerCheck, AnswerDraft, Passage, verify
 from pib.library.chunking import chunk_document, embedding_text, new_text
-from pib.library.context import widen
+from pib.library.context import opening_keys, opening_sentence, widen
 from pib.library.extraction import ExtractedDocument
 from tests.library_fixtures import make_text_pdf
 
@@ -191,3 +191,88 @@ def test_side_notes_and_second_columns_keep_their_drawing_order():
     # first run vertically, so nothing moves.
     tops: list[float | None] = [700.0, 680.0, 660.0, 680.0, 700.0, 660.0]
     assert w._reading_order(lines, tops) == (lines, tops)
+
+
+def opening(for_passage, chunk_no, body, **locator):
+    return {**row(chunk_no, body, **locator), "for_passage": for_passage}
+
+
+def test_a_clause_from_the_middle_of_a_section_carries_the_section_lead_in():
+    lead = "7. A Controller may process personal data for any of these uses, namely:—"
+    results = [hit(12, "(i) for the purposes of employment.", section="7")]
+    assert opening_keys(results, 8) == [("doc_" + "a" * 32, 1, "7", 12)]
+    openings = [opening(12, 8, lead + " (a) for the stated purpose; " + FILLER, section="7")]
+    neighbours = [row(11, "(h) for disaster relief.", section="7")]
+    (passage,) = widen(results, neighbours, limit=8, openings=openings)
+    assert [p.chunk_no for p in passage["parts"]] == [8, 11, 12]
+    # Only the lead-in is added, and the left-out passages are marked.
+    assert passage["text"] == "\n\n".join(
+        [lead, "[…]", "(h) for disaster relief.", "(i) for the purposes of employment."]
+    )
+
+
+def test_no_lead_in_when_the_passage_or_a_neighbour_already_opens_the_section():
+    lead = "7. A Controller may process personal data for these uses:"
+    results = [hit(9, "(a) for the stated purpose.", section="7")]
+    openings = [opening(9, 8, lead, section="7")]
+    neighbours = [row(8, lead, section="7")]
+    (passage,) = widen(results, neighbours, limit=8, openings=openings)
+    assert [p.chunk_no for p in passage["parts"]] == [8, 9]
+    assert passage["text"].count(lead) == 1
+    assert opening_keys([hit(0, "1. Title.", section="1"), hit(3, "Prose.")], 8) == []
+
+
+def test_section_lead_ins_keep_the_first_sub_section_and_stay_short():
+    body = (
+        "CHAPTER II DUTIES\n\n4. (1) A person may process personal data only lawfully,— "
+        "(a) with consent"
+    )
+    assert opening_sentence(body, {"section": "4"}) == (
+        "4. (1) A person may process personal data only lawfully,—"
+    )
+    long = "5. " + "Every notice shall be clear and plain " * 20 + ". Second sentence."
+    text = opening_sentence(long, {"section": "5"})
+    assert text.startswith("5. Every notice") and text.endswith(" …") and len(text) <= 402
+    short = "6. Every notice shall be plain. " + "It is given in writing. " * 20
+    assert opening_sentence(short, {"section": "6"}) == "6. Every notice shall be plain."
+
+
+def test_a_citation_can_point_at_the_section_lead_in():
+    lead = "7. A Controller may process personal data for these uses:"
+    results = [hit(12, "(i) for the purposes of employment.", section="7")]
+    (context,) = widen(results, [], limit=8, openings=[opening(12, 8, lead, section="7")])
+    passage = Passage(
+        1,
+        context["document_id"],
+        context["title"],
+        context["version"],
+        context["passage"],
+        context["text"],
+        context["locator"],
+        context["parts"],
+    )
+    draft = AnswerDraft.model_validate(
+        {
+            "status": "ANSWERED",
+            "sentences": [
+                {"text": "A Controller may process data for employment.", "citations": [1]}
+            ],
+        }
+    )
+    check = AnswerCheck.model_validate(
+        {
+            "verdicts": [
+                {
+                    "sentence": 1,
+                    "verdict": "SUPPORTED",
+                    "reason": "NONE",
+                    "quotes": [
+                        {"passage": 1, "quote": "A Controller may process personal data"},
+                        {"passage": 1, "quote": "for the purposes of employment"},
+                    ],
+                }
+            ]
+        }
+    )
+    citations = asyncio.run(_verify(draft, check, [passage])).citations
+    assert [c.passage.chunk_no for c in citations] == [8, 12]

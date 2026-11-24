@@ -97,11 +97,16 @@ def test_only_sentences_with_verbatim_support_from_their_own_citations_survive()
     assert [(c.sentence_no, c.passage.number) for c in result.citations] == [(0, 1), (1, 2)]
     assert result.citations[0].quote == "churn when the renewal price rises above ten percent"
     assert result.removed == 4
-    assert result.removed_sentences == [
-        {"text": "Prices rise every January.", "reason": "NOT_IN_PASSAGES"},
-        {"text": "Discounts need approval.", "reason": "QUOTE_NOT_FOUND"},
-        {"text": "Churn follows price rises.", "reason": "QUOTE_NOT_FOUND"},
-        {"text": "The renewal price matters.", "reason": "CHECK_MISSING"},
+    assert [(r["text"], r["reason"]) for r in result.removed_sentences] == [
+        ("Prices rise every January.", "NOT_IN_PASSAGES"),
+        ("Discounts need approval.", "QUOTE_NOT_FOUND"),
+        ("Churn follows price rises.", "QUOTE_NOT_FOUND"),
+        ("The renewal price matters.", "CHECK_MISSING"),
+    ]
+    # Each removed sentence names the stored passages it cited.
+    first = passages[0]
+    assert result.removed_sentences[0]["cited"] == [
+        {"document_id": first.document_id, "version": first.version, "passages": [first.chunk_no]}
     ]
     assert result.removal_reasons == {
         "NOT_IN_PASSAGES": 1,

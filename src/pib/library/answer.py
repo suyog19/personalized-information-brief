@@ -213,7 +213,7 @@ class VerifiedAnswer:
     removed: int
     removal_reasons: dict[str, int]
     # Each removed draft sentence and why, kept with the answer for diagnosis.
-    removed_sentences: list[dict[str, str]] = field(default_factory=list)
+    removed_sentences: list[dict[str, Any]] = field(default_factory=list)
 
 
 def verify(draft: AnswerDraft, check: AnswerCheck, passages: list[Passage]) -> VerifiedAnswer:
@@ -232,7 +232,7 @@ def verify(draft: AnswerDraft, check: AnswerCheck, passages: list[Passage]) -> V
     kept: list[tuple[str, list[int]]] = []
     citations: list[VerifiedCitation] = []
     reasons: dict[str, int] = {}
-    removed: list[dict[str, str]] = []
+    removed: list[dict[str, Any]] = []
     for index, sentence in enumerate(draft.sentences, 1):
         verdict = None if index in duplicated else verdicts.get(index)
         reason: str = (
@@ -259,7 +259,25 @@ def verify(draft: AnswerDraft, check: AnswerCheck, passages: list[Passage]) -> V
         if reason != "NONE" or not found:
             reason = "NO_QUOTES" if reason == "NONE" else reason
             reasons[reason] = reasons.get(reason, 0) + 1
-            removed.append({"text": _normal(sentence.text), "reason": reason})
+            removed.append(
+                {
+                    "text": _normal(sentence.text),
+                    "reason": reason,
+                    # The stored passages it cited, so the removal can be diagnosed.
+                    "cited": [
+                        {
+                            "document_id": by_number[n].document_id,
+                            "version": by_number[n].version,
+                            "passages": sorted(
+                                {by_number[n].chunk_no}
+                                | {part.chunk_no for part in by_number[n].parts}
+                            ),
+                        }
+                        for n in sentence.citations
+                        if n in by_number
+                    ],
+                }
+            )
             continue
         numbers = []
         for citation in found:

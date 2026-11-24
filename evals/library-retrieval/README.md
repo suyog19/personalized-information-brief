@@ -81,6 +81,10 @@ Results from such runs are written as `*-local.json` and are not committed.
 PDF reading-order fix (`library-extract-v0.3`) measured unchanged on all three sets
 (`results/reading-order-*.json`): none of these documents draws text out of order.
 
+Section lead-ins in the writer context (`library-context-v0.2`) also leave retrieval
+unchanged (`results/section-openings-*.json`); writer context grows by about 200
+characters on the set with the real statute.
+
 Before steps 2–3 the writer received exactly the top 8, so "reaches writer" equals
 top 8 for the baselines. On the held-back set more answers now reach the writer, but
 fewer rank first: the reranker step targets ranking order.

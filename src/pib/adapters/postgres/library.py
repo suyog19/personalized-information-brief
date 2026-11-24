@@ -631,6 +631,42 @@ class PostgresLibrary:
             ).fetchall()
         return [dict(r) for r in rows]
 
+    async def section_openings(
+        self, principal: Principal, keys: list[tuple[str, int, str, int]]
+    ) -> list[dict[str, Any]]:
+        """For (document, version, section, passage) keys: the first passage of the
+        uninterrupted run of that section number that ends at the given passage.
+        Each row carries `for_passage`, the passage it opens."""
+        if not keys:
+            return []
+        tenant, owner = _scope(principal)
+        async with self.database.transaction() as cx:
+            rows = await (
+                await cx.execute(
+                    "SELECT k.chunk_no AS for_passage, o.document_id, o.version, o.chunk_no, "
+                    "o.body, o.locator FROM unnest(%s::text[], %s::int[], %s::text[], "
+                    "%s::int[]) AS k(document_id, version, section, chunk_no) "
+                    "CROSS JOIN LATERAL (SELECT c.document_id, c.version, c.chunk_no, c.body, "
+                    "c.locator FROM pii.library_chunks c WHERE c.tenant_scope=%s AND "
+                    "c.owner_scope=%s AND c.document_id=k.document_id AND c.version=k.version "
+                    "AND c.chunk_no<k.chunk_no AND c.locator->>'section'=k.section AND "
+                    "c.chunk_no > COALESCE((SELECT max(b.chunk_no) FROM pii.library_chunks b "
+                    "WHERE b.tenant_scope=c.tenant_scope AND b.owner_scope=c.owner_scope AND "
+                    "b.document_id=k.document_id AND b.version=k.version AND "
+                    "b.chunk_no<k.chunk_no AND b.locator->>'section' IS DISTINCT FROM "
+                    "k.section), -1) ORDER BY c.chunk_no LIMIT 1) o",
+                    (
+                        [k[0] for k in keys],
+                        [k[1] for k in keys],
+                        [k[2] for k in keys],
+                        [k[3] for k in keys],
+                        tenant,
+                        owner,
+                    ),
+                )
+            ).fetchall()
+        return [dict(r) for r in rows]
+
     # ---- answers -----------------------------------------------------------
     async def save_answer(self, principal: Principal, record: dict[str, Any]) -> None:
         """Store an answer and its verified citations atomically.

@@ -76,6 +76,10 @@ class LibraryRepository(Protocol):
         self, principal: Principal, keys: list[tuple[str, int, int]]
     ) -> list[dict[str, Any]]: ...
 
+    async def section_openings(
+        self, principal: Principal, keys: list[tuple[str, int, str, int]]
+    ) -> list[dict[str, Any]]: ...
+
     async def save_answer(self, principal: Principal, record: dict[str, Any]) -> None: ...
 
     async def answer(

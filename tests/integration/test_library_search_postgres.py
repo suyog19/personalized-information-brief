@@ -216,6 +216,18 @@ def test_rare_words_and_word_families_rank_and_neighbours_widen_the_writer_conte
                 keys = [(top["document_id"], top["version"], top["passage"])]
                 assert len(await repository.passages(OWNER, keys)) == 1
                 assert await repository.passages(OTHER, keys) == []
+
+                # A section's opening is the first passage of its uninterrupted run.
+                opening = [(top["document_id"], top["version"], "4", top["passage"])]
+                (first,) = await repository.section_openings(OWNER, opening)
+                assert (first["chunk_no"], first["for_passage"]) == (
+                    top["passage"] - 1,
+                    top["passage"],
+                )
+                assert first["body"].startswith("4. (1) A controller may process")
+                wrong = [(top["document_id"], top["version"], "5", top["passage"])]
+                assert await repository.section_openings(OWNER, wrong) == []
+                assert await repository.section_openings(OTHER, opening) == []
             finally:
                 await admin.execute(
                     SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(Identifier(name))
