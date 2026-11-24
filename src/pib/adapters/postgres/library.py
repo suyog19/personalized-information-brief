@@ -668,7 +668,8 @@ class PostgresLibrary:
             return list(
                 await (
                     await cx.execute(
-                        "SELECT answer_id, question, outcome, created_at FROM pii.library_answers "
+                        "SELECT answer_id, question, outcome, scope, created_at "
+                        "FROM pii.library_answers "
                         "WHERE tenant_scope=%s AND owner_scope=%s "
                         "ORDER BY created_at DESC, answer_id LIMIT %s",
                         (*_scope(principal), limit),

@@ -186,6 +186,7 @@ class LibraryAnswers:
                     "id": r["answer_id"],
                     "question": r["question"],
                     "outcome": r["outcome"],
+                    "scope": r.get("scope") or {},
                     "created_at": _time(r["created_at"]),
                 }
                 for r in await self.repository.answers(principal)

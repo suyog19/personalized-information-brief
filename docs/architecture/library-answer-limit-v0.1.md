@@ -41,7 +41,7 @@ Usage is counted per installation, not per user, because the money being protect
 ## Raising or lowering the limit
 
 - **Who:** Admin users only (in the Academic Demo the demo identity is Admin).
-- **How:** `GET /api/v1/admin/library-limit` returns the limit, current use, open reservations, unknown charges, the shared ledger's totals (when readable), the version and the last 20 changes. `PATCH /api/v1/admin/library-limit` with `{"max_calls", "max_usd", "expected_version"}` changes it, refusing a stale version (the existing optimistic-concurrency pattern used by other Admin settings). The Library screen (step 5) will show a simple control for this.
+- **How:** `GET /api/v1/admin/library-limit` returns the limit, current use, open reservations, unknown charges, the shared ledger's totals (when readable), the version and the last 20 changes. `PATCH /api/v1/admin/library-limit` with `{"max_calls", "max_usd", "expected_version"}` changes it, refusing a stale version (the existing optimistic-concurrency pattern used by other Admin settings). The My documents screen (step 5) shows this as a **Change limit** form for Admins.
 - **Rules:**
   - The limit can never be set above the shared ledger's own ceilings.
   - Lowering it below current use is allowed; new answers then stop until it is raised. A limit change is a stale-version conflict (`CONFLICT`) if someone else changed it first, and `LIBRARY_LIMIT_ABOVE_WALLET` if it exceeds the shared ledger.

@@ -3,6 +3,7 @@ import { Admin } from './Admin'
 import { Monitoring } from './Monitoring'
 import { Consent } from './Consent'
 import { Knowledge } from './Knowledge'
+import { Library } from './Library'
 import { ResearchWorkbench } from './ResearchWorkbench'
 import { ResearchResult } from './ResearchResult'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -68,6 +69,9 @@ export function App() {
   const historyIndex = useRef(typeof history.state?.pibIndex === 'number' ? history.state.pibIndex : 0)
   const restoringHistory = useRef(false)
   const [knowledgeOpen, setKnowledgeOpen] = useState(location.pathname === '/knowledge')
+  const [libraryOpen, setLibraryOpen] = useState(location.pathname === '/documents')
+  const [libraryAllowed, setLibraryAllowed] = useState(false)
+  const sideOpen = knowledgeOpen || libraryOpen
   const [consentReload, setConsentReload] = useState(0)
   const [login, setLogin] = useState(false)
   const [email, setEmail] = useState('')
@@ -106,7 +110,7 @@ export function App() {
     if (!canLeaveAdmin()) return
     if (replace) { history.replaceState({ pibIndex: historyIndex.current }, '', url); currentUrl.current = url }
     else pushUrl(url)
-    setAdminPath(url); setAdminOpen(true); setKnowledgeOpen(false); setResource(undefined)
+    setAdminPath(url); setAdminOpen(true); setKnowledgeOpen(false); setLibraryOpen(false); setResource(undefined)
   }
   function navigate(id?: string) {
     if (!canLeaveAdmin()) return
@@ -114,6 +118,7 @@ export function App() {
     setBriefsAvailableFor(null)
     setWorkbenchOpen(false)
     setKnowledgeOpen(false)
+    setLibraryOpen(false)
     setAdminOpen(false)
     setEditing(false); setRemoving(false); setMissing(false)
     pushUrl(id ? `/following/${id}` : '/')
@@ -150,7 +155,7 @@ export function App() {
       if (typeof nextIndex === 'number') historyIndex.current = nextIndex
       currentUrl.current = location.pathname + location.search
       setAdminPath(currentUrl.current)
-      generation.current++; setBusy(false); setTracking(null); setError(''); setChange(''); changePending.current = false; setEditing(false); setRemoving(false); setMissing(false); setResource(pathId()); setWorkbenchOpen(location.pathname.endsWith('/research')); setKnowledgeOpen(location.pathname === '/knowledge'); setAdminOpen(location.pathname.startsWith('/admin/'))
+      generation.current++; setBusy(false); setTracking(null); setError(''); setChange(''); changePending.current = false; setEditing(false); setRemoving(false); setMissing(false); setResource(pathId()); setWorkbenchOpen(location.pathname.endsWith('/research')); setKnowledgeOpen(location.pathname === '/knowledge'); setLibraryOpen(location.pathname === '/documents'); setAdminOpen(location.pathname.startsWith('/admin/'))
     }
     addEventListener('popstate', back)
     return () => removeEventListener('popstate', back)
@@ -159,10 +164,11 @@ export function App() {
     setWorkbenchAllowed(false)
     setAdminAllowed(false)
     setTraceAllowed(false)
+    setLibraryAllowed(false)
     if (!session) return
     const controller = new AbortController()
-    void request<{ research_workbench: boolean; provider_administration?: boolean; llm_execution_trace?: boolean }>('/api/v1/capabilities', session.accessToken, undefined, controller.signal)
-      .then(value => { if (!controller.signal.aborted) { setWorkbenchAllowed(value.research_workbench === true); setAdminAllowed(value.provider_administration === true); setTraceAllowed(value.llm_execution_trace === true) } })
+    void request<{ research_workbench: boolean; provider_administration?: boolean; llm_execution_trace?: boolean; library?: boolean }>('/api/v1/capabilities', session.accessToken, undefined, controller.signal)
+      .then(value => { if (!controller.signal.aborted) { setWorkbenchAllowed(value.research_workbench === true); setAdminAllowed(value.provider_administration === true); setTraceAllowed(value.llm_execution_trace === true); setLibraryAllowed(value.library === true) } })
       .catch(() => { /* Optional diagnostics stays hidden if policy is unavailable. */ })
     return () => controller.abort()
   }, [session])
@@ -196,16 +202,16 @@ export function App() {
     } else setError(friendlyError)
   }
   useEffect(() => {
-    if (!session || resource || knowledgeOpen || adminOpen) return
+    if (!session || resource || sideOpen || adminOpen) return
     const controller = new AbortController()
     setItems(null)
     void request<{ items: Tracking[] }>('/api/v1/tracking', session.accessToken, undefined, controller.signal)
       .then(value => { if (!controller.signal.aborted) setItems(value.items) })
       .catch(cause => { if (!controller.signal.aborted) handleError(cause) })
     return () => controller.abort()
-  }, [session, resource, reload, knowledgeOpen, adminOpen])
+  }, [session, resource, reload, sideOpen, adminOpen])
   useEffect(() => {
-    if (!session || knowledgeOpen || adminOpen || !resource || tracking?.state === 'needs_input' || tracking?.state === 'saved' || tracking?.state === 'error') return
+    if (!session || sideOpen || adminOpen || !resource || tracking?.state === 'needs_input' || tracking?.state === 'saved' || tracking?.state === 'error') return
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout>
     let stopped = false
@@ -219,7 +225,7 @@ export function App() {
     }
     void poll()
     return () => { stopped = true; controller.abort(); clearTimeout(timer) }
-  }, [session, resource, tracking?.state, reload, knowledgeOpen, adminOpen])
+  }, [session, resource, tracking?.state, reload, sideOpen, adminOpen])
 
   async function signIn(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError('')
@@ -317,11 +323,15 @@ export function App() {
   function refresh() { generation.current++; setTracking(null); setEditing(false); setRemoving(false); setMissing(false); setError(''); setReload(value => value + 1) }
   function another() { generation.current++; setBusy(false); setTracking(null); setMessage(''); setError(''); navigate() }
 
-  return <div className={`shell${session && adminOpen ? ' admin-shell' : ''}`}>
+  return <div className={`shell${session && adminOpen ? ' admin-shell' : session && libraryOpen ? ' library-shell' : ''}`}>
     <header><a href="/" onClick={event => { event.preventDefault(); another() }} className="brand">Things I follow<span aria-hidden="true"> ·</span></a>
-      {session && <nav aria-label="Account"><button className="quiet" disabled={busy} onClick={() => {
+      {session && <nav aria-label="Account">{libraryAllowed && <button className="quiet" disabled={busy} aria-current={libraryOpen && !adminOpen ? 'page' : undefined} onClick={() => {
         if (!canLeaveAdmin()) return
-        generation.current++; setTracking(null); setResource(undefined); setError(''); setKnowledgeOpen(true); setAdminOpen(false)
+        generation.current++; setTracking(null); setResource(undefined); setError(''); setLibraryOpen(true); setKnowledgeOpen(false); setAdminOpen(false)
+        pushUrl('/documents')
+      }}>My documents</button>}<button className="quiet" disabled={busy} onClick={() => {
+        if (!canLeaveAdmin()) return
+        generation.current++; setTracking(null); setResource(undefined); setError(''); setKnowledgeOpen(true); setLibraryOpen(false); setAdminOpen(false)
         pushUrl('/knowledge')
       }}>What I know about you</button>{adminAllowed && <button className="quiet" disabled={busy} onClick={() => {
         navigateAdmin('/admin/providers')
@@ -374,9 +384,11 @@ export function App() {
       {session && !adminOpen && <Consent key={`consent-${sessionViewKey}`} token={session.accessToken} reload={consentReload}
         onChanged={() => setConsentReload(value => value + 1)}
         onExpired={() => handleError(new ApiError(401))} />}
+      {session && !adminOpen && libraryOpen && <Library key={`library-${sessionViewKey}`} token={session.accessToken} admin={adminAllowed} simulated={simulatedProviders}
+        onExpired={() => handleError(new ApiError(401))} />}
       {session && !adminOpen && knowledgeOpen && <Knowledge key={`knowledge-${sessionViewKey}`} token={session.accessToken}
         onExpired={() => handleError(new ApiError(401))} controlsRevision={consentReload} onControlsChanged={() => setConsentReload(value => value + 1)} />}
-      {session && !adminOpen && !knowledgeOpen && !resource && <section>
+      {session && !adminOpen && !sideOpen && !resource && <section>
         <p className="eyebrow">Make room for what matters</p>
         <h1 tabIndex={-1}>What would you like to follow?</h1>
         <form onSubmit={event => void create(event)}>
@@ -398,19 +410,19 @@ export function App() {
               {item.frequency_label && <small>{item.frequency_label}</small>}</span><span aria-hidden="true">›</span></a>)}</div>}
         </section>
       </section>}
-      {session && !adminOpen && !knowledgeOpen && resource && !workbenchOpen && <button className="quiet" disabled={busy} onClick={another}>‹ Back</button>}
-      {session && !adminOpen && !knowledgeOpen && resource && missing && <section><h1 tabIndex={-1}>Item unavailable</h1><p>Return to the things you follow to choose another item.</p></section>}
-      {session && !adminOpen && !knowledgeOpen && resource && !missing && !removing && (!tracking || tracking.state === 'working') && <section role="status">
+      {session && !adminOpen && !sideOpen && resource && !workbenchOpen && <button className="quiet" disabled={busy} onClick={another}>‹ Back</button>}
+      {session && !adminOpen && !sideOpen && resource && missing && <section><h1 tabIndex={-1}>Item unavailable</h1><p>Return to the things you follow to choose another item.</p></section>}
+      {session && !adminOpen && !sideOpen && resource && !missing && !removing && (!tracking || tracking.state === 'working') && <section role="status">
         <div className="pulse" aria-hidden="true" /><h1 tabIndex={-1}>Working on it…</h1><p>You can leave this page open. It will update when ready.</p>
       </section>}
-      {session && !adminOpen && !knowledgeOpen && !missing && !removing && !editing && tracking && tracking.state !== 'saved' && <FormationDraft value={tracking} />}
-      {session && !adminOpen && !knowledgeOpen && !missing && !removing && tracking?.state === 'needs_input' && tracking.question && <Clarification key={tracking.question.id}
+      {session && !adminOpen && !sideOpen && !missing && !removing && !editing && tracking && tracking.state !== 'saved' && <FormationDraft value={tracking} />}
+      {session && !adminOpen && !sideOpen && !missing && !removing && tracking?.state === 'needs_input' && tracking.question && <Clarification key={tracking.question.id}
         question={tracking.question} busy={busy} onAnswer={value => void answer(value)} />}
-      {session && !adminOpen && !knowledgeOpen && !missing && tracking?.state === 'saved' && !editing && !removing && workbenchOpen && <ResearchWorkbench
+      {session && !adminOpen && !sideOpen && !missing && tracking?.state === 'saved' && !editing && !removing && workbenchOpen && <ResearchWorkbench
         key={`${sessionViewKey}-${tracking.id}-${tracking.etag}`} token={session.accessToken} id={tracking.id} etag={tracking.etag}
         traceAdmin={traceAllowed}
         onExpired={() => handleError(new ApiError(401))} onBack={() => navigate(tracking.id)} />}
-      {session && !adminOpen && !knowledgeOpen && !missing && tracking?.state === 'saved' && !editing && !removing && !workbenchOpen && <section>
+      {session && !adminOpen && !sideOpen && !missing && tracking?.state === 'saved' && !editing && !removing && !workbenchOpen && <section>
         <p className="eyebrow">Captured for you</p><h1 tabIndex={-1}>Saved.</h1><p>I’ve captured what you’d like to follow.</p>
         {tracking.id === resource && briefsAvailableFor === researchViewKey &&
           <p><a className="read-brief" href="#brief-inbox" onClick={readBrief}>Read published brief</a></p>}
@@ -433,7 +445,7 @@ export function App() {
           setWorkbenchOpen(true); pushUrl(`/following/${tracking.id}/research`)
         }}>View research details</button>}
       </section>}
-      {session && !adminOpen && !knowledgeOpen && !missing && editing && <section>
+      {session && !adminOpen && !sideOpen && !missing && editing && <section>
         <h1 tabIndex={-1}>What would you like to change?</h1>
         <p className="current-description">{tracking?.description}</p>
         <form onSubmit={event => void saveChange(event)}>
@@ -442,18 +454,18 @@ export function App() {
           <button disabled={busy || !change.trim()}>{busy ? 'Working on it…' : 'Save changes'}</button>
         </form><button className="quiet" disabled={busy} onClick={() => setEditing(false)}>Cancel</button>
       </section>}
-      {session && !adminOpen && !knowledgeOpen && !missing && removing && <section>
+      {session && !adminOpen && !sideOpen && !missing && removing && <section>
         <h1 tabIndex={-1}>Remove this?</h1>{tracking?.title && <h2>{tracking.title}</h2>}<p>It will no longer appear in your list.</p>
         <div className="confirmation"><button className="quiet" disabled={busy} onClick={() => setRemoving(false)}>Keep it</button>
           <button disabled={busy} onClick={() => void remove()}>{busy ? 'Removing…' : 'Remove'}</button></div>
       </section>}
-      {session && !adminOpen && !knowledgeOpen && !missing && !removing && tracking?.state === 'error' && !editing && <section>
+      {session && !adminOpen && !sideOpen && !missing && !removing && tracking?.state === 'error' && !editing && <section>
         <h1 tabIndex={-1}>We couldn’t save this.</h1><p>This request has not been saved. Research cannot start yet.</p>
         <button disabled={busy} onClick={refresh}>Refresh request</button>
         {canRecover(tracking, 'edit_request') && <button disabled={busy} onClick={() => { setChange(value => value || retainedText(tracking)); setEditing(true); setError('') }}>Edit retained request</button>}
         {canRecover(tracking, 'reauthenticate') && <button disabled={busy} onClick={() => void signOut(true)}>Sign in again</button>}
       </section>}
-      {session && !adminOpen && !knowledgeOpen && resource && !missing && tracking && !editing && !removing && !workbenchOpen && <div className="remove-action">
+      {session && !adminOpen && !sideOpen && resource && !missing && tracking && !editing && !removing && !workbenchOpen && <div className="remove-action">
         <button className="quiet" disabled={busy} onClick={() => setRemoving(true)}>Remove</button>
       </div>}
     </main><footer>A little clarity about what you want to know.</footer>

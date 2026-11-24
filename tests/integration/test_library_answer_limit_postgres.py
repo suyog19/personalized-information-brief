@@ -13,6 +13,7 @@ from psycopg.sql import SQL, Identifier
 
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.library import PostgresLibrary
+from pib.bootstrap.demo_setup import require_empty
 from pib.bootstrap.local_dev import migrate_database
 from pib.core.errors import PortError
 from pib.identity.models import Principal
@@ -41,6 +42,8 @@ def test_limit_defaults_concurrency_settlement_and_history():
                 await migrate_database(owner_db, migrations_directory=Path("migrations"))
                 repository = PostgresLibrary(Database(make_conninfo(dsn, user="pii_app")))
 
+                # The seeded default never blocks a fresh Academic Demo install.
+                await require_empty(owner_db)
                 fresh = await repository.answer_limit()
                 assert fresh["limit"]["max_calls"] == 200
                 assert fresh["limit"]["max_usd"] == Decimal(10)
@@ -48,6 +51,9 @@ def test_limit_defaults_concurrency_settlement_and_history():
 
                 # Eight answers race for room for three (6 of 6 calls): never more.
                 await repository.set_answer_limit(ADMIN, 6, Decimal(10), 1)
+                # A changed limit is retained state, never adopted as a fresh demo.
+                with pytest.raises(ValueError):
+                    await require_empty(owner_db)
                 results = await asyncio.gather(
                     *(repository.admit_answer(answer_id(), 2, Decimal("0.18")) for _ in range(8))
                 )

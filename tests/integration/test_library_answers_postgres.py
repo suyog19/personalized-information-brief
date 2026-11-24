@@ -184,6 +184,8 @@ def test_answers_are_stored_owner_scoped_survive_deletion_and_trace_no_text():
                 # Deleting an answer removes it from history.
                 await answers.delete(OWNER, view["id"])
                 assert [a["id"] for a in (await answers.history(OWNER))["answers"]] == [empty["id"]]
+                # History carries each question's scope for the recent-questions list.
+                assert (await answers.history(OWNER))["answers"][0]["scope"] == {}
                 recorded = repr([e.model_dump() for e in telemetry.events])
                 assert "churn" not in recorded.lower()
             finally:

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from './App'
 import { finalBriefFixture } from './brief-fixtures'
@@ -28,6 +28,7 @@ let failEdit = false
 let researchResponse: Promise<Response> | undefined
 let publishedAvailability: boolean | undefined
 let calls: { path: string; body?: Record<string, unknown>; headers: Record<string, string> }[]
+let libraryCapability = false
 
 beforeEach(() => {
   history.replaceState(null, '', '/')
@@ -38,6 +39,7 @@ beforeEach(() => {
   listed = false; removed = false; editClarifies = false
   failEdit = false
   researchResponse = undefined; publishedAvailability = undefined
+  libraryCapability = false
   vi.stubGlobal('fetch', vi.fn(async (path: string, init: RequestInit) => {
     const body = init.body ? JSON.parse(init.body as string) : undefined
     calls.push({ path, body, headers: init.headers as Record<string, string> })
@@ -48,6 +50,9 @@ beforeEach(() => {
       value = { available: false, run: { ...researchFixture, final_brief_status: 'PUBLISHED' }, briefs_available: publishedAvailability }
     }
     if (path.endsWith('/briefs')) value = { briefs: [finalBriefFixture], next_cursor: null }
+    if (path === '/api/v1/capabilities') value = { research_workbench: false, ...(libraryCapability ? { library: true } : {}) }
+    if (path === '/api/v1/library') value = { usage: { bytes: 0, byte_limit: 524288000, documents: 0, document_limit: 1000, file_byte_limit: 26214400 }, documents: [], collections: [] }
+    if (path === '/api/v1/library/answers') value = { answers: [] }
     if (path.endsWith(finalBriefFixture.brief_id)) value = finalBriefFixture
     if (path.endsWith('/conversations')) value = { threads: [], execution_available: false }
     if (path === '/auth/otp/request') { status = 202; currentEmail = body.emailId }
@@ -246,6 +251,27 @@ describe('local product journey', () => {
       expect(errors.mock.calls.flat().join(' ')).not.toContain('test-only-token')
       expect(errors.mock.calls).toHaveLength(0)
     } finally { errors.mockRestore() }
+  })
+  it('offers My documents only when the library is available and moves between pages', async () => {
+    render(<App />); let user = await login()
+    expect(screen.queryByRole('button', { name: 'My documents' })).toBeNull()
+    cleanup(); history.replaceState(null, '', '/')
+    libraryCapability = true
+    render(<App />); user = await login()
+    await user.click(await screen.findByRole('button', { name: 'My documents' }))
+    expect(await screen.findByRole('heading', { name: 'My documents' })).toHaveFocus()
+    expect(location.pathname).toBe('/documents')
+    expect(screen.getByRole('button', { name: 'My documents' })).toHaveAttribute('aria-current', 'page')
+    expect(await screen.findByText(/Upload your first document/)).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'What would you like to follow?' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'What I know about you' }))
+    await screen.findByRole('heading', { name: 'What I know about you' })
+    expect(screen.queryByRole('heading', { name: 'My documents' })).toBeNull()
+    await act(async () => { history.back() })
+    expect(await screen.findByRole('heading', { name: 'My documents' })).toBeVisible()
+    await user.click(screen.getByRole('link', { name: /Things I follow/ }))
+    expect(await screen.findByRole('heading', { name: 'What would you like to follow?' })).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'My documents' })).toBeNull()
   })
   it('renders presentation details and uncertainties without synthesizing saved copy', async () => {
     listed = true

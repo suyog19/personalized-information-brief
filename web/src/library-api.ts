@@ -1,0 +1,153 @@
+// Ask My Knowledge (Library) client. Errors keep the server's safe code and message.
+
+export type IngestionStatus = 'PENDING' | 'PROCESSING' | 'READY' | 'FAILED'
+export type LibraryDocument = {
+  id: string; title: string; searchable: boolean; collections: string[]
+  created_at: string; updated_at: string
+  latest: {
+    version: number; filename: string; media_type: string; byte_size: number
+    status: IngestionStatus; failure_code: string | null
+    pages_or_slides: number | null; passages: number | null
+    uploaded_at: string; processed_at: string | null
+  }
+}
+export type LibraryCollection = { id: string; name: string; documents: number }
+export type AnswerUsage = { max_calls: number; max_usd: number; used_calls: number; used_usd: number; approximate_questions_left: number }
+export type LibraryOverview = {
+  usage: { bytes: number; byte_limit: number; documents: number; document_limit: number; file_byte_limit: number }
+  documents: LibraryDocument[]
+  collections: LibraryCollection[]
+  answers?: AnswerUsage
+}
+export type Scope = { collection_id?: string; document_ids?: string[] }
+export type Citation =
+  | { number: number; deleted: false; document_id: string; title: string; version: number; passage: number; location: string | null; quote: string }
+  | { number: number; deleted: true }
+export type Passage = { document_id: string; title: string; version: number; passage: number; text: string; locator: Record<string, unknown> }
+export type LibraryAnswer = {
+  id: string; question: string
+  outcome: 'ANSWERED' | 'NOT_FOUND' | 'FAILED'
+  failure_code: string | null
+  sentences: { text: string; citations: number[] }[]
+  unanswered_part: string | null
+  citations: Citation[]
+  removed_sentences: number
+  previous_answer_id: string | null
+  scope: Scope
+  cost: { status: 'KNOWN' | 'UNKNOWN' | 'NONE'; usd: number | null; model_calls: number }
+  created_at: string
+  closest?: Passage[]
+  searched_documents?: number
+  processing_documents?: number
+}
+export type AnswerSummary = { id: string; question: string; outcome: LibraryAnswer['outcome']; scope?: Scope; created_at: string }
+export type AnswerLimit = {
+  max_calls: number; max_usd: number; version: number; updated_at: string | null; updated_by: string | null
+  used_calls: number; used_usd: number; approximate_questions_left: number
+  open_reservations: number; unknown_charges: number
+  shared_wallet: { max_calls: number; max_usd: number; used_calls: number; used_or_held_usd: number } | null
+  history: { changed_at: string; changed_by: string; old_max_calls: number; new_max_calls: number; old_max_usd: number; new_max_usd: number }[]
+  note: string
+}
+
+export class LibraryError extends Error {
+  constructor(public status: number, public code: string, message: string) { super(message) }
+}
+
+const FALLBACK = 'Something went wrong. Please try again.'
+
+async function call<T>(path: string, token: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
+  const { json, headers, ...rest } = init
+  let response: Response
+  try {
+    response = await fetch(path, {
+      cache: 'no-store', ...rest,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...(json === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...headers,
+      },
+      ...(json === undefined ? {} : { body: JSON.stringify(json) }),
+    })
+  } catch (cause) {
+    if (cause instanceof DOMException && cause.name === 'AbortError') throw cause
+    throw new LibraryError(0, 'NETWORK', 'PIB could not be reached. Check that it is running and try again.')
+  }
+  const value = await response.json().catch(() => null)
+  if (!response.ok) {
+    const error = value?.error
+    throw new LibraryError(response.status, typeof error?.code === 'string' ? error.code : 'UNAVAILABLE',
+      typeof error?.message === 'string' ? error.message : FALLBACK)
+  }
+  return value as T
+}
+
+const enc = (value: string) => encodeURIComponent(value)
+
+export const library = {
+  overview: (token: string, signal?: AbortSignal) => call<LibraryOverview>('/api/v1/library', token, { signal }),
+  upload: (token: string, file: File, collectionId?: string) => call<LibraryDocument>('/api/v1/library/documents', token, {
+    method: 'POST', body: file,
+    headers: { 'Content-Type': 'application/octet-stream', 'X-PIB-Filename': enc(file.name), ...(collectionId ? { 'X-PIB-Collection': collectionId } : {}) },
+  }),
+  replace: (token: string, id: string, file: File) => call<LibraryDocument>(`/api/v1/library/documents/${id}/content`, token, {
+    method: 'PUT', body: file, headers: { 'Content-Type': 'application/octet-stream', 'X-PIB-Filename': enc(file.name) },
+  }),
+  rename: (token: string, id: string, title: string) => call<LibraryDocument>(`/api/v1/library/documents/${id}`, token, { method: 'PATCH', json: { title } }),
+  remove: (token: string, id: string) => call<unknown>(`/api/v1/library/documents/${id}`, token, { method: 'DELETE' }),
+  createCollection: (token: string, name: string) => call<LibraryCollection>('/api/v1/library/collections', token, { method: 'POST', json: { name } }),
+  renameCollection: (token: string, id: string, name: string) => call<LibraryCollection>(`/api/v1/library/collections/${id}`, token, { method: 'PATCH', json: { name } }),
+  removeCollection: (token: string, id: string) => call<unknown>(`/api/v1/library/collections/${id}`, token, { method: 'DELETE' }),
+  setMember: (token: string, collectionId: string, documentId: string, member: boolean) =>
+    call<unknown>(`/api/v1/library/collections/${collectionId}/documents/${documentId}`, token, { method: member ? 'PUT' : 'DELETE' }),
+  ask: (token: string, question: string, scope: Scope, previousAnswerId?: string) => call<LibraryAnswer>('/api/v1/library/answers', token, {
+    method: 'POST', json: { question, ...scope, ...(previousAnswerId ? { previous_answer_id: previousAnswerId } : {}) },
+  }),
+  history: (token: string, signal?: AbortSignal) => call<{ answers: AnswerSummary[] }>('/api/v1/library/answers', token, { signal }),
+  answer: (token: string, id: string) => call<LibraryAnswer>(`/api/v1/library/answers/${id}`, token),
+  removeAnswer: (token: string, id: string) => call<unknown>(`/api/v1/library/answers/${id}`, token, { method: 'DELETE' }),
+  limit: (token: string) => call<AnswerLimit>('/api/v1/admin/library-limit', token),
+  changeLimit: (token: string, max_calls: number, max_usd: number, expected_version: number) =>
+    call<AnswerLimit>('/api/v1/admin/library-limit', token, { method: 'PATCH', json: { max_calls, max_usd, expected_version } }),
+}
+
+export const ACCEPT = '.pdf,.docx,.pptx,.md,.markdown,.txt'
+
+export const failureText: Record<string, string> = {
+  MODEL_UNAVAILABLE: 'AI answers are not available right now. Check the provider and API key in Administration.',
+  ANSWER_BUDGET_EXHAUSTED: 'The shared AI allowance is used up, or an earlier charge is still unresolved, so no AI was called.',
+  ANSWER_TIMEOUT: 'The answer took too long. Try again.',
+  ANSWER_INVALID: 'The AI returned an answer that could not be used. Nothing unchecked is shown.',
+  CHECK_UNAVAILABLE: 'The answer could not be checked against your documents, so it is not shown.',
+  ANSWER_INPUT_LIMIT: 'The question and passages were too long to send. Try a narrower question or one collection.',
+  ANSWER_LIMIT_REACHED: 'Ask My Knowledge has reached its answer limit. An Admin can raise it. No AI was called.',
+  ANSWER_UNPRICED: 'The selected model has no configured price, so answers are turned off.',
+  ANSWER_FAILED: 'The AI provider did not return an answer. Check the provider in Administration, or try again.',
+}
+
+export const documentFailureText: Record<string, string> = {
+  DOCUMENT_UNREADABLE: 'The file could not be read.',
+  DOCUMENT_NO_TEXT: 'No readable text was found. Scanned images are not supported yet.',
+  DOCUMENT_ENCRYPTED: 'The file is password-protected.',
+  DOCUMENT_LIMIT: 'The document is too large to index.',
+  PROCESSING_ATTEMPTS: 'Processing failed several times.',
+}
+
+export function size(bytes: number): string {
+  if (bytes <= 0) return '0 KB'
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(bytes < 10 * 1024 * 1024 ? 1 : 0)} MB`
+}
+
+export function usd(value: number): string {
+  return `$${value.toFixed(2)}`
+}
+
+export function when(iso: string, now = new Date()): string {
+  const date = new Date(iso)
+  const days = Math.floor((new Date(now.toDateString()).getTime() - new Date(date.toDateString()).getTime()) / 86_400_000)
+  if (days <= 0) return 'today'
+  if (days === 1) return 'yesterday'
+  if (days < 7) return `${days} days ago`
+  return date.toLocaleDateString()
+}
