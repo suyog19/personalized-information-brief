@@ -3351,6 +3351,19 @@ class ResearchExecution:
             operations.tool_admission = tool_sequence_admission
             operations.tool_claimed = sequence.claim_tool
 
+        res_in_price = launch.program.input_token_price_usd
+        res_out_price = launch.program.output_token_price_usd
+        active_provider = record.snapshot.versions.model_provider
+        if active_provider in {"gemini", "groq", "cerebras", "openrouter"}:
+            from pib.application.model_catalog import STANDARD_TOKEN_PRICES
+
+            cat_rates = STANDARD_TOKEN_PRICES.get(active_provider, {}).get(
+                record.snapshot.versions.model
+            )
+            if cat_rates is not None:
+                res_in_price = min(res_in_price, cat_rates[0])
+                res_out_price = min(res_out_price, cat_rates[1])
+
         model: ModelPort = DurableModelGateway(
             provider=personal_model,
             repository=operations,
@@ -3365,8 +3378,8 @@ class ResearchExecution:
             if correction_feedback is not None or gap_original is not None
             else None,
             funded_sequence_roles=funded_sequence_roles if correction_privacy_active else None,
-            input_token_price_usd=launch.program.input_token_price_usd,
-            output_token_price_usd=launch.program.output_token_price_usd,
+            input_token_price_usd=res_in_price,
+            output_token_price_usd=res_out_price,
         )
         if sequence is not None:
             model = sequence.wrap(model)

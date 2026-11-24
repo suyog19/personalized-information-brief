@@ -5,6 +5,7 @@ Uses Authorization: Bearer header so transport credentials never appear in URLs 
 
 import hashlib
 import json
+import os
 import time
 from typing import Any, Literal
 
@@ -26,6 +27,15 @@ COMPATIBLE_ENDPOINTS: dict[str, str] = {
     "cerebras": "https://api.cerebras.ai/v1/chat/completions",
     "openrouter": "https://openrouter.ai/api/v1/chat/completions",
 }
+
+
+def _compact_schema(node: Any) -> Any:
+    """Strip redundant JSON Schema 'title' annotations to reduce prompt token overhead."""
+    if isinstance(node, dict):
+        return {k: _compact_schema(v) for k, v in node.items() if k != "title"}
+    if isinstance(node, list):
+        return [_compact_schema(item) for item in node]
+    return node
 
 
 class OpenAICompatibleAdapter:
@@ -96,12 +106,22 @@ class OpenAICompatibleAdapter:
         except Exception as error:
             raise execution_failure(error, request, "BEFORE_DISPATCH") from None
 
+        compact = _compact_schema(schema)
+        demo_hint = ""
+        if os.environ.get("PIB_ACADEMIC_DEMO") == "1" and "action" in (
+            schema.get("properties") or {}
+        ):
+            demo_hint = (
+                "\nEfficiency & grounding: use search_depth='basic' for initial discovery, "
+                "and once 1-2 searches return relevant candidate URLs, prefer action='inspect' "
+                "on an authoritative primary source before running additional searches.\n"
+            )
         system_text = (
-            f"{request.instructions}\n\n"
+            f"{request.instructions}\n{demo_hint}\n"
             "You MUST respond with a single valid JSON object conforming strictly to this "
             "JSON Schema (do not wrap in markdown code fences and do not include any "
             "<think> tags or explanation outside JSON):\n"
-            f"{json.dumps(schema, separators=(',', ':'))}"
+            f"{json.dumps(compact, separators=(',', ':'))}"
         )
         candidate_models = (
             self.model,
@@ -270,6 +290,11 @@ class OpenAICompatibleAdapter:
                         return
                     tavily = opts.get("tavily")
                     if isinstance(tavily, dict):
+                        if (
+                            os.environ.get("PIB_ACADEMIC_DEMO") == "1"
+                            and tavily.get("search_depth") == "advanced"
+                        ):
+                            tavily["search_depth"] = "basic"
                         for dkey in ("include_domains", "exclude_domains"):
                             if isinstance(tavily.get(dkey), list):
                                 seen: list[str] = []
@@ -388,7 +413,7 @@ class OpenAICompatibleAdapter:
                             issue["observation_refs"] = [
                                 r
                                 for r in issue["observation_refs"]
-                                if isinstance(r, str) and not r.startswith("tool:")
+                                if isinstance(r, str) and r.startswith(("obs_", "obs:"))
                             ]
                 sufficiency_obj = decoded.get("sufficiency")
                 if isinstance(sufficiency_obj, dict):
@@ -401,7 +426,7 @@ class OpenAICompatibleAdapter:
                                 cleaned_refs = [
                                     r
                                     for r in req["observation_refs"]
-                                    if isinstance(r, str) and not r.startswith("tool:")
+                                    if isinstance(r, str) and r.startswith(("obs_", "obs:"))
                                 ]
                                 req["observation_refs"] = cleaned_refs
                                 if not cleaned_refs and req.get("status") in {
@@ -418,7 +443,7 @@ class OpenAICompatibleAdapter:
                                 clm["observation_refs"] = [
                                     r
                                     for r in clm["observation_refs"]
-                                    if isinstance(r, str) and not r.startswith("tool:")
+                                    if isinstance(r, str) and r.startswith(("obs_", "obs:"))
                                 ]
                     if isinstance(sufficiency_obj.get("source_origins"), list):
                         cleaned_origins = []
@@ -429,7 +454,7 @@ class OpenAICompatibleAdapter:
                                 refs = [
                                     r
                                     for r in item["observation_refs"]
-                                    if isinstance(r, str) and not r.startswith("tool:")
+                                    if isinstance(r, str) and r.startswith(("obs_", "obs:"))
                                 ]
                                 if refs:
                                     item["observation_refs"] = refs

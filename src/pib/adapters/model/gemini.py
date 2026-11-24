@@ -24,6 +24,15 @@ from pib.model.schema import structured_schema
 GEMINI_PRICES = STANDARD_TOKEN_PRICES["gemini"]
 
 
+def _compact_schema(node: Any) -> Any:
+    """Strip redundant JSON Schema 'title' annotations to reduce prompt token overhead."""
+    if isinstance(node, dict):
+        return {k: _compact_schema(v) for k, v in node.items() if k != "title"}
+    if isinstance(node, list):
+        return [_compact_schema(item) for item in node]
+    return node
+
+
 class GeminiModelAdapter:
     def __init__(self, *, api_key: str, model: str, timeout_seconds: int = 120) -> None:
         if not api_key or not supported_model("gemini", model):
@@ -80,11 +89,12 @@ class GeminiModelAdapter:
         except Exception as error:
             raise execution_failure(error, request, "BEFORE_DISPATCH") from None
 
+        compact = _compact_schema(schema)
         system_text = (
             f"{request.instructions}\n\n"
             "You MUST respond with a single valid JSON object conforming strictly to this "
             "JSON Schema (do not wrap in markdown code fences):\n"
-            f"{json.dumps(schema, separators=(',', ':'))}"
+            f"{json.dumps(compact, separators=(',', ':'))}"
         )
         payload: dict[str, Any] = {
             "systemInstruction": {"parts": [{"text": system_text}]},

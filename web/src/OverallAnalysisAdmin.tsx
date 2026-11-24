@@ -219,12 +219,97 @@ export function RunLlmWaterfall({ token, runId, trackingId, onInspect }: {
   </section>
 }
 
+type RunDirectoryRow = {
+  runId: string
+  kind: 'Research' | 'Intent' | 'Learning' | 'System'
+  subject: string
+  trackingRef: string | null
+  lastAt: string
+  calls: number
+  inputTokens: number
+  outputTokens: number
+  latencySum: number
+  latencyCount: number
+  settledUsd: number
+}
+
+function runKind(runId: string): RunDirectoryRow['kind'] {
+  if (runId.startsWith('res_') || runId.startsWith('research-runtime:')) return 'Research'
+  if (runId.startsWith('conversation-learning:')) return 'Learning'
+  if (runId.startsWith('run:')) return 'Intent'
+  return 'System'
+}
+
+function defaultSubject(kind: RunDirectoryRow['kind'], trackingRef: string | null): string {
+  if (trackingRef) return trackingRef
+  if (kind === 'Intent') return 'Intent Formation (Draft)'
+  if (kind === 'Learning') return 'Conversation Learning'
+  if (kind === 'Research') return 'Research Run'
+  return 'System Operation'
+}
+
+function summarizeRuns(events: TraceEvent[]): RunDirectoryRow[] {
+  const map = new Map<string, RunDirectoryRow>()
+  for (const ev of events) {
+    const runId = ev.research_run_ref || ev.runtime_run_ref
+    if (!runId) continue
+    const kind = runKind(runId)
+    let row = map.get(runId)
+    if (!row) {
+      row = {
+        runId,
+        kind,
+        subject: ev.title || defaultSubject(kind, ev.tracking_ref || null),
+        trackingRef: ev.tracking_ref || null,
+        lastAt: ev.event.at || '',
+        calls: 0,
+        inputTokens: 0,
+        outputTokens: 0,
+        latencySum: 0,
+        latencyCount: 0,
+        settledUsd: 0,
+      }
+      map.set(runId, row)
+    }
+    if (ev.title && (!row.subject || row.subject === defaultSubject(kind, row.trackingRef))) {
+      row.subject = ev.title
+    }
+    if (ev.event.at && ev.event.at > row.lastAt) row.lastAt = ev.event.at
+    if (ev.event.event === 'REQUEST') row.calls += 1
+    if (ev.event.event === 'RESPONSE') {
+      const u = ev.event.provider_usage
+      if (u && typeof u.input_tokens === 'number') row.inputTokens += u.input_tokens
+      if (u && typeof u.output_tokens === 'number') row.outputTokens += u.output_tokens
+      if (typeof ev.event.latency_ms === 'number' && Number.isFinite(ev.event.latency_ms)) {
+        row.latencySum += ev.event.latency_ms
+        row.latencyCount += 1
+      }
+    }
+    if (ev.event.event === 'ACCOUNTED' && typeof ev.event.settled_accounting_usd === 'number') {
+      row.settledUsd += ev.event.settled_accounting_usd
+    }
+  }
+  return [...map.values()].sort((a, b) => (b.lastAt > a.lastAt ? 1 : -1))
+}
+
+function pctDelta(before: number, after: number): string {
+  if (!Number.isFinite(before) || before <= 0) return '—'
+  const pct = ((after - before) / before) * 100
+  const sign = pct > 0 ? '+' : ''
+  return `${sign}${pct.toFixed(1)}%`
+}
+
 export function OverallAnalysisAdmin({ token, onExpired, navigate }: {
   token: string; onExpired: () => void; navigate: (url: string) => void
 }) {
   const [runFilter, setRunFilter] = useState('')
   const [trackingFilter, setTrackingFilter] = useState('')
   const [applied, setApplied] = useState<{ run: string; tracking: string }>({ run: '', tracking: '' })
+  const [fromTime, setFromTime] = useState('')
+  const [toTime, setToTime] = useState('')
+  const [researchOnly, setResearchOnly] = useState(true)
+  const [compareA, setCompareA] = useState<string>('')
+  const [compareB, setCompareB] = useState<string>('')
   const [listing, setListing] = useState<TraceListing | null>(null)
   const [events, setEvents] = useState<TraceEvent[]>([])
   const [busy, setBusy] = useState(false)
@@ -235,15 +320,27 @@ export function OverallAnalysisAdmin({ token, onExpired, navigate }: {
     const active = new AbortController()
     controller.current = active
     setBusy(true); setError('')
-    const params = new URLSearchParams()
-    if (applied.run) params.set('run', applied.run)
-    if (applied.tracking) params.set('tracking', applied.tracking)
-    void request<TraceListing>(`${traceRoot}${params.size ? `?${params}` : ''}`, token, undefined, active.signal)
-      .then(val => {
+    async function loadAll() {
+      const base = new URLSearchParams()
+      if (applied.run) base.set('run', applied.run)
+      if (applied.tracking) base.set('tracking', applied.tracking)
+      let all: TraceEvent[] = []
+      let cur = await request<TraceListing>(`${traceRoot}${base.size ? `?${base}` : ''}`, token, undefined, active.signal)
+      if (active.signal.aborted) return
+      all = mergeEvents(all, cur.items)
+      let pages = 1
+      while (cur.next && pages < 12 && !active.signal.aborted) {
+        const nextParams = new URLSearchParams(base)
+        nextParams.set('after', cur.next)
+        cur = await request<TraceListing>(`${traceRoot}?${nextParams}`, token, undefined, active.signal)
         if (active.signal.aborted) return
-        setListing(val)
-        setEvents(mergeEvents([], val.items))
-      })
+        all = mergeEvents(all, cur.items)
+        pages += 1
+      }
+      setListing(cur)
+      setEvents(all)
+    }
+    void loadAll()
       .catch(cause => {
         if (active.signal.aborted) return
         if (cause instanceof ApiError && cause.status === 401) onExpired()
@@ -272,6 +369,36 @@ export function OverallAnalysisAdmin({ token, onExpired, navigate }: {
   }
 
   const m = useMemo(() => (listing ? computeLoadedMetrics(listing, events) : null), [listing, events])
+  const allRunRows = useMemo(() => summarizeRuns(events), [events])
+  const runRows = useMemo(() => {
+    const fromMs = fromTime ? Date.parse(fromTime) : NaN
+    const toMs = toTime ? Date.parse(toTime) : NaN
+    return allRunRows.filter(r => {
+      if (researchOnly && r.kind !== 'Research') return false
+      const atMs = r.lastAt ? Date.parse(r.lastAt) : NaN
+      if (Number.isFinite(fromMs) && (!Number.isFinite(atMs) || atMs < fromMs)) return false
+      if (Number.isFinite(toMs) && (!Number.isFinite(atMs) || atMs > toMs)) return false
+      return true
+    })
+  }, [allRunRows, researchOnly, fromTime, toTime])
+  const rowA = allRunRows.find(r => r.runId === compareA) || null
+  const rowB = allRunRows.find(r => r.runId === compareB) || null
+
+  function setTimePreset(hours: number | null) {
+    if (hours === null) {
+      setFromTime('')
+      setToTime('')
+      return
+    }
+    const now = new Date()
+    const start = new Date(now.getTime() - hours * 3600 * 1000)
+    const fmt = (d: Date) => {
+      const pad = (n: number) => String(n).padStart(2, '0')
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+    }
+    setFromTime(fmt(start))
+    setToTime(fmt(now))
+  }
 
   return <section className="overall-analysis" aria-label="Overall Analysis and Benchmarks">
     <h1>Overall Analysis, Telemetry &amp; Evaluation Benchmarks</h1>
@@ -292,6 +419,84 @@ export function OverallAnalysisAdmin({ token, onExpired, navigate }: {
     {busy && <p role="status">Loading telemetry and trace analytics…</p>}
 
     {listing && m && <>
+      {allRunRows.length > 0 && <section className="need-card" style={{ margin: '12px 0' }} aria-label="Runs and Subjects Directory">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
+          <h2 style={{ margin: 0 }}>Runs &amp; Subjects Directory ({runRows.length} shown · {allRunRows.length} loaded)</h2>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.85rem' }}>
+              <input type="checkbox" checked={researchOnly} onChange={e => setResearchOnly(e.target.checked)} />
+              Research runs only
+            </label>
+            <button type="button" className="quiet" onClick={() => setTimePreset(1)}>Last 1h</button>
+            <button type="button" className="quiet" onClick={() => setTimePreset(6)}>Last 6h</button>
+            <button type="button" className="quiet" onClick={() => setTimePreset(24)}>Last 24h</button>
+            <button type="button" className="quiet" onClick={() => setTimePreset(null)}>All time</button>
+            {listing.next && <button type="button" className="quiet" disabled={busy} onClick={() => void loadMore()}>Load older runs</button>}
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'end', margin: '8px 0 12px' }}>
+          <label style={{ fontSize: '0.85rem' }}>From (local date &amp; time)
+            <input type="datetime-local" value={fromTime} onChange={e => setFromTime(e.target.value)} />
+          </label>
+          <label style={{ fontSize: '0.85rem' }}>To (local date &amp; time)
+            <input type="datetime-local" value={toTime} onChange={e => setToTime(e.target.value)} />
+          </label>
+        </div>
+
+        {rowA && rowB && <div className="metric-grid" style={{ marginBottom: 12, padding: 10, border: '1px solid #cbd5e1', borderRadius: 6 }}>
+          <div><span>Run Comparator (Baseline A → Comparison B)</span><strong><code>{rowA.runId.slice(0, 16)}</code> → <code>{rowB.runId.slice(0, 16)}</code></strong></div>
+          <div><span>Avg Input Tok / Call (Δ)</span><strong>{num(rowA.calls ? Math.round(rowA.inputTokens / rowA.calls) : 0)} → {num(rowB.calls ? Math.round(rowB.inputTokens / rowB.calls) : 0)} ({pctDelta(rowA.calls ? rowA.inputTokens / rowA.calls : 0, rowB.calls ? rowB.inputTokens / rowB.calls : 0)})</strong></div>
+          <div><span>Total Input Tokens (Δ)</span><strong>{num(rowA.inputTokens)} → {num(rowB.inputTokens)} ({pctDelta(rowA.inputTokens, rowB.inputTokens)})</strong></div>
+          <div><span>Avg Latency (Δ)</span><strong>{ms(rowA.latencyCount ? rowA.latencySum / rowA.latencyCount : undefined)} → {ms(rowB.latencyCount ? rowB.latencySum / rowB.latencyCount : undefined)} ({pctDelta(rowA.latencyCount ? rowA.latencySum / rowA.latencyCount : 0, rowB.latencyCount ? rowB.latencySum / rowB.latencyCount : 0)})</strong></div>
+          <div><span>LLM Settled Cost (Δ)</span><strong>{money(rowA.settledUsd)} → {money(rowB.settledUsd)} ({pctDelta(rowA.settledUsd, rowB.settledUsd)})</strong></div>
+          <div><span>Comparator</span><button type="button" className="quiet" onClick={() => { setCompareA(''); setCompareB('') }}>Clear A/B</button></div>
+        </div>}
+
+        {runRows.length === 0 ? <p className="note">No loaded runs match the selected date/time window. Try clearing the time range or clicking <strong>Load older runs</strong>.</p> :
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', tableLayout: 'auto' }}>
+            <thead>
+              <tr>
+                <th>Topic &amp; Run</th>
+                <th>Calls</th>
+                <th>Tokens (Avg In / Total)</th>
+                <th>Avg Latency</th>
+                <th>LLM Cost</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {runRows.map(r => (
+                <tr key={r.runId}>
+                  <td style={{ minWidth: 220 }}>
+                    <div><strong>{r.subject}</strong> <small>({r.kind})</small></div>
+                    <div><small><code>{r.runId}</code></small></div>
+                    <div><small>{r.lastAt ? new Date(r.lastAt).toLocaleString() : '—'}{r.trackingRef ? ` · ${r.trackingRef}` : ''}</small></div>
+                  </td>
+                  <td>{r.calls}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}>
+                    <div><strong>{num(r.calls ? Math.round(r.inputTokens / r.calls) : 0)}</strong> avg in</div>
+                    <div><small>{num(r.inputTokens)} in / {num(r.outputTokens)} out</small></div>
+                  </td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{ms(r.latencyCount ? r.latencySum / r.latencyCount : undefined)}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{money(r.settledUsd)}</td>
+                  <td>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 96 }}>
+                      <button type="button" className="quiet" onClick={() => { setRunFilter(r.runId); setApplied({ run: r.runId, tracking: '' }) }}>Filter</button>
+                      <button type="button" className="quiet" onClick={() => navigate(`/admin/executions?run=${encodeURIComponent(r.runId)}`)}>Trace →</button>
+                      <div style={{ display: 'flex', gap: 4 }}>
+                        <button type="button" className="quiet" style={{ flex: 1 }} onClick={() => setCompareA(r.runId)}>{compareA === r.runId ? '✓ A' : 'A'}</button>
+                        <button type="button" className="quiet" style={{ flex: 1 }} onClick={() => setCompareB(r.runId)}>{compareB === r.runId ? '✓ B' : 'B'}</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>}
+      </section>}
+
       <h2>1. Server Full-Filter Execution, Token &amp; Cache Totals (Gap 3)</h2>
       <div className="metric-grid">
         <div><span>Provider requests (REQUEST)</span><strong>{num(listing.totals?.provider_attempts)}</strong></div>
