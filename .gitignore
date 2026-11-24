@@ -32,3 +32,4 @@ consumer/*.tsbuildinfo
 # Retrieval evaluation: private local documents and generated results stay local.
 evals/library-retrieval/local/
 evals/library-retrieval/results/*-local.json
+evals/library-answers/results/
