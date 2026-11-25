@@ -173,4 +173,3 @@ test('a quote that is not in the document is refused with the reason', async () 
   await user.click(screen.getByRole('button', { name: 'Add statement' }))
   expect(await screen.findByText(/not in the current version of this document/)).toBeVisible()
 })
-
