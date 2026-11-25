@@ -20,8 +20,16 @@ function edits(saved: Provider[], draft: Provider[]): Patch[] {
   })
 }
 const wholeBudget = (value: string) => /^\d+$/.test(value) && Number(value) <= 1000000
-const safeCredential = (value: string) => /^[\x21-\x7e]{1,4096}$/.test(value)
+const safeCredential = (value: string) => /^[\x21-\x7e]{1,4096}$/.test(value.trim())
 const unavailable: CredentialStatus = { status: 'unavailable' }
+const providerLabel = (name: string) =>
+  name === 'openai' ? 'OpenAI' :
+  name === 'anthropic' ? 'Anthropic' :
+  name === 'gemini' ? 'Gemini' :
+  name === 'groq' ? 'Groq Cloud' :
+  name === 'cerebras' ? 'Cerebras' :
+  name === 'openrouter' ? 'OpenRouter' :
+  name
 
 export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
   token: string; onBack: () => void; onExpired: () => void
@@ -34,6 +42,7 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
   const [active, setActive] = useState('openai')
   const [credentials, setCredentials] = useState<Record<string, CredentialStatus>>({})
   const [secrets, setSecrets] = useState<Record<string, CredentialDraft>>({})
+  const [quickKeys, setQuickKeys] = useState<Record<string, string>>({})
   const [issues, setIssues] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -45,14 +54,27 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
   const epoch = useRef(0)
   const pending = edits(saved, draft)
   const selectionDirty = active !== selection.provider
-  const dirty = selectionDirty || pending.length > 0 || Object.keys(secrets).length > 0
-  const valid = pending.every(item => item.budget_usd === undefined || wholeBudget(item.budget_usd))
-    && Object.values(secrets).every(value => value.action === 'delete' || safeCredential(value.value))
+  const activeSecrets = Object.entries(secrets).filter(
+    ([, value]) => value.action === 'delete' || value.value.trim().length > 0
+  )
+  const activeQuickKeys = Object.entries(quickKeys).filter(([, value]) => value.trim().length > 0)
+  const hasEmptySecretDraft = Object.values(secrets).some(
+    value => value.action === 'put' && value.value.trim().length === 0
+  )
+  const dirty =
+    selectionDirty ||
+    pending.length > 0 ||
+    activeSecrets.length > 0 ||
+    activeQuickKeys.length > 0
+  const valid =
+    pending.every(item => item.budget_usd === undefined || wholeBudget(item.budget_usd)) &&
+    activeSecrets.every(([, value]) => value.action === 'delete' || safeCredential(value.value)) &&
+    activeQuickKeys.every(([, value]) => safeCredential(value))
 
   function authFailure(cause: unknown) {
     if (!mounted.current) return false
     if (cause instanceof ApiError && [401, 403, 404].includes(cause.status)) {
-      setSecrets({}); setDraft([]); setSaved([]); setDenied(true)
+      setSecrets({}); setQuickKeys({}); setDraft([]); setSaved([]); setDenied(true)
       if (cause.status === 401) onExpired()
       else setError('Provider administration is unavailable or not authorized.')
       return true
@@ -80,7 +102,7 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
     epoch.current++
     const lifetime = epoch.current
     mounted.current = true
-    setSecrets({}); setIssues({}); setSaved([]); setDraft([]); setCredentials({})
+    setSecrets({}); setQuickKeys({}); setIssues({}); setSaved([]); setDraft([]); setCredentials({})
     setLoading(true); setBusy(false); setDenied(false); setNeedsRefresh(false); setError(''); setMessage('')
     void (async () => {
       try {
@@ -166,12 +188,31 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
       }
       setBusy(false); return
     }
+    const mergedSecrets: Record<string, CredentialDraft> = {}
+    for (const [provider, value] of activeSecrets) {
+      mergedSecrets[provider] = { ...value, value: value.value.trim() }
+    }
+    for (const [provider, raw] of activeQuickKeys) {
+      const trimmed = raw.trim()
+      if (trimmed && !mergedSecrets[provider]) {
+        mergedSecrets[provider] = {
+          action: 'put',
+          value: trimmed,
+          revision: credentials[provider]?.revision || '0',
+        }
+      }
+    }
+    // Clear any unused empty credential boxes before submitting.
     for (const [provider, value] of Object.entries(secrets)) {
+      if (value.action === 'put' && !value.value.trim()) secretEdit(provider)
+    }
+    for (const [provider, value] of Object.entries(mergedSecrets)) {
       if (!live()) return
       secretEdit(provider)
+      setQuickKeys(current => { const next = { ...current }; delete next[provider]; return next })
       try {
         const status = await request<CredentialStatus>(`/api/v1/admin/providers/${provider}/credential`, token,
-          value.action === 'put' ? { expected_revision: value.revision, credential: value.value }
+          value.action === 'put' ? { expected_revision: value.revision, credential: value.value.trim() }
             : { expected_revision: value.revision }, undefined,
           { method: value.action === 'put' ? 'PUT' : 'DELETE' })
         if (!live()) return
@@ -205,7 +246,22 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
     } finally { if (live()) setBusy(false) }
   }
 
-  function discard() { setDraft(saved); setActive(selection.provider); setSecrets({}); setMessage('Pending changes discarded.'); setError('') }
+  function discard() { setDraft(saved); setActive(selection.provider); setSecrets({}); setQuickKeys({}); setMessage('Pending changes discarded.'); setError('') }
+  function quickKeyChange(provider: string, raw: string) {
+    const cleaned = raw.replace(/\s+/g, '')
+    setQuickKeys(current => ({ ...current, [provider]: cleaned }))
+    if (cleaned) {
+      const row = draft.find(item => item.provider === provider)
+      const defaultModel = (models[provider] || [])[0] || null
+      if (row) {
+        update(provider, {
+          enabled: true,
+          ...(provider in models && !row.model_id && defaultModel ? { model_id: defaultModel } : {}),
+        })
+      }
+    }
+    setMessage('')
+  }
   return <section>
     <button className="quiet" disabled={busy} onClick={() => {
       if (onNavigationState || !dirty || window.confirm('Discard unsaved administration changes and leave?')) onBack()
@@ -221,18 +277,51 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
       <h2>LLM Configuration</h2>
       <label>Active LLM provider <select aria-label="Active LLM provider" value={active} disabled={busy}
         onChange={event => { setActive(event.target.value); setMessage('') }}>
-        <option value="openai">OpenAI</option><option value="anthropic">Anthropic</option>
+        <option value="openai">OpenAI</option>
+        <option value="anthropic">Anthropic</option>
+        <option value="gemini">Gemini</option>
+        <option value="groq">Groq Cloud</option>
+        <option value="cerebras">Cerebras</option>
+        <option value="openrouter">OpenRouter</option>
       </select></label>
       <p>Saved active provider: {selection.provider}. Selection and enablement are separate.
         Disabled providers, missing credentials, unsupported models and incompatible funded work block execution.</p>
       {draft.filter(item => item.provider === active).map(item => <label key={item.provider}>
-        {item.provider === 'openai' ? 'OpenAI' : 'Anthropic'} model <select aria-label={item.provider === 'openai' ? 'OpenAI model' : 'Anthropic model'} value={item.model_id || ''} disabled={busy}
+        {providerLabel(item.provider)} model <select aria-label={`${providerLabel(item.provider)} model`} value={item.model_id || ''} disabled={busy}
           onChange={event => update(item.provider, { model_id: event.target.value || null })}>
           <option value="">Unselected</option>
           {(models[item.provider] || []).map(model => <option key={model} value={model}>{model}</option>)}
         </select>
         {pending.some(value => value.provider === item.provider && 'model_id' in value)
           && <small> Saved model: {saved.find(value => value.provider === item.provider)?.model_id || 'unselected'}</small>}
+      </label>)}
+      {draft.filter(item => item.provider === active).map(item => <label key={`${item.provider}-quick-key`}>
+        {providerLabel(item.provider)} API key ({credentials[item.provider]?.status === 'configured' ? 'configured — paste to replace' : 'not configured — paste key here'})
+        <input
+          type="password"
+          aria-label={`Quick ${providerLabel(item.provider)} API key`}
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={4096}
+          placeholder={`Paste your ${providerLabel(item.provider)} API key here (auto-enables ${providerLabel(item.provider)})…`}
+          value={quickKeys[item.provider] || ''}
+          disabled={busy || !!issues[item.provider]}
+          onChange={event => quickKeyChange(item.provider, event.target.value)}
+        />
+      </label>)}
+      {draft.filter(item => item.provider === 'exa').map(item => <label key="exa-quick-key">
+        Exa Web Search API key — optional ({credentials.exa?.status === 'configured' ? 'configured — paste to replace' : 'not configured — paste key for Live Internet search'})
+        <input
+          type="password"
+          aria-label="Quick Exa API key"
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={4096}
+          placeholder="Paste your Exa API key here (optional; Snapshot Library works without it)…"
+          value={quickKeys.exa || ''}
+          disabled={busy || !!issues.exa}
+          onChange={event => quickKeyChange('exa', event.target.value)}
+        />
       </label>)}
       {draft.filter(item => item.provider === active).map(item => <p key={item.provider} role="status">
         {item.provider}: {item.enabled ? 'enabled' : 'disabled'}, model {item.model_id || 'unselected'},
@@ -266,6 +355,7 @@ export function ProviderAdmin({ token, onBack, onExpired, onNavigationState }: {
         </tr>)}</tbody>
       </table></div>
       {dirty && <p role="status">Pending changes are not saved.</p>}
+      {!dirty && hasEmptySecretDraft && <p role="status">Paste or type your API key into the credential field above to enable Save Changes.</p>}
       {needsRefresh && <div><p>Refresh saved values to reconcile versions. Your pending choices are retained.</p>
         {saved.map(item => <p key={item.provider}>Last confirmed {item.provider}: {item.enabled ? 'enabled' : 'disabled'},
           {' '}budget {item.budget_usd}, model {item.model_id || 'unselected'}.</p>)}</div>}

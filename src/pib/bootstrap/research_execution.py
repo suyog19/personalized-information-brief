@@ -1,6 +1,7 @@
 """Adaptive research binding on the existing PII Runtime, not another workflow."""
 
 import json
+import os
 from collections.abc import Awaitable, Callable
 from contextlib import AbstractContextManager, nullcontext
 from typing import Any, Literal, Protocol, cast
@@ -743,6 +744,20 @@ class ResearchBudgetOperations:
                 operation.operation_ref,
                 float(usage_delta.get("cost_usd", 0)),
             )
+        elif (
+            os.environ.get("PIB_ACADEMIC_DEMO") == "1"
+            and operation.status == OperationStatus.FAILED
+            and operation.attribution.get("model_execution_phase") == "DISPATCH"
+            and operation.usage.get("cost_usd") is None
+        ):
+            # In Academic Demo Mode, a 0-token HTTP rejection (e.g. 429 rate-limit)
+            # during dispatch is settled at 0.0 so the user can rerun research.
+            await self.sessions.settle(
+                principal,
+                self.launch,
+                operation.operation_ref,
+                0.0,
+            )
         if operation.status != OperationStatus.DEFERRED:
             await self._record_usage(principal, operation, usage_delta or {})
         if storage_error is not None:
@@ -1140,6 +1155,71 @@ class ResearchExecution:
                 "world_context": [x.model_dump(mode="json") for x in candidates],
                 "continuity_epoch": epoch,
             }
+        resume_from = request.input.get("resume_from")
+        raw_checkpoint = request.input.get("resume_checkpoint")
+        checkpoint = raw_checkpoint if isinstance(raw_checkpoint, dict) else None
+        working_state: dict[str, Any] = {
+            **directory_state,
+            **specialization,
+            **personal,
+            **continuity,
+            "run_ref": run_ref,
+            "iteration": 0,
+            "review_attempts": 0,
+            "candidates": [],
+            "history": [],
+            "observation_refs": [],
+            "inspection_windows": [],
+            "objections": [],
+            "dialogue_refs": [turn.evidence_ref for turn in dialogue],
+            "dialogue_fingerprint": fingerprint(
+                [turn.model_dump(mode="json") for turn in dialogue]
+            ),
+            "dialogue_status": dialogue_status,
+            "dialogue_limitations": list(dialogue_limits),
+            "historical_refs": list(history_refs),
+            "historical_fingerprint": fingerprint([v.model_dump(mode="json") for v in historical]),
+        }
+        if isinstance(resume_from, str) and checkpoint is not None:
+            for key in (
+                "iteration",
+                "review_attempts",
+                "candidates",
+                "history",
+                "observation_refs",
+                "inspection_windows",
+                "objections",
+            ):
+                if key in checkpoint:
+                    working_state[key] = checkpoint[key]
+            if (
+                "selected_specializations" in checkpoint
+                and "selected_specializations" in working_state
+            ):
+                working_state["selected_specializations"] = checkpoint["selected_specializations"]
+            working_state["resumed_from"] = resume_from
+            await self.sessions.event(
+                request.principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=f"{run_ref}:checkpoint-resumed",
+                    actor="runtime",
+                    kind="research.checkpoint_resumed",
+                    summary=(
+                        f"Resumed safely from checkpoint at step {working_state['iteration']} "
+                        f"of failed run {resume_from} (reused {len(working_state['history'])} "
+                        f"completed steps and {len(working_state['observation_refs'])} "
+                        "inspected observations)."
+                    ),
+                    occurred_at=utc_now(),
+                    data={
+                        "resumed_from": resume_from,
+                        "iteration": working_state["iteration"],
+                        "reused_steps": len(working_state["history"]),
+                        "reused_observations": len(working_state["observation_refs"]),
+                    },
+                ),
+            )
         return Intake(
             conversation_id="research-conversation:" + run_ref,
             evidence=ConversationEvidence(
@@ -1151,30 +1231,7 @@ class ResearchExecution:
                 original_expression="Owner-authorized research of accepted intent",
                 role="research_command",
             ),
-            working_state={
-                **directory_state,
-                **specialization,
-                **personal,
-                **continuity,
-                "run_ref": run_ref,
-                "iteration": 0,
-                "review_attempts": 0,
-                "candidates": [],
-                "history": [],
-                "observation_refs": [],
-                "inspection_windows": [],
-                "objections": [],
-                "dialogue_refs": [turn.evidence_ref for turn in dialogue],
-                "dialogue_fingerprint": fingerprint(
-                    [turn.model_dump(mode="json") for turn in dialogue]
-                ),
-                "dialogue_status": dialogue_status,
-                "dialogue_limitations": list(dialogue_limits),
-                "historical_refs": list(history_refs),
-                "historical_fingerprint": fingerprint(
-                    [v.model_dump(mode="json") for v in historical]
-                ),
-            },
+            working_state=working_state,
         )
 
     async def prepare_resume(self, record: AgentRunRecord, request: ResumeRequest) -> Intake:

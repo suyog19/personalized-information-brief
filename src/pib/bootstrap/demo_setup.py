@@ -184,6 +184,25 @@ class DemoSettings(Contract):
             )
             if self.web_discovery
             else None,
+            provider_discovery_authority={
+                name: {
+                    "version": "provider-discovery-authority-v0.1",
+                    "rights": DiscoveryRightsGrant(
+                        rights_ref=f"{self.reference}:shared-{name}-v1",
+                        expires_at=program.expires_at,
+                        retention_until=program.expires_at,
+                        allow_query_submission=True,
+                        allow_metadata_retention=True,
+                        allow_metadata_display=True,
+                    ).model_dump(mode="json"),
+                    "tariff_ref": f"academic-demo:{name}-paygo-v1",
+                    "max_cost_usd": 0.05,
+                    "cost_per_unit_usd": 0.008,
+                }
+                for name in ("tavily", "parallel", "brave", "perplexity", "firecrawl")
+            }
+            if self.web_discovery
+            else {},
             source_rights=(),
             source_policy=SourcePolicyAuthority(
                 installation_id=self.installation,

@@ -5,6 +5,7 @@ import { activeResearch } from './research-api'
 import type { ResearchView } from './research-api'
 import { BriefContent } from './BriefInbox'
 import type { FinalBrief } from './BriefInbox'
+import { RunLlmWaterfall, SvgEvidenceGraph } from './OverallAnalysisAdmin'
 
 type Meaning = { text: string; authority: string; evidence_refs: string[] }
 type Requirement = { meaning: Meaning; strength: string; polarity: string; condition?: Meaning | null }
@@ -205,7 +206,15 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack, traceAdm
           event.preventDefault(); history.pushState({ pibIndex: (history.state?.pibIndex ?? 0) + 1 }, '', event.currentTarget.href); dispatchEvent(new PopStateEvent('popstate'))
         }}>Open Admin LLM Execution Trace</a> · <a href={`/admin/executions?need=${encodeURIComponent(id)}`} onClick={event => {
           event.preventDefault(); history.pushState({ pibIndex: (history.state?.pibIndex ?? 0) + 1 }, '', event.currentTarget.href); dispatchEvent(new PopStateEvent('popstate'))
-        }}>All LLM calls for this information need</a></p>}
+        }}>All LLM calls for this information need</a> · <a href="/admin/analysis" onClick={event => {
+          event.preventDefault(); history.pushState({ pibIndex: (history.state?.pibIndex ?? 0) + 1 }, '', event.currentTarget.href); dispatchEvent(new PopStateEvent('popstate'))
+        }}>Overall Analysis &amp; Benchmarks</a></p>}
+        {traceAdmin && <RunLlmWaterfall token={token} runId={value.research.run_id} trackingId={id} onInspect={url => {
+          history.pushState({ pibIndex: (history.state?.pibIndex ?? 0) + 1 }, '', url); dispatchEvent(new PopStateEvent('popstate'))
+        }} />}
+        {(value.research.briefing?.findings?.length || value.research.outcome?.findings?.length) && <SvgEvidenceGraph
+          findings={value.research.briefing?.findings ?? value.research.outcome?.findings ?? []}
+          observations={value.research.observations} />}
         <label htmlFor="research-run">Research run</label>
         <select id="research-run" value={value.research.run_id} disabled><option value={value.research.run_id}>{selectedRun ? 'Selected saved run' : 'Latest attempt'} · {value.research.run_id}</option></select>
         <p role="status">{value.research.status.toLowerCase().replaceAll('_', ' ')}</p>

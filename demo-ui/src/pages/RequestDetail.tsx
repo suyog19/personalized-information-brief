@@ -7,7 +7,7 @@ import { when } from '../analysis/formatters'
 import { describeError, routeHref, useAuth, useLoad } from '../hooks'
 import { Badge, Callout, DispositionBadge, ErrorBox, Loading } from '../components/ui'
 import { BriefFeedback, BriefView, WithheldDraftView } from '../components/BriefView'
-import { RunAnalysis } from './RunAnalysis'
+import { LiveProgressPanel, RunAnalysis } from './RunAnalysis'
 import { SourcesPane } from './SourcesPane'
 import { legacyUrl } from '../config'
 
@@ -121,6 +121,7 @@ function BriefTab({ id, pageLoading, pageError, onRetryBriefs, headline, selecte
         <p className="note" style={{ maxWidth: 820, margin: '12px auto' }}>{legacyUrl ? <>Conversation about a brief is available in the <a href={legacyUrl} target="_blank" rel="noopener noreferrer">classic PIB app</a> (separate sign-in).</> : 'Conversation about a brief is not offered in this view.'}</p></>}
     </>}
     {draft && <WithheldDraftView draft={draft} />}
+    {headline && <div style={{ maxWidth: 820, margin: '12px auto' }}><LiveProgressPanel run={headline} /></div>}
     {!!headline?.review_report?.length && <details className="card" open={!published} style={{ maxWidth: 820, margin: '12px auto' }}>
       <summary>Review report for the latest run</summary>
       <ol>{headline.review_report.map((check, index) => <li key={index}>

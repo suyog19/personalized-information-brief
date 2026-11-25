@@ -65,7 +65,7 @@ test('ADMIN configuration persists across actual application restart; regular us
   await login('admin@example.test')
   await openAdministration(page)
   await expect(page.getByRole('heading', { name: 'LLM Providers' })).toBeVisible()
-  await expect(page.getByRole('checkbox', { name: / enabled$/ })).toHaveCount(8)
+  await expect(page.getByRole('checkbox', { name: / enabled$/ })).toHaveCount(12)
   for (const toggle of await page.getByRole('checkbox').all()) await expect(toggle).not.toBeChecked()
   await expect(page.getByRole('combobox', { name: 'OpenAI model' })).toHaveValue('')
   await expect(page.getByRole('columnheader', { name: 'Budget — not yet enforced (USD)' })).toBeVisible()

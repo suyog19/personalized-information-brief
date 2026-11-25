@@ -48,7 +48,11 @@ export type WithheldDraft = {
   title: string; summary: string; findings: string[]; explanation: string[]
   uncertainties: string[]; limitations: string[]; unresolved_requirements: string[]
 }
+export type ResearchProgressStep = {
+  kind: string; occurred_at?: string | null; summary?: string | null; operation?: string | null; latency_ms?: number | null
+}
 export type ResearchView = {
+  progress?: ResearchProgressStep[]
   review_report?: { checkpoint: string; verdict: string; withheld?: boolean; findings?: string[]; correction?: string }[]
   withheld_draft?: WithheldDraft
   run_id: string; status: 'QUEUED' | 'RUNNING' | 'COMPLETED' | 'FAILED' | 'CANCELLED' | 'SUPERSEDED' | 'REVOKED'
@@ -95,9 +99,24 @@ export type TraceEvent = {
   operation_ref: string; prompt_version: string; execution_kind?: string
   event: { event: string; at: string; capture_status?: string; provider?: string; model?: string; status?: string; usage?: Record<string, unknown>; provider_usage?: Record<string, unknown>; settled_accounting_usd?: number | null; [k: string]: unknown }
 }
+export type FinancialOperation = {
+  run_id: string; operation_ref: string; status: string; attempts: number
+  financial_outcome: string | null; currently_reserved_usd: number | null
+  latest_attempt_settled_accounting_usd: number | null; research_settled_accounting_usd: number | null
+  unresolved_reservation_ceiling_usd: number | null
+}
+export type OperationalTelemetry = {
+  counts: { event_name: string; count: number; otel_span_name: string }[]
+  recent: { id: number; run_id: string; event_name: string; occurred_at?: string | null; attributes: Record<string, unknown> }[]
+}
 export type TraceListing = {
   items: TraceEvent[]; next: string | null; settings: { enabled: boolean; version: number }
   gaps?: { runtime_run_ref: string; operation_ref: string; status: string }[]; more_gaps?: boolean
   completeness?: string; capture_failure_count?: number; totals?: Record<string, number | null>
-  financial?: { summary: Record<string, number | null>; more_operations: boolean }
+  financial?: {
+    summary: Record<string, number | null>; more_operations: boolean
+    operations?: FinancialOperation[]
+    research_run_ledger_including_tools?: Record<string, number | null>
+  }
+  operational_telemetry?: OperationalTelemetry
 }

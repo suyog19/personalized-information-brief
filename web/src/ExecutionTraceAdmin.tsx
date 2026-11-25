@@ -24,9 +24,14 @@ function Financial({ listing, scopeLabel }: { listing: TraceListing; scopeLabel:
     <p>Accounting scope: {scopeLabel}.</p>
     <p className="financial-warning">Incomplete total. The previously reported USD 0.029060 presentation-settlement discrepancy is unresolved. Runtime aggregates exclude local-ledger settlements; the streams may overlap and are not added.</p>
     <div className="metric-grid">
+      <div><span>Provider requests (REQUEST) · full filter</span><strong>{listing.totals?.provider_attempts ?? 'Unknown'}</strong></div>
+      <div><span>Receipt reuses (REPLAYED) · full filter</span><strong>{listing.totals?.receipt_reuses ?? 'Unknown'}</strong></div>
+      <div><span>Known input / output tokens · full filter</span><strong>{listing.totals?.known_provider_input_tokens ?? 'Unknown'} / {listing.totals?.known_provider_output_tokens ?? 'Unknown'}</strong></div>
+      <div><span>Reasoning / Cache-read tokens · full filter</span><strong>{listing.totals?.known_reasoning_tokens ?? 'Unknown'} / {listing.totals?.known_cache_read_tokens ?? 'Unknown'}</strong></div>
       <div><span>Runtime ACCOUNTED · full filter</span><strong>{money(listing.totals?.known_settled_accounting_usd)}</strong></div>
       <div><span>Local ledger · loaded events only</span><strong>{money(settlement(listing.items, 'LOCAL_LEDGER_OUTCOME').value)}</strong></div>
       <div><span>Tariff estimates · full filter</span><strong>{money(listing.totals?.known_tariff_estimates_usd)}</strong></div>
+      <div><span>Research + Tools settled · full filter</span><strong>{money(listing.financial?.research_run_ledger_including_tools?.known_settled_accounting_usd)}</strong></div>
       <div><span>Current known reservations · full filter</span><strong>{money(listing.financial?.summary.known_currently_reserved_usd)}</strong></div>
       <div><span>Known unresolved ceiling · full filter</span><strong>{money(listing.financial?.summary.known_unresolved_reservation_ceiling_usd)}</strong></div>
       <div><span>Unknown exposure events · full filter</span><strong>{listing.totals?.unknown_exposure_events ?? 'Unknown'}</strong></div>
