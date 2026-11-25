@@ -7,11 +7,14 @@ so PostgreSQL text ranks and cosine similarities never need a common scale.
 from dataclasses import dataclass, field
 from typing import Any
 
-SEARCH_VERSION = "library-search-v0.3"
+SEARCH_VERSION = "library-search-v0.4"
 RRF_K = 60
 CANDIDATES = 40
 DEFAULT_RESULTS = 8
 MAX_RESULTS = 20
+# Local cross-encoder reranking of the best fused candidates (step 5).
+RERANK_CANDIDATES = 20
+RERANK_MODE = "rrf"
 # A keyword candidate is shown when its words carry this share of the question's
 # rarity weight (BM25 idf), even below the meaning floor.
 MIN_KEYWORD_COVERAGE = 0.6
@@ -32,6 +35,7 @@ class Hit:
     all_terms: bool = False
     coverage: float | None = None
     matched: list[str] = field(default_factory=list)
+    rerank_score: float | None = None
 
 
 def _key(row: dict[str, Any]) -> tuple[str, int, int]:
@@ -103,3 +107,22 @@ def fuse(
         ),
     )
     return ordered[:limit]
+
+
+def rerank(hits: list[Hit], scores: list[float], *, mode: str = RERANK_MODE) -> list[Hit]:
+    """Reorder fused hits with cross-encoder scores (one per hit, same order).
+
+    `replace` orders by the reranker alone; `rrf` adds a reciprocal-rank term for the
+    reranker's order to the fused score, so a passage both searches ranked first is
+    not displaced by the reranker's opinion alone."""
+    if len(scores) != len(hits):
+        raise ValueError("one score per hit")
+    for h, value in zip(hits, scores, strict=True):
+        h.rerank_score = value
+    by_rerank = sorted(range(len(hits)), key=lambda i: (-scores[i], i))
+    if mode == "replace":
+        return [hits[i] for i in by_rerank]
+    fused_score = {i: 1 / (RRF_K + i + 1) for i in range(len(hits))}
+    for position, i in enumerate(by_rerank, 1):
+        fused_score[i] += 1 / (RRF_K + position)
+    return [hits[i] for i in sorted(range(len(hits)), key=lambda i: (-fused_score[i], i))]

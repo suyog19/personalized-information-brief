@@ -9,7 +9,7 @@ from pib.api.product_api import ProductAPI
 from pib.application.library import LibraryService
 from pib.application.models import ProductError
 from pib.identity.models import Principal
-from pib.library.search import RRF_K, fuse
+from pib.library.search import RERANK_CANDIDATES, RRF_K, Hit, fuse, rerank
 
 OWNER = Principal(user_id="owner")
 DOC_A, DOC_B = "doc_" + "a" * 32, "doc_" + "b" * 32
@@ -192,5 +192,75 @@ def test_search_route_takes_json_in_the_body_never_the_url():
             assert not_json.status_code == 400
             assert (await http.get("/api/v1/library/search", headers=owner)).status_code == 404
         assert len(repository.calls) == 1
+
+    asyncio.run(exercise())
+
+
+def hits(n):
+    return [Hit(DOC_A, "A", 1, i, f"passage {i}", {}) for i in range(n)]
+
+
+def test_rerank_blends_the_reranker_order_with_the_fused_order():
+    # The reranker prefers passage 2 strongly; blended, it rises but a passage
+    # first in the fused order and second for the reranker stays first.
+    ordered = rerank(hits(4), [0.5, -1.0, 3.0, -2.0], mode="rrf")
+    assert [h.chunk_no for h in ordered] == [0, 2, 1, 3]
+    assert ordered[1].rerank_score == 3.0
+    assert [h.chunk_no for h in rerank(hits(4), [0.5, -1.0, 3.0, -2.0], mode="replace")] == [
+        2,
+        0,
+        1,
+        3,
+    ]
+    with pytest.raises(ValueError):
+        rerank(hits(2), [1.0])
+
+
+class Reranker:
+    model, model_revision = "test-reranker", "r1"
+
+    def __init__(self, broken=False):
+        self.broken, self.calls = broken, []
+
+    def score(self, question, passages):
+        if self.broken:
+            raise RuntimeError("reranker crashed")
+        self.calls.append((question, passages))
+        return [float(len(p)) for p in passages]
+
+
+class ManyRepository(Repository):
+    async def search(self, principal, **values):
+        bodies = ["short", "a much longer passage about renewal churn"]
+        return {
+            "keyword": [row(DOC_A, i, body=b) for i, b in enumerate(bodies)],
+            "meaning": [row(DOC_A, i, 0.1 + i / 10, body=b) for i, b in enumerate(bodies)],
+            "searched": 1,
+            "processing": 0,
+        }
+
+
+def test_search_reranks_the_best_candidates_and_survives_a_failing_reranker():
+    async def exercise():
+        reranker = Reranker()
+        library = LibraryService(
+            ManyRepository(), embedder=Embedder(), telemetry=Telemetry(), reranker=reranker
+        )
+        result = await library.search(OWNER, {"query": "why churn?", "limit": 1})
+        ((question, passages),) = reranker.calls
+        assert question == "why churn?" and len(passages) == 2 <= RERANK_CANDIDATES
+        assert result["reranker"] == "test-reranker"
+        # Fused order puts passage 0 first and the reranker passage 1: the blended
+        # scores tie, and a tie keeps the fused order.
+        assert [r["passage"] for r in result["results"]] == [0]
+
+        telemetry = Telemetry()
+        broken = LibraryService(
+            ManyRepository(), embedder=Embedder(), telemetry=telemetry, reranker=Reranker(True)
+        )
+        fallback = await broken.search(OWNER, {"query": "why churn?", "limit": 2})
+        assert fallback["reranker"] is None
+        assert [r["passage"] for r in fallback["results"]] == [0, 1]
+        assert telemetry.events[0].attributes["reranked"] is False
 
     asyncio.run(exercise())

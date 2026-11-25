@@ -160,15 +160,30 @@ class WordPieceTokenizer:
         return cls(model["vocab"], max_word_characters=model["max_input_chars_per_word"])
 
     def encode(self, text: str, max_tokens: int = MAX_TOKENS) -> list[int]:
-        ids = [self.cls]
+        return [self.cls, *self.pieces(text, max_tokens - 2), self.sep]
+
+    def pieces(self, text: str, limit: int) -> list[int]:
+        """Word pieces of `text` without special tokens, at most `limit` of them."""
+        ids: list[int] = []
         for word in _pre_tokenize(_normalize(text)):
             pieces = self._word_pieces(word)
-            if len(ids) + len(pieces) > max_tokens - 1:
-                ids.extend(pieces[: max_tokens - 1 - len(ids)])
+            if len(ids) + len(pieces) > limit:
+                ids.extend(pieces[: limit - len(ids)])
                 break
             ids.extend(pieces)
-        ids.append(self.sep)
         return ids
+
+    def encode_pair(
+        self, first: str, second: str, *, max_first: int = 64, max_tokens: int = MAX_TOKENS
+    ) -> tuple[list[int], list[int]]:
+        """[CLS] first [SEP] second [SEP] and its segment ids (0 for first, 1 for second).
+
+        The first text (a question) keeps at most `max_first` pieces; the second (a
+        passage) is cut to fit, which only shortens long passages at their end."""
+        head = self.pieces(first, max_first)
+        tail = self.pieces(second, max_tokens - 3 - len(head))
+        ids = [self.cls, *head, self.sep, *tail, self.sep]
+        return ids, [0] * (len(head) + 2) + [1] * (len(tail) + 1)
 
     def _word_pieces(self, word: str) -> list[int]:
         if len(word) > self.max_word_characters:

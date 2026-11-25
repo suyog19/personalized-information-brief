@@ -18,6 +18,15 @@ class PassageEmbedder(Protocol):
     def embed_query(self, text: str) -> list[float]: ...
 
 
+class PassageReranker(Protocol):
+    """Local, unpaid relevance scoring of (question, passage) pairs; higher is better."""
+
+    model: str
+    model_revision: str
+
+    def score(self, question: str, passages: list[str]) -> list[float]: ...
+
+
 class LibraryRepository(Protocol):
     async def usage(self, principal: Principal) -> dict[str, int]: ...
 

@@ -114,3 +114,28 @@ the real-model check (rank 9). Not adopted: bge-small stays the default and the 
 model in the image. Kept: migration 0072 lets vectors of more than one model sit side
 by side, and a background sweep re-embeds existing passages after a model change, so
 a later switch needs no re-upload.
+
+### Step 5: local reranker, adopted (25 November 2026)
+
+`cross-encoder/ms-marco-MiniLM-L6-v2` (Apache-2.0, 91 MB, same tokenizer file as the
+embedding model) reads each question with the 20 best fused passages and scores
+them. `library-search-v0.4` blends its order with the fused order (a reciprocal-rank
+term each), so a passage both searches put first is not displaced by the reranker
+alone. On development questions this was compared with ordering by the reranker
+alone, which ranked the real statute worse (rank 1 0.84, top 8 0.95), and the
+blend was chosen (`results/rerank-*.json`).
+
+| Set | Search | Rank 1 | Top 3 | Top 8 | Reaches writer | MRR |
+|---|---|---|---|---|---|---|
+| Development | v0.2 | 0.87 | 0.93 | 0.97 | 0.98 | 0.91 |
+| Development | v0.4 | 0.85 | 0.97 | 0.97 | 0.98 | 0.90 |
+| + real statute (local) | v0.2 | 0.82 | 0.90 | 0.95 | 0.97 | 0.87 |
+| + real statute (local) | v0.4 | 0.87 | 0.92 | 0.97 | 0.98 | 0.90 |
+| Held back (checkpoint) | v0.2 | 0.74 | 0.91 | 1.00 | 1.00 | 0.84 |
+| Held back (checkpoint) | v0.4 | 0.78 | 0.96 | 1.00 | 1.00 | 0.86 |
+
+The 72-hour breach question that the real-model check missed (dev-002 on the set with
+the real statute) now reaches the writer. Reranking 20 passages takes about 1.1 s per
+search on an Apple Silicon Mac running the amd64 image; the image grows by about
+90 MB. Without the reranker files, search keeps its fused order and says so
+(`reranker: null`).

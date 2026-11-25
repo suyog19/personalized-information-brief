@@ -23,14 +23,16 @@ from pib.library.chunking import CHUNKER_VERSION, Chunk, chunk_document, embeddi
 from pib.library.context import neighbour_keys, opening_keys, widen
 from pib.library.extraction import ExtractionFailure, extract_document
 from pib.library.models import Claim, LibraryConflict, LibraryLimit, Limits, Upload
-from pib.library.ports import LibraryRepository, PassageEmbedder
+from pib.library.ports import LibraryRepository, PassageEmbedder, PassageReranker
 from pib.library.search import (
     CANDIDATES,
     DEFAULT_RESULTS,
     MAX_RESULTS,
+    RERANK_CANDIDATES,
     SEARCH_VERSION,
     Hit,
     fuse,
+    rerank,
 )
 from pib.observability.models import TelemetryEvent
 from pib.observability.ports import TelemetryPort
@@ -171,7 +173,9 @@ class LibraryService:
         embedder: PassageEmbedder | None = None,
         telemetry: TelemetryPort | None = None,
         min_meaning_similarity: float | None = None,
+        reranker: PassageReranker | None = None,
     ) -> None:
+        self.reranker = reranker
         self.repository = repository
         self.limits = limits
         self.embedder = embedder
@@ -370,9 +374,20 @@ class LibraryService:
         hits = fuse(
             found["keyword"],
             found["meaning"],
-            limit=limit,
+            limit=max(limit, RERANK_CANDIDATES) if self.reranker is not None else limit,
             min_meaning_similarity=self.min_meaning_similarity,
         )
+        reranked = False
+        if self.reranker is not None and len(hits) > 1:
+            head = hits[:RERANK_CANDIDATES]
+            texts = [embedding_text(Chunk(body=h.text, locator=h.locator)) for h in head]
+            try:
+                scores = await asyncio.to_thread(self.reranker.score, query, texts)
+                hits = rerank(head, scores) + hits[RERANK_CANDIDATES:]
+                reranked = True
+            except Exception:
+                pass  # The fused order stands; the response says it was not reranked.
+        hits = hits[:limit]
         if self.telemetry is not None:
             # Bounded facts only: never the question, passages or titles.
             self.telemetry.emit(
@@ -387,6 +402,7 @@ class LibraryService:
                         "meaning_candidates": len(found["meaning"]),
                         "searched_documents": found["searched"],
                         "scoped": collection_id is not None or document_ids is not None,
+                        "reranked": reranked,
                         "duration_ms": int((time.monotonic() - started) * 1000),
                     },
                 )
@@ -395,6 +411,7 @@ class LibraryService:
             "query": query,
             "search_version": SEARCH_VERSION,
             "model": self.embedder.model,
+            "reranker": self.reranker.model if reranked and self.reranker else None,
             "searched_documents": found["searched"],
             "processing_documents": found["processing"],
             "results": [hit_view(h) for h in hits],

@@ -15,6 +15,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import os
 import re
 import sys
 import time
@@ -33,13 +34,19 @@ from psycopg.sql import SQL, Identifier  # noqa: E402
 from render import corpus, render  # noqa: E402
 
 from pib.adapters.embedding.bge_onnx import BgeOnnxEmbedder  # noqa: E402
+from pib.adapters.embedding.cross_encoder_onnx import CrossEncoderReranker  # noqa: E402
 from pib.adapters.postgres.database import Database  # noqa: E402
 from pib.adapters.postgres.library import PostgresLibrary  # noqa: E402
 from pib.application.library import LibraryIngestion, LibraryService  # noqa: E402
 from pib.bootstrap.local_dev import migrate_database  # noqa: E402
 from pib.identity.models import Principal  # noqa: E402
 from pib.library.chunking import CHUNKER_VERSION  # noqa: E402
-from pib.library.search import MAX_RESULTS, SEARCH_VERSION  # noqa: E402
+from pib.library.search import (  # noqa: E402
+    MAX_RESULTS,
+    RERANK_CANDIDATES,
+    RERANK_MODE,
+    SEARCH_VERSION,
+)
 
 OWNER = Principal(user_id="retrieval-eval-owner", tenant_id="retrieval-eval", roles=())
 CUTOFFS = (1, 3, 8, 20)
@@ -168,7 +175,14 @@ async def evaluate(
             await migrate_database(db, migrations_directory=ROOT / "migrations")
             embedder = BgeOnnxEmbedder.configured()
             repository = PostgresLibrary(db)
-            service = LibraryService(repository, embedder=embedder, telemetry=Telemetry())
+            reranker = (
+                None
+                if os.environ.get("PIB_LIBRARY_RERANKER") == "off"
+                else (CrossEncoderReranker.configured())
+            )
+            service = LibraryService(
+                repository, embedder=embedder, telemetry=Telemetry(), reranker=reranker
+            )
             ingestion = LibraryIngestion(repository, embedder, Telemetry())
             started = time.monotonic()
             names = await index(service, ingestion, files)
@@ -228,6 +242,9 @@ async def evaluate(
             "search": SEARCH_VERSION,
             "embedding_model": embedder.model,
             "embedding_revision": embedder.model_revision,
+            "reranker": reranker.model if reranker else None,
+            "reranker_revision": reranker.model_revision if reranker else None,
+            "rerank": f"{RERANK_MODE}@{RERANK_CANDIDATES}" if reranker else None,
         },
         "corpus_digest": digest,
         "cases_digest": hashlib.sha256(

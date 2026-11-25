@@ -11,6 +11,17 @@ os.makedirs('/opt/pib/models/bge-small-en-v1.5'); \
 [(urllib.request.urlretrieve(base + src, '/opt/pib/models/bge-small-en-v1.5/' + name), \
   hashlib.sha256(open('/opt/pib/models/bge-small-en-v1.5/' + name, 'rb').read()).hexdigest() == digest or exit('digest mismatch: ' + name)) \
  for src, (name, digest) in files.items()]"
+# Search reranking: official cross-encoder/ms-marco-MiniLM-L6-v2 ONNX weights
+# (Apache-2.0), pinned and verified the same way. Same tokenizer file as above.
+ARG RERANKER_REVISION=233902d25c440f23af6f7d6e94d2946bac0bee0a
+RUN python -c "import hashlib, os, urllib.request; \
+base = 'https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2/resolve/' + os.environ['RERANKER_REVISION'] + '/'; \
+files = {'onnx/model.onnx': ('model.onnx', '5d3e70fd0c9ff14b9b5169a51e957b7a9c74897afd0a35ce4bd318150c1d4d4a'), \
+'tokenizer.json': ('tokenizer.json', 'd241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66')}; \
+os.makedirs('/opt/pib/models/ms-marco-MiniLM-L6-v2'); \
+[(urllib.request.urlretrieve(base + src, '/opt/pib/models/ms-marco-MiniLM-L6-v2/' + name), \
+  hashlib.sha256(open('/opt/pib/models/ms-marco-MiniLM-L6-v2/' + name, 'rb').read()).hexdigest() == digest or exit('digest mismatch: ' + name)) \
+ for src, (name, digest) in files.items()]"
 
 FROM python:3.11-slim-bookworm@sha256:8a00ecb83ed9d0864dfd102a1bdb2067fda907ceb30bb86d09da9ee558b19590 AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1

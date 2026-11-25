@@ -144,3 +144,27 @@ def test_bge_small_stays_the_default_and_both_models_share_the_pinned_tokenizer(
     assert DEFAULT_MODEL == "bge-small"
     assert MODELS["bge-base"].dimensions == 768 and MODELS["bge-small"].dimensions == 384
     assert MODELS["bge-base"].tokenizer_sha256 == MODELS["bge-small"].tokenizer_sha256
+
+
+def test_pairs_are_framed_with_segments_and_only_the_passage_is_cut():
+    tokenizer = WordPieceTokenizer(VOCAB)
+    ids, segments = tokenizer.encode_pair("price", "renewal price", max_tokens=6)
+    cls, sep = tokenizer.cls, tokenizer.sep
+    assert ids[0] == cls and ids.count(sep) == 2 and len(ids) == 6
+    assert segments == [0, 0, 0, 1, 1, 1]
+    assert ids[: ids.index(sep) + 1] == [cls, VOCAB["price"], sep]
+
+
+def test_reranker_scores_the_answering_passage_higher():
+    from pib.adapters.embedding.cross_encoder_onnx import DEFAULT_DIRECTORY, CrossEncoderReranker
+
+    if not (DEFAULT_DIRECTORY / "model.onnx").exists():
+        pytest.skip("pinned reranker files not present")
+    scores = CrossEncoderReranker().score(
+        "How many days notice is needed to terminate?",
+        [
+            "Either party may terminate this agreement with thirty days written notice.",
+            "The office plants are watered every Monday.",
+        ],
+    )
+    assert scores[0] > scores[1]

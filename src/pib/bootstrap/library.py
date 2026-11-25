@@ -5,6 +5,7 @@ import os
 from typing import Any
 
 from pib.adapters.embedding.bge_onnx import BgeOnnxEmbedder, EmbeddingUnavailable
+from pib.adapters.embedding.cross_encoder_onnx import CrossEncoderReranker
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.library import PostgresLibrary
 from pib.application.library import LibraryIngestion, LibraryService
@@ -74,8 +75,22 @@ def compose_library(
             )
         )
         return None, None, None
+    reranker = None
+    if os.environ.get("PIB_LIBRARY_RERANKER", "on") != "off":
+        try:
+            reranker = CrossEncoderReranker.configured()
+        except EmbeddingUnavailable:
+            # Search still works in fused order; the response says it was not reranked.
+            telemetry.emit(
+                TelemetryEvent(
+                    name="library.reranker.unavailable",
+                    agent_run_id="library:startup",
+                    trace_ref="library:startup",
+                    attributes={"reason": "RERANKER_UNAVAILABLE"},
+                )
+            )
     repository = PostgresLibrary(database)
-    service = LibraryService(repository, embedder=embedder, telemetry=telemetry)
+    service = LibraryService(repository, embedder=embedder, telemetry=telemetry, reranker=reranker)
     # Library prompts carry document text, which must vanish when the owner deletes
     # the document, so their traces keep call facts only, never bodies.
     library_trace = (
