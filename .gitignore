@@ -33,3 +33,4 @@ consumer/*.tsbuildinfo
 evals/library-retrieval/local/
 evals/library-retrieval/results/*-local.json
 evals/library-answers/results/
+evals/library-assumptions/results/
