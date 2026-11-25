@@ -102,4 +102,4 @@ ALTER TABLE pii.library_answer_admissions
     ADD CONSTRAINT library_answer_admissions_answer_id_check
         CHECK (answer_id ~ '^(ans|asx|asc)_[a-f0-9]{32}$');
 
-INSERT INTO pii.schema_migrations(version) VALUES (74);
+INSERT INTO pii.schema_migrations(version) VALUES (75);

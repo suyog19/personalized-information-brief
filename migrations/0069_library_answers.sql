@@ -31,4 +31,4 @@ ALTER TABLE pii.library_answers
 ALTER TABLE pii.library_answer_citations
     ADD COLUMN sentence_no integer NOT NULL DEFAULT 0 CHECK (sentence_no >= 0);
 
-INSERT INTO pii.schema_migrations(version) VALUES (68);
+INSERT INTO pii.schema_migrations(version) VALUES (69);

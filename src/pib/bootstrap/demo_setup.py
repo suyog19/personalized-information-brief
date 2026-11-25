@@ -247,9 +247,9 @@ async def require_empty(database: Database) -> None:
         "active_llm_configuration",
         "admin_capabilities",
         "llm_trace_settings",
-        # Migration 0069 seeds the Ask My Knowledge limit at version 1.
+        # Migration 0070 seeds the Ask My Knowledge limit at version 1.
         "library_answer_limit",
-        # Migration 0075 seeds the Assumption Watch monthly cap at version 1.
+        # Migration 0076 seeds the Assumption Watch monthly cap at version 1.
         "library_assumption_limit",
     }
     async with database.transaction() as connection:

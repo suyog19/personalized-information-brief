@@ -111,7 +111,7 @@ leaves the same 3 of 56 right passages to the keyword signals.
 Indexing took about 3 times as long (117 s against 37 s for the local set) and the
 runtime image grew from 0.86 to 1.55 GB. It did not fix the 72-hour breach miss from
 the real-model check (rank 9). Not adopted: bge-small stays the default and the only
-model in the image. Kept: migration 0072 lets vectors of more than one model sit side
+model in the image. Kept: migration 0073 lets vectors of more than one model sit side
 by side, and a background sweep re-embeds existing passages after a model change, so
 a later switch needs no re-upload.
 

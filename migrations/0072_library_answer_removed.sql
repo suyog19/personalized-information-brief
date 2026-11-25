@@ -6,4 +6,4 @@ ALTER TABLE pii.library_answers
     ADD COLUMN removed jsonb NOT NULL DEFAULT '[]'::jsonb
         CHECK (jsonb_typeof(removed) = 'array');
 
-INSERT INTO pii.schema_migrations(version) VALUES (71);
+INSERT INTO pii.schema_migrations(version) VALUES (72);

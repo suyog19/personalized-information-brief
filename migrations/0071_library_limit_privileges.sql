@@ -9,4 +9,4 @@ DO $$ BEGIN
         GRANT SELECT, INSERT, UPDATE ON pii.library_answer_admissions TO pii_app;
     END IF;
 END $$;
-INSERT INTO pii.schema_migrations(version) VALUES(70) ON CONFLICT DO NOTHING;
+INSERT INTO pii.schema_migrations(version) VALUES(71) ON CONFLICT DO NOTHING;

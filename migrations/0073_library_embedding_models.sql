@@ -23,4 +23,4 @@ CREATE INDEX library_embeddings_cosine_base
     ON pii.library_embeddings USING hnsw ((embedding::vector(768)) vector_cosine_ops)
     WHERE model = 'BAAI/bge-base-en-v1.5';
 
-INSERT INTO pii.schema_migrations(version) VALUES (72);
+INSERT INTO pii.schema_migrations(version) VALUES (73);

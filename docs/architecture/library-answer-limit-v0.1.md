@@ -1,6 +1,6 @@
 # Ask My Knowledge answer limit — design v0.1
 
-**Status:** Approved by the developer on 23 November 2026; implemented in migrations 0069 (tables) and 0070 (application-role privileges, reapplied after local DEV's broad grants).
+**Status:** Approved by the developer on 23 November 2026; implemented in migrations 0070 (tables) and 0070 (application-role privileges, reapplied after local DEV's broad grants).
 **Scope:** Ask My Knowledge cited answers (`POST /api/v1/library/answers`) only. Search, upload and indexing are local and free and are not affected.
 
 ## Problem
@@ -54,7 +54,7 @@ Usage is counted per installation, not per user, because the money being protect
 - **When the limit is reached:** "Ask My Knowledge has reached its answer limit. An Admin can raise it in Administration. Matching passages are shown below."
 - **Each answer** keeps its own recorded cost, as today.
 
-## Storage (migrations 0069–0070, additive)
+## Storage (migrations 0070–0071, additive)
 
 - `pii.library_answer_limit`: a single row with `max_calls`, `max_usd`, `version`, `updated_at` and `updated_by`.
 - `pii.library_answer_limit_changes`: append-only, one row per change, with old and new values, who made it and when.

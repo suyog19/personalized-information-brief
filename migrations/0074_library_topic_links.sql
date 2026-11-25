@@ -29,4 +29,4 @@ CREATE TABLE pii.library_topic_collections (
         REFERENCES pii.library_collections ON DELETE CASCADE
 );
 
-INSERT INTO pii.schema_migrations(version) VALUES (73);
+INSERT INTO pii.schema_migrations(version) VALUES (74);
