@@ -230,7 +230,7 @@ function AnswerView({ answer, heading, scopeLabel, onFollowUp, onDelete }: {
           <blockquote>{c.quote}</blockquote>
         </div>}
       </li>)}</ol>
-      {answer.unanswered_part && <p className="note">Not answered from your documents: {answer.unanswered_part}</p>}
+      {answer.unanswered_part && <p className="note">Not found in the passages searched: {answer.unanswered_part}</p>}
     </>}
     {answer.outcome === 'NOT_FOUND' && <p>Not found in your documents. Nothing was guessed from outside knowledge.</p>}
     {answer.outcome === 'FAILED' && <p role="alert" className="error">{failureText[answer.failure_code ?? ''] ?? 'This question could not be answered. Try again.'}</p>}

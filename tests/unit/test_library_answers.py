@@ -759,8 +759,58 @@ def test_writer_answers_from_related_facts_when_the_question_uses_other_terms():
     """The instruction exists and stays bounded: related facts, no own conclusion."""
     from pib.library.answer import WRITER_INSTRUCTIONS, WRITER_VERSION
 
-    assert WRITER_VERSION == "library-answer-writer-v0.2"
+    assert WRITER_VERSION == "library-answer-writer-v0.3"
     text = " ".join(WRITER_INSTRUCTIONS.split())
+    # Gaps are described as what the searched passages lack, never the documents.
+    assert "never as what the documents do not contain" in text
+    assert "the documents do not address" not in text
     assert "Do not return NOT_FOUND only because of that" in text
     assert "Never draw the conclusion the passages do not state yourself." in text
     assert "Do not use outside knowledge" in text
+
+
+def test_checker_sees_each_cited_passage_with_its_document_and_location():
+    """A sentence naming its source document can be judged, quotes stay text-only."""
+    from pib.library.answer import (
+        CHECKER_INSTRUCTIONS,
+        CHECKER_VERSION,
+        AnswerDraft,
+        Passage,
+        checker_input,
+    )
+
+    passages = [
+        Passage(
+            1,
+            "doc_" + "a" * 32,
+            "Master Services Agreement",
+            1,
+            10,
+            "Terminate.",
+            {"section": "14"},
+        ),
+        Passage(2, "doc_" + "b" * 32, "Packaging Policy", 1, 7, "Recycle.", {}),
+        Passage(3, "doc_" + "c" * 32, "Unused", 1, 2, "Never cited.", {}),
+    ]
+    draft = AnswerDraft.model_validate(
+        {
+            "status": "ANSWERED",
+            "sentences": [
+                {"text": "Under the Master Services Agreement, terminate.", "citations": [1]},
+                {"text": "Packaging is recycled.", "citations": [2]},
+            ],
+        }
+    )
+    sent = checker_input(draft, passages)["passages"]
+    assert sent == [
+        {
+            "number": 1,
+            "document": "Master Services Agreement",
+            "location": "section 14",
+            "text": "Terminate.",
+        },
+        {"number": 2, "document": "Packaging Policy", "location": None, "text": "Recycle."},
+    ]
+    assert CHECKER_VERSION == "library-answer-checker-v0.2"
+    text = " ".join(CHECKER_INSTRUCTIONS.split())
+    assert "Quotes are still copied only from passage text" in text

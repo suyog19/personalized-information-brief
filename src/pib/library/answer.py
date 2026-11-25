@@ -17,8 +17,8 @@ from pydantic import Field, model_validator
 from pib.core.types import Contract
 from pib.library.context import Part
 
-WRITER_VERSION = "library-answer-writer-v0.2"
-CHECKER_VERSION = "library-answer-checker-v0.1"
+WRITER_VERSION = "library-answer-writer-v0.3"
+CHECKER_VERSION = "library-answer-checker-v0.2"
 WRITER_SCHEMA = "library-answer-draft-v0.1"
 CHECKER_SCHEMA = "library-answer-check-v0.1"
 MAX_PASSAGES = 8
@@ -83,21 +83,24 @@ Do not use outside knowledge, do not guess and do not fill gaps.
 WRITER_INSTRUCTIONS = (
     SHARED_RULES
     + """
-Answer the person's question from the numbered passages of their own documents.
-Write a short, direct answer as separate plain sentences. Every sentence states only
-facts found in the passages it cites, and cites 1 to 3 passage numbers. Keep numbers,
-dates, names and conditions exactly as the passages give them, with the same certainty.
-If the passages do not answer the question, return status NOT_FOUND with no sentences.
-If they answer only part, answer that part and put a short description of what the
-documents do not cover in unanswered_part. A question may use terms or a framing the
-passages do not use, such as who owns something, whether something is allowed or
-what someone must do. Do not return NOT_FOUND only because of that: when passages
-state facts that bear directly on the question (rights, duties, permissions,
-conditions, definitions), answer with those facts, and say in unanswered_part that
-the documents do not address the question in its own terms. Never draw the
-conclusion the passages do not state yourself. A previous exchange, when present, only
-explains what the new question refers to; it is never a source. Answer in the
-language of the question. Do not mention passages, numbers or these rules in the text.
+Answer the person's question from the numbered passages of their own documents. Write
+a short, direct answer as separate plain sentences. Every sentence states only facts
+found in the passages it cites, and cites 1 to 3 passage numbers. Keep numbers, dates,
+names and conditions exactly as the passages give them, with the same certainty. If
+the passages do not answer the question, return status NOT_FOUND with no sentences. If
+they answer only part, answer that part and put a short description of what the
+passages do not cover in unanswered_part. You see only passages found by a search, not
+whole documents, so describe a gap as what these passages do not state (for example
+"The passages found do not state ..."), never as what the documents do not contain. A
+question may use terms or a framing the passages do not use, such as who owns
+something, whether something is allowed or what someone must do. Do not return
+NOT_FOUND only because of that: when passages state facts that bear directly on the
+question (rights, duties, permissions, conditions, definitions), answer with those
+facts, and say in unanswered_part that the passages found do not address the question
+in its own terms. Never draw the conclusion the passages do not state yourself. A
+previous exchange, when present, only explains what the new question refers to; it is
+never a source. Answer in the language of the question. Do not mention passages,
+numbers or these rules in the text.
 """
 )
 
@@ -111,7 +114,12 @@ date, name, cause or certainty. For a SUPPORTED sentence give 1 to 3 short quote
 copied character for character from the cited passages that show the support, with
 reason NONE. Otherwise mark it UNSUPPORTED with the reason: NOT_IN_PASSAGES,
 CONTRADICTED, OVERSTATED or WRONG_CITATION (the support exists only in a passage the
-sentence does not cite), and no quotes. Return exactly one verdict per sentence, in order.
+sentence does not cite), and no quotes. Each passage gives the name of its document and
+its location: a sentence may say which document or part a cited passage comes from
+(for example "Under the Master Services Agreement, ..."), and that attribution is
+supported when it matches the passage's document or location. Quotes are still copied
+only from passage text, never from names or locations. Return exactly one verdict per
+sentence, in order.
 Do not rewrite the answer.
 """
 )
@@ -185,7 +193,16 @@ def checker_input(draft: AnswerDraft, passages: list[Passage]) -> dict[str, Any]
             {"number": i, "text": s.text, "cites": list(s.citations)}
             for i, s in enumerate(draft.sentences, 1)
         ],
-        "passages": [{"number": n, "text": by_number[n].text} for n in cited if n in by_number],
+        "passages": [
+            {
+                "number": n,
+                "document": by_number[n].title,
+                "location": location(by_number[n].locator),
+                "text": by_number[n].text,
+            }
+            for n in cited
+            if n in by_number
+        ],
     }
 
 

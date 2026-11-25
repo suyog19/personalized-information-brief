@@ -90,7 +90,7 @@ test('asks within a collection and shows checked sentences, quoted sources and d
   await user.click(within(article).getByText('Removed by the check (1)'))
   expect(within(article).getByText('Penalties double in winter.')).toBeVisible()
   expect(within(article).getByText('(says more than the sources)')).toBeVisible()
-  expect(within(article).getByText(/Not answered from your documents: how penalties are invoiced/)).toBeVisible()
+  expect(within(article).getByText(/Not found in the passages searched: how penalties are invoiced/)).toBeVisible()
   expect(within(article).getByText(/1 document is still processing and was not searched/)).toBeVisible()
   expect(within(article).getByText(/Cost \$0\.02/)).toBeVisible()
   expect(within(article).getByText('Searched: Supplier work')).toBeVisible()

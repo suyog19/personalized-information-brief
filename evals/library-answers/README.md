@@ -32,3 +32,13 @@ document.
 | Retrieval missed the answer | live-02 (72-hour rule ranked 10th, the look-alike law answered instead), live-11 ("churn target" vs "Key Metrics 2027") |
 | PDF table split into columns | local-live-02: the penalty amounts of the DPDP Schedule are separated from their rows |
 | Gap overstated | live-02 and local-live-02 say "the documents do not specify" when only the passages searched do not |
+
+### Fixes after this check (not yet re-measured with a real model)
+
+- Checker `library-answer-checker-v0.2` receives each cited passage's document name and
+  location, so a sentence that names its source document can be confirmed; quotes are
+  still copied only from passage text.
+- Writer `library-answer-writer-v0.3` describes a gap as what the passages found do not
+  state, never what the documents do not contain; the answer shows it as "Not found in
+  the passages searched".
+- Retrieval misses and the split PDF table are left for later steps.

@@ -174,8 +174,8 @@ def test_answers_are_stored_owner_scoped_survive_deletion_and_trace_no_text():
                         )
                     ).fetchone()
                 assert sorted(r["prompt_version"] for r in invocations) == [
-                    "library-answer-checker-v0.1",
-                    "library-answer-writer-v0.2",
+                    "library-answer-checker-v0.2",
+                    "library-answer-writer-v0.3",
                 ]
                 assert {r["execution_kind"] for r in invocations} == {"APPLICATION"}
                 assert payloads["n"] == 0
