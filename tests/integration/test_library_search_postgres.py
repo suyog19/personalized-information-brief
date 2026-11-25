@@ -30,6 +30,11 @@ OTHER = Principal(user_id="synthetic-search-other", tenant_id="synthetic-tenant"
 ELSEWHERE = Principal(user_id="synthetic-search-owner", tenant_id="synthetic-tenant-2")
 
 
+async def rows_of(dsn, sql):
+    async with Database(dsn).transaction() as cx:
+        return [tuple(r.values()) for r in await (await cx.execute(sql)).fetchall()]
+
+
 def test_search_is_owner_scoped_current_only_filterable_and_cited():
     async def scenario():
         assert DSN
@@ -139,8 +144,23 @@ def test_search_is_owner_scoped_current_only_filterable_and_cited():
                     await cx.execute("UPDATE pii.library_embeddings SET model_revision='old'")
                 stale = await search(query="discounts approved finance director")
                 assert {tuple(r["matched"]) for r in stale["results"]} == {("keyword",)}
-                async with Database(dsn).transaction() as cx:
-                    await cx.execute("UPDATE pii.library_embeddings SET model_revision='v1'")
+                # Documents waiting for this model's vectors count as still processing,
+                # and the background sweep re-embeds them a batch at a time.
+                assert stale["processing_documents"] >= 1
+                while await ingestion.reembed(batch=3):
+                    pass
+                again = await search(query="discounts approved finance director")
+                assert "meaning" in again["results"][0]["matched"]
+                assert again["processing_documents"] == 0
+                assert (
+                    await rows_of(dsn, "SELECT DISTINCT model_revision FROM pii.library_embeddings")
+                ) == [("v1",)]
+                # Vectors of a known model must have its size.
+                async with await psycopg.AsyncConnection.connect(dsn) as direct:
+                    with pytest.raises(psycopg.errors.CheckViolation):
+                        await direct.execute(
+                            "UPDATE pii.library_embeddings SET model='BAAI/bge-base-en-v1.5'"
+                        )
 
                 # Deleted documents disappear from search immediately.
                 await service.delete(OWNER, deck["id"])

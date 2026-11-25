@@ -7,7 +7,7 @@ so PostgreSQL text ranks and cosine similarities never need a common scale.
 from dataclasses import dataclass, field
 from typing import Any
 
-SEARCH_VERSION = "library-search-v0.2"
+SEARCH_VERSION = "library-search-v0.3"
 RRF_K = 60
 CANDIDATES = 40
 DEFAULT_RESULTS = 8

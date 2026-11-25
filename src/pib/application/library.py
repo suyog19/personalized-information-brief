@@ -19,7 +19,7 @@ from pib.application.models import ProductError
 from pib.core.errors import PortError
 from pib.identity.models import Principal
 from pib.library import extract_worker as formats
-from pib.library.chunking import CHUNKER_VERSION, chunk_document, embedding_text
+from pib.library.chunking import CHUNKER_VERSION, Chunk, chunk_document, embedding_text
 from pib.library.context import neighbour_keys, opening_keys, widen
 from pib.library.extraction import ExtractionFailure, extract_document
 from pib.library.models import Claim, LibraryConflict, LibraryLimit, Limits, Upload
@@ -50,13 +50,23 @@ EXTENSIONS = {
 }
 LEASE_SECONDS = 600
 MAX_ATTEMPTS = 3
+# Passages re-embedded per sweep after a model change (a few seconds of CPU).
+REEMBED_BATCH = 32
 MAX_QUERY_CHARACTERS = 1000
 MAX_SEARCH_DOCUMENTS = 50
 # Passages below this cosine similarity are shown only when every question word
-# occurs in them. Provisional: on 12 answerable and 10 unanswerable synthetic
-# development questions (BAAI/bge-small-en-v1.5) 0.55 kept every right passage and
-# let one near topic through. Search-only mode prefers recall; step 4 re-measures.
+# occurs in them (or their words carry enough of the question's rarity weight).
+# Each embedding model has its own scale. bge-small: on 12 answerable and 10
+# unanswerable synthetic development questions 0.55 kept every right passage and let
+# one near topic through. bge-base scores the same passages about 0.07 lower
+# (median right passage 0.64 against 0.71 on the 60 development questions), so its
+# floor is the value that leaves the same number of right passages (3 of 56) to the
+# keyword signals: 0.45. Unknown models (tests) use the bge-small value.
 MIN_MEANING_SIMILARITY = 0.55
+MODEL_MIN_MEANING_SIMILARITY = {
+    "BAAI/bge-small-en-v1.5": 0.55,
+    "BAAI/bge-base-en-v1.5": 0.45,
+}
 
 
 def media_type(filename: str, content: bytes) -> str:
@@ -160,12 +170,15 @@ class LibraryService:
         *,
         embedder: PassageEmbedder | None = None,
         telemetry: TelemetryPort | None = None,
-        min_meaning_similarity: float = MIN_MEANING_SIMILARITY,
+        min_meaning_similarity: float | None = None,
     ) -> None:
         self.repository = repository
         self.limits = limits
         self.embedder = embedder
         self.telemetry = telemetry
+        if min_meaning_similarity is None:
+            model = embedder.model if embedder is not None else ""
+            min_meaning_similarity = MODEL_MIN_MEANING_SIMILARITY.get(model, MIN_MEANING_SIMILARITY)
         self.min_meaning_similarity = min_meaning_similarity
 
     def _upload(self, filename: str, content: bytes) -> Upload:
@@ -425,7 +438,46 @@ class LibraryIngestion:
                 break
             await self.process(claim)
             processed += 1
+        if processed == 0:
+            # New documents first; then passages still lacking a vector from the
+            # current model (after a model change) are re-embedded a batch at a time.
+            processed = await self.reembed()
         return processed
+
+    async def reembed(self, batch: int = REEMBED_BATCH) -> int:
+        """Embed one batch of current passages that lack this model's vector."""
+        started = time.monotonic()
+        model, revision = self.embedder.model, self.embedder.model_revision
+        rows = await self.repository.missing_embeddings(
+            model=model, model_revision=revision, limit=batch
+        )
+        if not rows:
+            return 0
+        texts = [embedding_text(Chunk(body=r["body"], locator=r["locator"])) for r in rows]
+        vectors = await asyncio.to_thread(self.embedder.embed_passages, texts)
+        if len(vectors) != len(rows) or any(len(v) != self.embedder.dimensions for v in vectors):
+            raise ExtractionFailure("EMBEDDING_FAILED")
+        keys = [
+            (r["tenant_scope"], r["owner_scope"], r["document_id"], r["version"], r["chunk_no"])
+            for r in rows
+        ]
+        added = await self.repository.add_embeddings(
+            keys, vectors, model=model, model_revision=revision
+        )
+        # Bounded facts only: counts and duration, never text, titles or owners.
+        self.telemetry.emit(
+            TelemetryEvent(
+                name="library.reembedding",
+                agent_run_id="library:reembedding",
+                trace_ref="library:reembedding:" + uuid4().hex,
+                attributes={
+                    "model": model,
+                    "passages": added,
+                    "duration_ms": int((time.monotonic() - started) * 1000),
+                },
+            )
+        )
+        return len(rows)
 
     async def process(self, claim: Claim) -> str:
         started = time.monotonic()

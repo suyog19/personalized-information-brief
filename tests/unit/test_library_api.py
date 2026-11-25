@@ -242,3 +242,49 @@ def test_ingestion_outcomes_and_telemetry_without_document_text():
         ]
 
     asyncio.run(exercise())
+
+
+class ReembedRepository:
+    def __init__(self, rows):
+        self.rows, self.added = rows, []
+
+    async def claim(self, **_):
+        return None
+
+    async def missing_embeddings(self, *, model, model_revision, limit):
+        assert (model, model_revision) == ("test-model", "test-revision")
+        missing = [r for r in self.rows if r["chunk_no"] not in {k[4] for k in self.added}]
+        return missing[:limit]
+
+    async def add_embeddings(self, rows, vectors, *, model, model_revision):
+        assert all(len(v) == 384 for v in vectors) and model == "test-model"
+        self.added.extend(rows)
+        return len(rows)
+
+
+def test_existing_passages_are_re_embedded_in_batches_after_new_documents():
+    async def exercise():
+        telemetry = Telemetry()
+        rows = [
+            {
+                "tenant_scope": "t",
+                "owner_scope": "o",
+                "document_id": "doc_" + "b" * 32,
+                "version": 1,
+                "chunk_no": n,
+                "body": f"Private clause {n} about the acquisition.",
+                "locator": {"section": str(n)},
+            }
+            for n in range(5)
+        ]
+        repository = ReembedRepository(rows)
+        ingestion = LibraryIngestion(repository, Embedder(), telemetry)
+        assert await ingestion.reembed(batch=2) == 2
+        assert await ingestion.sweep() == 3  # nothing to claim, so the rest in one batch
+        assert await ingestion.reembed(batch=2) == 0
+        assert [k[4] for k in repository.added] == [0, 1, 2, 3, 4]
+        recorded = repr([e.model_dump() for e in telemetry.events])
+        assert "acquisition" not in recorded and "Private" not in recorded
+        assert {e.name for e in telemetry.events} == {"library.reembedding"}
+
+    asyncio.run(exercise())

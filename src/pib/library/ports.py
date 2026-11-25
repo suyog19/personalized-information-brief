@@ -117,6 +117,19 @@ class LibraryRepository(Protocol):
         model_revision: str,
     ) -> bool: ...
 
+    async def missing_embeddings(
+        self, *, model: str, model_revision: str, limit: int
+    ) -> list[dict[str, Any]]: ...
+
+    async def add_embeddings(
+        self,
+        rows: list[tuple[str, str, str, int, int]],
+        vectors: list[list[float]],
+        *,
+        model: str,
+        model_revision: str,
+    ) -> int: ...
+
     async def fail(self, claim: Claim, code: str) -> bool: ...
 
     async def release(self, claim: Claim) -> None: ...

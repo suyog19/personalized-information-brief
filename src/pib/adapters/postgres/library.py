@@ -485,6 +485,7 @@ class PostgresLibrary:
     ) -> dict[str, Any]:
         """Keyword and meaning candidates over the owner's current READY versions only."""
         tenant, owner = _scope(principal)
+        dims = int(len(vector))  # an integer from the embedder, never request text
         params = {
             "t": tenant,
             "o": owner,
@@ -564,7 +565,8 @@ class PostgresLibrary:
                     "SELECT m.document_id, m.title, m.version, m.chunk_no, m.body, m.locator, "
                     "sc.rank, m.search @@ allq AS all_terms, "
                     "sc.matched_idf / NULLIF(total.idf, 0) AS coverage, "
-                    "e.embedding <=> %(v)s::vector AS distance FROM scores sc "
+                    f"e.embedding::vector({dims}) <=> %(v)s::vector({dims}) AS distance "
+                    "FROM scores sc "
                     "JOIN matched m USING (document_id, version, chunk_no) "
                     "LEFT JOIN pii.library_embeddings e ON e.tenant_scope=%(t)s AND "
                     "e.owner_scope=%(o)s AND e.document_id=m.document_id AND "
@@ -578,7 +580,8 @@ class PostgresLibrary:
             meaning = await (
                 await cx.execute(
                     current + "SELECT s.* FROM (SELECT cur.document_id, cur.title, c.version, "
-                    "c.chunk_no, c.body, c.locator, e.embedding <=> %(v)s::vector AS distance "
+                    "c.chunk_no, c.body, c.locator, "
+                    f"e.embedding::vector({dims}) <=> %(v)s::vector({dims}) AS distance "
                     "FROM current cur "
                     + passages
                     + "JOIN pii.library_embeddings e ON e.tenant_scope=c.tenant_scope AND "
@@ -592,7 +595,15 @@ class PostgresLibrary:
             counts = await (
                 await cx.execute(
                     "SELECT count(*) FILTER (WHERE d.current_version IS NOT NULL) AS searched, "
-                    "count(*) FILTER (WHERE v.ingestion_status IN ('PENDING','PROCESSING')) "
+                    "count(*) FILTER (WHERE v.ingestion_status IN ('PENDING','PROCESSING') "
+                    "OR (d.current_version IS NOT NULL AND EXISTS (SELECT 1 FROM "
+                    "pii.library_chunks c WHERE c.tenant_scope=d.tenant_scope AND "
+                    "c.owner_scope=d.owner_scope AND c.document_id=d.document_id AND "
+                    "c.version=d.current_version AND NOT EXISTS (SELECT 1 FROM "
+                    "pii.library_embeddings e WHERE e.tenant_scope=c.tenant_scope AND "
+                    "e.owner_scope=c.owner_scope AND e.document_id=c.document_id AND "
+                    "e.version=c.version AND e.chunk_no=c.chunk_no AND e.model=%(m)s AND "
+                    "e.model_revision=%(r)s)))) "
                     f"AS processing FROM pii.library_documents d {LATEST} WHERE {in_scope}",
                     params,
                 )
@@ -604,6 +615,59 @@ class PostgresLibrary:
             "searched": counts["searched"],
             "processing": counts["processing"],
         }
+
+    # ---- re-embedding --------------------------------------------------------
+    async def missing_embeddings(
+        self, *, model: str, model_revision: str, limit: int
+    ) -> list[dict[str, Any]]:
+        """Passages of current versions, any owner, without a vector from this model.
+
+        Used only by the background re-embedding sweep after a model change; the rows
+        never leave this process and are not shown to anyone."""
+        async with self.database.transaction() as cx:
+            rows = await (
+                await cx.execute(
+                    "SELECT c.tenant_scope, c.owner_scope, c.document_id, c.version, "
+                    "c.chunk_no, c.body, c.locator FROM pii.library_documents d "
+                    "JOIN pii.library_chunks c ON c.tenant_scope=d.tenant_scope AND "
+                    "c.owner_scope=d.owner_scope AND c.document_id=d.document_id AND "
+                    "c.version=d.current_version WHERE NOT EXISTS (SELECT 1 FROM "
+                    "pii.library_embeddings e WHERE e.tenant_scope=c.tenant_scope AND "
+                    "e.owner_scope=c.owner_scope AND e.document_id=c.document_id AND "
+                    "e.version=c.version AND e.chunk_no=c.chunk_no AND e.model=%s AND "
+                    "e.model_revision=%s) ORDER BY d.updated_at, c.tenant_scope, "
+                    "c.owner_scope, c.document_id, c.chunk_no LIMIT %s",
+                    (model, model_revision, limit),
+                )
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    async def add_embeddings(
+        self,
+        rows: list[tuple[str, str, str, int, int]],
+        vectors: list[list[float]],
+        *,
+        model: str,
+        model_revision: str,
+    ) -> int:
+        """Store vectors for (tenant, owner, document, version, passage) keys.
+
+        A passage deleted meanwhile is skipped; vectors from other models stay."""
+        added = 0
+        async with self.database.transaction() as cx:
+            for key, vector in zip(rows, vectors, strict=True):
+                cursor = await cx.execute(
+                    "INSERT INTO pii.library_embeddings SELECT c.tenant_scope, c.owner_scope, "
+                    "c.document_id, c.version, c.chunk_no, %s, %s, %s::vector FROM "
+                    "pii.library_chunks c WHERE c.tenant_scope=%s AND c.owner_scope=%s AND "
+                    "c.document_id=%s AND c.version=%s AND c.chunk_no=%s "
+                    "ON CONFLICT (tenant_scope, owner_scope, document_id, version, chunk_no, "
+                    "model) DO UPDATE SET model_revision=EXCLUDED.model_revision, "
+                    "embedding=EXCLUDED.embedding",
+                    (model, model_revision, _vector(vector), *key),
+                )
+                added += cursor.rowcount
+        return added
 
     async def passages(
         self, principal: Principal, keys: list[tuple[str, int, int]]

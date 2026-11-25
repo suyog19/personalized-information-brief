@@ -102,17 +102,21 @@ def test_tokenizer_matches_reference_on_every_code_point_and_random_text():
         assert reference.encode(text).ids == mine.encode(text)
 
 
-@requires_model
-def test_embedder_returns_unit_vectors_and_ranks_relevant_passages():
-    from pib.adapters.embedding.bge_onnx import BgeOnnxEmbedder
+@pytest.mark.parametrize("spec", ["bge-small", "bge-base"])
+def test_embedder_returns_unit_vectors_and_ranks_relevant_passages(spec):
+    from pib.adapters.embedding.bge_onnx import MODELS, BgeOnnxEmbedder
 
-    embedder = BgeOnnxEmbedder(MODEL_DIR)
+    pinned = MODELS[spec]
+    if not (pinned.directory / "model.onnx").exists():
+        pytest.skip("pinned BGE model files not present")
+    embedder = BgeOnnxEmbedder(spec=spec)
+    assert (embedder.model, embedder.dimensions) == (pinned.name, pinned.dimensions)
     passages = [
         "Customers churn when the renewal price rises above ten percent.",
         "The onboarding checklist has seven steps.",
     ]
     vectors = embedder.embed_passages(passages)
-    assert [len(v) for v in vectors] == [384, 384]
+    assert [len(v) for v in vectors] == [pinned.dimensions] * 2
     assert all(abs(sum(x * x for x in v) - 1) < 1e-4 for v in vectors)
     query = embedder.embed_query("why do customers leave?")
     scores = [sum(a * b for a, b in zip(query, v, strict=True)) for v in vectors]
@@ -128,3 +132,15 @@ def test_embedder_refuses_files_that_do_not_match_pinned_digests(tmp_path):
         BgeOnnxEmbedder(tmp_path)
     with pytest.raises(EmbeddingUnavailable):
         BgeOnnxEmbedder(tmp_path / "missing")
+    with pytest.raises(EmbeddingUnavailable):
+        BgeOnnxEmbedder(tmp_path, spec="bge-small")
+    with pytest.raises(EmbeddingUnavailable):
+        BgeOnnxEmbedder(tmp_path, spec="unknown")
+
+
+def test_bge_small_stays_the_default_and_both_models_share_the_pinned_tokenizer():
+    from pib.adapters.embedding.bge_onnx import DEFAULT_MODEL, MODELS
+
+    assert DEFAULT_MODEL == "bge-small"
+    assert MODELS["bge-base"].dimensions == 768 and MODELS["bge-small"].dimensions == 384
+    assert MODELS["bge-base"].tokenizer_sha256 == MODELS["bge-small"].tokenizer_sha256

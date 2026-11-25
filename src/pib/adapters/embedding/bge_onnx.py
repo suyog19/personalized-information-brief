@@ -1,22 +1,56 @@
-"""Local BAAI/bge-small-en-v1.5 embeddings with ONNX Runtime. No network, no provider."""
+"""Local BAAI BGE v1.5 embeddings with ONNX Runtime. No network, no provider.
+
+Two pinned English models are known. `bge-small` (384 dimensions) is the default and
+the only one in the image: `bge-base` (768) was measured on 24 November 2026 and not
+adopted (see evals/library-retrieval/README.md); using it needs its files added to the
+image and PIB_LIBRARY_EMBEDDING_MODEL=bge-base. Vectors from different models are
+stored side by side, re-embedded in the background and never compared.
+"""
 
 import hashlib
 import os
 import threading
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from pib.adapters.embedding.wordpiece import WordPieceTokenizer
 
-MODEL = "BAAI/bge-small-en-v1.5"
-# Hugging Face commit of the official repository; files are verified by SHA-256.
-MODEL_REVISION = "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
-MODEL_SHA256 = "828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35"
-TOKENIZER_SHA256 = "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
-DIMENSIONS = 384
+
+@dataclass(frozen=True)
+class ModelSpec:
+    name: str
+    # Hugging Face commit of the official repository; files are verified by SHA-256.
+    revision: str
+    model_sha256: str
+    tokenizer_sha256: str
+    dimensions: int
+    directory: Path
+
+
+# Both models share the same tokenizer file (identical SHA-256) and pool [CLS].
+_TOKENIZER_SHA256 = "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
+MODELS = {
+    "bge-small": ModelSpec(
+        "BAAI/bge-small-en-v1.5",
+        "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+        "828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35",
+        _TOKENIZER_SHA256,
+        384,
+        Path("/opt/pib/models/bge-small-en-v1.5"),
+    ),
+    "bge-base": ModelSpec(
+        "BAAI/bge-base-en-v1.5",
+        "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a",
+        "9bc579acdba21c253c62a9bf866891355a63ffa3442b52c8a37d75b2ccb91848",
+        _TOKENIZER_SHA256,
+        768,
+        Path("/opt/pib/models/bge-base-en-v1.5"),
+    ),
+}
+DEFAULT_MODEL = "bge-small"
 # BGE v1.5 retrieval instruction for short queries; passages are embedded without it.
 QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
-DEFAULT_DIRECTORY = Path("/opt/pib/models/bge-small-en-v1.5")
 BATCH = 16
 
 
@@ -33,14 +67,21 @@ def _sha256(path: Path) -> str:
 
 
 class BgeOnnxEmbedder:
-    model = MODEL
-    model_revision = MODEL_REVISION
-    dimensions = DIMENSIONS
-
-    def __init__(self, directory: Path, *, threads: int = 2) -> None:
+    def __init__(
+        self, directory: Path | None = None, *, spec: str = DEFAULT_MODEL, threads: int = 2
+    ) -> None:
+        if spec not in MODELS:
+            raise EmbeddingUnavailable("Unknown embedding model")
+        pinned = MODELS[spec]
+        self.model, self.model_revision = pinned.name, pinned.revision
+        self.dimensions = pinned.dimensions
+        directory = directory or pinned.directory
         model_path, tokenizer_path = directory / "model.onnx", directory / "tokenizer.json"
         try:
-            if _sha256(model_path) != MODEL_SHA256 or _sha256(tokenizer_path) != TOKENIZER_SHA256:
+            if (
+                _sha256(model_path) != pinned.model_sha256
+                or _sha256(tokenizer_path) != pinned.tokenizer_sha256
+            ):
                 raise EmbeddingUnavailable("Embedding model files do not match the pinned digests")
             import numpy
             import onnxruntime  # type: ignore[import-untyped]
@@ -60,8 +101,9 @@ class BgeOnnxEmbedder:
 
     @classmethod
     def configured(cls) -> "BgeOnnxEmbedder":
-        directory = Path(os.environ.get("PIB_LIBRARY_MODEL_DIR", str(DEFAULT_DIRECTORY)))
-        return cls(directory)
+        spec = os.environ.get("PIB_LIBRARY_EMBEDDING_MODEL", DEFAULT_MODEL)
+        directory = os.environ.get("PIB_LIBRARY_MODEL_DIR")
+        return cls(Path(directory) if directory else None, spec=spec)
 
     def embed_passages(self, texts: list[str]) -> list[list[float]]:
         vectors: list[list[float]] = []

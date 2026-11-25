@@ -88,3 +88,29 @@ characters on the set with the real statute.
 Before steps 2–3 the writer received exactly the top 8, so "reaches writer" equals
 top 8 for the baselines. On the held-back set more answers now reach the writer, but
 fewer rank first: the reranker step targets ranking order.
+
+### Step 4: larger embedding model, measured and not adopted (25 November 2026)
+
+`BAAI/bge-base-en-v1.5` (768 dimensions, MIT) against the current
+`BAAI/bge-small-en-v1.5`, everything else unchanged (`results/bge-base-*.json`; they
+say `library-search-v0.3`, which differs from v0.2 only by the per-model floor).
+bge-base scores the same passages about 0.07 lower (median right passage 0.64 against
+0.71 on the development questions), so with the bge-small floor of 0.55 it hid right
+passages; its floor was set on development questions only to 0.45, the value that
+leaves the same 3 of 56 right passages to the keyword signals.
+
+| Set | Model | Rank 1 | Top 3 | Top 8 | Reaches writer | MRR |
+|---|---|---|---|---|---|---|
+| Development | small | 0.87 | 0.93 | 0.97 | 0.98 | 0.91 |
+| Development | base | 0.78 | 0.93 | 0.98 | 1.00 | 0.86 |
+| + real statute (local) | small | 0.82 | 0.90 | 0.95 | 0.97 | 0.87 |
+| + real statute (local) | base | 0.74 | 0.90 | 0.95 | 0.97 | 0.83 |
+| Held back | small | 0.74 | 0.91 | 1.00 | 1.00 | 0.84 |
+| Held back | base | 0.78 | 0.91 | 1.00 | 1.00 | 0.86 |
+
+Indexing took about 3 times as long (117 s against 37 s for the local set) and the
+runtime image grew from 0.86 to 1.55 GB. It did not fix the 72-hour breach miss from
+the real-model check (rank 9). Not adopted: bge-small stays the default and the only
+model in the image. Kept: migration 0072 lets vectors of more than one model sit side
+by side, and a background sweep re-embeds existing passages after a model change, so
+a later switch needs no re-upload.
