@@ -4,6 +4,7 @@ export type IngestionStatus = 'PENDING' | 'PROCESSING' | 'READY' | 'FAILED'
 export type LibraryDocument = {
   id: string; title: string; searchable: boolean; collections: string[]
   linked_tracking_ids?: string[]
+  assumptions?: { watched: number; challenged: number; proposed: number }
   created_at: string; updated_at: string
   latest: {
     version: number; filename: string; media_type: string; byte_size: number
@@ -19,6 +20,7 @@ export type LibraryOverview = {
   documents: LibraryDocument[]
   collections: LibraryCollection[]
   answers?: AnswerUsage
+  assumption_watch?: { watched: number; challenged: number }
 }
 export type Scope = { collection_id?: string; document_ids?: string[] }
 export type Citation =
@@ -61,6 +63,31 @@ export type TopicLinks = {
 export type RelatedPassages = {
   related_version: string; linked_documents: number; reranker: string | null
   groups: { finding_ref: string; passages: Passage[] }[]
+}
+
+export type Verdict = 'SUPPORTS' | 'CONTRADICTS' | 'CHANGES' | 'UNRELATED' | 'UNCLEAR' | 'FAILED'
+export type SearchWords = { text: string; flags: string[] }
+export type Assumption = {
+  id: string; document_id: string; document_title: string | null; version: number
+  kind: 'ASSUMPTION' | 'CLAIM' | 'NUMBER'; statement: string; quote: string; location: string | null
+  proposed_queries: SearchWords[]; status: 'PROPOSED' | 'WATCHED' | 'DISMISSED'
+  approved_queries: string[] | null; tracking_id: string | null; watched_at: string | null
+  checks: number
+  latest_check: null | { brief_id: string; verdict: Verdict; challenged: boolean; finding_quote: string | null
+    statement_quote: string | null; explanation: string | null; checked_at: string }
+}
+export type DocumentAssumptions = {
+  document_id: string; ready: boolean; current_version: number | null
+  extraction: null | { outcome: 'EXTRACTED' | 'NONE_FOUND' | 'FAILED'; failure_code: string | null; version: number
+    passages_read: number; passages_total: number; proposed: number; rejected: number; created_at: string }
+  assumptions: Assumption[]; watch_limit: number; watched_total: number; note: string
+}
+export type WatchList = { assumptions: Assumption[]; watched: number; challenged: number; watch_limit: number; label: string }
+export type BriefChecks = {
+  brief_id: string; label: string; checked: number
+  checks: { assumption_id: string; document_id: string; document_title: string; statement: string; location: string | null
+    verdict: Verdict; challenged: boolean; finding_id: string | null; finding_quote: string | null
+    statement_quote: string | null; explanation: string | null; checked_at: string }[]
 }
 
 export class LibraryError extends Error {
@@ -125,6 +152,21 @@ export const library = {
     call<TopicLinks>(`/api/v1/tracking/${enc(trackingId)}/library`, token, { method: 'PUT', json: { document_ids, collection_ids } }),
   related: (token: string, trackingId: string, briefId: string, signal?: AbortSignal) =>
     call<RelatedPassages>(`/api/v1/tracking/${enc(trackingId)}/briefs/${enc(briefId)}/library`, token, { signal }),
+  assumptions: (token: string, documentId: string, signal?: AbortSignal) =>
+    call<DocumentAssumptions>(`/api/v1/library/documents/${enc(documentId)}/assumptions`, token, { signal }),
+  extractAssumptions: (token: string, documentId: string) =>
+    call<DocumentAssumptions>(`/api/v1/library/documents/${enc(documentId)}/assumptions`, token, { method: 'POST', json: {} }),
+  setAssumptionStatus: (token: string, id: string, status: 'PROPOSED' | 'DISMISSED') =>
+    call<Assumption>(`/api/v1/library/assumptions/${enc(id)}`, token, { method: 'PATCH', json: { status } }),
+  screenWords: (token: string, id: string, queries: string[]) =>
+    call<{ queries: SearchWords[] }>(`/api/v1/library/assumptions/${enc(id)}/screen`, token, { method: 'POST', json: { queries } }),
+  watch: (token: string, id: string, queries: string[]) =>
+    call<Assumption & { created_tracking_id: string }>(`/api/v1/library/assumptions/${enc(id)}/watch`, token, { method: 'POST', json: { queries } }),
+  unwatch: (token: string, id: string) =>
+    call<Assumption>(`/api/v1/library/assumptions/${enc(id)}/unwatch`, token, { method: 'POST', json: {} }),
+  watchList: (token: string, signal?: AbortSignal) => call<WatchList>('/api/v1/library/watch', token, { signal }),
+  briefChecks: (token: string, trackingId: string, briefId: string, signal?: AbortSignal) =>
+    call<BriefChecks>(`/api/v1/tracking/${enc(trackingId)}/briefs/${enc(briefId)}/assumptions`, token, { signal }),
   limit: (token: string) => call<AnswerLimit>('/api/v1/admin/library-limit', token),
   changeLimit: (token: string, max_calls: number, max_usd: number, expected_version: number) =>
     call<AnswerLimit>('/api/v1/admin/library-limit', token, { method: 'PATCH', json: { max_calls, max_usd, expected_version } }),
@@ -142,6 +184,24 @@ export const failureText: Record<string, string> = {
   ANSWER_LIMIT_REACHED: 'Ask My Knowledge has reached its answer limit. An Admin can raise it. No AI was called.',
   ANSWER_UNPRICED: 'The selected model has no configured price, so answers are turned off.',
   ANSWER_FAILED: 'The AI provider did not return an answer. Check the provider in Administration, or try again.',
+}
+
+export const verdictText: Record<Verdict, string> = {
+  SUPPORTS: 'Supported by this brief',
+  CONTRADICTS: 'Contradicted by this brief',
+  CHANGES: 'Changed by this brief',
+  UNRELATED: 'Not related',
+  UNCLEAR: 'Unclear',
+  FAILED: 'Not checked',
+}
+
+export const flagText: Record<string, string> = {
+  SECRET: 'looks like a password, key or card number',
+  CONTACT: 'contains an email address or link',
+  LONG_NUMBER: 'contains a long number',
+  ORGANISATION: 'names a company',
+  AMOUNT: 'contains an amount of money',
+  DOCUMENT_NAME: 'uses words from the document’s name',
 }
 
 export const documentFailureText: Record<string, string> = {

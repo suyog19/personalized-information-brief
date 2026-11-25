@@ -292,3 +292,28 @@ button.cite:hover:not(:disabled) { background: #c4d6bc; }
 .related-documents figure { margin: .5rem 0 1rem; }
 .related-documents blockquote { margin: 0; padding-left: .75rem; border-left: 3px solid #d5dbd2; white-space: pre-wrap; }
 .related-documents figcaption { font-size: .875rem; opacity: .8; }
+/* Assumption Watch (Ask My Knowledge 2c) */
+.assumptions { margin-top: .5rem; }
+.assumptions h3 { margin: 0 0 .25rem; }
+.assumption-list { list-style: none; padding: 0; margin: .5rem 0; }
+.assumption-list > li { border-top: 1px solid #d5dbd2; padding: .6rem 0; }
+.assumption-list blockquote, .brief-assumption-checks blockquote, .assumption-check blockquote { margin: .25rem 0; padding-left: .75rem; border-left: 3px solid #d5dbd2; white-space: pre-wrap; }
+.assumption-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .4rem; }
+.assumption-words p { margin: .25rem 0 .5rem; }
+.assumption-word { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-bottom: .4rem; }
+.assumption-word input { flex: 1 1 16rem; min-width: 0; }
+.assumption-word small { flex-basis: 100%; }
+.assumption-check { margin: .4rem 0; padding: .4rem .6rem; border-left: 3px solid #8aa18a; background: rgba(138, 161, 138, .08); }
+.assumption-check p { margin: .2rem 0; }
+.assumption-check.challenged, .assumption-list > li.challenged .assumption-check { border-left-color: #b4541a; background: rgba(180, 84, 26, .08); }
+.library-linked.challenged { color: #9a4314; font-weight: 600; }
+.assumption-watch { margin-top: 1.25rem; border-top: 1px solid #d5dbd2; padding-top: .75rem; }
+.assumption-watch summary { cursor: pointer; font-weight: 600; }
+.brief-assumption-checks { margin-top: 1.25rem; padding: .75rem 1rem; border: 1px solid #d5dbd2; border-left: 4px solid #8aa18a; border-radius: 6px; }
+.brief-assumption-checks h3 { margin: 0 0 .25rem; font-size: 1rem; }
+.brief-assumption-checks ul { list-style: none; padding: 0; margin: .5rem 0 0; }
+.brief-assumption-checks li { padding: .4rem 0; border-top: 1px solid #e4e8e1; }
+.brief-assumption-checks li.challenged strong { color: #9a4314; }
+@media (prefers-color-scheme: dark) {
+  .library-linked.challenged, .brief-assumption-checks li.challenged strong { color: #f0a070; }
+}

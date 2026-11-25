@@ -22,6 +22,7 @@ from pib.application.knowledge_product import (
 from pib.application.library import MAX_FILE_BYTES as LIBRARY_MAX_FILE_BYTES
 from pib.application.library import LibraryIngestion, LibraryService
 from pib.application.library_answers import LibraryAnswers
+from pib.application.library_assumptions import AssumptionWatch
 from pib.application.models import (
     AnswerTracking,
     CreateTracking,
@@ -115,6 +116,15 @@ ERRORS = {
         409,
         "The Ask My Knowledge limit cannot be higher than the shared model allowance.",
     ),
+    "LIBRARY_DOCUMENT_NOT_READY": (409, "This document is still being processed."),
+    "ASSUMPTION_QUERY_PRIVATE": (
+        422,
+        "A search phrase may reveal private details. Edit it to a general topic first.",
+    ),
+    "ASSUMPTION_WATCH_LIMIT": (
+        409,
+        "You are watching the most statements allowed (10). Stop watching one first.",
+    ),
     "LIBRARY_BUSY": (429, "Several questions are being answered. Try again in a moment."),
     "LIBRARY_QUEUE_LIMIT": (
         429,
@@ -150,8 +160,10 @@ class ProductAPI:
         library: LibraryService | None = None,
         library_ingestion: LibraryIngestion | None = None,
         library_answers: LibraryAnswers | None = None,
+        library_assumptions: AssumptionWatch | None = None,
     ) -> None:
         self.library = library
+        self.library_assumptions = library_assumptions
         self.library_ingestion = library_ingestion
         self.library_answers = library_answers
         self.trace_service = trace_service
@@ -572,6 +584,23 @@ class ProductAPI:
                     raise ProductError("INVALID_REQUEST")
                 await self.reply(send, 200, result)
                 return
+            brief_checks = re.fullmatch(
+                r"/api/v1/tracking/(trk_[a-f0-9]{32})/briefs/(brf_[a-f0-9]{32})/assumptions",
+                path,
+            )
+            if brief_checks:
+                if method != "GET" or scope.get("query_string", b""):
+                    raise ProductError("INVALID_REQUEST")
+                if self.library_assumptions is None:
+                    raise ProductError("LIBRARY_UNAVAILABLE")
+                identity, brief_ref = brief_checks.groups()
+                await self.service.owned(principal, identity)
+                await self.reply(
+                    send,
+                    200,
+                    await self.library_assumptions.brief_checks(principal, identity, brief_ref),
+                )
+                return
             brief_route = re.fullmatch(
                 r"/api/v1/tracking/(trk_[a-f0-9]{32})/briefs"
                 r"(?:/(brf_[a-f0-9]{32})(/sources)?)?",
@@ -910,6 +939,15 @@ class ProductAPI:
                         "approximate_questions_left",
                     )
                 }
+            if self.library_assumptions is not None:
+                freshness = await self.library_assumptions.freshness(principal)
+                empty = {"watched": 0, "challenged": 0, "proposed": 0}
+                for item in overview["documents"]:
+                    item["assumptions"] = freshness.get(item["id"], empty)
+                overview["assumption_watch"] = {
+                    "watched": sum(v["watched"] for v in freshness.values()),
+                    "challenged": sum(v["challenged"] for v in freshness.values()),
+                }
             return overview, 200
         if path == "/api/v1/library/documents" and method == "POST":
             filename = header(b"x-pib-filename")
@@ -943,6 +981,41 @@ class ProductAPI:
                 return await library.rename(principal, identity, await json_body()), 200
             if method == "DELETE":
                 return await library.delete(principal, identity), 200
+            raise ProductError("NOT_FOUND")
+        watch = self.library_assumptions
+        assumptions = re.fullmatch(
+            r"/api/v1/library/documents/(doc_[a-f0-9]{32})/assumptions", path
+        )
+        if assumptions:
+            if watch is None:
+                raise ProductError("LIBRARY_UNAVAILABLE")
+            if method == "GET":
+                return await watch.document(principal, assumptions.group(1)), 200
+            if method == "POST":
+                return await watch.extract(principal, assumptions.group(1)), 200
+            raise ProductError("NOT_FOUND")
+        if path == "/api/v1/library/watch" and method == "GET":
+            if watch is None:
+                raise ProductError("LIBRARY_UNAVAILABLE")
+            return await watch.watch_list(principal), 200
+        assumption = re.fullmatch(
+            r"/api/v1/library/assumptions/(asm_[a-f0-9]{32})(/watch|/unwatch|/screen)?", path
+        )
+        if assumption:
+            if watch is None:
+                raise ProductError("LIBRARY_UNAVAILABLE")
+            identity, action = assumption.groups()
+            if action is None and method == "PATCH":
+                return await watch.set_status(principal, identity, await json_body()), 200
+            if action == "/screen" and method == "POST":
+                return await watch.screen(principal, identity, await json_body()), 200
+            if action == "/watch" and method == "POST":
+                body = await json_body()
+                if self.execution_readiness is not None and await self.execution_readiness():
+                    raise ProductError("PROVIDER_CONFIGURATION_REQUIRED")
+                return await watch.watch(principal, identity, body), 200
+            if action == "/unwatch" and method == "POST":
+                return await watch.unwatch(principal, identity), 200
             raise ProductError("NOT_FOUND")
         if path.startswith("/api/v1/library/answers"):
             answers = self.library_answers

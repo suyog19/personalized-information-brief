@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { DragEvent, FormEvent, RefObject } from 'react'
 import { ACCEPT, LibraryError, documentFailureText, failureText, library, size, usd, when } from './library-api'
+import { DocumentAssumptions, WatchSummary } from './AssumptionWatch'
 import type { AnswerLimit, AnswerSummary, LibraryAnswer, LibraryCollection, LibraryDocument, LibraryOverview, Scope } from './library-api'
 
 const RECENT = 5
 const POLL_MS = 3000
 
 type Props = { token: string; onExpired: () => void; admin: boolean; simulated?: boolean }
+const Expired = createContext<() => void>(() => undefined)
 
 export function Library({ token, onExpired, admin, simulated }: Props) {
   const [overview, setOverview] = useState<LibraryOverview | null>(null)
@@ -111,7 +113,7 @@ export function Library({ token, onExpired, admin, simulated }: Props) {
     <button className="quiet" onClick={() => { setError(''); setReload(value => value + 1) }}>Try again</button>
   </section>
 
-  return <section className="library" aria-busy={asking}>
+  return <Expired.Provider value={onExpired}><section className="library" aria-busy={asking}>
     <p className="eyebrow">Ask my knowledge</p>
     <div className="library-title">
       <h1 ref={heading} tabIndex={-1}>My documents</h1>
@@ -195,7 +197,9 @@ export function Library({ token, onExpired, admin, simulated }: Props) {
         </div>
       })()}
     </section>
-  </section>
+    {overview?.assumption_watch && overview.assumption_watch.watched > 0 &&
+      <WatchSummary token={token} onExpired={onExpired} reload={reload} />}
+  </section></Expired.Provider>
 }
 
 const removedReason: Record<string, string> = {
@@ -300,8 +304,10 @@ function status(document: LibraryDocument): { label: string; tone: string; detai
 }
 
 function DocumentRow({ document, token, collections, act }: { document: LibraryDocument; token: string; collections: LibraryCollection[]; act: Act }) {
-  const [mode, setMode] = useState<'view' | 'menu' | 'rename' | 'delete'>('view')
+  const [mode, setMode] = useState<'view' | 'menu' | 'rename' | 'delete' | 'assumptions'>('view')
   const [title, setTitle] = useState(document.title)
+  const onExpired = useContext(Expired)
+  const watched = document.assumptions
   const replaceInput = useRef<HTMLInputElement>(null)
   const state = status(document)
   const extent = document.latest.pages_or_slides ? `${document.latest.pages_or_slides} ${document.latest.media_type.includes('presentation') ? 'slides' : 'pages'}` : size(document.latest.byte_size)
@@ -311,6 +317,8 @@ function DocumentRow({ document, token, collections, act }: { document: LibraryD
       <small className="note">{document.latest.filename} · {extent}{document.latest.version > 1 ? ` · version ${document.latest.version}` : ''}</small>
       {state.detail && <small className="note">{state.detail}</small>}
       {!!document.linked_tracking_ids?.length && <small className="note library-linked">Linked to {document.linked_tracking_ids.length === 1 ? 'one thing' : `${document.linked_tracking_ids.length} things`} you follow</small>}
+      {!!watched?.watched && <small className={`note library-linked${watched.challenged ? ' challenged' : ''}`}>
+        {watched.watched} statement{watched.watched === 1 ? '' : 's'} watched{watched.challenged ? `, ${watched.challenged} challenged by a recent brief` : ''}</small>}
     </div>
     <span className={`library-badge ${state.tone}`}>{state.label}</span>
     <button className="link" aria-expanded={mode !== 'view'} aria-label={`Manage ${document.title}`} onClick={() => setMode(mode === 'view' ? 'menu' : 'view')}>{mode === 'view' ? 'Manage' : 'Close'}</button>
@@ -320,6 +328,7 @@ function DocumentRow({ document, token, collections, act }: { document: LibraryD
       <button className="quiet" onClick={() => { setTitle(document.title); setMode('rename') }}>Rename</button>
       <button className="quiet" onClick={() => replaceInput.current?.click()}>Replace file</button>
       <button className="quiet" onClick={() => setMode('delete')}>Delete</button>
+      {document.searchable && <button className="quiet" onClick={() => setMode('assumptions')}>Assumption Watch</button>}
       {!!collections.length && <fieldset className="library-membership"><legend>Collections</legend>
         {collections.map(c => <label key={c.id} className="library-check"><input type="checkbox" checked={document.collections.includes(c.id)}
           onChange={event => void act(() => library.setMember(token, c.id, document.id, event.target.checked))} />{c.name}</label>)}
@@ -329,6 +338,9 @@ function DocumentRow({ document, token, collections, act }: { document: LibraryD
       <input aria-label="Document title" autoFocus maxLength={300} value={title} onChange={event => setTitle(event.target.value)} />
       <button disabled={!title.trim()}>Save</button><button type="button" className="quiet" onClick={() => setMode('view')}>Cancel</button>
     </form>}
+    {mode === 'assumptions' && <div className="library-menu">
+      <DocumentAssumptions token={token} documentId={document.id} onExpired={onExpired} />
+    </div>}
     {mode === 'delete' && <div className="library-confirm library-menu" role="group" aria-label="Confirm document deletion">
       <p>Delete “{document.title}”? Its text and passages are removed from your library, and past answers will show its citations as “source deleted”.</p>
       <button onClick={() => void act(() => library.remove(token, document.id), 'Document deleted.')}>Delete document</button>
