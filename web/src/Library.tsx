@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { DragEvent, FormEvent, RefObject } from 'react'
 import { ACCEPT, LibraryError, documentFailureText, failureText, library, size, usd, when } from './library-api'
-import { DocumentAssumptions, WatchLimitControl, WatchSummary } from './AssumptionWatch'
+import { DocumentAssumptions, OwnStatementForm, WatchLimitControl, WatchSummary } from './AssumptionWatch'
 import type { AnswerLimit, AnswerSummary, LibraryAnswer, LibraryCollection, LibraryDocument, LibraryOverview, Scope } from './library-api'
 
 const RECENT = 5
@@ -146,7 +146,7 @@ export function Library({ token, onExpired, admin, simulated }: Props) {
       {asking && <p role="status" className="note">Searching your documents, writing an answer and checking every sentence against its sources…</p>}
     </form>
 
-    {answer && <AnswerView answer={answer} heading={answerHeading} scopeLabel={scopeLabel(answer.scope)}
+    {answer && <AnswerView token={token} answer={answer} heading={answerHeading} scopeLabel={scopeLabel(answer.scope)}
       onFollowUp={() => { setFollowUp(answer); document.getElementById('library-question')?.focus() }}
       onDelete={() => void act(async () => { await library.removeAnswer(token, answer.id); setAnswer(null) }, 'Answer deleted.')} />}
 
@@ -214,9 +214,23 @@ const removedReason: Record<string, string> = {
   NO_QUOTES: 'no supporting quote',
 }
 
-function AnswerView({ answer, heading, scopeLabel, onFollowUp, onDelete }: {
-  answer: LibraryAnswer; heading: RefObject<HTMLHeadingElement | null>; scopeLabel: string; onFollowUp: () => void; onDelete: () => void
+function AnswerView({ token, answer, heading, scopeLabel, onFollowUp, onDelete }: {
+  token: string; answer: LibraryAnswer; heading: RefObject<HTMLHeadingElement | null>; scopeLabel: string
+  onFollowUp: () => void; onDelete: () => void
 }) {
+  const expired = useContext(Expired)
+  const [watching, setWatching] = useState(false)
+  const [chosen, setChosen] = useState<number | null>(null)
+  const [watchNotice, setWatchNotice] = useState('')
+  const [watchError, setWatchError] = useState('')
+  // A sentence can be watched when it cites a document that still exists.
+  const sources = answer.sentences.map(s => s.citations.map(n => answer.citations.find(c => c.number === n))
+    .find(c => c && !c.deleted))
+  const source = chosen === null ? undefined : sources[chosen]
+  const failed = (cause: unknown) => {
+    if (cause instanceof LibraryError && cause.status === 401) expired()
+    else setWatchError(cause instanceof LibraryError ? cause.message : 'The statement could not be added.')
+  }
   const cost = answer.cost.status === 'NONE' ? 'No AI cost' : answer.cost.usd === null ? 'Cost unknown'
     : answer.cost.status === 'UNKNOWN' ? `At least ${usd(answer.cost.usd)} (charge not fully reported)` : `Cost ${usd(answer.cost.usd)}`
   return <article className={`library-answer library-answer-${answer.outcome.toLowerCase()}`} aria-labelledby="library-answer-heading">
@@ -252,8 +266,28 @@ function AnswerView({ answer, heading, scopeLabel, onFollowUp, onDelete }: {
     <p className="note">{cost} · {when(answer.created_at)}</p>
     <div className="library-actions">
       {answer.outcome === 'ANSWERED' && <button className="quiet" onClick={onFollowUp}>Ask a follow-up</button>}
+      {answer.outcome === 'ANSWERED' && sources.some(Boolean) && !watching &&
+        <button className="quiet" onClick={() => { setWatching(true); setWatchNotice(''); setWatchError('') }}>Watch a statement…</button>}
       <button className="quiet" onClick={onDelete}>Delete answer</button>
     </div>
+    {watchNotice && <p role="status">{watchNotice}</p>}
+    {watching && <section className="assumptions" aria-label="Watch a statement from this answer">
+      <h3>Watch a statement from this answer</h3>
+      <p className="note">Choose a sentence. It is added to the cited document's Assumption Watch, where you approve its search words.</p>
+      {watchError && <p role="alert">{watchError}</p>}
+      {chosen === null ? <ul className="assumption-list">{answer.sentences.map((s, i) => sources[i] && <li key={i}>
+        <p>{s.text}</p><button className="quiet" onClick={() => { setChosen(i); setWatchError('') }}>Watch this</button></li>)}</ul>
+        : source && !source.deleted && <>
+          <p className="note">From “{source.title}”{source.location && `, ${source.location}`}.</p>
+          <OwnStatementForm key={chosen} token={token} documentId={source.document_id}
+            initial={{ statement: answer.sentences[chosen].text, quote: source.quote.length <= 300 ? source.quote : '' }}
+            onFailed={failed} onCancel={() => setChosen(null)}
+            onAdded={() => {
+              setWatching(false); setChosen(null)
+              setWatchNotice(`Added to “${source.title}” at no AI cost. Open the document's Manage → Assumption Watch to approve its search words and start watching.`)
+            }} /></>}
+      {chosen === null && <button className="quiet" onClick={() => setWatching(false)}>Close</button>}
+    </section>}
   </article>
 }
 

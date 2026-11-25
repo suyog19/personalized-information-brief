@@ -210,13 +210,14 @@ def clean_query(value: Any) -> str:
 
 # ---- check -------------------------------------------------------------------
 def check_input(statement: str, quote: str, findings: list[str]) -> dict[str, Any]:
-    return {
-        "statement": statement,
-        "statement_source": quote,
-        "findings": [
-            {"number": n, "text": text} for n, text in enumerate(findings[:MAX_CHECK_FINDINGS], 1)
-        ],
-    }
+    """The check's input; an owner's own statement may have no source quote."""
+    value: dict[str, Any] = {"statement": statement}
+    if quote:
+        value["statement_source"] = quote
+    value["findings"] = [
+        {"number": n, "text": text} for n, text in enumerate(findings[:MAX_CHECK_FINDINGS], 1)
+    ]
+    return value
 
 
 def verify_check(

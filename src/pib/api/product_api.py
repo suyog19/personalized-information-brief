@@ -125,6 +125,16 @@ ERRORS = {
         409,
         "You are watching the most statements allowed (10). Stop watching one first.",
     ),
+    "ASSUMPTION_QUOTE_NOT_FOUND": (
+        422,
+        "Those words are not in the current version of this document. Copy them exactly, "
+        "or leave the quote empty.",
+    ),
+    "ASSUMPTION_DUPLICATE": (409, "This document already has that statement."),
+    "ASSUMPTION_OWN_LIMIT": (
+        409,
+        "This document has the most statements of your own allowed (30). Remove one first.",
+    ),
     "WATCH_LIMIT_ABOVE_ANSWERS": (
         409,
         "The Assumption Watch monthly limit cannot be higher than the Ask My Knowledge limit.",
@@ -1030,15 +1040,20 @@ class ProductAPI:
             raise ProductError("NOT_FOUND")
         watch = self.library_assumptions
         assumptions = re.fullmatch(
-            r"/api/v1/library/documents/(doc_[a-f0-9]{32})/assumptions", path
+            r"/api/v1/library/documents/(doc_[a-f0-9]{32})/assumptions(/own)?", path
         )
         if assumptions:
             if watch is None:
                 raise ProductError("LIBRARY_UNAVAILABLE")
+            owned_doc, own = assumptions.group(1), assumptions.group(2)
+            if own and method == "POST":
+                return await watch.add_own(principal, owned_doc, await json_body()), 200
+            if own:
+                raise ProductError("NOT_FOUND")
             if method == "GET":
-                return await watch.document(principal, assumptions.group(1)), 200
+                return await watch.document(principal, owned_doc), 200
             if method == "POST":
-                return await watch.extract(principal, assumptions.group(1)), 200
+                return await watch.extract(principal, owned_doc), 200
             raise ProductError("NOT_FOUND")
         if path == "/api/v1/library/watch" and method == "GET":
             if watch is None:

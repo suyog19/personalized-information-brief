@@ -12,6 +12,11 @@
    kept only when both quotes occur verbatim. The result is a labelled note beside
    the brief: PIB's automatic check, never a reviewed brief or evidence.
 
+The owner can also type a statement of their own (from the document, or from a
+cited answer sentence), with their own search words and an optional quote that code
+finds in the document's current text. That makes no model call; watching it follows
+the same approval step.
+
 The background check stops when the limit is reached, and does nothing while any
 Library charge is uncertain.
 """
@@ -30,7 +35,7 @@ from pib.application.library_answers import LibraryAnswers, _CallFailed, _time
 from pib.application.models import CreateTracking, ProductError
 from pib.core.errors import PortError
 from pib.identity.models import Principal
-from pib.library.answer import location
+from pib.library.answer import _normal, location
 from pib.library.assumptions import (
     CHECK_INSTRUCTIONS,
     CHECK_SCHEMA,
@@ -64,6 +69,10 @@ from pib.observability.ports import TelemetryPort
 
 ASSUMPTION_ID = "asm_"
 MAX_WATCHED = 10
+MAX_OWN_PER_DOCUMENT = 30
+KINDS = {"ASSUMPTION", "CLAIM", "NUMBER"}
+MAX_STATEMENT_CHARACTERS = 400
+MAX_QUOTE_CHARACTERS = 300
 MAX_CHECKS_PER_SWEEP = 5
 MAX_WATCHES_PER_SWEEP = 50
 SWEEP_SECONDS = 300
@@ -86,6 +95,7 @@ class AssumptionStore(Protocol):
     async def save_extraction(
         self, principal: Principal, record: dict[str, Any], items: list[dict[str, Any]]
     ) -> None: ...
+    async def add_own(self, principal: Principal, item: dict[str, Any], maximum: int) -> str: ...
     async def latest_extraction(
         self, principal: Principal, document_id: str
     ) -> dict[str, Any] | None: ...
@@ -227,7 +237,8 @@ def assumption_view(row: dict[str, Any]) -> dict[str, Any]:
         "kind": row["kind"],
         "statement": row["statement"],
         "quote": row["quote"],
-        "location": location(row["locator"]),
+        "location": location(row["locator"]) if row["locator"] else None,
+        "origin": row.get("origin", "EXTRACTED"),
         "proposed_queries": row["proposed_queries"],
         "status": row["status"],
         "approved_queries": row["approved_queries"],
@@ -294,8 +305,10 @@ class AssumptionWatch:
             "watch_limit": MAX_WATCHED,
             "watched_total": await self._watched_total(principal),
             "check_estimate_usd": self.check_estimate(),
+            "own_limit": MAX_OWN_PER_DOCUMENT,
             "note": "Finding statements uses one paid model call under the Ask My "
-            "Knowledge limit. Nothing is watched until you confirm it.",
+            "Knowledge limit. Adding your own statement costs nothing. Nothing is "
+            "watched until you confirm it.",
         }
 
     async def _watched_total(self, principal: Principal) -> int:
@@ -350,7 +363,7 @@ class AssumptionWatch:
                     "document_id": r["document_id"],
                     "document_title": r["title"],
                     "statement": r["statement"],
-                    "location": location(r["locator"]),
+                    "location": location(r["locator"]) if r["locator"] else None,
                     "verdict": r["verdict"],
                     "challenged": r["verdict"] in CHALLENGES,
                     "finding_id": r["finding_ref"],
@@ -533,6 +546,73 @@ class AssumptionWatch:
         })  # fmt: skip
 
     # ---- owner decisions -----------------------------------------------------
+    async def add_own(
+        self, principal: Principal, document_id: str, body: dict[str, Any]
+    ) -> dict[str, Any]:
+        """The owner's own statement, with their search words. No model call."""
+        if not isinstance(document_id, str) or not DOCUMENT_ID.fullmatch(document_id):
+            raise ProductError("INVALID_REQUEST")
+        if not {"statement", "queries"} <= set(body) <= {"statement", "queries", "quote", "kind"}:
+            raise ProductError("INVALID_REQUEST")
+        statement, quote = body["statement"], body.get("quote")
+        kind = body.get("kind", "ASSUMPTION")
+        if not isinstance(statement, str) or kind not in KINDS:
+            raise ProductError("INVALID_REQUEST")
+        statement = " ".join(statement.split())
+        if not 1 <= len(statement) <= MAX_STATEMENT_CHARACTERS:
+            raise ProductError("INVALID_REQUEST")
+        if quote is not None:
+            if not isinstance(quote, str):
+                raise ProductError("INVALID_REQUEST")
+            quote = " ".join(quote.split()) or None
+            if quote is not None and len(quote) > MAX_QUOTE_CHARACTERS:
+                raise ProductError("INVALID_REQUEST")
+        if not isinstance(body["queries"], list):
+            raise ProductError("INVALID_REQUEST")
+        try:
+            queries = list(dict.fromkeys(clean_query(q) for q in body["queries"]))
+        except ValueError:
+            raise ProductError("INVALID_REQUEST") from None
+        if not 1 <= len(queries) <= MAX_QUERIES:
+            raise ProductError("INVALID_REQUEST")
+        source = await self.store.source(principal, document_id)
+        if source is None:
+            if await self.library.repository.document(principal, document_id) is None:
+                raise ProductError("NOT_FOUND")
+            raise ProductError("LIBRARY_DOCUMENT_NOT_READY")
+        if not source["chunks"]:
+            raise ProductError("LIBRARY_DOCUMENT_NOT_READY")
+        chunk = None
+        if quote is not None:
+            # Word for word, as for statements PIB finds (spacing may differ).
+            wanted = _normal(quote)
+            chunk = next((c for c in source["chunks"] if wanted in _normal(c["body"])), None)
+            if chunk is None:
+                raise ProductError("ASSUMPTION_QUOTE_NOT_FOUND")
+        added = await self.store.add_own(
+            principal,
+            {
+                "assumption_id": ASSUMPTION_ID + uuid4().hex,
+                "document_id": document_id,
+                "version": source["version"],
+                "chunk_no": chunk["chunk_no"] if chunk else None,
+                "kind": kind,
+                "statement": statement,
+                "quote": quote,
+                "locator": chunk["locator"] if chunk else None,
+                "queries": _queries(queries, source["title"], source["filename"]),
+            },
+            MAX_OWN_PER_DOCUMENT,
+        )
+        if added == "DUPLICATE":
+            raise ProductError("ASSUMPTION_DUPLICATE")
+        if added == "LIMIT":
+            raise ProductError("ASSUMPTION_OWN_LIMIT")
+        self._report("library.assumptions.own", document_id, {
+            "quoted": quote is not None, "queries": len(queries),
+        })  # fmt: skip
+        return await self.document(principal, document_id)
+
     async def set_status(
         self, principal: Principal, assumption_id: str, body: dict[str, Any]
     ) -> dict[str, Any]:
@@ -864,7 +944,7 @@ class AssumptionWatch:
         with the refusal or failure code."""
         check_id = "asc_" + uuid4().hex
         texts = [text for _, text in findings]
-        value = check_input(row["statement"], row["quote"], texts)
+        value = check_input(row["statement"], row["quote"] or "", texts)
         usage: list[ModelUsage | None] = []
         record: dict[str, Any] = {
             "check_id": check_id,
@@ -917,7 +997,7 @@ class AssumptionWatch:
             kept = verify_check(
                 self.answers._validate(AssumptionCheck, response),
                 row["statement"],
-                row["quote"],
+                row["quote"] or "",
                 texts,
             )
             record.update(

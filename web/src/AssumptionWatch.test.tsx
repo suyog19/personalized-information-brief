@@ -27,7 +27,8 @@ const assumption = (extra: Partial<Assumption> = {}): Assumption => ({
   statement: 'The EU steel tariff stays at 10%', quote: 'tariff stays at 10 percent', location: 'page 3',
   proposed_queries: [{ text: 'Acme steel tariff', flags: ['DOCUMENT_NAME'] }],
   status: 'PROPOSED', approved_queries: null, tracking_id: null, watched_at: null, checks: 0, latest_check: null,
-  search_cadence: null, compare_cadence: 'IMMEDIATE', paused: false, watch_until: null, ended: false, last_compared_at: null, ...extra,
+  search_cadence: null, compare_cadence: 'IMMEDIATE', paused: false, watch_until: null, ended: false, last_compared_at: null,
+  origin: 'EXTRACTED', ...extra,
 })
 const value = (items: Assumption[], extraction: Value['extraction'] = null): Value => ({
   document_id: DOC, ready: true, current_version: 1, extraction, assumptions: items,
@@ -132,3 +133,44 @@ test('a watched statement can be paused and checked now after seeing the cost', 
   await user.click(screen.getByRole('button', { name: 'Compare now' }))
   expect(await screen.findByText('Compared with the newest brief.')).toBeVisible()
 })
+
+test('the owner can add a statement of their own at no AI cost', async () => {
+  let current = value([])
+  const calls = mock((url, init) => {
+    if (url.endsWith('/assumptions/own')) {
+      current = value([assumption({ statement: 'Diesel stays near 1.60 euros', quote: null, location: null, origin: 'OWNER',
+        proposed_queries: [{ text: 'EU diesel price outlook', flags: [] }] })])
+    }
+    return current
+  })
+  const user = userEvent.setup()
+  render(<DocumentAssumptions token="t" documentId={DOC} onExpired={vi.fn()} />)
+  await user.click(await screen.findByRole('button', { name: 'Add your own statement' }))
+  expect(screen.getByRole('button', { name: 'Add statement' })).toBeDisabled()
+  await user.type(screen.getByRole('textbox', { name: 'Statement to watch' }), 'Diesel stays near 1.60 euros')
+  await user.type(screen.getByRole('textbox', { name: 'Own search words 1' }), 'EU diesel price outlook')
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Type' }), 'NUMBER')
+  await user.click(screen.getByRole('button', { name: 'Add statement' }))
+  const added = calls.find(c => c.url.endsWith('/assumptions/own'))
+  expect(JSON.parse(String(added?.init.body))).toEqual({
+    statement: 'Diesel stays near 1.60 euros', kind: 'NUMBER', queries: ['EU diesel price outlook'] })
+  expect(await screen.findByText(/Statement added at no AI cost/)).toBeVisible()
+  expect(screen.getByText('Yours')).toBeVisible()
+  expect(screen.getByText(/Your own statement, not linked to words/)).toBeVisible()
+  expect(calls.filter(c => c.init.method === 'POST' && c.url.endsWith('/assumptions'))).toHaveLength(0)
+})
+
+test('a quote that is not in the document is refused with the reason', async () => {
+  mock(url => url.endsWith('/own')
+    ? json({ error: { code: 'ASSUMPTION_QUOTE_NOT_FOUND', message: 'Those words are not in the current version of this document.' } }, 422)
+    : value([]))
+  const user = userEvent.setup()
+  render(<DocumentAssumptions token="t" documentId={DOC} onExpired={vi.fn()} />)
+  await user.click(await screen.findByRole('button', { name: 'Add your own statement' }))
+  await user.type(screen.getByRole('textbox', { name: 'Statement to watch' }), 'Tariff stays')
+  await user.type(screen.getByRole('textbox', { name: 'Words from the document (optional)' }), 'made up words')
+  await user.type(screen.getByRole('textbox', { name: 'Own search words 1' }), 'EU tariff')
+  await user.click(screen.getByRole('button', { name: 'Add statement' }))
+  expect(await screen.findByText(/not in the current version of this document/)).toBeVisible()
+})
+

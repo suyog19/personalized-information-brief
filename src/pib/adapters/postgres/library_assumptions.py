@@ -12,7 +12,7 @@ ASSUMPTION_COLUMNS = (
     "a.assumption_id, a.document_id, a.version, a.chunk_no, a.kind, a.statement, a.quote, "
     "a.locator, a.proposed_queries, a.status, a.approved_queries, a.tracking_id, "
     "a.watched_at, a.created_at, a.updated_at, a.search_cadence, a.compare_cadence, "
-    "a.paused, a.watch_until, a.last_compared_at"
+    "a.paused, a.watch_until, a.last_compared_at, a.origin"
 )
 # The most recent check of each statement that found something to say.
 LATEST_CHECK = (
@@ -102,7 +102,7 @@ class PostgresAssumptions:
                 return
             await cx.execute(
                 "DELETE FROM pii.library_assumptions WHERE tenant_scope=%s AND owner_scope=%s "
-                "AND document_id=%s AND status='PROPOSED'",
+                "AND document_id=%s AND status='PROPOSED' AND origin='EXTRACTED'",
                 (tenant, owner, record["document_id"]),
             )
             kept = await (
@@ -136,6 +136,48 @@ class PostgresAssumptions:
                         json.dumps(item["queries"]),
                     ),
                 )
+
+    async def add_own(self, principal: Principal, item: dict[str, Any], maximum: int) -> str:
+        """Store an owner-typed statement; ADDED, DUPLICATE or LIMIT."""
+        tenant, owner = _scope(principal)
+        async with self.database.transaction() as cx:
+            await cx.execute(
+                "SELECT pg_advisory_xact_lock(710077, hashtext(%s))", (item["document_id"],)
+            )
+            row = await (
+                await cx.execute(
+                    "SELECT count(*) FILTER (WHERE origin='OWNER') AS own, "
+                    "count(*) FILTER (WHERE lower(statement)=lower(%s)) AS same "
+                    "FROM pii.library_assumptions WHERE tenant_scope=%s AND owner_scope=%s "
+                    "AND document_id=%s",
+                    (item["statement"], tenant, owner, item["document_id"]),
+                )
+            ).fetchone()
+            assert row is not None
+            if row["same"]:
+                return "DUPLICATE"
+            if row["own"] >= maximum:
+                return "LIMIT"
+            await cx.execute(
+                "INSERT INTO pii.library_assumptions(tenant_scope,owner_scope,assumption_id,"
+                "document_id,version,chunk_no,extraction_id,kind,statement,quote,locator,"
+                "proposed_queries,origin) VALUES (%s,%s,%s,%s,%s,%s,NULL,%s,%s,%s,%s::jsonb,"
+                "%s::jsonb,'OWNER')",
+                (
+                    tenant,
+                    owner,
+                    item["assumption_id"],
+                    item["document_id"],
+                    item["version"],
+                    item["chunk_no"],
+                    item["kind"],
+                    item["statement"],
+                    item["quote"],
+                    None if item["locator"] is None else json.dumps(item["locator"]),
+                    json.dumps(item["queries"]),
+                ),
+            )
+        return "ADDED"
 
     async def latest_extraction(
         self, principal: Principal, document_id: str

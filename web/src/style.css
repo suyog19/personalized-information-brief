@@ -320,5 +320,7 @@ button.cite:hover:not(:disabled) { background: #c4d6bc; }
 .assumption-settings { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin: .5rem 0; }
 .assumption-settings label { display: flex; flex-direction: column; gap: .2rem; font-size: .875rem; }
 .assumption-settings label.library-check { flex-direction: row; align-items: center; }
+.own-statement > label { display: flex; flex-direction: column; gap: .2rem; margin: .5rem 0; font-size: .875rem; }
+.own-statement textarea, .own-statement > label input { width: 100%; max-width: 40rem; box-sizing: border-box; }
 .assumption-confirm { display: inline-flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .brief-assumption-quiet { margin-top: 1rem; }

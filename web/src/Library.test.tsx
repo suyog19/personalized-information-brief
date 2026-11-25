@@ -101,6 +101,32 @@ test('asks within a collection and shows checked sentences, quoted sources and d
   expect(document.getElementById(`citation-${answered.id}-1`)).toHaveFocus()
 })
 
+test('a cited answer sentence can be added to its document’s Assumption Watch', async () => {
+  const user = userEvent.setup()
+  const { calls } = setup((url, init) => {
+    if (url === '/api/v1/library/answers' && init.method === 'POST') return answered
+    if (url.endsWith('/assumptions/own')) return { assumptions: [] }
+    return undefined
+  })
+  await screen.findByText('Supplier contract')
+  await user.type(screen.getByLabelText('Ask a question about your documents'), 'What is the delivery penalty?')
+  await user.click(screen.getByRole('button', { name: 'Ask' }))
+  const article = await screen.findByRole('article')
+  await user.click(within(article).getByRole('button', { name: 'Watch a statement…' }))
+  // Only the sentence whose source still exists can be watched.
+  expect(within(article).getAllByRole('button', { name: 'Watch this' })).toHaveLength(1)
+  await user.click(within(article).getByRole('button', { name: 'Watch this' }))
+  expect(within(article).getByRole('textbox', { name: 'Statement to watch' })).toHaveValue('Late delivery costs 2% per week.')
+  expect(within(article).getByRole('textbox', { name: 'Words from the document (optional)' })).toHaveValue('2% of the order value per week')
+  await user.type(within(article).getByRole('textbox', { name: 'Own search words 1' }), 'late delivery penalty rules')
+  await user.click(within(article).getByRole('button', { name: 'Add statement' }))
+  const added = calls.find(c => c.url.endsWith('/assumptions/own'))!
+  expect(added.url).toBe(`/api/v1/library/documents/doc_${'1'.repeat(32)}/assumptions/own`)
+  expect(JSON.parse(String(added.init.body))).toEqual({ statement: 'Late delivery costs 2% per week.', kind: 'ASSUMPTION',
+    queries: ['late delivery penalty rules'], quote: '2% of the order value per week' })
+  expect(await screen.findByText(/Added to “Supplier contract” at no AI cost/)).toBeVisible()
+})
+
 test('a follow-up keeps the previous scope and links the previous answer', async () => {
   const user = userEvent.setup()
   const { calls } = setup((url, init) => url === '/api/v1/library/answers' && init.method === 'POST' ? answered : undefined)

@@ -78,9 +78,12 @@ export type WatchLimit = {
   check_estimate_usd: number | null; note: string
   history: { changed_at: string; changed_by: string; from: number; to: number; version: number }[]
 }
+export type StatementKind = 'ASSUMPTION' | 'CLAIM' | 'NUMBER'
+export type OwnStatement = { statement: string; kind: StatementKind; quote?: string; queries: string[] }
 export type Assumption = {
   id: string; document_id: string; document_title: string | null; version: number
-  kind: 'ASSUMPTION' | 'CLAIM' | 'NUMBER'; statement: string; quote: string; location: string | null
+  kind: StatementKind; statement: string; quote: string | null; location: string | null
+  origin: 'EXTRACTED' | 'OWNER'
   proposed_queries: SearchWords[]; status: 'PROPOSED' | 'WATCHED' | 'DISMISSED'
   approved_queries: string[] | null; tracking_id: string | null; watched_at: string | null
   checks: number
@@ -94,6 +97,7 @@ export type DocumentAssumptions = {
   extraction: null | { outcome: 'EXTRACTED' | 'NONE_FOUND' | 'FAILED'; failure_code: string | null; version: number
     passages_read: number; passages_total: number; proposed: number; rejected: number; created_at: string }
   assumptions: Assumption[]; watch_limit: number; watched_total: number; note: string; check_estimate_usd: number | null
+  own_limit?: number
 }
 export type WatchList = {
   assumptions: Assumption[]; watched: number; challenged: number; watch_limit: number; label: string
@@ -172,6 +176,8 @@ export const library = {
     call<DocumentAssumptions>(`/api/v1/library/documents/${enc(documentId)}/assumptions`, token, { signal }),
   extractAssumptions: (token: string, documentId: string) =>
     call<DocumentAssumptions>(`/api/v1/library/documents/${enc(documentId)}/assumptions`, token, { method: 'POST', json: {} }),
+  addOwnStatement: (token: string, documentId: string, body: OwnStatement) =>
+    call<DocumentAssumptions>(`/api/v1/library/documents/${enc(documentId)}/assumptions/own`, token, { method: 'POST', json: body }),
   setAssumptionStatus: (token: string, id: string, status: 'PROPOSED' | 'DISMISSED') =>
     call<Assumption>(`/api/v1/library/assumptions/${enc(id)}`, token, { method: 'PATCH', json: { status } }),
   screenWords: (token: string, id: string, queries: string[]) =>

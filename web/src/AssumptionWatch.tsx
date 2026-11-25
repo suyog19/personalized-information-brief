@@ -3,13 +3,13 @@ import type { FormEvent } from 'react'
 import {
   checkOutcomeText, compareCadenceText, flagText, library, LibraryError, failureText, searchCadenceText, usd, verdictText,
   type Assumption, type BriefChecks as BriefChecksValue, type CompareCadence, type DocumentAssumptions,
-  type SearchCadence, type SearchWords, type WatchLimit, type WatchList,
+  type SearchCadence, type SearchWords, type StatementKind, type WatchLimit, type WatchList,
 } from './library-api'
 
 // Assumption Watch (Ask My Knowledge 2c). Statements come from the owner's document;
 // a check is PIB's own automatic comparison with a brief, never part of the reviewed brief.
 
-const kindText = { ASSUMPTION: 'Assumption', CLAIM: 'Claim', NUMBER: 'Number' } as const
+const kindText: Record<StatementKind, string> = { ASSUMPTION: 'Assumption', CLAIM: 'Claim', NUMBER: 'Number' }
 const extractionText: Record<string, string> = {
   ...failureText,
   LIBRARY_DOCUMENT_NOT_READY: 'This document is still being processed.',
@@ -38,6 +38,7 @@ export function DocumentAssumptions({ token, documentId, onExpired, onChanged }:
 }) {
   const [value, setValue] = useState<DocumentAssumptions | null>(null)
   const [busy, setBusy] = useState(false)
+  const [adding, setAdding] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError, failed] = useFailure(onExpired, 'Statements could not be loaded.')
   useEffect(() => {
@@ -77,7 +78,10 @@ export function DocumentAssumptions({ token, documentId, onExpired, onChanged }:
       <p className="note">These statements come from an earlier version of the document.</p>}
     <button className={value.assumptions.length ? 'quiet' : ''} disabled={busy || !value.ready} onClick={() => void extract()}>
       {busy ? 'Reading the document…' : value.assumptions.length ? 'Find statements again' : 'Find statements to watch'}</button>
+    {!adding && <button className="quiet" disabled={!value.ready} onClick={() => { setNotice(''); setAdding(true) }}>Add your own statement</button>}
     <p className="note">{value.note}</p>
+    {adding && <OwnStatementForm token={token} documentId={documentId} onFailed={failed} onCancel={() => setAdding(false)}
+      onAdded={next => { setValue(next); setAdding(false); setNotice(OWN_ADDED); onChanged?.() }} />}
     {!!shown.length && <ul className="assumption-list">{shown.map(a =>
       <AssumptionItem key={a.id} token={token} assumption={a} full={value.watched_total >= value.watch_limit}
         estimate={value.check_estimate_usd} onFailed={failed} change={change} />)}</ul>}
@@ -86,6 +90,54 @@ export function DocumentAssumptions({ token, documentId, onExpired, onChanged }:
         <button className="link" onClick={() => void change(() => library.setAssumptionStatus(token, a.id, 'PROPOSED'), 'Statement restored.')}>Restore</button>
       </li>)}</ul></details>}
   </section>
+}
+
+const OWN_ADDED = 'Statement added at no AI cost. Choose Watch… to approve its search words and start watching.'
+
+/** The owner's own statement for one document: no AI call. A quote, if given, must be the document's own words. */
+export function OwnStatementForm({ token, documentId, initial, onAdded, onCancel, onFailed }: {
+  token: string; documentId: string; initial?: { statement: string; quote: string }
+  onAdded: (value: DocumentAssumptions) => void; onCancel: () => void; onFailed: (cause: unknown) => void
+}) {
+  const [statement, setStatement] = useState(initial?.statement ?? '')
+  const [quote, setQuote] = useState(initial?.quote ?? '')
+  const [kind, setKind] = useState<StatementKind>('ASSUMPTION')
+  const [words, setWords] = useState<string[]>([''])
+  const [saving, setSaving] = useState(false)
+  const ready = statement.trim().length > 0 && words.length > 0 && words.every(w => w.trim().length >= 3)
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    setSaving(true)
+    try {
+      onAdded(await library.addOwnStatement(token, documentId, {
+        statement: statement.trim(), kind, queries: words.map(w => w.trim()),
+        ...(quote.trim() ? { quote: quote.trim() } : {}),
+      }))
+    } catch (cause) { onFailed(cause) } finally { setSaving(false) }
+  }
+  return <form className="assumption-words own-statement" onSubmit={event => void submit(event)}>
+    <label>Statement to watch
+      <textarea maxLength={400} rows={2} value={statement} onChange={event => setStatement(event.target.value)} /></label>
+    <label>Type
+      <select value={kind} onChange={event => setKind(event.target.value as StatementKind)}>
+        {(Object.keys(kindText) as StatementKind[]).map(k => <option key={k} value={k}>{kindText[k]}</option>)}
+      </select></label>
+    <label>Words from the document (optional)
+      <input maxLength={300} value={quote} onChange={event => setQuote(event.target.value)} /></label>
+    <p className="note">If you add words from the document, PIB checks they really are in it and shows where.</p>
+    <p>Search words PIB will follow. Write general topics, without names from your document.</p>
+    {words.map((w, i) => <div key={i} className="assumption-word">
+      <input aria-label={`Own search words ${i + 1}`} maxLength={100} value={w}
+        onChange={event => setWords(words.map((v, j) => j === i ? event.target.value : v))} />
+      {words.length > 1 && <button type="button" className="link" onClick={() => setWords(words.filter((_, j) => j !== i))}>Remove</button>}
+    </div>)}
+    {words.length < 3 && <button type="button" className="link" onClick={() => setWords([...words, ''])}>Add search words</button>}
+    <p className="note">Adding the statement costs nothing. You approve the search words and timing before anything is watched.</p>
+    <div className="assumption-actions">
+      <button disabled={saving || !ready}>{saving ? 'Adding…' : 'Add statement'}</button>
+      <button type="button" className="quiet" onClick={onCancel}>Cancel</button>
+    </div>
+  </form>
 }
 
 const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)
@@ -109,8 +161,9 @@ function AssumptionItem({ token, assumption: a, full, estimate, onFailed, change
     catch (cause) { onFailed(cause) } finally { setChecking(false) }
   }
   return <li className={`assumption${a.latest_check?.challenged ? ' challenged' : ''}`}>
-    <p><span className="library-badge">{kindText[a.kind]}</span> {a.statement}</p>
-    <blockquote className="utterance">“{a.quote}”{a.location && <small className="note"> {a.location}</small>}</blockquote>
+    <p><span className="library-badge">{kindText[a.kind]}</span>{a.origin === 'OWNER' && <span className="library-badge">Yours</span>} {a.statement}</p>
+    {a.quote ? <blockquote className="utterance">“{a.quote}”{a.location && <small className="note"> {a.location}</small>}</blockquote>
+      : <p className="note">Your own statement, not linked to words in the document.</p>}
     {a.status === 'WATCHED' && <WatchedControls token={token} assumption={a} estimate={estimate} change={change} />}
     {a.status === 'PROPOSED' && !editing && <div className="assumption-actions">
       <button disabled={full} onClick={() => { setWords(a.proposed_queries); setEditing(true) }}>Watch…</button>

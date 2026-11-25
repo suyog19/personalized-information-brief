@@ -122,11 +122,12 @@ class Store:
         self.extractions.append(record)
         if record["outcome"] == "FAILED":
             return
-        for key in [k for k, r in self.rows.items() if r["status"] == "PROPOSED"]:
+        for key in [k for k, r in self.rows.items()
+                    if r["status"] == "PROPOSED" and r["origin"] == "EXTRACTED"]:  # fmt: skip
             del self.rows[key]
         for i in items:
             self.rows[i["assumption_id"]] = {
-                **i, "document_id": DOC, "version": 1, "status": "PROPOSED",
+                **i, "document_id": DOC, "version": 1, "status": "PROPOSED", "origin": "EXTRACTED",
                 "proposed_queries": i["queries"], "approved_queries": None,
                 "tracking_id": None, "principal": None, "watched_at": None,
                 "title": "Acme Plan", "filename": "acme_plan.pdf",
@@ -134,6 +135,23 @@ class Store:
                 "compare_cadence": "IMMEDIATE", "paused": False, "watch_until": None,
                 "resume_pending": False, "briefs_after": None, "last_compared_at": None,
             }  # fmt: skip
+
+    async def add_own(self, principal, item, maximum):
+        wanted = item["statement"].lower()
+        if any(r["statement"].lower() == wanted for r in self.rows.values()):
+            return "DUPLICATE"
+        if sum(r["origin"] == "OWNER" for r in self.rows.values()) >= maximum:
+            return "LIMIT"
+        self.rows[item["assumption_id"]] = {
+            **item, "status": "PROPOSED", "origin": "OWNER",
+            "proposed_queries": item["queries"], "approved_queries": None,
+            "tracking_id": None, "principal": None, "watched_at": None,
+            "title": "Acme Plan", "filename": "acme_plan.pdf",
+            "tenant_scope": "t", "owner_scope": "o", "search_cadence": None,
+            "compare_cadence": "IMMEDIATE", "paused": False, "watch_until": None,
+            "resume_pending": False, "briefs_after": None, "last_compared_at": None,
+        }  # fmt: skip
+        return "ADDED"
 
     async def latest_extraction(self, principal, document_id):
         if not self.extractions:
@@ -541,6 +559,17 @@ def test_routes_are_owner_scoped_and_the_brief_note_checks_the_followed_item():
             assert refused.status_code == 422
             assert refused.json()["error"]["code"] == "ASSUMPTION_QUERY_PRIVATE"
             assert (await http.get("/api/v1/library/watch", headers=owner)).json()["watched"] == 0
+            mine = {"statement": "Diesel stays cheap", "queries": ["EU diesel prices"],
+                    "quote": "not in the document"}  # fmt: skip
+            missing = await http.post(base + "/own", headers=owner, json=mine)
+            assert missing.status_code == 422
+            assert missing.json()["error"]["code"] == "ASSUMPTION_QUOTE_NOT_FOUND"
+            del mine["quote"]
+            assert (await http.post(base + "/own", headers=other, json=mine)).status_code == 404
+            added = await http.post(base + "/own", headers=owner, json=mine)
+            assert added.status_code == 200, added.text
+            assert any(a["origin"] == "OWNER" for a in added.json()["assumptions"])
+            assert (await http.get(base + "/own", headers=owner)).status_code == 404
             brief = f"/api/v1/tracking/{TRK}/briefs/{BRF}/assumptions"
             assert (await http.get(brief, headers=other)).status_code == 404
             assert (await http.get(brief, headers=owner)).json()["label"] == LABEL
@@ -654,3 +683,89 @@ def test_admin_monthly_cap_cannot_exceed_the_answer_limit():
 def test_brief_view_says_whether_supporting_results_are_shown():
     watch, *_ = watched()
     assert run(watch.brief_checks(OWNER, TRK, BRF))["alert_only_challenged"] is True
+
+
+# ---- the owner's own statements --------------------------------------------------
+OWN = {"statement": "Diesel stays near 1.60 euros a litre", "queries": ["EU diesel price outlook"]}
+
+
+def own(watch, body=None, who=OWNER):
+    return run(watch.add_own(who, DOC, {**OWN, **(body or {})}))
+
+
+def test_own_statement_makes_no_model_call_and_is_watched_like_any_other():
+    model = Model({**CHANGES, "statement_quote": "1.60 euros"})
+    briefs = Briefs({BRF: "The EU raised the steel import tariff to 25 percent in 2026."})
+    watch, store, repository, tracking, _ = service(model, briefs)
+    view = own(watch)
+    (mine,) = view["assumptions"]
+    assert mine["origin"] == "OWNER" and mine["quote"] is None and mine["location"] is None
+    assert mine["proposed_queries"] == [{"text": "EU diesel price outlook", "flags": []}]
+    assert model.requests == [] and repository.admissions == {}
+    watched_view = run(watch.watch(OWNER, mine["id"], {
+        "queries": ["EU diesel price outlook"], "search_cadence": "MONTHLY"}))  # fmt: skip
+    assert watched_view["status"] == "WATCHED"
+    assert "Diesel" not in tracking.messages[0]  # only the approved words
+    assert run(watch.sweep()) == 1
+    # Without a quote the comparison receives the statement alone.
+    assert "statement_source" not in model.requests[0].input_json
+
+
+def test_own_quote_must_occur_in_the_document_and_gives_its_location():
+    watch, _, _, _, _ = service(Model())
+    view = own(watch, {"statement": "The tariff stays at 10%", "kind": "CLAIM",
+                       "quote": "  steel import tariff   stays at 10 percent "})  # fmt: skip
+    (mine,) = view["assumptions"]
+    assert mine["quote"] == "steel import tariff stays at 10 percent"
+    assert mine["location"] == "page 1" and mine["kind"] == "CLAIM"
+    with pytest.raises(ProductError) as error:
+        own(watch, {"statement": "Another", "quote": "tariff stays at 12 percent"})
+    assert error.value.code == "ASSUMPTION_QUOTE_NOT_FOUND"
+    with pytest.raises(ProductError) as error:
+        own(watch, {"statement": "the tariff stays at 10%"})
+    assert error.value.code == "ASSUMPTION_DUPLICATE"
+
+
+def test_own_statements_survive_finding_statements_again_and_flag_private_words():
+    watch, _, _, _, _ = service(Model(EXTRACTED, EXTRACTED))
+    own(watch, {"queries": ["Acme diesel costs"]})
+    view = run(watch.extract(OWNER, DOC))
+    view = run(watch.extract(OWNER, DOC))
+    origins = sorted(a["origin"] for a in view["assumptions"])
+    assert origins == ["EXTRACTED", "EXTRACTED", "OWNER"]
+    mine = next(a for a in view["assumptions"] if a["origin"] == "OWNER")
+    assert mine["proposed_queries"][0]["flags"]  # the document's name is flagged
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"statement": ""},
+        {"statement": "x" * 401},
+        {"queries": []},
+        {"queries": ["a", "b c", "d e", "f g"]},
+        {"kind": "OPINION"},
+        {"quote": 5},
+        {"quote": "x" * 301},
+        {"extra": True},
+    ],
+)
+def test_invalid_own_statements_are_refused(body):
+    watch, _, _, _, _ = service(Model())
+    with pytest.raises(ProductError) as error:
+        own(watch, body)
+    assert error.value.code == "INVALID_REQUEST"
+
+
+def test_own_statements_are_owner_scoped_and_limited_per_document():
+    watch, _, _, _, _ = service(Model())
+    with pytest.raises(ProductError) as error:
+        own(watch, who=OTHER)
+    assert error.value.code == "NOT_FOUND"
+    from pib.application.library_assumptions import MAX_OWN_PER_DOCUMENT
+
+    for n in range(MAX_OWN_PER_DOCUMENT):
+        own(watch, {"statement": f"Statement {n}"})
+    with pytest.raises(ProductError) as error:
+        own(watch, {"statement": "One too many"})
+    assert error.value.code == "ASSUMPTION_OWN_LIMIT"

@@ -18,6 +18,7 @@ from pib.adapters.postgres.library import PostgresLibrary
 from pib.adapters.postgres.library_assumptions import PostgresAssumptions
 from pib.application.library import LibraryIngestion, LibraryService
 from pib.bootstrap.local_dev import migrate_database
+from pib.core.errors import PortError
 from pib.identity.models import Principal
 from pib.library.models import LibraryLimit
 from tests.integration.test_library_ingestion_postgres import HashEmbedder, Telemetry
@@ -172,6 +173,26 @@ def test_assumptions_are_owner_scoped_capped_checked_once_and_vanish_with_the_do
                 # The extraction and check reserve under the Library answer limit.
                 assert await repository.admit_answer("asx_" + uuid4().hex, 1, Decimal("0.01"))
                 assert await repository.admit_answer("asc_" + uuid4().hex, 1, Decimal("0.01"))
+
+                # The owner's own statements: optional quote, kept across extractions.
+                def mine(statement, quote=None):
+                    return {"assumption_id": "asm_" + uuid4().hex, "document_id": plan["id"],
+                            "version": 1, "chunk_no": 0 if quote else None, "kind": "CLAIM",
+                            "statement": statement, "quote": quote,
+                            "locator": {} if quote else None,
+                            "queries": [{"text": "EU diesel prices", "flags": []}]}  # fmt: skip
+
+                assert await store.add_own(OWNER, mine("Diesel stays cheap"), 30) == "ADDED"
+                assert await store.add_own(OWNER, mine("diesel stays CHEAP"), 30) == "DUPLICATE"
+                assert await store.add_own(OWNER, mine("Quoted", "ten percent"), 30) == "ADDED"
+                assert await store.add_own(OWNER, mine("Third"), 2) == "LIMIT"
+                await store.save_extraction(OWNER, extraction(plan["id"]), [item("Fresh")])
+                origins = {r["statement"]: r["origin"] for r in await store.assumptions(OWNER)}
+                assert origins["Diesel stays cheap"] == "OWNER" and origins["Fresh"] == "EXTRACTED"
+                assert "New" not in origins  # the extraction replaced only its own proposals
+                bad = {**mine("Broken", "ten percent"), "chunk_no": None}
+                with pytest.raises(PortError):  # the origin CHECK refuses it
+                    await store.add_own(OWNER, bad, 30)
 
                 await service.delete(OWNER, plan["id"])
                 assert await store.assumptions(OWNER) == []
