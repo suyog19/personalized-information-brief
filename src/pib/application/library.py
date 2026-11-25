@@ -19,7 +19,13 @@ from pib.application.models import ProductError
 from pib.core.errors import PortError
 from pib.identity.models import Principal
 from pib.library import extract_worker as formats
-from pib.library.chunking import CHUNKER_VERSION, Chunk, chunk_document, embedding_text
+from pib.library.chunking import (
+    CHUNKER_VERSION,
+    Chunk,
+    chunk_document,
+    embedding_text,
+    new_text,
+)
 from pib.library.context import neighbour_keys, opening_keys, widen
 from pib.library.extraction import ExtractionFailure, extract_document
 from pib.library.models import Claim, LibraryConflict, LibraryLimit, Limits, Upload
@@ -42,6 +48,20 @@ LIMITS = Limits(owner_bytes=500 * 1024 * 1024, owner_documents=1000, owner_queue
 MAX_COLLECTIONS = 100
 DOCUMENT_ID = re.compile(r"doc_[a-f0-9]{32}")
 COLLECTION_ID = re.compile(r"col_[a-f0-9]{32}")
+TRACKING_ID = re.compile(r"trk_[a-f0-9]{32}")
+# Links between Library documents and things the owner follows (2b).
+MAX_TOPIC_DOCUMENTS = 20
+MAX_TOPIC_COLLECTIONS = 5
+RELATED_VERSION = "library-related-v0.1"
+RELATED_FINDINGS = 10  # findings of one brief searched
+RELATED_PER_FINDING = 2
+RELATED_RERANK_CANDIDATES = 6
+# A related passage must clearly match: a positive cross-encoder score (the model
+# leans relevant above 0), or without the reranker a meaning similarity well above
+# the search floor. Provisional; measured in evals/library-retrieval/README.md.
+RELATED_MIN_RERANK = 0.0
+RELATED_EXTRA_SIMILARITY = 0.15
+RELATED_CHARACTERS = 700
 EXTENSIONS = {
     ".pdf": formats.PDF,
     ".docx": formats.DOCX,
@@ -147,6 +167,18 @@ def collection_view(row: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def related_view(hit: Hit) -> dict[str, Any]:
+    text = new_text(hit.text, hit.locator)
+    return {
+        "document_id": hit.document_id,
+        "title": hit.title,
+        "version": hit.version,
+        "passage": hit.chunk_no,
+        "text": text if len(text) <= RELATED_CHARACTERS else text[:RELATED_CHARACTERS] + " …",
+        "locator": hit.locator,
+    }
+
+
 def hit_view(hit: Hit) -> dict[str, Any]:
     return {
         "document_id": hit.document_id,
@@ -195,6 +227,7 @@ class LibraryService:
 
     async def overview(self, principal: Principal) -> dict[str, Any]:
         usage = await self.repository.usage(principal)
+        linked = await self.repository.linked_topics(principal)
         return {
             "usage": {
                 "bytes": usage["bytes"],
@@ -204,7 +237,8 @@ class LibraryService:
                 "file_byte_limit": MAX_FILE_BYTES,
             },
             "documents": [
-                document_view(r) for r in await self.repository.list_documents(principal)
+                {**document_view(r), "linked_tracking_ids": linked.get(r["document_id"], [])}
+                for r in await self.repository.list_documents(principal)
             ],
             "collections": [
                 collection_view(r) for r in await self.repository.collections(principal)
@@ -321,6 +355,53 @@ class LibraryService:
             raise ProductError("NOT_FOUND")
         return await self.document(principal, document_id)
 
+    async def _rank(
+        self,
+        principal: Principal,
+        query: str,
+        *,
+        collection_id: str | None,
+        document_ids: list[str] | None,
+        limit: int,
+        rerank_candidates: int = RERANK_CANDIDATES,
+    ) -> tuple[list[Hit], dict[str, Any], bool]:
+        """Fused (and, when available, reranked) hits for an already validated query."""
+        assert self.embedder is not None
+        try:
+            vector = await asyncio.to_thread(self.embedder.embed_query, query)
+        except Exception:
+            raise ProductError("LIBRARY_UNAVAILABLE") from None
+        if len(vector) != self.embedder.dimensions:
+            raise ProductError("LIBRARY_UNAVAILABLE")
+        found = await self.repository.search(
+            principal,
+            text=query,
+            vector=vector,
+            model=self.embedder.model,
+            model_revision=self.embedder.model_revision,
+            collection_id=collection_id,
+            document_ids=document_ids,
+            candidates=CANDIDATES,
+        )
+        hits = fuse(
+            found["keyword"],
+            found["meaning"],
+            limit=max(limit, rerank_candidates) if self.reranker is not None else limit,
+            min_meaning_similarity=self.min_meaning_similarity,
+        )
+        reranked = False
+        if self.reranker is not None and hits:
+            head = hits[:rerank_candidates]
+            texts = [embedding_text(Chunk(body=h.text, locator=h.locator)) for h in head]
+            try:
+                scores = await asyncio.to_thread(self.reranker.score, query, texts)
+                hits = rerank(head, scores) + hits[rerank_candidates:]
+                reranked = True
+            except Exception:
+                pass  # The fused order stands; the response says it was not reranked.
+        hits = hits[:limit]
+        return hits, found, reranked
+
     async def search(self, principal: Principal, body: dict[str, Any]) -> dict[str, Any]:
         """Search-only mode: ranked passages from the owner's documents; no model cost."""
         if self.embedder is None:
@@ -355,39 +436,9 @@ class LibraryService:
             ):
                 raise ProductError("INVALID_REQUEST")
         started = time.monotonic()
-        try:
-            vector = await asyncio.to_thread(self.embedder.embed_query, query)
-        except Exception:
-            raise ProductError("LIBRARY_UNAVAILABLE") from None
-        if len(vector) != self.embedder.dimensions:
-            raise ProductError("LIBRARY_UNAVAILABLE")
-        found = await self.repository.search(
-            principal,
-            text=query,
-            vector=vector,
-            model=self.embedder.model,
-            model_revision=self.embedder.model_revision,
-            collection_id=collection_id,
-            document_ids=document_ids,
-            candidates=CANDIDATES,
+        hits, found, reranked = await self._rank(
+            principal, query, collection_id=collection_id, document_ids=document_ids, limit=limit
         )
-        hits = fuse(
-            found["keyword"],
-            found["meaning"],
-            limit=max(limit, RERANK_CANDIDATES) if self.reranker is not None else limit,
-            min_meaning_similarity=self.min_meaning_similarity,
-        )
-        reranked = False
-        if self.reranker is not None and len(hits) > 1:
-            head = hits[:RERANK_CANDIDATES]
-            texts = [embedding_text(Chunk(body=h.text, locator=h.locator)) for h in head]
-            try:
-                scores = await asyncio.to_thread(self.reranker.score, query, texts)
-                hits = rerank(head, scores) + hits[RERANK_CANDIDATES:]
-                reranked = True
-            except Exception:
-                pass  # The fused order stands; the response says it was not reranked.
-        hits = hits[:limit]
         if self.telemetry is not None:
             # Bounded facts only: never the question, passages or titles.
             self.telemetry.emit(
@@ -415,6 +466,134 @@ class LibraryService:
             "searched_documents": found["searched"],
             "processing_documents": found["processing"],
             "results": [hit_view(h) for h in hits],
+        }
+
+    # ---- links to things the owner follows ------------------------------------
+    async def topic_links(self, principal: Principal, tracking_id: str) -> dict[str, Any]:
+        """Documents and collections linked to one followed item (ownership of the
+        item itself is checked by the caller)."""
+        if not TRACKING_ID.fullmatch(tracking_id):
+            raise ProductError("INVALID_REQUEST")
+        links = await self.repository.topic_links(principal, tracking_id)
+        titles = {
+            r["document_id"]: r["title"] for r in await self.repository.list_documents(principal)
+        }
+        names = {
+            r["collection_id"]: r["name"] for r in await self.repository.collections(principal)
+        }
+        return {
+            "tracking_id": tracking_id,
+            "documents": [{"id": d, "title": titles[d]} for d in links["documents"] if d in titles],
+            "collections": [
+                {"id": c, "name": names[c]} for c in links["collections"] if c in names
+            ],
+            "document_limit": MAX_TOPIC_DOCUMENTS,
+            "collection_limit": MAX_TOPIC_COLLECTIONS,
+        }
+
+    async def set_topic_links(
+        self, principal: Principal, tracking_id: str, body: dict[str, Any]
+    ) -> dict[str, Any]:
+        if not TRACKING_ID.fullmatch(tracking_id) or set(body) != {
+            "document_ids",
+            "collection_ids",
+        }:
+            raise ProductError("INVALID_REQUEST")
+        documents, collections = body["document_ids"], body["collection_ids"]
+        for values, pattern, maximum in (
+            (documents, DOCUMENT_ID, MAX_TOPIC_DOCUMENTS),
+            (collections, COLLECTION_ID, MAX_TOPIC_COLLECTIONS),
+        ):
+            if (
+                not isinstance(values, list)
+                or len(values) > maximum
+                or not all(isinstance(v, str) and pattern.fullmatch(v) for v in values)
+                or len(set(values)) != len(values)
+            ):
+                raise ProductError("INVALID_REQUEST")
+        if not await self.repository.set_topic_links(
+            principal, tracking_id, documents, collections
+        ):
+            raise ProductError("NOT_FOUND")
+        if self.telemetry is not None:
+            self.telemetry.emit(
+                TelemetryEvent(
+                    name="library.topic_links",
+                    agent_run_id="library:topic-links",
+                    trace_ref="library:topic-links:" + uuid4().hex,
+                    attributes={"documents": len(documents), "collections": len(collections)},
+                )
+            )
+        return await self.topic_links(principal, tracking_id)
+
+    async def related(
+        self, principal: Principal, tracking_id: str, findings: list[tuple[str, str]]
+    ) -> dict[str, Any]:
+        """Passages from the documents linked to a followed item that relate to a
+        brief's findings, found by local search (no model or provider call).
+
+        `findings` are (finding_ref, text) from a brief the caller has already read
+        with the owner's rights. Nothing here changes or is checked by the brief's
+        review: the result is shown beside it and says so."""
+        if self.embedder is None:
+            raise ProductError("LIBRARY_UNAVAILABLE")
+        if not TRACKING_ID.fullmatch(tracking_id):
+            raise ProductError("INVALID_REQUEST")
+        started = time.monotonic()
+        document_ids = (await self.repository.topic_document_ids(principal, tracking_id))[
+            :MAX_SEARCH_DOCUMENTS
+        ]
+        groups: list[dict[str, Any]] = []
+        any_reranked, seen = False, set()
+        for ref, text in findings[:RELATED_FINDINGS] if document_ids else []:
+            query = re.sub(r"\s+", " ", re.sub(r"[\x00-\x1f\x7f]", " ", text)).strip()
+            if not query:
+                continue
+            hits, _, reranked = await self._rank(
+                principal,
+                query[:MAX_QUERY_CHARACTERS],
+                collection_id=None,
+                document_ids=document_ids,
+                limit=RELATED_PER_FINDING,
+                rerank_candidates=RELATED_RERANK_CANDIDATES,
+            )
+            any_reranked = any_reranked or reranked
+            kept = []
+            for h in hits:
+                key = (h.document_id, h.version, h.chunk_no)
+                strong = (
+                    h.rerank_score is not None and h.rerank_score >= RELATED_MIN_RERANK
+                    if reranked
+                    else h.similarity is not None
+                    and h.similarity >= self.min_meaning_similarity + RELATED_EXTRA_SIMILARITY
+                )
+                if strong and key not in seen:
+                    seen.add(key)
+                    kept.append(related_view(h))
+            if kept:
+                groups.append({"finding_ref": ref, "passages": kept})
+        if self.telemetry is not None:
+            # Bounded facts only: never finding text, passages or titles.
+            self.telemetry.emit(
+                TelemetryEvent(
+                    name="library.related",
+                    agent_run_id="library:related",
+                    trace_ref="library:related:" + uuid4().hex,
+                    attributes={
+                        "related_version": RELATED_VERSION,
+                        "linked_documents": len(document_ids),
+                        "findings": min(len(findings), RELATED_FINDINGS),
+                        "groups": len(groups),
+                        "reranked": any_reranked,
+                        "duration_ms": int((time.monotonic() - started) * 1000),
+                    },
+                )
+            )
+        return {
+            "related_version": RELATED_VERSION,
+            "linked_documents": len(document_ids),
+            "reranker": self.reranker.model if any_reranked and self.reranker else None,
+            "groups": groups,
         }
 
     async def context(

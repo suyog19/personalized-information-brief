@@ -29,6 +29,9 @@ class FakeRepository:
     async def usage(self, principal):
         return {"bytes": 0, "documents": len(self.rows), "queued": 0}
 
+    async def linked_topics(self, principal):
+        return {}
+
     async def create(self, principal, document_id, title, upload, limits, collection_id=None):
         self.created.append((principal.user_id, title, upload.original_filename, upload.media_type))
         now = datetime(2026, 11, 20, tzinfo=UTC)

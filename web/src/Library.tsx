@@ -310,6 +310,7 @@ function DocumentRow({ document, token, collections, act }: { document: LibraryD
       <span className="library-document-title">{document.title}</span>
       <small className="note">{document.latest.filename} · {extent}{document.latest.version > 1 ? ` · version ${document.latest.version}` : ''}</small>
       {state.detail && <small className="note">{state.detail}</small>}
+      {!!document.linked_tracking_ids?.length && <small className="note library-linked">Linked to {document.linked_tracking_ids.length === 1 ? 'one thing' : `${document.linked_tracking_ids.length} things`} you follow</small>}
     </div>
     <span className={`library-badge ${state.tone}`}>{state.label}</span>
     <button className="link" aria-expanded={mode !== 'view'} aria-label={`Manage ${document.title}`} onClick={() => setMode(mode === 'view' ? 'menu' : 'view')}>{mode === 'view' ? 'Manage' : 'Close'}</button>

@@ -4,6 +4,7 @@ import { Monitoring } from './Monitoring'
 import { Consent } from './Consent'
 import { Knowledge } from './Knowledge'
 import { Library } from './Library'
+import { TopicDocuments } from './TopicDocuments'
 import { ResearchWorkbench } from './ResearchWorkbench'
 import { ResearchResult } from './ResearchResult'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -438,7 +439,9 @@ export function App() {
           onExpired={() => handleError(new ApiError(401))} />
         <ResearchResult key={researchViewKey} token={session.accessToken} id={tracking.id} etag={tracking.etag}
           onBriefsAvailable={available => setBriefsAvailableFor(available ? researchViewKey : null)}
-          onExpired={() => handleError(new ApiError(401))} />
+          library={libraryAllowed} onExpired={() => handleError(new ApiError(401))} />
+        {libraryAllowed && <TopicDocuments key={`documents-${sessionViewKey}-${tracking.id}`} token={session.accessToken}
+          trackingId={tracking.id} onExpired={() => handleError(new ApiError(401))} />}
         <div className="saved-actions"><button disabled={busy} onClick={() => { setEditing(true); setChange(''); setError('') }}>Edit</button>
         <button className="quiet" onClick={another}>Follow something else</button></div>
         {workbenchAllowed && <button className="quiet" onClick={() => {

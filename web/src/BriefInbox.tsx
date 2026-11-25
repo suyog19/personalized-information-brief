@@ -3,6 +3,7 @@ import { ApiError, request } from './api'
 import { safeSourceUrl } from './research-api'
 import { BriefFeedback } from './BriefFeedback'
 import { BriefConversation } from './BriefConversation'
+import { RelatedDocuments } from './TopicDocuments'
 
 export type BriefHeader = {
   brief_id: string; title: string; published_at: string; evidence_cutoff: string
@@ -94,8 +95,8 @@ export function BriefContent({ brief }: { brief: FinalBrief }) {
   </article>
 }
 
-export function BriefInbox({ token, id, refreshKey, onExpired }: {
-  token: string; id: string; refreshKey?: string; onExpired: () => void
+export function BriefInbox({ token, id, refreshKey, onExpired, library = false }: {
+  token: string; id: string; refreshKey?: string; onExpired: () => void; library?: boolean
 }) {
   const [page, setPage] = useState<BriefPage | null>(null)
   const [selected, setSelected] = useState('')
@@ -167,6 +168,8 @@ export function BriefInbox({ token, id, refreshKey, onExpired }: {
         </>}
         {page.next_cursor && <button className="quiet" disabled={loadingMore} onClick={() => void more()}>Show older briefs</button>}
         {selected && (brief ? <><BriefContent brief={brief} />
+          {library && <RelatedDocuments key={`related-${id}:${brief.brief_id}`} token={token} trackingId={id}
+            briefId={brief.brief_id} findings={brief.content.findings} onExpired={onExpired} />}
           <BriefConversation key={`${id}:${brief.brief_id}`} token={token} trackingId={id}
             briefId={brief.brief_id} onExpired={onExpired} />
           {brief.feedback_available && <BriefFeedback key={brief.brief_id} token={token} trackingId={id}

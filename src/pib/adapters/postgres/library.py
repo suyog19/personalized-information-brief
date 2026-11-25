@@ -616,6 +616,129 @@ class PostgresLibrary:
             "processing": counts["processing"],
         }
 
+    # ---- links to things the owner follows ------------------------------------
+    async def topic_links(self, principal: Principal, tracking_id: str) -> dict[str, list[str]]:
+        tenant, owner = _scope(principal)
+        async with self.database.transaction() as cx:
+            documents = await (
+                await cx.execute(
+                    "SELECT document_id FROM pii.library_topic_documents WHERE tenant_scope=%s "
+                    "AND owner_scope=%s AND tracking_id=%s ORDER BY linked_at, document_id",
+                    (tenant, owner, tracking_id),
+                )
+            ).fetchall()
+            collections = await (
+                await cx.execute(
+                    "SELECT collection_id FROM pii.library_topic_collections WHERE "
+                    "tenant_scope=%s AND owner_scope=%s AND tracking_id=%s "
+                    "ORDER BY linked_at, collection_id",
+                    (tenant, owner, tracking_id),
+                )
+            ).fetchall()
+        return {
+            "documents": [r["document_id"] for r in documents],
+            "collections": [r["collection_id"] for r in collections],
+        }
+
+    async def set_topic_links(
+        self,
+        principal: Principal,
+        tracking_id: str,
+        document_ids: list[str],
+        collection_ids: list[str],
+    ) -> bool:
+        """Replace the links of one followed item; False (and no change) when any
+        document or collection is not the owner's."""
+        tenant, owner = _scope(principal)
+        async with self.database.transaction() as cx:
+            owned_documents = await (
+                await cx.execute(
+                    "SELECT count(*) AS n FROM pii.library_documents WHERE tenant_scope=%s "
+                    "AND owner_scope=%s AND document_id = ANY(%s::text[])",
+                    (tenant, owner, document_ids),
+                )
+            ).fetchone()
+            owned_collections = await (
+                await cx.execute(
+                    "SELECT count(*) AS n FROM pii.library_collections WHERE tenant_scope=%s "
+                    "AND owner_scope=%s AND collection_id = ANY(%s::text[])",
+                    (tenant, owner, collection_ids),
+                )
+            ).fetchone()
+            assert owned_documents is not None and owned_collections is not None
+            if owned_documents["n"] != len(document_ids) or owned_collections["n"] != len(
+                collection_ids
+            ):
+                return False
+            await cx.execute(
+                "DELETE FROM pii.library_topic_documents WHERE tenant_scope=%s AND "
+                "owner_scope=%s AND tracking_id=%s",
+                (tenant, owner, tracking_id),
+            )
+            await cx.execute(
+                "DELETE FROM pii.library_topic_collections WHERE tenant_scope=%s AND "
+                "owner_scope=%s AND tracking_id=%s",
+                (tenant, owner, tracking_id),
+            )
+            async with cx.cursor() as cursor:
+                await cursor.executemany(
+                    "INSERT INTO pii.library_topic_documents(tenant_scope,owner_scope,"
+                    "tracking_id,document_id) VALUES (%s,%s,%s,%s)",
+                    [(tenant, owner, tracking_id, d) for d in document_ids],
+                )
+                await cursor.executemany(
+                    "INSERT INTO pii.library_topic_collections(tenant_scope,owner_scope,"
+                    "tracking_id,collection_id) VALUES (%s,%s,%s,%s)",
+                    [(tenant, owner, tracking_id, c) for c in collection_ids],
+                )
+        return True
+
+    async def topic_document_ids(self, principal: Principal, tracking_id: str) -> list[str]:
+        """Documents linked directly or through a linked collection, current ones only."""
+        tenant, owner = _scope(principal)
+        async with self.database.transaction() as cx:
+            rows = await (
+                await cx.execute(
+                    "SELECT DISTINCT d.document_id FROM pii.library_documents d WHERE "
+                    "d.tenant_scope=%(t)s AND d.owner_scope=%(o)s AND "
+                    "d.current_version IS NOT NULL AND (EXISTS (SELECT 1 FROM "
+                    "pii.library_topic_documents l WHERE l.tenant_scope=d.tenant_scope AND "
+                    "l.owner_scope=d.owner_scope AND l.document_id=d.document_id AND "
+                    "l.tracking_id=%(k)s) OR EXISTS (SELECT 1 FROM "
+                    "pii.library_topic_collections l JOIN pii.library_collection_members m ON "
+                    "m.tenant_scope=l.tenant_scope AND m.owner_scope=l.owner_scope AND "
+                    "m.collection_id=l.collection_id WHERE l.tenant_scope=d.tenant_scope AND "
+                    "l.owner_scope=d.owner_scope AND m.document_id=d.document_id AND "
+                    "l.tracking_id=%(k)s)) ORDER BY d.document_id",
+                    {"t": tenant, "o": owner, "k": tracking_id},
+                )
+            ).fetchall()
+        return [r["document_id"] for r in rows]
+
+    async def linked_topics(self, principal: Principal) -> dict[str, list[str]]:
+        """For each of the owner's documents, the live followed items it is linked to
+        (directly or through a collection). Removed items are left out."""
+        tenant, owner = _scope(principal)
+        async with self.database.transaction() as cx:
+            rows = await (
+                await cx.execute(
+                    "SELECT document_id, tracking_id FROM (SELECT l.document_id, l.tracking_id "
+                    "FROM pii.library_topic_documents l WHERE l.tenant_scope=%(t)s AND "
+                    "l.owner_scope=%(o)s UNION SELECT m.document_id, l.tracking_id FROM "
+                    "pii.library_topic_collections l JOIN pii.library_collection_members m ON "
+                    "m.tenant_scope=l.tenant_scope AND m.owner_scope=l.owner_scope AND "
+                    "m.collection_id=l.collection_id WHERE l.tenant_scope=%(t)s AND "
+                    "l.owner_scope=%(o)s) links WHERE EXISTS (SELECT 1 FROM pii.tracking k "
+                    "WHERE k.id=links.tracking_id AND k.owner_scope=%(o)s AND "
+                    "k.removed_at IS NULL) ORDER BY document_id, tracking_id",
+                    {"t": tenant, "o": owner},
+                )
+            ).fetchall()
+        linked: dict[str, list[str]] = {}
+        for r in rows:
+            linked.setdefault(r["document_id"], []).append(r["tracking_id"])
+        return linked
+
     # ---- re-embedding --------------------------------------------------------
     async def missing_embeddings(
         self, *, model: str, model_revision: str, limit: int

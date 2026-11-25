@@ -126,6 +126,20 @@ class LibraryRepository(Protocol):
         model_revision: str,
     ) -> bool: ...
 
+    async def topic_links(self, principal: Principal, tracking_id: str) -> dict[str, list[str]]: ...
+
+    async def set_topic_links(
+        self,
+        principal: Principal,
+        tracking_id: str,
+        document_ids: list[str],
+        collection_ids: list[str],
+    ) -> bool: ...
+
+    async def topic_document_ids(self, principal: Principal, tracking_id: str) -> list[str]: ...
+
+    async def linked_topics(self, principal: Principal) -> dict[str, list[str]]: ...
+
     async def missing_embeddings(
         self, *, model: str, model_revision: str, limit: int
     ) -> list[dict[str, Any]]: ...

@@ -178,9 +178,9 @@ export function ResearchSummary({ run }: { run: ResearchView }) {
   </div>
 }
 
-export function ResearchResult({ token, id, etag, onExpired, onBriefsAvailable }: {
+export function ResearchResult({ token, id, etag, onExpired, onBriefsAvailable, library = false }: {
   token: string; id: string; etag?: string; onExpired: () => void
-  onBriefsAvailable?: (available: boolean) => void
+  onBriefsAvailable?: (available: boolean) => void; library?: boolean
 }) {
   const [value, setValue] = useState<ResearchAvailability | null>(null)
   const [error, setError] = useState('')
@@ -234,7 +234,7 @@ export function ResearchResult({ token, id, etag, onExpired, onBriefsAvailable }
     } catch (cause) { if (!controller.signal.aborted) { setValue(null); failure(cause) } }
     finally { inFlight.current = false; if (!controller.signal.aborted) setBusy(false) }
   }
-  return <>{value?.briefs_available && <BriefInbox token={token} id={id} refreshKey={`${etag}-${value?.run?.status}-${refresh}`} onExpired={onExpired} />}
+  return <>{value?.briefs_available && <BriefInbox token={token} id={id} refreshKey={`${etag}-${value?.run?.status}-${refresh}`} onExpired={onExpired} library={library} />}
     <section className="research-result" aria-labelledby="research-heading" aria-busy={busy}>
     <h2 id="research-heading">Research</h2>
     {sourceSelection && <label>Research source <select aria-label="Research source" value={sourceMode} disabled={busy || activeResearch(value?.run)} onChange={event => setSourceMode(event.target.value as 'LIVE' | 'SNAPSHOT')}><option value="LIVE">Live Internet</option><option value="SNAPSHOT">Snapshot Library</option></select></label>}

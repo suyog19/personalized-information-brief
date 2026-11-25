@@ -534,6 +534,44 @@ class ProductAPI:
                 )
                 await self.reply(send, 200, {"recorded": True})
                 return
+            topic_library = re.fullmatch(
+                r"/api/v1/tracking/(trk_[a-f0-9]{32})"
+                r"(?:/briefs/(brf_[a-f0-9]{32}))?/library",
+                path,
+            )
+            if topic_library:
+                identity, brief_ref = topic_library.groups()
+                if scope.get("query_string", b""):
+                    raise ProductError("INVALID_REQUEST")
+                if self.library is None:
+                    raise ProductError("LIBRARY_UNAVAILABLE")
+                await self.service.owned(principal, identity)
+                if brief_ref is not None:
+                    if method != "GET":
+                        raise ProductError("INVALID_REQUEST")
+                    if self.research is None or self.research.briefs is None:
+                        raise ProductError("UNAVAILABLE")
+                    # Read with the owner's rights; only its findings' text is used,
+                    # locally, to search the documents linked to this item.
+                    brief = await self.research.briefs.read(principal, identity, brief_ref)
+                    findings = [
+                        (str(item["finding_ref"]), str(item["text"]))
+                        for item in brief["content"]["findings"]
+                    ]
+                    result = await self.library.related(principal, identity, findings)
+                elif method == "GET":
+                    result = await self.library.topic_links(principal, identity)
+                elif method == "PUT":
+                    content_type = headers.get(b"content-type", b"").split(b";", 1)[0]
+                    if content_type != b"application/json":
+                        raise ProductError("INVALID_REQUEST")
+                    result = await self.library.set_topic_links(
+                        principal, identity, await self.body(receive)
+                    )
+                else:
+                    raise ProductError("INVALID_REQUEST")
+                await self.reply(send, 200, result)
+                return
             brief_route = re.fullmatch(
                 r"/api/v1/tracking/(trk_[a-f0-9]{32})/briefs"
                 r"(?:/(brf_[a-f0-9]{32})(/sources)?)?",

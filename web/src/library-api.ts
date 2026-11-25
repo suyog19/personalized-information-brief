@@ -3,6 +3,7 @@
 export type IngestionStatus = 'PENDING' | 'PROCESSING' | 'READY' | 'FAILED'
 export type LibraryDocument = {
   id: string; title: string; searchable: boolean; collections: string[]
+  linked_tracking_ids?: string[]
   created_at: string; updated_at: string
   latest: {
     version: number; filename: string; media_type: string; byte_size: number
@@ -49,6 +50,17 @@ export type AnswerLimit = {
   shared_wallet: { max_calls: number; max_usd: number; used_calls: number; used_or_held_usd: number } | null
   history: { changed_at: string; changed_by: string; old_max_calls: number; new_max_calls: number; old_max_usd: number; new_max_usd: number }[]
   note: string
+}
+
+export type TopicLinks = {
+  tracking_id: string
+  documents: { id: string; title: string }[]
+  collections: { id: string; name: string }[]
+  document_limit: number; collection_limit: number
+}
+export type RelatedPassages = {
+  related_version: string; linked_documents: number; reranker: string | null
+  groups: { finding_ref: string; passages: Passage[] }[]
 }
 
 export class LibraryError extends Error {
@@ -107,6 +119,12 @@ export const library = {
   history: (token: string, signal?: AbortSignal) => call<{ answers: AnswerSummary[] }>('/api/v1/library/answers', token, { signal }),
   answer: (token: string, id: string) => call<LibraryAnswer>(`/api/v1/library/answers/${id}`, token),
   removeAnswer: (token: string, id: string) => call<unknown>(`/api/v1/library/answers/${id}`, token, { method: 'DELETE' }),
+  topicLinks: (token: string, trackingId: string, signal?: AbortSignal) =>
+    call<TopicLinks>(`/api/v1/tracking/${enc(trackingId)}/library`, token, { signal }),
+  setTopicLinks: (token: string, trackingId: string, document_ids: string[], collection_ids: string[]) =>
+    call<TopicLinks>(`/api/v1/tracking/${enc(trackingId)}/library`, token, { method: 'PUT', json: { document_ids, collection_ids } }),
+  related: (token: string, trackingId: string, briefId: string, signal?: AbortSignal) =>
+    call<RelatedPassages>(`/api/v1/tracking/${enc(trackingId)}/briefs/${enc(briefId)}/library`, token, { signal }),
   limit: (token: string) => call<AnswerLimit>('/api/v1/admin/library-limit', token),
   changeLimit: (token: string, max_calls: number, max_usd: number, expected_version: number) =>
     call<AnswerLimit>('/api/v1/admin/library-limit', token, { method: 'PATCH', json: { max_calls, max_usd, expected_version } }),
@@ -151,4 +169,17 @@ export function when(iso: string, now = new Date()): string {
   if (days === 1) return 'yesterday'
   if (days < 7) return `${days} days ago`
   return date.toLocaleDateString()
+}
+
+// Where a passage is in its document, as the server's citation locations say it.
+export function passageLocation(locator: Record<string, unknown>): string {
+  const parts: string[] = []
+  if (typeof locator.slide === 'number') parts.push(`slide ${locator.slide}${locator.speaker_notes ? ' (speaker notes)' : ''}`)
+  else if (typeof locator.page_start === 'number') {
+    const end = typeof locator.page_end === 'number' ? locator.page_end : locator.page_start
+    parts.push(end !== locator.page_start ? `pages ${locator.page_start}–${end}` : `page ${locator.page_start}`)
+  }
+  if (Array.isArray(locator.headings) && locator.headings.length) parts.push(locator.headings.map(String).join(' > '))
+  if (typeof locator.section === 'string' && locator.section) parts.push(`section ${locator.section}`)
+  return parts.join(', ')
 }
