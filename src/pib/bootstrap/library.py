@@ -46,7 +46,7 @@ def shared_wallet(model: ModelPort | None) -> Any:
 
 def compose_library(
     database: Database,
-    telemetry: TelemetryPort,
+    telemetry: TelemetryPort | None,
     *,
     model: ModelPort | None = None,
     configuration_version: str = "",
@@ -61,7 +61,8 @@ def compose_library(
     Answers use the application's existing funded model port and its ceiling and
     ledger; without a usable model they fail visibly while search keeps working.
     """
-    if os.environ.get("PIB_LIBRARY", "on") == "off":
+    if os.environ.get("PIB_LIBRARY", "on") == "off" or telemetry is None:
+        # A composition without telemetry (some test harnesses) offers no Library.
         return None, None, None
     try:
         embedder = BgeOnnxEmbedder.configured()

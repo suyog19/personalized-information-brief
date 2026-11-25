@@ -86,6 +86,8 @@ FAILURES = {
     ErrorCategory.TIMEOUT: "ANSWER_TIMEOUT",
     ErrorCategory.INVALID_STRUCTURED_OUTPUT: "ANSWER_INVALID",
 }
+# A simulated-providers demo has no AI by design; say so instead of "failed".
+UNAVAILABLE_CODES = {"SIMULATED_MODEL_CAPABILITY_UNAVAILABLE"}
 
 
 class _CallFailed(Exception):
@@ -554,6 +556,8 @@ class LibraryAnswers:
         except PortError as error:
             if _dispatched(error):
                 usage.append(self._evidence_usage(error))
+            if error.error.code in UNAVAILABLE_CODES:
+                raise _CallFailed("MODEL_UNAVAILABLE") from None
             raise _CallFailed(FAILURES.get(error.error.category, "ANSWER_FAILED")) from None
         except asyncio.CancelledError:
             usage.append(None)

@@ -660,6 +660,20 @@ def test_unknown_charge_keeps_its_reservation_and_crashes_stay_counted():
     assert asyncio.run(service.limit())["open_reservations"] == 1
 
 
+def test_simulated_providers_report_ai_unavailable_without_charge():
+    simulated = PortError(
+        ControlError(
+            category=ErrorCategory.INVALID_OPERATION,
+            code="SIMULATED_MODEL_CAPABILITY_UNAVAILABLE",
+            model_execution=ModelExecutionEvidence(operation_ref="x", phase="BEFORE_DISPATCH"),
+        )
+    )
+    service, *_ = answers(Model(simulated))
+    view = ask(service)
+    assert view["failure_code"] == "MODEL_UNAVAILABLE"
+    assert view["cost"]["status"] != "UNKNOWN"
+
+
 def test_no_admission_without_a_model_call_and_unpriced_models_are_refused():
     repository = Repository()
     service, *_ = answers(Model(), hits=(), repository=repository)
