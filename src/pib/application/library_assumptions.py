@@ -18,7 +18,9 @@ Library charge is uncertain.
 
 import asyncio
 import json
+import re
 import time
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any, Protocol
 from uuid import uuid4
@@ -69,6 +71,10 @@ MAX_CONCURRENT_EXTRACTIONS = 2
 EXTRACT_TIMEOUT_SECONDS = 150
 CHECK_TIMEOUT_SECONDS = 60
 CHALLENGES = {"CONTRADICTS", "CHANGES"}
+SEARCH_CADENCES = {"DAILY": "Every day", "WEEKLY": "Every week", "MONTHLY": "Every month"}
+COMPARE_INTERVALS = {"IMMEDIATE": None, "DAILY": timedelta(days=1), "WEEKLY": timedelta(days=7)}
+MAX_WATCH_YEARS = 5
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 LABEL = (
     "PIB's automatic check of your document against this brief. It is not part of "
     "the reviewed brief."
@@ -103,9 +109,29 @@ class AssumptionStore(Protocol):
         tracking_id: str,
         identity: dict[str, Any],
         maximum: int,
+        settings: dict[str, Any],
     ) -> bool: ...
     async def unwatch(self, principal: Principal, assumption_id: str) -> bool: ...
+    async def update_settings(
+        self, principal: Principal, assumption_id: str, changes: dict[str, Any]
+    ) -> bool: ...
+    async def preferences(self, principal: Principal) -> dict[str, Any]: ...
+    async def set_preferences(self, principal: Principal, changes: dict[str, bool]) -> None: ...
     async def watched(self, limit: int) -> list[dict[str, Any]]: ...
+    async def mark_compared(
+        self,
+        tenant: str,
+        owner: str,
+        assumption_id: str,
+        *,
+        compared: bool,
+        briefs_after: Any = None,
+    ) -> None: ...
+    async def admit_comparison(self, check_id: str, usd: Any) -> str | None: ...
+    async def comparison_limit(self) -> dict[str, Any]: ...
+    async def set_comparison_limit(
+        self, principal: Principal, max_usd_month: Any, expected_version: int
+    ) -> bool: ...
     async def checked_briefs(self, tenant: str, owner: str, assumption_id: str) -> set[str]: ...
     async def save_check(
         self, tenant: str, owner: str, assumption_id: str, brief_ref: str, record: dict[str, Any]
@@ -145,6 +171,42 @@ def _queries(values: list[Any], title: str, filename: str) -> list[dict[str, Any
     return [{"text": v, "flags": screen_query(v, terms)} for v in values]
 
 
+def _today() -> date:
+    return datetime.now(UTC).date()
+
+
+def _until(value: Any) -> date | None:
+    """An optional end date: after today and at most five years ahead."""
+    if value is None:
+        return None
+    if not isinstance(value, str) or not DATE.fullmatch(value):
+        raise ProductError("INVALID_REQUEST")
+    try:
+        day = date.fromisoformat(value)
+    except ValueError:
+        raise ProductError("INVALID_REQUEST") from None
+    today = _today()
+    if not today < day <= today.replace(year=today.year + MAX_WATCH_YEARS):
+        raise ProductError("INVALID_REQUEST")
+    return day
+
+
+def _published(brief: dict[str, Any]) -> datetime | None:
+    try:
+        return datetime.fromisoformat(str(brief["published_at"]))
+    except (KeyError, ValueError):
+        return None
+
+
+def tracking_message(queries: list[str], cadence: str, until: date | None) -> str:
+    """The only words that reach intent formation: approved phrases, timing, end."""
+    text = f"{SEARCH_CADENCES[cadence]}, keep me informed about new developments on: "
+    text += "; ".join(queries)
+    if until is not None:
+        text += f", until {until.day} {until:%B %Y}"
+    return text + "."
+
+
 def assumption_view(row: dict[str, Any]) -> dict[str, Any]:
     check = None
     if row.get("check_verdict"):
@@ -173,6 +235,12 @@ def assumption_view(row: dict[str, Any]) -> dict[str, Any]:
         "watched_at": _time(row["watched_at"]),
         "checks": row.get("checks", 0),
         "latest_check": check,
+        "search_cadence": row.get("search_cadence"),
+        "compare_cadence": row.get("compare_cadence", "IMMEDIATE"),
+        "paused": row.get("paused", False),
+        "watch_until": row["watch_until"].isoformat() if row.get("watch_until") else None,
+        "ended": bool(row.get("watch_until") and row["watch_until"] < _today()),
+        "last_compared_at": _time(row.get("last_compared_at")),
     }
 
 
@@ -225,6 +293,7 @@ class AssumptionWatch:
             "assumptions": [assumption_view(r) for r in rows],
             "watch_limit": MAX_WATCHED,
             "watched_total": await self._watched_total(principal),
+            "check_estimate_usd": self.check_estimate(),
             "note": "Finding statements uses one paid model call under the Ask My "
             "Knowledge limit. Nothing is watched until you confirm it.",
         }
@@ -244,7 +313,29 @@ class AssumptionWatch:
             ),
             "watch_limit": MAX_WATCHED,
             "label": LABEL,
+            "preferences": await self.store.preferences(principal),
+            "monthly": await self._monthly(),
+            "check_estimate_usd": self.check_estimate(),
         }
+
+    async def _monthly(self) -> dict[str, Any]:
+        found = await self.store.comparison_limit()
+        return {
+            "max_usd": float(found["max_usd_month"]),
+            "used_usd": round(float(found["used_usd_month"]), 6),
+        }
+
+    def check_estimate(self) -> float | None:
+        """About the most one comparison costs, for the owner before "Check now"."""
+        value = check_input("x" * 400, "x" * 400, ["x" * 1000] * MAX_CHECK_FINDINGS)
+        try:
+            return float(
+                self._reservation(
+                    CHECK_INSTRUCTIONS, value, AssumptionCheck, MAX_CHECK_OUTPUT_TOKENS
+                )
+            )
+        except _CallFailed:
+            return None
 
     async def brief_checks(
         self, principal: Principal, tracking_id: str, brief_ref: str
@@ -272,6 +363,9 @@ class AssumptionWatch:
                 if r["verdict"] not in {"UNRELATED", "FAILED"}
             ],
             "checked": len(rows),
+            "alert_only_challenged": (await self.store.preferences(principal))[
+                "alert_only_challenged"
+            ],
         }
 
     async def freshness(self, principal: Principal) -> dict[str, dict[str, int]]:
@@ -457,6 +551,8 @@ class AssumptionWatch:
         self, principal: Principal, assumption_id: str, body: dict[str, Any]
     ) -> dict[str, Any]:
         """Flags for edited search words, before the owner approves them. No model call."""
+        if set(body) != {"queries"}:
+            raise ProductError("INVALID_REQUEST")
         row, queries = await self._approval(principal, assumption_id, body)
         return {"queries": _queries(queries, row["title"], row["filename"])}
 
@@ -464,7 +560,7 @@ class AssumptionWatch:
         self, principal: Principal, assumption_id: str, body: dict[str, Any]
     ) -> tuple[dict[str, Any], list[str]]:
         _assumption_id(assumption_id)
-        if set(body) != {"queries"} or not isinstance(body["queries"], list):
+        if "queries" not in body or not isinstance(body["queries"], list):
             raise ProductError("INVALID_REQUEST")
         try:
             queries = list(dict.fromkeys(clean_query(q) for q in body["queries"]))
@@ -482,6 +578,14 @@ class AssumptionWatch:
     ) -> dict[str, Any]:
         if self.tracking is None:
             raise ProductError("UNAVAILABLE")
+        allowed = {"queries", "search_cadence", "compare_cadence", "watch_until"}
+        if not {"queries", "search_cadence"} <= set(body) <= allowed:
+            raise ProductError("INVALID_REQUEST")
+        cadence = body["search_cadence"]
+        compare = body.get("compare_cadence", "IMMEDIATE")
+        if cadence not in SEARCH_CADENCES or compare not in COMPARE_INTERVALS:
+            raise ProductError("INVALID_REQUEST")
+        until = _until(body.get("watch_until"))
         row, queries = await self._approval(principal, assumption_id, body)
         if row["status"] != "PROPOSED":
             raise ProductError("CONFLICT")
@@ -492,9 +596,7 @@ class AssumptionWatch:
         # Only the approved words reach intent formation and, through it, search.
         created = await self.tracking.create(
             principal,
-            CreateTracking(
-                message="Keep me informed about new developments on: " + "; ".join(queries) + "."
-            ),
+            CreateTracking(message=tracking_message(queries, cadence, until)),
         )
         tracking_id = created.id
         try:
@@ -505,6 +607,7 @@ class AssumptionWatch:
                 tracking_id,
                 principal.model_dump(mode="json"),
                 MAX_WATCHED,
+                {"search_cadence": cadence, "compare_cadence": compare, "watch_until": until},
             )
         except LibraryLimit:
             raise ProductError("ASSUMPTION_WATCH_LIMIT") from None
@@ -543,6 +646,142 @@ class AssumptionWatch:
         # The followed item is the owner's own and stays until they remove it.
         return {**view, "kept_tracking_id": kept}
 
+    async def update_settings(
+        self, principal: Principal, assumption_id: str, body: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Comparison timing, pause and end date of one watched statement."""
+        _assumption_id(assumption_id)
+        if not body or not set(body) <= {"compare_cadence", "paused", "watch_until"}:
+            raise ProductError("INVALID_REQUEST")
+        changes: dict[str, Any] = {}
+        if "compare_cadence" in body:
+            if body["compare_cadence"] not in COMPARE_INTERVALS:
+                raise ProductError("INVALID_REQUEST")
+            changes["compare_cadence"] = body["compare_cadence"]
+        if "paused" in body:
+            if type(body["paused"]) is not bool:
+                raise ProductError("INVALID_REQUEST")
+            changes["paused"] = body["paused"]
+        if "watch_until" in body:
+            changes["watch_until"] = _until(body["watch_until"])
+        row = await self.store.assumption(principal, assumption_id)
+        if row is None:
+            raise ProductError("NOT_FOUND")
+        if not await self.store.update_settings(principal, assumption_id, changes):
+            raise ProductError("CONFLICT")
+        return await self._view(principal, row["document_id"], assumption_id)
+
+    async def _view(
+        self, principal: Principal, document_id: str, assumption_id: str
+    ) -> dict[str, Any]:
+        found = await self.store.assumptions(principal, document_id=document_id)
+        return next(assumption_view(r) for r in found if r["assumption_id"] == assumption_id)
+
+    async def preferences(self, principal: Principal) -> dict[str, Any]:
+        return await self.store.preferences(principal)
+
+    async def set_preferences(self, principal: Principal, body: dict[str, Any]) -> dict[str, Any]:
+        if (
+            not body
+            or not set(body) <= {"paused_all", "alert_only_challenged"}
+            or any(type(v) is not bool for v in body.values())
+        ):
+            raise ProductError("INVALID_REQUEST")
+        await self.store.set_preferences(principal, body)
+        return await self.store.preferences(principal)
+
+    async def check_now(self, principal: Principal, assumption_id: str) -> dict[str, Any]:
+        """Compare the newest brief now (the owner's request; same limits apply)."""
+        _assumption_id(assumption_id)
+        if self.briefs is None:
+            raise ProductError("UNAVAILABLE")
+        row = await self.store.assumption(principal, assumption_id)
+        if row is None:
+            raise ProductError("NOT_FOUND")
+        if row["status"] != "WATCHED":
+            raise ProductError("CONFLICT")
+        if self.answers.model is None:
+            return await self._checked(principal, row, "MODEL_UNAVAILABLE")
+        if self._slots.locked():
+            raise ProductError("LIBRARY_BUSY")
+        async with self._slots:
+            try:
+                listed = await self.briefs.list(principal, row["tracking_id"])
+            except ProductError:
+                return await self._checked(principal, row, "NO_BRIEF")
+            if not listed["briefs"]:
+                return await self._checked(principal, row, "NO_BRIEF")
+            newest = listed["briefs"][0]["brief_id"]
+            tenant, owner = row["tenant_scope"], row["owner_scope"]
+            if newest in await self.store.checked_briefs(tenant, owner, assumption_id):
+                return await self._checked(principal, row, "ALREADY_COMPARED")
+            findings = await self._findings(principal, row["tracking_id"], newest)
+            if not findings:
+                return await self._checked(principal, row, "NO_BRIEF")
+            outcome, code = await self._check(principal, tenant, owner, row, newest, findings)
+        return await self._checked(principal, row, "COMPARED" if outcome != "STOP" else code)
+
+    async def _checked(
+        self, principal: Principal, row: dict[str, Any], outcome: str | None
+    ) -> dict[str, Any]:
+        view = await self._view(principal, row["document_id"], row["assumption_id"])
+        return {"assumption": view, "outcome": outcome or "FAILED"}
+
+    async def _findings(
+        self, principal: Principal, tracking_id: str, brief_ref: str
+    ) -> list[tuple[str, str]]:
+        assert self.briefs is not None
+        try:
+            content = (await self.briefs.read(principal, tracking_id, brief_ref))["content"]
+        except ProductError:
+            return []
+        return [(str(f["finding_ref"]), str(f["text"])) for f in content.get("findings", [])][
+            :MAX_CHECK_FINDINGS
+        ]
+
+    # ---- monthly comparison cap (Admin) ----------------------------------------
+    async def limit(self) -> dict[str, Any]:
+        found = await self.store.comparison_limit()
+        return {
+            "max_usd_month": float(found["max_usd_month"]),
+            "used_usd_month": round(float(found["used_usd_month"]), 6),
+            "version": found["version"],
+            "updated_at": _time(found["updated_at"]),
+            "updated_by": found["updated_by"],
+            "check_estimate_usd": self.check_estimate(),
+            "history": [
+                {
+                    "changed_at": _time(h["changed_at"]),
+                    "changed_by": h["changed_by"],
+                    "from": float(h["old_max_usd_month"]),
+                    "to": float(h["new_max_usd_month"]),
+                    "version": h["new_version"],
+                }
+                for h in found["history"]
+            ],
+            "note": "Assumption Watch comparisons, automatic and on request, stop for the "
+            "month (UTC) at this amount. It is part of the Ask My Knowledge limit, not extra.",
+        }
+
+    async def change_limit(self, principal: Principal, body: dict[str, Any]) -> dict[str, Any]:
+        if set(body) != {"max_usd_month", "expected_version"}:
+            raise ProductError("INVALID_REQUEST")
+        usd, version = body["max_usd_month"], body["expected_version"]
+        if (
+            type(version) is not int
+            or type(usd) not in (int, float)
+            or usd != usd
+            or not 0 <= usd <= 1_000_000
+        ):
+            raise ProductError("INVALID_REQUEST")
+        amount = Decimal(str(round(float(usd), 6)))
+        answers = await self.answers.repository.answer_limit()
+        if amount > Decimal(str(answers["limit"]["max_usd"])):
+            raise ProductError("WATCH_LIMIT_ABOVE_ANSWERS")
+        if not await self.store.set_comparison_limit(principal, amount, version):
+            raise ProductError("CONFLICT")
+        return await self.limit()
+
     # ---- background check ----------------------------------------------------
     async def sweep(self, max_checks: int = MAX_CHECKS_PER_SWEEP) -> int:
         """Check new briefs of watched items; returns how many checks were stored."""
@@ -563,39 +802,53 @@ class AssumptionWatch:
             return done
 
     async def _check_watch(self, row: dict[str, Any], budget: int) -> tuple[int, bool]:
-        """Checks stored for one watch, and whether the sweep must stop."""
-        assert self.briefs is not None
+        """Checks stored for one watch, and whether the sweep must stop.
+
+        IMMEDIATE compares every new brief, oldest first. DAILY and WEEKLY compare
+        only the newest brief, at most once a day or week. After a resume only the
+        newest brief published meanwhile is compared; older ones never are."""
         principal = Principal.model_validate(row["principal"])
         tenant, owner = row["tenant_scope"], row["owner_scope"]
+        cadence, resume = row["compare_cadence"], row["resume_pending"]
+        interval = COMPARE_INTERVALS[cadence]
+        last = row["last_compared_at"]
+        if not resume and interval and last and datetime.now(UTC) - last < interval:
+            return 0, False
+        assert self.briefs is not None
         try:
             listed = await self.briefs.list(principal, row["tracking_id"])
         except ProductError:
             return 0, False  # removed or not yet saved; nothing to check
+        briefs = listed["briefs"]  # newest first
+        after = row["briefs_after"]
+        eligible = [b for b in briefs if after is None or (p := _published(b)) is None or p > after]
+        candidates = eligible[:1] if resume or interval else list(reversed(eligible))
         checked = await self.store.checked_briefs(tenant, owner, row["assumption_id"])
         done = 0
-        for brief in reversed(listed["briefs"]):  # oldest first
+        for brief in candidates:
             if done >= budget:
-                break
+                return done, False
             brief_ref = brief["brief_id"]
             if brief_ref in checked:
                 continue
-            try:
-                content = (await self.briefs.read(principal, row["tracking_id"], brief_ref))[
-                    "content"
-                ]
-            except ProductError:
-                continue
-            findings = [
-                (str(f["finding_ref"]), str(f["text"])) for f in content.get("findings", [])
-            ][:MAX_CHECK_FINDINGS]
+            findings = await self._findings(principal, row["tracking_id"], brief_ref)
             if not findings:
                 continue
-            outcome = await self._check(principal, tenant, owner, row, brief_ref, findings)
+            outcome, _ = await self._check(principal, tenant, owner, row, brief_ref, findings)
             if outcome == "STOP":
                 return done, True
             done += 1
             if outcome == "UNKNOWN":
                 return done, True
+        if resume:
+            times = [p for b in briefs if (p := _published(b)) is not None]
+            await self.store.mark_compared(
+                tenant,
+                owner,
+                row["assumption_id"],
+                compared=False,
+                briefs_after=max(times) if times else datetime.now(UTC),
+            )
         return done, False
 
     async def _check(
@@ -606,8 +859,9 @@ class AssumptionWatch:
         row: dict[str, Any],
         brief_ref: str,
         findings: list[tuple[str, str]],
-    ) -> str:
-        """STOP (limit reached, nothing stored), UNKNOWN (stored, stop) or STORED."""
+    ) -> tuple[str, str | None]:
+        """STOP (limit reached, nothing stored), UNKNOWN (stored, stop) or STORED,
+        with the refusal or failure code."""
         check_id = "asc_" + uuid4().hex
         texts = [text for _, text in findings]
         value = check_input(row["statement"], row["quote"], texts)
@@ -628,10 +882,11 @@ class AssumptionWatch:
             reserved = self._reservation(
                 CHECK_INSTRUCTIONS, value, AssumptionCheck, MAX_CHECK_OUTPUT_TOKENS
             )
-        except _CallFailed:
-            return "STOP"
-        if not await self.answers.repository.admit_answer(check_id, 1, reserved):
-            return "STOP"
+        except _CallFailed as failure:
+            return "STOP", failure.code
+        refused = await self.store.admit_comparison(check_id, reserved)
+        if refused is not None:
+            return "STOP", refused
         try:
             run = "library-assumption-check:" + check_id
             with invocation_context(
@@ -681,7 +936,8 @@ class AssumptionWatch:
         exhausted = record["failure_code"] == "ANSWER_BUDGET_EXHAUSTED"
         if not exhausted or usage:
             record.update(model_calls=len(usage), cost_status=status, cost_usd=cost)
-            await self.store.save_check(tenant, owner, row["assumption_id"], brief_ref, record)
+            if await self.store.save_check(tenant, owner, row["assumption_id"], brief_ref, record):
+                await self.store.mark_compared(tenant, owner, row["assumption_id"], compared=True)
         await self.answers.repository.settle_answer(
             check_id, known=status != "UNKNOWN", calls=len(usage), usd=cost or Decimal(0)
         )
@@ -694,8 +950,8 @@ class AssumptionWatch:
             "check_version": CHECK_VERSION,
         })  # fmt: skip
         if status == "UNKNOWN":
-            return "UNKNOWN"
-        return "STOP" if exhausted else "STORED"
+            return "UNKNOWN", record["failure_code"]
+        return ("STOP" if exhausted else "STORED"), record["failure_code"]
 
     def _report(self, name: str, ref: str, attributes: dict[str, Any]) -> None:
         # Bounded facts only: never statements, quotes, findings or titles.

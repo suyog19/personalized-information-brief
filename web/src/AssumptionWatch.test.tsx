@@ -26,11 +26,12 @@ const assumption = (extra: Partial<Assumption> = {}): Assumption => ({
   id: ASM, document_id: DOC, document_title: 'Plan', version: 1, kind: 'ASSUMPTION',
   statement: 'The EU steel tariff stays at 10%', quote: 'tariff stays at 10 percent', location: 'page 3',
   proposed_queries: [{ text: 'Acme steel tariff', flags: ['DOCUMENT_NAME'] }],
-  status: 'PROPOSED', approved_queries: null, tracking_id: null, watched_at: null, checks: 0, latest_check: null, ...extra,
+  status: 'PROPOSED', approved_queries: null, tracking_id: null, watched_at: null, checks: 0, latest_check: null,
+  search_cadence: null, compare_cadence: 'IMMEDIATE', paused: false, watch_until: null, ended: false, last_compared_at: null, ...extra,
 })
 const value = (items: Assumption[], extraction: Value['extraction'] = null): Value => ({
   document_id: DOC, ready: true, current_version: 1, extraction, assumptions: items,
-  watch_limit: 10, watched_total: 0, note: 'Finding statements uses one paid model call.',
+  watch_limit: 10, watched_total: 0, note: 'Finding statements uses one paid model call.', check_estimate_usd: 0.03,
 })
 
 test('finding statements is one explicit action with its cost stated', async () => {
@@ -68,15 +69,18 @@ test('flagged search words must be edited before the statement can be watched', 
   await user.clear(input)
   await user.type(input, 'EU steel import tariff changes')
   await user.click(screen.getByRole('button', { name: 'Check words' }))
+  await user.selectOptions(screen.getByRole('combobox', { name: 'How often to search' }), 'MONTHLY')
+  await user.selectOptions(screen.getByRole('combobox', { name: 'How often to compare' }), 'WEEKLY')
   await user.click(screen.getByRole('button', { name: 'Approve and watch' }))
   const watch = calls.find(c => c.url.endsWith('/watch'))
-  expect(JSON.parse(String(watch?.init.body))).toEqual({ queries: ['EU steel import tariff changes'] })
+  expect(JSON.parse(String(watch?.init.body))).toEqual({
+    queries: ['EU steel import tariff changes'], search_cadence: 'MONTHLY', compare_cadence: 'WEEKLY' })
   expect(await screen.findByText(/A new followed item was created/)).toBeVisible()
 })
 
 test('a brief shows checks of the owner’s documents labelled as PIB’s own check', async () => {
   mock(() => ({
-    brief_id: BRF, checked: 1, label: "PIB's automatic check of your document against this brief. It is not part of the reviewed brief.",
+    brief_id: BRF, checked: 1, alert_only_challenged: true, label: "PIB's automatic check of your document against this brief. It is not part of the reviewed brief.",
     checks: [{ assumption_id: ASM, document_id: DOC, document_title: 'Plan', statement: 'The EU steel tariff stays at 10%',
       location: 'page 3', verdict: 'CHANGES', challenged: true, finding_id: 'fnd_1', finding_quote: 'tariff to 25 percent',
       statement_quote: 'stays at 10 percent', explanation: 'The rate moved.', checked_at: '2026-11-25T00:00:00Z' }],
@@ -88,8 +92,43 @@ test('a brief shows checks of the owner’s documents labelled as PIB’s own ch
 })
 
 test('a brief without related checks shows nothing', async () => {
-  mock(() => ({ brief_id: BRF, checked: 2, label: 'x', checks: [] }))
+  mock(() => ({ brief_id: BRF, checked: 2, label: 'x', alert_only_challenged: true, checks: [] }))
   const { container } = render(<BriefChecks token="t" trackingId={TRK} briefId={BRF} onExpired={vi.fn()} />)
   await new Promise(resolve => setTimeout(resolve, 20))
   expect(container).toBeEmptyDOMElement()
+})
+
+test('supporting results stay quiet beside a brief until asked for', async () => {
+  mock(() => ({
+    brief_id: BRF, checked: 1, alert_only_challenged: true, label: 'PIB check',
+    checks: [{ assumption_id: ASM, document_id: DOC, document_title: 'Plan', statement: 'Demand grows 4%',
+      location: null, verdict: 'SUPPORTS', challenged: false, finding_id: 'fnd_1', finding_quote: 'demand rose 4 percent',
+      statement_quote: 'grows', explanation: 'Matches.', checked_at: '2026-11-25T00:00:00Z' }],
+  }))
+  const user = userEvent.setup()
+  render(<BriefChecks token="t" trackingId={TRK} briefId={BRF} onExpired={vi.fn()} />)
+  expect(await screen.findByText(/This brief supports a statement in your documents/)).toBeVisible()
+  expect(screen.queryByText(/demand rose 4 percent/)).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Show' }))
+  expect(await screen.findByText(/demand rose 4 percent/)).toBeVisible()
+})
+
+test('a watched statement can be paused and checked now after seeing the cost', async () => {
+  let current = assumption({ status: 'WATCHED', approved_queries: ['EU steel import tariff changes'], tracking_id: TRK,
+    search_cadence: 'WEEKLY', watched_at: '2026-11-25T00:00:00Z' })
+  const calls = mock((url, init) => {
+    if (url.endsWith('/settings')) { current = { ...current, ...JSON.parse(String(init.body)) }; return current }
+    if (url.endsWith('/check')) return { assumption: current, outcome: 'COMPARED' }
+    return value([current])
+  })
+  const user = userEvent.setup()
+  render(<DocumentAssumptions token="t" documentId={DOC} onExpired={vi.fn()} />)
+  await user.click(await screen.findByRole('button', { name: 'Pause' }))
+  expect(await screen.findByText('Paused.', { selector: 'strong' })).toBeVisible()
+  expect(JSON.parse(String(calls.find(c => c.url.endsWith('/settings'))?.init.body))).toEqual({ paused: true })
+  await user.click(screen.getByRole('button', { name: 'Check now' }))
+  expect(screen.getByText(/about \$0\.03 at most/)).toBeVisible()
+  expect(calls.some(c => c.url.endsWith('/check'))).toBe(false)
+  await user.click(screen.getByRole('button', { name: 'Compare now' }))
+  expect(await screen.findByText('Compared with the newest brief.')).toBeVisible()
 })

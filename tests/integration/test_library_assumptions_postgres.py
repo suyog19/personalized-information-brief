@@ -28,6 +28,7 @@ OWNER = Principal(user_id="synthetic-watch-owner", tenant_id="synthetic-tenant")
 OTHER = Principal(user_id="synthetic-watch-other", tenant_id="synthetic-tenant")
 TRK = "trk_" + "1" * 32
 BRF = "brf_" + "2" * 32
+SETTINGS = {"search_cadence": "WEEKLY", "compare_cadence": "IMMEDIATE", "watch_until": None}
 
 
 def extraction(document_id, outcome="EXTRACTED"):
@@ -85,7 +86,13 @@ def test_assumptions_are_owner_scoped_capped_checked_once_and_vanish_with_the_do
                 assert await store.set_status(OWNER, second["assumption_id"], "DISMISSED")
                 identity = OWNER.model_dump(mode="json")
                 assert await store.watch(
-                    OWNER, first["assumption_id"], ["EU tariff changes"], TRK, identity, 10
+                    OWNER,
+                    first["assumption_id"],
+                    ["EU tariff changes"],
+                    TRK,
+                    identity,
+                    10,
+                    SETTINGS,
                 )
                 # A new extraction replaces only proposed items and never repeats kept ones.
                 await store.save_extraction(
@@ -98,7 +105,9 @@ def test_assumptions_are_owner_scoped_capped_checked_once_and_vanish_with_the_do
                 assert len(await store.assumptions(OWNER)) == 3
                 new = next(r for r in await store.assumptions(OWNER) if r["statement"] == "New")
                 with pytest.raises(LibraryLimit):
-                    await store.watch(OWNER, new["assumption_id"], ["x y"], TRK, identity, 1)
+                    await store.watch(
+                        OWNER, new["assumption_id"], ["x y"], TRK, identity, 1, SETTINGS
+                    )
 
                 (watched,) = await store.watched(10)
                 assert watched["principal"] == identity and watched["tracking_id"] == TRK
@@ -116,6 +125,47 @@ def test_assumptions_are_owner_scoped_capped_checked_once_and_vanish_with_the_do
                     "watched": 1, "challenged": 1, "proposed": 1}  # fmt: skip
                 latest = next(r for r in await store.assumptions(OWNER, watched_only=True))
                 assert latest["check_verdict"] == "CHANGES" and latest["checks"] == 1
+
+                # Pause, resume and owner-wide pause decide what the sweep sees.
+                asm = first["assumption_id"]
+                assert await store.update_settings(OWNER, asm, {"paused": True})
+                assert await store.watched(10) == []
+                assert await store.update_settings(
+                    OWNER, asm, {"paused": False, "compare_cadence": "WEEKLY"}
+                )
+                (due,) = await store.watched(10)
+                assert due["resume_pending"] and due["compare_cadence"] == "WEEKLY"
+                await store.mark_compared(tenant, owner, asm, compared=True, briefs_after=None)
+                (due,) = await store.watched(10)
+                assert due["resume_pending"] and due["last_compared_at"] is not None
+                await store.mark_compared(
+                    tenant, owner, asm, compared=False, briefs_after=due["last_compared_at"]
+                )
+                (due,) = await store.watched(10)
+                assert not due["resume_pending"] and due["briefs_after"]
+                await store.set_preferences(OWNER, {"paused_all": True})
+                assert await store.watched(10) == []
+                assert (await store.preferences(OTHER))["paused_all"] is False
+                await store.set_preferences(OWNER, {"paused_all": False})
+                (due,) = await store.watched(10)
+                assert due["resume_pending"]
+                assert not await store.update_settings(
+                    OWNER, new["assumption_id"], {"paused": True}
+                )
+
+                # Comparisons stop at the monthly cap; the Admin change is versioned.
+                cap = await store.comparison_limit()
+                assert cap["max_usd_month"] == 1 and cap["version"] == 1
+                assert await store.admit_comparison("asc_" + uuid4().hex, Decimal("0.6")) is None
+                assert (
+                    await store.admit_comparison("asc_" + uuid4().hex, Decimal("0.6"))
+                    == "WATCH_MONTHLY_LIMIT"
+                )
+                assert await store.set_comparison_limit(OWNER, Decimal("2"), 1)
+                assert not await store.set_comparison_limit(OWNER, Decimal("3"), 1)
+                assert await store.admit_comparison("asc_" + uuid4().hex, Decimal("0.6")) is None
+                cap = await store.comparison_limit()
+                assert cap["used_usd_month"] == Decimal("1.2") and len(cap["history"]) == 1
 
                 assert await store.unwatch(OWNER, first["assumption_id"])
                 assert await store.watched(10) == []

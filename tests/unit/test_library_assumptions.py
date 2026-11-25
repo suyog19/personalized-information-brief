@@ -1,7 +1,8 @@
 """Assumption Watch control paths with scripted models; not real-model quality."""
 
 import asyncio
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
@@ -107,6 +108,9 @@ class Store:
             for n, text in enumerate(chunks)
         ]
         self.extractions, self.rows, self.checks = [], {}, {}
+        self.prefs = {"paused_all": False, "alert_only_challenged": True}
+        self.repository = None  # the answer-limit fake, set by service()
+        self.max_usd_month, self.month_usd, self.cap_version = Decimal(1), Decimal(0), 1
 
     async def source(self, principal, document_id):
         if principal != OWNER or document_id != DOC:
@@ -126,6 +130,9 @@ class Store:
                 "proposed_queries": i["queries"], "approved_queries": None,
                 "tracking_id": None, "principal": None, "watched_at": None,
                 "title": "Acme Plan", "filename": "acme_plan.pdf",
+                "tenant_scope": "t", "owner_scope": "o", "search_cadence": None,
+                "compare_cadence": "IMMEDIATE", "paused": False, "watch_until": None,
+                "resume_pending": False, "briefs_after": None, "last_compared_at": None,
             }  # fmt: skip
 
     async def latest_extraction(self, principal, document_id):
@@ -153,12 +160,58 @@ class Store:
         row["status"] = status
         return True
 
-    async def watch(self, principal, assumption_id, queries, tracking_id, identity, maximum):
+    async def watch(self, principal, assumption_id, queries, tracking_id, identity, maximum,
+                    settings):  # fmt: skip
         row = self.rows[assumption_id]
         if row["status"] != "PROPOSED":
             return False
         row.update(status="WATCHED", approved_queries=queries, tracking_id=tracking_id,
-                   principal=identity, watched_at=NOW)  # fmt: skip
+                   principal=identity, watched_at=NOW, **settings)  # fmt: skip
+        return True
+
+    async def update_settings(self, principal, assumption_id, changes):
+        row = self.rows[assumption_id]
+        if row["status"] != "WATCHED":
+            return False
+        if "paused" in changes and row["paused"] and not changes["paused"]:
+            row["resume_pending"] = True
+        row.update(changes)
+        return True
+
+    async def preferences(self, principal):
+        return dict(self.prefs)
+
+    async def set_preferences(self, principal, changes):
+        if self.prefs["paused_all"] and changes.get("paused_all") is False:
+            for row in self.rows.values():
+                if row["status"] == "WATCHED" and not row["paused"]:
+                    row["resume_pending"] = True
+        self.prefs.update(changes)
+
+    async def mark_compared(self, tenant, owner, assumption_id, *, compared, briefs_after=None):
+        row = self.rows[assumption_id]
+        if compared:
+            row["last_compared_at"] = datetime.now(UTC)
+        if briefs_after is not None:
+            row.update(briefs_after=briefs_after, resume_pending=False)
+
+    async def admit_comparison(self, check_id, usd):
+        if self.month_usd + usd > self.max_usd_month:
+            return "WATCH_MONTHLY_LIMIT"
+        if not await self.repository.admit_answer(check_id, 1, usd):
+            return "ANSWER_LIMIT_REACHED"
+        self.month_usd += usd
+        return None
+
+    async def comparison_limit(self):
+        return {"max_usd_month": self.max_usd_month, "used_usd_month": self.month_usd,
+                "version": self.cap_version, "updated_at": None, "updated_by": None,
+                "history": []}  # fmt: skip
+
+    async def set_comparison_limit(self, principal, max_usd_month, expected_version):
+        if expected_version != self.cap_version:
+            return False
+        self.max_usd_month, self.cap_version = max_usd_month, self.cap_version + 1
         return True
 
     async def unwatch(self, principal, assumption_id):
@@ -170,11 +223,14 @@ class Store:
         return True
 
     async def watched(self, limit):
+        if self.prefs["paused_all"]:
+            return []
         return [
-            {**r, "tenant_scope": "t", "owner_scope": "o"}
+            dict(r)
             for r in self.rows.values()
-            if r["status"] == "WATCHED"
-        ]
+            if r["status"] == "WATCHED" and not r["paused"]
+            and (r["watch_until"] is None or r["watch_until"] >= datetime.now(UTC).date())
+        ]  # fmt: skip
 
     async def checked_briefs(self, tenant, owner, assumption_id):
         return {b for a, b in self.checks if a == assumption_id}
@@ -216,12 +272,17 @@ class Tracking:
 
 class Briefs:
     def __init__(self, briefs):
-        self.briefs = briefs
+        self.briefs = dict(briefs)  # oldest first
         self.reads = []
 
     async def list(self, principal, identity, *, before=None):
         assert principal == OWNER and identity == TRK
-        return {"briefs": [{"brief_id": b} for b in reversed(self.briefs)]}
+        return {
+            "briefs": [
+                {"brief_id": b, "published_at": f"2026-11-{10 + n:02d}T09:00:00+00:00"}
+                for n, b in reversed(list(enumerate(self.briefs)))
+            ]
+        }
 
     async def read(self, principal, identity, brief_ref, *, sources_only=False):
         self.reads.append(brief_ref)
@@ -255,6 +316,7 @@ def service(model, briefs=None, limit=None):
         output_token_price_usd=0.00001,
     )
     store, tracking = Store(), Tracking()
+    store.repository = repository
     library = SimpleNamespace(repository=LibraryRepository())
     watch = AssumptionWatch(store, library, real, Telemetry(), tracking=tracking,  # type: ignore[arg-type]
                             briefs=briefs)  # fmt: skip
@@ -305,17 +367,33 @@ def watched(model_outputs=(), briefs=None, limit=None):
 def test_watch_creates_a_followed_item_from_approved_words_only_and_links_the_document():
     watch, store, _, tracking, library, _, first = watched()
     with pytest.raises(ProductError) as error:
-        run(watch.watch(OWNER, first, {"queries": ["Acme steel tariff"]}))
+        run(
+            watch.watch(
+                OWNER, first, {"queries": ["Acme steel tariff"], "search_cadence": "WEEKLY"}
+            )
+        )
     assert error.value.code == "ASSUMPTION_QUERY_PRIVATE" and tracking.messages == []
-    view = run(watch.watch(OWNER, first, {"queries": ["EU steel import tariff changes"]}))
+    view = run(
+        watch.watch(
+            OWNER,
+            first,
+            {"queries": ["EU steel import tariff changes"], "search_cadence": "WEEKLY"},
+        )
+    )
     assert view["status"] == "WATCHED" and view["created_tracking_id"] == TRK
     assert tracking.messages == [
-        "Keep me informed about new developments on: EU steel import tariff changes."
+        "Every week, keep me informed about new developments on: EU steel import tariff changes."
     ]
     assert TARIFF not in tracking.messages[0]
     assert library.repository.links[TRK] == [DOC]
     with pytest.raises(ProductError) as error:
-        run(watch.watch(OWNER, first, {"queries": ["EU steel import tariff changes"]}))
+        run(
+            watch.watch(
+                OWNER,
+                first,
+                {"queries": ["EU steel import tariff changes"], "search_cadence": "WEEKLY"},
+            )
+        )
     assert error.value.code == "CONFLICT"
     back = run(watch.unwatch(OWNER, first))
     assert back["status"] == "PROPOSED" and back["kept_tracking_id"] == TRK
@@ -326,7 +404,13 @@ def test_watch_limit_is_enforced_before_creating_a_followed_item():
     for n in range(MAX_WATCHED):
         store.rows[f"asm_{n:032x}"] = {**store.rows[first], "status": "WATCHED"}
     with pytest.raises(ProductError) as error:
-        run(watch.watch(OWNER, first, {"queries": ["EU steel import tariff changes"]}))
+        run(
+            watch.watch(
+                OWNER,
+                first,
+                {"queries": ["EU steel import tariff changes"], "search_cadence": "WEEKLY"},
+            )
+        )
     assert error.value.code == "ASSUMPTION_WATCH_LIMIT" and tracking.messages == []
 
 
@@ -334,12 +418,18 @@ def test_watch_limit_is_enforced_before_creating_a_followed_item():
     "body",
     [
         {},
-        {"queries": []},
-        {"queries": ["a" * 101]},
-        {"queries": ["x", "y", "z", "w"]},
-        {"queries": "tariff"},
-        {"queries": ["tariff"], "extra": 1},
-    ],  # fmt: skip
+        {"queries": ["EU steel tariff"]},
+        {"queries": [], "search_cadence": "WEEKLY"},
+        {"queries": ["a" * 101], "search_cadence": "WEEKLY"},
+        {"queries": ["x", "y", "z", "w"], "search_cadence": "WEEKLY"},
+        {"queries": "tariff", "search_cadence": "WEEKLY"},
+        {"queries": ["tariff"], "search_cadence": "WEEKLY", "extra": 1},
+        {"queries": ["tariff"], "search_cadence": "HOURLY"},
+        {"queries": ["tariff"], "search_cadence": "WEEKLY", "compare_cadence": "MONTHLY"},
+        {"queries": ["tariff"], "search_cadence": "WEEKLY", "watch_until": "2020-01-01"},
+        {"queries": ["tariff"], "search_cadence": "WEEKLY", "watch_until": "2099-01-01"},
+        {"queries": ["tariff"], "search_cadence": "WEEKLY", "watch_until": "next year"},
+    ],
 )
 def test_invalid_search_words_are_refused(body):
     watch, *_, first = watched()
@@ -355,7 +445,13 @@ CHANGES = {"verdict": "CHANGES", "finding": 1, "finding_quote": "tariff to 25 pe
 def test_background_check_runs_once_per_brief_and_records_the_verdict():
     briefs = Briefs({BRF: "The EU raised the steel import tariff to 25 percent in 2026."})
     watch, store, repository, _, _, model, first = watched([CHANGES], briefs)
-    run(watch.watch(OWNER, first, {"queries": ["EU steel import tariff changes"]}))
+    run(
+        watch.watch(
+            OWNER,
+            first,
+            {"queries": ["EU steel import tariff changes"], "search_cadence": "WEEKLY"},
+        )
+    )
     assert run(watch.sweep()) == 1
     record = store.checks[(first, BRF)]
     assert record["verdict"] == "CHANGES" and record["finding_ref"] == "fnd_1"
@@ -368,13 +464,25 @@ def test_background_check_runs_once_per_brief_and_records_the_verdict():
 def test_background_check_stops_at_the_limit_and_on_uncertain_charges():
     briefs = Briefs({BRF: "The EU raised the steel import tariff to 25 percent in 2026."})
     watch, store, repository, _, _, model, first = watched([], briefs, {"max_calls": 1})
-    run(watch.watch(OWNER, first, {"queries": ["EU steel import tariff changes"]}))
+    run(
+        watch.watch(
+            OWNER,
+            first,
+            {"queries": ["EU steel import tariff changes"], "search_cadence": "WEEKLY"},
+        )
+    )
     assert run(watch.sweep()) == 0 and store.checks == {}  # limit reached: nothing stored
     timeout = PortError(ControlError(category=ErrorCategory.TIMEOUT, code="TIMEOUT"))
     briefs2 = Briefs({BRF: "The EU raised the steel import tariff to 25 percent in 2026.",
                       "brf_" + "d" * 32: "Another brief."})  # fmt: skip
     watch, store, repository, _, _, model, first = watched([timeout], briefs2)
-    run(watch.watch(OWNER, first, {"queries": ["EU steel import tariff changes"]}))
+    run(
+        watch.watch(
+            OWNER,
+            first,
+            {"queries": ["EU steel import tariff changes"], "search_cadence": "WEEKLY"},
+        )
+    )
     assert run(watch.sweep()) == 1
     (record,) = store.checks.values()
     assert record["verdict"] == "FAILED" and record["cost_status"] == "UNKNOWN"
@@ -428,7 +536,7 @@ def test_routes_are_owner_scoped_and_the_brief_note_checks_the_followed_item():
             refused = await http.post(
                 f"/api/v1/library/assumptions/{first}/watch",
                 headers=owner,
-                json={"queries": ["Acme steel"]},
+                json={"queries": ["Acme steel"], "search_cadence": "DAILY"},
             )
             assert refused.status_code == 422
             assert refused.json()["error"]["code"] == "ASSUMPTION_QUERY_PRIVATE"
@@ -438,3 +546,111 @@ def test_routes_are_owner_scoped_and_the_brief_note_checks_the_followed_item():
             assert (await http.get(brief, headers=owner)).json()["label"] == LABEL
 
     asyncio.run(exercise())
+
+
+TWO = {
+    "brf_" + "1" * 32: "An older brief: the EU kept the steel import tariff unchanged.",
+    BRF: "The EU raised the steel import tariff to 25 percent in 2026.",
+}
+WORDS = ["EU steel import tariff changes"]
+
+
+def test_search_timing_and_end_date_are_part_of_the_followed_item_words():
+    watch, store, _, tracking, _, _, first = watched()
+    until = (datetime.now(UTC).date() + timedelta(days=400)).isoformat()
+    body = {"queries": WORDS, "search_cadence": "MONTHLY", "compare_cadence": "WEEKLY",
+            "watch_until": until}  # fmt: skip
+    view = run(watch.watch(OWNER, first, body))
+    day = datetime.fromisoformat(until)
+    assert tracking.messages == [
+        "Every month, keep me informed about new developments on: EU steel import tariff "
+        f"changes, until {day.day} {day:%B %Y}."
+    ]
+    assert view["search_cadence"] == "MONTHLY" and view["compare_cadence"] == "WEEKLY"
+    assert view["watch_until"] == until and not view["ended"]
+
+
+def test_daily_or_weekly_comparison_uses_only_the_newest_brief_once_per_period():
+    briefs = Briefs(TWO)
+    watch, store, _, _, _, model, first = watched([CHANGES], briefs)
+    run(watch.watch(OWNER, first, {"queries": WORDS, "search_cadence": "WEEKLY",
+                                   "compare_cadence": "WEEKLY"}))  # fmt: skip
+    assert run(watch.sweep()) == 1
+    assert list(store.checks) == [(first, BRF)]  # the older brief is never compared
+    briefs.briefs["brf_" + "3" * 32] = "A newer brief."
+    assert run(watch.sweep()) == 0  # not again within the week
+    store.rows[first]["last_compared_at"] = datetime.now(UTC) - timedelta(days=8)
+    model.outputs.append({"verdict": "UNRELATED", "explanation": "Different subject."})
+    assert run(watch.sweep()) == 1 and (first, "brf_" + "3" * 32) in store.checks
+
+
+def test_pause_stops_comparisons_and_resume_compares_only_the_newest_missed_brief():
+    briefs = Briefs({"brf_" + "1" * 32: "An older brief: the EU kept the tariff."})
+    watch, store, _, _, _, model, first = watched([CHANGES], briefs)
+    run(watch.watch(OWNER, first, {"queries": WORDS, "search_cadence": "DAILY"}))
+    paused = run(watch.update_settings(OWNER, first, {"paused": True}))
+    assert paused["paused"] and run(watch.sweep()) == 0
+    briefs.briefs[BRF] = TWO[BRF]
+    run(watch.update_settings(OWNER, first, {"paused": False}))
+    assert run(watch.sweep()) == 1
+    assert list(store.checks) == [(first, BRF)]  # the brief before it is skipped for good
+    assert not store.rows[first]["resume_pending"] and store.rows[first]["briefs_after"]
+    assert run(watch.sweep()) == 0
+    # Every brief published after the resume is compared again (comparison: right away).
+    briefs.briefs["brf_" + "4" * 32] = "Newest."
+    store.rows[first]["briefs_after"] = datetime(2026, 11, 11, 9, tzinfo=UTC)
+    model.outputs.append({"verdict": "UNRELATED", "explanation": "Different subject."})
+    assert run(watch.sweep()) == 1
+
+
+def test_pause_all_and_ended_watches_are_not_compared():
+    briefs = Briefs({BRF: TWO[BRF]})
+    watch, store, _, _, _, model, first = watched([CHANGES], briefs)
+    run(watch.watch(OWNER, first, {"queries": WORDS, "search_cadence": "DAILY"}))
+    assert run(watch.set_preferences(OWNER, {"paused_all": True}))["paused_all"]
+    assert run(watch.sweep()) == 0
+    run(watch.set_preferences(OWNER, {"paused_all": False}))
+    store.rows[first]["watch_until"] = datetime.now(UTC).date() - timedelta(days=1)
+    assert run(watch.sweep()) == 0 and model.requests[1:] == []
+    with pytest.raises(ProductError):
+        run(watch.set_preferences(OWNER, {"paused_all": "yes"}))
+    with pytest.raises(ProductError):
+        run(watch.update_settings(OWNER, first, {"compare_cadence": "HOURLY"}))
+
+
+def test_monthly_cap_stops_comparisons_and_check_now_reports_it():
+    briefs = Briefs({BRF: TWO[BRF]})
+    watch, store, repository, _, _, model, first = watched([CHANGES], briefs)
+    run(watch.watch(OWNER, first, {"queries": WORDS, "search_cadence": "DAILY"}))
+    store.max_usd_month = Decimal("0.0001")
+    assert run(watch.sweep()) == 0 and store.checks == {}
+    result = run(watch.check_now(OWNER, first))
+    assert result["outcome"] == "WATCH_MONTHLY_LIMIT" and len(model.requests) == 1
+
+
+def test_check_now_compares_the_newest_brief_once_and_states_its_cost_first():
+    briefs = Briefs(TWO)
+    watch, store, _, _, _, model, first = watched([CHANGES], briefs)
+    run(watch.watch(OWNER, first, {"queries": WORDS, "search_cadence": "DAILY"}))
+    assert 0 < run(watch.watch_list(OWNER))["check_estimate_usd"] < 0.1
+    assert run(watch.check_now(OWNER, first))["outcome"] == "COMPARED"
+    assert list(store.checks) == [(first, BRF)]
+    assert run(watch.check_now(OWNER, first))["outcome"] == "ALREADY_COMPARED"
+    assert len(model.requests) == 2
+
+
+def test_admin_monthly_cap_cannot_exceed_the_answer_limit():
+    watch, store, *_ = watched()
+    view = run(watch.change_limit(OWNER, {"max_usd_month": 2.5, "expected_version": 1}))
+    assert view["max_usd_month"] == 2.5 and view["version"] == 2
+    with pytest.raises(ProductError) as error:
+        run(watch.change_limit(OWNER, {"max_usd_month": 50, "expected_version": 2}))
+    assert error.value.code == "WATCH_LIMIT_ABOVE_ANSWERS"
+    with pytest.raises(ProductError) as error:
+        run(watch.change_limit(OWNER, {"max_usd_month": 1, "expected_version": 1}))
+    assert error.value.code == "CONFLICT"
+
+
+def test_brief_view_says_whether_supporting_results_are_shown():
+    watch, *_ = watched()
+    assert run(watch.brief_checks(OWNER, TRK, BRF))["alert_only_challenged"] is True

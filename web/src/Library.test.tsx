@@ -52,6 +52,9 @@ function setup(handler: Handler = () => undefined, props: { admin?: boolean } = 
     if (custom !== undefined) return json(custom)
     if (url === '/api/v1/library') return json(overview())
     if (url === '/api/v1/library/answers' && !init.method) return json({ answers: [] })
+    if (url === '/api/v1/admin/assumption-watch-limit') return json({
+      max_usd_month: 1, used_usd_month: 0, version: 1, updated_at: '2026-11-25T00:00:00Z', updated_by: null,
+      check_estimate_usd: 0.03, note: 'Monthly limit for Assumption Watch comparisons.', history: [] })
     return json({})
   })
   const onExpired = vi.fn()

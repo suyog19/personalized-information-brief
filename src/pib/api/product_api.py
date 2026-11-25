@@ -125,6 +125,10 @@ ERRORS = {
         409,
         "You are watching the most statements allowed (10). Stop watching one first.",
     ),
+    "WATCH_LIMIT_ABOVE_ANSWERS": (
+        409,
+        "The Assumption Watch monthly limit cannot be higher than the Ask My Knowledge limit.",
+    ),
     "LIBRARY_BUSY": (429, "Several questions are being answered. Try again in a moment."),
     "LIBRARY_QUEUE_LIMIT": (
         429,
@@ -294,6 +298,24 @@ class ProductAPI:
                     return
                 if scope.get("query_string", b""):
                     raise ProductError("INVALID_REQUEST")
+                if path == "/api/v1/admin/assumption-watch-limit":
+                    if self.library_assumptions is None:
+                        raise ProductError("NOT_FOUND")
+                    if method == "GET":
+                        cap = await self.library_assumptions.limit()
+                    elif method == "PATCH":
+                        if (
+                            headers.get(b"content-type", b"").split(b";", 1)[0]
+                            != b"application/json"
+                        ):
+                            raise ProductError("INVALID_REQUEST")
+                        cap = await self.library_assumptions.change_limit(
+                            principal, await self.body(receive)
+                        )
+                    else:
+                        raise ProductError("NOT_FOUND")
+                    await self.reply(send, 200, cap)
+                    return
                 if path == "/api/v1/admin/library-limit":
                     if self.library_answers is None:
                         raise ProductError("NOT_FOUND")
@@ -998,8 +1020,18 @@ class ProductAPI:
             if watch is None:
                 raise ProductError("LIBRARY_UNAVAILABLE")
             return await watch.watch_list(principal), 200
+        if path == "/api/v1/library/watch/preferences":
+            if watch is None:
+                raise ProductError("LIBRARY_UNAVAILABLE")
+            if method == "GET":
+                return await watch.preferences(principal), 200
+            if method == "PATCH":
+                return await watch.set_preferences(principal, await json_body()), 200
+            raise ProductError("NOT_FOUND")
         assumption = re.fullmatch(
-            r"/api/v1/library/assumptions/(asm_[a-f0-9]{32})(/watch|/unwatch|/screen)?", path
+            r"/api/v1/library/assumptions/(asm_[a-f0-9]{32})"
+            r"(/watch|/unwatch|/screen|/settings|/check)?",
+            path,
         )
         if assumption:
             if watch is None:
@@ -1016,6 +1048,10 @@ class ProductAPI:
                 return await watch.watch(principal, identity, body), 200
             if action == "/unwatch" and method == "POST":
                 return await watch.unwatch(principal, identity), 200
+            if action == "/settings" and method == "PATCH":
+                return await watch.update_settings(principal, identity, await json_body()), 200
+            if action == "/check" and method == "POST":
+                return await watch.check_now(principal, identity), 200
             raise ProductError("NOT_FOUND")
         if path.startswith("/api/v1/library/answers"):
             answers = self.library_answers

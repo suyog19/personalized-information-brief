@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { DragEvent, FormEvent, RefObject } from 'react'
 import { ACCEPT, LibraryError, documentFailureText, failureText, library, size, usd, when } from './library-api'
-import { DocumentAssumptions, WatchSummary } from './AssumptionWatch'
+import { DocumentAssumptions, WatchLimitControl, WatchSummary } from './AssumptionWatch'
 import type { AnswerLimit, AnswerSummary, LibraryAnswer, LibraryCollection, LibraryDocument, LibraryOverview, Scope } from './library-api'
 
 const RECENT = 5
@@ -124,6 +124,7 @@ export function Library({ token, onExpired, admin, simulated }: Props) {
       </p>}
     </div>
     {limitOpen && admin && <LimitControl token={token} onFailed={failed} onChanged={() => setReload(value => value + 1)} onClose={() => setLimitOpen(false)} />}
+    {limitOpen && admin && <WatchLimitControl token={token} onFailed={failed} />}
     {simulated && <p role="status" className="note">Simulated providers: upload and search work, but AI answers are unavailable.</p>}
     {error && <p role="alert" className="error">{error}</p>}
     {notice && <p role="status">{notice}</p>}

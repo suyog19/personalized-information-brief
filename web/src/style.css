@@ -317,3 +317,8 @@ button.cite:hover:not(:disabled) { background: #c4d6bc; }
 @media (prefers-color-scheme: dark) {
   .library-linked.challenged, .brief-assumption-checks li.challenged strong { color: #f0a070; }
 }
+.assumption-settings { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin: .5rem 0; }
+.assumption-settings label { display: flex; flex-direction: column; gap: .2rem; font-size: .875rem; }
+.assumption-settings label.library-check { flex-direction: row; align-items: center; }
+.assumption-confirm { display: inline-flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.brief-assumption-quiet { margin-top: 1rem; }

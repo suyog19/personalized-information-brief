@@ -67,12 +67,25 @@ export type RelatedPassages = {
 
 export type Verdict = 'SUPPORTS' | 'CONTRADICTS' | 'CHANGES' | 'UNRELATED' | 'UNCLEAR' | 'FAILED'
 export type SearchWords = { text: string; flags: string[] }
+export type SearchCadence = 'DAILY' | 'WEEKLY' | 'MONTHLY'
+export type CompareCadence = 'IMMEDIATE' | 'DAILY' | 'WEEKLY'
+export type WatchPreferences = { paused_all: boolean; alert_only_challenged: boolean }
+export type WatchSettings = { compare_cadence?: CompareCadence; paused?: boolean; watch_until?: string | null }
+export type CheckOutcome = 'COMPARED' | 'NO_BRIEF' | 'ALREADY_COMPARED' | 'ANSWER_LIMIT_REACHED' | 'WATCH_MONTHLY_LIMIT'
+  | 'MODEL_UNAVAILABLE' | 'ANSWER_UNPRICED' | 'FAILED'
+export type WatchLimit = {
+  max_usd_month: number; used_usd_month: number; version: number; updated_at: string; updated_by: string | null
+  check_estimate_usd: number | null; note: string
+  history: { changed_at: string; changed_by: string; from: number; to: number; version: number }[]
+}
 export type Assumption = {
   id: string; document_id: string; document_title: string | null; version: number
   kind: 'ASSUMPTION' | 'CLAIM' | 'NUMBER'; statement: string; quote: string; location: string | null
   proposed_queries: SearchWords[]; status: 'PROPOSED' | 'WATCHED' | 'DISMISSED'
   approved_queries: string[] | null; tracking_id: string | null; watched_at: string | null
   checks: number
+  search_cadence: SearchCadence | null; compare_cadence: CompareCadence; paused: boolean
+  watch_until: string | null; ended: boolean; last_compared_at: string | null
   latest_check: null | { brief_id: string; verdict: Verdict; challenged: boolean; finding_quote: string | null
     statement_quote: string | null; explanation: string | null; checked_at: string }
 }
@@ -80,11 +93,14 @@ export type DocumentAssumptions = {
   document_id: string; ready: boolean; current_version: number | null
   extraction: null | { outcome: 'EXTRACTED' | 'NONE_FOUND' | 'FAILED'; failure_code: string | null; version: number
     passages_read: number; passages_total: number; proposed: number; rejected: number; created_at: string }
-  assumptions: Assumption[]; watch_limit: number; watched_total: number; note: string
+  assumptions: Assumption[]; watch_limit: number; watched_total: number; note: string; check_estimate_usd: number | null
 }
-export type WatchList = { assumptions: Assumption[]; watched: number; challenged: number; watch_limit: number; label: string }
+export type WatchList = {
+  assumptions: Assumption[]; watched: number; challenged: number; watch_limit: number; label: string
+  preferences: WatchPreferences; monthly: { max_usd: number; used_usd: number }; check_estimate_usd: number | null
+}
 export type BriefChecks = {
-  brief_id: string; label: string; checked: number
+  brief_id: string; label: string; checked: number; alert_only_challenged: boolean
   checks: { assumption_id: string; document_id: string; document_title: string; statement: string; location: string | null
     verdict: Verdict; challenged: boolean; finding_id: string | null; finding_quote: string | null
     statement_quote: string | null; explanation: string | null; checked_at: string }[]
@@ -160,8 +176,17 @@ export const library = {
     call<Assumption>(`/api/v1/library/assumptions/${enc(id)}`, token, { method: 'PATCH', json: { status } }),
   screenWords: (token: string, id: string, queries: string[]) =>
     call<{ queries: SearchWords[] }>(`/api/v1/library/assumptions/${enc(id)}/screen`, token, { method: 'POST', json: { queries } }),
-  watch: (token: string, id: string, queries: string[]) =>
-    call<Assumption & { created_tracking_id: string }>(`/api/v1/library/assumptions/${enc(id)}/watch`, token, { method: 'POST', json: { queries } }),
+  watch: (token: string, id: string, body: { queries: string[]; search_cadence: SearchCadence; compare_cadence: CompareCadence; watch_until?: string }) =>
+    call<Assumption & { created_tracking_id: string }>(`/api/v1/library/assumptions/${enc(id)}/watch`, token, { method: 'POST', json: body }),
+  watchSettings: (token: string, id: string, settings: WatchSettings) =>
+    call<Assumption>(`/api/v1/library/assumptions/${enc(id)}/settings`, token, { method: 'PATCH', json: settings }),
+  checkNow: (token: string, id: string) =>
+    call<{ assumption: Assumption; outcome: CheckOutcome }>(`/api/v1/library/assumptions/${enc(id)}/check`, token, { method: 'POST', json: {} }),
+  setWatchPreferences: (token: string, changes: Partial<WatchPreferences>) =>
+    call<WatchPreferences>('/api/v1/library/watch/preferences', token, { method: 'PATCH', json: changes }),
+  watchLimit: (token: string) => call<WatchLimit>('/api/v1/admin/assumption-watch-limit', token),
+  changeWatchLimit: (token: string, max_usd_month: number, expected_version: number) =>
+    call<WatchLimit>('/api/v1/admin/assumption-watch-limit', token, { method: 'PATCH', json: { max_usd_month, expected_version } }),
   unwatch: (token: string, id: string) =>
     call<Assumption>(`/api/v1/library/assumptions/${enc(id)}/unwatch`, token, { method: 'POST', json: {} }),
   watchList: (token: string, signal?: AbortSignal) => call<WatchList>('/api/v1/library/watch', token, { signal }),
@@ -193,6 +218,21 @@ export const verdictText: Record<Verdict, string> = {
   UNRELATED: 'Not related',
   UNCLEAR: 'Unclear',
   FAILED: 'Not checked',
+}
+
+export const searchCadenceText: Record<SearchCadence, string> = { DAILY: 'Every day', WEEKLY: 'Every week', MONTHLY: 'Every month' }
+export const compareCadenceText: Record<CompareCadence, string> = {
+  IMMEDIATE: 'Every new brief, right away', DAILY: 'Newest brief, once a day', WEEKLY: 'Newest brief, once a week',
+}
+export const checkOutcomeText: Record<CheckOutcome, string> = {
+  COMPARED: 'Compared with the newest brief.',
+  NO_BRIEF: 'There is no brief to compare yet.',
+  ALREADY_COMPARED: 'The newest brief was already compared.',
+  ANSWER_LIMIT_REACHED: 'Ask My Knowledge has reached its limit, so nothing was compared. An Admin can raise it.',
+  WATCH_MONTHLY_LIMIT: 'Assumption Watch has reached its monthly limit, so nothing was compared. An Admin can raise it.',
+  MODEL_UNAVAILABLE: 'AI is not available right now. Check the provider and API key in Administration.',
+  ANSWER_UNPRICED: 'The selected model has no configured price, so comparisons are turned off.',
+  FAILED: 'The comparison could not be completed.',
 }
 
 export const flagText: Record<string, string> = {
