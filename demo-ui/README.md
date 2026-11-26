@@ -35,6 +35,8 @@ Covered by `src/test/proxy.test.ts` (fake backend mirroring the rule) and, again
 ## What it does
 `Home` (ask, your requests) → `Request` (clarification, then tabs **Brief / Run analysis / Sources / Request & settings**) → `Evaluation evidence` → `Overall analysis` (Admin with trace entitlement only).
 
+When the backend reports the `library` capability, **My documents** (Ask My Knowledge) is added: see [Ask My Knowledge](#ask-my-knowledge-my-documents).
+
 Every value comes from an existing authorized endpoint or from the dated historical manifest. Nothing is invented. Unknown is shown as "Unknown", never zero.
 
 ### Endpoint mapping (all pre-existing)
@@ -122,6 +124,25 @@ DEMO_UI_URL=http://127.0.0.1:15231 LIVE_EMAIL=you@example.test npm run acceptanc
 | Monitoring controls, brief conversation, provider administration | Use the classic app. |
 | Saved-run list | The API offers latest run or a known `res_…` id only; the selector takes a pasted id. |
 | Presenter mode, WebGL/3D | Optional; omitted for simplicity. |
+
+## Ask My Knowledge (My documents)
+
+Shown only when `GET /api/v1/capabilities` returns `library: true`. Every screen uses the existing Library endpoints with the same payloads as the classic app (`demo-ui/src/library/api.ts` mirrors `web/src/library-api.ts`); there is no backend change. The bearer stays in React memory.
+
+| Route | Screen | What it does |
+|---|---|---|
+| `/documents` | My documents | Ask box (all documents or one collection), a **Needs review** bar when a watched statement was challenged, documents with status, upload (button or drop), collections as filter chips, a short Watching summary and recent questions. Polls while a document is being read. Admins get a folded "Ask My Knowledge limits" section. |
+| `/documents/answers/:id` | An answer | Checked sentences with numbered sources beside them, a **Watch** button on each sentence that cites a live document, removed-sentence and cost notes, follow-up and delete. |
+| `/documents/:id` | One document | Statements to watch first (Watch / Not relevant / Restore), **Find statements** (one AI call, shown before pressing), **Add your own**, ask about this document, and Manage (rename, replace, collections, delete). |
+| `/documents/watching` | Watching | What needs review first, with the document's words beside the brief's; then every watched statement with one status (Review, Holds, No news yet, Paused, Ended), Pause/Resume and a Manage row (compare timing, end date, Check now, Stop watching); settings beside the list (pause all, show only possible changes on briefs, this month's spend). |
+| Request → Brief tab | Brief checks | "This brief may change a statement you watch", and passages from linked documents ("Relevant to your documents", searched only when opened). |
+| Request → Settings tab | Your documents | Link documents or collections to the request. |
+
+**Watch is one step.** A pop-up shows the statement, search words (proposed by PIB, or typed for your own statement), Daily / Weekly / Monthly, and folded "More options" (compare timing, end date, type, words from the document). Pressing **Start watching**: for a new statement of your own, adds it first at no AI cost (an answer sentence carries its cited quote), then screens the words on the server, and only then watches. Flagged words stop the watch and are shown with their reason; nothing is watched until they change. A watch creates a request from the search words, as in the classic app.
+
+Truth rules: statuses come only from the recorded watch state and latest comparison; nothing is marked reviewed without a backend record; Check now and Find statements say they use an AI call before running; a 401 from any Library call ends the session; server messages are shown as given.
+
+Tests: `src/test/library.test.tsx` (capability gating, ask → answer, one-step watch from an answer sentence, flagged words block the watch, dismiss without AI, Watching review/pause/preferences, 401). The brief-tab pieces are exercised in the browser only.
 
 ## Personalization, knowledge and intent edits
 

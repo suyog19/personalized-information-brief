@@ -3,7 +3,7 @@ import type { Api } from './api'
 import { ApiError } from './api'
 import type { Session } from './types'
 
-export type Auth = { api: Api; session: Session; expire: () => void; capabilities: { workbench: boolean; admin: boolean; trace: boolean; issue: string } }
+export type Auth = { api: Api; session: Session; expire: () => void; capabilities: { workbench: boolean; admin: boolean; trace: boolean; library: boolean; issue: string } }
 export const AuthContext = createContext<Auth | null>(null)
 export function useAuth(): Auth {
   const value = useContext(AuthContext)

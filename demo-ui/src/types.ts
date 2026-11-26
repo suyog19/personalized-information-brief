@@ -21,7 +21,7 @@ export type KnowledgeChange =
   | { kind: 'corrections'; statement: string }
   | { kind: 'delete'; narrative_id: string }
   | { kind: 'clear' }
-export type Capabilities = { research_workbench: boolean; provider_administration?: boolean; llm_execution_trace?: boolean; execution_issue?: string | null }
+export type Capabilities = { research_workbench: boolean; provider_administration?: boolean; llm_execution_trace?: boolean; library?: boolean; execution_issue?: string | null }
 
 export type Observation = {
   snapshot?: { kind: string; release_sha256: string; version_id: string }; observation_ref: string; source_url: string

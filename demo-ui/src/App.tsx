@@ -10,6 +10,10 @@ import { Admin } from './pages/Admin'
 import { EvidencePage } from './pages/Evidence'
 import { KnowledgePage } from './pages/Knowledge'
 import { KnowledgeProvider } from './knowledge'
+import { LibraryHome } from './library/LibraryHome'
+import { LibraryAnswer } from './library/LibraryAnswer'
+import { LibraryDocument } from './library/LibraryDocument'
+import { Watching } from './library/Watching'
 import { ErrorBox, Loading } from './components/ui'
 
 const cloudDemo = import.meta.env.VITE_PIB_ACADEMIC_CLOUD === '1'
@@ -51,8 +55,8 @@ export function App() {
     setCaps(null)
     if (!api) return
     const controller = new AbortController()
-    api.capabilities(controller.signal).then(c => { if (!controller.signal.aborted) setCaps({ workbench: c.research_workbench === true, admin: c.provider_administration === true, trace: c.llm_execution_trace === true, issue: c.execution_issue || '' }) })
-      .catch(() => { if (!controller.signal.aborted) setCaps({ workbench: false, admin: false, trace: false, issue: 'Provider readiness unavailable.' }) })
+    api.capabilities(controller.signal).then(c => { if (!controller.signal.aborted) setCaps({ workbench: c.research_workbench === true, admin: c.provider_administration === true, trace: c.llm_execution_trace === true, library: c.library === true, issue: c.execution_issue || '' }) })
+      .catch(() => { if (!controller.signal.aborted) setCaps({ workbench: false, admin: false, trace: false, library: false, issue: 'Provider readiness unavailable.' }) })
     return () => controller.abort()
   }, [api])
 
@@ -74,21 +78,27 @@ export function App() {
   }
 
   const detail = /^\/r\/(trk_[a-f0-9]{32})$/.exec(route.path)
+  const libraryAnswer = /^\/documents\/answers\/(ans_[a-f0-9]{32})$/.exec(route.path)
+  const libraryDocument = /^\/documents\/(doc_[a-f0-9]{32})$/.exec(route.path)
+  const inLibrary = route.path === '/documents' || route.path.startsWith('/documents/')
   const auth: Auth | null = session && api && caps ? { api, session, expire, capabilities: caps } : null
-  const link = (path: string, label: string) => <a className="btn quiet" href={routeHref(path)} aria-current={route.path === path ? 'page' : undefined} onClick={e => { e.preventDefault(); go(path) }}>{label}</a>
+  const link = (path: string, label: string) => <a className="btn quiet" href={routeHref(path)} aria-current={route.path === path || (path === '/documents' && inLibrary) ? 'page' : undefined} onClick={e => { e.preventDefault(); go(path) }}>{label}</a>
   const tab = (['brief', 'analysis', 'sources', 'settings'] as const).find(t => t === route.query.get('tab')) ?? 'brief'
 
   return <div className="shell">
     <div className="banner" role="note">{cloudDemo ? 'Academic cloud demo' : 'Academic localhost demo'} — email ownership is not verified and demo users are administrators. Use throwaway data only.</div>
     <header className="topbar"><a className="brand" href={routeHref('/')} onClick={e => { e.preventDefault(); go('/') }}>PIB Academic Demo</a>
-      {session && <nav aria-label="Main">{link('/', 'My requests')}{link('/knowledge', 'My knowledge')}{link('/evidence', 'Evaluation evidence')}{caps?.admin && caps.trace && link('/admin', 'Overall analysis')}</nav>}
+      {session && <nav aria-label="Main">{link('/', 'My requests')}{caps?.library && link('/documents', 'My documents')}{link('/knowledge', 'My knowledge')}{link('/evidence', 'Evaluation evidence')}{caps?.admin && caps.trace && link('/admin', 'Overall analysis')}</nav>}
       {session && <><small>{session.user.emailId}</small><button className="quiet" onClick={() => void signOut()}>Sign out</button></>}</header>
     <main className="main" key={viewKey}>
       {!session && <Login onSession={s => { activeSession.current = s; setNotice(''); setSession(s) }} notice={notice} />}
       {session && !auth && <Loading what="your access" />}
       {auth && <AuthContext.Provider value={auth}>
         <KnowledgeProvider visible={route.path === '/' || route.path === '/knowledge'}>
-          {route.path === '/knowledge' ? <KnowledgePage /> : route.path === '/evidence' ? <EvidencePage /> : route.path === '/admin' ? <Admin /> : detail ?
+          {inLibrary && auth.capabilities.library ? (libraryAnswer ? <LibraryAnswer key={libraryAnswer[1]} id={libraryAnswer[1]} go={go} />
+            : libraryDocument ? <LibraryDocument key={libraryDocument[1]} id={libraryDocument[1]} go={go} />
+            : route.path === '/documents/watching' ? <Watching go={go} /> : <LibraryHome go={go} />) :
+          route.path === '/knowledge' ? <KnowledgePage /> : route.path === '/evidence' ? <EvidencePage /> : route.path === '/admin' ? <Admin /> : detail ?
             <RequestDetail key={detail[1]} id={detail[1]} tab={tab} runParam={route.query.get('run') ?? ''} go={go} /> : <Home go={go} />}
         </KnowledgeProvider>
       </AuthContext.Provider>}
