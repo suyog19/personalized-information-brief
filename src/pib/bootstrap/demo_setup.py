@@ -215,6 +215,12 @@ class DemoSettings(Contract):
             ),
         )
 
+    def matches_configuration(self, saved: ResearchConfiguration) -> bool:
+        expected = self.configuration()
+        # Older shared-Exa installations have no grants for the other providers.
+        legacy = expected.model_copy(update={"provider_discovery_authority": {}})
+        return saved.valid() and saved in (expected, legacy)
+
 
 def write_new(path: Path, value: object, *, application: bool = False) -> None:
     """Exclusive durable creation; incomplete initialization is never repaired."""
@@ -304,7 +310,7 @@ async def verify(
     if receipt.get("configuration") != config_digest(root / "research.json"):
         raise ValueError("Retained demo configuration changed")
     configuration = load_research_configuration(root / "research.json")
-    if configuration != settings.configuration() or not configuration.valid():
+    if not settings.matches_configuration(configuration):
         raise ValueError("Retained demo programme differs or expired; never refilled")
     ledger = LocalAcceptanceBudget(
         DatabaseControlledModel(
@@ -613,8 +619,10 @@ async def upgrade_capacity(
     """
     await require_idle(database)
     updated = settings.model_copy(update={"capacity_profile": profile})
-    configuration = updated.configuration()
-    previous = settings.configuration()
+    previous = load_research_configuration(root / "research.json")
+    configuration = updated.configuration().model_copy(
+        update={"provider_discovery_authority": previous.provider_discovery_authority}
+    )
     if (
         configuration.program != previous.program
         or configuration.source_policy != previous.source_policy
@@ -762,7 +770,7 @@ def validate_serving(root: Path, instance: str) -> DemoSettings:
     ):
         raise ValueError("Retained ledger/knowledge authority missing; no reinitialization")
     configuration = load_research_configuration(root / "research.json")
-    if configuration != settings.configuration() or not configuration.valid():
+    if not settings.matches_configuration(configuration):
         raise ValueError("Retained demo programme expired or changed")
     control = FileSourcePolicyWitness.discover(WITNESS, configuration.source_policy)
     with control.guard():

@@ -2,7 +2,7 @@
 
 import asyncio
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
@@ -359,6 +359,31 @@ def test_demo_defaults_have_shared_finite_allowance_and_no_manufactured_grants()
     assert cfg.program.personalization_approval_ref == cfg.program.approval_ref
     assert cfg.source_policy.tenant_id == "local-demo:" + "a" * 32
     assert not cfg.dev_recovery and not cfg.token_capacity
+
+
+def test_retained_demo_accepts_exact_shared_exa_configuration_without_new_grants():
+    settings = DemoSettings(
+        installation="a" * 32, created_at=datetime.now(UTC), web_discovery="shared-exa-v1"
+    )
+    current = settings.configuration()
+    saved = type(current).model_validate(
+        current.model_dump(mode="json", exclude={"provider_discovery_authority"})
+    )
+
+    assert current.provider_discovery_authority
+    assert saved.discovery_rights == current.discovery_rights
+    assert not saved.provider_discovery_authority
+    assert settings.matches_configuration(current)
+    assert settings.matches_configuration(saved)
+
+    partial_grants = {"tavily": current.provider_discovery_authority["tavily"]}
+    assert not settings.matches_configuration(
+        saved.model_copy(update={"provider_discovery_authority": partial_grants})
+    )
+    foreign = settings.model_copy(update={"installation": "b" * 32})
+    assert not foreign.matches_configuration(saved)
+    expired = settings.model_copy(update={"created_at": settings.created_at - timedelta(days=91)})
+    assert not expired.matches_configuration(expired.configuration())
 
 
 @pytest.mark.parametrize("busy", [False, True])
