@@ -35,7 +35,7 @@ Covered by `src/test/proxy.test.ts` (fake backend mirroring the rule) and, again
 ## What it does
 `Home` (ask, your requests) → `Request` (clarification, then tabs **Brief / Run analysis / Sources / Request & settings**) → `Evaluation evidence` → `Overall analysis` (Admin with trace entitlement only).
 
-When the backend reports the `library` capability, **My documents** (Ask My Knowledge) is added: see [Ask My Knowledge](#ask-my-knowledge-my-documents).
+When the backend reports the `library` capability, **My documents** (Ask My Knowledge) is added: see [Ask My Knowledge](#my-documents-ask-my-knowledge).
 
 Every value comes from an existing authorized endpoint or from the dated historical manifest. Nothing is invented. Unknown is shown as "Unknown", never zero.
 
@@ -125,7 +125,7 @@ DEMO_UI_URL=http://127.0.0.1:15231 LIVE_EMAIL=you@example.test npm run acceptanc
 | Saved-run list | The API offers latest run or a known `res_…` id only; the selector takes a pasted id. |
 | Presenter mode, WebGL/3D | Optional; omitted for simplicity. |
 
-## Ask My Knowledge (My documents)
+## My documents (Ask My Knowledge)
 
 Shown only when `GET /api/v1/capabilities` returns `library: true`. Every screen uses the existing Library endpoints with the same payloads as the classic app (`demo-ui/src/library/api.ts` mirrors `web/src/library-api.ts`); there is no backend change. The bearer stays in React memory.
 

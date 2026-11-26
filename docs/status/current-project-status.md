@@ -49,7 +49,7 @@
 
 **Academic Demo UI account features:** The standalone UI adds personalization consent and independent settings, knowledge review and removal, and saved intent edits through the existing product API. [User flows and verification](../../demo-ui/README.md#personalization-knowledge-and-intent-edits)
 
-**26 November 2026 — Ask My Knowledge in the Academic Demo UI (branch candidate):** The standalone UI adds My documents, an answer page, a document page and one Watching page, plus a one-step Watch pop-up and the brief checks, using the existing Library endpoints without backend change. Unit-tested with fixtures and checked in a browser against a live-provider demo without a provider key; no paid answer, extraction or comparison was run. [Screens and rules](../../demo-ui/README.md#ask-my-knowledge-my-documents)
+**26 November 2026 — Ask My Knowledge in the Academic Demo UI (branch candidate):** The standalone UI adds My documents, an answer page, a document page and one Watching page, plus a one-step Watch pop-up and the brief checks, using the existing Library endpoints without backend change. Unit-tested with fixtures and checked in a browser against a live-provider demo without a provider key; no paid answer, extraction or comparison was run. [Screens and rules](../../demo-ui/README.md#my-documents-ask-my-knowledge)
 
 **Academic Demo 15-minute monitoring candidate:** New local schedules pin the demo planning version and accept intervals down to 15 minutes. Previously saved schedule versions retain their assessment. [Cadence contract](../contracts/recurring-fulfilment-v0.1.md#academic-demo-15-minute-cadence)
 

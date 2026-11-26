@@ -49,7 +49,7 @@ New intent and research admissions in the localhost and `pib-dev` Academic Demos
 
 Both demo UIs use the same owner-scoped knowledge controls, generation-fenced mutations, asynchronous correction review, and ETag-fenced intent editing. The standalone UI uses its existing base-aware routes. [Academic Demo UI guide](../../demo-ui/README.md#personalization-knowledge-and-intent-edits)
 
-The standalone UI also offers Ask My Knowledge when the `library` capability is on: My documents, answers, documents, Watching and a one-step Watch pop-up, over the same Library endpoints as the classic app. [Ask My Knowledge in the demo UI](../../demo-ui/README.md#ask-my-knowledge-my-documents)
+The standalone UI also offers Ask My Knowledge when the `library` capability is on: My documents, answers, documents, Watching and a one-step Watch pop-up, over the same Library endpoints as the classic app. [Ask My Knowledge in the demo UI](../../demo-ui/README.md#my-documents-ask-my-knowledge)
 
 **Academic Demo 15-minute monitoring candidate:** New schedules pin a localhost demo planning schema and capability catalogue at assessment admission. PostgreSQL checks the exact retained assessment and the scheduler applies the accepted cadence through its existing occurrence outbox. [Cadence contract](../contracts/recurring-fulfilment-v0.1.md#academic-demo-15-minute-cadence)
 
