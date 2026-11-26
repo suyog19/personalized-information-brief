@@ -7,6 +7,7 @@ import { when } from '../analysis/formatters'
 import { describeError, routeHref, useAuth, useLoad } from '../hooks'
 import { Badge, Callout, DispositionBadge, ErrorBox, Loading } from '../components/ui'
 import { BriefFeedback, BriefView, WithheldDraftView } from '../components/BriefView'
+import { BriefChecks, RelatedDocuments, TopicDocuments } from '../library/RequestLibrary'
 import { LiveProgressPanel, RunAnalysis } from './RunAnalysis'
 import { SourcesPane } from './SourcesPane'
 import { legacyUrl } from '../config'
@@ -76,6 +77,7 @@ function BriefTab({ id, pageLoading, pageError, onRetryBriefs, headline, selecte
   id: string; pageLoading: boolean; pageError: string; onRetryBriefs: () => void; headline: ResearchView | null; selectedBrief: string | null; setSelectedBrief: (b: string) => void
   page: { briefs: BriefHeader[]; next_cursor: string | null } | null; brief: ReturnType<typeof useLoad<import('../types').FinalBrief>>; older: boolean; onOlder: () => void
 }) {
+  const { capabilities } = useAuth()
   const d = disposition(headline)
   // Display disposition (runtime status takes precedence, so it can read ACTIVE while the final brief is already
   // durably published) is kept apart from the recorded evidence about final publication.
@@ -116,7 +118,9 @@ function BriefTab({ id, pageLoading, pageError, onRetryBriefs, headline, selecte
     {selectedBrief && <>
       {!brief.data && !brief.error && <Loading what="brief" />}
       {brief.error && <>{published && <p>This run records a final publication, but the selected brief could not be loaded.</p>}<ErrorBox message={brief.error} onRetry={brief.reload} /></>}
-      {brief.data && <><BriefView brief={brief.data} />
+      {brief.data && <>{capabilities.library && <BriefChecks key={`checks-${brief.data.brief_id}`} trackingId={id} briefId={brief.data.brief_id} />}
+        <BriefView brief={brief.data} />
+        {capabilities.library && <RelatedDocuments key={`related-${brief.data.brief_id}`} trackingId={id} briefId={brief.data.brief_id} findings={brief.data.content.findings} />}
         {brief.data.feedback_available && <BriefFeedback key={brief.data.brief_id} trackingId={id} briefId={brief.data.brief_id} />}
         <p className="note" style={{ maxWidth: 820, margin: '12px auto' }}>{legacyUrl ? <>Conversation about a brief is available in the <a href={legacyUrl} target="_blank" rel="noopener noreferrer">classic PIB app</a> (separate sign-in).</> : 'Conversation about a brief is not offered in this view.'}</p></>}
     </>}
@@ -169,6 +173,7 @@ function SettingsTab({ tracking, id, editError, onChange, onRemoved }: {
         <button type="button" className="quiet" onClick={() => { setEditing(false); setChange('') }}>Cancel</button>
       </div>
     </form> : tracking.etag && <button className="outline intent-edit" disabled={removing} onClick={() => setEditing(true)}>Edit intent</button>}
+    {capabilities.library && <TopicDocuments trackingId={id} />}
     <h2>Monitoring</h2>
     {monitoring.loading && <Loading what="monitoring" />}{monitoring.error && <ErrorBox message={monitoring.error} onRetry={monitoring.reload} />}
     {monitoring.data && <div className="card"><p><strong>{monitoring.data.status.toLowerCase().replaceAll('_', ' ')}</strong></p><p>{monitoring.data.reason}</p>
