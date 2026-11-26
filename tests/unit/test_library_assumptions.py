@@ -82,6 +82,19 @@ def test_search_word_screen_flags_obvious_private_details():
     assert "DOCUMENT_NAME" in screen_query("Acme steel tariff", terms)
 
 
+def test_search_word_screen_treats_hyphens_and_apostrophes_as_word_breaks():
+    terms = private_terms("northwind-expansion-plan-2027", "northwind-expansion-plan-2027.txt")
+    assert {"northwind", "expansion"} <= terms and "plan" not in terms
+    assert "DOCUMENT_NAME" in screen_query("northwind steel tariff", terms)
+    assert "DOCUMENT_NAME" in screen_query("Northwind's tariff exposure", terms)
+    assert "DOCUMENT_NAME" in screen_query("northwind-led tariff talks", terms)
+    assert screen_query("EU steel import tariff changes", terms) == []
+    # A spaced title still catches a hyphenated or possessive query.
+    spaced = private_terms("Acme Plan", "acme_board_deck.pdf")
+    assert "DOCUMENT_NAME" in screen_query("acme-backed steel mills", spaced)
+    assert "DOCUMENT_NAME" in screen_query("Acme's tariff exposure", spaced)
+
+
 def test_check_keeps_a_related_verdict_only_with_both_quotes_verbatim():
     findings = ["The EU raised the steel import tariff to 25 percent from March 2026."]
     good = AssumptionCheck.model_validate(

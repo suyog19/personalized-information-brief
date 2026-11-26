@@ -165,7 +165,9 @@ _URL = re.compile(r"(https?://|www\.)\S+", re.I)
 _DIGITS = re.compile(r"\d[\d\s-]{5,}\d")
 _ORGANISATION = re.compile(r"\b(inc|ltd|llc|llp|plc|pvt|gmbh|corp|limited|co)\b\.?", re.I)
 _MONEY = re.compile(r"(₹|\$|€|£|\b(inr|usd|eur|gbp|rs)\b)\s*\d", re.I)
-_WORD = re.compile(r"[\w'-]+")
+# Letters and digits only: hyphens, apostrophes and underscores separate words, so a
+# title such as "northwind-expansion-plan" yields "northwind" just as "Northwind expansion" does.
+_WORD = re.compile(r"[^\W_]+")
 COMMON = {
     "the", "and", "for", "with", "from", "into", "over", "under", "about", "plan",
     "report", "policy", "agreement", "contract", "document", "notes", "final", "draft",
@@ -175,7 +177,7 @@ COMMON = {
 
 def private_terms(title: str, filename: str) -> set[str]:
     """Distinctive words of the document's own title and file name."""
-    words = _WORD.findall(f"{title} {filename.rsplit('.', 1)[0]}".replace("_", " "))
+    words = _WORD.findall(f"{title} {filename.rsplit('.', 1)[0]}")
     return {w.lower() for w in words if len(w) >= 4 and w.lower() not in COMMON}
 
 
