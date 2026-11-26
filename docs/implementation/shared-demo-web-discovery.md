@@ -23,6 +23,10 @@ The new versioned discovery admission binds the exact programme fingerprint and
 original allowance. It supplements the historical no-discovery grant reference
 without rewriting it or changing any source-content rights.
 
+Retained Exa-only installations keep the provider grants in their saved configuration.
+Startup verifies both the receipt and the complete programme against the saved profile.
+A later capacity amendment carries the saved provider grants forward.
+
 ## Existing installation
 
 Update the clean managed installation through its normal main update first. Then
