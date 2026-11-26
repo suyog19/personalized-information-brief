@@ -412,7 +412,7 @@ jobs:
           # Included in the named hosted image. Missing prerequisites fail closed.
           command -v getfacl
           command -v setfacl
-          docker pull postgres:17.6-alpine
+          docker build -t pii-postgres:local-dev infra/postgres
           for target in sidecar placement scheduler; do
             docker build --target "$target" -t "pii-dapr-$target:local-dev" -f infra/dapr/Dockerfile infra/dapr
           done

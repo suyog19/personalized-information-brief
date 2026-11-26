@@ -170,25 +170,50 @@ def product_api(
 
     from pib.bootstrap.demo_snapshots import academic_snapshot_environment
     from pib.bootstrap.developer_auth import LocalIdentity
+    from pib.bootstrap.library import compose_library
+
+    library, library_ingestion, library_answers = compose_library(
+        application.database,
+        application.telemetry,
+        model=application.model,
+        configuration_version=configuration_version,
+        input_token_price_usd=application.input_token_price_usd,
+        output_token_price_usd=application.output_token_price_usd,
+        trace_service=execution_trace_service(application.database),
+    )
 
     workbench_tenant = (
         f"local-demo:{authentication.instance}"
         if isinstance(authentication, LocalIdentity) and authentication.email_mode
         else None
     )
-    return ProductAPI(
-        TrackingService(
-            PostgresTrackingRepository(application.database),
-            orchestrator,
-            FormationProjection(
-                presentation,
-                PostgresConversationRepository(application.database),
-                lambda conversation: PostgresMemory(application.database, conversation),
-                runtime_records=application.repository,
-            ),
+    tracking_service = TrackingService(
+        PostgresTrackingRepository(application.database),
+        orchestrator,
+        FormationProjection(
             presentation,
-            knowledge.capability if knowledge else None,
+            PostgresConversationRepository(application.database),
+            lambda conversation: PostgresMemory(application.database, conversation),
+            runtime_records=application.repository,
         ),
+        presentation,
+        knowledge.capability if knowledge else None,
+    )
+    library_assumptions = None
+    if library is not None and library_answers is not None:
+        from pib.adapters.postgres.library_assumptions import PostgresAssumptions
+        from pib.application.library_assumptions import AssumptionWatch
+
+        library_assumptions = AssumptionWatch(
+            PostgresAssumptions(application.database),
+            library,
+            library_answers,
+            application.telemetry,
+            tracking=tracking_service,
+            briefs=research.briefs if research is not None else None,
+        )
+    return ProductAPI(
+        tracking_service,
         authentication,
         knowledge,
         ResearchWorkbench(
@@ -235,6 +260,10 @@ def product_api(
             application.output_token_price_usd,
         ),
         academic_source_selection=academic_snapshot_environment(),
+        library=library,
+        library_ingestion=library_ingestion,
+        library_answers=library_answers,
+        library_assumptions=library_assumptions,
         execution_readiness=demo_readiness
         if isinstance(authentication, LocalIdentity)
         and authentication.email_mode
@@ -281,6 +310,45 @@ class RuntimeAPI:
                         )
                     )
             await asyncio.sleep(60)
+
+    async def reconcile_library(self) -> None:
+        # Local, unpaid document indexing; durable claims survive restarts.
+        while True:
+            processed = 0
+            ingestion = self.product.library_ingestion if self.product is not None else None
+            if ingestion is not None:
+                try:
+                    processed = await ingestion.sweep()
+                except Exception:
+                    self.application.telemetry.emit(
+                        TelemetryEvent(
+                            name="library.ingestion.unavailable",
+                            agent_run_id="library:reconciler",
+                            trace_ref="library:reconciler",
+                            attributes={"outcome": "PENDING"},
+                        )
+                    )
+            await asyncio.sleep(0.2 if processed else 2)
+
+    async def reconcile_assumptions(self) -> None:
+        # Paid, capped background checks of new briefs against watched statements.
+        from pib.application.library_assumptions import SWEEP_SECONDS
+
+        while True:
+            await asyncio.sleep(SWEEP_SECONDS)
+            watch = self.product.library_assumptions if self.product is not None else None
+            if watch is not None:
+                try:
+                    await watch.sweep()
+                except Exception:
+                    self.application.telemetry.emit(
+                        TelemetryEvent(
+                            name="library.assumptions.unavailable",
+                            agent_run_id="library:assumptions",
+                            trace_ref="library:assumptions",
+                            attributes={"outcome": "PENDING"},
+                        )
+                    )
 
     async def reconcile(self) -> None:
         while True:
@@ -365,6 +433,8 @@ class RuntimeAPI:
             retention: asyncio.Task[None] | None = None
             learning: asyncio.Task[None] | None = None
             monitoring: asyncio.Task[None] | None = None
+            library: asyncio.Task[None] | None = None
+            assumptions: asyncio.Task[None] | None = None
             try:
                 while True:
                     message = await receive()
@@ -380,6 +450,8 @@ class RuntimeAPI:
                             presentations = asyncio.create_task(self.reconcile_presentations())
                             retention = asyncio.create_task(self.reconcile_retention())
                             monitoring = asyncio.create_task(self.reconcile_monitoring())
+                            library = asyncio.create_task(self.reconcile_library())
+                            assumptions = asyncio.create_task(self.reconcile_assumptions())
                             if self.learning is not None:
                                 learning = asyncio.create_task(self.reconcile_learning())
                         except Exception:
@@ -394,11 +466,27 @@ class RuntimeAPI:
                     elif message["type"] == "lifespan.shutdown":
                         break
             finally:
-                for pending in (monitoring, learning, retention, presentations, task):
+                for pending in (
+                    assumptions,
+                    library,
+                    monitoring,
+                    learning,
+                    retention,
+                    presentations,
+                    task,
+                ):
                     if pending is not None:
                         pending.cancel()
                 try:
-                    for pending in (monitoring, learning, retention, presentations, task):
+                    for pending in (
+                        assumptions,
+                        library,
+                        monitoring,
+                        learning,
+                        retention,
+                        presentations,
+                        task,
+                    ):
                         if pending is not None:
                             with contextlib.suppress(asyncio.CancelledError):
                                 await pending

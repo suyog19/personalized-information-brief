@@ -247,6 +247,10 @@ async def require_empty(database: Database) -> None:
         "active_llm_configuration",
         "admin_capabilities",
         "llm_trace_settings",
+        # Migration 0070 seeds the Ask My Knowledge limit at version 1.
+        "library_answer_limit",
+        # Migration 0076 seeds the Assumption Watch monthly cap at version 1.
+        "library_assumption_limit",
     }
     async with database.transaction() as connection:
         tables = await (
@@ -272,6 +276,8 @@ async def require_empty(database: Database) -> None:
                 "UNION ALL SELECT 1 FROM pii.admin_capabilities WHERE version<>0 "
                 "UNION ALL SELECT 1 FROM pii.active_llm_configuration WHERE version<>0 "
                 "UNION ALL SELECT 1 FROM pii.llm_trace_settings WHERE version<>0 "
+                "UNION ALL SELECT 1 FROM pii.library_answer_limit WHERE version<>1 "
+                "UNION ALL SELECT 1 FROM pii.library_assumption_limit WHERE version<>1 "
                 "UNION ALL SELECT 1 FROM pii.operator_provider_controls "
                 "WHERE version<>0 OR enabled OR automatic_paid_execution "
                 "OR spent_usd<>0 OR reserved_usd<>0 OR aggregate_budget_usd<>0 "

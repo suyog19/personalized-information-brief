@@ -1,0 +1,23 @@
+{"id": "holdout-001", "document": "veridia-information-act", "kind": "paraphrase", "question": "Does the law apply to information I keep for personal use?", "evidence": ["processed by an individual for any personal or domestic purpose"]}
+{"id": "holdout-002", "document": "veridia-information-act", "kind": "paraphrase", "question": "What must a large high-risk data company do every year?", "evidence": ["annual information audit"]}
+{"id": "holdout-003", "document": "veridia-information-act", "kind": "keyword", "question": "Can the Authority send a dispute to mediation?", "evidence": ["attempt resolution of the dispute through such mediation"]}
+{"id": "holdout-004", "document": "master-services-agreement", "kind": "paraphrase", "question": "How fast must the provider respond to a total outage?", "evidence": ["must be acknowledged within fifteen minutes"]}
+{"id": "holdout-005", "document": "master-services-agreement", "kind": "paraphrase", "question": "How long do confidentiality obligations last after the contract ends?", "evidence": ["survive for five years after termination"]}
+{"id": "holdout-006", "document": "master-services-agreement", "kind": "keyword", "question": "Can the provider hire subcontractors?", "evidence": ["subcontractors only with Customer's prior written approval"]}
+{"id": "holdout-007", "document": "employee-handbook", "kind": "paraphrase", "question": "Is there an allowance for my home internet?", "evidence": ["reimburses up to INR 1,500 per month toward home internet"]}
+{"id": "holdout-008", "document": "employee-handbook", "kind": "paraphrase", "question": "How long is the notice period when I resign?", "evidence": ["The notice period is sixty days"]}
+{"id": "holdout-009", "document": "employee-handbook", "kind": "paraphrase", "question": "What does the health insurance cover?", "evidence": ["sum insured of INR 10,00,000 per family per year"]}
+{"id": "holdout-010", "document": "product-strategy-deck", "kind": "notes", "question": "When does the board expect us to break even?", "evidence": ["break-even by the fourth quarter of 2028"]}
+{"id": "holdout-011", "document": "product-strategy-deck", "kind": "notes", "question": "How is onboarding time measured?", "evidence": ["from contract signature to the first vehicle reporting live data"]}
+{"id": "holdout-012", "document": "product-strategy-deck", "kind": "notes", "question": "Which customer problem came up most in interviews?", "evidence": ["fuel loss was the first problem mentioned"]}
+{"id": "holdout-013", "document": "pump-operating-manual", "kind": "paraphrase", "question": "What does the controller do after a dry-run stop?", "evidence": ["retries automatically every 30 minutes"]}
+{"id": "holdout-014", "document": "pump-operating-manual", "kind": "keyword", "question": "Can I use the pump for seawater?", "evidence": ["Do not use it with flammable liquids, sea water"]}
+{"id": "holdout-015", "document": "pump-operating-manual", "kind": "paraphrase", "question": "How should I prepare the pump for winter?", "evidence": ["drain it completely through the drain plug"]}
+{"id": "holdout-016", "document": "board-meeting-notes", "kind": "number", "question": "How much cash did the company have?", "evidence": ["Cash in the bank stood at 96 crore rupees"]}
+{"id": "holdout-017", "document": "board-meeting-notes", "kind": "paraphrase", "question": "Will the company publish a sustainability report?", "evidence": ["a first report covering the current financial year should be prepared"]}
+{"id": "holdout-018", "document": "board-meeting-notes", "kind": "paraphrase", "question": "Why have receivables increased?", "evidence": ["moved to longer payment terms of sixty days"]}
+{"id": "holdout-019", "document": "packaging-supply-agreement", "kind": "keyword", "question": "Where are disputes with the packaging supplier arbitrated?", "evidence": ["arbitration by a sole arbitrator in Bengaluru"]}
+{"id": "holdout-020", "document": "customer-privacy-notice", "kind": "paraphrase", "question": "How long are usage logs kept?", "evidence": ["Usage logs are kept for thirteen months"]}
+{"id": "holdout-021", "document": "information-security-policy", "kind": "paraphrase", "question": "How often is access reviewed?", "evidence": ["review their team's access every quarter"]}
+{"id": "holdout-022", "document": "board-meeting-notes-may", "kind": "number", "question": "What interim dividend was approved?", "evidence": ["interim dividend of 2 rupees per share"]}
+{"id": "holdout-023", "document": "quarterly-business-review-deck", "kind": "notes", "question": "Why do small fleets churn more?", "evidence": ["stop operating during the monsoon"]}

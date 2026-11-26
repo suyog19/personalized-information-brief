@@ -1,0 +1,18 @@
+{"id": "live-01", "source": "dev-001", "document": "veridia-information-act", "question": "Can a company use an employee's personal information without asking for consent?", "evidence": ["for the purposes of employment or those related to safeguarding the employer"]}
+{"id": "live-02", "source": "dev-002", "document": "veridia-information-act", "question": "How quickly must a data breach be reported to the regulator?", "evidence": ["within seventy-two hours of becoming aware of the breach"]}
+{"id": "live-03", "source": "dev-011", "document": "master-services-agreement", "question": "Who owns the data we upload to the platform?", "evidence": ["Customer owns all Customer Data"]}
+{"id": "live-04", "source": "dev-012", "document": "master-services-agreement", "question": "What compensation do we get if the platform is down too often?", "evidence": ["Service Credit of five percent of the monthly fee"]}
+{"id": "live-05", "source": "dev-015", "document": "master-services-agreement", "question": "Is the liability cap different for data protection breaches?", "evidence": ["the cap is three times the annual fees"]}
+{"id": "live-06", "source": "dev-018", "document": "master-services-agreement", "question": "Can we exit the contract early without a breach?", "evidence": ["terminate for convenience at any time after the first contract year"]}
+{"id": "live-07", "source": "dev-020", "document": "employee-handbook", "question": "Can I fly business class on a long trip?", "evidence": ["Business class requires approval from a member of the executive"]}
+{"id": "live-08", "source": "dev-024", "document": "employee-handbook", "question": "Am I allowed to keep a gift from a supplier?", "evidence": ["only if their value is below INR 3,000"]}
+{"id": "live-09", "source": "dev-027", "document": "product-strategy-deck", "question": "Why did net revenue retention fall?", "evidence": ["two large customers in Gujarat consolidated their fleets"]}
+{"id": "live-10", "source": "dev-029", "document": "product-strategy-deck", "question": "What replaces the free trial?", "evidence": ["replace it with a paid 30-day pilot"]}
+{"id": "live-11", "source": "dev-033", "document": "product-strategy-deck", "question": "What is the churn target for next year?", "evidence": ["Keep monthly logo churn below 1.2 percent"]}
+{"id": "live-12", "source": "dev-037", "document": "pump-operating-manual", "question": "Why must the pump never run without water?", "evidence": ["can be destroyed within thirty seconds of dry running"]}
+{"id": "live-13", "source": "dev-044", "document": "board-meeting-notes", "question": "What caused the foreign material complaint?", "evidence": ["traced to a damaged sieve at the Hosur plant"]}
+{"id": "live-14", "source": "dev-049", "document": "packaging-supply-agreement", "question": "What are the liquidated damages for late delivery of boxes?", "evidence": ["one percent of the value of the delayed goods for each week"]}
+{"id": "live-15", "source": "dev-053", "document": "customer-privacy-notice", "question": "Do you use my data to train AI?", "evidence": ["we do not use it to train artificial intelligence models"]}
+{"id": "live-16", "source": "dev-058", "document": "board-meeting-notes-may", "question": "Why was Nashik preferred over Aurangabad?", "evidence": ["better road links to Mumbai and lower land costs"]}
+{"id": "live-17", "source": "dev-absent-01", "document": null, "question": "What is the company's policy on employee stock options?", "evidence": []}
+{"id": "live-18", "source": "dev-absent-03", "document": null, "question": "How many free training sessions does the provider include in the services agreement?", "evidence": []}

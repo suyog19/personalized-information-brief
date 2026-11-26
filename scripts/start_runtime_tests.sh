@@ -4,6 +4,9 @@ set -euo pipefail
 container="${PIB_TEST_POSTGRES_CONTAINER:-pib-runtime-postgres}"
 postgres_options=(--name "$container" --label pib.task=runtime-tests
   -e POSTGRES_PASSWORD=pib-local -e POSTGRES_DB=pib)
+# Migrations need pgvector: build the same pinned image Local DEV uses.
+postgres_image=pii-postgres:local-dev
+docker build --quiet -t "$postgres_image" infra/postgres >/dev/null
 if [[ -n "${GITHUB_ENV:-}" ]]; then
   # The Runtime failure-injection suite stops and restarts this container.
   # Publish a specific port so PostgreSQL and Dapr can reconnect to the same DSNs.
@@ -16,7 +19,7 @@ with socket.socket() as probe:
     print(probe.getsockname()[1])
 PY
 )
-    container_id=$(docker create "${postgres_options[@]}" -p "127.0.0.1:$port:5432" postgres:17)
+    container_id=$(docker create "${postgres_options[@]}" -p "127.0.0.1:$port:5432" "$postgres_image")
     if start_output=$(docker start "$container_id" 2>&1); then
       if binding=$(docker port "$container_id" 5432/tcp 2>/dev/null) &&
           [[ "$binding" == "127.0.0.1:$port" ]]; then
@@ -43,7 +46,7 @@ PY
   printf '%s\n' "PIB_TEST_POSTGRES_DSN=$PIB_TEST_POSTGRES_DSN" \
     "PIB_DAPR_POSTGRES_DSN=$PIB_DAPR_POSTGRES_DSN" >> "$GITHUB_ENV"
 else
-  docker run -d "${postgres_options[@]}" -p 55432:5432 postgres:17
+  docker run -d "${postgres_options[@]}" -p 55432:5432 "$postgres_image"
 fi
 # pg_isready can briefly succeed while the initial PostgreSQL cluster is
 # still restarting. Check the actual SQL connection and retry createdb.

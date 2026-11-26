@@ -1,0 +1,336 @@
+{
+  "eval_version": "library-retrieval-eval-v0.1",
+  "label": "baseline",
+  "partition": "holdout",
+  "measured_at": "2026-11-24T12:46:25+00:00",
+  "versions": {
+    "chunker": "library-chunk-v0.1",
+    "search": "library-search-v0.1",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "embedding_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+  },
+  "corpus_digest": "340dd377f3254d3dac8c1bc45655eda997ceca327ec418315b925f2af7163cba",
+  "cases_digest": "ba094a1bb1cf309d61d9341e7e560d7d2d7dbb1fcda3f50c28fd4753fca0153f",
+  "local_documents_included": false,
+  "index_seconds": 14.6,
+  "passages": {
+    "board-meeting-notes": 4,
+    "board-meeting-notes-may": 2,
+    "customer-privacy-notice": 10,
+    "employee-handbook": 11,
+    "information-security-policy": 10,
+    "master-services-agreement": 11,
+    "packaging-supply-agreement": 4,
+    "product-strategy-deck": 11,
+    "pump-operating-manual": 4,
+    "quarterly-business-review-deck": 7,
+    "veridia-information-act": 15
+  },
+  "overall": {
+    "cases": 23,
+    "hit@1": 0.826,
+    "hit@3": 0.957,
+    "hit@8": 0.957,
+    "hit@20": 1.0,
+    "mrr@20": 0.887
+  },
+  "by_kind": {
+    "keyword": {
+      "cases": 4,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@8": 1.0,
+      "hit@20": 1.0,
+      "mrr@20": 1.0
+    },
+    "notes": {
+      "cases": 4,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@8": 1.0,
+      "hit@20": 1.0,
+      "mrr@20": 1.0
+    },
+    "number": {
+      "cases": 2,
+      "hit@1": 0.5,
+      "hit@3": 1.0,
+      "hit@8": 1.0,
+      "hit@20": 1.0,
+      "mrr@20": 0.75
+    },
+    "paraphrase": {
+      "cases": 13,
+      "hit@1": 0.769,
+      "hit@3": 0.923,
+      "hit@8": 0.923,
+      "hit@20": 1.0,
+      "mrr@20": 0.839
+    }
+  },
+  "by_format": {
+    "docx": {
+      "cases": 4,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@8": 1.0,
+      "hit@20": 1.0,
+      "mrr@20": 1.0
+    },
+    "md": {
+      "cases": 4,
+      "hit@1": 0.75,
+      "hit@3": 1.0,
+      "hit@8": 1.0,
+      "hit@20": 1.0,
+      "mrr@20": 0.833
+    },
+    "pdf-plain": {
+      "cases": 4,
+      "hit@1": 0.75,
+      "hit@3": 0.75,
+      "hit@8": 0.75,
+      "hit@20": 1.0,
+      "mrr@20": 0.768
+    },
+    "pdf-styled": {
+      "cases": 3,
+      "hit@1": 0.667,
+      "hit@3": 1.0,
+      "hit@8": 1.0,
+      "hit@20": 1.0,
+      "mrr@20": 0.833
+    },
+    "pptx": {
+      "cases": 4,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@8": 1.0,
+      "hit@20": 1.0,
+      "mrr@20": 1.0
+    },
+    "txt": {
+      "cases": 4,
+      "hit@1": 0.75,
+      "hit@3": 1.0,
+      "hit@8": 1.0,
+      "hit@20": 1.0,
+      "mrr@20": 0.875
+    }
+  },
+  "evidence_split_across_passages": [],
+  "missed_top8": [
+    "holdout-002"
+  ],
+  "invalid_cases": [],
+  "absent_questions": [],
+  "cases": [
+    {
+      "id": "holdout-001",
+      "document": "veridia-information-act",
+      "format": "pdf-plain",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "veridia-information-act"
+    },
+    {
+      "id": "holdout-002",
+      "document": "veridia-information-act",
+      "format": "pdf-plain",
+      "kind": "paraphrase",
+      "rank": 14,
+      "split": false,
+      "top_document": "employee-handbook"
+    },
+    {
+      "id": "holdout-003",
+      "document": "veridia-information-act",
+      "format": "pdf-plain",
+      "kind": "keyword",
+      "rank": 1,
+      "split": false,
+      "top_document": "veridia-information-act"
+    },
+    {
+      "id": "holdout-004",
+      "document": "master-services-agreement",
+      "format": "docx",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "master-services-agreement"
+    },
+    {
+      "id": "holdout-005",
+      "document": "master-services-agreement",
+      "format": "docx",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "master-services-agreement"
+    },
+    {
+      "id": "holdout-006",
+      "document": "master-services-agreement",
+      "format": "docx",
+      "kind": "keyword",
+      "rank": 1,
+      "split": false,
+      "top_document": "master-services-agreement"
+    },
+    {
+      "id": "holdout-007",
+      "document": "employee-handbook",
+      "format": "md",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "employee-handbook"
+    },
+    {
+      "id": "holdout-008",
+      "document": "employee-handbook",
+      "format": "md",
+      "kind": "paraphrase",
+      "rank": 3,
+      "split": false,
+      "top_document": "master-services-agreement"
+    },
+    {
+      "id": "holdout-009",
+      "document": "employee-handbook",
+      "format": "md",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "employee-handbook"
+    },
+    {
+      "id": "holdout-010",
+      "document": "product-strategy-deck",
+      "format": "pptx",
+      "kind": "notes",
+      "rank": 1,
+      "split": false,
+      "top_document": "product-strategy-deck"
+    },
+    {
+      "id": "holdout-011",
+      "document": "product-strategy-deck",
+      "format": "pptx",
+      "kind": "notes",
+      "rank": 1,
+      "split": false,
+      "top_document": "product-strategy-deck"
+    },
+    {
+      "id": "holdout-012",
+      "document": "product-strategy-deck",
+      "format": "pptx",
+      "kind": "notes",
+      "rank": 1,
+      "split": false,
+      "top_document": "product-strategy-deck"
+    },
+    {
+      "id": "holdout-013",
+      "document": "pump-operating-manual",
+      "format": "pdf-styled",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "pump-operating-manual"
+    },
+    {
+      "id": "holdout-014",
+      "document": "pump-operating-manual",
+      "format": "pdf-styled",
+      "kind": "keyword",
+      "rank": 1,
+      "split": false,
+      "top_document": "pump-operating-manual"
+    },
+    {
+      "id": "holdout-015",
+      "document": "pump-operating-manual",
+      "format": "pdf-styled",
+      "kind": "paraphrase",
+      "rank": 2,
+      "split": false,
+      "top_document": "pump-operating-manual"
+    },
+    {
+      "id": "holdout-016",
+      "document": "board-meeting-notes",
+      "format": "txt",
+      "kind": "number",
+      "rank": 2,
+      "split": false,
+      "top_document": "board-meeting-notes"
+    },
+    {
+      "id": "holdout-017",
+      "document": "board-meeting-notes",
+      "format": "txt",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "board-meeting-notes"
+    },
+    {
+      "id": "holdout-018",
+      "document": "board-meeting-notes",
+      "format": "txt",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "board-meeting-notes"
+    },
+    {
+      "id": "holdout-019",
+      "document": "packaging-supply-agreement",
+      "format": "pdf-plain",
+      "kind": "keyword",
+      "rank": 1,
+      "split": false,
+      "top_document": "packaging-supply-agreement"
+    },
+    {
+      "id": "holdout-020",
+      "document": "customer-privacy-notice",
+      "format": "md",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "customer-privacy-notice"
+    },
+    {
+      "id": "holdout-021",
+      "document": "information-security-policy",
+      "format": "docx",
+      "kind": "paraphrase",
+      "rank": 1,
+      "split": false,
+      "top_document": "information-security-policy"
+    },
+    {
+      "id": "holdout-022",
+      "document": "board-meeting-notes-may",
+      "format": "txt",
+      "kind": "number",
+      "rank": 1,
+      "split": false,
+      "top_document": "board-meeting-notes-may"
+    },
+    {
+      "id": "holdout-023",
+      "document": "quarterly-business-review-deck",
+      "format": "pptx",
+      "kind": "notes",
+      "rank": 1,
+      "split": false,
+      "top_document": "quarterly-business-review-deck"
+    }
+  ]
+}

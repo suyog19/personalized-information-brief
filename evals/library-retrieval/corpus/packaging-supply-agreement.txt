@@ -1,0 +1,23 @@
+PACKAGING SUPPLY AGREEMENT (SYNTHETIC TEST DOCUMENT)
+
+This Packaging Supply Agreement is entered into between Northwind Logistics Limited (the "Buyer") and Corrugo Packaging Industries (the "Supplier") for the supply of corrugated boxes, pallets and stretch film to the Buyer's warehouses.
+
+1. Scope of Supply. The Supplier shall manufacture and deliver the products listed in Annexure A in the quantities stated in each purchase order issued by the Buyer. The Buyer gives no commitment to any minimum volume, but shares a non-binding rolling forecast for the next three months on the first working day of each month.
+
+2. Orders and Delivery. The Supplier shall acknowledge each purchase order within two working days and deliver within ten working days of acknowledgement to the warehouse named in the order. Delivery is complete only when the goods are unloaded and the Buyer's warehouse supervisor signs the delivery note.
+
+3. Late Delivery. If the Supplier delivers late for reasons not attributable to the Buyer, the Supplier shall pay liquidated damages of one percent of the value of the delayed goods for each week of delay, up to a maximum of eight percent of that value. If delay exceeds four weeks, the Buyer may cancel the affected order without liability and buy replacement goods elsewhere at the Supplier's cost.
+
+4. Quality and Inspection. The products shall conform to the specifications in Annexure B, including a minimum bursting strength of 12 kilograms per square centimetre for five-ply boxes. The Buyer may inspect any delivery within fifteen days and reject goods that do not conform. Rejected goods shall be collected by the Supplier within seven days and replaced free of charge.
+
+5. Prices. Prices are fixed for the first six months from the effective date. After that, either party may request a price revision linked to the published kraft paper index, not more often than once per quarter. A revised price applies only to purchase orders issued after both parties have agreed to it in writing.
+
+6. Payment. The Buyer shall pay each correct invoice within sixty days from the date the invoice is received. The Buyer may set off any liquidated damages or rejection costs against amounts payable to the Supplier.
+
+7. Liability. Neither party shall be liable to the other for loss of profit, loss of business or any indirect loss. The total liability of the Supplier for all claims in any year shall not exceed the value of goods supplied in the previous twelve months, except for liability for death or personal injury caused by negligence, which is unlimited.
+
+8. Term and Termination. This Agreement takes effect on 1 January 2026 and remains in force for two years. Either party may terminate it for material breach that is not cured within sixty days of written notice. The Buyer may terminate for convenience on ninety days' written notice at any time, without paying any termination fee.
+
+9. Force Majeure. Neither party is responsible for failure to perform caused by fire, flood, strike or government restriction. If the event lasts longer than ninety days, either party may end this Agreement by written notice.
+
+10. Governing Law and Disputes. This Agreement is governed by Indian law. Disputes shall be referred to arbitration by a sole arbitrator in Bengaluru, and the language of arbitration shall be English.
