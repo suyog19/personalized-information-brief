@@ -4,6 +4,8 @@ New Academic Demo intent and research runs use the OpenAI model saved in Adminis
 
 **Incremental communication candidate.** Qualified Attention can retain necessary context for a meaningful update and publish a reviewed acknowledgment when the accepted request asks to hear about a confirmed no-change or inconclusive comparison. The result appears as a separate entry in Published briefs. [Contract and examples](docs/contracts/incremental-brief-communication-v0.1.md)
 
+HTML research inspection keeps adjacent calendar fields separate so a release date and a support month are screened as distinct values. [HTML inspection contract](docs/contracts/research-sufficiency-v0.1.md#html-acquisition-selection-v02-optional-admission)
+
 **Local Academic Demo review reports:** In classic Admin capability settings, enable **Continue after review rejection** to show the checkpoints and final release decision on new demo runs. The standalone Brief tab can also show an eligible Fidelity-rejected draft. [Demo setup guide](docs/development/teammate-demo-setup.md)
 
 The PIB application supports first-time personalization consent, independent learning and knowledge-use settings, knowledge management, and saved intent edits. [Academic Demo UI guide](pib-app/README.md#personalization-knowledge-and-intent-edits)

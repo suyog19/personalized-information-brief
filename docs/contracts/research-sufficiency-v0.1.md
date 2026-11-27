@@ -186,6 +186,10 @@ structurally prioritize retained visible content and locators before bounded
 selection; it does not decide factual relevance or weaken provenance/rights.
 Result, permit and window identify versioned extracted-text coordinates. Failed
 section menus retain all acquisition-feedback authority/budget constraints.
+Sibling inline fields that each contain a valid ISO calendar date or year-month
+retain a tab at their existing separator, matching the representation of
+table cells. This keeps the coordinates stable and lets the technical privacy
+filter screen the distinct fields before evidence admission.
 Structured navigation-only candidates fill capacity after established research
 leads and cannot overwrite their attribution. Legacy admissions retain the old
 parser, tool arguments and candidate projection. No new action/recovery allowance.
