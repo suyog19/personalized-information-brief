@@ -259,9 +259,10 @@ facts through required caveats. Unknown applicability remains protected.
 INCREMENTAL_ATTENTION_GUIDANCE = """
 Use incremental=null for initial communication and requests without a follow-up
 communication policy. For a follow-up requiring incremental delivery, identify the
-relevant earlier substantive publication from the receipts and interpret the exact
-canonical conditions. Receipts prove delivery only; infer neither their unstated
-content nor a change from a receipt, a repeated finding or an empty SEND set.
+relevant earlier substantive publication with same_intent_version=true and interpret
+the exact canonical conditions. Earlier-version receipts still establish prior delivery
+for repetition and correction judgments. Infer neither unstated content nor a change
+from a receipt, a repeated finding or an empty SEND set.
 Use UPDATE for supported material new findings, corrections or changed understanding.
 For a required acknowledgment, use SEND with NO_MEANINGFUL_CHANGE only when the
 independently reviewed investigation supports a sufficient, bounded comparison of
@@ -289,7 +290,7 @@ fact, negate a caveat, or use this operation for genuinely unknown applicability
 """
 
 INCREMENTAL_ATTENTION_REVIEW = """
-Independently check the comparative decision, baseline receipt and inspected evidence
+Independently check the comparative decision, same-version baseline and inspected evidence
 against the canonical obligation and reviewed investigation summary. Reject a claim
 of no meaningful change with unresolved material comparison, inadequate coverage or
 only a suppressed result. For every omitted historical part, verify in the original
@@ -628,7 +629,7 @@ async def assess_attention(
         + (HISTORY_GUIDANCE if context.historical_context else "")
         + (INCREMENTAL_ATTENTION_GUIDANCE if incremental_communication else ""),
         input_json=json.dumps(payload),
-        prompt_version="attention-proposal-v0.15"
+        prompt_version="attention-proposal-v0.16"
         if incremental_communication
         else "attention-proposal-v0.14"
         if context.historical_context
@@ -730,7 +731,7 @@ async def assess_attention(
             else ""
         ),
         input_json=json.dumps(review_input),
-        prompt_version="attention-review-v0.14"
+        prompt_version="attention-review-v0.15"
         if incremental_communication
         else "attention-review-v0.13"
         if context.historical_context

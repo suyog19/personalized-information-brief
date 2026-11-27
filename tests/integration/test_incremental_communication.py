@@ -1,5 +1,6 @@
 """Incremental acknowledgment through the existing PostgreSQL publication transaction."""
 
+import hashlib
 import os
 from datetime import UTC, datetime
 
@@ -8,6 +9,7 @@ import pytest
 from pib.adapters.postgres.final_briefs import PostgresFinalBriefs
 from pib.core.attention import attention_selection
 from pib.core.final_brief import composition_input
+from pib.core.research_review import review_fingerprint
 from tests.integration.test_attention import (
     FixtureModel,
     evaluate,
@@ -64,17 +66,36 @@ def test_incremental_acknowledgment_uses_reviewed_publication_and_preserves_the_
             _,
         ) = await next_investigation(followup_seed)
         source = values[7]
+        # This inspection supports the comparison only, without a finding assessment.
+        excerpt = "The comparison inspected the same result within the same scope."
+        comparison = source.model_copy(
+            update={
+                "observation_ref": "source:comparison-only",
+                "tool_operation_ref": "inspect:comparison-only",
+                "excerpt": excerpt,
+                "content_sha256": hashlib.sha256(excerpt.encode()).hexdigest(),
+            }
+        )
+        permit = (await sessions.permits(owner, launch.admission.run_ref))[0]
+        comparison_permit = permit.model_copy(
+            update={"observation_ref": comparison.observation_ref}
+        )
+        await sessions.store_source(owner, launch.admission.run_ref, comparison, comparison_permit)
+        sources = await sessions.observations(owner, launch.admission.run_ref)
         completion = completion.model_copy(
             update={
                 "review": completion.review.model_copy(
                     update={
                         "summary": "A matched comparison establishes no meaningful change.",
+                        "input_fingerprint": review_fingerprint(
+                            intent, completion.proposal, sources
+                        ),
                     }
                 )
             }
         )
         brief_input = composition_input(
-            intent, completion, (source,), include_investigation_summary=True
+            intent, completion, sources, include_investigation_summary=True
         )
         need = need.model_copy(update={"brief": brief_input})
 
@@ -91,7 +112,7 @@ def test_incremental_acknowledgment_uses_reviewed_publication_and_preserves_the_
                     incremental={
                         "kind": "NO_MEANINGFUL_CHANGE",
                         "baseline_brief_ref": baseline.brief_ref,
-                        "observation_refs": [source.observation_ref],
+                        "observation_refs": [comparison.observation_ref],
                         "omitted_historical_parts": [],
                     },
                 )
@@ -115,13 +136,6 @@ def test_incremental_acknowledgment_uses_reviewed_publication_and_preserves_the_
         assert selection.incremental.baseline_brief_ref == baseline.brief_ref
         assert not selection.selected_refs
         assert await briefs.list(owner, record.id) == (baseline,)
-        wrong_version = baseline.intent.model_copy(
-            update={"canonical_version": baseline.intent.canonical_version + 1}
-        )
-        exposure, _, _ = await repository.history(
-            owner, (record.id,), exposure_intent=wrong_version
-        )
-        assert not exposure
         content = FinalBriefContent(
             title="No significant change in the reviewed evidence",
             summary={
@@ -169,10 +183,34 @@ def test_incremental_acknowledgment_uses_reviewed_publication_and_preserves_the_
             assert result == (baseline,) and composition.disposition == "WITHHELD"
         else:
             assert len(result) == 2 and result[0].run_ref == launch.admission.run_ref
+            assert comparison.observation_ref not in {
+                a.observation_ref for a in result[0].assessments
+            }
+            assert comparison.model_copy(update={"excerpt": None}) in result[0].observations
+            assert comparison_permit in result[0].permits
             view = brief_projection(result[0], record)
             assert (
                 view["brief_id"] != baseline.brief_ref
                 and view["content"]["summary"]["text"] == content.summary.text
             )
+
+    run(exercise())
+
+
+def test_publication_remains_exposure_for_a_new_intent_version():
+    async def exercise():
+        parts = await prepared()
+        db, owner, _, _, record = parts[0][:5]
+        await publish(parts, await evaluate(parts))
+        baseline = (await PostgresFinalBriefs(db).list(owner, record.id))[0]
+        new_version = baseline.intent.model_copy(
+            update={"canonical_version": baseline.intent.canonical_version + 1}
+        )
+        repository = parts[5]
+        (earlier,), _, _ = await repository.history(
+            owner, (record.id,), comparison_intent=new_version
+        )
+        assert earlier.brief_ref == baseline.brief_ref and earlier.finding_refs
+        assert earlier.same_intent_version is False
 
     run(exercise())

@@ -71,6 +71,7 @@ def comparison_case(kind, *, followup=True, prior_finding=True):
         brief_ref="brief:baseline",
         run_ref="run:baseline",
         finding_refs=("candidate:baseline",),
+        same_intent_version=True,
         published_at=context.assembled_at - timedelta(days=1),
     )
     return (
@@ -175,8 +176,8 @@ def select(context, proposal, review):
             incremental_communication=True,
         )
     )
-    assert model.requests[0].prompt_version == "attention-proposal-v0.15-commitment-authority-v0.1"
-    assert model.requests[1].prompt_version == "attention-review-v0.14-commitment-authority-v0.1"
+    assert model.requests[0].prompt_version == "attention-proposal-v0.16-commitment-authority-v0.1"
+    assert model.requests[1].prompt_version == "attention-review-v0.15-commitment-authority-v0.1"
     return attention_selection(context.needs[0], decision)
 
 
@@ -284,6 +285,14 @@ def test_suppression_alone_or_invalid_decision_does_not_authorize_no_update(defe
         review["verdict"] = "REJECT"
     with pytest.raises(ValueError):
         select(context, proposal, review)
+
+
+def test_earlier_version_receipt_cannot_authorize_a_no_change_comparison():
+    context, _ = comparison_case("NO_MEANINGFUL_CHANGE")
+    earlier = context.exposures[0].model_copy(update={"same_intent_version": False})
+    context = context.model_copy(update={"exposures": (earlier,)})
+    with pytest.raises(ValueError, match="eligible same-version baseline"):
+        select(context, *model_decides(context, "NO_MEANINGFUL_CHANGE"))
 
 
 def test_fidelity_veto_does_not_fall_back_to_no_update_or_retry():

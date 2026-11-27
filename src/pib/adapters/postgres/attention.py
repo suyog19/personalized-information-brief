@@ -281,12 +281,14 @@ class PostgresAttentionRepository:
         principal: Principal,
         tracking_refs: tuple[str, ...],
         *,
-        exposure_intent: CanonicalIntentLink | None = None,
+        comparison_intent: CanonicalIntentLink | None = None,
     ) -> tuple[
         tuple[Exposure, ...], tuple[AttentionCommitment, ...], tuple[AttentionFeedback, ...]
     ]:
         scope = owner_scope(principal)
-        intent = exposure_intent.model_dump(mode="json") if exposure_intent is not None else None
+        intent = (
+            comparison_intent.model_dump(mode="json") if comparison_intent is not None else None
+        )
         async with self.database.transaction() as cx:
             rows = await (
                 await cx.execute(
@@ -332,9 +334,11 @@ class PostgresAttentionRepository:
                         for f in r["body"]["content"]["findings"]
                     ),
                     published_at=r["body"]["published_at"],
+                    same_intent_version=r["body"]["intent"] == intent
+                    if intent is not None
+                    else None,
                 )
                 for r in rows
-                if intent is None or r["body"]["intent"] == intent
             ),
             tuple(AttentionCommitment.model_validate(r["body"]) for r in transitions),
             tuple(AttentionFeedback.model_validate(r["body"]) for r in feedback),

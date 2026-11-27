@@ -53,7 +53,7 @@ class AttentionRepository(Protocol):
         principal: Principal,
         tracking_refs: tuple[str, ...],
         *,
-        exposure_intent: CanonicalIntentLink | None = None,
+        comparison_intent: CanonicalIntentLink | None = None,
     ) -> tuple[
         tuple[Exposure, ...], tuple[AttentionCommitment, ...], tuple[AttentionFeedback, ...]
     ]: ...
@@ -259,7 +259,7 @@ class AttentionIntelligence:
         if qualification_mechanical_coverage:
             request_digest = fingerprint([request_digest, "qualification-mechanical-coverage-v0.1"])
         if incremental_communication:
-            request_digest = fingerprint([request_digest, "attention-incremental-v0.1"])
+            request_digest = fingerprint([request_digest, "attention-incremental-v0.2"])
         if correction:
             request_digest = fingerprint([request_digest, "attention-correction-v0.1"])
         if commitment_authority:
@@ -333,7 +333,7 @@ class AttentionIntelligence:
         exposures, commitments, feedback = await self.repository.history(
             principal,
             tracking_refs,
-            **({"exposure_intent": needs[0].brief.intent} if incremental_communication else {}),
+            **({"comparison_intent": needs[0].brief.intent} if incremental_communication else {}),
         )
         if not settings.enable_feedback_adaptation:
             feedback = ()

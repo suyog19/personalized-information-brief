@@ -409,6 +409,8 @@ async def store_final_brief(
     )
     needed_sources = {item.observation_ref for item in assessments}
     needed_sources.update(ref for item in assessments for ref in item.competing_observation_refs)
+    if incremental is not None:
+        needed_sources.update(incremental.observation_refs)
     known_sources = {source.observation_ref for source in sources}
     needed_sources.update(
         ref

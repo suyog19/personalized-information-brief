@@ -112,6 +112,7 @@ class Exposure(Contract):
     run_ref: Reference
     finding_refs: tuple[Reference, ...] = Field(max_length=30)
     published_at: AwareDatetime
+    same_intent_version: bool | None = Field(default=None, exclude_if=lambda value: value is None)
     # Opaque candidate associations; never model-authored finding prose or reading/comprehension.
 
 
@@ -648,13 +649,16 @@ def validate_attention(
                 or n.policy_status != "ASSESSED"
                 or not any(
                     item.brief_ref == incremental.baseline_brief_ref
+                    and item.same_intent_version is True
                     and item.run_ref != need.brief.outcome.run_ref
                     and item.published_at <= need.brief.outcome.evaluated_at
                     and item.finding_refs
                     for item in context.exposures
                 )
             ):
-                raise ValueError("incremental communication lacks assessed prior publication")
+                raise ValueError(
+                    "incremental communication requires an eligible same-version baseline"
+                )
             if incremental.kind != "UPDATE" and obligation != "REQUIRED":
                 raise ValueError("acknowledgment requires a canonical communication obligation")
         if (
