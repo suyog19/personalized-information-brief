@@ -68,6 +68,7 @@ def test_initial_ports_reach_both_services_and_are_retained(monkeypatch, install
     assert dev.environment(saved)["PIB_HTTP_PORT"] == "18124"
     value = json.loads(dev.overlay(saved).read_text())
     assert value["services"]["web"]["ports"] == ["127.0.0.1:15174:5173"]
+    assert "PIB_POSTGRES_POOL_ENABLED" not in value["services"]["pii-runtime"]["environment"]
 
 
 def test_legacy_demo_start_does_not_invent_a_bundle_selection(monkeypatch, installation):
@@ -81,8 +82,9 @@ def test_legacy_demo_start_does_not_invent_a_bundle_selection(monkeypatch, insta
     dev.up(installation, dev.parser().parse_args(["up"]))
     saved = dev.load(create=False)
     assert "demo_snapshot_library" not in saved
-    setup = json.loads(dev.overlay(saved).read_text())["services"]["demo-setup"]
-    assert "--snapshot-library" not in setup["command"]
+    services = json.loads(dev.overlay(saved).read_text())["services"]
+    assert "--snapshot-library" not in services["demo-setup"]["command"]
+    assert "PIB_POSTGRES_POOL_ENABLED" not in services["pii-runtime"]["environment"]
 
 
 def test_demo_update_stops_serving_before_read_only_idle_check(monkeypatch, installation):
@@ -261,6 +263,7 @@ def test_cloud_overlay_uses_a_static_edge_and_isolated_demo_stores(installation)
     assert edge["tmpfs"] == ["/config"]
     assert edge["build"]["dockerfile"].endswith("/Dockerfile.frontend")
     assert runtime["environment"]["PIB_ACADEMIC_CLOUD_PROXY"] == "10.254.222.2"
+    assert runtime["environment"]["PIB_POSTGRES_POOL_ENABLED"] == "true"
     assert edge["networks"]["default"]["ipv4_address"] == "10.254.222.2"
     assert set(overlay["networks"]) == {"default"}
     assert overlay["networks"]["default"]["ipam"]["config"][0]["ip_range"] == "10.254.222.16/28"

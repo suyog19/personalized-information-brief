@@ -1,3 +1,5 @@
+**Cloud Dev** is the current hosted PIB development environment. See the [Cloud Dev runbook](pib-dev-academic-cloud-demo.md) for the unified application and deployment procedure.
+
 **6 November 2026: private empty pib-dev installed and verified.** Draft #160 includes the accepted #155 source. Public authentication, workload IAM changes and funded execution remain gated. [Phase 2 evidence and operating limits](pib-dev-phase2-report-20261106.md).
 
 # PIB DEV on-demand EC2 deployment design pack
