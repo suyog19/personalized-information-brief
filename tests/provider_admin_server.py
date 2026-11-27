@@ -30,12 +30,9 @@ class SyntheticAuthentication:
 class Surface:
     def __init__(self, api):
         self.api = api
-        artifact = os.environ.get("PIB_TEST_WEB_ARTIFACT", "legacy")
-        if artifact not in {"legacy", "admin"}:
-            raise ValueError("TEST web artifact must be legacy or admin")
-        self.web_root = Path("web/dist-admin" if artifact == "admin" else "web/dist").resolve()
+        self.web_root = Path("pib-app/dist").resolve()
         if not (self.web_root / "index.html").is_file():
-            raise ValueError("Build the selected TEST web artifact before starting the fixture")
+            raise ValueError("Build the unified TEST web artifact before starting the fixture")
 
     async def __call__(self, scope, receive, send):
         path = scope["path"]

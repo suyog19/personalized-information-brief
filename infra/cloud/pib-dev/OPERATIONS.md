@@ -140,8 +140,8 @@ From the repository root, build Linux AMD64 images with one reviewed source-SHA 
 
 ```bash
 docker build --platform linux/amd64 -t pib-dev-runtime:<sha> .
-docker build --platform linux/amd64 -f infra/cloud/pib-dev/Dockerfile.consumer -t pib-dev-consumer-edge:<sha> .
-docker build --platform linux/amd64 -f infra/cloud/pib-dev/Dockerfile.admin -t pib-dev-admin-edge:<sha> .
+docker build --platform linux/amd64 -f infra/cloud/pib-dev/Dockerfile.frontend --build-arg PIB_FRONTEND_PROFILE=browser --build-arg PIB_EDGE_CONFIG=Caddyfile.consumer -t pib-dev-consumer-edge:<sha> .
+docker build --platform linux/amd64 -f infra/cloud/pib-dev/Dockerfile.frontend --build-arg PIB_FRONTEND_PROFILE=production --build-arg PIB_EDGE_CONFIG=Caddyfile.admin -t pib-dev-admin-edge:<sha> .
 docker build --platform linux/amd64 -f infra/dapr/Dockerfile --target placement -t pib-dev-dapr-placement:<sha> .
 docker build --platform linux/amd64 -f infra/dapr/Dockerfile --target scheduler -t pib-dev-dapr-scheduler:<sha> .
 docker build --platform linux/amd64 -f infra/dapr/Dockerfile --target sidecar -t pib-dev-dapr-sidecar:<sha> .

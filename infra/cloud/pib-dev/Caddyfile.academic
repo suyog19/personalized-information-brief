@@ -35,18 +35,16 @@
 		respond 404
 	}
 
-	redir /demo /demo/ 308
-	handle_path /demo/* {
-		root * /srv/demo
-		@demoPage not path /assets/*
-		try_files @demoPage {path} /index.html
-		file_server
+	redir /demo / 308
+	handle /demo/* {
+		uri strip_prefix /demo
+		redir {uri} 308
 	}
 
 	handle {
-		root * /srv/classic
-		@classicPage not path /assets/*
-		try_files @classicPage {path} /index.html
+		root * /srv/pib-app
+		@page not path /assets/*
+		try_files @page {path} /index.html
 		file_server
 	}
 }

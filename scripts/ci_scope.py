@@ -20,7 +20,7 @@ def classify(paths: list[str]) -> dict[str, bool]:
             path.startswith(("docs/", "archive/")) and path.endswith((".md", ".png", ".svg"))
         ):
             continue
-        elif path.startswith("web/"):
+        elif path.startswith("pib-app/"):
             scope.update(web=True, integration=True)
         else:
             # Includes source, tests, prompts, schemas, migrations, infra, CI,

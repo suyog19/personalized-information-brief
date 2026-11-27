@@ -132,7 +132,7 @@ prompts, Docker work and failure reporting. A competing command fails with
 The OS releases the lock on process exit; file existence does not mean it is held.
 Use a local filesystem with working OS locks; network-share installations are unvalidated.
 
-Frontend `web/src` and Vite configuration changes reload from the checkout.
+Frontend `pib-app/src` and Vite configuration changes reload from the checkout.
 Backend/dependency changes require `up --build`; host dependencies are unnecessary.
 Run frontend checks inside the web container with `docker exec <web-container>
 npm run build`; status shows the container name. For the ordinary OTP regression

@@ -27,7 +27,7 @@ def test_recovery_fixture_rejects_other_origins(tmp_path, origin):
 
 
 def test_recovery_fixture_requires_built_consumer(tmp_path):
-    with pytest.raises(ValueError, match="Build consumer/dist"):
+    with pytest.raises(ValueError, match="Build pib-app/dist-browser"):
         fixture_bridge(None, "https://localhost:18766", tmp_path, authority=FixtureIAM())
 
 

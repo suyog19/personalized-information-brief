@@ -34,7 +34,7 @@
     }
 
     handle {
-        root * /srv/admin
+        root * /srv/pib-app
         try_files {path} /index.html
         file_server
     }

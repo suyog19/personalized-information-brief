@@ -47,9 +47,9 @@
 
 **20 November 2026 — Academic Cloud Demo candidate:** Phase A prepares the replacement of the Platform application with a fresh demo on the existing pib-dev hostname. Deployment awaits explicit approval. [Assessment and operating procedure](../deployment/pib-dev-academic-cloud-demo.md)
 
-**Academic Demo UI account features:** The standalone UI adds personalization consent and independent settings, knowledge review and removal, and saved intent edits through the existing product API. [User flows and verification](../../demo-ui/README.md#personalization-knowledge-and-intent-edits)
+**Academic Demo UI account features:** The standalone UI adds personalization consent and independent settings, knowledge review and removal, and saved intent edits through the existing product API. [User flows and verification](../../pib-app/README.md#personalization-knowledge-and-intent-edits)
 
-**26 November 2026 — Ask My Knowledge in the Academic Demo UI (branch candidate):** The standalone UI adds My documents, an answer page, a document page and one Watching page, plus a one-step Watch pop-up and the brief checks, using the existing Library endpoints without backend change. Unit-tested with fixtures and checked in a browser against a live-provider demo without a provider key; no paid answer, extraction or comparison was run. [Screens and rules](../../demo-ui/README.md#my-documents-ask-my-knowledge)
+**26 November 2026 — Ask My Knowledge in the Academic Demo UI (branch candidate):** The standalone UI adds My documents, an answer page, a document page and one Watching page, plus a one-step Watch pop-up and the brief checks, using the existing Library endpoints without backend change. Unit-tested with fixtures and checked in a browser against a live-provider demo without a provider key; no paid answer, extraction or comparison was run. [Screens and rules](../../pib-app/README.md#my-documents-ask-my-knowledge)
 
 **Academic Demo 15-minute monitoring candidate:** New local schedules pin the demo planning version and accept intervals down to 15 minutes. Previously saved schedule versions retain their assessment. [Cadence contract](../contracts/recurring-fulfilment-v0.1.md#academic-demo-15-minute-cadence)
 
@@ -607,6 +607,10 @@ the real DEV journey reached synthesis but stopped at its 30-call ceiling before
 review/publication. RES-05 remains **Partial**.
 
 # PIB development status
+
+**Unified frontend for the capstone:** HTTP entry points serve `pib-app/` for user and authorized administration workflows.
+The managed demo keeps its recorded ports and stores. The Platform public browser bridge and the private operator ingress
+retain their existing access controls. [Functional parity, implementation and verification](../implementation/pib-frontend-consolidation.md).
 
 **16 November 2026 — #189 engineering candidate:** opt-in fresh dual-release demo
 preparation uses 19 assets/two manifests/37 witnessed grants, initially R0. Existing

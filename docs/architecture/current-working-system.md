@@ -47,9 +47,9 @@ New intent and research admissions in the localhost and `pib-dev` Academic Demos
 
 **Academic Cloud Demo candidate:** The fresh Compose project replaces the Platform project on pib-dev. One Caddy edge terminates HTTPS and serves both demo UIs. The demo runtime accepts the exact configured origin through that edge. [Deployment topology](../deployment/pib-dev-academic-cloud-demo.md)
 
-Both demo UIs use the same owner-scoped knowledge controls, generation-fenced mutations, asynchronous correction review, and ETag-fenced intent editing. The standalone UI uses its existing base-aware routes. [Academic Demo UI guide](../../demo-ui/README.md#personalization-knowledge-and-intent-edits)
+Both demo UIs use the same owner-scoped knowledge controls, generation-fenced mutations, asynchronous correction review, and ETag-fenced intent editing. The standalone UI uses its existing base-aware routes. [Academic Demo UI guide](../../pib-app/README.md#personalization-knowledge-and-intent-edits)
 
-The standalone UI also offers Ask My Knowledge when the `library` capability is on: My documents, answers, documents, Watching and a one-step Watch pop-up, over the same Library endpoints as the classic app. [Ask My Knowledge in the demo UI](../../demo-ui/README.md#my-documents-ask-my-knowledge)
+The standalone UI also offers Ask My Knowledge when the `library` capability is on: My documents, answers, documents, Watching and a one-step Watch pop-up, over the same Library endpoints as the classic app. [Ask My Knowledge in the demo UI](../../pib-app/README.md#my-documents-ask-my-knowledge)
 
 **Academic Demo 15-minute monitoring candidate:** New schedules pin a localhost demo planning schema and capability catalogue at assessment admission. PostgreSQL checks the exact retained assessment and the scheduler applies the accepted cadence through its existing occurrence outbox. [Cadence contract](../contracts/recurring-fulfilment-v0.1.md#academic-demo-15-minute-cadence)
 
@@ -457,6 +457,10 @@ Owner acceptance and live semantic validation remain pending. RES-05 accepted ev
 browser deferral and all workbook statuses are unchanged. Earlier entries are historical.
 
 # Current working PIB system (development baseline)
+
+**Unified frontend for the capstone:** HTTP entry points serve `pib-app/` for user and authorized administration workflows.
+The managed demo keeps its recorded ports and stores. The Platform public browser bridge and the private operator ingress
+retain their existing access controls. [Functional parity, implementation and verification](../implementation/pib-frontend-consolidation.md).
 
 The #189 engineering candidate adds one explicit fresh-demo dual-release bundle
 and guarded idle launcher selection through existing source-policy/witness and

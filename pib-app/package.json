@@ -1,0 +1,35 @@
+{
+  "name": "pib-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:browser": "tsc -b && vite build --mode browser",
+    "preview": "vite preview --host 127.0.0.1 --port 15232 --strictPort",
+    "test": "vitest run",
+    "typecheck": "tsc -b",
+    "test:browser": "playwright test",
+    "acceptance:live": "node acceptance/live-auth.mjs && node acceptance/live-requests.mjs && node acceptance/live-run-analysis.mjs && node acceptance/live-admin.mjs",
+    "acceptance:live:basic": "node acceptance/live-auth.mjs && node acceptance/live-requests.mjs && node acceptance/live-admin.mjs"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@testing-library/jest-dom": "^6.9.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^26.6.4",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "jsdom": "^27.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.1.0",
+    "vitest": "^5.0.3"
+  }
+}

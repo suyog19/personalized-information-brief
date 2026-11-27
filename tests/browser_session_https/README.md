@@ -18,7 +18,7 @@ From the repository root, install the existing Python runtime/test and consumer
 dependencies, then build the consumer:
 
 ```powershell
-npm.cmd --prefix consumer run build
+npm.cmd --prefix pib-app run build:browser
 .\.venv\Scripts\python.exe tests/browser_session_https/server.py
 ```
 
@@ -37,7 +37,7 @@ the browser profile is removed by the suite and the key disappears on shutdown.
 
 ## Recorded result
 
-2026-11-06: all **8 scenarios passed**; see `results.json`.
+2026-11-06: all **8 scenarios passed**; see `pib-app/test-results/browser-session-https.json`.
 
 - OTP termination strips the upstream token; cookie is persistent, Secure,
   HttpOnly, SameSite=Strict, host-only and Path=/; JavaScript and browser storage

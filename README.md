@@ -1,10 +1,10 @@
-**Academic Cloud Demo candidate:** The pib-dev replacement serves both existing demo UIs over HTTPS from a fresh installation. [Environment assessment and rollout](docs/deployment/pib-dev-academic-cloud-demo.md)
+**Academic Cloud Demo candidate:** The pib-dev replacement serves the unified PIB application over HTTPS from a fresh installation. [Environment assessment and rollout](docs/deployment/pib-dev-academic-cloud-demo.md)
 
 New Academic Demo intent and research runs use the OpenAI model saved in Administration when it fits the current tariff. Each admitted run retains its model. [Demo setup guide](docs/development/teammate-demo-setup.md)
 
 **Local Academic Demo review reports:** In classic Admin capability settings, enable **Continue after review rejection** to show the checkpoints and final release decision on new demo runs. The standalone Brief tab can also show an eligible Fidelity-rejected draft. [Demo setup guide](docs/development/teammate-demo-setup.md)
 
-The standalone Academic Demo UI supports first-time personalization consent, independent learning and knowledge-use settings, knowledge management, and saved intent edits. [Academic Demo UI guide](demo-ui/README.md#personalization-knowledge-and-intent-edits)
+The PIB application supports first-time personalization consent, independent learning and knowledge-use settings, knowledge management, and saved intent edits. [Academic Demo UI guide](pib-app/README.md#personalization-knowledge-and-intent-edits)
 
 **Academic Demo 15-minute monitoring candidate:** New localhost demo schedules support 15-minute intervals and can start automatically once the monitoring plan is accepted. [Cadence and recovery](docs/contracts/recurring-fulfilment-v0.1.md#academic-demo-15-minute-cadence)
 
@@ -767,25 +767,11 @@ inspection, with page provenance, resource containment and honest withholding.
 reserving completed selections twice and declines recovery with no acquisition
 actions left. Existing ceilings and mandatory finishing safeguards are unchanged.
 [Evidence and compatibility](docs/implementation/research-capacity-v0.2.md).
-# Consumer application — Issue #145 Increment A
+## PIB application
 
-Independent local DEV entries are available for the consumer and administration.
-Run `npm ci --prefix consumer`, then `npm run dev --prefix consumer` (port 5174).
-The consumer uses existing Platform DEV IAM and the Product API; refresh requires
-sign-in again. Run `npm run build:admin --prefix web` for the independent admin
-artifact. The existing `web` default entry remains available for compatibility.
-See [boundaries, setup, verification and limitations](docs/implementation/consumer-increment-a.md).
-
-The [Research/Brief follow-up](docs/implementation/consumer-research-brief.md) adds
-conditional real Product API research and exact published-brief reading. Live
-end-to-end acceptance remains blocked by the empty signed-in account and absence
-of an approved funded capture/research journey; fixture tests are reported separately.
-# Persistent consumer sign-in candidate
-
-Issue #143's secure browser-session implementation and remaining DEV acceptance
-gates are documented in [the delivery note](docs/implementation/issue-143-persistent-browser-session.md).
-The independent consumer requires a trusted same-origin HTTPS bridge; plain HTTP
-Vite alone cannot establish Secure-cookie persistence.
+`pib-app/` is the supported frontend for saved requests, Research, briefs, knowledge, the Library and Administration.
+The managed launcher serves it on the installation's existing web port. For source tests, run `npm ci --prefix pib-app` and `npm test --prefix pib-app`.
+The public Platform DEV ingress uses the existing same-origin HTTPS browser-session bridge. The private operator ingress and Academic Demo use their existing authentication routes. [Application setup](pib-app/README.md) · [Parity and verification](docs/implementation/pib-frontend-consolidation.md)
 
 **16 November 2026 candidate:** Eligible Snapshot locators can display pinned source titles as metadata for Research, with unchanged evidence, tool limits and recovery. [Implementation and pending coverage evaluation](docs/implementation/issue-199-snapshot-locator-metadata-2026-11-16.md).
 

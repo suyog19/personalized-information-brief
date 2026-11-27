@@ -156,7 +156,7 @@ async def serve():
                     return
                 value = {"accessToken": "owner"} if path == "/auth/otp/verify" else {}
             else:
-                root = Path("web/dist").resolve()
+                root = Path("pib-app/dist").resolve()
                 target = (root / path.lstrip("/")).resolve()
                 if not target.is_relative_to(root) or not target.is_file():
                     target = root / "index.html"

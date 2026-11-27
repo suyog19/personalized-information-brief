@@ -73,7 +73,7 @@ explicit live demo mode and real Platform path remain in the
 [developer quickstart](docs/development/developer-quickstart.md).
 
 For host source checks, use your own Python 3.11 virtual environment with the
-repository development/runtime extras, plus Node/npm and both frontend lockfiles
+repository development/runtime extras, plus Node/npm and the `pib-app/package-lock.json` lockfile
 when testing the UI. Follow the [CI execution policy](docs/development/ci-execution-policy.md)
 for exact prerequisites and commands. Test PostgreSQL/Dapr resources must be
 isolated from every running demo/DEV installation; never inherit provider keys or
@@ -93,7 +93,7 @@ Windows/Linux passes do not establish real macOS or Apple Silicon startup.
 2. Evidence & Independent Evaluation: `src/pib/core/research_review.py`, evaluator and evidence rules, `evals/research/`.
 3. Ongoing Fulfilment & Meaningful Change: `src/pib/application/fulfilment.py`, `src/pib/application/research_history.py`, recurring contracts/persistence; future meaningful-change services.
 4. Relevance & Personalization: `src/pib/agents/knowledge_learning/`, memory, consent, personalization.
-5. Product & Platform: `web/`, `src/pib/api/`, `src/pib/runtime/`, `infra/`, `migrations/`, `scripts/`, CI.
+5. Product & Platform: `pib-app/`, `src/pib/api/`, `src/pib/runtime/`, `infra/`, `migrations/`, `scripts/`, CI.
 
 These lanes coordinate through shared contracts and the Application Orchestrator; they must not become separate competing architectures. `.github/CODEOWNERS` requests @suyog19, @git-shrjoshi, @ajay-ds-ai, @deshpande0477 and @Numinus1 for all changed files. Review requests are advisory; draft PRs request owners when marked ready. GitHub excludes the PR author from review requests, and each recipient controls notification delivery. Collaborators must have accepted their own repository-access invitation before access and reviewer eligibility take effect; check current access in GitHub rather than relying on a dated invitation-status note.
 

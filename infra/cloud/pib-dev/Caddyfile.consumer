@@ -40,7 +40,7 @@ pib-dev.suyogjoshi.com {
     }
 
     handle {
-        root * /srv/consumer
+        root * /srv/pib-app
         try_files {path} /index.html
         file_server
     }

@@ -257,10 +257,10 @@ def test_automatic_port_selection_succeeds_without_docker(monkeypatch, tmp_path)
 def test_browser_incomplete_and_payload_outputs(monkeypatch, tmp_path, outcome):
     m = manifest()
     names = [
-        "web/local-test-stack.config.ts",
-        "web/local-stack-tests/boundary.spec.ts",
-        "web/package-lock.json",
-        "web/local-stack-tests/safe-reporter.cjs",
+        "pib-app/local-test-stack.config.ts",
+        "pib-app/local-stack-tests/boundary.spec.ts",
+        "pib-app/package-lock.json",
+        "pib-app/local-stack-tests/safe-reporter.cjs",
     ]
     m["fingerprint"]["files"] = {
         name: stack.digest((stack.ROOT / name).read_bytes()) for name in names

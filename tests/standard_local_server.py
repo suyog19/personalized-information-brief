@@ -62,7 +62,7 @@ class Surface:
                 value = {"user": {"status": "ACTIVE", "roles": ["USER"]}}
             content, kind = json.dumps(value).encode(), b"application/json"
         else:
-            root = Path("web/dist").resolve()
+            root = Path("pib-app/dist").resolve()
             target = (root / path.lstrip("/")).resolve()
             if not target.is_relative_to(root) or not target.is_file():
                 target = root / "index.html"

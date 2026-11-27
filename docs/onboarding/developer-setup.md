@@ -79,7 +79,7 @@ Routes are `/admin/executions`, `/admin/providers`, `/admin/capabilities` and
 `/admin/trace-settings`. Explorer selections, retries and filters are bookmarkable;
 refresh requires sign-in again. Old workbench trace bookmarks translate automatically.
 For unpaid browser evidence, run `npx playwright test browser-tests/admin-explorer.spec.ts`
-from `web/` against Vite. All API traffic in that spec is intercepted with synthetic
+from `pib-app/` against Vite. All API traffic in that spec is intercepted with synthetic
 fixtures; never substitute owner records. No backend/container rollout is part of
 this candidate. [Walkthrough and evidence](../implementation/admin-explorer-increment1.md).
 
@@ -729,7 +729,7 @@ For an explicitly approved controlled RES browser witness, the TEST-only
 `python -m tests.res_browser_local_server` adapter exposes the existing specialized
 Cricket/sequential-provider fixtures through the existing frontend/authentication
 surface and RuntimeAPI lifecycle. It requires `PIB_TEST_DAPR=1`, an isolated TEST
-`PIB_TEST_POSTGRES_DSN`, the usual TEST Dapr settings and built `web/dist`;
+`PIB_TEST_POSTGRES_DSN`, the usual TEST Dapr settings and built `pib-app/dist`;
 `PIB_TEST_BROWSER_PORT` selects its container port. Use a loopback-only TEST gateway
 and private execution network; never pass real model/provider credentials or DEV
 state. All model/provider/source/identity behavior is simulated. See the
@@ -769,29 +769,13 @@ Capacity accounting v0.2 needs no configuration, dependency or migration. Use
 [controlled capacity fixtures](../implementation/research-capacity-v0.2.md) and
 disposable PostgreSQL/Runtime checks without provider credentials. Existing launches
 keep their admitted version; do not upgrade checkpoints or retry historical operations.
-**Issue #145 Increment A frontend setup:** install both lockfiles with
-`npm ci --prefix web` and `npm ci --prefix consumer`. Start consumer with
-`npm run dev --prefix consumer` at port 5174; it proxies existing Platform DEV IAM
-and the existing local PIB API. Start independent admin with
-`npm run dev:admin --prefix web -- --port 5175`. Existing `web` port 5173 remains
-the legacy compatibility app. Consumer requires authorized email OTP after refresh;
-never test real capture without an approved model/provider budget. Build and
-hosting instructions, topology gaps and rollback are in the
-[Increment A record](../implementation/consumer-increment-a.md).
+## Unified frontend and Platform browser sessions
 
-Consumer Research and Brief reading now use the existing DEV Product routes.
-`npm run check:dev --prefix consumer` checks live reachability/unauthenticated
-boundaries without credentials, interception or response-body exports. Use
-`$env:PIB_CONSUMER_TEST_PORT='5176'` before consumer Playwright to keep fixture
-tests separate from a real signed-in 5174 browser. Do not start paid capture or
-research without explicit scope/ceiling. [Live acceptance limits](../implementation/consumer-research-brief.md).
-# Secure consumer session transport
+Install dependencies with `npm ci --prefix pib-app` and run `npm run build --prefix pib-app`.
+The local launcher and private operator ingress serve the unified application with their existing authentication modes.
+For the public Platform DEV build, use `npm run build:browser --prefix pib-app` with the approved same-origin HTTPS
+`/browser` bridge and existing Platform IAM. See [frontend setup and verification](../../pib-app/README.md).
 
-The independent consumer now targets `/browser` on its own origin. Configure
-`PIB_BROWSER_ORIGIN` to the approved HTTPS origin on the existing runtime, route
-`/browser` there, and retain real Platform IAM. Plain HTTP Vite is insufficient
-for the Secure cookie. Read [Issue #143 setup and acceptance gates](../implementation/issue-143-persistent-browser-session.md)
-before enabling it; do not relax cookie or Origin protections for local tests.
 **8 November 2026: Admin Explorer discovery (#161).** In the Admin application,
 open `/admin/executions`. **User ID** is the exact opaque Platform `userId`, up to
 240 visible characters without whitespace; emails and PIB owner hashes are not

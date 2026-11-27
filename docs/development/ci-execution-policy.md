@@ -121,7 +121,7 @@ execution; either partition failure fails FAST. A root host runs all modules dir
 Docker is therefore a Linux non-root FAST prerequisite. No ownership check is mocked,
 skipped or bypassed to accommodate hosted runners, and Foundation/timeouts are unchanged.
 
-Install dependencies once in a Python 3.11 venv and run `npm ci` in web.
+Install dependencies once in a Python 3.11 venv and run `npm ci` in `pib-app/`.
 Install the local browser/channel per Playwright configuration. Then:
 
 ```powershell
