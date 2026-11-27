@@ -138,7 +138,12 @@ class ResearchModel(TestModel):
                 model="test",
                 usage=ModelUsage(),
             )
-        from pib.core.attention import AttentionProposal, AttentionReview
+        from pib.core.attention import (
+            AttentionProposal,
+            AttentionProposalV03,
+            AttentionReview,
+            IncrementalAttentionProposal,
+        )
 
         if issubclass(output_type, (AttentionProposal, AttentionReview)):
             from tests.integration.test_attention import FixtureModel
@@ -156,7 +161,20 @@ class ResearchModel(TestModel):
             fixture_request = request
             if request.operation_ref.endswith(":correct"):
                 fixture_request = request.model_copy(update={"input_json": json.dumps(context)})
-            response = await FixtureModel().generate(fixture_request, output_type)
+            if issubclass(output_type, IncrementalAttentionProposal):
+                response = await FixtureModel().generate(fixture_request, AttentionProposalV03)
+                response = response.model_copy(
+                    update={
+                        "output": {
+                            **response.output,
+                            "needs": [
+                                {**need, "incremental": None} for need in response.output["needs"]
+                            ],
+                        }
+                    }
+                )
+            else:
+                response = await FixtureModel().generate(fixture_request, output_type)
             if self.brief_mode in {
                 "attention-correction-world",
                 "attention-correction-reject",
