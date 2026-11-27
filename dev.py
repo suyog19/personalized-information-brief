@@ -575,7 +575,7 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
         }
     services["web"] = {
         "image": project + "-web:local",
-        "build": {"context": str(ROOT / "web")},
+        "build": {"context": str(ROOT / "pib-app")},
         "labels": labels,
         "ports": [f"127.0.0.1:{state.get('web_port', 5174)}:5173"],
         "environment": {
@@ -591,13 +591,13 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
         "volumes": [
             {
                 "type": "bind",
-                "source": str(ROOT / "web" / "src"),
+                "source": str(ROOT / "pib-app" / "src"),
                 "target": "/app/src",
                 "read_only": True,
             },
             {
                 "type": "bind",
-                "source": str(ROOT / "web" / "vite.config.ts"),
+                "source": str(ROOT / "pib-app" / "vite.config.ts"),
                 "target": "/app/vite.config.ts",
                 "read_only": True,
             },
@@ -630,9 +630,10 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
             "image": f"{project}-academic-edge:{sha}-{state['providers']}",
             "build": {
                 "context": str(ROOT),
-                "dockerfile": "infra/cloud/pib-dev/Dockerfile.academic",
+                "dockerfile": "infra/cloud/pib-dev/Dockerfile.frontend",
                 "args": {
-                    "ACADEMIC_ORIGIN": cloud["origin"],
+                    "PIB_FRONTEND_PROFILE": "academic",
+                    "PIB_EDGE_CONFIG": "Caddyfile.academic",
                     "SIMULATED": "1" if state["providers"] == "simulated" else "0",
                 },
             },

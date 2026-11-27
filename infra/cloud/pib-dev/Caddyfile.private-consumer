@@ -15,7 +15,7 @@ pib-dev.suyogjoshi.com {
         respond "Private empty installation: authentication unavailable" 503
     }
     handle {
-        root * /srv/consumer
+        root * /srv/pib-app
         try_files {path} /index.html
         file_server
     }

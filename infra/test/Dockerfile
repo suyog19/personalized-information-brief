@@ -9,7 +9,7 @@ RUN python -m pip install --no-deps --no-build-isolation . && useradd --uid 1000
 COPY migrations ./migrations
 COPY scripts ./scripts
 COPY tests ./tests
-COPY web ./web
+COPY pib-app/dist ./pib-app/dist
 COPY fingerprint.json ./fingerprint.json
 COPY compose.test.yaml ./compose.test.yaml
 USER 10001:10001

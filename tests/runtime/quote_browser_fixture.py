@@ -1,6 +1,6 @@
 """Scripted IAM + actual cookie bridge/ProductAPI/Dapr/Postgres over isolated TLS.
 
-Test only: no live IAM/provider calls. Build consumer/dist before starting.
+Test only: no live IAM/provider calls. Build pib-app/dist-browser before starting.
 """
 
 import asyncio
@@ -34,7 +34,7 @@ TOKEN = "sj_sess_ses_" + "c" * 32 + "." + "d" * 48
 # Existing research fixture authorization accepts runtime-test: owners. Identity
 # remains independent of the synthetic credential and its rotation/format.
 OWNER = "runtime-test:browser-recovery"
-DIST = Path(__file__).resolve().parents[2] / "consumer" / "dist"
+DIST = Path(__file__).resolve().parents[2] / "pib-app" / "dist-browser"
 
 
 class FixtureAuthentication:
@@ -84,7 +84,7 @@ def fixture_bridge(api, origin, dist=DIST, *, authority):
     if origin not in ORIGINS:
         raise ValueError("explicit isolated HTTPS PIB_BROWSER_FIXTURE_ORIGIN required")
     if not (dist / "index.html").is_file():
-        raise ValueError("Build consumer/dist before starting the recovery fixture")
+        raise ValueError("Build pib-app/dist-browser before starting the recovery fixture")
 
     async def surface(scope, receive, send):
         path = scope["path"]
@@ -156,7 +156,7 @@ async def main():
     if origin not in ORIGINS or mode not in SCENARIOS:
         raise ValueError("explicit isolated HTTPS origin and supported research scenario required")
     if not (DIST / "index.html").is_file():
-        raise ValueError("Build consumer/dist before starting the recovery fixture")
+        raise ValueError("Build pib-app/dist-browser before starting the recovery fixture")
     app, research, program = application(os.environ["PIB_TEST_POSTGRES_DSN"], mode)
     await install(app, program)
     authority = FixtureIAM()

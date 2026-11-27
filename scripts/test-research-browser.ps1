@@ -49,7 +49,7 @@ try {
         Start-Sleep -Seconds 1
     }
     if (-not $ready) { throw 'Unpaid browser boundary did not become ready. Inspect fixture container logs.' }
-    Push-Location (Join-Path $root 'web')
+    Push-Location (Join-Path $root 'pib-app')
     try {
         $priorErrorAction = $ErrorActionPreference
         try {

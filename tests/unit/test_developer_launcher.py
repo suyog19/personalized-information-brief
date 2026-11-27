@@ -259,7 +259,7 @@ def test_cloud_overlay_uses_a_static_edge_and_isolated_demo_stores(installation)
         }
     ]
     assert edge["tmpfs"] == ["/config"]
-    assert edge["build"]["dockerfile"].endswith("/Dockerfile.academic")
+    assert edge["build"]["dockerfile"].endswith("/Dockerfile.frontend")
     assert runtime["environment"]["PIB_ACADEMIC_CLOUD_PROXY"] == "10.254.222.2"
     assert edge["networks"]["default"]["ipv4_address"] == "10.254.222.2"
     assert set(overlay["networks"]) == {"default"}

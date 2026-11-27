@@ -1,0 +1,12 @@
+**
+!package*.json
+!index.html
+!public/
+!public/favicon.png
+!tsconfig.json
+!vite.config.ts
+!src/
+!src/**
+src/test/
+src/**/*.test.ts
+src/**/*.test.tsx

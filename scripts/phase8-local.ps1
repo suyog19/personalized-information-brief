@@ -20,7 +20,7 @@ try {
             if (-not $ApprovalRef -or $ApprovedUsd -le 0 -or $ApprovedCalls -le 0) {
                 throw 'Fresh explicit approval and both ceilings are required; prior phase approvals do not apply.'
             }
-            & npm --prefix web run build
+            & npm --prefix pib-app run build
             if ($LASTEXITCODE -ne 0) { throw 'Web build failed.' }
             $previousDsn = $env:PIB_TEST_POSTGRES_DSN
             try {

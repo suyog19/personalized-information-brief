@@ -1,9 +1,9 @@
 // Fixed synthetic page only: no application, credentials or network request.
 // Playwright retains its native host-dependency validation; never bypass it.
 const assert = require('node:assert/strict')
-const { chromium } = require('../web/node_modules/playwright')
-const installed = require('../web/node_modules/playwright/package.json').version
-const locked = require('../web/package-lock.json').packages['node_modules/playwright'].version
+const { chromium } = require('../pib-app/node_modules/playwright')
+const installed = require('../pib-app/node_modules/playwright/package.json').version
+const locked = require('../pib-app/package-lock.json').packages['node_modules/playwright'].version
 
 async function main() {
   assert.equal(installed, locked, 'Playwright must match the committed npm lock')

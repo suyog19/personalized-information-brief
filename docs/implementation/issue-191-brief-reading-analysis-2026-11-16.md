@@ -106,10 +106,10 @@ gaps or establish a complete historical privacy audit. Capture repair stays defe
    owner/access, expiry and current rights before projecting content, assessment,
    cutoff and public source metadata. [Product API](../../src/pib/api/product_api.py)
    exposes owned list/detail/source GET routes; it does not generate another summary.
-6. [ResearchResult](../../web/src/ResearchResult.tsx) places `BriefInbox` before
+6. [ResearchResult](https://github.com/suyog19/personalized-information-brief/blob/8b88e9f9d788c40f333d8a61fc2f61b7af9716bb/web/src/ResearchResult.tsx) places `BriefInbox` before
    Research controls and collapses the published Research result. The enclosing
-   [App](../../web/src/App.tsx) still places consent, the Saved heading/request details
-   and Monitoring earlier. [BriefInbox](../../web/src/BriefInbox.tsx) resolves summary
+   [App](https://github.com/suyog19/personalized-information-brief/blob/8b88e9f9d788c40f333d8a61fc2f61b7af9716bb/web/src/App.tsx) still places consent, the Saved heading/request details
+   and Monitoring earlier. [BriefInbox](https://github.com/suyog19/personalized-information-brief/blob/8b88e9f9d788c40f333d8a61fc2f61b7af9716bb/web/src/BriefInbox.tsx) resolves summary
    finding references to observation/source links and renders the stored text.
 
 Legacy behavior matters: without the reader pin the qualification-rendering path
@@ -166,7 +166,7 @@ cutoff → sources**. Summary placement before findings is correct, but it has n
 heading or distinct styling. Latest-title selection repeats the article title.
 The meaningful PARTIAL/INCONCLUSIVE labels already avoid claiming completion.
 
-The [web stylesheet](../../web/src/style.css) provides a 620px reading column,
+The [web stylesheet](https://github.com/suyog19/personalized-information-brief/blob/8b88e9f9d788c40f333d8a61fc2f61b7af9716bb/web/src/style.css) provides a 620px reading column,
 1.6 line height, wrapping for prose/source lists, a small-screen shell adjustment
 and visible focus outlines. Article title/subheadings use h3/h4 beneath the inbox h2.
 Long titles and source names can wrap; summary/finding citations are repeated source
@@ -176,9 +176,9 @@ Optional empty explanation is already omitted. Large limitation lists remain ful
 expanded; the Python specialist has 14 and all 14 briefs have empty explanations.
 The latter is a content observation, not a request to force filler sections.
 
-The [Consumer renderer](../../consumer/src/Briefs.tsx) has a dedicated brief route,
+The [Consumer renderer](https://github.com/suyog19/personalized-information-brief/blob/8b88e9f9d788c40f333d8a61fc2f61b7af9716bb/consumer/src/Briefs.tsx) has a dedicated brief route,
 back link, h1 title, h2 sections, title focus and a different
-[stylesheet](../../consumer/src/style.css). It also puts an unlabeled summary first;
+[stylesheet](https://github.com/suyog19/personalized-information-brief/blob/8b88e9f9d788c40f333d8a61fc2f61b7af9716bb/consumer/src/style.css). It also puts an unlabeled summary first;
 the historical 360px fixture visibly shows that order. It always renders the Key
 findings heading, even with no findings, whereas web omits an empty findings section.
 Consumer detail revalidates on focus/visibility and at most 15-second intervals

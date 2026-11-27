@@ -1,12 +1,12 @@
 ﻿# Replace PIB DEV with Academic Demo
 
-The approved direction is to retire the Platform application and serve the
-classic and new Academic Demo UIs at <https://pib-dev.suyogjoshi.com/> and
-<https://pib-dev.suyogjoshi.com/demo/>. Phase A prepares and reviews the
-replacement. Execute the runbook after merge and explicit deployment approval.
+The approved direction is to retire the Platform application on the existing pib-dev host and serve
+the unified Academic Demo at <https://pib-dev.suyogjoshi.com/>. Earlier `/demo/` bookmarks redirect into
+the same application. Phase A prepares and reviews the replacement. Execute the runbook after merge
+and explicit deployment approval.
 
-The new Compose project has one Caddy edge on 443. Caddy serves both static
-builds and proxies the same-origin product API and email-only sign-in to one
+The new Compose project has one Caddy edge on 443. Caddy serves one static
+build and proxies the same-origin product API and email-only sign-in to one
 Academic Demo runtime on its own bridge. The only public Docker publication is
 443. The application uses fresh PostgreSQL, Dapr scheduler, installation
 identity, source witness, encrypted provider credentials and financial state.
@@ -237,8 +237,8 @@ environment. Recovery focuses on the Academic Demo installation.
 
 ## 3. Accept the public demo
 
-- Check valid TLS and both URLs, fixed paths and assets. Verify email-only
-  sign-in with one disposable identity in both UIs. Check reload, sign-out
+- Check valid TLS, the root and compatibility redirect, fixed paths and assets. Verify email-only
+  sign-in with one disposable identity. Check reload, sign-out
   and denial for a foreign origin, anonymous Admin and internal routes.
 - From the approved throwaway Workbench account, obtain its new user ID from
   `/me` and save that ID in the protected operator environment as

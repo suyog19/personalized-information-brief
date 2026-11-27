@@ -28,7 +28,7 @@ git status --short
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e '.[dev,openai,runtime,iam,evaluation]'
-Push-Location web
+Push-Location pib-app
 npm ci
 Pop-Location
 python scripts/verify.py fast
@@ -149,9 +149,9 @@ defaults and launches/restarts its own loopback process on port 18148:
 
 ```powershell
 # Set PIB_TEST_POSTGRES_DSN to your already provisioned isolated TEST database.
-Push-Location web
+Push-Location pib-app
 npm run build
-npx playwright test browser-tests/provider-admin.spec.ts --workers=1
+npm run test:browser -- --project=platform provider-admin.spec.ts
 Pop-Location
 ```
 

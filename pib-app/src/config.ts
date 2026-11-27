@@ -1,0 +1,5 @@
+export const browserSession = import.meta.env.VITE_PIB_BROWSER_SESSION === '1'
+export const localAuth = import.meta.env.VITE_PIB_LOCAL_AUTH === '1'
+export const cloudDemo = import.meta.env.VITE_PIB_ACADEMIC_CLOUD === '1'
+export const academicDemo = cloudDemo || import.meta.env.VITE_PIB_ACADEMIC_DEMO === '1'
+export const simulatedProviders = import.meta.env.VITE_PIB_SIMULATED === '1'

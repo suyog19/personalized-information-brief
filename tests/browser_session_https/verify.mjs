@@ -1,5 +1,5 @@
-import { chromium, expect } from '../../consumer/node_modules/@playwright/test/index.mjs'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { chromium, expect } from '../../pib-app/node_modules/@playwright/test/index.mjs'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -11,7 +11,7 @@ let context
 async function check(name, action) { try { await action() } catch(error) { console.log('FAIL', name, await context.pages()[0]?.locator('body').innerText()); console.log('COOKIE FLAGS', (await context.cookies()).map(({value,...rest})=>rest)); throw error }; results.push(name); console.log('PASS', name) }
 async function launch() { const result=await chromium.launchPersistentContext(profile, { headless: true, ignoreHTTPSErrors: true, ...(process.env.PIB_TEST_CHROMIUM ? {executablePath:process.env.PIB_TEST_CHROMIUM} : {}) }); result.on('page',page=>page.on('pageerror',e=>console.log('PAGE ERROR',e.message))); for(const page of result.pages()) page.on('pageerror',e=>console.log('PAGE ERROR',e.message)); return result }
 async function login(page) {
-  await page.goto(base + '/'); await page.getByRole('button', {name:'Sign in', exact:true}).click()
+  await page.goto(base + '/')
   await page.getByLabel('Email', {exact:true}).fill('synthetic@example.test')
   await page.getByRole('button', {name:'Send code', exact:true}).click()
   await page.getByLabel('Email code', {exact:true}).fill('123456')
@@ -49,5 +49,7 @@ try {
     await login(page); await context.request.get(base+'/__control/logout-fail'); await page.getByRole('button',{name:'Sign out',exact:true}).click(); await expect(page.getByRole('button',{name:'Retry sign-out',exact:true})).toBeVisible(); expect((await context.cookies()).some(c=>c.name==='__Host-pib_session')).toBe(true)
     await page.reload(); await expect(page.getByRole('button',{name:'Retry sign-out',exact:true})).toBeVisible(); await context.request.get(base+'/__control/logout-recover'); await page.getByRole('button',{name:'Retry sign-out',exact:true}).click(); await expect(page.getByRole('button',{name:'Retry sign-out',exact:true})).toHaveCount(0); expect((await context.cookies()).some(c=>c.name==='__Host-pib_session')).toBe(false)
   })
-  await writeFile(new URL('./results.json',import.meta.url),JSON.stringify({passed:results.length,checks:results,boundary:'Real local HTTPS and Chromium persistent profile; synthetic authority/product fixture, self-signed certificate accepted in test context. Not DEV acceptance.'},null,2)+'\n')
+  const evidence = new URL('../../pib-app/test-results/', import.meta.url)
+  await mkdir(evidence, { recursive: true })
+  await writeFile(new URL('browser-session-https.json', evidence),JSON.stringify({passed:results.length,checks:results,boundary:'Real local HTTPS and Chromium persistent profile; synthetic authority/product fixture, self-signed certificate accepted in test context. Not DEV acceptance.'},null,2)+'\n')
 } finally { if(context) await context.close(); await rm(profile,{recursive:true,force:true}) }

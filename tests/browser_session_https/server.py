@@ -19,7 +19,7 @@ from cryptography.x509.oid import NameOID
 from pib.api.browser_session import BrowserSession
 
 ROOT = Path(__file__).resolve().parents[2]
-DIST = ROOT / "consumer" / "dist"
+DIST = ROOT / "pib-app" / "dist-browser"
 ORIGIN = "https://localhost:18443"
 TOKEN = "sj_sess_ses_" + "a" * 32 + "." + "b" * 48
 USER = {"emailId": "synthetic@example.test", "status": "ACTIVE", "roles": ["USER"]}
