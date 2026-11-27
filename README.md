@@ -2,11 +2,17 @@
 
 New Academic Demo intent and research runs use the OpenAI model saved in Administration when it fits the current tariff. Each admitted run retains its model. [Demo setup guide](docs/development/teammate-demo-setup.md)
 
+**Incremental communication candidate.** Qualified Attention can retain necessary context for a meaningful update and publish a reviewed acknowledgment when the accepted request asks to hear about a confirmed no-change or inconclusive comparison. The result appears as a separate entry in Published briefs. [Contract and examples](docs/contracts/incremental-brief-communication-v0.1.md)
+
+HTML research inspection keeps adjacent calendar fields separate so a release date and a support month are screened as distinct values. [HTML inspection contract](docs/contracts/research-sufficiency-v0.1.md#html-acquisition-selection-v02-optional-admission)
+
 **Local Academic Demo review reports:** In classic Admin capability settings, enable **Continue after review rejection** to show the checkpoints and final release decision on new demo runs. The standalone Brief tab can also show an eligible Fidelity-rejected draft. [Demo setup guide](docs/development/teammate-demo-setup.md)
 
 The PIB application supports first-time personalization consent, independent learning and knowledge-use settings, knowledge management, and saved intent edits. [Academic Demo UI guide](pib-app/README.md#personalization-knowledge-and-intent-edits)
 
 **Academic Demo 15-minute monitoring candidate:** New localhost demo schedules support 15-minute intervals and can start automatically once the monitoring plan is accepted. [Cadence and recovery](docs/contracts/recurring-fulfilment-v0.1.md#academic-demo-15-minute-cadence)
+
+New demo monitoring assessments require a schedule for a feasible result. Rejected OpenAI responses with verified usage and a matching tariff can be accounted for while the assessment remains failed. [Response contract and accounting](docs/contracts/recurring-fulfilment-v0.1.md#academic-demo-monitoring-response)
 
 **Academic Demo manual Research fix candidate:** Source-selected starts in both UIs use the latest manual run as their predecessor. A monitoring assessment or scheduled investigation can no longer cause a false start conflict. [Product API contract](docs/contracts/product-api-v0.1.md#academic-demo-source-selection)
 

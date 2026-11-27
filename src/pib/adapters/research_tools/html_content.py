@@ -6,6 +6,7 @@ after substantive content. No topic, URL or semantic relevance classification.
 
 import re
 from dataclasses import dataclass, field
+from datetime import date
 from html.parser import HTMLParser
 from itertools import chain
 
@@ -58,6 +59,18 @@ BLOCK = {
 }
 HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 INVISIBLE = {"script", "style", "noscript", "template"}
+INLINE_CALENDAR_FIELDS = {"span", "time"}
+
+
+def _is_calendar_field(text: str) -> bool:
+    value = text.strip()
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}(?:-[0-9]{2})?", value):
+        return False
+    try:
+        date.fromisoformat(value if len(value) == 10 else value + "-01")
+    except ValueError:
+        return False
+    return True
 
 
 @dataclass(slots=True)
@@ -87,6 +100,7 @@ class _Frame:
     heading: int | None = None
     anchor: int | None = None
     own_region: int | None = None
+    start_token: int = 0
 
 
 class ContentText(HTMLParser):
@@ -102,6 +116,7 @@ class ContentText(HTMLParser):
         self.anchors: list[_Locator] = []
         self.title: list[str] = []
         self.characters = self.link_characters = self.link_count = 0
+        self.previous_calendar_field: tuple[_Frame, int] | None = None
 
     def _counts(self) -> tuple[int, int, int]:
         return self.characters, self.link_characters, self.link_count
@@ -124,6 +139,7 @@ class ContentText(HTMLParser):
             parent.title or tag == "title",
             parent.heading,
             parent.anchor,
+            start_token=len(self.tokens),
         )
         kind = (
             "nav"
@@ -168,6 +184,8 @@ class ContentText(HTMLParser):
         self.open_tags[frame.tag].pop()
         if not frame.ignored and frame.tag in BLOCK:
             self._emit("\n", frame.region)
+        if frame.tag in INLINE_CALENDAR_FIELDS and not frame.verbatim and not frame.title:
+            self._preserve_calendar_field_boundary(frame.start_token)
         if frame.own_region is not None:
             region = self.regions[frame.own_region]
             region.counts = (
@@ -175,6 +193,20 @@ class ContentText(HTMLParser):
                 self.link_characters - region.start[1],
                 self.link_count - region.start[2],
             )
+
+    def _preserve_calendar_field_boundary(self, start: int) -> None:
+        # A complete calendar value in a standalone inline element is a field.
+        # Keep the separator between sibling fields, as for table cells, without
+        # separating digit groups within a value or moving extracted coordinates.
+        if len(self.tokens) != start + 1 or not _is_calendar_field(self.tokens[start][0]):
+            return
+        parent = self.stack[-1]
+        previous = self.previous_calendar_field
+        if previous is not None and previous[0] is parent and previous[1] + 2 == start:
+            separator, region = self.tokens[start - 1]
+            if separator == " ":
+                self.tokens[start - 1] = ("\t", region)
+        self.previous_calendar_field = (parent, start)
 
     def handle_endtag(self, tag: str) -> None:
         positions = self.open_tags.get(tag)

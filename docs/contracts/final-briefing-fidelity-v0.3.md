@@ -2,6 +2,8 @@
 
 # Final briefing fidelity v0.3
 
+The separately pinned qualified Attention profile uses Fidelity v0.18 for incremental updates and requested acknowledgments. Its checks cover comparative evidence, historical context and lossless qualification partitions in the existing final-brief gate. [Incremental communication v0.1](incremental-brief-communication-v0.1.md)
+
 **17 October 2026 implementation note:** the Cluster 5 research-author v0.6
 missing-information correction leaves this fidelity contract and its prompt unchanged.
 Declared comparative gaps continue through the existing outcome/assessment/review

@@ -10,6 +10,8 @@ For local review demos, the [teammate guide](../development/teammate-demo-setup.
 
 **Research inspection diagnostics (#243).** For a new configured Research run, `research.inspection.declined` identifies the prior denied attempt, its scope, and whether the proposed request matched exactly. Run `python -m pytest -q tests/unit/test_research_inspection_denials.py` for unpaid scripted tests. [Contract and Dapr verification](../contracts/research-sufficiency-v0.1.md#inspection-denial-guard-v01)
 
+To verify HTML extraction and the payment-card false-positive regression locally, run `python -m pytest -q tests/unit/test_html_content_selection.py`. The tests use an in-memory HTTPS fixture.
+
 **Academic demonstrations:** teammates can use a fresh local clone and `python dev.py up --demo` without Platform IAM/AWS setup. Supply your own provider key through the existing Admin UI. This owner-approved localhost exception does not change the normal Platform onboarding below. [Demo quickstart](../development/developer-quickstart.md#academic-demo-mode) · [design and limits](../architecture/academic-demo-mode-v0.1.md).
 
 **12 November 2026: local qualified-gap candidate.** Defaults stay v0.2. Future owner-approved test programmes can select `dev-recovery-admission-v0.2` through the existing `dev_recovery` block to pin gap-recovery v0.3 and locator judgment v0.1, with all existing remedy/acquisition/sequence dependencies. Never mutate an admitted programme. [Contract and verification](../contracts/qualified-gap-recovery-v0.3.md). This grants no DEV configuration change or dispatch authority.
@@ -418,6 +420,8 @@ The tests check new admission and legacy replay routing, provider schema project
 and rejection of unauthorized actions. The isolated PostgreSQL regression in
 `tests/integration/test_attention_commitment_replay.py` verifies that reconsidered
 commitments remain open until publication. [Schema versions and provider acceptance status](../contracts/attention-obligation-semantics-v0.1.md#model-facing-commitment-authority-19-november-2026).
+
+With qualified Attention and Brief Composition enabled, use **Published briefs** to inspect a follow-up acknowledgment beside the earlier substantive brief. The accepted intent determines whether PIB should acknowledge a comparison or may stay silent. The saved run shows any failure or withholding. [Incremental communication and test scope](../contracts/incremental-brief-communication-v0.1.md)
 
 **Relationship-aware continuity admission (16 October):** new admissions retrieve
 relevant retained relationships and Event history under normal IAM/rights even when optional

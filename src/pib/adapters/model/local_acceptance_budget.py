@@ -622,7 +622,12 @@ class LocalAcceptanceBudget:
                 response = await self.provider.generate(request, output_type)
             except BaseException as error:
                 call["status"] = "AMBIGUOUS_OR_FAILED"
-                if isinstance(error, PortError) and error.error.model_execution is not None:
+                settled_cost: float | None = None
+                if (
+                    isinstance(error, PortError)
+                    and error.error.model_execution is not None
+                    and error.error.model_execution.operation_ref == request.operation_ref
+                ):
                     # Preserve known fees/usage independently of the held amount.
                     # This neither settles a failed call nor releases its reserve;
                     # omit the raw operation ref to keep this ledger content-free.
@@ -674,17 +679,17 @@ class LocalAcceptanceBudget:
                 if os.environ.get("PIB_ACADEMIC_DEMO") == "1":
                     ev = call.get("execution_evidence", {})
                     if (
-                        ev.get("input_tokens") is not None
+                        ev.get("phase") == "AFTER_RESPONSE"
+                        and ev.get("input_tokens") is not None
                         and ev.get("output_tokens") is not None
                         and isinstance(ev.get("cost_usd"), (int, float))
                     ):
-                        # In Academic Demo Mode, if a response arrived with known token usage
-                        # (e.g. local_schema_validation after response), settle the actual known
-                        # cost so the demo ledger does not brick future runs.
+                        # Settle the evidenced usage even though the operation failed.
                         call["status"] = "COMPLETED"
                         call["input_tokens"] = ev["input_tokens"]
                         call["output_tokens"] = ev["output_tokens"]
-                        call["charged_usd"] = ev["cost_usd"]
+                        settled_cost = ev["cost_usd"]
+                        call["charged_usd"] = settled_cost
                     elif (
                         call.get("diagnostics", {}).get("financial_exposure") == "UNCONFIRMED"
                         and ev.get("input_tokens") is None
@@ -695,9 +700,9 @@ class LocalAcceptanceBudget:
                 await trace(
                     "LOCAL_LEDGER_OUTCOME",
                     accounting_source="LOCAL_LEDGER",
-                    financial_outcome="UNRESOLVED",
-                    settled_accounting_usd=None,
-                    held_reservation_ceiling_usd=reservation,
+                    financial_outcome="UNRESOLVED" if settled_cost is None else "SETTLED",
+                    settled_accounting_usd=settled_cost,
+                    held_reservation_ceiling_usd=reservation if settled_cost is None else 0.0,
                     operation_hash=call["operation_hash"],
                 )
                 raise

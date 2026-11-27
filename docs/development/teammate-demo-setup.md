@@ -225,6 +225,12 @@ Add the same `--directory` for a non-default installation. `--no-open` suppresse
 browser opening for setup, start and update. Browser failure does not stop a healthy
 application. Sign in again after a browser refresh or backend restart.
 
+New monitoring assessments need an executable schedule to report feasibility.
+If a response fails local validation, the assessment fails and the demo can still
+account for the call when verified usage and tariff are available. Previously retained
+accounting holds require separate operator reconciliation.
+[Monitoring response contract](../contracts/recurring-fulfilment-v0.1.md#academic-demo-monitoring-response)
+
 `start` runs the retained revision and settings. Images rebuild when the recorded
 source revision differs from the last successfully started build. `stop` removes
 only this installation's containers/network and keeps all stores. `status` reports

@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import Field
 
 from pib.core.brief_qualifications import QualificationCoverage, QualificationPartitionCoverage
-from pib.core.research import ResearchOutcome
+from pib.core.research import ResearchAssessment, ResearchOutcome, StopReason
 from pib.core.types import Contract, Reference
 
 
@@ -15,6 +15,19 @@ class FindingCoverage(Contract):
     finding_ref: Reference
     action: Literal["SEND", "DEFER", "SUPPRESS", "RESEARCH", "BLOCK"]
     group_ref: Reference | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
+class HistoricalQualificationPart(Contract):
+    qualification_ref: Reference
+    # Zero-based position in the already reviewed lossless partition.
+    part_index: int = Field(ge=0, lt=8)
+
+
+class IncrementalCommunication(Contract):
+    baseline_brief_ref: Reference
+    kind: Literal["UPDATE", "NO_MEANINGFUL_CHANGE", "INCONCLUSIVE"]
+    observation_refs: tuple[Reference, ...] = Field(max_length=40)
+    omitted_historical_parts: tuple[HistoricalQualificationPart, ...] = Field(max_length=120)
 
 
 class BriefSelection(Contract):
@@ -31,6 +44,9 @@ class BriefSelection(Contract):
     context_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     outcome_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     communicate: bool
+    incremental: IncrementalCommunication | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     coverage: tuple[FindingCoverage, ...] = Field(max_length=30)
     protected_finding_refs: tuple[Reference, ...] = Field(max_length=30)
     meaning_fingerprint: str | None = Field(
@@ -99,3 +115,34 @@ def validate_selection(outcome: ResearchOutcome, selection: BriefSelection) -> N
         raise ValueError("selection omits protected finding")
     if not selection.communicate and selection.selected_refs:
         raise ValueError("selection contradicts communication disposition")
+    incremental = selection.incremental
+    if incremental is not None:
+        if (
+            not selection.communicate
+            or selection.version != "brief-selection-v0.3"
+            or selection.qualification_catalog_version is None
+        ):
+            raise ValueError("incremental communication requires qualified SEND authority")
+        if len(set(incremental.observation_refs)) != len(incremental.observation_refs) or len(
+            {
+                (part.qualification_ref, part.part_index)
+                for part in incremental.omitted_historical_parts
+            }
+        ) != len(incremental.omitted_historical_parts):
+            raise ValueError("duplicate incremental evidence or qualification references")
+        if incremental.kind == "UPDATE" and not selection.selected_refs:
+            raise ValueError("an incremental update requires a selected finding")
+        if (
+            incremental.kind == "INCONCLUSIVE"
+            and outcome.assessment == ResearchAssessment.SUFFICIENT
+        ):
+            raise ValueError("an inconclusive acknowledgment requires a qualified investigation")
+        if incremental.kind == "NO_MEANINGFUL_CHANGE" and (
+            outcome.assessment == ResearchAssessment.INCONCLUSIVE
+            or outcome.stop_reason != StopReason.EVIDENCE_SUFFICIENT
+            or outcome.unmet_requirements
+            or not incremental.observation_refs
+            or selection.selected_refs - set(selection.protected_finding_refs)
+            or any(c.action not in {"SEND", "SUPPRESS"} for c in selection.coverage)
+        ):
+            raise ValueError("no-change communication requires a completed comparison")

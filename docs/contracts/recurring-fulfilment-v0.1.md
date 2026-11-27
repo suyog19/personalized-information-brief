@@ -53,6 +53,40 @@ current IAM/rights/programme checks still determine whether execution is admitte
 Its version is attributed independently in Runtime versions and assessment events,
 so an old assessment cannot silently acquire the corrected capability description.
 
+### Academic Demo monitoring response
+
+New demo assessment launches pin the prompt and provider response schema
+`fulfilment-response-v0.3-demo`. The root object contains a `proposal` field with
+two schema alternatives. `FEASIBLE` requires a demo recurrence. `BLOCKED` and
+`UNSUPPORTED` allow a null recurrence and retain the explanation. Missing or
+ambiguous essential schedule details warrant `BLOCKED`. Explicit requirements
+outside available capabilities warrant `UNSUPPORTED`. The ability to run an
+initial investigation cannot establish recurring monitoring feasibility.
+
+Local validation still checks recurrence coherence and application admission
+checks the accepted intent and its provenance. The planner unwraps the response
+into the existing proposal. Retained launches without the new version pin use
+their original response schema and prompt.
+
+The retained 28 November response combined `FEASIBLE` with `recurrence: null`.
+That combination fit the original provider schema and failed local validation.
+The new schema rejects it. A `BLOCKED` proposal with a null recurrence can explain
+missing cadence without implying an executable schedule.
+
+When OpenAI returns a completed response that fails local schema validation, the
+adapter can attach a content-free accounting receipt. It uses the bound
+undiscounted token tariff when the returned model and standard service tier
+match the dispatch, cache writes were disabled with no reported writes, and
+both token counts are available. The Academic Demo ledger settles priced usage
+under its existing policy and keeps the operation failure. In the absence of verifiable usage or
+pricing for a rejected response, the conservative hold still applies. Earlier
+holds remain subject to separate reconciliation.
+
+Offline tests cover the contradictory response, coherent and blocked proposals,
+legacy launches, and subsequent dispatch with verified and unverified usage.
+Live model quality and provider acceptance of the revised schema require a
+separately approved evaluation.
+
 ## Records and lifecycle
 
 `fulfilment_schedules` stores application control metadata: immutable version

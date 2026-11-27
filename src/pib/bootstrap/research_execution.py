@@ -96,6 +96,9 @@ from pib.core.evidence_gap_recovery import (
 from pib.core.final_brief import (
     COMPOSER_VERSION,
     FIDELITY_VERSION,
+    INCREMENTAL_FIDELITY,
+    INCREMENTAL_WRITING_PROMPT,
+    INCREMENTAL_WRITING_VERSION,
     QUOTED_FIDELITY,
     QUOTED_WRITING_PROMPT,
     READER_COMPOSITION_VERSIONS,
@@ -105,6 +108,7 @@ from pib.core.final_brief import (
     selected_writing_profile,
 )
 from pib.core.fulfilment import (
+    DEMO_FULFILMENT_RESPONSE_VERSION,
     DEMO_FULFILMENT_VERSION,
     FULFILMENT_CAPABILITY_VERSION,
     FULFILMENT_VERSION,
@@ -3391,10 +3395,18 @@ class ResearchExecution:
             if not current_capabilities.enable_recurring_monitoring:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RECURRING_MONITORING_DISABLED")
             planning_version = launch.start.input.get("fulfilment_version", FULFILMENT_VERSION)
+            response_version = launch.start.input.get("fulfilment_response_version")
             if planning_version != FULFILMENT_VERSION and (
                 planning_version != DEMO_FULFILMENT_VERSION or not self.demo_cadence
             ):
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FULFILMENT_VERSION_UNAVAILABLE")
+            if response_version is not None and (
+                planning_version != DEMO_FULFILMENT_VERSION
+                or response_version != DEMO_FULFILMENT_RESPONSE_VERSION
+            ):
+                raise fail(
+                    ErrorCategory.VERSION_INCOMPATIBLE, "FULFILMENT_RESPONSE_VERSION_UNAVAILABLE"
+                )
             capabilities = fulfilment_capabilities(
                 brief_composition=current_capabilities.enable_brief_composition,
                 source_inspection=bool(source_scopes)
@@ -3433,6 +3445,7 @@ class ResearchExecution:
                 ),
                 action_ref + ":fulfilment",
                 version=str(planning_version),
+                response_version=str(response_version) if response_version is not None else None,
                 max_output_tokens=record.limits.max_output_tokens,
                 specialization=specialization,
             )
@@ -3449,6 +3462,7 @@ class ResearchExecution:
                     occurred_at=utc_now(),
                     data={
                         "version": planning_version,
+                        **({"response_version": response_version} if response_version else {}),
                         "capability_catalogue_version": capabilities.version,
                         "proposal": fulfilment_proposal.model_dump(mode="json"),
                     },
@@ -5184,6 +5198,14 @@ class ResearchExecution:
                 raise ValueError("approved attention capability unavailable")
             deadline = await self.attention.repository.deadline(principal, run_ref)
             assert brief_input is not None
+            incremental_communication = (
+                not semantic_meaning
+                and optional_versions.get("brief-selected-writing") == INCREMENTAL_WRITING_VERSION
+            )
+            if incremental_communication:
+                brief_input = brief_input.model_copy(
+                    update={"reviewed_investigation_summary": completion.review.summary}
+                )
             need = AttentionNeed(
                 tracking_ref=launch.admission.tracking_ref,
                 edit_token=launch.admission.expected_edit_token,
@@ -5275,6 +5297,7 @@ class ResearchExecution:
                     qualification_partitions=not semantic_meaning
                     and optional_versions.get("attention-qualifications")
                     in {"v0.6", "v0.7", "v0.8", "v0.9"},
+                    incremental_communication=incremental_communication,
                     qualification_mechanical_coverage=not semantic_meaning
                     and optional_versions.get("attention-qualifications") == "v0.9",
                     qualification_source_scopes=not semantic_meaning
@@ -5349,6 +5372,9 @@ class ResearchExecution:
                 and optional_versions.get("brief-rendering") == "v0.2",
                 admitted=optional_versions.get("brief-selected-writing"),
             )
+            incremental_profile = (
+                selected_profile == "brief-selected-writing:" + INCREMENTAL_WRITING_VERSION
+            )
             # Event bodies participate in durable replay fingerprints. Retained
             # admissions must keep their original event shape as well as prompts.
             snapshot = launch.start.input.get("research_capabilities")
@@ -5359,7 +5385,8 @@ class ResearchExecution:
                     or ("brief-reader-composition:" + reader_pin if reader_pin else "legacy")
                 }
                 if isinstance(pinned, dict)
-                and pinned.get("brief-selected-writing") in ("v0.1", "v0.2")
+                and pinned.get("brief-selected-writing")
+                in ("v0.1", "v0.2", INCREMENTAL_WRITING_VERSION)
                 else {}
             )
             composition_started_ref = action_ref + ":composition-started"
@@ -5392,7 +5419,9 @@ class ResearchExecution:
                         "historical_approval_ref": launch.program.brief_composition_approval_ref,
                         "composer_version": "brief-composer-v0.1",
                         **writing_attribution,
-                        "prompt_version": QUOTED_WRITING_PROMPT
+                        "prompt_version": INCREMENTAL_WRITING_PROMPT
+                        if incremental_profile
+                        else QUOTED_WRITING_PROMPT
                         if selected_profile == "brief-selected-writing:v0.2"
                         else SELECTED_WRITING_PROMPT
                         if selected_profile is not None
@@ -5423,7 +5452,9 @@ class ResearchExecution:
                         else "brief-composition-v0.2"
                         if proposal.world_knowledge is not None
                         else "brief-composition-v0.1",
-                        "fidelity_version": QUOTED_FIDELITY
+                        "fidelity_version": INCREMENTAL_FIDELITY
+                        if incremental_profile
+                        else QUOTED_FIDELITY
                         if selected_profile == "brief-selected-writing:v0.2"
                         else reader_versions[1]
                         if reader_versions is not None

@@ -17,7 +17,7 @@ from pib.application.services.briefs import BriefApplicationService
 from pib.application.world import WorldKnowledge
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.final_brief import FinalBriefContent
-from pib.core.fulfilment import DEMO_FULFILMENT_VERSION
+from pib.core.fulfilment import DEMO_FULFILMENT_RESPONSE_VERSION, DEMO_FULFILMENT_VERSION
 from pib.core.research import CanonicalIntentLink
 from pib.core.snapshots import ResearchSourceBinding
 from pib.core.types import VersionEnvelope
@@ -772,7 +772,14 @@ class ResearchApplicationService:
                     else {}
                 ),
                 **({"execution_key": execution_key, "purpose": purpose} if execution_key else {}),
-                **({"fulfilment_version": fulfilment_version} if fulfilment_version else {}),
+                **(
+                    {
+                        "fulfilment_version": fulfilment_version,
+                        "fulfilment_response_version": DEMO_FULFILMENT_RESPONSE_VERSION,
+                    }
+                    if fulfilment_version
+                    else {}
+                ),
                 **({"rerun_of": rerun_of} if rerun_of is not None else {}),
                 **(
                     {"resume_from": resume_from, "resume_checkpoint": resume_checkpoint}
