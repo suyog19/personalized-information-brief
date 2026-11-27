@@ -134,7 +134,9 @@ def test_schema_diagnostics_preserve_usage_without_values_or_unexpected_field_na
     assert adapter.last_response_metadata["usage"]["input_tokens"] == 2
 
 
-@pytest.mark.parametrize("receipt_condition", ["verified", "missing_usage", "different_tier"])
+@pytest.mark.parametrize(
+    "receipt_condition", ["verified", "missing_usage", "different_tier", "unexpected_cache_write"]
+)
 def test_demo_schema_rejection_settles_only_with_verified_usage(
     monkeypatch, tmp_path, receipt_condition
 ):
@@ -143,6 +145,10 @@ def test_demo_schema_rejection_settles_only_with_verified_usage(
     invalid["service_tier"] = "priority" if receipt_condition == "different_tier" else "default"
     if receipt_condition == "missing_usage":
         invalid["usage"] = None
+    elif receipt_condition == "unexpected_cache_write":
+        invalid["usage"]["input_tokens_details"]["cache_write_tokens"] = 1
+    elif receipt_condition == "verified":
+        invalid["usage"]["input_tokens_details"]["cache_write_tokens"] = 0
     responses = iter((invalid, response_body()))
     adapter, calls = make_adapter(
         monkeypatch,

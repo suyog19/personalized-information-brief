@@ -76,9 +76,9 @@ missing cadence without implying an executable schedule.
 When OpenAI returns a completed response that fails local schema validation, the
 adapter can attach a content-free accounting receipt. It uses the bound
 undiscounted token tariff when the returned model and standard service tier
-match the dispatch, cache writes were disabled, and both token counts are
-available. The Academic Demo ledger settles priced usage under its existing
-policy and keeps the operation failure. In the absence of verifiable usage or
+match the dispatch, cache writes were disabled with no reported writes, and
+both token counts are available. The Academic Demo ledger settles priced usage
+under its existing policy and keeps the operation failure. In the absence of verifiable usage or
 pricing for a rejected response, the conservative hold still applies. Earlier
 holds remain subject to separate reconciliation.
 

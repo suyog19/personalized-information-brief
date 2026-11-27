@@ -248,12 +248,12 @@ class OpenAIModelAdapter:
             for item in response.output
         ):
             raise fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "provider_refusal")
+        input_details = getattr(response.usage, "input_tokens_details", None)
+        cache_write_tokens = getattr(input_details, "cache_write_tokens", None)
         usage = ModelUsage(
             input_tokens=response.usage.input_tokens if response.usage else None,
             output_tokens=response.usage.output_tokens if response.usage else None,
-            cache_read_input_tokens=getattr(
-                getattr(response.usage, "input_tokens_details", None), "cached_tokens", None
-            ),
+            cache_read_input_tokens=getattr(input_details, "cached_tokens", None),
             reasoning_tokens=getattr(
                 getattr(response.usage, "output_tokens_details", None), "reasoning_tokens", None
             ),
@@ -267,6 +267,11 @@ class OpenAIModelAdapter:
                 self._standard_pricing
                 and self._disable_cache_writes
                 and response.service_tier == "default"
+                and (
+                    cache_write_tokens is None
+                    or type(cache_write_tokens) is int
+                    and cache_write_tokens == 0
+                )
                 and binding is not None
                 and binding.provider == "openai"
                 and binding.model == self._model == response.model
