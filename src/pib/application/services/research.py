@@ -43,6 +43,10 @@ from pib.persistence.research_execution import (
 from pib.runtime.models import StartRequest
 from pib.runtime.policy import fingerprint
 
+# Owner-only diagnostic release of retained source excerpts for offline evaluation.
+# Display rights stay unchanged elsewhere: docs/development/workbench-evaluation-excerpts.md
+EVALUATION_EXCERPTS_VERSION = "workbench-evaluation-excerpts-v0.1"
+
 
 def research_start_fingerprint(
     principal: Principal,
@@ -472,7 +476,12 @@ class ResearchApplicationService:
         )
 
     async def current(
-        self, principal: Principal, identity: str, *, diagnostics: bool = False
+        self,
+        principal: Principal,
+        identity: str,
+        *,
+        diagnostics: bool = False,
+        evaluation_excerpts: bool = False,
     ) -> dict[str, Any]:
         await self._owned(principal, identity)
         if not await self._allowed(principal, "pii.context.read", identity):
@@ -480,7 +489,13 @@ class ResearchApplicationService:
         launch = await self.sessions.latest(principal, identity)
         available = await self.available(principal, identity)
         view = (
-            await self.read(principal, identity, launch.admission.run_ref, diagnostics=diagnostics)
+            await self.read(
+                principal,
+                identity,
+                launch.admission.run_ref,
+                diagnostics=diagnostics,
+                evaluation_excerpts=evaluation_excerpts,
+            )
             if launch
             else None
         )
@@ -807,8 +822,19 @@ class ResearchApplicationService:
         return await self.read(principal, identity, run_ref)
 
     async def read(
-        self, principal: Principal, identity: str, run_ref: str, *, diagnostics: bool = False
+        self,
+        principal: Principal,
+        identity: str,
+        run_ref: str,
+        *,
+        diagnostics: bool = False,
+        evaluation_excerpts: bool = False,
     ) -> dict[str, Any]:
+        """Owner read. `evaluation_excerpts` needs `diagnostics` and restores only the
+        retained observation excerpts after the passage-safe projection; every other
+        field, and every non-diagnostic read, keeps the source-passage release policy."""
+        if evaluation_excerpts and not diagnostics:
+            raise ProductError("NOT_FOUND")
         record = await self._owned(principal, identity)
         if not await self._allowed(principal, "pii.context.read", identity):
             raise ProductError("NOT_FOUND")
@@ -1237,6 +1263,7 @@ class ResearchApplicationService:
             citations = [
                 {k: v for k, v in item.items() if k != "excerpt"} for item in view["observations"]
             ]
+            retained = [item.get("excerpt") for item in view["observations"]]
             view = passage_safe_projection(
                 view,
                 restricted_passages(sources, permits.values()),
@@ -1244,6 +1271,19 @@ class ResearchApplicationService:
             )
             for item, citation in zip(view["observations"], citations, strict=True):
                 item.update(citation)
+            if evaluation_excerpts:
+                # Only the retained excerpt leaf is restored; other redactions stand.
+                released = 0
+                for item, excerpt in zip(view["observations"], retained, strict=True):
+                    if excerpt is not None and item.get("excerpt") != excerpt:
+                        item["excerpt"] = excerpt
+                        released += 1
+                view["evaluation_excerpts"] = {
+                    "version": EVALUATION_EXCERPTS_VERSION,
+                    "released_restricted_excerpts": released,
+                    "notice": "Owner diagnostic copy for evaluation only; display rights "
+                    "are unchanged and this text must not be republished.",
+                }
         if withheld_draft is not None:
             view["withheld_draft"] = withheld_draft
         return view

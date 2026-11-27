@@ -230,6 +230,9 @@ def product_api(
             else frozenset(),
             research=research,
             monitoring=monitoring,
+            # Explicit DEV-only opt-in; dev.py passes it only for the localhost demo.
+            evaluation_excerpts=os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") == "DEV"
+            and os.environ.get("PIB_RESEARCH_WORKBENCH_EVALUATION_EXCERPTS") == "1",
         ),
         research,
         monitoring,
