@@ -55,6 +55,9 @@ SELECTED_WRITING_PROMPT: Final = "brief-composition-v0.16"
 QUOTED_WRITING_PROMPT: Final = "brief-composition-v0.17"
 QUOTED_FIDELITY: Final = "brief-fidelity-v0.17"
 QUOTED_RENDERING_SCHEMA: Final = "brief-rendering-response-v0.2"
+INCREMENTAL_WRITING_VERSION: Final = "v0.3"
+INCREMENTAL_WRITING_PROMPT: Final = "brief-composition-v0.18"
+INCREMENTAL_FIDELITY: Final = "brief-fidelity-v0.18"
 
 
 def selected_writing_profile(
@@ -66,7 +69,7 @@ def selected_writing_profile(
     their own instructions. Missing durable pins never inherit current defaults.
     """
     if (
-        admitted in {SELECTED_WRITING_VERSION, "v0.2"}
+        admitted in {SELECTED_WRITING_VERSION, "v0.2", INCREMENTAL_WRITING_VERSION}
         and qualified_rendering
         and selection is not None
         and selection.version in {"brief-selection-v0.2", "brief-selection-v0.3"}
@@ -95,6 +98,9 @@ def fingerprint(value: object) -> str:
 
 
 class BriefInput(Contract):
+    reviewed_investigation_summary: BriefText | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     delivery_instructions: tuple[DeliveryInstruction, ...] = Field(
         default=(), exclude_if=lambda v: not v, max_length=20
     )
@@ -183,7 +189,9 @@ def rendering_package(
     if input.intent != input.outcome.intent:
         raise ValueError("rendering package intent differs from outcome")
     validate_selection(input.outcome, selection)
-    if not selection.communicate or (not selection.selected_refs and input.outcome.findings):
+    if not selection.communicate or (
+        not selection.selected_refs and input.outcome.findings and selection.incremental is None
+    ):
         raise ValueError("rendering package requires selected communication")
     if selection.qualification_coverage is None:
         raise ValueError("rendering package requires reviewed qualification coverage")
@@ -244,6 +252,8 @@ def rendering_package(
             context["communication_scope"] = (
                 "reviewed-selected-findings-with-approved-qualifications-v0.1"
             )
+            if selection.incremental is not None:
+                context["incremental_outcome"] = selection.incremental.kind
             if version == "brief-rendering-package-v0.5":
                 context["quotation_candidates"] = [
                     {
@@ -370,6 +380,7 @@ class BriefFidelityReview(FidelityResponse):
         "brief-fidelity-v0.15",
         "brief-fidelity-v0.16",
         "brief-fidelity-v0.17",
+        "brief-fidelity-v0.18",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     reviewed_at: AwareDatetime
@@ -429,6 +440,7 @@ class BriefComposition(Contract):
         "brief-composition-v0.15",
         "brief-composition-v0.16",
         "brief-composition-v0.17",
+        "brief-composition-v0.18",
     ] = COMPOSER_PROMPT
     schema_version: Literal[
         "final-brief-content-v0.1",
@@ -457,6 +469,7 @@ class BriefComposition(Contract):
         "brief-fidelity-v0.15",
         "brief-fidelity-v0.16",
         "brief-fidelity-v0.17",
+        "brief-fidelity-v0.18",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     attempts: tuple[CompositionAttempt, ...] = Field(min_length=1, max_length=2)
@@ -470,6 +483,7 @@ def composition_input(
     *,
     publication_sources: tuple[PublicationSource, ...] | None = None,
     include_delivery_instructions: bool = False,
+    include_investigation_summary: bool = False,
 ) -> BriefInput:
     disposition = validate_publication_review(
         intent, completion.proposal, observations, completion.review
@@ -477,6 +491,9 @@ def composition_input(
     if disposition == "WITHHELD" or disposition != completion.disposition:
         raise ValueError("research is not publication eligible")
     return BriefInput(
+        reviewed_investigation_summary=completion.review.summary
+        if include_investigation_summary
+        else None,
         delivery_instructions=(
             completion.review.delivery_instructions if include_delivery_instructions else ()
         ),
@@ -597,16 +614,22 @@ def validate_selected_content(
         raise ValueError("selection does not permit communication")
     # This is a separate versioned coverage path. The legacy validator remains
     # unchanged and still requires all findings of its entire evaluated input.
-    selected = BriefInput.model_validate(
-        {
-            **input.model_dump(),
-            "outcome": {
-                **input.outcome.model_dump(),
-                "findings": tuple(
-                    f for f in input.outcome.findings if f.finding_ref in selection.selected_refs
-                ),
-            },
-        }
+    selected = (
+        input
+        if selection.incremental is not None
+        else BriefInput.model_validate(
+            {
+                **input.model_dump(),
+                "outcome": {
+                    **input.outcome.model_dump(),
+                    "findings": tuple(
+                        f
+                        for f in input.outcome.findings
+                        if f.finding_ref in selection.selected_refs
+                    ),
+                },
+            }
+        )
     )
     if selection.version == "brief-selection-v0.4":
         # New semantic path: reviewers establish preserved meaning, not exact strings.
@@ -615,7 +638,12 @@ def validate_selected_content(
         return
     if selection.version in {"brief-selection-v0.2", "brief-selection-v0.3"}:
         qualifications = required_qualifications(input, selection)
-        _validate_content(selected, content, qualifications)
+        _validate_content(
+            selected,
+            content,
+            qualifications,
+            selected_refs=selection.selected_refs if selection.incremental is not None else None,
+        )
         kept = qualifications[0] | qualifications[1]
         deferred = {q.text for q in catalog(input)} - kept
         if selection.qualification_coverage is not None:
@@ -624,6 +652,7 @@ def validate_selected_content(
                     input,
                     selection.qualification_coverage,
                     selection.selected_refs,
+                    omitted_historical_parts=historical_omissions(selection),
                 )
                 - kept
             )
@@ -715,9 +744,20 @@ def validate_fidelity_references(
         known.update(brief_basis_refs(input, qualifications=True))
         if selection is not None and selection.version == "brief-selection-v0.4":
             known.add(selection.decision_ref)
+    if selection is not None and selection.incremental is not None:
+        known.update((selection.incremental.baseline_brief_ref, input.research_review_ref))
     for objection in response.objections:
         if not objection.context_refs or not set(objection.context_refs).issubset(known):
             raise ValueError("fidelity objection lacks known input citations")
+
+
+def historical_omissions(selection: BriefSelection) -> frozenset[tuple[str, int]]:
+    return frozenset(
+        (part.qualification_ref, part.part_index)
+        for part in (
+            selection.incremental.omitted_historical_parts if selection.incremental else ()
+        )
+    )
 
 
 def required_qualifications(
@@ -725,6 +765,12 @@ def required_qualifications(
 ) -> tuple[set[str], set[str], set[str]]:
     if selection and selection.version in {"brief-selection-v0.2", "brief-selection-v0.3"}:
         validate_selection(input.outcome, selection)
+        if selection.incremental is not None:
+            inspected = {o.observation_ref for o in input.observations if o.excerpt}
+            if not set(selection.incremental.observation_refs) <= inspected:
+                raise ValueError("incremental communication cites uninspected evidence")
+            if not input.reviewed_investigation_summary:
+                raise ValueError("incremental communication lacks independent research review")
         if selection.qualification_fingerprint != catalog_fingerprint(
             input, version=selection.qualification_catalog_version or "qualification-catalog-v0.2"
         ):
@@ -735,6 +781,7 @@ def required_qualifications(
             selection.qualification_coverage,
             selection.selected_refs,
             catalog_version=selection.qualification_catalog_version or "qualification-catalog-v0.2",
+            omitted_historical_parts=historical_omissions(selection),
         )
     uncertainty = {item.uncertainty for item in input.outcome.findings if item.uncertainty}
     limitations = set(input.outcome.limitations) | set(input.review_caveats)
@@ -773,12 +820,18 @@ def _validate_content(
     input: BriefInput,
     content: FinalBriefContent,
     qualifications: tuple[set[str], set[str], set[str]],
+    *,
+    selected_refs: set[str] | None = None,
 ) -> None:
     input = BriefInput.model_validate_json(input.model_dump_json())
     content = FinalBriefContent.model_validate_json(content.model_dump_json())
     if input.intent != input.outcome.intent:
         raise ValueError("composition intent differs from outcome")
-    refs = {item.finding_ref for item in input.outcome.findings}
+    refs = (
+        {item.finding_ref for item in input.outcome.findings}
+        if selected_refs is None
+        else selected_refs
+    )
     if {item.finding_ref for item in content.findings} != refs:
         raise ValueError("brief omits or invents findings")
     # Reuse passage and citation closure without relaxing the original research gate.
@@ -802,7 +855,7 @@ def _validate_content(
     for block in (content.summary, *content.explanation):
         if not set(block.finding_refs).issubset(refs) or (refs and not block.finding_refs):
             raise ValueError("narrative lacks approved finding references")
-    # Empty refs only for an inconclusive outcome; semantic review verifies no facts invented.
+    # When no findings are selected, independent review checks the outcome statement.
     uncertainty, limitations, unmet = qualifications
     if not uncertainty.issubset(content.uncertainties):
         raise ValueError("brief omits finding uncertainty")
@@ -852,6 +905,11 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
     else:
         if last.qualification_renderings:
             raise ValueError("selected rendering requires its existing reviewed coverage contract")
+        if (
+            composition.selection.incremental
+            and composition.prompt_version != INCREMENTAL_WRITING_PROMPT
+        ):
+            raise ValueError("incremental selection requires incremental fidelity")
         validate_selected_content(input, last.content, composition.selection)
     review = last.fidelity
     if (
@@ -930,10 +988,15 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
         "brief-composition-v0.11",
         SELECTED_WRITING_PROMPT,
         QUOTED_WRITING_PROMPT,
+        INCREMENTAL_WRITING_PROMPT,
     }:
         active_prompt = composition.prompt_version
         active_fidelity = (
-            QUOTED_FIDELITY if active_prompt == QUOTED_WRITING_PROMPT else "brief-fidelity-v0.13"
+            QUOTED_FIDELITY
+            if active_prompt == QUOTED_WRITING_PROMPT
+            else INCREMENTAL_FIDELITY
+            if active_prompt == INCREMENTAL_WRITING_PROMPT
+            else "brief-fidelity-v0.13"
         )
     if composition.selection is None and composition.prompt_version == "brief-composition-v0.12":
         active_prompt = "brief-composition-v0.12"
@@ -954,6 +1017,7 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
             "brief-composition-v0.9",
             "brief-composition-v0.11",
             SELECTED_WRITING_PROMPT,
+            INCREMENTAL_WRITING_PROMPT,
         }
         else "selected-brief-content-v0.3"
         if partitioned

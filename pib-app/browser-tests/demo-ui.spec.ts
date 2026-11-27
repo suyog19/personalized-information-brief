@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { TRK, mockApi, runView } from './mock-api'
+import { TRK, brief, mockApi, runView } from './mock-api'
 
 const SHOTS = process.env.DEMO_UI_SHOTS === '1'
 // Let the 200ms tab fade finish so captures show settled colours.
@@ -70,6 +70,38 @@ test.describe('truthful states and interaction', () => {
     await page.getByRole('tab', { name: 'Run analysis' }).click()
     await expect(page.locator('button.stage', { hasText: 'Publication' })).toContainText('Withheld')
     await expect(page.locator('button.stage', { hasText: 'Attention' })).toContainText('Not reached')
+  })
+
+  test('the latest acknowledgment and earlier findings are distinct published briefs', async ({ page }) => {
+    await mockApi(page)
+    const briefsPath = `/api/v1/tracking/${TRK}/briefs`
+    const acknowledgment = {
+      ...brief,
+      brief_id: 'brf_' + '3'.repeat(32),
+      title: 'No significant change',
+      published_at: '2026-01-03T00:00:00Z',
+      assessment: 'SUFFICIENT',
+      content: {
+        title: 'No significant change',
+        summary: { text: 'The evidence reviewed showed no significant change.', finding_refs: [] },
+        explanation: [], findings: [], uncertainties: [], limitations: [], unresolved_requirements: [],
+      },
+      sources: [],
+    }
+    await page.route(url => url.pathname === briefsPath, route => route.fulfill({
+      json: { briefs: [acknowledgment, brief], next_cursor: null },
+    }))
+    await page.route(url => url.pathname === `${briefsPath}/${acknowledgment.brief_id}`,
+      route => route.fulfill({ json: acknowledgment }))
+    await signIn(page, tab('brief'))
+    const published = page.getByLabel('Published brief')
+    await expect(published).toContainText(acknowledgment.content.summary.text)
+    await expect(published.getByRole('region', { name: 'What we found' })).toHaveCount(0)
+    await page.getByText('Published briefs (2)').click()
+    await page.getByRole('button', { name: 'Synthetic brief' }).click()
+    await expect(published).toContainText('Synthetic finding one')
+    await page.getByRole('button', { name: 'No significant change' }).click()
+    await expect(published).toContainText(acknowledgment.content.summary.text)
   })
 
   test('withheld demo run shows the review report without publishing a brief', async ({ page }) => {

@@ -22,6 +22,7 @@ from pib.core.attention import (
     AttentionReviewV03,
     AttentionReviewV04,
     CommitmentResolution,
+    IncrementalAttentionProposal,
     attention_basis_refs,
     attention_refs,
     candidate_ref,
@@ -78,6 +79,10 @@ class AttentionReconsiderationProposalV04(AttentionProposalV04):
     commitments: tuple[CommitmentReconsideration, ...] = Field(max_length=20)
 
 
+class IncrementalReconsiderationProposal(IncrementalAttentionProposal):
+    commitments: tuple[CommitmentReconsideration, ...] = Field(max_length=20)
+
+
 # Only the provider output contract narrows. The existing decision reader parses
 # the validated proposal under its original receipt version.
 RECONSIDERATION_PROPOSALS: dict[type[AttentionProposal], type[AttentionProposal]] = {
@@ -85,6 +90,7 @@ RECONSIDERATION_PROPOSALS: dict[type[AttentionProposal], type[AttentionProposal]
     AttentionProposalV02: AttentionReconsiderationProposalV02,
     AttentionProposalV03: AttentionReconsiderationProposalV03,
     AttentionProposalV04: AttentionReconsiderationProposalV04,
+    IncrementalAttentionProposal: IncrementalReconsiderationProposal,
 }
 
 HISTORY_GUIDANCE = """
@@ -248,6 +254,49 @@ Do not use source location, convenience or personal preference to narrow scope.
 Check whether SEND is feasible with all retained qualifications and binding
 communication prohibitions; otherwise reject or withhold rather than leak deferred
 facts through required caveats. Unknown applicability remains protected.
+"""
+
+INCREMENTAL_ATTENTION_GUIDANCE = """
+Use incremental=null for initial communication and requests without a follow-up
+communication policy. For a follow-up requiring incremental delivery, identify the
+relevant earlier substantive publication from the receipts and interpret the exact
+canonical conditions. Receipts prove delivery only; infer neither their unstated
+content nor a change from a receipt, a repeated finding or an empty SEND set.
+Use UPDATE for supported material new findings, corrections or changed understanding.
+For a required acknowledgment, use SEND with NO_MEANINGFUL_CHANGE only when the
+independently reviewed investigation supports a sufficient, bounded comparison of
+the material questions and stopped with EVIDENCE_SUFFICIENT. Cite the current
+inspected observations supporting that comparison and the prior publication.
+Same-source reinspection, a search miss or a
+lack of detected change under limited coverage is insufficient. Use INCONCLUSIVE
+when the available comparison cannot resolve whether change occurred, preserving
+its material evidence gaps. Either acknowledgment can SEND with zero findings; do
+not select filler. Keep explicitly required information and any necessary supporting
+context. If silence is permitted and appropriate, use SILENT with incremental=null.
+
+For incremental delivery, apply suppression throughout the message, including qualifications.
+Reporting that a study was rechecked, or was outside this investigation's scope, is
+different from restating the study result. Retain such provenance when it materially
+limits the comparison. Preserve the minimum previous information necessary to explain
+a changed estimate, a correction, incomparable evidence or an essential caveat.
+Partition mixed qualifications into exact independently meaningful parts, then scope
+each part to the findings it actually qualifies. When an unnecessary historical-only
+clause has no linked current finding, a mixed qualification with no structural scope
+floor can use omitted_historical_parts to identify its zero-based part_index. Use
+GLOBAL or UNKNOWN scope for that part with a rationale identifying the unnecessary
+historical repetition. Preserve the qualifying remainder; never omit a required
+fact, negate a caveat, or use this operation for genuinely unknown applicability.
+"""
+
+INCREMENTAL_ATTENTION_REVIEW = """
+Independently check the comparative decision, baseline receipt and inspected evidence
+against the canonical obligation and reviewed investigation summary. Reject a claim
+of no meaningful change with unresolved material comparison, inadequate coverage or
+only a suppressed result. For every omitted historical part, verify in the original
+partition and full research that it is solely redundant and its removal leaves all
+required information, uncertainty, attribution and material limits intact. Reject a
+retained clause that unnecessarily restates suppressed information. Allow necessary
+historical context and faithful accounts of reinspection or its absence.
 """
 
 MEANING_PROPOSAL_GUIDANCE = """
@@ -469,6 +518,7 @@ async def assess_attention(
     qualifications: bool = False,
     qualification_shared_scope: bool = False,
     qualification_partitions: bool = False,
+    incremental_communication: bool = False,
     qualification_mechanical_coverage: bool = False,
     semantic_meaning: bool = False,
     requirement_semantics: bool = False,
@@ -510,8 +560,12 @@ async def assess_attention(
     ):
         raise ValueError("semantic meaning replaces fragment qualification authority")
     payload = semantic_attention_input(context, qualifications=qualifications or semantic_meaning)
+    if incremental_communication and not qualification_partitions:
+        raise ValueError("incremental communication requires qualification partitions")
     proposal_type = (
-        AttentionProposalV04
+        IncrementalAttentionProposal
+        if incremental_communication
+        else AttentionProposalV04
         if semantic_meaning
         else AttentionProposalV03
         if qualification_partitions
@@ -571,9 +625,12 @@ async def assess_attention(
         )
         + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else "")
         + (REFERENCE_OWNERSHIP_GUIDANCE if reference_ownership else "")
-        + (HISTORY_GUIDANCE if context.historical_context else ""),
+        + (HISTORY_GUIDANCE if context.historical_context else "")
+        + (INCREMENTAL_ATTENTION_GUIDANCE if incremental_communication else ""),
         input_json=json.dumps(payload),
-        prompt_version="attention-proposal-v0.14"
+        prompt_version="attention-proposal-v0.15"
+        if incremental_communication
+        else "attention-proposal-v0.14"
         if context.historical_context
         else "attention-proposal-v0.13"
         if reference_ownership
@@ -594,7 +651,9 @@ async def assess_attention(
         else "attention-proposal-v0.4"
         if qualifications
         else ATTENTION_PROMPT_VERSION,
-        output_schema_version="attention-v0.4"
+        output_schema_version="attention-incremental-v0.1"
+        if incremental_communication
+        else "attention-v0.4"
         if semantic_meaning
         else "attention-v0.3"
         if qualification_partitions
@@ -664,9 +723,16 @@ async def assess_attention(
         )
         + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else "")
         + (REFERENCE_OWNERSHIP_GUIDANCE if reference_ownership else "")
-        + (HISTORY_GUIDANCE if context.historical_context else ""),
+        + (HISTORY_GUIDANCE if context.historical_context else "")
+        + (
+            INCREMENTAL_ATTENTION_GUIDANCE + INCREMENTAL_ATTENTION_REVIEW
+            if incremental_communication
+            else ""
+        ),
         input_json=json.dumps(review_input),
-        prompt_version="attention-review-v0.13"
+        prompt_version="attention-review-v0.14"
+        if incremental_communication
+        else "attention-review-v0.13"
         if context.historical_context
         else "attention-review-v0.12"
         if reference_ownership

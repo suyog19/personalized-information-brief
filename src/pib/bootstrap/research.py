@@ -84,6 +84,7 @@ from pib.core.brief_quotation import (
     QUOTATION_POLICY,
 )
 from pib.core.errors import ErrorCategory, PortError
+from pib.core.final_brief import INCREMENTAL_WRITING_VERSION
 from pib.core.snapshots import SNAPSHOT_HOST
 from pib.core.types import Contract, VersionEnvelope
 from pib.identity.models import Principal
@@ -322,7 +323,9 @@ def load_research_configuration(path: Path) -> ResearchConfiguration:
 
 
 def configured_research_capabilities(configuration: ResearchConfiguration) -> dict[str, JsonValue]:
-    snapshot = research_capability_snapshot(inspection_denial_guard=True)
+    snapshot = research_capability_snapshot(
+        inspection_denial_guard=True, selected_writing_version=INCREMENTAL_WRITING_VERSION
+    )
     if configuration.quotation_policy is not None:
         if not local_quotation_scope():
             raise ValueError("quotation exception requires the localhost Academic Demo")

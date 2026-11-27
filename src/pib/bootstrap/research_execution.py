@@ -96,6 +96,9 @@ from pib.core.evidence_gap_recovery import (
 from pib.core.final_brief import (
     COMPOSER_VERSION,
     FIDELITY_VERSION,
+    INCREMENTAL_FIDELITY,
+    INCREMENTAL_WRITING_PROMPT,
+    INCREMENTAL_WRITING_VERSION,
     QUOTED_FIDELITY,
     QUOTED_WRITING_PROMPT,
     READER_COMPOSITION_VERSIONS,
@@ -5184,6 +5187,14 @@ class ResearchExecution:
                 raise ValueError("approved attention capability unavailable")
             deadline = await self.attention.repository.deadline(principal, run_ref)
             assert brief_input is not None
+            incremental_communication = (
+                not semantic_meaning
+                and optional_versions.get("brief-selected-writing") == INCREMENTAL_WRITING_VERSION
+            )
+            if incremental_communication:
+                brief_input = brief_input.model_copy(
+                    update={"reviewed_investigation_summary": completion.review.summary}
+                )
             need = AttentionNeed(
                 tracking_ref=launch.admission.tracking_ref,
                 edit_token=launch.admission.expected_edit_token,
@@ -5275,6 +5286,7 @@ class ResearchExecution:
                     qualification_partitions=not semantic_meaning
                     and optional_versions.get("attention-qualifications")
                     in {"v0.6", "v0.7", "v0.8", "v0.9"},
+                    incremental_communication=incremental_communication,
                     qualification_mechanical_coverage=not semantic_meaning
                     and optional_versions.get("attention-qualifications") == "v0.9",
                     qualification_source_scopes=not semantic_meaning
@@ -5349,6 +5361,9 @@ class ResearchExecution:
                 and optional_versions.get("brief-rendering") == "v0.2",
                 admitted=optional_versions.get("brief-selected-writing"),
             )
+            incremental_profile = (
+                selected_profile == "brief-selected-writing:" + INCREMENTAL_WRITING_VERSION
+            )
             # Event bodies participate in durable replay fingerprints. Retained
             # admissions must keep their original event shape as well as prompts.
             snapshot = launch.start.input.get("research_capabilities")
@@ -5359,7 +5374,8 @@ class ResearchExecution:
                     or ("brief-reader-composition:" + reader_pin if reader_pin else "legacy")
                 }
                 if isinstance(pinned, dict)
-                and pinned.get("brief-selected-writing") in ("v0.1", "v0.2")
+                and pinned.get("brief-selected-writing")
+                in ("v0.1", "v0.2", INCREMENTAL_WRITING_VERSION)
                 else {}
             )
             composition_started_ref = action_ref + ":composition-started"
@@ -5392,7 +5408,9 @@ class ResearchExecution:
                         "historical_approval_ref": launch.program.brief_composition_approval_ref,
                         "composer_version": "brief-composer-v0.1",
                         **writing_attribution,
-                        "prompt_version": QUOTED_WRITING_PROMPT
+                        "prompt_version": INCREMENTAL_WRITING_PROMPT
+                        if incremental_profile
+                        else QUOTED_WRITING_PROMPT
                         if selected_profile == "brief-selected-writing:v0.2"
                         else SELECTED_WRITING_PROMPT
                         if selected_profile is not None
@@ -5423,7 +5441,9 @@ class ResearchExecution:
                         else "brief-composition-v0.2"
                         if proposal.world_knowledge is not None
                         else "brief-composition-v0.1",
-                        "fidelity_version": QUOTED_FIDELITY
+                        "fidelity_version": INCREMENTAL_FIDELITY
+                        if incremental_profile
+                        else QUOTED_FIDELITY
                         if selected_profile == "brief-selected-writing:v0.2"
                         else reader_versions[1]
                         if reader_versions is not None

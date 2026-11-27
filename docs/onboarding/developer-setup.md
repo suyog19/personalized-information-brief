@@ -419,6 +419,8 @@ and rejection of unauthorized actions. The isolated PostgreSQL regression in
 `tests/integration/test_attention_commitment_replay.py` verifies that reconsidered
 commitments remain open until publication. [Schema versions and provider acceptance status](../contracts/attention-obligation-semantics-v0.1.md#model-facing-commitment-authority-19-november-2026).
 
+With qualified Attention and Brief Composition enabled, use **Published briefs** to inspect a follow-up acknowledgment beside the earlier substantive brief. The accepted intent determines whether PIB should acknowledge a comparison or may stay silent. The saved run shows any failure or withholding. [Incremental communication and test scope](../contracts/incremental-brief-communication-v0.1.md)
+
 **Relationship-aware continuity admission (16 October):** new admissions retrieve
 relevant retained relationships and Event history under normal IAM/rights even when optional
 agent retrieval is skipped. A remains successful retained evidence; B-only readiness and

@@ -16,6 +16,9 @@ from pib.core.brief_quotation import (
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import (
+    INCREMENTAL_FIDELITY,
+    INCREMENTAL_WRITING_PROMPT,
+    INCREMENTAL_WRITING_VERSION,
     QUOTED_FIDELITY,
     QUOTED_RENDERING_SCHEMA,
     QUOTED_WRITING_PROMPT,
@@ -121,7 +124,9 @@ async def store_final_brief(
         admitted=admitted_versions.get("brief-selected-writing"),
     )
     expected_selected = (
-        QUOTED_WRITING_PROMPT
+        INCREMENTAL_WRITING_PROMPT
+        if selected_profile == "brief-selected-writing:" + INCREMENTAL_WRITING_VERSION
+        else QUOTED_WRITING_PROMPT
         if selected_profile == "brief-selected-writing:v0.2"
         else SELECTED_WRITING_PROMPT
         if selected_profile is not None
@@ -129,7 +134,8 @@ async def store_final_brief(
     )
     actual_selected = (
         composition.prompt_version
-        if composition.prompt_version in {SELECTED_WRITING_PROMPT, QUOTED_WRITING_PROMPT}
+        if composition.prompt_version
+        in {SELECTED_WRITING_PROMPT, QUOTED_WRITING_PROMPT, INCREMENTAL_WRITING_PROMPT}
         else None
     )
     if actual_selected != expected_selected:
@@ -145,6 +151,8 @@ async def store_final_brief(
         != (
             QUOTED_FIDELITY
             if expected_selected == QUOTED_WRITING_PROMPT
+            else INCREMENTAL_FIDELITY
+            if expected_selected == INCREMENTAL_WRITING_PROMPT
             else "brief-fidelity-v0.13"
         )
         or any(
@@ -213,6 +221,7 @@ async def store_final_brief(
         sources,
         publication_sources=metadata,
         include_delivery_instructions=expected_selected == QUOTED_WRITING_PROMPT,
+        include_investigation_summary=expected_selected == INCREMENTAL_WRITING_PROMPT,
     )
     if composition.input_fingerprint != composition_fingerprint(
         input,
@@ -324,6 +333,30 @@ async def store_final_brief(
             or "COMPOSITION_WITHHELD",
         )
         return
+    incremental = composition.selection.incremental if composition.selection is not None else None
+    if incremental is not None:
+        baseline = await (
+            await cx.execute(
+                "SELECT 1 FROM pii.final_briefs b "
+                "WHERE b.owner_scope=%s AND b.brief_ref=%s AND b.tracking_ref=%s "
+                "AND b.run_ref<>%s AND b.expires_at>clock_timestamp() "
+                "AND b.body->'intent'=%s "
+                "AND NOT EXISTS (SELECT 1 FROM pii.final_brief_revocations v "
+                "WHERE v.owner_scope=b.owner_scope AND v.brief_ref=b.brief_ref)",
+                (
+                    scope,
+                    incremental.baseline_brief_ref,
+                    row["tracking_ref"],
+                    run_ref,
+                    Jsonb(input.intent.model_dump(mode="json")),
+                ),
+            )
+        ).fetchone()
+        if baseline is None:
+            await _publication_outcome(
+                cx, scope, run_ref, brief_ref=None, reason="BASELINE_UNAVAILABLE"
+            )
+            return
     permits_rows = await (
         await cx.execute(
             "SELECT body FROM pii.research_source_permits WHERE owner_scope=%s AND run_ref=%s",
