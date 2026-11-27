@@ -301,15 +301,17 @@ function SavedRequest({ id, tab, runParam, briefParam, go, tracking: t, editErro
   const { api, capabilities, expire } = useAuth()
   const etag = t.etag
   const research = useLoad(signal => api.research(id, signal), [id, etag], v => v.run && active(v.run) ? 5000 : false)
+  const latest = research.data?.run ?? null
   const selectedRun = RUN_ID.test(runParam) ? runParam : ''
   // Events, the independent evaluation and composition receipts exist only in the Workbench view. When the
   // account may read it, use it for the latest run too (no run_id), so Run analysis shows the full record.
+  // Refresh the latest record as the run changes and when the owner opens Run analysis.
   const wantBench = !!etag && capabilities.workbench
   const bench = useLoad(wantBench ? async signal => {
     const w = await api.workbench(id, etag!, selectedRun || undefined, signal)
     if (w.tracking_id !== id || (selectedRun && w.research?.run_id !== selectedRun)) throw new ApiError(404)
     return { lookup: selectedRun, workbench: w }
-  } : null, [id, etag, selectedRun, wantBench])
+  } : null, [id, etag, selectedRun, wantBench, tab === 'analysis', selectedRun ? null : latest?.run_id, selectedRun ? null : latest?.status])
   const [briefId, setBriefId] = useState<string | null>(null)
   const [olderPages, setOlderPages] = useState<{ briefs: BriefHeader[]; next: string | null } | null>(null)
   const [loadingOlder, setLoadingOlder] = useState(false)
@@ -329,7 +331,6 @@ function SavedRequest({ id, tab, runParam, briefParam, go, tracking: t, editErro
   // Do not render the claim graph until the published brief is known; otherwise the claim set would change under the reader.
   const briefPending = briefsOn && !page.error && !brief.error && !(page.data && !chosen) && !brief.data
 
-  const latest = research.data?.run ?? null
   // Reduced owner view (detail=false) unless the Workbench record for this run was actually loaded.
   const currentBench = bench.data?.lookup === selectedRun ? bench.data?.workbench : null
   const shownRun = selectedRun || (wantBench && !bench.error) ? currentBench?.research ?? null : latest
