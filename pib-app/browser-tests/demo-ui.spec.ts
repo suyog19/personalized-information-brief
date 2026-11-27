@@ -246,7 +246,7 @@ test.describe('privacy and permissions', () => {
     await page.getByRole('button', { name: 'Sign out' }).click()
     await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible()
     await expect(page).toHaveTitle('PIB')
-    await expect(page.getByRole('link', { name: 'PIB', exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Personalized Information Brief', exact: true })).toBeVisible()
     await expect(page.getByRole('note')).toContainText('This sign-in grants administrator access.')
     await expect(page.getByText(/\bdemo\b/i)).toHaveCount(0)
     await expect(page.getByText('Synthetic summary')).toHaveCount(0)

@@ -64,6 +64,8 @@ evals/capstone-demo/issue-189-staging-v0.1/assets/**
 pib-app/**
 !pib-app/package*.json
 !pib-app/index.html
+!pib-app/public/
+!pib-app/public/favicon.png
 !pib-app/tsconfig.json
 !pib-app/vite.config.ts
 !pib-app/src/

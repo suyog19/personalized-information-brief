@@ -111,6 +111,7 @@ export function App() {
   const detail = /^\/(?:r|following)\/(trk_[a-f0-9]{32})(?:\/briefs\/(brf_[a-f0-9]{32})|\/research)?$/.exec(route.path)
   const linkedBrief = route.query.get('brief')
   const briefParam = detail?.[2] || (linkedBrief && /^brf_[a-f0-9]{32}$/.test(linkedBrief) ? linkedBrief : '')
+  const showLogin = !session && !browser.loading && !browser.blocked
   const hasUserRole = session?.user.roles.includes('USER') === true
   const libraryAnswer = /^\/documents\/answers\/(ans_[a-f0-9]{32})$/.exec(route.path)
   const libraryDocument = /^\/documents\/(doc_[a-f0-9]{32})$/.exec(route.path)
@@ -126,7 +127,7 @@ export function App() {
   return <div className="shell">
     {academicDemo && <div className="banner" role="note">Email ownership is unverified. This sign-in grants administrator access. Use throwaway data only.</div>}
     {localAuth && !academicDemo && <div className="banner" role="note">Local development only: simulated Admin/User identity.</div>}
-    <header className="topbar"><a className="brand" href={routeHref('/')} onClick={e => { e.preventDefault(); go('/') }}>PIB</a>
+    <header className="topbar"><a className="brand" href={routeHref('/')} onClick={e => { e.preventDefault(); go('/') }}>{showLogin ? 'Personalized Information Brief' : 'PIB'}</a>
       {session && <nav aria-label="Main">
         {hasUserRole && link('/', 'My requests')}
         {hasUserRole && caps?.library && link('/documents', 'My documents')}
@@ -138,8 +139,8 @@ export function App() {
     <main className="main" key={sessionRevision}>
       {browser.error && <ErrorBox message={browser.error} />}
       {browser.blocked ? <button onClick={() => void browser.logout()}>Retry sign-out</button>
-        : browser.loading ? <Loading what="your session" />
-        : !session && <Login onSession={install} notice={notice} verifyBrowser={browser.verify} />}
+        : browser.loading && <Loading what="your session" />}
+      {showLogin && <Login onSession={install} notice={notice} verifyBrowser={browser.verify} />}
       {session && !auth && <Loading what="your access" />}
       {auth && <AuthContext.Provider value={auth}>
         {(inAdmin || !hasUserRole) ? (Administration && caps?.admin ?

@@ -1,6 +1,8 @@
 **
 !package*.json
 !index.html
+!public/
+!public/favicon.png
 !tsconfig.json
 !vite.config.ts
 !src/
