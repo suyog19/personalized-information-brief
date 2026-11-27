@@ -35,10 +35,12 @@
 		respond 404
 	}
 
-	redir /demo / 308
-	handle /demo/* {
-		uri strip_prefix /demo
-		redir {uri} 308
+	@legacyDemo path /demo /demo/*
+	handle @legacyDemo {
+		route {
+			uri strip_prefix /demo
+			redir https://{$ACADEMIC_HOST}{uri} 308
+		}
 	}
 
 	handle {
