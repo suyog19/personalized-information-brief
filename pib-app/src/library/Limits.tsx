@@ -54,7 +54,7 @@ export function LibraryLimits({ onChanged }: { onChanged: () => void }) {
         <input id="lim-usd" type="number" min={0} step={0.01} value={dollars} onChange={e => setDollars(e.target.value)} />
         <p className="note">Used: {limit.used_calls} calls, {usd(limit.used_usd)}
           {limit.unknown_charges > 0 && ` · ${limit.unknown_charges} uncertain ${limit.unknown_charges === 1 ? 'charge' : 'charges'} counted at full reservation`}
-          {limit.shared_wallet && ` · shared demo allowance ${usd(limit.shared_wallet.used_or_held_usd)} of ${usd(limit.shared_wallet.max_usd)} used or held`}</p>
+          {limit.shared_wallet && ` · shared allowance ${usd(limit.shared_wallet.used_or_held_usd)} of ${usd(limit.shared_wallet.max_usd)} used or held`}</p>
         <button disabled={action.busy}>Save answer limit</button>
       </form>
       {watch && <form onSubmit={e => void saveWatch(e)} aria-label="Assumption Watch monthly limit">

@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { ApiError, createApi } from './api'
 import { Login } from './auth'
 import { useBrowserSession } from './browser-session'
-import { academicDemo, browserSession, cloudDemo, localAuth, simulatedProviders } from './config'
+import { academicDemo, browserSession, localAuth, simulatedProviders } from './config'
 import type { ProviderNavigationState } from './admin/ProviderAdmin'
 import type { Session } from './types'
 import { AuthContext, routeHref, useRoute } from './hooks'
@@ -124,9 +124,9 @@ export function App() {
   const tab = (['brief', 'analysis', 'sources', 'settings'] as const).find(t => t === route.query.get('tab')) ?? 'brief'
 
   return <div className="shell">
-    {academicDemo && <div className="banner" role="note">{cloudDemo ? 'Academic cloud demo' : 'Academic localhost demo'} — email ownership is not verified and demo users are administrators. Use throwaway data only.</div>}
+    {academicDemo && <div className="banner" role="note">Email ownership is unverified. This sign-in grants administrator access. Use throwaway data only.</div>}
     {localAuth && !academicDemo && <div className="banner" role="note">Local development only: simulated Admin/User identity.</div>}
-    <header className="topbar"><a className="brand" href={routeHref('/')} onClick={e => { e.preventDefault(); go('/') }}>{academicDemo ? 'PIB Academic Demo' : 'PIB'}</a>
+    <header className="topbar"><a className="brand" href={routeHref('/')} onClick={e => { e.preventDefault(); go('/') }}>PIB</a>
       {session && <nav aria-label="Main">
         {hasUserRole && link('/', 'My requests')}
         {hasUserRole && caps?.library && link('/documents', 'My documents')}

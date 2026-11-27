@@ -74,7 +74,7 @@ function ResearchActions({ id, etag, avail, onChanged }: { id: string; etag?: st
   return <div>
     {sel && <label style={{ margin: 0 }}>Research source <select aria-label="Research source" value={mode} disabled={busy} onChange={e => setMode(e.target.value as 'LIVE' | 'SNAPSHOT')} style={{ width: 'auto' }}>
       <option value="LIVE">Live Internet</option><option value="SNAPSHOT">Snapshot Library</option></select></label>}
-    {confirm ? <Callout tone="caution" role="alert"><p style={{ marginTop: 0 }}><strong>This starts a real research run.</strong> It calls your configured model provider and may incur charges on your own provider account, within the demo's approved budget. Retained results are not changed.</p>
+    {confirm ? <Callout tone="caution" role="alert"><p style={{ marginTop: 0 }}><strong>This starts a real research run.</strong> It calls your configured model provider and may incur charges on your own provider account, within the approved budget. Retained results are not changed.</p>
       <button disabled={busy || !etag} onClick={() => void go(confirm)}>{busy ? 'Starting…' : 'Yes, start research'}</button>{' '}<button className="quiet" disabled={busy} onClick={() => setConfirm(null)}>Not now</button></Callout> :
       <div className="toolbar">
         <button className="outline" disabled={busy || !etag} onClick={() => setConfirm(kind)}>{kind === 'rerun' ? 'Research again' : 'Research now'}</button>

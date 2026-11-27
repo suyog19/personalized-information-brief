@@ -9,7 +9,7 @@ const groups = [
   ]],
   ['Research & Briefing', [
     ['enable_brief_composition', 'Enable final brief composition', 'Allow new eligible research executions to compose a final brief within existing funding and independent review controls.'],
-    ['continue_after_review_rejection', 'Continue after review rejection', 'Use permitted corrections and show a review report for new demo runs. Publication still requires the applicable checks.'],
+    ['continue_after_review_rejection', 'Continue after review rejection', 'Use permitted corrections and show a review report for new research runs. Publication still requires the applicable checks.'],
     ['enable_recurring_monitoring', 'Enable recurring monitoring', 'Allow new schedules and future occurrences of valid active schedules. User pauses and history are preserved.'],
   ]],
   ['Knowledge & Adaptation', [

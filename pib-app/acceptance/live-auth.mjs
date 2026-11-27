@@ -29,11 +29,11 @@ const tokenBefore = bearer
 const probe = async t => (await fetch(BASE + '/api/v1/tracking', { headers: { authorization: `Bearer ${t}` } })).status
 res.tokenWorksBeforeLogout = await probe(tokenBefore)
 // refresh: in-memory session is gone, protected content is not shown
-await page.reload(); res.afterRefreshShowsSignIn = await page.getByText('Academic demo sign in').isVisible(); res.afterRefreshNoSignOut = (await page.getByRole('button', { name: 'Sign out' }).count()) === 0
+await page.reload(); res.afterRefreshShowsSignIn = await page.getByRole('heading', { name: 'Sign in', exact: true }).isVisible(); res.afterRefreshNoSignOut = (await page.getByRole('button', { name: 'Sign out' }).count()) === 0
 await page.waitForTimeout(500); res.tokenAfterRefresh = await probe(tokenBefore)
 await page.getByLabel('Email').fill(EMAIL); await page.getByRole('button', { name: 'Sign in' }).click(); await page.getByRole('button', { name: 'Sign out' }).waitFor()
 const token2 = bearer; calls.length = 0
-await page.getByRole('button', { name: 'Sign out' }).click(); await page.getByText('Academic demo sign in').waitFor()
+await page.getByRole('button', { name: 'Sign out' }).click(); await page.getByRole('heading', { name: 'Sign in', exact: true }).waitFor()
 res.logoutCalls = calls.filter(c => c.includes('logout'))
 res.tokenRejectedAfterLogout = await probe(token2)
 res.storageAfterLogout = await page.evaluate(() => localStorage.length + sessionStorage.length)

@@ -56,8 +56,8 @@ export function Login({ onSession, notice, verifyBrowser }: Props) {
       const status = cause instanceof ApiError ? cause.status : undefined
       if (requested && (status === 401 || status === 403)) resetCode()
       setError(localAuth ? (cloudDemo
-        ? 'Sign-in is unavailable. Open the Academic Demo at its HTTPS address and try again.'
-        : 'Sign-in is unavailable. Check that the local demo is running on the expected loopback address.')
+        ? 'Sign-in is unavailable. Open PIB at its HTTPS address and try again.'
+        : 'Sign-in is unavailable. Check that PIB is running at the expected local address.')
         : status === 429 ? 'Please wait before requesting another code.'
         : 'Sign-in could not be completed. Check your account or code and try again.')
     } finally {
@@ -72,11 +72,8 @@ export function Login({ onSession, notice, verifyBrowser }: Props) {
   }
 
   return <section className="narrow">
-    <h1 tabIndex={-1}>{emailDemo ? 'Academic demo sign in' : localAuth ? 'Local development sign in'
-      : requested ? 'Check your email' : 'Sign in'}</h1>
-    {emailDemo ? <p>{cloudDemo ? 'Enter an email address. The Academic Demo does not verify email ownership.'
-      : 'Enter any email address. The local Academic Demo does not verify it, and the backend limits this sign-in to localhost.'}</p>
-      : !localAuth && <p>Use your authorized Platform DEV IAM account.</p>}
+    <h1 tabIndex={-1}>{requested ? 'Check your email' : 'Sign in'}</h1>
+    {!localAuth && <p>Use your authorized Platform DEV IAM account.</p>}
     {notice && <p role="status">{notice}</p>}
     {localAuth && !emailDemo ? <>
       <p>Select a simulated persona. No email or OTP is used.</p>

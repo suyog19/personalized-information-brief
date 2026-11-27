@@ -323,7 +323,7 @@ describe('standalone demo UI', () => {
     const user = await signIn()
     expect(await screen.findByText('AI coding assistants')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Sign out' }))
-    expect(await screen.findByText('Academic demo sign in')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /^Sign in$/ })).toBeInTheDocument()
     expect(screen.queryByText('AI coding assistants')).toBeNull()
   })
 
@@ -352,7 +352,7 @@ describe('standalone demo UI', () => {
     install(url => url.pathname === '/auth/logout' ? { status: 500 } : undefined)
     const user = await signIn()
     await user.click(screen.getByRole('button', { name: 'Sign out' }))
-    expect(await screen.findByText('Academic demo sign in')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /^Sign in$/ })).toBeInTheDocument()
     const out = calls.find(c => c.path === '/auth/logout')!
     expect(out.method).toBe('POST'); expect(out.headers.Authorization).toBe('Bearer tok-123')
     expect(screen.queryByText('AI coding assistants')).toBeNull()
