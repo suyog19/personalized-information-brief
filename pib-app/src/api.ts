@@ -1,4 +1,4 @@
-import type { Answer, BriefPage, Capabilities, FinalBrief, KnowledgeChange, KnowledgeCorrection, KnowledgeView, MonitoringView, ResearchAvailability, ResearchView, Session, Tracking, TraceListing, User, Workbench } from './types'
+import type { Answer, BriefPage, Capabilities, FinalBrief, KnowledgeChange, KnowledgeCorrection, KnowledgeView, ResearchAvailability, ResearchView, Session, Tracking, TraceListing, User, Workbench } from './types'
 import { browserSession } from './config'
 
 export class ApiError extends Error {
@@ -44,7 +44,7 @@ export function createApi(token: string) {
       : call<Capabilities>('/api/v1/capabilities', token, { signal }),
     list: (signal?: AbortSignal) => call<{ items: Tracking[] }>('/api/v1/tracking', token, { signal }),
     read: (id: string, signal?: AbortSignal) => call<Tracking>(need(id), token, { signal }),
-    create: (message: string) => call<Tracking>('/api/v1/tracking', token, { body: { message } }),
+    create: (message: string, signal?: AbortSignal) => call<Tracking>('/api/v1/tracking', token, { body: { message }, signal }),
     respond: (id: string, answer: Answer) => call<Tracking>(`${need(id)}/responses`, token, { body: answer }),
     change: (id: string, etag: string, message: string, signal?: AbortSignal) =>
       call<Tracking>(`${need(id)}/changes`, token, { body: { message }, etag, signal }),
@@ -56,7 +56,6 @@ export function createApi(token: string) {
       call<Workbench>(`${need(id)}/workbench${run ? `?run_id=${seg(run)}` : ''}`, token, { etag, signal }),
     briefs: (id: string, before?: string, signal?: AbortSignal) => call<BriefPage>(`${need(id)}/briefs${before ? `?before=${seg(before)}` : ''}`, token, { signal }),
     brief: (id: string, briefId: string, signal?: AbortSignal) => call<FinalBrief>(`${need(id)}/briefs/${seg(briefId)}`, token, { signal }),
-    monitoring: (id: string, signal?: AbortSignal) => call<MonitoringView>(`${need(id)}/monitoring`, token, { signal }),
     knowledge: (signal?: AbortSignal) => call<KnowledgeView>(knowledge, token, { signal }),
     changeKnowledge: ({ kind, ...fields }: KnowledgeChange, generation: number, key: string, signal: AbortSignal) =>
       call<KnowledgeView | KnowledgeCorrection | { knowledge: KnowledgeView }>(`${knowledge}/${kind}`, token, {

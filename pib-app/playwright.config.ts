@@ -1,13 +1,13 @@
 import { defineConfig } from '@playwright/test'
 
-// Browser checks use a dedicated port and a fully mocked API (synthetic, test-only data).
-// They never contact a real PIB backend, never log in for real and cannot incur provider cost.
+// Browser checks use dedicated ports and synthetic data. Boundary tests opt in to isolated
+// test APIs with scripted providers and synthetic identities.
 export default defineConfig({
   testDir: './browser-tests', timeout: 45_000, retries: 0, workers: 1,
   use: { trace: 'off' },
   projects: [
-    { name: 'local', testIgnore: ['**/admin-explorer.spec.ts','**/consent-local.spec.ts','**/intent-recovery.spec.ts','**/quote-persisted-e2e.spec.ts','**/research-local.spec.ts'], use: { baseURL: 'http://127.0.0.1:15233/' } },
-    { name: 'platform', testMatch: ['**/admin-explorer.spec.ts','**/consent-local.spec.ts','**/research-local.spec.ts'], use: { baseURL: 'http://127.0.0.1:15235/' } },
+    { name: 'local', testIgnore: ['**/admin-explorer.spec.ts','**/consent-local.spec.ts','**/intent-recovery.spec.ts','**/quote-persisted-e2e.spec.ts','**/research-local.spec.ts','**/provider-admin.spec.ts'], use: { baseURL: 'http://127.0.0.1:15233/' } },
+    { name: 'platform', testMatch: ['**/admin-explorer.spec.ts','**/consent-local.spec.ts','**/research-local.spec.ts','**/provider-admin.spec.ts'], use: { baseURL: 'http://127.0.0.1:15235/' } },
     { name: 'browser-bridge', testMatch: '**/intent-recovery.spec.ts', use: { baseURL: 'http://127.0.0.1:15236/' } },
     { name: 'cloud-base', testMatch: '**/account.spec.ts', use: { baseURL: 'http://127.0.0.1:15234/demo/' } },
   ],

@@ -7,10 +7,10 @@
 // it also fails when the account has no Workbench access, when no retained run exists, on any nonzero attribution
 // mismatch, page error or write request (rules and self-test: acceptance/lib/verdict.mjs).
 //
-//   DEMO_UI_URL=http://127.0.0.1:15231  LIVE_EMAIL=<demo email>  node acceptance/live-run-analysis.mjs
+//   DEMO_UI_URL=http://127.0.0.1:5174  LIVE_EMAIL=<demo email>  node acceptance/live-run-analysis.mjs
 import { chromium } from '@playwright/test'
 import { evaluate, summarize } from './lib/verdict.mjs'
-const BASE = process.env.DEMO_UI_URL || 'http://127.0.0.1:15231'
+const BASE = process.env.DEMO_UI_URL || 'http://127.0.0.1:5174'
 if (!['127.0.0.1', 'localhost'].includes(new URL(BASE).hostname)) throw new Error('DEMO_UI_URL must be loopback')
 const EMAIL = process.env.LIVE_EMAIL
 if (!EMAIL) throw new Error('Set LIVE_EMAIL to the demo email to sign in with')

@@ -1,4 +1,4 @@
-// Ask My Knowledge (Library) client for the demo UI: the same endpoints and payloads as web/src/library-api.ts.
+// Ask My Knowledge and Library Product API client.
 // Errors keep the server's safe code and message. A LibraryError is an ApiError, so useLoad ends the session on 401.
 import { ApiError } from '../api'
 

@@ -15,7 +15,6 @@ function loopback(name) {
 
 const backend = loopback('PIB_TEST_ACADEMIC_DEMO_URL')
 const demo = loopback('DEMO_UI_URL')
-const classic = loopback('PIB_TEST_DEMO_BROWSER_URL')
 const container = process.env.PIB_TEST_DEMO_RESTART_CONTAINER
 assert.match(container, /^pib-snapshot-test-[a-f0-9]{12}-pii-runtime-1$/)
 const fixture = '/__academic_demo_fixture'
@@ -47,7 +46,7 @@ assert.ok(info.NetworkSettings.Ports['8000/tcp'].some(
 
 const browser = await chromium.launch()
 const view = await browser.newPage()
-const legacy = await browser.newPage()
+const second = await browser.newPage()
 const writes = []
 view.on('request', request => {
   const path = new URL(request.url()).pathname
@@ -69,9 +68,8 @@ async function json(path, token, options) {
   return response.json()
 }
 
-async function login(page, url, email, useClassic = false) {
+async function login(page, url, email) {
   await page.goto(url)
-  if (useClassic) await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await page.getByLabel('Email', { exact: true }).fill(email)
   const response = page.waitForResponse(res => new URL(res.url()).pathname === '/auth/local/login')
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
@@ -96,10 +94,10 @@ async function add(statement) {
   await expect(savedItem(statement)).toBeVisible({ timeout: 60_000 })
 }
 
-async function openClassicKnowledge(email) {
-  await login(legacy, classic, email, true)
-  await legacy.getByRole('button', { name: 'What I know about you', exact: true }).click()
-  await expect(legacy.getByRole('heading', { name: 'What I know about you' })).toBeVisible()
+async function openSecondKnowledge(email) {
+  await login(second, demo, email)
+  await second.getByRole('link', { name: 'My knowledge', exact: true }).click()
+  await expect(second.getByRole('heading', { name: 'My knowledge' })).toBeVisible()
 }
 
 try {
@@ -137,12 +135,12 @@ try {
   assert.ok(updated.version > first.version)
   assert.equal(updated.prose, corrected)
 
-  await openClassicKnowledge(alice)
-  await expect(legacy.getByText(corrected, { exact: true })).toBeVisible()
-  const classicLearn = legacy.getByLabel('Learn from eligible conversations')
-  await expect(classicLearn).not.toBeChecked()
-  await expect(legacy.getByLabel('Use knowledge to personalize conversations')).toBeChecked()
-  await classicLearn.click()
+  await openSecondKnowledge(alice)
+  await expect(second.getByText(corrected, { exact: true })).toBeVisible()
+  const secondLearn = second.getByLabel('Learn from conversations')
+  await expect(secondLearn).not.toBeChecked()
+  await expect(second.getByLabel('Use my knowledge')).toBeChecked()
+  await secondLearn.click()
   await waitFor(async () => {
     const response = await api(knowledge, aliceToken)
     if (response.status === 409) return false // A concurrent consent write advanced the read fence.
@@ -152,8 +150,8 @@ try {
   await view.getByRole('button', { name: 'Refresh knowledge' }).click()
   await expect(learn()).toBeChecked()
   await expect(use()).toBeChecked()
-  await signOut(legacy)
-  console.log('PASS: consent, independent controls, knowledge add/correct and refresh across both UIs.')
+  await signOut(second)
+  console.log('PASS: consent, independent controls, knowledge add/correct and refresh across browser sessions.')
 
   await view.getByRole('link', { name: 'My requests' }).click()
   await expect(view.getByRole('heading', { name: invitation })).toHaveCount(0)
@@ -221,12 +219,12 @@ try {
   assert.deepEqual(cleared.narratives, [])
   assert.equal(cleared.controls.personalization_enabled, true)
   assert.equal(cleared.controls.learning_enabled, false)
-  await openClassicKnowledge(bob)
-  await expect(legacy.getByText('There is no active knowledge about you yet.')).toBeVisible()
-  await expect(legacy.getByLabel('Use knowledge to personalize conversations')).toBeChecked()
-  await signOut(legacy)
+  await openSecondKnowledge(bob)
+  await expect(second.getByText(empty)).toBeVisible()
+  await expect(second.getByLabel('Use my knowledge')).toBeChecked()
+  await signOut(second)
   await signOut(view)
-  console.log('PASS: two owners, consent, independent controls, add/correct/delete/clear, intent edit, restart, classic UI parity and no Research start (scripted providers).')
+  console.log('PASS: two owners, consent, independent controls, add/correct/delete/clear, intent edit, restart, cross-session consistency and no Research start (scripted providers).')
 } finally {
   await browser.close()
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { browserSession } from '../config'
 import { ApiError } from '../api'
@@ -22,20 +22,26 @@ function markPending(value: boolean) {
 export function Home({ go }: { go: (url: string) => void }) {
   const { api, capabilities, expire } = useAuth()
   const [message, setMessage] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState('')
+  const creation = useRef<AbortController | null>(null)
+  useEffect(() => () => creation.current?.abort(), [])
   const [uncertain, setUncertain] = useState(createPending)
   const list = useLoad(signal => api.list(signal), [])
   async function create(e: FormEvent) {
     e.preventDefault()
-    if (busy || uncertain || !message.trim() || capabilities.issue) return
+    if (creation.current || uncertain || !message.trim() || capabilities.issue) return
+    const controller = new AbortController()
+    creation.current = controller
     setBusy(true)
     setError('')
     markPending(true)
     try {
-      const view = await api.create(message)
+      const view = await api.create(message, controller.signal)
+      if (controller.signal.aborted) return
       markPending(false)
       setMessage('')
       go('/r/' + view.id)
     } catch (cause) {
+      if (controller.signal.aborted) return
       if (browserSession) {
         const explicitlyRejected = cause instanceof ApiError && [400, 401, 403, 429].includes(cause.status)
         if (explicitlyRejected) markPending(false)
@@ -46,7 +52,12 @@ export function Home({ go }: { go: (url: string) => void }) {
       }
       if (cause instanceof ApiError && cause.status === 401) expire()
       else setError(cause instanceof ApiError && cause.status === 503 ? 'Execution is not available right now.' : describeError(cause))
-    } finally { setBusy(false) }
+    } finally {
+      if (!controller.signal.aborted) {
+        creation.current = null
+        setBusy(false)
+      }
+    }
   }
   return <div>
     <section className="hero narrow" style={{ paddingLeft: 0 }}>

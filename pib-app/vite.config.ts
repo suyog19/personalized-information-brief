@@ -38,7 +38,7 @@ export default defineConfig(({ command, mode }) => {
       // Local auth preserves both Host and Origin for the backend's own same-origin check.
       proxy: ['browser-test', 'platform-test'].includes(mode) ? undefined : proxy,
     },
-    test: { environment: 'jsdom', globals: true, setupFiles: ['./src/test/setup.ts'], css: false,
+    test: { environment: 'jsdom', globals: true, maxWorkers: 4, setupFiles: ['./src/test/setup.ts'], css: false,
       include: ['src/**/*.test.{ts,tsx}'] },
   }
 })

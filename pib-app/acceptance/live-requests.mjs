@@ -1,14 +1,14 @@
-// READ-ONLY acceptance check against a RUNNING local Academic Demo, through the standalone UI's own proxy.
+// READ-ONLY acceptance check against a RUNNING local Academic Demo, through the PIB application's proxy.
 // It signs in, reads, and compares what the UI shows with what the API returns. It never starts research,
 // never sends a write (it exits non-zero if any non-GET /api call is made) and prints booleans/counts, not
 // research text. These are not unit tests: they need a running demo. They make no model or provider call.
 //
-//   DEMO_UI_URL=http://127.0.0.1:15231  LIVE_EMAIL=<demo email>  node acceptance/live-requests.mjs
+//   DEMO_UI_URL=http://127.0.0.1:5174  LIVE_EMAIL=<demo email>  node acceptance/live-requests.mjs
 //
 // Start the UI first, pointing it at YOUR installation's API port (discover it with the managed launcher's
-// status; do not assume):   DEMO_UI_API_TARGET=http://127.0.0.1:<api-port> npm run dev
+// status; do not assume):   PIB_API_TARGET=http://127.0.0.1:<api-port> npm run dev
 import { chromium } from '@playwright/test'
-const BASE = process.env.DEMO_UI_URL || 'http://127.0.0.1:15231'
+const BASE = process.env.DEMO_UI_URL || 'http://127.0.0.1:5174'
 if (!['127.0.0.1', 'localhost'].includes(new URL(BASE).hostname)) throw new Error('DEMO_UI_URL must be loopback')
 const EMAIL = process.env.LIVE_EMAIL
 if (!EMAIL) throw new Error('Set LIVE_EMAIL to the demo email to sign in with')

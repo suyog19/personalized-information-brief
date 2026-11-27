@@ -2,10 +2,8 @@ import { useEffect, useState } from 'react'
 import { ApiError, request } from './product-api'
 import { routeHref } from '../hooks'
 
-export type MonitoringView = {
-  operator_enabled?: boolean; status: string; reason: string; assessment?: string | null; next_cursor?: string | null; next_investigation: string | null
-  history: { investigation_id: string; due_at: string; status: string; decision: string; brief_ids: string[] }[]
-}
+import type { MonitoringView } from '../types'
+
 const label = (value: string) => ({ ACTIVE: 'Monitoring', ASSESSING: 'Checking feasibility', PAUSED: 'Paused',
   BLOCKED: 'Monitoring blocked', UNSUPPORTED: 'Not currently supported', EXPIRED: 'Monitoring ended',
   COMPLETED: 'Monitoring completed', SUPERSEDED: 'Need changed', NOT_MONITORED: 'Not monitoring' }[value] || value.toLowerCase().replaceAll('_', ' '))

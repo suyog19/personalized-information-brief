@@ -492,7 +492,7 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip setuptools
 python -m pip install -e '.[dev,openai,runtime,iam,evaluation]'
-cd web
+cd pib-app
 npm ci
 cd ..
 ```
@@ -525,7 +525,9 @@ The launcher builds images, starts PostgreSQL and applies pending SQL migrations
 Start the UI in a second terminal:
 
 ```powershell
-cd web
+cd pib-app
+$env:VITE_PIB_LOCAL_AUTH = '0'
+$env:PIB_API_TARGET = 'http://127.0.0.1:8123'
 npm run dev
 ```
 
@@ -569,7 +571,7 @@ The candidate branches originate from `sj-integrated`. Do not apply the lifecycl
 change to a shared deployment before its independent review. No existing private
 configuration or research budget has been changed by implementation.
 
-Unpaid deterministic tests:
+Unpaid deterministic tests on the original Cluster 1 candidate revision:
 
 ```powershell
 python -m pytest tests/unit -q

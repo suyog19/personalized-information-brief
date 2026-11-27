@@ -133,7 +133,7 @@ export type Workbench = {
   }
 }
 export type MonitoringView = {
-  operator_enabled?: boolean; status: string; reason: string; next_investigation: string | null; next_cursor?: string | null
+  operator_enabled?: boolean; status: string; reason: string; assessment?: string | null; next_investigation: string | null; next_cursor?: string | null
   history: { investigation_id: string; due_at: string; status: string; decision: string; brief_ids: string[] }[]
 }
 
