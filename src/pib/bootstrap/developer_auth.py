@@ -30,7 +30,7 @@ def academic_cloud_host(origin: str) -> str:
         or host.endswith((".localhost", ".local"))
         or host.rsplit(".", 1)[-1].isdigit()
     ):
-        raise ValueError("Academic Cloud Demo requires one exact HTTPS DNS origin")
+        raise ValueError("Cloud Dev requires one exact HTTPS DNS origin")
     return host
 
 
@@ -169,7 +169,7 @@ class LocalLogin:
         self, app: Any, identity: LocalIdentity, *, cloud_origin: str | None = None
     ) -> None:
         if cloud_origin and not identity.email_mode:
-            raise ValueError("Academic Cloud Demo requires email mode")
+            raise ValueError("Cloud Dev requires email mode")
         self.app, self.identity = app, identity
         self.cloud_origin = cloud_origin.encode("ascii") if cloud_origin else None
         self.cloud_host = (

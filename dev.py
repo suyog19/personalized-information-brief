@@ -97,9 +97,7 @@ def parser() -> argparse.ArgumentParser:
     providers.add_argument("--live-providers", action="store_true")
     providers.add_argument("--providers", choices=("live", "simulated"))
     up.add_argument("--demo", action="store_true", help="Academic localhost demo with email login")
-    up.add_argument(
-        "--academic-cloud-origin", help="New dedicated Academic Cloud Demo HTTPS origin"
-    )
+    up.add_argument("--academic-cloud-origin", help="Dedicated Cloud Dev HTTPS origin")
     up.add_argument("--cloud-mount-uuid", help="Filesystem UUID for the dedicated cloud checkout")
     up.add_argument(
         "--demo-india-quotation-pilot",
@@ -227,7 +225,7 @@ def cloud_release(cloud: dict) -> str:
         or os.geteuid() != 0
         or any(os.environ.get(key) for key in ("DOCKER_HOST", "DOCKER_CONTEXT"))
     ):
-        raise Rejected("Academic Cloud Demo requires root and the local Linux Docker daemon.")
+        raise Rejected("Cloud Dev requires root and the local Linux Docker daemon.")
     mount = ROOT.parent.parent
     if (
         ROOT.name != "source"
@@ -239,14 +237,14 @@ def cloud_release(cloud: dict) -> str:
         ["findmnt", "-n", "-o", "UUID", "--mountpoint", str(mount)], text=True
     ).strip()
     if not uuid or uuid != cloud["mount_uuid"]:
-        raise Rejected("Academic Cloud Demo filesystem UUID mismatch.")
+        raise Rejected("Cloud Dev filesystem UUID mismatch.")
     tls_data = mount / "caddy/data"
     if not tls_data.is_dir() or tls_data.resolve() != tls_data:
-        raise Rejected("Academic Cloud Demo requires the retained Caddy TLS data directory.")
+        raise Rejected("Cloud Dev requires the retained Caddy TLS data directory.")
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     dirty = subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)
     if not re.fullmatch(r"[0-9a-f]{40}", sha) or dirty or cloud.get("sha", sha) != sha:
-        raise Rejected("Academic Cloud Demo requires its exact clean release checkout.")
+        raise Rejected("Cloud Dev requires its exact clean release checkout.")
     return sha
 
 
@@ -659,6 +657,7 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
         for service in services.values():
             if service.get("image", "").endswith(":local"):
                 service["image"] = service["image"].removesuffix(":local") + ":" + sha
+        services["pii-runtime"]["environment"]["PIB_POSTGRES_POOL_ENABLED"] = "true"
         services["pii-runtime"]["healthcheck"] = {
             "test": [
                 "CMD",
@@ -767,16 +766,14 @@ def up(state: dict, args: argparse.Namespace) -> None:
         or args.demo_snapshot_library not in (None, "t0-v2")
         or state.get("demo_snapshot_library") not in (None, "t0-v2")
     ):
-        raise Rejected("Academic Cloud Demo requires its standard snapshot and quotation policy.")
+        raise Rejected("Cloud Dev requires its standard snapshot and quotation policy.")
     if (
         cloud
         and docker(
             "ps", "-aq", "--filter", "label=com.docker.compose.project=pib-dev", capture=True
         ).strip()
     ):
-        raise Rejected(
-            "Retire the legacy pib-dev Compose project before starting Academic Cloud Demo."
-        )
+        raise Rejected("Retire the legacy pib-dev Compose project before starting Cloud Dev.")
     for key, default in (("web_port", 5174), ("api_port", 8124)):
         selected_port = getattr(args, key, None)
         if selected_port is not None:
@@ -1130,7 +1127,8 @@ finally:
 
 
 def status(state: dict) -> None:
-    print(f"PIB: {state['project']} | IAM: {state['iam']} | providers: {state['providers']}")
+    label = "Cloud Dev" if state.get("cloud") else "PIB"
+    print(f"{label}: {state['project']} | IAM: {state['iam']} | providers: {state['providers']}")
     browser = (
         state["cloud"]["origin"]
         if state.get("cloud")
@@ -1254,9 +1252,7 @@ def main() -> int:
                     "enable-web-discovery",
                     "enable-research-correction",
                 }:
-                    raise Rejected(
-                        "This operation is unavailable through the Academic Cloud Demo launcher."
-                    )
+                    raise Rejected("This operation is unavailable through the Cloud Dev launcher.")
             if args.command == "up":
                 up(state, args)
             else:

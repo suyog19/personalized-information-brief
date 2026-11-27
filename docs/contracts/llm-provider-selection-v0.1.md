@@ -67,7 +67,7 @@ Historical records, operation IDs, fingerprints and reservations are not rewritt
 The owner approved using each Academic Demo installation's existing allowance
 for the enabled OpenAI model selected in Administration when its standard input
 and output rates fit the programme's existing tariff ceilings. The approval
-covers localhost and the `pib-dev` Academic Cloud Demo, which uses the dedicated
+covers localhost and Cloud Dev on `pib-dev`, which uses the dedicated
 HTTPS origin and proxy configuration. The model saved at setup is the initial
 selection and remains part of the original programme fingerprint. For new work,
 the active Admin selection supplies the runtime model identity. The original

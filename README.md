@@ -1,4 +1,4 @@
-**Academic Cloud Demo candidate:** The pib-dev replacement serves the unified PIB application over HTTPS from a fresh installation. [Environment assessment and rollout](docs/deployment/pib-dev-academic-cloud-demo.md)
+**Cloud Dev** serves the unified PIB application over HTTPS at `pib-dev.suyogjoshi.com`. Its launcher enables the bounded PostgreSQL connection pool on each deployment. [Cloud Dev operations](docs/deployment/pib-dev-academic-cloud-demo.md)
 
 New Academic Demo intent and research runs use the OpenAI model saved in Administration when it fits the current tariff. Each admitted run retains its model. [Demo setup guide](docs/development/teammate-demo-setup.md)
 
