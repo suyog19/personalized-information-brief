@@ -3,7 +3,7 @@
 import hashlib
 import json
 from datetime import UTC, datetime, time, timedelta
-from typing import Literal
+from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
 from pydantic import AwareDatetime, Field, HttpUrl, model_validator
@@ -14,6 +14,7 @@ from pib.core.types import Contract
 FULFILMENT_VERSION = "fulfilment-v0.1"
 FULFILMENT_CAPABILITY_VERSION = "fulfilment-capabilities-v0.1"
 DEMO_FULFILMENT_VERSION = "fulfilment-v0.2-demo"
+DEMO_FULFILMENT_RESPONSE_VERSION = "fulfilment-response-v0.3-demo"
 DEMO_FULFILMENT_CAPABILITY_VERSION = "fulfilment-capabilities-v0.2-demo"
 DEMO_MIN_INTERVAL_MINUTES = 15
 ACCEPTED_PLAN_VERSION: Literal["accepted-fulfilment-plan-v0.1"] = "accepted-fulfilment-plan-v0.1"
@@ -176,6 +177,23 @@ class FulfilmentProposal(Contract):
 
 class DemoFulfilmentProposal(FulfilmentProposal):
     recurrence: DemoRecurrence | None
+
+
+class _FeasibleDemoProposal(DemoFulfilmentProposal):
+    assessment: Literal["FEASIBLE"]
+    recurrence: DemoRecurrence
+
+
+class _UnavailableDemoProposal(DemoFulfilmentProposal):
+    assessment: Literal["BLOCKED", "UNSUPPORTED"]
+
+
+class DemoFulfilmentResponse(Contract):
+    """A root object with a nested choice supported by strict Structured Outputs."""
+
+    proposal: Annotated[
+        _FeasibleDemoProposal | _UnavailableDemoProposal, Field(discriminator="assessment")
+    ]
 
 
 def fulfilment_proposal_type(version: str) -> type[FulfilmentProposal]:

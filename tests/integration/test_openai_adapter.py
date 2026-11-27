@@ -6,8 +6,10 @@ import pytest
 from openai import AsyncOpenAI
 
 import pib.adapters.openai.model as adapter_module
+from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import Contract, Text
+from pib.model.binding import ModelBinding, model_binding
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.schema import structured_schema
 
@@ -130,6 +132,76 @@ def test_schema_diagnostics_preserve_usage_without_values_or_unexpected_field_na
     assert "private-secret" not in json.dumps(adapter.last_response_metadata)
     assert "protected prose" not in json.dumps(adapter.last_response_metadata)
     assert adapter.last_response_metadata["usage"]["input_tokens"] == 2
+
+
+@pytest.mark.parametrize("receipt_condition", ["verified", "missing_usage", "different_tier"])
+def test_demo_schema_rejection_settles_only_with_verified_usage(
+    monkeypatch, tmp_path, receipt_condition
+):
+    monkeypatch.setenv("PIB_ACADEMIC_DEMO", "1")
+    invalid = response_body('{"value":"","private-field":"rejected response text"}')
+    invalid["service_tier"] = "priority" if receipt_condition == "different_tier" else "default"
+    if receipt_condition == "missing_usage":
+        invalid["usage"] = None
+    responses = iter((invalid, response_body()))
+    adapter, calls = make_adapter(
+        monkeypatch,
+        lambda _: httpx.Response(200, json=next(responses)),
+        standard_pricing=True,
+        disable_cache_writes=True,
+    )
+    path = tmp_path / "ledger.json"
+    path.write_text(
+        json.dumps(
+            {
+                "approval_ref": "fixture",
+                "max_calls": 3,
+                "max_usd": 1,
+                "single_attempt_per_operation": True,
+                "calls": [],
+            }
+        )
+    )
+    input_price, output_price = 0.000002, 0.000010
+    budget = LocalAcceptanceBudget(adapter, path, input_price, output_price)
+    binding = ModelBinding("openai", "configured-model", input_price, output_price)
+    first = request()
+    later = request().model_copy(update={"operation_ref": "op:later"})
+
+    async def exercise():
+        try:
+            with model_binding(binding):
+                with pytest.raises(PortError, match="local_schema_validation") as caught:
+                    await budget.generate(first, FixtureOutput)
+                evidence = caught.value.error.model_execution
+                assert evidence is not None and evidence.phase == "AFTER_RESPONSE"
+                if receipt_condition == "verified":
+                    assert (evidence.input_tokens, evidence.output_tokens) == (2, 1)
+                    assert evidence.cost_usd == pytest.approx(2 * input_price + output_price)
+                    with pytest.raises(PortError, match="LOCAL_ACCEPTANCE_RETRY_DENIED"):
+                        await budget.generate(first, FixtureOutput)
+                    assert (await budget.generate(later, FixtureOutput)).output == {
+                        "value": "fixture"
+                    }
+                else:
+                    assert evidence.cost_usd is None and evidence.input_tokens is None
+                    with pytest.raises(PortError, match="LOCAL_ACCEPTANCE_UNSETTLED"):
+                        await budget.generate(later, FixtureOutput)
+        finally:
+            await adapter.aclose()
+
+    asyncio.run(exercise())
+    raw = path.read_text()
+    assert "rejected response text" not in raw and "private-field" not in raw
+    entry = json.loads(raw)["calls"][0]
+    assert entry["failure_code"] == "local_schema_validation"
+    if receipt_condition == "verified":
+        assert entry["status"] == "COMPLETED"
+        assert entry["charged_usd"] == pytest.approx(2 * input_price + output_price)
+        assert len(calls) == 2
+    else:
+        assert entry["status"] == "AMBIGUOUS_OR_FAILED"
+        assert len(calls) == 1
 
 
 def test_standard_pricing_and_usage_metadata_for_bounded_evaluation(monkeypatch):

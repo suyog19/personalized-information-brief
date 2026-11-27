@@ -47,9 +47,11 @@ from pib.core.final_brief import (  # noqa: E402
 )
 from pib.core.fulfilment import (
     DEMO_FULFILMENT_CAPABILITY_VERSION,
+    DEMO_FULFILMENT_RESPONSE_VERSION,
     DEMO_FULFILMENT_VERSION,
     DEMO_MIN_INTERVAL_MINUTES,
     DemoFulfilmentProposal,
+    DemoFulfilmentResponse,
     FulfilmentProposal,
 )
 from pib.core.research import SourceObservation  # noqa: E402
@@ -198,17 +200,22 @@ class ResearchModel(TestModel):
                     }
                     return response.model_copy(update={"output": output})
             return response
-        if output_type in (FulfilmentProposal, DemoFulfilmentProposal):
+        if output_type in (FulfilmentProposal, DemoFulfilmentProposal, DemoFulfilmentResponse):
             value = json.loads(request.input_json)
             catalogue = value["fulfilment_capability_catalogue"]
-            demo = output_type is DemoFulfilmentProposal
+            demo = output_type is not FulfilmentProposal
+            structured_demo = output_type is DemoFulfilmentResponse
             assert demo == (self.brief_mode == "demo-recurring")
             interval = DEMO_MIN_INTERVAL_MINUTES if demo else 60
             if demo:
                 assert (
                     request.prompt_version
                     == request.output_schema_version
-                    == DEMO_FULFILMENT_VERSION
+                    == (
+                        DEMO_FULFILMENT_RESPONSE_VERSION
+                        if structured_demo
+                        else DEMO_FULFILMENT_VERSION
+                    )
                 )
                 assert catalogue["version"] == DEMO_FULFILMENT_CAPABILITY_VERSION
                 assert f"at least {interval} minutes" in request.instructions
@@ -221,34 +228,35 @@ class ResearchModel(TestModel):
             await count_call(
                 self.database, "FulfilmentProposal", request.operation_ref, value["run_ref"]
             )
-            return ModelResponse(
-                output={
-                    "assessment": "FEASIBLE",
-                    "explanation": f"Synthetic {interval}-minute UTC monitoring.",
-                    "strategy": "Investigate adaptively with current evidence "
-                    "and previous limitations.",
-                    "required_capabilities": ["research", "in_app_brief", "historical_context"],
-                    "limitations": ["Synthetic control-path evidence only"],
-                    "basis_refs": value["intent"]["provenance_refs"],
-                    "recurrence": {
-                        "kind": "INTERVAL",
-                        "timezone": "UTC",
-                        "starts_at": (
-                            datetime.fromisoformat(value["observed_at"]) - timedelta(hours=3)
-                        ).isoformat()
-                        if os.environ.get("PIB_TEST_ADMIN_CAPABILITIES") == "1"
-                        else value["observed_at"],
-                        "expires_at": (
-                            datetime.fromisoformat(value["observed_at"]) + timedelta(hours=3)
-                        ).isoformat(),
-                        "interval_minutes": interval,
-                        "local_hour": None,
-                        "local_minute": None,
-                        "weekdays": [],
-                        "recovery": "LATEST_ONLY",
-                        "daylight_policy": "SKIP_GAP_FIRST_FOLD",
-                    },
+            proposal = {
+                "assessment": "FEASIBLE",
+                "explanation": f"Synthetic {interval}-minute UTC monitoring.",
+                "strategy": "Investigate adaptively with current evidence "
+                "and previous limitations.",
+                "required_capabilities": ["research", "in_app_brief", "historical_context"],
+                "limitations": ["Synthetic control-path evidence only"],
+                "basis_refs": value["intent"]["provenance_refs"],
+                "recurrence": {
+                    "kind": "INTERVAL",
+                    "timezone": "UTC",
+                    "starts_at": (
+                        datetime.fromisoformat(value["observed_at"]) - timedelta(hours=3)
+                    ).isoformat()
+                    if os.environ.get("PIB_TEST_ADMIN_CAPABILITIES") == "1"
+                    else value["observed_at"],
+                    "expires_at": (
+                        datetime.fromisoformat(value["observed_at"]) + timedelta(hours=3)
+                    ).isoformat(),
+                    "interval_minutes": interval,
+                    "local_hour": None,
+                    "local_minute": None,
+                    "weekdays": [],
+                    "recovery": "LATEST_ONLY",
+                    "daylight_policy": "SKIP_GAP_FIRST_FOLD",
                 },
+            }
+            return ModelResponse(
+                output={"proposal": proposal} if structured_demo else proposal,
                 provider="test",
                 model="test",
                 usage=ModelUsage(input_tokens=10, output_tokens=10, cost_usd=0.0001),

@@ -108,6 +108,7 @@ from pib.core.final_brief import (
     selected_writing_profile,
 )
 from pib.core.fulfilment import (
+    DEMO_FULFILMENT_RESPONSE_VERSION,
     DEMO_FULFILMENT_VERSION,
     FULFILMENT_CAPABILITY_VERSION,
     FULFILMENT_VERSION,
@@ -3394,10 +3395,18 @@ class ResearchExecution:
             if not current_capabilities.enable_recurring_monitoring:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RECURRING_MONITORING_DISABLED")
             planning_version = launch.start.input.get("fulfilment_version", FULFILMENT_VERSION)
+            response_version = launch.start.input.get("fulfilment_response_version")
             if planning_version != FULFILMENT_VERSION and (
                 planning_version != DEMO_FULFILMENT_VERSION or not self.demo_cadence
             ):
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FULFILMENT_VERSION_UNAVAILABLE")
+            if response_version is not None and (
+                planning_version != DEMO_FULFILMENT_VERSION
+                or response_version != DEMO_FULFILMENT_RESPONSE_VERSION
+            ):
+                raise fail(
+                    ErrorCategory.VERSION_INCOMPATIBLE, "FULFILMENT_RESPONSE_VERSION_UNAVAILABLE"
+                )
             capabilities = fulfilment_capabilities(
                 brief_composition=current_capabilities.enable_brief_composition,
                 source_inspection=bool(source_scopes)
@@ -3436,6 +3445,7 @@ class ResearchExecution:
                 ),
                 action_ref + ":fulfilment",
                 version=str(planning_version),
+                response_version=str(response_version) if response_version is not None else None,
                 max_output_tokens=record.limits.max_output_tokens,
                 specialization=specialization,
             )
@@ -3452,6 +3462,7 @@ class ResearchExecution:
                     occurred_at=utc_now(),
                     data={
                         "version": planning_version,
+                        **({"response_version": response_version} if response_version else {}),
                         "capability_catalogue_version": capabilities.version,
                         "proposal": fulfilment_proposal.model_dump(mode="json"),
                     },

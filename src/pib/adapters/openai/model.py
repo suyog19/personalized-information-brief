@@ -1,6 +1,7 @@
 import hashlib
 import json
 import time
+from math import isfinite
 from typing import Any
 
 import httpx
@@ -20,6 +21,7 @@ from pib.adapters.model.trace_http import capture_request, capture_response
 from pib.adapters.openai.http_failure import http_failure
 from pib.application.provider_credentials import contains_credential
 from pib.core.errors import ControlError, ErrorCategory, ModelFailureDiagnostics, PortError
+from pib.model.binding import current_binding
 from pib.model.capacity import check_capacity
 from pib.model.execution import execution_failure
 from pib.model.execution_trace import trace
@@ -246,6 +248,52 @@ class OpenAIModelAdapter:
             for item in response.output
         ):
             raise fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "provider_refusal")
+        usage = ModelUsage(
+            input_tokens=response.usage.input_tokens if response.usage else None,
+            output_tokens=response.usage.output_tokens if response.usage else None,
+            cache_read_input_tokens=getattr(
+                getattr(response.usage, "input_tokens_details", None), "cached_tokens", None
+            ),
+            reasoning_tokens=getattr(
+                getattr(response.usage, "output_tokens_details", None), "reasoning_tokens", None
+            ),
+            latency_ms=round((time.monotonic() - started) * 1000),
+        )
+
+        def schema_failure() -> PortError:
+            error = fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "local_schema_validation")
+            binding = current_binding()
+            if (
+                self._standard_pricing
+                and self._disable_cache_writes
+                and response.service_tier == "default"
+                and binding is not None
+                and binding.provider == "openai"
+                and binding.model == self._model == response.model
+                and isfinite(binding.input_price_usd)
+                and isfinite(binding.output_price_usd)
+                and binding.input_price_usd > 0
+                and binding.output_price_usd > 0
+                and usage.input_tokens is not None
+                and usage.output_tokens is not None
+            ):
+                # Use the dispatch tariff at the same undiscounted rates as governed usage.
+                cost = (
+                    usage.input_tokens * binding.input_price_usd
+                    + usage.output_tokens * binding.output_price_usd
+                )
+                if isfinite(cost):
+                    receipt = ModelResponse(
+                        output={},
+                        provider="openai",
+                        model=response.model,
+                        provider_response_ref=response.id,
+                        usage=usage.model_copy(update={"cost_usd": cost}),
+                    )
+                    return execution_failure(error, request, "AFTER_RESPONSE", receipt)
+            # Diagnostic counts alone cannot be used as a priced accounting receipt.
+            return execution_failure(error, request, "AFTER_RESPONSE")
+
         try:
             value = output_type.model_validate_json(response.output_text)
             output = json.loads(value.model_dump_json())
@@ -261,23 +309,13 @@ class OpenAIModelAdapter:
                 }
                 for item in error.errors(include_input=False, include_context=False)
             ]
-            raise fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "local_schema_validation") from None
+            raise schema_failure() from None
         except (ValueError, TypeError):
-            raise fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "local_schema_validation") from None
+            raise schema_failure() from None
         return ModelResponse(
             output=output,
             provider="openai",
             model=response.model,
             provider_response_ref=response.id,
-            usage=ModelUsage(
-                input_tokens=response.usage.input_tokens if response.usage else None,
-                output_tokens=response.usage.output_tokens if response.usage else None,
-                cache_read_input_tokens=getattr(
-                    getattr(response.usage, "input_tokens_details", None), "cached_tokens", None
-                ),
-                reasoning_tokens=getattr(
-                    getattr(response.usage, "output_tokens_details", None), "reasoning_tokens", None
-                ),
-                latency_ms=round((time.monotonic() - started) * 1000),
-            ),
+            usage=usage,
         )

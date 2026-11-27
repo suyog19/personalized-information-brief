@@ -3,18 +3,25 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 
+from pib.agents.research.fulfilment import assess_fulfilment
 from pib.core.fulfilment import (
     DEMO_FULFILMENT_CAPABILITY_VERSION,
+    DEMO_FULFILMENT_RESPONSE_VERSION,
+    DEMO_FULFILMENT_VERSION,
     DEMO_MIN_INTERVAL_MINUTES,
     AcceptedFulfilmentPlan,
+    DemoFulfilmentProposal,
+    DemoFulfilmentResponse,
     DemoRecurrence,
     FulfilmentProposal,
     Recurrence,
     fulfilment_capabilities,
     occurrence_ref,
 )
+from pib.model.schema import structured_schema
 
 
 def test_accepted_execution_authority_excludes_model_prose_and_expires_independently():
@@ -179,6 +186,51 @@ def test_unsupported_schedule_shapes_rejected(changes):
         recurrence(**changes)
 
 
+def test_demo_wire_schema_requires_a_schedule_for_feasible_assessments():
+    invalid = {
+        "assessment": "FEASIBLE",
+        "explanation": "An initial investigation is feasible.",
+        "strategy": "Inspect the official source.",
+        "required_capabilities": ["research"],
+        "limitations": ["The monitoring cadence is unspecified."],
+        "recurrence": None,
+        "basis_refs": ["turn:current"],
+    }
+    legacy = Draft202012Validator(structured_schema(DemoFulfilmentProposal))
+    assert legacy.is_valid(invalid)
+    with pytest.raises(ValidationError, match="requires an executable proposal"):
+        DemoFulfilmentProposal.model_validate(invalid)
+
+    wire = structured_schema(DemoFulfilmentResponse)
+    Draft202012Validator.check_schema(wire)
+    assert wire["type"] == "object" and "anyOf" not in wire
+    assert "anyOf" in wire["properties"]["proposal"]
+    validator = Draft202012Validator(wire)
+    assert not validator.is_valid({"proposal": invalid})
+    with pytest.raises(ValidationError):
+        DemoFulfilmentResponse.model_validate({"proposal": invalid})
+
+    for assessment in ("BLOCKED", "UNSUPPORTED"):
+        proposal = {"proposal": {**invalid, "assessment": assessment}}
+        assert validator.is_valid(proposal)
+        assert DemoFulfilmentResponse.model_validate(proposal).proposal.recurrence is None
+
+    schedule = {
+        **recurrence().model_dump(mode="json"),
+        "kind": "INTERVAL",
+        "interval_minutes": DEMO_MIN_INTERVAL_MINUTES,
+        "local_hour": None,
+        "local_minute": None,
+        "weekdays": [],
+    }
+    proposal = {"proposal": {**invalid, "recurrence": schedule}}
+    assert validator.is_valid(proposal)
+    assert DemoFulfilmentResponse.model_validate(proposal).proposal.recurrence is not None
+    schedule["interval_minutes"] = None
+    with pytest.raises(ValidationError, match="interval has no wall-clock constraints"):
+        DemoFulfilmentResponse.model_validate(proposal)
+
+
 def test_feasible_plan_requires_executable_schedule_and_basis():
     with pytest.raises(ValidationError):
         FulfilmentProposal(
@@ -232,7 +284,6 @@ def test_historical_evidence_is_not_promoted_to_current_observations():
 
 @pytest.mark.parametrize("limit,expected", [(1000, 1000), (7000, 4000)])
 def test_semantic_assessment_respects_the_admitted_output_limit(limit, expected):
-    from pib.agents.research.fulfilment import assess_fulfilment
     from tests.presentation_support import run
     from tests.unit.test_research_agent import Model
 
@@ -250,6 +301,41 @@ def test_semantic_assessment_respects_the_admitted_output_limit(limit, expected)
     proposal = run(assess_fulfilment(model, "{}", "fixture-assessment", max_output_tokens=limit))
     assert proposal.assessment == "BLOCKED"
     assert model.calls[0][0].max_output_tokens == expected
+
+
+@pytest.mark.parametrize("response_version", [None, DEMO_FULFILMENT_RESPONSE_VERSION])
+def test_demo_assessment_uses_pinned_wire_version_and_returns_the_existing_record(response_version):
+    from tests.presentation_support import run
+    from tests.unit.test_research_agent import Model
+
+    proposal = {
+        "assessment": "BLOCKED",
+        "explanation": "Cadence unspecified.",
+        "strategy": "Wait for authorized clarification.",
+        "required_capabilities": [],
+        "limitations": [],
+        "recurrence": None,
+        "basis_refs": ["turn:current"],
+    }
+    model = Model({"proposal": proposal} if response_version else proposal)
+    result = run(
+        assess_fulfilment(
+            model,
+            "{}",
+            "fixture-assessment",
+            version=DEMO_FULFILMENT_VERSION,
+            response_version=response_version,
+        )
+    )
+    assert result.model_dump(mode="json") == proposal
+    request, output_type = model.calls[0]
+    assert (
+        request.prompt_version
+        == request.output_schema_version
+        == (response_version or DEMO_FULFILMENT_VERSION)
+    )
+    assert output_type is (DemoFulfilmentResponse if response_version else DemoFulfilmentProposal)
+    assert ("FEASIBLE means recurring monitoring" in request.instructions) == bool(response_version)
 
 
 @pytest.mark.parametrize("launch_ready,rejected", [(False, False), (True, False), (True, True)])

@@ -2,10 +2,14 @@
 
 from typing import TYPE_CHECKING
 
+from pydantic import BaseModel
+
 from pib.core.fulfilment import (
+    DEMO_FULFILMENT_RESPONSE_VERSION,
     DEMO_FULFILMENT_VERSION,
     DEMO_MIN_INTERVAL_MINUTES,
     FULFILMENT_VERSION,
+    DemoFulfilmentResponse,
     FulfilmentProposal,
     fulfilment_proposal_type,
 )
@@ -44,6 +48,14 @@ DEMO_INSTRUCTIONS = INSTRUCTIONS.replace(
     " observed_at as the interval origin. Preserve the accepted duration and timezone."
 )
 
+DEMO_STRUCTURED_INSTRUCTIONS = DEMO_INSTRUCTIONS + (
+    " Return your assessment in the proposal object. FEASIBLE means recurring monitoring can"
+    " execute and requires a complete schedule supported by the accepted intent. The ability to"
+    " run an initial investigation does not establish monitoring feasibility. If required schedule"
+    " details are missing or ambiguous, return BLOCKED with a reason. If an explicit requirement"
+    " cannot be supported, return UNSUPPORTED. Do not invent a cadence, timezone or date."
+)
+
 
 async def assess_fulfilment(
     model: ModelPort,
@@ -51,21 +63,34 @@ async def assess_fulfilment(
     operation_ref: str,
     *,
     version: str = FULFILMENT_VERSION,
+    response_version: str | None = None,
     max_output_tokens: int = 4000,
     specialization: "SpecializationSession | None" = None,
 ) -> FulfilmentProposal:
     if specialization is not None:
         model = specialization.model(model, responsibility="plan-fulfilment", task_scope="planning")
-    schema = fulfilment_proposal_type(version)
+    proposal_type = fulfilment_proposal_type(version)
+    schema: type[BaseModel] = proposal_type
+    instructions = DEMO_INSTRUCTIONS if version == DEMO_FULFILMENT_VERSION else INSTRUCTIONS
+    if response_version is not None:
+        if (
+            version != DEMO_FULFILMENT_VERSION
+            or response_version != DEMO_FULFILMENT_RESPONSE_VERSION
+        ):
+            raise ValueError("unknown fulfilment response version")
+        schema = DemoFulfilmentResponse
+        instructions = DEMO_STRUCTURED_INSTRUCTIONS
     response = await model.generate(
         ModelRequest(
             operation_ref=operation_ref,
-            instructions=DEMO_INSTRUCTIONS if version == DEMO_FULFILMENT_VERSION else INSTRUCTIONS,
+            instructions=instructions,
             input_json=input_json,
-            prompt_version=version,
-            output_schema_version=version,
+            prompt_version=response_version or version,
+            output_schema_version=response_version or version,
             max_output_tokens=min(4000, max_output_tokens),
         ),
         schema,
     )
-    return schema.model_validate(response.output)
+    if response_version is not None:
+        return DemoFulfilmentResponse.model_validate(response.output).proposal
+    return proposal_type.model_validate(response.output)
