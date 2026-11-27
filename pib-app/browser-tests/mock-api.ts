@@ -59,6 +59,7 @@ export async function mockApi(page: Page, mock: Partial<Mock> = {}) {
     }
     if (path === `/api/v1/tracking/${TRK}/briefs`) return json({ briefs: [{ ...brief }], next_cursor: null })
     if (path === `/api/v1/tracking/${TRK}/briefs/${BRIEF}`) return json(brief)
+    if (path === `/api/v1/tracking/${TRK}/briefs/${BRIEF}/conversations`) return json({ threads: [], execution_available: false })
     if (path === `/api/v1/tracking/${TRK}/monitoring`) return json({ status: 'NOT_MONITORED', reason: 'Synthetic', next_investigation: null, history: [] })
     if (path === '/api/v1/admin/llm-traces') return json(mock.traces ?? traceListing())
     return json({}, 404)
