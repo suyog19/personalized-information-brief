@@ -12,7 +12,13 @@ from uuid import uuid4
 
 from pib.agents.intent_formation.agent import IntentFormationAgent
 from pib.agents.intent_formation.models import FidelityReview
-from pib.agents.intent_formation.prompt_assets import AGENT_VERSION, PROMPT_VERSION, SCHEMA_VERSION
+from pib.agents.intent_formation.prompt_assets import (
+    AGENT_VERSION,
+    COMPACT_AGENT_VERSION,
+    COMPACT_PROMPT_VERSION,
+    PROMPT_VERSION,
+    SCHEMA_VERSION,
+)
 from pib.agents.intent_formation.semantic_models import FormationResponse
 from pib.bootstrap.model import configured_model
 from pib.bootstrap.settings import Settings
@@ -96,8 +102,31 @@ def select_scenarios(
     return scenarios
 
 
-async def execute(scenario: Scenario, settings: Settings, model: ModelPort) -> dict[str, Any]:
+INTENT_PROMPT_AGENTS = {
+    PROMPT_VERSION: AGENT_VERSION,
+    COMPACT_PROMPT_VERSION: COMPACT_AGENT_VERSION,
+}
+
+
+async def execute(
+    scenario: Scenario,
+    settings: Settings,
+    model: ModelPort,
+    intent_prompt: str = PROMPT_VERSION,
+) -> dict[str, Any]:
     input = scenario_input(scenario, settings)
+    if intent_prompt != PROMPT_VERSION:
+        # Evaluate a supported alternative prompt pair on the same scenario input.
+        input = input.model_copy(
+            update={
+                "versions": input.versions.model_copy(
+                    update={
+                        "agent_definition": INTENT_PROMPT_AGENTS[intent_prompt],
+                        "prompt": intent_prompt,
+                    }
+                )
+            }
+        )
     # Match configured resource policy without changing semantic instructions.
     input = type(input).model_validate(
         {
@@ -171,8 +200,9 @@ async def measure(
     *,
     concurrency: int = 4,
     agent_evidence_path: Path | None = None,
+    intent_prompt: str = PROMPT_VERSION,
 ) -> tuple[EvaluationResult, dict[str, Any]]:
-    record = await execute(scenario, settings, agent_model)
+    record = await execute(scenario, settings, agent_model, intent_prompt)
     if agent_evidence_path is not None:
         write_json(agent_evidence_path, record)
     sources = evidence_sources(record)
@@ -203,8 +233,8 @@ async def measure(
         agent_run_id=record["trusted_input"]["agent_run_id"],
         timestamp=datetime.now(UTC).isoformat(),
         subject=Subject(
-            agent_definition_version=AGENT_VERSION,
-            agent_prompt_version=f"formation-{PROMPT_VERSION};fidelity-{PROMPT_VERSION}",
+            agent_definition_version=INTENT_PROMPT_AGENTS[intent_prompt],
+            agent_prompt_version=f"formation-{intent_prompt};fidelity-{intent_prompt}",
             model_provider=settings.model_provider,
             model=settings.model or "unconfigured",
             output_schema_version=SCHEMA_VERSION,
@@ -254,7 +284,10 @@ async def run(
     trials: int = 1,
     concurrency: int = 4,
     partition: Partition = Partition.DEVELOPMENT,
+    intent_prompt: str = PROMPT_VERSION,
 ) -> None:
+    if intent_prompt not in INTENT_PROMPT_AGENTS:
+        raise ValueError("unsupported intent prompt version")
     scenarios = select_scenarios(settings, ids, partition)
     if partition == Partition.VALIDATION and trials != 3:
         raise ValueError("Validation requires exactly three trials per scenario")
@@ -334,6 +367,7 @@ async def run(
                         rubric,
                         concurrency=concurrency,
                         agent_evidence_path=output / f"{name}.agent-evidence.json",
+                        intent_prompt=intent_prompt,
                     )
                     # Evidence precedes judgments and is independently reviewable.
                     write_json(output / f"{name}.evidence.json", record)
