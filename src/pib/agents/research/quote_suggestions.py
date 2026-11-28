@@ -46,3 +46,73 @@ def exact_source_suggestion(source: str | None, quote: str | None) -> str | None
     if len(span.encode("utf-8")) > 1024 or span == quote:
         return None
     return span
+
+
+# Typographic variants a model commonly retypes when copying a quote. Each maps one
+# character to one character, so positions stay aligned with the original source.
+_TYPOGRAPHIC = str.maketrans(
+    {
+        "‘": "'",
+        "’": "'",
+        "‚": "'",
+        "‛": "'",
+        "′": "'",
+        "“": '"',
+        "”": '"',
+        "„": '"',
+        "″": '"',
+        "‐": "-",
+        "‑": "-",
+        "‒": "-",
+        "–": "-",
+        "—": "-",
+        "−": "-",
+        " ": " ",
+        " ": " ",
+        " ": " ",
+        " ": " ",
+        "…": "…",
+    }
+)
+
+
+def _folded_with_positions(value: str) -> tuple[str, list[int]]:
+    """Fold typographic variants and collapse whitespace runs, keeping original indices."""
+    folded: list[str] = []
+    positions: list[int] = []
+    previous_space = False
+    for index, char in enumerate(value.translate(_TYPOGRAPHIC)):
+        if char.isspace():
+            if previous_space:
+                continue
+            folded.append(" ")
+            positions.append(index)
+            previous_space = True
+        else:
+            folded.append(char)
+            positions.append(index)
+            previous_space = False
+    return "".join(folded), positions
+
+
+def typographic_source_span(source: str | None, quote: str | None) -> str | None:
+    """Return the exact source span a quote matches up to typography and spacing.
+
+    Differences allowed: curly versus straight quotes and apostrophes, dash variants,
+    non-breaking or thin spaces, and runs of whitespace. Words, letters, digits and
+    other punctuation must match exactly, and the match must be unique. The returned
+    span is copied from the source, so the stored quote remains exact source text.
+    """
+    if not source or not quote or len(quote.encode("utf-8")) > 1024:
+        return None
+    needle, _ = _folded_with_positions(quote.strip())
+    if len(needle) < 12:
+        return None
+    haystack, positions = _folded_with_positions(source)
+    start = haystack.find(needle)
+    if start < 0 or haystack.find(needle, start + 1) >= 0:
+        return None
+    span = source[positions[start] : positions[start + len(needle) - 1] + 1]
+    if span == quote or len(span.encode("utf-8")) > 1024:
+        return None
+    return span

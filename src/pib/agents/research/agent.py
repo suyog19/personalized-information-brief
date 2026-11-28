@@ -33,7 +33,7 @@ from pib.agents.research.models import (
     WorldResearchSynthesis,
 )
 from pib.agents.research.personalization import GUIDANCE, REVIEW_GUIDANCE
-from pib.agents.research.quote_suggestions import exact_source_suggestion
+from pib.agents.research.quote_suggestions import exact_source_suggestion, typographic_source_span
 from pib.agents.research.review_references import (
     REFERENCE_CONSTRAINT_VERSION,
     constrain_checkpoint_references,
@@ -79,7 +79,12 @@ from pib.core.brief_quotation import DeliveryInstruction
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.conversation import FocusedInvestigationScope
 from pib.core.fulfilment import HistoricalResearchContext
-from pib.core.research import SourceObservation, SupportStatus, supporting_excerpt_present
+from pib.core.research import (
+    BriefingFinding,
+    SourceObservation,
+    SupportStatus,
+    supporting_excerpt_present,
+)
 from pib.core.research_isolation import isolate_invalid_evidence
 from pib.core.research_review import (
     IndependentResearchReview,
@@ -149,6 +154,64 @@ or treat historical summaries/assistant answers as fresh inspected evidence.
 Use only explicitly admitted inspected observations/permits, preserving age,
 contradictions, rights and uncertainty. Missing evidence is not negative evidence.
 """
+
+
+def align_briefing_findings(
+    proposal: ResearchPublication,
+) -> tuple[ResearchPublication, dict[str, int]]:
+    """Fix purely mechanical briefing defects before validation; never repair a claim.
+
+    The briefing must show every outcome finding under the same reference with the
+    exact claim text. Two mechanical slips are fixed deterministically:
+
+    - renamed references (``briefing_finding:1`` for ``finding:1``) when the briefing
+      text is exactly one finding's claim: the item takes that finding's reference;
+    - an outcome finding the briefing omitted: an item with the exact claim is added,
+      cited only to that finding's supported evidence.
+
+    Anything that would change meaning is left for validation to reject, as before:
+    altered or paraphrased text, a briefing item that matches no finding, and foreign
+    citations. Valid proposals pass through unchanged. Counts go to the reviewer.
+    """
+    findings = proposal.outcome.findings
+    finding_refs = {f.finding_ref for f in findings}
+    items = list(proposal.briefing.findings)
+    counts = {"renamed": 0, "added": 0}
+    for index, item in enumerate(items):
+        if item.finding_ref in finding_refs:
+            continue
+        matches = [f for f in findings if f.claim == item.text]
+        taken = {i.finding_ref for i in items}
+        if len(matches) == 1 and matches[0].finding_ref not in taken:
+            items[index] = item.model_copy(update={"finding_ref": matches[0].finding_ref})
+            counts["renamed"] += 1
+    shown = {i.finding_ref for i in items}
+    supported = {
+        a.assessment_ref: a.observation_ref
+        for a in proposal.assessments
+        if a.support == SupportStatus.SUPPORTED
+    }
+    for finding in findings:
+        if finding.finding_ref in shown:
+            continue
+        citations = tuple(
+            dict.fromkeys(supported[r] for r in finding.assessment_refs if r in supported)
+        )
+        if citations:
+            items.append(
+                BriefingFinding(
+                    finding_ref=finding.finding_ref,
+                    text=finding.claim,
+                    citation_observation_refs=citations,
+                )
+            )
+            counts["added"] += 1
+    if not any(counts.values()):
+        return proposal, {}
+    briefing = proposal.briefing.model_copy(update={"findings": tuple(items)})
+    return proposal.model_copy(update={"briefing": briefing}), {
+        k: v for k, v in counts.items() if v
+    }
 
 
 def project_declared_publication(
@@ -618,6 +681,7 @@ class ResearchAgent:
         self._evidence_isolation = evidence_isolation
         self.evidence_isolation_context: dict[str, JsonValue] | None = None
         self.quote_reconciliations: list[dict[str, JsonValue]] = []
+        self.briefing_alignments: dict[str, int] = {}
         self._qualification_provenance_version = qualification_provenance_version
 
     def _scoped_model(self, input: ResearchInput, *, synthesis: bool = False) -> ModelPort:
@@ -983,6 +1047,7 @@ class ResearchAgent:
                 source = by_observation.get(assessment.observation_ref)
                 span = (
                     exact_source_suggestion(source.excerpt, assessment.supporting_excerpt)
+                    or typographic_source_span(source.excerpt, assessment.supporting_excerpt)
                     if source is not None
                     and not supporting_excerpt_present(
                         source.excerpt, assessment.supporting_excerpt
@@ -1028,6 +1093,7 @@ class ResearchAgent:
                 for a in proposal.assessments
             ):
                 raise ValueError("quote correction cannot change its admitted observation binding")
+        proposal, self.briefing_alignments = align_briefing_findings(proposal)
         if proposal.outcome.run_ref != input.run_ref:
             raise ValueError("proposal run mismatch")
         if (

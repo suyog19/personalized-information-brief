@@ -4442,6 +4442,19 @@ class ResearchExecution:
                     },
                 ),
             )
+        if getattr(agent, "briefing_alignments", None):
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":review:briefing-alignment",
+                    actor="application",
+                    kind="research.briefing-alignment",
+                    summary="Briefing findings aligned to the outcome findings before review.",
+                    occurred_at=utc_now(),
+                    data={"version": "v0.1", **agent.briefing_alignments},
+                ),
+            )
         if agent.quote_reconciliations:
             await self.sessions.event(
                 principal,
