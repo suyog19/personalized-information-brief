@@ -180,6 +180,11 @@ the retained source excerpts that the passage policy otherwise shows as
 `[Source passage withheld]`, only to the run's owner and only in the diagnostic view.
 See [Workbench evaluation excerpts](workbench-evaluation-excerpts.md).
 
+Published briefs have a **Quality check** tab in which Claude Opus 5.5 independently
+scores the brief. Save the Claude key in **Administration › Providers**, then add a
+budget in the tab (Add $5 / $10 / $20, up to $100 in total; separate from the research
+allowance). See [Brief quality check](brief-quality-check.md).
+
 ## Branches, directories and ports
 
 Examples below use `python3.11`; on Windows substitute `py -3.11`.

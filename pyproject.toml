@@ -29,6 +29,7 @@ pib = ["py.typed"]
 "pib.agents.knowledge_learning.prompts" = ["*.txt"]
 "pib.core.semantic_contract" = ["*.txt", "*.json"]
 "pib.evaluation.graders" = ["*.txt"]
+"pib.judge" = ["*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

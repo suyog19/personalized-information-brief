@@ -191,6 +191,38 @@ class BriefApplicationService:
             ]
         return {"brief_id": brief.brief_ref, "sources": view["sources"]} if sources_only else view
 
+    async def evaluation_record(
+        self, principal: Principal, identity: str, brief_ref: str
+    ) -> dict[str, Any]:
+        """Trusted brief-judge caller only: the owner's brief with its frozen evidence.
+
+        Same ownership and liveness checks as `read`. Retained excerpts are returned for
+        the owner's own evaluation; they grant no display or redistribution right.
+        """
+        await self._owned(principal, identity)
+        brief = await self.repository.get(principal, identity, brief_ref)
+        if brief is None or not await self._live(principal, brief):
+            raise ProductError("NOT_FOUND")
+        record = await self._owned(principal, identity)
+        return {
+            "brief_id": brief.brief_ref,
+            "run_ref": brief.run_ref,
+            "intent": brief.intent.model_dump(mode="json"),
+            "conversation_id": str(record.start.input["conversation_id"]),
+            "published_at": brief.published_at.isoformat(),
+            "content": brief.content.model_dump(mode="json"),
+            "observations": [
+                {
+                    "observation_ref": o.observation_ref,
+                    "source_url": str(o.source_url),
+                    "source_title": o.source_title,
+                    "retrieved_at": o.retrieved_at.isoformat(),
+                    "excerpt": o.excerpt,
+                }
+                for o in brief.observations
+            ],
+        }
+
     async def feedback(
         self, principal: Principal, identity: str, brief_ref: str, feedback: AttentionFeedback
     ) -> None:

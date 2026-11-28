@@ -16,9 +16,10 @@ import { academicDemo, browserSession } from '../config'
 import { BriefConversation } from '../components/BriefConversation'
 import { canRecover, FormationDraft, retainedText } from '../components/FormationDraft'
 import { Monitoring } from '../components/Monitoring'
+import { QualitySummaryLine, QualityTab } from '../components/QualityCheck'
 
-type Tab = 'brief' | 'analysis' | 'sources' | 'settings'
-const TABS: { id: Tab; label: string }[] = [{ id: 'brief', label: 'Brief' }, { id: 'analysis', label: 'Run analysis' }, { id: 'sources', label: 'Sources' }, { id: 'settings', label: 'Request & settings' }]
+type Tab = 'brief' | 'analysis' | 'sources' | 'quality' | 'settings'
+const TABS: { id: Tab; label: string }[] = [{ id: 'brief', label: 'Brief' }, { id: 'analysis', label: 'Run analysis' }, { id: 'sources', label: 'Sources' }, { id: 'quality', label: 'Quality check' }, { id: 'settings', label: 'Request & settings' }]
 const RUN_ID = /^res_[a-f0-9]{32}$/
 
 function Clarification({ tracking, busy, onAnswer }: { tracking: Tracking; busy: boolean; onAnswer: (a: Answer) => void }) {
@@ -86,7 +87,8 @@ function ResearchActions({ id, etag, avail, onChanged }: { id: string; etag?: st
   </div>
 }
 
-function BriefTab({ id, pageLoading, pageError, onRetryBriefs, headline, selectedBrief, setSelectedBrief, page, brief, older, onOlder }: {
+function BriefTab({ id, pageLoading, pageError, onRetryBriefs, headline, selectedBrief, setSelectedBrief, page, brief, older, onOlder, onOpenQuality }: {
+  onOpenQuality?: () => void
   id: string; pageLoading: boolean; pageError: string; onRetryBriefs: () => void; headline: ResearchView | null; selectedBrief: string | null; setSelectedBrief: (b: string) => void
   page: { briefs: BriefHeader[]; next_cursor: string | null } | null; brief: ReturnType<typeof useLoad<import('../types').FinalBrief>>; older: boolean; onOlder: () => void
 }) {
@@ -131,7 +133,8 @@ function BriefTab({ id, pageLoading, pageError, onRetryBriefs, headline, selecte
     {selectedBrief && <>
       {!brief.data && !brief.error && <Loading what="brief" />}
       {brief.error && <>{published && <p>This run records a final publication, but the selected brief could not be loaded.</p>}<ErrorBox message={brief.error} onRetry={brief.reload} /></>}
-      {brief.data && <>{capabilities.library && <BriefChecks key={`checks-${brief.data.brief_id}`} trackingId={id} briefId={brief.data.brief_id} />}
+      {brief.data && <>{capabilities.judge && onOpenQuality && <QualitySummaryLine key={`judge-${brief.data.brief_id}`} trackingId={id} briefId={brief.data.brief_id} onOpen={onOpenQuality} />}
+        {capabilities.library && <BriefChecks key={`checks-${brief.data.brief_id}`} trackingId={id} briefId={brief.data.brief_id} />}
         <BriefView brief={brief.data} />
         {capabilities.library && <RelatedDocuments key={`related-${brief.data.brief_id}`} trackingId={id} briefId={brief.data.brief_id} findings={brief.data.content.findings} />}
         {!browserSession && brief.data.feedback_available && <BriefFeedback key={brief.data.brief_id} trackingId={id} briefId={brief.data.brief_id} />}
@@ -356,11 +359,11 @@ function SavedRequest({ id, tab, runParam, briefParam, go, tracking: t, editErro
       {research.error && <ErrorBox message={research.error} onRetry={research.reload} />}
       {research.data && <ResearchActions id={id} etag={etag} avail={research.data} onChanged={research.reload} />}
     </header>
-    <div className="tabs" role="tablist" aria-label="Request views">{TABS.map(x => <button key={x.id} role="tab" id={`tab-${x.id}`} aria-selected={tab === x.id} aria-controls="panel" onClick={() => setTab(x.id)}>{x.label}</button>)}</div>
+    <div className="tabs" role="tablist" aria-label="Request views">{TABS.filter(x => x.id !== 'quality' || capabilities.judge).map(x => <button key={x.id} role="tab" id={`tab-${x.id}`} aria-selected={tab === x.id} aria-controls="panel" onClick={() => setTab(x.id)}>{x.label}</button>)}</div>
     <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="fade-in" key={tab}>
       {tab === 'brief' && (!briefParam && (research.loading || !research.data) ? (research.error ? null : <Loading what="research status" />) :
         <BriefTab id={id} pageLoading={briefsLoading} pageError={briefsOn ? page.error : ''} onRetryBriefs={page.reload} headline={latest} selectedBrief={chosen} setSelectedBrief={chooseBrief} page={page.data ? { briefs: allBriefs, next_cursor: cursor } : null}
-          brief={brief} older={loadingOlder} onOlder={async () => { if (!cursor) return; setLoadingOlder(true)
+          brief={brief} older={loadingOlder} onOpenQuality={() => setTab('quality')} onOlder={async () => { if (!cursor) return; setLoadingOlder(true)
             try { const more = await api.briefs(id, cursor); setOlderPages(p => ({ briefs: [...(p?.briefs ?? []), ...more.briefs], next: more.next_cursor })) } catch (c) { if (c instanceof ApiError && c.status === 401) expire() } finally { setLoadingOlder(false) } }} />)}
       {tab === 'analysis' && <>
         <form className="toolbar" onSubmit={e => { e.preventDefault(); const v = runInput.trim(); if (RUN_ID.test(v)) go(`/r/${id}?tab=analysis&run=${v}`) }}>
@@ -379,6 +382,9 @@ function SavedRequest({ id, tab, runParam, briefParam, go, tracking: t, editErro
       </>}
       {tab === 'sources' && (research.loading || briefPending ? <Loading what="sources" /> : <SourcesPane brief={brief.data}
         run={brief.data?.current_need === false && brief.data.need_version !== shownRun?.canonical_version ? null : shownRun} focusRef={focusRef} />)}
+      {tab === 'quality' && (!capabilities.judge ? <Callout><p style={{ margin: 0 }}>Quality checks are not available for this account.</p></Callout>
+        : brief.data ? <QualityTab key={brief.data.brief_id} trackingId={id} brief={brief.data} onOpenSource={ref => { setFocusRef(ref); setTab('sources') }} />
+          : briefPending ? <Loading what="brief" /> : <Callout><p style={{ margin: 0 }}>There is no published brief to check yet. Quality checks start once a brief is published.</p></Callout>)}
       {tab === 'settings' && <SettingsTab tracking={t} id={id} editError={editError} onChange={onChange} onRemoved={() => go('/')} go={go} />}
     </div>
   </div>
