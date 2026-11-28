@@ -14,6 +14,7 @@ from psycopg.sql import SQL, Identifier
 from pib.adapters.postgres.brief_judgments import PostgresBriefJudgments
 from pib.adapters.postgres.database import Database
 from pib.bootstrap.local_dev import migrate_database
+from pib.core.errors import PortError
 from pib.identity.models import Principal
 
 DSN = os.environ.get("PIB_TEST_POSTGRES_DSN")
@@ -75,7 +76,7 @@ def test_judgments_are_owner_scoped_single_flight_and_never_deleted_by_the_app()
                 assert rows[0]["assessment"] == {"summary": "Fixture."}
                 assert await store.admit(OWNER, record(second))  # Free again once settled.
                 app = Database(make_conninfo(dsn, user="pii_app"))
-                with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                with pytest.raises(PortError):  # The wrapper maps the privilege error.
                     async with app.transaction() as cx:
                         await cx.execute("DELETE FROM pii.brief_judgments")
             finally:

@@ -3,8 +3,6 @@
 import json
 from typing import Any
 
-from psycopg import errors
-
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.library import _scope
 from pib.identity.models import Principal
@@ -21,31 +19,34 @@ class PostgresBriefJudgments:
         self.database = database
 
     async def admit(self, principal: Principal, record: dict[str, Any]) -> bool:
-        """Record a RUNNING check; False when this brief already has one in flight."""
-        try:
-            async with self.database.transaction() as cx:
-                await cx.execute(
-                    "INSERT INTO pii.brief_judgments(tenant_scope,owner_scope,judgment_id,"
-                    "tracking_id,brief_ref,run_ref,status,rubric_version,prompt_version,"
-                    "model_provider,model_id,input_sha256,reserved_usd) "
-                    "VALUES (%s,%s,%s,%s,%s,%s,'RUNNING',%s,%s,%s,%s,%s,%s)",
-                    (
-                        *_scope(principal),
-                        record["judgment_id"],
-                        record["tracking_id"],
-                        record["brief_ref"],
-                        record["run_ref"],
-                        record["rubric_version"],
-                        record["prompt_version"],
-                        record["model_provider"],
-                        record["model_id"],
-                        record["input_sha256"],
-                        record["reserved_usd"],
-                    ),
-                )
-        except errors.UniqueViolation:
-            return False
-        return True
+        """Record a RUNNING check; False when this brief already has one in flight.
+
+        The database wrapper maps driver errors to PortError, so the single-flight
+        index is honoured with ON CONFLICT DO NOTHING rather than a caught violation.
+        """
+        async with self.database.transaction() as cx:
+            result = await cx.execute(
+                "INSERT INTO pii.brief_judgments(tenant_scope,owner_scope,judgment_id,"
+                "tracking_id,brief_ref,run_ref,status,rubric_version,prompt_version,"
+                "model_provider,model_id,input_sha256,reserved_usd) "
+                "VALUES (%s,%s,%s,%s,%s,%s,'RUNNING',%s,%s,%s,%s,%s,%s) "
+                "ON CONFLICT (tenant_scope, owner_scope, brief_ref) WHERE status = 'RUNNING' "
+                "DO NOTHING",
+                (
+                    *_scope(principal),
+                    record["judgment_id"],
+                    record["tracking_id"],
+                    record["brief_ref"],
+                    record["run_ref"],
+                    record["rubric_version"],
+                    record["prompt_version"],
+                    record["model_provider"],
+                    record["model_id"],
+                    record["input_sha256"],
+                    record["reserved_usd"],
+                ),
+            )
+        return result.rowcount == 1
 
     async def complete(
         self, principal: Principal, judgment_id: str, result: dict[str, Any]
