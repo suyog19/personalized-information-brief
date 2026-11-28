@@ -10,6 +10,7 @@ from uuid import uuid4
 
 from pydantic import ValidationError
 
+from pib.application.brief_judge import BriefJudge
 from pib.application.capabilities import CapabilityAdministration, CapabilityPatch
 from pib.application.fulfilment import FulfilmentService
 from pib.application.knowledge_product import (
@@ -144,6 +145,17 @@ ERRORS = {
         429,
         "Several documents are still being processed. Try again when they finish.",
     ),
+    "JUDGE_UNAVAILABLE": (
+        503,
+        "The quality check is not available on this installation right now.",
+    ),
+    "JUDGE_BUSY": (409, "This brief is already being checked. Try again when it finishes."),
+    "JUDGE_ALLOWANCE_LOW": (
+        409,
+        "The quality-check budget is too low for another check. Add budget first.",
+    ),
+    "JUDGE_ALLOWANCE_LIMIT": (409, "The quality-check budget cannot go above USD 100 in total."),
+    "JUDGE_INPUT_TOO_LARGE": (409, "This brief and its sources are too large to check."),
     "NOT_AUTHENTICATED": (401, "Please sign in to continue."),
     "NOT_FOUND": (404, "We couldn't find that item."),
     "CONFLICT": (409, "This has changed since you opened it. Please refresh and try again."),
@@ -175,7 +187,9 @@ class ProductAPI:
         library_ingestion: LibraryIngestion | None = None,
         library_answers: LibraryAnswers | None = None,
         library_assumptions: AssumptionWatch | None = None,
+        brief_judge: BriefJudge | None = None,
     ) -> None:
+        self.brief_judge = brief_judge
         self.library = library
         self.library_assumptions = library_assumptions
         self.library_ingestion = library_ingestion
@@ -557,6 +571,7 @@ class ProductAPI:
                             else {}
                         ),
                         **({"library": True} if self.library is not None else {}),
+                        **({"brief_judge": True} if self.brief_judge is not None else {}),
                         **(
                             {"llm_execution_trace": True}
                             if self.execution_trace is not None and is_admin(principal)
@@ -631,6 +646,46 @@ class ProductAPI:
                 else:
                     raise ProductError("INVALID_REQUEST")
                 await self.reply(send, 200, result)
+                return
+            if path == "/api/v1/brief-judge/budget":
+                if self.brief_judge is None or method != "POST" or scope.get("query_string", b""):
+                    raise ProductError("NOT_FOUND")
+                if headers.get(b"content-type", b"").split(b";", 1)[0] != b"application/json":
+                    raise ProductError("INVALID_REQUEST")
+                body = await self.body(receive)
+                usd = body.get("usd")
+                if (
+                    set(body) != {"usd"}
+                    or isinstance(usd, bool)
+                    or not isinstance(usd, (int, float))
+                ):
+                    raise ProductError("INVALID_REQUEST")
+                await self.reply(
+                    send, 200, await self.brief_judge.add_budget(principal, float(usd))
+                )
+                return
+            judgments = re.fullmatch(
+                r"/api/v1/tracking/(trk_[a-f0-9]{32})/briefs/(brf_[a-f0-9]{32})/judgments", path
+            )
+            if judgments:
+                if self.brief_judge is None or scope.get("query_string", b""):
+                    raise ProductError("NOT_FOUND")
+                identity, brief_ref = judgments.groups()
+                await self.service.owned(principal, identity)
+                if method == "GET":
+                    await self.reply(
+                        send, 200, await self.brief_judge.overview(principal, identity, brief_ref)
+                    )
+                    return
+                if method != "POST":
+                    raise ProductError("NOT_FOUND")
+                if headers.get(b"content-type", b"").split(b";", 1)[0] != b"application/json":
+                    raise ProductError("INVALID_REQUEST")
+                if await self.body(receive):
+                    raise ProductError("INVALID_REQUEST")
+                await self.reply(
+                    send, 200, await self.brief_judge.run(principal, identity, brief_ref)
+                )
                 return
             brief_checks = re.fullmatch(
                 r"/api/v1/tracking/(trk_[a-f0-9]{32})/briefs/(brf_[a-f0-9]{32})/assumptions",

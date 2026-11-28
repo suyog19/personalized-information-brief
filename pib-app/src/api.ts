@@ -1,4 +1,4 @@
-import type { Answer, BriefPage, Capabilities, FinalBrief, KnowledgeChange, KnowledgeCorrection, KnowledgeView, ResearchAvailability, ResearchView, Session, Tracking, RunOutcomeListing, TraceListing, User, Workbench } from './types'
+import type { Answer, BriefPage, Capabilities, FinalBrief, JudgeBudget, JudgeOverview, Judgment, KnowledgeChange, KnowledgeCorrection, KnowledgeView, ResearchAvailability, ResearchView, RunOutcomeListing, Session, TraceListing, Tracking, User, Workbench } from './types'
 import { browserSession } from './config'
 
 export class ApiError extends Error {
@@ -56,6 +56,11 @@ export function createApi(token: string) {
       call<Workbench>(`${need(id)}/workbench${run ? `?run_id=${seg(run)}` : ''}`, token, { etag, signal }),
     briefs: (id: string, before?: string, signal?: AbortSignal) => call<BriefPage>(`${need(id)}/briefs${before ? `?before=${seg(before)}` : ''}`, token, { signal }),
     brief: (id: string, briefId: string, signal?: AbortSignal) => call<FinalBrief>(`${need(id)}/briefs/${seg(briefId)}`, token, { signal }),
+    judgments: (id: string, briefId: string, signal?: AbortSignal) =>
+      call<JudgeOverview>(`${need(id)}/briefs/${seg(briefId)}/judgments`, token, { signal }),
+    addJudgeBudget: (usd: number) => call<JudgeBudget>('/api/v1/brief-judge/budget', token, { body: { usd } }),
+    runJudgment: (id: string, briefId: string) =>
+      call<Judgment>(`${need(id)}/briefs/${seg(briefId)}/judgments`, token, { body: {} }),
     knowledge: (signal?: AbortSignal) => call<KnowledgeView>(knowledge, token, { signal }),
     changeKnowledge: ({ kind, ...fields }: KnowledgeChange, generation: number, key: string, signal: AbortSignal) =>
       call<KnowledgeView | KnowledgeCorrection | { knowledge: KnowledgeView }>(`${knowledge}/${kind}`, token, {

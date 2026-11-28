@@ -202,6 +202,9 @@ async def migrate_database(
         library_privileges = migrations_directory / "0071_library_limit_privileges.sql"
         if library_privileges.exists():
             await connection.execute(library_privileges.read_text(encoding="utf-8"))
+        judgment_privileges = migrations_directory / "0079_brief_judgment_privileges.sql"
+        if judgment_privileges.exists():
+            await connection.execute(judgment_privileges.read_text(encoding="utf-8"))
 
 
 def main() -> None:

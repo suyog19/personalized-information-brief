@@ -67,7 +67,7 @@ export function App() {
     if (!api || !session) return
     const controller = new AbortController()
     const fallback = {
-      workbench: false, admin: false, trace: false, library: false,
+      workbench: false, admin: false, trace: false, library: false, judge: false,
       issue: 'Provider readiness unavailable.',
     }
     api.capabilities(controller.signal).then(result => {
@@ -77,6 +77,7 @@ export function App() {
         admin: !browserSession && session.user.roles.includes('ADMIN') && result.provider_administration === true,
         trace: result.llm_execution_trace === true,
         library: result.library === true,
+        judge: result.brief_judge === true,
         issue: result.execution_issue || (simulatedProviders ? 'AI execution is unavailable with simulated providers.' : ''),
       } })
     }).catch(cause => {
@@ -121,7 +122,7 @@ export function App() {
     e.preventDefault()
     go(path)
   }}>{label}</a>
-  const tab = (['brief', 'analysis', 'sources', 'settings'] as const).find(t => t === route.query.get('tab')) ?? 'brief'
+  const tab = (['brief', 'analysis', 'sources', 'quality', 'settings'] as const).find(t => t === route.query.get('tab')) ?? 'brief'
 
   return <div className="shell">
     {academicDemo && <div className="banner" role="note">Email ownership is unverified. This sign-in grants administrator access. Use throwaway data only.</div>}

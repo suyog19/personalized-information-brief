@@ -28,7 +28,32 @@ export type KnowledgeChange =
   | { kind: 'corrections'; statement: string }
   | { kind: 'delete'; narrative_id: string }
   | { kind: 'clear' }
-export type Capabilities = { research_workbench: boolean; provider_administration?: boolean; llm_execution_trace?: boolean; library?: boolean; execution_issue?: string | null }
+export type Capabilities = { research_workbench: boolean; provider_administration?: boolean; llm_execution_trace?: boolean; library?: boolean; brief_judge?: boolean; execution_issue?: string | null }
+
+// On-demand cross-model quality check of a published brief (evaluation only).
+export type JudgeScore = '1' | '2' | '3' | '4' | '5' | 'N/A'
+export type JudgeFailureSource = 'RETRIEVAL' | 'SYNTHESIS' | 'WRITING' | 'NONE'
+export type JudgeDimension = { score: JudgeScore; defect: string; evidence: string[]; failure_source: JudgeFailureSource }
+export type JudgeAssessment = {
+  rubric_version: string; summary: string; overall_failure_source: JudgeFailureSource
+  withholding_assessment: string
+  findings: { finding_ref: string; grounding: 'SUPPORTED' | 'OVERSTATED' | 'UNSUPPORTED' | 'NOT_CHECKABLE'; citations_appropriate: boolean; note: string }[]
+  dimensions: Record<string, JudgeDimension>
+}
+export type Judgment = {
+  id: string; brief_id: string; status: 'RUNNING' | 'COMPLETED' | 'INVALID' | 'FAILED'; failure_code: string | null
+  rubric_version: string; model: string; assessment: JudgeAssessment | null; validation_errors: string[]
+  cost_status: 'KNOWN' | 'UNKNOWN' | 'NONE'; cost_usd: string | null; started_at: string; completed_at: string | null
+}
+export type JudgeBudget = {
+  max_usd: number; spent_usd: number; remaining_usd: number; checks_left: number; max_total_usd: number
+  top_up_range_usd: [number, number]; increases: { at: string; usd: number }[]
+}
+export type JudgeOverview = {
+  available: boolean; unavailable_reason: 'NOT_ENABLED' | 'SIMULATED' | 'ALLOWANCE_LOW' | null; model: string; rubric_version: string
+  budget: JudgeBudget | null; can_add_budget: boolean
+  estimate: { typical_usd: string; max_usd: string }; findings: number; sources: number; judgments: Judgment[]
+}
 
 export type Observation = {
   snapshot?: { kind: string; release_sha256: string; version_id: string }; observation_ref: string; source_url: string

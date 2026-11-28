@@ -199,6 +199,8 @@ def product_api(
         presentation,
         knowledge.capability if knowledge else None,
     )
+    from pib.bootstrap.brief_judge import compose_brief_judge
+
     library_assumptions = None
     if library is not None and library_answers is not None:
         from pib.adapters.postgres.library_assumptions import PostgresAssumptions
@@ -267,6 +269,7 @@ def product_api(
         library_ingestion=library_ingestion,
         library_answers=library_answers,
         library_assumptions=library_assumptions,
+        brief_judge=compose_brief_judge(application.database, research, canonical),
         execution_readiness=demo_readiness
         if isinstance(authentication, LocalIdentity)
         and authentication.email_mode
