@@ -13,6 +13,7 @@ from psycopg.types.json import Jsonb
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.application.models import ProductError
 from pib.application.provider_administration import is_admin
+from pib.application.run_outcomes import project_run, summarize
 from pib.identity.models import Principal
 from pib.model.execution_trace import Invocation
 from pib.runtime.policy import fingerprint
@@ -684,6 +685,152 @@ class PostgresExecutionTrace:
                     for r in recent_telemetry
                 ],
             },
+        }
+
+    async def outcomes(self, principal: Principal, filters: dict[str, str]) -> dict[str, Any]:
+        """Read-only per-research-run outcome, failure stage and trace coverage.
+
+        Uses the same tenant-scoped selection as the index. Returns codes, counts and
+        categories only: no review text, prompts or responses.
+        """
+        self.authorize(principal)
+        if set(filters) - {"run", "tracking", "user", "q"} or any(
+            "\x00" in v or len(v) > 240 for v in filters.values()
+        ):
+            raise ProductError("INVALID_REQUEST")
+        selection, selection_params = self._selection(principal, filters)
+
+        def latest(kinds: str, value: str) -> str:
+            return (
+                f"(SELECT {value} FROM pii.research_events e WHERE e.owner_scope=s.owner_scope "
+                f"AND e.run_ref=s.run_ref AND e.body->>'kind' IN ({kinds}) "
+                "ORDER BY e.sequence DESC LIMIT 1)"
+            )
+
+        query = (
+            selection + " SELECT s.run_ref AS research_run_ref,s.runtime_run_ref,s.tracking_ref,"
+            "s.created_at,r.updated_at,r.status,r.record->'snapshot'->'error' AS error,"
+            "r.record->'snapshot'->'usage' AS usage,"
+            "(SELECT max(sr.title) FROM selected_records sr WHERE sr.owner_scope=s.owner_scope "
+            "AND sr.runtime_run_ref=s.runtime_run_ref) AS title,"
+            + latest("'brief.publication.completed'", "e.body->'data'")
+            + " AS publication,"
+            + latest(
+                "'publication.decision','publication.withheld'", "e.body->'data'->>'disposition'"
+            )
+            + " AS decision,"
+            + latest(
+                "'evaluation.completed'",
+                "jsonb_build_object('verdict',e.body->'data'->>'verdict','issues',"
+                "COALESCE((SELECT jsonb_agg(jsonb_build_object('category',i->>'category',"
+                "'severity',i->>'severity')) FROM jsonb_array_elements("
+                "CASE WHEN jsonb_typeof(e.body->'data'->'issues')='array' "
+                "THEN e.body->'data'->'issues' ELSE '[]'::jsonb END) i),'[]'::jsonb))",
+            )
+            + " AS review,"
+            + latest(
+                "'brief.composition.completed'",
+                "jsonb_build_object('disposition',e.body->'data'->>'disposition',"
+                "'withholding_reason',e.body->'data'->>'withholding_reason')",
+            )
+            + " AS composition,"
+            "(SELECT jsonb_build_object('kind',e.body->>'kind','operation_ref',"
+            "e.body->'data'->>'operation_ref') FROM pii.research_events e "
+            "WHERE e.owner_scope=s.owner_scope AND e.run_ref=s.run_ref "
+            "ORDER BY e.sequence DESC LIMIT 1) AS last_event,"
+            "(SELECT COALESCE(jsonb_agg(jsonb_build_object('operation_ref',o.operation_ref,"
+            "'status',o.record->>'status','error_code',o.record->>'error_code',"
+            "'attempt_count',(o.record->>'attempt_count')::integer,"
+            "'input_tokens',(o.record->'usage'->>'input_tokens')::bigint,"
+            "'output_tokens',(o.record->'usage'->>'output_tokens')::bigint,"
+            "'latency_ms',(o.record->'usage'->>'latency_ms')::bigint,"
+            "'cost_usd',(o.record->'usage'->>'cost_usd')::double precision)),'[]'::jsonb) "
+            "FROM pii.operations o WHERE o.run_id=s.runtime_run_ref "
+            "AND o.record->>'kind'='MODEL') AS operations,"
+            "(SELECT count(DISTINCT (t.trace_id,e.attempt)) FROM pii.llm_trace_invocations t "
+            "JOIN pii.llm_trace_events e USING(trace_id) WHERE t.owner_scope=s.owner_scope "
+            "AND t.runtime_run_ref=s.runtime_run_ref AND e.event->>'event'='REQUEST') "
+            "AS captured_attempts,"
+            "(SELECT sum((e.event->'provider_usage'->>'input_tokens')::bigint) "
+            "FROM pii.llm_trace_invocations t JOIN pii.llm_trace_events e USING(trace_id) "
+            "WHERE t.owner_scope=s.owner_scope AND t.runtime_run_ref=s.runtime_run_ref "
+            "AND e.event->>'event'='RESPONSE') AS captured_input_tokens,"
+            "(SELECT COALESCE(jsonb_agg(DISTINCT t.operation_ref),'[]'::jsonb) "
+            "FROM pii.llm_trace_invocations t JOIN pii.llm_trace_events e USING(trace_id) "
+            "WHERE t.owner_scope=s.owner_scope AND t.runtime_run_ref=s.runtime_run_ref "
+            "AND e.event->>'event'='REQUEST') AS captured_operation_refs,"
+            "(SELECT COALESCE(jsonb_agg(DISTINCT t.prompt_version ORDER BY t.prompt_version),"
+            "'[]'::jsonb) FROM pii.llm_trace_invocations t WHERE t.owner_scope=s.owner_scope "
+            "AND t.runtime_run_ref=s.runtime_run_ref AND t.prompt_version IS NOT NULL) "
+            "AS captured_prompt_versions,"
+            "s.admission->'source_binding'->>'mode' AS source_mode,"
+            "(SELECT jsonb_build_object('model_usd',sum((o.record->'usage'->>'cost_usd')"
+            "::double precision) FILTER(WHERE o.record->>'kind'='MODEL'),'tool_usd',"
+            "sum((o.record->'usage'->>'cost_usd')::double precision) "
+            "FILTER(WHERE o.record->>'kind'='TOOL')) FROM pii.operations o "
+            "WHERE o.run_id=s.runtime_run_ref) AS costs,"
+            "(SELECT jsonb_build_object("
+            "'searches',count(*) FILTER(WHERE e.body->>'kind' LIKE 'research.%%search%%'),"
+            "'search_failures',count(*) FILTER(WHERE e.body->>'kind' LIKE 'research.%%search%%' "
+            "AND COALESCE(e.body->'data'->>'status','OK')<>'OK'),"
+            "'inspections',count(*) FILTER(WHERE e.body->>'kind'='research.inspect'),"
+            "'inspections_blocked',count(*) FILTER(WHERE e.body->>'kind'='research.inspect' "
+            "AND e.body->'data'->>'status' IN ('DENIED','UNAVAILABLE'))) "
+            "FROM pii.research_events e WHERE e.owner_scope=s.owner_scope "
+            "AND e.run_ref=s.run_ref) AS tools,"
+            "(SELECT jsonb_build_object("
+            "'findings',jsonb_array_length(CASE WHEN jsonb_typeof(c.body->'proposal'->'outcome'"
+            "->'findings')='array' THEN c.body->'proposal'->'outcome'->'findings' "
+            "ELSE '[]'::jsonb END),"
+            "'requirements',(SELECT count(*) FROM jsonb_array_elements(CASE WHEN jsonb_typeof("
+            "c.body->'review'->'sufficiency'->'requirements')='array' THEN "
+            "c.body->'review'->'sufficiency'->'requirements' ELSE '[]'::jsonb END)),"
+            "'established',(SELECT count(*) FROM jsonb_array_elements(CASE WHEN jsonb_typeof("
+            "c.body->'review'->'sufficiency'->'requirements')='array' THEN "
+            "c.body->'review'->'sufficiency'->'requirements' ELSE '[]'::jsonb END) q "
+            "WHERE q->>'status'='ESTABLISHED')) "
+            "FROM pii.research_completions c WHERE c.owner_scope=s.owner_scope "
+            "AND c.run_ref=s.run_ref) AS evidence "
+            "FROM pii.research_runs s JOIN pii.runs r ON r.run_id=s.runtime_run_ref "
+            "AND r.owner_scope=s.owner_scope "
+            "WHERE (s.owner_scope,s.runtime_run_ref) IN (SELECT * FROM selected_runs) "
+            "ORDER BY s.created_at DESC,s.run_ref LIMIT 501"
+        )
+        async with self.database.transaction() as cx:
+            await cx.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+            await cx.execute(
+                "INSERT INTO pii.audit(run_id,event) VALUES(%s,%s)",
+                (
+                    "diagnostic:llm-trace-outcomes",
+                    Jsonb(
+                        {
+                            "event": "llm_trace.outcomes_read",
+                            "actor": principal.user_id,
+                            "tenant_id": principal.tenant_id,
+                            "selection_fingerprint": fingerprint(filters),
+                        }
+                    ),
+                ),
+            )
+            rows = await (await cx.execute(query, selection_params)).fetchall()
+        items = [
+            project_run(
+                {
+                    **row,
+                    "captured_input_tokens": int(row["captured_input_tokens"])
+                    if row["captured_input_tokens"] is not None
+                    else None,
+                    "created_at": row["created_at"].isoformat(),
+                    "updated_at": row["updated_at"].isoformat(),
+                }
+            )
+            for row in rows[:500]
+        ]
+        return {
+            "items": items,
+            "more": len(rows) > 500,
+            "summary": summarize(items),
+            "basis": "RUNTIME_RUN_SNAPSHOT_AND_OPERATION_RECEIPTS",
         }
 
     async def artifact(self, principal: Principal, event_id: int) -> dict[str, Any]:

@@ -3,7 +3,6 @@ import { buildEvidenceGraph, highlight, tooLargeForGraph } from './evidence-grap
 import { DISPOSITION_TEXT, deriveStages, disposition, isKeyEvent, orderedEvents, qualifiers, stageOfActor, stageOfEvent, usageTiles } from './run-view-model'
 import { loadedMetrics, mergeEvents, settlement, stageFor } from './trace-metrics'
 import { safeSourceUrl, num, usd, sentence } from './formatters'
-import { STUDIES } from './historical-study-metadata'
 import { run, trace } from '../test/fixtures'
 
 const PUBLISHED_EVENT = { sequence: 5, event_ref: 'p', occurred_at: '2026-01-01T00:00:00Z', actor: 'publication', kind: 'brief.publication.completed', summary: 's', data: {} }
@@ -324,16 +323,4 @@ describe('formatters and history', () => {
     expect(safeSourceUrl('https://example.org/a')).toBe('https://example.org/a')
   })
   it('unknown is not zero', () => { expect(num(undefined)).toBe('Unknown'); expect(num(0)).toBe('0'); expect(usd(null)).toBe('Unknown') })
-  it('every historical study carries source, caveat and denominators that are consistent', () => {
-    for (const s of STUDIES) {
-      expect(s.source.url).toMatch(/^https:\/\//); expect(s.caveat.length).toBeGreaterThan(20)
-      for (const p of s.parts) if (p.denominator !== undefined) expect(p.numerator).toBeLessThanOrEqual(p.denominator)
-    }
-    // The staged protocol is partly executed (Development only); it must not claim a completed study or any Validation outcome.
-    const staged = STUDIES.find(s => s.id === 'personalization-staged-18')!
-    expect(staged.kind).toBe('PARTIALLY_EXECUTED'); expect(staged.parts).toEqual([])
-    expect(staged.headline).toMatch(/Stage C.*not executed/); expect(staged.caveat).toMatch(/no untouched Validation result/)
-    const round = STUDIES.find(s => s.id === 'product-round-2')!
-    expect(round.parts[0].numerator + round.parts[1].numerator + round.parts[2].numerator).toBe(10)
-  })
 })

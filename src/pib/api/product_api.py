@@ -295,6 +295,22 @@ class ProductAPI:
                         )
                         if self.trace_service is not None:
                             result["capture_failure_count"] = self.trace_service.capture_failures
+                    elif path == "/api/v1/admin/llm-traces/outcomes" and method == "GET":
+                        try:
+                            if len(scope.get("query_string", b"")) > 4096:
+                                raise ProductError("INVALID_REQUEST")
+                            query = parse_qs(
+                                scope.get("query_string", b"").decode("ascii"),
+                                strict_parsing=True,
+                                max_num_fields=4,
+                            )
+                        except (ValueError, UnicodeError):
+                            raise ProductError("INVALID_REQUEST") from None
+                        if any(len(values) != 1 for values in query.values()):
+                            raise ProductError("INVALID_REQUEST")
+                        result = await self.execution_trace.outcomes(
+                            principal, {k: v[0] for k, v in query.items()}
+                        )
                     else:
                         match = re.fullmatch(
                             r"/api/v1/admin/llm-traces/artifacts/([0-9]{1,19})", path

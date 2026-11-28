@@ -24,6 +24,12 @@ from pib.model.schema import structured_schema
 GEMINI_PRICES = STANDARD_TOKEN_PRICES["gemini"]
 
 
+def _null_only_provider_options(container: dict[str, Any]) -> None:
+    options = container.get("provider_options")
+    if isinstance(options, dict) and all(value is None for value in options.values()):
+        container["provider_options"] = None
+
+
 class GeminiModelAdapter:
     def __init__(self, *, api_key: str, model: str, timeout_seconds: int = 120) -> None:
         if not api_key or not supported_model("gemini", model):
@@ -246,6 +252,14 @@ class GeminiModelAdapter:
                 for key, field_info in output_type.model_fields.items():
                     if decoded.get(key) is None and field_info.default is not None:
                         decoded[key] = field_info.default
+                # Gemini writes "no provider options" as an object of all-null providers;
+                # the contract's absence is null, so normalize before validation.
+                _null_only_provider_options(decoded)
+                choices_in = decoded.get("discovery_choices")
+                if isinstance(choices_in, list):
+                    for choice in choices_in:
+                        if isinstance(choice, dict):
+                            _null_only_provider_options(choice)
                 action = decoded.get("action")
                 if action == "search_parallel":
                     for key in (

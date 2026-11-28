@@ -62,6 +62,7 @@ export async function mockApi(page: Page, mock: Partial<Mock> = {}) {
     if (path === `/api/v1/tracking/${TRK}/briefs/${BRIEF}/conversations`) return json({ threads: [], execution_available: false })
     if (path === `/api/v1/tracking/${TRK}/monitoring`) return json({ status: 'NOT_MONITORED', reason: 'Synthetic', next_investigation: null, history: [] })
     if (path === '/api/v1/admin/llm-traces') return json(mock.traces ?? traceListing())
+    if (path === '/api/v1/admin/llm-traces/outcomes') return json(outcomeListing())
     return json({}, 404)
   })
   return calls
@@ -75,5 +76,24 @@ export function traceListing() {
     next: '2026-01-01T00:00:05Z|4', settings: { enabled: true, version: 1 }, gaps: [], completeness: 'KNOWN_INDEX_ONLY', capture_failure_count: 0,
     totals: { provider_attempts: 40, known_settled_accounting_usd: 1.5, known_tariff_estimates_usd: 1.7, unknown_exposure_events: 2 },
     financial: { summary: { known_currently_reserved_usd: 0, known_unresolved_reservation_ceiling_usd: 0 }, more_operations: false },
+  }
+}
+
+export function outcomeListing() {
+  const ops = (tokens: number[]) => tokens.map((input_tokens, step) => ({ step, stage: 'research step', status: 'SUCCEEDED', input_tokens, output_tokens: 300 }))
+  const base = { runtime_run_ref: 'run_1', tracking_ref: 'trk_synthetic', title: 'Synthetic topic', created_at: '2026-11-27T10:00:00Z', updated_at: '2026-11-27T10:05:00Z',
+    usage: { model_calls: 7, tool_calls: 2, input_tokens: 108301, cost_usd: 0.012612 } }
+  return {
+    more: false, basis: 'RUNTIME_RUN_SNAPSHOT_AND_OPERATION_RECEIPTS',
+    items: [
+      { ...base, research_run_ref: 'res_published', runtime_status: 'COMPLETED', outcome: 'PUBLISHED', stage: 'published', reason: { code: 'ALL_PUBLICATION_GATES_PASSED', category: 'SUPPORTED' },
+        trace_coverage: { status: 'PARTIAL', expected_model_attempts: 7, captured_model_attempts: 4, usage_input_tokens: 108301, captured_input_tokens: 59096, missing_stages: ['independent review', 'brief composition', 'brief fidelity'] },
+        model_operations: ops([18208, 19591, 21297]) },
+      { ...base, research_run_ref: 'res_failed', runtime_status: 'FAILED', outcome: 'FAILED', stage: 'proposal', reason: { code: 'RESEARCH_OUTPUT_INVALID', category: 'INVALID_STRUCTURED_OUTPUT' },
+        trace_coverage: { status: 'COMPLETE', expected_model_attempts: 5, captured_model_attempts: 5, usage_input_tokens: 109164, captured_input_tokens: 109164, missing_stages: [] },
+        model_operations: ops([18028, 19338, 21976, 23990]) },
+    ],
+    summary: { runs: 2, outcomes: { FAILED: 1, PUBLISHED: 1 }, trace_coverage: { COMPLETE: 1, PARTIAL: 1 },
+      failure_groups: [{ code: 'RESEARCH_OUTPUT_INVALID', category: 'INVALID_STRUCTURED_OUTPUT', stage: 'proposal', runs: 1 }], withheld_groups: [] },
   }
 }

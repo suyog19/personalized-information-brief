@@ -39,18 +39,18 @@ Server checks apply to every protected operation.
 ## Administration
 
 Use **Administration** for LLM Providers, Capabilities, and, when trace access is granted,
-LLM Execution Explorer, Overall Analysis & Benchmarks and Trace Settings. Provider and capability
+Overall analysis, LLM Execution Explorer and Trace Settings. Provider and capability
 changes keep their version checks and conflict behavior. Original request and response artifacts
 are loaded explicitly in the Explorer and retain the backend's authorization, capture and retention checks.
 
 [Functional parity and verification](../docs/implementation/pib-frontend-consolidation.md)
 
 ## What it does
-`Home` (ask, your requests) → `Request` (clarification, then tabs **Brief / Run analysis / Sources / Request & settings**) → `Evaluation evidence` → `Overall analysis` (Admin with trace entitlement only).
+`Home` (ask, your requests) → `Request` (clarification, then tabs **Brief / Run analysis / Sources / Request & settings**) → `Overall analysis` (Admin with trace entitlement only).
 
 When the backend reports the `library` capability, **My documents** (Ask My Knowledge) is added: see [Ask My Knowledge](#my-documents-ask-my-knowledge).
 
-Every value comes from an existing authorized endpoint or from the dated historical manifest. Nothing is invented. Unknown is shown as "Unknown", never zero.
+Every value comes from an existing authorized endpoint. Nothing is invented. Unknown is shown as "Unknown", never zero.
 
 ### Endpoint mapping (all pre-existing)
 | Need | Endpoint | Notes |
@@ -84,24 +84,19 @@ Every value comes from an existing authorized endpoint or from the dated histori
 | Findings / unanswered / review / fidelity | `outcome`, `evaluation`, `composition`, `publication` | One run; counts are not coverage percentages |
 | Claim→source graph | brief or run `briefing` + `observations` | One brief or run |
 | Overall cards | `totals`, `financial.summary` | Server full filter |
+| Overall analysis panels, in order: Runs (A/B comparator, CSV/Markdown copy), Context growth per research step, Where tokens, time and cost go (by stage, incl. paid tools), Outcomes, quality and failures (outcome and review-verdict bars, requirements, tool use, failure types, trace coverage) | `GET /api/v1/admin/llm-traces/outcomes`: runtime run snapshot, operation receipts (tokens, time, model and tool cost), review verdict and issue counts, completion requirement counts, research tool events | Newest 500 research runs; one Topic/Run selection drives every panel; codes and counts only, no review text |
+| Model execution (capture health, cache reuse, latency), Cost and accounting (three figures + cost per published brief; reconciliation collapsed), Operational telemetry (health rates; raw counts collapsed) | trace index totals, research budget ledger, `pii.audit` | Server totals for the selection; latency from loaded trace pages |
 | Stage and provider/model bars, latency, capture | loaded `items` | Loaded pages only |
-| Historical evidence | `src/analysis/historical-study-metadata.ts` | Dated study, own population |
 
-The historical manifest was checked against the cited reports (DEV 28/35 and VAL 25/36 are the *calibrated-evaluator* column of the PR #13 report; judge agreement 9/12→12/12; Round 2 = 3 fully supported + 4 qualified partial + 3 unpublished of 10; one personalization pair, no demonstrated benefit; 18/18 T0-v2 source records; the staged 18-run protocol was executed only in part, as Development evidence: Stage A and B plus one beginner repetition (8 journeys) and a separate 6-journey cross-domain supplement; Stage C and Holdout were not executed). They are never merged into one score or trend.
 
 ### Analysis views added for the capstone demonstration
 
 | View | Where | Data | Method (summary) |
 |---|---|---|---|
-| Intent evaluation (Development vs Validation, repeatability) | Evaluation evidence | Historical (PR #13 calibrated rerun) | Counts copied from the report; Development 35 records, Validation 36 trials = 12 scenarios x 3; repeatability 5/12 is a separate scenario-level result |
-| Human-LLM evaluator agreement | Evaluation evidence | Historical (calibration v0.2) | Raw agreement counts out of 12, exact criterion names; no kappa or confusion matrix |
-| Publication quality (Round 2) | Evaluation evidence | Historical cohort of 10 | Three exclusive categories on one denominator; 7/10 published is an annotation |
-| Personalization evidence | Evaluation evidence / Admin | Historical, three separate groups | Matched pairs vs descriptive journeys shown separately; no pooling, no uplift figure |
 | Citation-link integrity | Sources tab | Live, current authorized brief or run view | Exact finding-ref + observation-ref pairs, de-duplicated; zero findings = N/A; unresolved references counted |
-| Attempt latency distribution | Admin overall analysis | Live, loaded trace pages | REQUEST to RESPONSE/NO_RESPONSE span per (trace, attempt); events de-duplicated by id; invalid pairs counted and excluded; median and P95 by linear interpolation (h = (n-1)p); fixed buckets [lo, hi) |
-| Token workload | Admin overall analysis | Live, loaded trace pages | One RESPONSE provider_usage per attempt; attempts without both figures counted as incomplete (never zero); cached/reasoning tokens not added again; by prompt family with an explicit Unclassified group |
+| Provider call latency | Admin overall analysis | Live, loaded trace pages | REQUEST to RESPONSE/NO_RESPONSE span per (trace, attempt); events de-duplicated by id; invalid pairs counted and excluded; median and P95 by linear interpolation (h = (n-1)p); fixed buckets [lo, hi) |
 
-Historical views are never presented as live metrics. A resolved citation link records a structural relationship only, not semantic support. Latency is observed request duration, not model inference time. Token counts are not cost and are separate from the accounting panels. Alignment with the NIST AI RMF or OpenTelemetry GenAI conventions is conceptual only; PIB is not claimed to comply with either.
+A resolved citation link records a structural relationship only, not semantic support. Latency is observed request duration, not model inference time. Token counts are not cost and are separate from the accounting panels. Alignment with the NIST AI RMF or OpenTelemetry GenAI conventions is conceptual only; PIB is not claimed to comply with either.
 
 
 ## Access levels: what Run analysis can truthfully show
