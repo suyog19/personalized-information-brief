@@ -11,6 +11,7 @@ from pib.agents.research.attention import (
     COMMITMENT_AUTHORITY_VERSION,
 )
 from pib.agents.research.inspection_denials import DENIAL_GUARD, DENIAL_GUARD_VERSION
+from pib.agents.research.inspection_retry import INSPECTION_RETRY, INSPECTION_RETRY_VERSION
 from pib.agents.research.skills import WORLD_SYNTHESIS_VERSION
 from pib.application.capabilities import CapabilitySettings
 from pib.core.brief_quotation import QUOTATION_DELIVERY_CAPABILITY, QUOTATION_DELIVERY_VERSION
@@ -128,6 +129,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             QUOTATION_DELIVERY_CAPABILITY,
             COMMITMENT_AUTHORITY_CAPABILITY,
             DENIAL_GUARD,
+            INSPECTION_RETRY,
         }
         & result.keys()
     ):
@@ -173,6 +175,20 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         acquisition = (
             isinstance(pinned_versions, dict) and "research-review-acquisition" in pinned_versions
         )
+        inspection_retry = isinstance(pinned_versions, dict) and INSPECTION_RETRY in pinned_versions
+        # The retry credit borrows the recovery quota, so it is admitted only where
+        # sequence feasibility declines ordinary recovery and nothing else acquires.
+        if inspection_retry and (
+            not isinstance(pinned_versions, dict)
+            or pinned_versions[INSPECTION_RETRY] != INSPECTION_RETRY_VERSION
+            or not sequence
+            or not correction_privacy
+            or acquisition
+            or pinned_versions.get("research-evidence-gap-recovery") != "v0.2"
+        ):
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+            )
         qualified_gap = (
             isinstance(pinned_versions, dict)
             and pinned_versions.get("research-evidence-gap-recovery") == "v0.3"
@@ -291,6 +307,8 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 candidate_versions.pop("research-correction-privacy")
             if acquisition:
                 candidate_versions.pop("research-review-acquisition")
+            if inspection_retry:
+                candidate_versions.pop(INSPECTION_RETRY)
             if qualified_gap:
                 candidate_versions["research-evidence-gap-recovery"] = "v0.2"
             candidate_versions.pop("snapshot-locator-metadata", None)
@@ -373,6 +391,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                     "research-correction-privacy",
                     "research-review-acquisition",
                     "research-locator-judgment",
+                    INSPECTION_RETRY,
                 }
                 else admitted.enable_brief_composition
                 if key in {"brief-source-rights-correction", "brief-reader-composition"}

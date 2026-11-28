@@ -56,6 +56,11 @@ from pib.adapters.research_tools.web_portfolio import (
 )
 from pib.adapters.secrets.configuration import configured_secret_store
 from pib.adapters.source_policy_witness import FileSourcePolicyWitness
+from pib.agents.research.inspection_retry import (
+    INSPECTION_RETRY,
+    INSPECTION_RETRY_VERSION,
+    inspection_retry_requested,
+)
 from pib.agents.research.models import ResearchSourceScope
 from pib.application.attention import AttentionIntelligence
 from pib.application.capabilities import CapabilitySettings
@@ -364,6 +369,16 @@ def configured_research_capabilities(configuration: ResearchConfiguration) -> di
             )
         if configuration.dev_recovery.version == "dev-recovery-admission-v0.3":
             optional["research-correction-privacy"] = "v0.1"
+    if inspection_retry_requested():
+        # Opt-in: only where ordinary gap recovery cannot use the recovery quota.
+        if not configuration.academic_correction or configuration.dev_recovery is not None:
+            raise ValueError(
+                "Inspection retry allowance requires the Academic Demo correction profile "
+                "without DEV recovery admission"
+            )
+        versions = snapshot["versions"]
+        assert isinstance(versions, dict)
+        versions[INSPECTION_RETRY] = INSPECTION_RETRY_VERSION
     return snapshot
 
 

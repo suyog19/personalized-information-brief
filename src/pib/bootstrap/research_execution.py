@@ -42,6 +42,12 @@ from pib.agents.research.inspection_feedback import (
     inspection_url,
     project_history,
 )
+from pib.agents.research.inspection_retry import (
+    INSPECTION_RETRY,
+    INSPECTION_RETRY_VERSION,
+    record_inspection_outcome,
+    retry_credit,
+)
 from pib.agents.research.models import (
     DirectoryResearchDecision,
     InspectionAttempt,
@@ -1669,6 +1675,12 @@ class ResearchExecution:
             raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_TOOL_ALLOCATION_MISMATCH")
         # Focused children have their own smaller limits and no acquisition route.
         allocation = pinned_allocation if launch.focused_scope is None else None
+        # Failed page reads draw on the recovery quota only where recovery cannot
+        # use it; component_versions admits the pin only with that pairing.
+        inspection_retry = (
+            allocation is not None
+            and optional_versions.get(INSPECTION_RETRY) == INSPECTION_RETRY_VERSION
+        )
         remedy_enabled = optional_versions.get("research-review-remedy") == "v0.1"
         acquisition_enabled = optional_versions.get("research-review-acquisition") == "v0.1"
         qualified_gap_enabled = optional_versions.get("research-evidence-gap-recovery") == "v0.3"
@@ -2316,10 +2328,20 @@ class ResearchExecution:
                 record.limits.max_model_calls - record.snapshot.usage.model_calls - finishing_calls,
             ),
         )
+        initial_retry_credit = (
+            retry_credit(working, allocation.recovery_tool_calls)
+            if inspection_retry and allocation is not None
+            else 0
+        )
         if allocation is not None and not working.get("gap_recovery_used"):
             remaining = min(
                 remaining,
-                max(0, allocation.initial_tool_calls - record.snapshot.usage.tool_calls),
+                max(
+                    0,
+                    allocation.initial_tool_calls
+                    + initial_retry_credit
+                    - record.snapshot.usage.tool_calls,
+                ),
             )
         if correction_feedback is not None:
             remaining = 0  # Retained evidence only; independently enforced below before dispatch.
@@ -2359,7 +2381,8 @@ class ResearchExecution:
                     max(
                         0,
                         allocation.recovery_tool_calls
-                        - int(working.get("gap_recovery_actions", 0)),
+                        - int(working.get("gap_recovery_actions", 0))
+                        - initial_retry_credit,  # Already spent by failed reads.
                     ),
                 )
             if review_acquisition:
@@ -3273,13 +3296,24 @@ class ResearchExecution:
                         record.limits,
                         record.snapshot.versions.model_dump(mode="json"),
                     ),
-                    plan_fingerprint=fingerprint([allocation.model_dump(mode="json"), "initial"]),
+                    plan_fingerprint=fingerprint(
+                        [
+                            allocation.model_dump(mode="json"),
+                            "initial",
+                            *(
+                                [INSPECTION_RETRY, INSPECTION_RETRY_VERSION, initial_retry_credit]
+                                if inspection_retry
+                                else []
+                            ),
+                        ]
+                    ),
                     funding_fingerprint=fingerprint(launch.program.model_dump(mode="json")),
                     operation_ref=operation.operation_ref,
                     tail_tokens=0,
                     tail_cost_usd=0,
                     tail_model_calls=0,
-                    tail_tool_calls=allocation.recovery_tool_calls,
+                    # Failed reads already spent part of the recovery quota.
+                    tail_tool_calls=allocation.recovery_tool_calls - initial_retry_credit,
                 )
                 current = await getter(principal, record.snapshot.agent_run_id)
                 check_sequence_capacity(current, plan, 0, 0, model_calls=0, tool_calls=1)
@@ -4245,6 +4279,9 @@ class ResearchExecution:
                 ]
             data["status"] = result.status
             data["reason"] = result.reason
+            if inspection_retry:
+                # Only a dispatched read reaches here; curated blocks return earlier.
+                record_inspection_outcome(state, result.status)
             if denial_guard and result.denial_scope is not None:
                 data["denial_scope"] = result.denial_scope
             if curated is not None:
