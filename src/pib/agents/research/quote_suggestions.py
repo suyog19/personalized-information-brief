@@ -116,3 +116,12 @@ def typographic_source_span(source: str | None, quote: str | None) -> str | None
     if span == quote or len(span.encode("utf-8")) > 1024:
         return None
     return span
+
+
+def source_span_for_quote(source: str | None, quote: str | None) -> str | None:
+    """The exact source span used to reconcile a quote, or ``None``.
+
+    The single rule shared by the producer (which applies the reconciliation) and the
+    independent reviewer (which re-verifies it), so the two can never disagree.
+    """
+    return exact_source_suggestion(source, quote) or typographic_source_span(source, quote)

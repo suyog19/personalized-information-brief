@@ -205,6 +205,44 @@ def test_finish_from_history_alone_becomes_an_inspection_of_the_known_source():
     assert len(model.calls) == 1  # no extra model call
 
 
+def _access(public_fetch: bool):
+    from datetime import UTC, datetime
+
+    from pib.tools.source_policy import SourceAccessObservation
+
+    return SourceAccessObservation(
+        settings_version=1,
+        observed_at=datetime(2026, 11, 28, tzinfo=UTC),
+        public_fetch=public_fetch,
+        public_inspect=public_fetch,
+        public_store=public_fetch,
+        readiness="CURRENT",
+        catalogue="NOT_ENUMERATED" if public_fetch else "BOUNDED_LOCATORS",
+    )
+
+
+def test_evidence_guard_only_picks_a_lead_reachable_in_this_run():
+    """Regression (PEP 779 live run 563a62): a snapshot-replay lead from an earlier run
+    cannot be fetched live, so the guard must not send the live run to it."""
+    from pib.agents.research.compact import evidence_guard
+
+    decision = ResearchDecision.model_validate(FINISH)
+    snapshot = _lead("https://pib-snapshot.invalid/releases/abc")
+    live = _lead("https://peps.python.org/pep-0779/")
+    leads = {"historical_source_leads": (snapshot, live)}
+
+    live_run = context(**leads).model_copy(update={"source_access": _access(True)})
+    assert str(evidence_guard(decision, live_run).url) == "https://peps.python.org/pep-0779/"
+
+    replay_run = context(**leads).model_copy(update={"source_access": _access(False)})
+    assert str(evidence_guard(decision, replay_run).url) == str(snapshot.url)
+
+    only_snapshot = context(historical_source_leads=(snapshot,)).model_copy(
+        update={"source_access": _access(True)}
+    )
+    assert evidence_guard(decision, only_snapshot) is decision  # finish stands
+
+
 def test_evidence_guard_leaves_legitimate_finishes_alone():
     from pib.agents.research.compact import evidence_guard
 

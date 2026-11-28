@@ -91,6 +91,19 @@ had one missed blocking ambiguity). The historical 28/35 Development result used
 model (gpt-6-sol) and is not comparable. Evidence is small and mixed, so the default stays
 v0.13; switching is a one-line change in `prompt_assets.py` once accepted. Cost: about $0.98.
 
+## Fixes from manual test runs
+
+- The independent reviewer re-verified quote reconciliations with the older exact-match rule
+  only, so a Stage 2 typographic reconciliation was rejected as "invalid quote reconciliation
+  context" (PEP 779, snapshot mode). Producer and reviewer now share one rule,
+  `source_span_for_quote`.
+- The evidence guard could send a live run to a snapshot-replay source
+  (`pib-snapshot.invalid`) recorded by an earlier snapshot run in the same conversation,
+  ending the run as `TOOL_AMBIGUOUS`. The guard now picks only a source reachable in the
+  run's source mode.
+- Not changed (existing behaviour, next phase): the tool runtime treats any tool exception
+  as ambiguous, and live runs still list snapshot sources among historical leads.
+
 ## Verification
 
 - Unit tests: same 33 container-only failures as clean `main`; no new failures.

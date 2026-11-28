@@ -15,10 +15,12 @@ to generate the schema only; outputs are still validated with the original type.
 
 from functools import lru_cache
 from typing import Any
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, Field, create_model
 
-from pib.agents.research.models import ResearchDecision, ResearchInput
+from pib.agents.research.models import HistoricalSourceLead, ResearchDecision, ResearchInput
+from pib.core.snapshots import SNAPSHOT_HOST
 from pib.tools.discovery import DiscoveryChoice, ProviderOptions
 
 COMPACT_PROMPT_VERSION = "research-prompt-v0.19"
@@ -253,6 +255,15 @@ def _revalidate(decision: ResearchDecision, update: dict[str, Any]) -> ResearchD
     return type(decision).model_validate({**decision.model_dump(mode="json"), **update})
 
 
+def _reachable_in_this_run(lead: HistoricalSourceLead, input: ResearchInput) -> bool:
+    """A lead from a snapshot replay cannot be fetched live, and a live URL cannot be
+    replayed from a snapshot. Without source-access metadata, keep earlier behaviour."""
+    if input.source_access is None:
+        return True
+    is_snapshot = urlsplit(str(lead.url)).hostname == SNAPSHOT_HOST
+    return is_snapshot != input.source_access.public_fetch
+
+
 def evidence_guard(
     decision: ResearchDecision,
     input: ResearchInput,
@@ -273,7 +284,11 @@ def evidence_guard(
     ):
         return decision
     lead = next(
-        (lead for lead in input.historical_source_leads if str(lead.url) not in denied_urls),
+        (
+            lead
+            for lead in input.historical_source_leads
+            if str(lead.url) not in denied_urls and _reachable_in_this_run(lead, input)
+        ),
         None,
     )
     if lead is None:

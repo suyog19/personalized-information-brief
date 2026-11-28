@@ -44,7 +44,7 @@ from pib.agents.research.models import (
     WorldResearchSynthesis,
 )
 from pib.agents.research.personalization import GUIDANCE, REVIEW_GUIDANCE
-from pib.agents.research.quote_suggestions import exact_source_suggestion, typographic_source_span
+from pib.agents.research.quote_suggestions import exact_source_suggestion, source_span_for_quote
 from pib.agents.research.review_references import (
     REFERENCE_CONSTRAINT_VERSION,
     constrain_checkpoint_references,
@@ -1089,8 +1089,7 @@ class ResearchAgent:
             for assessment in proposal.assessments:
                 source = by_observation.get(assessment.observation_ref)
                 span = (
-                    exact_source_suggestion(source.excerpt, assessment.supporting_excerpt)
-                    or typographic_source_span(source.excerpt, assessment.supporting_excerpt)
+                    source_span_for_quote(source.excerpt, assessment.supporting_excerpt)
                     if source is not None
                     and not supporting_excerpt_present(
                         source.excerpt, assessment.supporting_excerpt
@@ -1388,7 +1387,7 @@ class ResearchReviewer:
                 or not isinstance(original, str)
                 or not isinstance(span, str)
                 or assessment.supporting_excerpt != span
-                or exact_source_suggestion(source.excerpt, original) != span
+                or source_span_for_quote(source.excerpt, original) != span
                 or assessment.assessment_ref in reconciled_refs
             ):
                 raise ValueError("invalid quote reconciliation context")

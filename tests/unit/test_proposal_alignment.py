@@ -141,3 +141,44 @@ def test_the_watch_run_failure_now_validates():
     validate_research_proposal(
         intent, project_declared_publication(aligned, (observation,)), (observation,)
     )
+
+
+def test_independent_review_accepts_a_typographic_reconciliation():
+    """Regression (PEP 779 run cf0359): the reviewer re-verifies a typographic
+    reconciliation with the same rule the producer used, instead of rejecting it."""
+    import asyncio
+
+    from pib.agents.research.agent import ResearchAgent, ResearchReviewer
+    from tests.unit.test_final_brief import ScriptedModel
+    from tests.unit.test_research_agent import context
+    from tests.unit.test_research_review import proposal_fixture
+
+    intent, valid, observations = proposal_fixture()
+    source = observations[0].model_copy(
+        update={"excerpt": "The PEP says “free-threaded builds” are supported — for now."}
+    )
+    original = valid.model_dump(mode="json")
+    original["assessments"][0]["supporting_excerpt"] = (
+        'The PEP says "free-threaded builds" are supported - for now.'
+    )
+    agent = ResearchAgent(
+        model=ScriptedModel([original]), quote_reference_repair=True, quote_source_span=True
+    )
+    result = asyncio.run(
+        agent.propose(context(observations=(source,)), operation_ref="typo:propose")
+    )
+    assert result.assessments[0].supporting_excerpt == source.excerpt
+    evaluator = ScriptedModel(
+        [{"verdict": "ACCEPT", "summary": "Fixture accept", "issues": [], "caveats": []}]
+    )
+    review = asyncio.run(
+        ResearchReviewer(model=evaluator).review(
+            intent,
+            result,
+            (source,),
+            operation_ref="typo:review",
+            assessed_at=result.outcome.evaluated_at,
+            quote_reconciliations=tuple(agent.quote_reconciliations),
+        )
+    )
+    assert review.quote_reconciliation_fingerprint is not None
