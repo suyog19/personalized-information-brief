@@ -11,6 +11,7 @@ text, and references that point at tool receipts instead of source observations.
 They never invent content, and validation still runs afterwards.
 """
 
+import json
 from typing import Any
 
 from pydantic import BaseModel
@@ -269,3 +270,55 @@ def _normalize_inconclusive_proposal(decoded: dict[str, Any]) -> None:
             and isinstance(item.get("observation_ref"), str)
             and not item["observation_ref"].startswith("tool:")
         ]
+
+
+# ---- tolerant parsing ----------------------------------------------------------------------
+
+
+def _strip_trailing_commas(text: str) -> str:
+    """Drop commas that directly precede ``}`` or ``]``, ignoring string contents."""
+    out: list[str] = []
+    in_string = escaped = False
+    pending_comma: int | None = None
+    for char in text:
+        if in_string:
+            out.append(char)
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            continue
+        if char == '"':
+            pending_comma = None
+            in_string = True
+            out.append(char)
+        elif char == ",":
+            pending_comma = len(out)
+            out.append(char)
+        elif char in "}]":
+            if pending_comma is not None:
+                out.pop(pending_comma)
+            pending_comma = None
+            out.append(char)
+        else:
+            if not char.isspace():
+                pending_comma = None
+            out.append(char)
+    return "".join(out)
+
+
+def loads_structured_json(text: str) -> Any:
+    """Parse model JSON; if strict parsing fails, retry once without trailing commas.
+
+    Trailing commas are the most common slip when a provider does not enforce the JSON
+    grammar. Nothing else is relaxed: any other syntax error still raises.
+    """
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        repaired = _strip_trailing_commas(text)
+        if repaired == text:
+            raise
+        return json.loads(repaired)

@@ -25,6 +25,7 @@ from pib.agents.research.attention import (
     COMMITMENT_AUTHORITY_CAPABILITY,
     COMMITMENT_AUTHORITY_VERSION,
 )
+from pib.agents.research.compact import COMPACT_CAPABILITY, COMPACT_PROMPT_VERSION
 from pib.agents.research.discovery import (
     discovery_fingerprint,
     discovery_requests,
@@ -456,6 +457,8 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "brief-qualification-rendering": "v0.1",
             "research-reference-repair": "v0.2",
             "research-evidence-gap-recovery": "v0.1",
+            # New admissions use the compact decision prompt; earlier runs keep theirs.
+            COMPACT_CAPABILITY: "v0.1",
             "platform-iam": "v0.3",
             **(
                 {"research-personalization": "v0.1"} if program.personalization_approval_ref else {}
@@ -3515,6 +3518,11 @@ class ResearchExecution:
             )
             return StepResult(working_state=working, result_ref="fulfilment-result:" + run_ref)
         agent = ResearchAgent(
+            **(
+                {"decision_prompt_version": COMPACT_PROMPT_VERSION}
+                if optional_versions.get(COMPACT_CAPABILITY) == "v0.1"
+                else {}
+            ),
             quotation_delivery=optional_versions.get("brief-selected-writing") == "v0.2",
             evidence_isolation=optional_versions.get("research-evidence-isolation") == "v0.1",
             quote_source_span=optional_versions.get("research-quote-source-span") == "v0.1",

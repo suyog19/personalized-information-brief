@@ -272,10 +272,7 @@ DECISION_INSTRUCTIONS = (
     + _skill_instructions(SKILLS)
 )
 
-SYNTHESIS_INSTRUCTIONS = (
-    BASE_INSTRUCTIONS
-    + MISSING_INFORMATION_GUIDANCE
-    + """
+SYNTHESIS_CONTRACT = """
 Return a ResearchPublication using the existing outcome, briefing and evidence contracts.
 Copy exact canonical_ref/version and run_ref from input. Use evaluated_at/observed_through supplied
 observed_at. Every finding must have an assessment of the same exact claim, and at least one
@@ -291,7 +288,7 @@ Carry every material unmet requirement, uncertainty and limitation into the brie
 requires actual mandatory coverage; PARTIAL is a qualified outcome; INCONCLUSIVE has no findings.
 All refs are stable within this proposal. The independent reviewer may withhold this proposal.
 """
-)
+SYNTHESIS_INSTRUCTIONS = BASE_INSTRUCTIONS + MISSING_INFORMATION_GUIDANCE + SYNTHESIS_CONTRACT
 
 REVIEW_INSTRUCTIONS = """You are an independent source-to-claim and need-coverage reviewer.
 Do not trust the researcher's conclusions, summary, certainty, citations or prior review labels.

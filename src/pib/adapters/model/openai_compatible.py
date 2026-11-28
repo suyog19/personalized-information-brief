@@ -20,7 +20,7 @@ from pib.model.execution import execution_failure
 from pib.model.execution_trace import trace
 from pib.model.models import ModelRequest, ModelResponse, ModelUsage
 from pib.model.schema import structured_schema
-from pib.model.structured_normalize import normalize_structured_output
+from pib.model.structured_normalize import loads_structured_json, normalize_structured_output
 
 COMPATIBLE_ENDPOINTS: dict[str, str] = {
     "groq": "https://api.groq.com/openai/v1/chat/completions",
@@ -249,7 +249,7 @@ class OpenAICompatibleAdapter:
                     raw_text = "\n".join(lines[1:-1]).strip()
             if not raw_text.startswith("{") and "{" in raw_text and "}" in raw_text:
                 raw_text = raw_text[raw_text.find("{") : raw_text.rfind("}") + 1]
-            decoded = json.loads(raw_text)
+            decoded = loads_structured_json(raw_text)
             if contains_credential(decoded, self._credential.get_secret_value()):
                 raise failure(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "provider_credential_echo")
             decoded = normalize_structured_output(decoded, output_type)

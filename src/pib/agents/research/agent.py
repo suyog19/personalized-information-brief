@@ -8,6 +8,17 @@ from pydantic import BaseModel, Field, JsonValue, create_model
 
 from pib.agents.pdf_guidance import PDF_EVIDENCE_GUIDANCE, PDF_INSPECTION_GUIDANCE
 from pib.agents.research.audit_repair import repair_audit
+from pib.agents.research.compact import (
+    COMPACT_PROMPT_VERSION,
+    COMPACT_SYNTHESIS_VERSION,
+    compact_decision_instructions,
+    compact_synthesis_instructions,
+    evidence_guard,
+    inject_proposal_lineage,
+    narrowed_decision_type,
+    narrowed_publication_type,
+    trim_parallel_search,
+)
 from pib.agents.research.contradictions import (
     RESEARCH_CONTRADICTION_GUIDANCE,
     REVIEW_CONTRADICTION_GUIDANCE,
@@ -639,9 +650,9 @@ class ResearchAgent:
         *,
         model: ModelPort,
         max_output_tokens: int = 7000,
-        decision_prompt_version: Literal["research-prompt-v0.15", "research-prompt-v0.16"] = (
-            PROMPT_VERSION
-        ),
+        decision_prompt_version: Literal[
+            "research-prompt-v0.15", "research-prompt-v0.16", "research-prompt-v0.19"
+        ] = (PROMPT_VERSION),
         world_synthesis_version: Literal["v0.2", "v0.3"] = WORLD_SYNTHESIS_VERSION,
         synthesis_prompt_version: Literal["research-prompt-v0.15", "research-prompt-v0.17"] = (
             SYNTHESIS_PROMPT_VERSION
@@ -659,7 +670,12 @@ class ResearchAgent:
     ) -> None:
         if max_output_tokens < 1:
             raise ValueError("positive model output limit required")
-        self._decision_instructions = decision_instructions(decision_prompt_version)
+        self._compact = decision_prompt_version == COMPACT_PROMPT_VERSION
+        self._decision_instructions = (
+            compact_decision_instructions()
+            if self._compact
+            else decision_instructions(decision_prompt_version)
+        )
         self._decision_prompt_version = decision_prompt_version
         self._quotation_delivery = quotation_delivery
         if synthesis_prompt_version not in (
@@ -757,10 +773,14 @@ class ResearchAgent:
         response = await self._scoped_model(input).generate(
             ModelRequest(
                 operation_ref=operation_ref,
-                instructions=self._decision_instructions
-                + RESEARCH_GUIDANCE
-                + locator_guidance(input)
-                + RESEARCH_CONTRADICTION_GUIDANCE
+                instructions=(
+                    compact_decision_instructions(input) + locator_guidance(input)
+                    if self._compact
+                    else self._decision_instructions
+                    + RESEARCH_GUIDANCE
+                    + locator_guidance(input)
+                    + RESEARCH_CONTRADICTION_GUIDANCE
+                )
                 + inspection_feedback_guidance(input)
                 + pdf_inspection_guidance(input)
                 + (DIRECTORY_GUIDANCE if input.curated_sources is not None else "")
@@ -800,7 +820,9 @@ class ResearchAgent:
                 ),
                 max_output_tokens=self._max_output_tokens,
             ),
-            decision_type,
+            # v0.19 generates with a schema narrowed to this run's capabilities; the
+            # output is still validated with the full decision type below.
+            narrowed_decision_type(decision_type, input) if self._compact else decision_type,
         )
         decision = decision_type.model_validate(response.output)
         if isinstance(decision, DirectoryResearchDecision):
@@ -851,6 +873,15 @@ class ResearchAgent:
             raise ValueError("world knowledge is not an admitted capability")
         if decision.action in {"search", "search_parallel"} and not input.discovery_available:
             raise ValueError("discovery is not an admitted capability")
+        if self._compact:
+            decision = trim_parallel_search(decision, input.remaining_actions)
+            # Never steer back to a URL this run already tried (all attempts failed so far).
+            attempted = frozenset(
+                str(item.inspection.request.url)
+                for item in input.history
+                if item.action == "inspect" and item.inspection and item.inspection.request
+            )
+            decision = evidence_guard(decision, input, attempted)
         if decision.action in {"search", "search_parallel"}:
             requests = discovery_requests(decision, input.discovery_capabilities, operation_ref)
             if len(requests) > input.remaining_actions:
@@ -869,6 +900,8 @@ class ResearchAgent:
         input = type(input).model_validate_json(input.model_dump_json())
         authority = world_authority_context(input)
         world_synthesis = input.world_knowledge_available
+        # v0.19 compact proposal: evidence contract only, narrowed schema, lineage by code.
+        compact = self._compact and not world_synthesis and not input.world_context
         response = await self._scoped_model(input, synthesis=True).generate(
             ModelRequest(
                 operation_ref=operation_ref,
@@ -896,6 +929,8 @@ class ResearchAgent:
                             else ""
                         )
                         if world_synthesis
+                        else compact_synthesis_instructions(input)
+                        if compact
                         else SYNTHESIS_INSTRUCTIONS
                     )
                     + (
@@ -904,9 +939,9 @@ class ResearchAgent:
                         else ""
                     )
                     + (GUIDANCE if input.advisory else "")
-                    + RESEARCH_GUIDANCE
+                    + ("" if compact else RESEARCH_GUIDANCE)
                     + locator_guidance(input)
-                    + RESEARCH_CONTRADICTION_GUIDANCE
+                    + ("" if compact else RESEARCH_CONTRADICTION_GUIDANCE)
                     + (QUOTATION_RESEARCH_GUIDANCE if self._quotation_delivery else "")
                     + (
                         " Copy every supporting excerpt as an exact continuous substring of its "
@@ -978,6 +1013,8 @@ class ResearchAgent:
                             )
                         )
                         if world_synthesis
+                        else f"synthesis-{COMPACT_SYNTHESIS_VERSION}"
+                        if compact
                         else f"synthesis-{self._synthesis_prompt_version}"
                     )
                     + ("-personalization-v0.1" if input.advisory else "")
@@ -1011,7 +1048,11 @@ class ResearchAgent:
                 else "research-publication-v0.2",
                 max_output_tokens=self._max_output_tokens,
             ),
-            WorldResearchSynthesis if world_synthesis else ResearchPublication,
+            WorldResearchSynthesis
+            if world_synthesis
+            else narrowed_publication_type(ResearchPublication)
+            if compact
+            else ResearchPublication,
         )
         if world_synthesis:
             synthesized = WorldResearchSynthesis.model_validate(response.output)
@@ -1030,6 +1071,8 @@ class ResearchAgent:
             )
         else:
             proposal = ResearchPublication.model_validate(response.output)
+            if compact:
+                proposal = inject_proposal_lineage(proposal, input)
         # Reconciliation is a new-admission-only capability. Preserve the
         # provider receipt unchanged; use only a unique exact source span from
         # the already cited observation and tell the independent reviewer.

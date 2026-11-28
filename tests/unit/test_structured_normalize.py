@@ -279,3 +279,16 @@ def test_every_adapter_returns_the_same_cleaned_decision(monkeypatch, make):
     assert output["action"] == "search"
     assert output["provider_options"] is None
     assert output["query"] == LIVE_DECISION["query"]
+
+
+def test_trailing_commas_are_tolerated_but_other_syntax_errors_are_not():
+    from pib.model.structured_normalize import loads_structured_json
+
+    live = '{"source_origins": [{"observation_refs": ["obs_1",\n        ], "common_origin": "x"}],}'
+    assert loads_structured_json(live) == {
+        "source_origins": [{"observation_refs": ["obs_1"], "common_origin": "x"}]
+    }
+    # Commas inside strings are content, not syntax.
+    assert loads_structured_json('{"a": "x,]", "b": [1, 2]}') == {"a": "x,]", "b": [1, 2]}
+    with pytest.raises(json.JSONDecodeError):
+        loads_structured_json('{"a": [1 2]}')

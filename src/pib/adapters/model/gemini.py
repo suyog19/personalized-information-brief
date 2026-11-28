@@ -20,7 +20,7 @@ from pib.model.execution import execution_failure
 from pib.model.execution_trace import trace
 from pib.model.models import ModelRequest, ModelResponse, ModelUsage
 from pib.model.schema import structured_schema
-from pib.model.structured_normalize import normalize_structured_output
+from pib.model.structured_normalize import loads_structured_json, normalize_structured_output
 
 GEMINI_PRICES = STANDARD_TOKEN_PRICES["gemini"]
 
@@ -240,7 +240,7 @@ class GeminiModelAdapter:
                 lines = raw_text.splitlines()
                 if len(lines) >= 3 and lines[-1].strip() == "```":
                     raw_text = "\n".join(lines[1:-1]).strip()
-            decoded = json.loads(raw_text)
+            decoded = loads_structured_json(raw_text)
             if contains_credential(decoded, self._credential.get_secret_value()):
                 raise failure(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "provider_credential_echo")
             decoded = normalize_structured_output(decoded, output_type)
