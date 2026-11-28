@@ -91,6 +91,13 @@ file for later comparison but are **not** sent to the judge, so it is not anchor
 Exa candidate URLs are not retained by PIB, so "relevant candidates not read" is reported
 only as counts.
 
+**Source excerpts.** By default the Workbench shows excerpts without a display grant as
+`[Source passage withheld]`, so the judge can't check grounding or citations and marks
+findings `NOT_CHECKABLE`. To evaluate your own runs, start the demo with
+`PIB_RESEARCH_WORKBENCH_EVALUATION_EXCERPTS=1` (PR #271), then export. In the 8-run
+pilot this raised exact agreement with human scores from 67% to 86%, with every score
+within 1 point. Keep exports and judgments private; they contain source text.
+
 With rubric v0.2 the judge also sees every page-read attempt with its outcome (OK, DENIED,
 UNAVAILABLE) and reason, and an optional `reference_answer`.
 

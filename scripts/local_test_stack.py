@@ -431,7 +431,7 @@ def source_context(directory: Path) -> dict:
     context = directory / "context"
     context.mkdir()
     paths = []
-    for folder in ("src", "migrations", "web/dist", "infra/dapr/components"):
+    for folder in ("src", "migrations", "pib-app/dist", "infra/dapr/components"):
         paths.extend(
             p
             for p in (ROOT / folder).rglob("*")
@@ -446,15 +446,15 @@ def source_context(directory: Path) -> dict:
             "infra/test/Dockerfile",
             "infra/test/init.sql",
             "compose.test.yaml",
-            "web/local-test-stack.config.ts",
-            "web/local-stack-tests/boundary.spec.ts",
-            "web/package-lock.json",
+            "pib-app/local-test-stack.config.ts",
+            "pib-app/local-stack-tests/boundary.spec.ts",
+            "pib-app/package-lock.json",
             "scripts/local_test_stack.py",
             "scripts/test_stack_probe.py",
             "scripts/test_stack_diagnostics.py",
             "scripts/test_stack_gateway.py",
             "scripts/test_stack_files.py",
-            "web/local-stack-tests/safe-reporter.cjs",
+            "pib-app/local-stack-tests/safe-reporter.cjs",
             "tests/__init__.py",
             "tests/runtime/support.py",
             "tests/local_stack/__init__.py",
@@ -471,7 +471,7 @@ def source_context(directory: Path) -> dict:
             "tests/local_cohort/source-world-v1.json",
             "tests/local_cohort/test_journeys.py",
             "tests/local_cohort/test_restart.py",
-            "web/local-stack-tests/cohort.spec.ts",
+            "pib-app/local-stack-tests/cohort.spec.ts",
             "tests/unit/test_local_test_stack.py",
             "tests/unit/test_local_test_stack_review.py",
             "tests/unit/test_postgres_pool.py",
@@ -574,7 +574,7 @@ def create(owner: str, port: int | None, profile: str = "boundary-v1") -> Path:
     m["resources"] = {"containers": {}, "networks": {}, "volumes": {}}
     m["images"] = {}
     for service, tag in {
-        "postgres": "postgres:17.6-alpine",
+        "postgres": "pii-postgres:local-dev",
         "sidecar": "pii-dapr-sidecar:local-dev",
         "placement": "pii-dapr-placement:local-dev",
         "scheduler": "pii-dapr-scheduler:local-dev",
@@ -822,12 +822,12 @@ def browser(directory: Path, m: dict) -> None:
         raise Rejected("Browser witness requires an unused ready TEST endpoint")
     validate_resources(m)
     for name in (
-        "web/local-test-stack.config.ts",
-        "web/local-stack-tests/cohort.spec.ts"
+        "pib-app/local-test-stack.config.ts",
+        "pib-app/local-stack-tests/cohort.spec.ts"
         if m.get("profile") == "cohort-v1"
-        else "web/local-stack-tests/boundary.spec.ts",
-        "web/package-lock.json",
-        "web/local-stack-tests/safe-reporter.cjs",
+        else "pib-app/local-stack-tests/boundary.spec.ts",
+        "pib-app/package-lock.json",
+        "pib-app/local-stack-tests/safe-reporter.cjs",
     ):
         if digest((ROOT / name).read_bytes()) != m["fingerprint"]["files"][name]:
             raise Rejected("Browser source changed after TEST creation")
@@ -849,11 +849,11 @@ def browser(directory: Path, m: dict) -> None:
         result = bounded_command(
             [
                 "node",
-                "web/node_modules/@playwright/test/cli.js",
+                "pib-app/node_modules/@playwright/test/cli.js",
                 "test",
                 "cohort.spec.ts" if m.get("profile") == "cohort-v1" else "boundary.spec.ts",
-                "--config=web/local-test-stack.config.ts",
-                "--reporter=./web/local-stack-tests/safe-reporter.cjs",
+                "--config=pib-app/local-test-stack.config.ts",
+                "--reporter=./pib-app/local-stack-tests/safe-reporter.cjs",
                 "--output=" + str(directory / "browser-output"),
             ],
             environment,

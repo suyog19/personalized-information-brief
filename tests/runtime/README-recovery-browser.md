@@ -4,7 +4,7 @@ This unpaid synthetic control-path test uses the built consumer, production
 `BrowserSession`, RuntimeAPI/ProductAPI, and an owned disposable PostgreSQL/Dapr
 worker. It is not evidence of live IAM compatibility or model/source quality.
 
-Build `consumer/dist` with `npm ci` and `npm run build` in `consumer`. Prepare the
+Build `pib-app/dist-browser` with `npm ci` and `npm run build:browser` in `pib-app`. Prepare the
 isolated runtime test schema and Dapr configuration using the normal runtime
 integration setup. Start the fixture from the repository root with Python 3.11:
 

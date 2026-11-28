@@ -1,7 +1,9 @@
 """Adaptive research binding on the existing PII Runtime, not another workflow."""
 
 import json
+import os
 from collections.abc import Awaitable, Callable
+from contextlib import AbstractContextManager, nullcontext
 from typing import Any, Literal, Protocol, cast
 
 from pydantic import BaseModel, ValidationError
@@ -94,6 +96,9 @@ from pib.core.evidence_gap_recovery import (
 from pib.core.final_brief import (
     COMPOSER_VERSION,
     FIDELITY_VERSION,
+    INCREMENTAL_FIDELITY,
+    INCREMENTAL_WRITING_PROMPT,
+    INCREMENTAL_WRITING_VERSION,
     QUOTED_FIDELITY,
     QUOTED_WRITING_PROMPT,
     READER_COMPOSITION_VERSIONS,
@@ -103,6 +108,7 @@ from pib.core.final_brief import (
     selected_writing_profile,
 )
 from pib.core.fulfilment import (
+    DEMO_FULFILMENT_RESPONSE_VERSION,
     DEMO_FULFILMENT_VERSION,
     FULFILMENT_CAPABILITY_VERSION,
     FULFILMENT_VERSION,
@@ -151,6 +157,7 @@ from pib.memory.task_privacy import (
     public_research_boundary,
     shared_world_boundary,
 )
+from pib.model.binding import ModelBinding, model_binding
 from pib.model.capacity import input_bytes, operation_role
 from pib.model.execution import guarded_model_call
 from pib.model.models import ModelRequest, ModelResponse
@@ -741,6 +748,20 @@ class ResearchBudgetOperations:
                 operation.operation_ref,
                 float(usage_delta.get("cost_usd", 0)),
             )
+        elif (
+            os.environ.get("PIB_ACADEMIC_DEMO") == "1"
+            and operation.status == OperationStatus.FAILED
+            and operation.attribution.get("model_execution_phase") == "DISPATCH"
+            and operation.usage.get("cost_usd") is None
+        ):
+            # In Academic Demo Mode, a 0-token HTTP rejection (e.g. 429 rate-limit)
+            # during dispatch is settled at 0.0 so the user can rerun research.
+            await self.sessions.settle(
+                principal,
+                self.launch,
+                operation.operation_ref,
+                0.0,
+            )
         if operation.status != OperationStatus.DEFERRED:
             await self._record_usage(principal, operation, usage_delta or {})
         if storage_error is not None:
@@ -901,9 +922,11 @@ class ResearchExecution:
         source_directory: SourceDirectory | None = None,
         specialization_session: Callable[[Principal, str], Awaitable[SpecializationSession | None]]
         | None = None,
+        bind_run_model: bool = False,
     ) -> None:
         self.capabilities = capabilities or DisabledCapabilities()
         self.demo_cadence = demo_cadence
+        self.bind_run_model = bind_run_model
         self.specialization_catalog = specialization_catalog or default_specialization_catalog()
         self.source_directory = source_directory or SourceDirectory()
         self.specialization_session = specialization_session
@@ -934,6 +957,18 @@ class ResearchExecution:
             privacy,
         )
 
+    def _run_model_scope(self, launch: ResearchLaunch) -> AbstractContextManager[None]:
+        if not self.bind_run_model:
+            return nullcontext()
+        return model_binding(
+            ModelBinding(
+                launch.start.versions.model_provider,
+                launch.start.versions.model,
+                launch.program.input_token_price_usd,
+                launch.program.output_token_price_usd,
+            )
+        )
+
     async def _personal_context(self, launch: ResearchLaunch) -> AdvisoryContext:
         if not (await self.capabilities.current()).enable_personalized_research:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PERSONALIZED_RESEARCH_DISABLED")
@@ -949,12 +984,13 @@ class ResearchExecution:
             if not (await self.capabilities.current()).enable_personalized_research:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PERSONALIZED_RESEARCH_DISABLED")
 
-        async with model_dispatch_scope(check):
-            context = await self.personalization.retrieve(
-                launch.start.principal,
-                launch.admission.tracking_ref,
-                "research",
-            )
+        with self._run_model_scope(launch):
+            async with model_dispatch_scope(check):
+                context = await self.personalization.retrieve(
+                    launch.start.principal,
+                    launch.admission.tracking_ref,
+                    "research",
+                )
         if not (await self.capabilities.current()).enable_personalized_research:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PERSONALIZED_RESEARCH_DISABLED")
         return context
@@ -1123,6 +1159,71 @@ class ResearchExecution:
                 "world_context": [x.model_dump(mode="json") for x in candidates],
                 "continuity_epoch": epoch,
             }
+        resume_from = request.input.get("resume_from")
+        raw_checkpoint = request.input.get("resume_checkpoint")
+        checkpoint = raw_checkpoint if isinstance(raw_checkpoint, dict) else None
+        working_state: dict[str, Any] = {
+            **directory_state,
+            **specialization,
+            **personal,
+            **continuity,
+            "run_ref": run_ref,
+            "iteration": 0,
+            "review_attempts": 0,
+            "candidates": [],
+            "history": [],
+            "observation_refs": [],
+            "inspection_windows": [],
+            "objections": [],
+            "dialogue_refs": [turn.evidence_ref for turn in dialogue],
+            "dialogue_fingerprint": fingerprint(
+                [turn.model_dump(mode="json") for turn in dialogue]
+            ),
+            "dialogue_status": dialogue_status,
+            "dialogue_limitations": list(dialogue_limits),
+            "historical_refs": list(history_refs),
+            "historical_fingerprint": fingerprint([v.model_dump(mode="json") for v in historical]),
+        }
+        if isinstance(resume_from, str) and checkpoint is not None:
+            for key in (
+                "iteration",
+                "review_attempts",
+                "candidates",
+                "history",
+                "observation_refs",
+                "inspection_windows",
+                "objections",
+            ):
+                if key in checkpoint:
+                    working_state[key] = checkpoint[key]
+            if (
+                "selected_specializations" in checkpoint
+                and "selected_specializations" in working_state
+            ):
+                working_state["selected_specializations"] = checkpoint["selected_specializations"]
+            working_state["resumed_from"] = resume_from
+            await self.sessions.event(
+                request.principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=f"{run_ref}:checkpoint-resumed",
+                    actor="runtime",
+                    kind="research.checkpoint_resumed",
+                    summary=(
+                        f"Resumed safely from checkpoint at step {working_state['iteration']} "
+                        f"of failed run {resume_from} (reused {len(working_state['history'])} "
+                        f"completed steps and {len(working_state['observation_refs'])} "
+                        "inspected observations)."
+                    ),
+                    occurred_at=utc_now(),
+                    data={
+                        "resumed_from": resume_from,
+                        "iteration": working_state["iteration"],
+                        "reused_steps": len(working_state["history"]),
+                        "reused_observations": len(working_state["observation_refs"]),
+                    },
+                ),
+            )
         return Intake(
             conversation_id="research-conversation:" + run_ref,
             evidence=ConversationEvidence(
@@ -1134,30 +1235,7 @@ class ResearchExecution:
                 original_expression="Owner-authorized research of accepted intent",
                 role="research_command",
             ),
-            working_state={
-                **directory_state,
-                **specialization,
-                **personal,
-                **continuity,
-                "run_ref": run_ref,
-                "iteration": 0,
-                "review_attempts": 0,
-                "candidates": [],
-                "history": [],
-                "observation_refs": [],
-                "inspection_windows": [],
-                "objections": [],
-                "dialogue_refs": [turn.evidence_ref for turn in dialogue],
-                "dialogue_fingerprint": fingerprint(
-                    [turn.model_dump(mode="json") for turn in dialogue]
-                ),
-                "dialogue_status": dialogue_status,
-                "dialogue_limitations": list(dialogue_limits),
-                "historical_refs": list(history_refs),
-                "historical_fingerprint": fingerprint(
-                    [v.model_dump(mode="json") for v in historical]
-                ),
-            },
+            working_state=working_state,
         )
 
     async def prepare_resume(self, record: AgentRunRecord, request: ResumeRequest) -> Intake:
@@ -1178,7 +1256,8 @@ class ResearchExecution:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_LAUNCH_UNAVAILABLE")
             execution = copy(self)
             execution.tools = bind(launch)
-            return await execution._bound_step(record)
+            with self._run_model_scope(launch):
+                return await execution._bound_step(record)
         return await self._bound_step(record)
 
     async def _bound_step(self, record: AgentRunRecord) -> StepResult:
@@ -3316,10 +3395,18 @@ class ResearchExecution:
             if not current_capabilities.enable_recurring_monitoring:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RECURRING_MONITORING_DISABLED")
             planning_version = launch.start.input.get("fulfilment_version", FULFILMENT_VERSION)
+            response_version = launch.start.input.get("fulfilment_response_version")
             if planning_version != FULFILMENT_VERSION and (
                 planning_version != DEMO_FULFILMENT_VERSION or not self.demo_cadence
             ):
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FULFILMENT_VERSION_UNAVAILABLE")
+            if response_version is not None and (
+                planning_version != DEMO_FULFILMENT_VERSION
+                or response_version != DEMO_FULFILMENT_RESPONSE_VERSION
+            ):
+                raise fail(
+                    ErrorCategory.VERSION_INCOMPATIBLE, "FULFILMENT_RESPONSE_VERSION_UNAVAILABLE"
+                )
             capabilities = fulfilment_capabilities(
                 brief_composition=current_capabilities.enable_brief_composition,
                 source_inspection=bool(source_scopes)
@@ -3358,6 +3445,7 @@ class ResearchExecution:
                 ),
                 action_ref + ":fulfilment",
                 version=str(planning_version),
+                response_version=str(response_version) if response_version is not None else None,
                 max_output_tokens=record.limits.max_output_tokens,
                 specialization=specialization,
             )
@@ -3374,6 +3462,7 @@ class ResearchExecution:
                     occurred_at=utc_now(),
                     data={
                         "version": planning_version,
+                        **({"response_version": response_version} if response_version else {}),
                         "capability_catalogue_version": capabilities.version,
                         "proposal": fulfilment_proposal.model_dump(mode="json"),
                     },
@@ -5109,6 +5198,14 @@ class ResearchExecution:
                 raise ValueError("approved attention capability unavailable")
             deadline = await self.attention.repository.deadline(principal, run_ref)
             assert brief_input is not None
+            incremental_communication = (
+                not semantic_meaning
+                and optional_versions.get("brief-selected-writing") == INCREMENTAL_WRITING_VERSION
+            )
+            if incremental_communication:
+                brief_input = brief_input.model_copy(
+                    update={"reviewed_investigation_summary": completion.review.summary}
+                )
             need = AttentionNeed(
                 tracking_ref=launch.admission.tracking_ref,
                 edit_token=launch.admission.expected_edit_token,
@@ -5200,6 +5297,7 @@ class ResearchExecution:
                     qualification_partitions=not semantic_meaning
                     and optional_versions.get("attention-qualifications")
                     in {"v0.6", "v0.7", "v0.8", "v0.9"},
+                    incremental_communication=incremental_communication,
                     qualification_mechanical_coverage=not semantic_meaning
                     and optional_versions.get("attention-qualifications") == "v0.9",
                     qualification_source_scopes=not semantic_meaning
@@ -5274,6 +5372,9 @@ class ResearchExecution:
                 and optional_versions.get("brief-rendering") == "v0.2",
                 admitted=optional_versions.get("brief-selected-writing"),
             )
+            incremental_profile = (
+                selected_profile == "brief-selected-writing:" + INCREMENTAL_WRITING_VERSION
+            )
             # Event bodies participate in durable replay fingerprints. Retained
             # admissions must keep their original event shape as well as prompts.
             snapshot = launch.start.input.get("research_capabilities")
@@ -5284,7 +5385,8 @@ class ResearchExecution:
                     or ("brief-reader-composition:" + reader_pin if reader_pin else "legacy")
                 }
                 if isinstance(pinned, dict)
-                and pinned.get("brief-selected-writing") in ("v0.1", "v0.2")
+                and pinned.get("brief-selected-writing")
+                in ("v0.1", "v0.2", INCREMENTAL_WRITING_VERSION)
                 else {}
             )
             composition_started_ref = action_ref + ":composition-started"
@@ -5317,7 +5419,9 @@ class ResearchExecution:
                         "historical_approval_ref": launch.program.brief_composition_approval_ref,
                         "composer_version": "brief-composer-v0.1",
                         **writing_attribution,
-                        "prompt_version": QUOTED_WRITING_PROMPT
+                        "prompt_version": INCREMENTAL_WRITING_PROMPT
+                        if incremental_profile
+                        else QUOTED_WRITING_PROMPT
                         if selected_profile == "brief-selected-writing:v0.2"
                         else SELECTED_WRITING_PROMPT
                         if selected_profile is not None
@@ -5348,7 +5452,9 @@ class ResearchExecution:
                         else "brief-composition-v0.2"
                         if proposal.world_knowledge is not None
                         else "brief-composition-v0.1",
-                        "fidelity_version": QUOTED_FIDELITY
+                        "fidelity_version": INCREMENTAL_FIDELITY
+                        if incremental_profile
+                        else QUOTED_FIDELITY
                         if selected_profile == "brief-selected-writing:v0.2"
                         else reader_versions[1]
                         if reader_versions is not None

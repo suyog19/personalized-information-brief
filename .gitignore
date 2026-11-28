@@ -17,14 +17,15 @@ bearer-session*
 sso/cache/
 local-dev-private/
 evals/intent-formation/results/
-web/node_modules/
-web/coverage/
-web/playwright-report/
-web/test-results/
-web/*.tsbuildinfo
-web/dist-admin/
-consumer/node_modules/
-consumer/coverage/
-consumer/playwright-report/
-consumer/test-results/
-consumer/*.tsbuildinfo
+pib-app/node_modules/
+pib-app/coverage/
+pib-app/playwright-report/
+pib-app/test-results/
+pib-app/*.tsbuildinfo
+pib-app/dist-browser/
+
+# Retrieval evaluation: private local documents and generated results stay local.
+evals/library-retrieval/local/
+evals/library-retrieval/results/*-local.json
+evals/library-answers/results/
+evals/library-assumptions/results/

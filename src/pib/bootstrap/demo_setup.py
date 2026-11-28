@@ -184,6 +184,25 @@ class DemoSettings(Contract):
             )
             if self.web_discovery
             else None,
+            provider_discovery_authority={
+                name: {
+                    "version": "provider-discovery-authority-v0.1",
+                    "rights": DiscoveryRightsGrant(
+                        rights_ref=f"{self.reference}:shared-{name}-v1",
+                        expires_at=program.expires_at,
+                        retention_until=program.expires_at,
+                        allow_query_submission=True,
+                        allow_metadata_retention=True,
+                        allow_metadata_display=True,
+                    ).model_dump(mode="json"),
+                    "tariff_ref": f"academic-demo:{name}-paygo-v1",
+                    "max_cost_usd": 0.05,
+                    "cost_per_unit_usd": 0.008,
+                }
+                for name in ("tavily", "parallel", "brave", "perplexity", "firecrawl")
+            }
+            if self.web_discovery
+            else {},
             source_rights=(),
             source_policy=SourcePolicyAuthority(
                 installation_id=self.installation,
@@ -195,6 +214,12 @@ class DemoSettings(Contract):
                 approval_ref=self.reference,
             ),
         )
+
+    def matches_configuration(self, saved: ResearchConfiguration) -> bool:
+        expected = self.configuration()
+        # Older shared-Exa installations have no grants for the other providers.
+        legacy = expected.model_copy(update={"provider_discovery_authority": {}})
+        return saved.valid() and saved in (expected, legacy)
 
 
 def write_new(path: Path, value: object, *, application: bool = False) -> None:
@@ -228,6 +253,10 @@ async def require_empty(database: Database) -> None:
         "active_llm_configuration",
         "admin_capabilities",
         "llm_trace_settings",
+        # Migration 0070 seeds the Ask My Knowledge limit at version 1.
+        "library_answer_limit",
+        # Migration 0076 seeds the Assumption Watch monthly cap at version 1.
+        "library_assumption_limit",
     }
     async with database.transaction() as connection:
         tables = await (
@@ -253,6 +282,8 @@ async def require_empty(database: Database) -> None:
                 "UNION ALL SELECT 1 FROM pii.admin_capabilities WHERE version<>0 "
                 "UNION ALL SELECT 1 FROM pii.active_llm_configuration WHERE version<>0 "
                 "UNION ALL SELECT 1 FROM pii.llm_trace_settings WHERE version<>0 "
+                "UNION ALL SELECT 1 FROM pii.library_answer_limit WHERE version<>1 "
+                "UNION ALL SELECT 1 FROM pii.library_assumption_limit WHERE version<>1 "
                 "UNION ALL SELECT 1 FROM pii.operator_provider_controls "
                 "WHERE version<>0 OR enabled OR automatic_paid_execution "
                 "OR spent_usd<>0 OR reserved_usd<>0 OR aggregate_budget_usd<>0 "
@@ -279,13 +310,12 @@ async def verify(
     if receipt.get("configuration") != config_digest(root / "research.json"):
         raise ValueError("Retained demo configuration changed")
     configuration = load_research_configuration(root / "research.json")
-    if configuration != settings.configuration() or not configuration.valid():
+    if not settings.matches_configuration(configuration):
         raise ValueError("Retained demo programme differs or expired; never refilled")
     ledger = LocalAcceptanceBudget(
         DatabaseControlledModel(
             PostgresOperatorProviderControls(database),
-            expected_provider="openai",
-            expected_model="gpt-6-sol",
+            expected_provider=configuration.program.model_provider,
             standard_pricing=True,
             disable_cache_writes=True,
         ),
@@ -589,8 +619,10 @@ async def upgrade_capacity(
     """
     await require_idle(database)
     updated = settings.model_copy(update={"capacity_profile": profile})
-    configuration = updated.configuration()
-    previous = settings.configuration()
+    previous = load_research_configuration(root / "research.json")
+    configuration = updated.configuration().model_copy(
+        update={"provider_discovery_authority": previous.provider_discovery_authority}
+    )
     if (
         configuration.program != previous.program
         or configuration.source_policy != previous.source_policy
@@ -738,7 +770,7 @@ def validate_serving(root: Path, instance: str) -> DemoSettings:
     ):
         raise ValueError("Retained ledger/knowledge authority missing; no reinitialization")
     configuration = load_research_configuration(root / "research.json")
-    if configuration != settings.configuration() or not configuration.valid():
+    if not settings.matches_configuration(configuration):
         raise ValueError("Retained demo programme expired or changed")
     control = FileSourcePolicyWitness.discover(WITNESS, configuration.source_policy)
     with control.guard():

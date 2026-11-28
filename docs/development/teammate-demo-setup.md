@@ -1,10 +1,10 @@
-**Provider model saves (migration 0063):** The supported update aligns PostgreSQL with the existing Administration model catalog, preserving saved settings. Saving a different model does not rebind a retained demo programme: its existing model/funding compatibility guard still applies. [Correction and rollout](../implementation/provider-model-catalog-persistence-2026-11-19.md).
+In the Academic Demo, open **Administration → Providers** and save an enabled OpenAI model, such as `gpt-6.2-sol`. New intent and research runs use the saved selection within the existing tariff ceilings. Each admitted run keeps its model, so switch between runs. The original expiry and allowance apply after the switch. [Model selection contract](../contracts/llm-provider-selection-v0.1.md#academic-demo-model-selection-v01).
 
-In the standalone Academic Demo UI, use **My knowledge** for learning and knowledge-use settings and to review, add, correct or remove knowledge. On saved requests, use **Request & settings → Edit intent**. [Standalone UI setup and user flows](../../demo-ui/README.md#personalization-knowledge-and-intent-edits)
+In the Academic Demo, use **My knowledge** for learning and knowledge-use settings and to review, add, correct or remove knowledge. On saved requests, use **Request & settings → Edit intent**. [PIB application setup and user flows](../../pib-app/README.md#personalization-knowledge-and-intent-edits)
 
-In the classic Admin UI, open **Capability settings** to enable **Continue after review rejection** for new localhost demo research runs. The setting starts off. The run uses the correction and re-review paths allowed by its admitted profile. Both demo UIs show a review report after the run, including any standing veto and checks the run never reached. Use Run analysis for reviewer details when your account has Research Workbench access.
+Open **Administration → Capabilities** to enable **Continue after review rejection** for new localhost demo research runs. The setting starts off. The run uses the correction and re-review paths allowed by its admitted profile. The demo shows a review report after the run, including any standing veto and checks the run never reached. Use Run analysis for reviewer details when your account has Research Workbench access.
 
-In the standalone UI, the **Brief** tab can show the final Fidelity-rejected composition as a **Withheld draft** beside the review report. When source-display or privacy checks block the draft, the review report remains available.
+The **Brief** tab can show the final Fidelity-rejected composition as a **Withheld draft** beside the review report. When source-display or privacy checks block the draft, the review report remains available.
 
 **18 November 2026 writing attribution:** New qualified Attention-selected admissions pin selected-writing v0.1 / Composer v0.16 / Fidelity v0.13. Attention OFF keeps reader v0.3 / Composer v0.15 / Fidelity v0.16. Read `writing_profile` and prompt/Fidelity versions in the composition events to identify the effective route. Retained admissions keep their original versions; setup settings and provider authorization are unchanged. This implementation does not deploy to an existing demo. [Routing and limits](../implementation/issue-223-selected-writing.md).
 
@@ -137,8 +137,8 @@ Sign in with an email. In **Administration → LLM Providers**, store your own f
 OpenAI key. The initial programme uses `gpt-6-sol` and the repository tariff.
 There is no OTP. Email ownership is unverified and every email has Admin access:
 use only localhost and throwaway data. Do not expose this installation via a tunnel.
-The [Academic Cloud Demo candidate](../deployment/pib-dev-academic-cloud-demo.md)
-uses a dedicated operator-managed pib-dev installation and its own rollout approval.
+The [Cloud Dev environment](../deployment/pib-dev-academic-cloud-demo.md)
+uses a dedicated operator-managed `pib-dev` installation and its own rollout approval.
 
 Setup and key storage make no provider calls. A missing key does not prevent
 installation; the readiness summary explicitly says it is required. A stored key
@@ -166,7 +166,7 @@ cadence, timezone and start condition. To see the first automatic investigation
 promptly, ask to start as soon as monitoring is ready. After the feasibility
 assessment, check **Request & settings → Monitoring** for **Next investigation**
 and refresh to see the occurrence. To reassess an older unsupported request,
-save an edit in the classic UI.
+save an edit in **Request & settings**.
 
 Research Workbench access is off by default. To opt in for specific users on a
 local Academic Demo, set the existing `PIB_RESEARCH_WORKBENCH_DEV_OWNERS` environment
@@ -224,6 +224,12 @@ python3.11 pib-local.py update
 Add the same `--directory` for a non-default installation. `--no-open` suppresses
 browser opening for setup, start and update. Browser failure does not stop a healthy
 application. Sign in again after a browser refresh or backend restart.
+
+New monitoring assessments need an executable schedule to report feasibility.
+If a response fails local validation, the assessment fails and the demo can still
+account for the call when verified usage and tariff are available. Previously retained
+accounting holds require separate operator reconciliation.
+[Monitoring response contract](../contracts/recurring-fulfilment-v0.1.md#academic-demo-monitoring-response)
 
 `start` runs the retained revision and settings. Images rebuild when the recorded
 source revision differs from the last successfully started build. `stop` removes

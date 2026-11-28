@@ -43,16 +43,25 @@ class PibDevCloudEdgeContract(unittest.TestCase):
         self.assertIn("https://api-dev.suyogjoshi.com", admin)
         self.assertIn("(?i)^/(?:browser|v0[.]1|healthz|metrics|debug)", admin)
 
-    def test_independent_static_builds_and_no_dev_servers(self) -> None:
-        consumer = self.read("Dockerfile.consumer")
-        admin = self.read("Dockerfile.admin")
-        self.assertIn("COPY consumer/ ./", consumer)
-        self.assertNotIn("COPY web/", consumer)
-        self.assertIn("RUN npm run build", consumer)
-        self.assertIn("COPY web/ ./", admin)
-        self.assertNotIn("COPY consumer/", admin)
-        self.assertIn("RUN npm run build:admin", admin)
-        self.assertNotIn("npm run dev", consumer + admin)
+    def test_unified_source_and_distinct_ingress_builds(self) -> None:
+        compose = self.read("compose.edge.yaml")
+        dockerfile = self.read("Dockerfile.frontend")
+        self.assertEqual(compose.count("dockerfile: infra/cloud/pib-dev/Dockerfile.frontend"), 2)
+        self.assertIn("PIB_FRONTEND_PROFILE: browser", compose)
+        self.assertIn("PIB_FRONTEND_PROFILE: production", compose)
+        self.assertIn("COPY pib-app/ ./", dockerfile)
+        self.assertIn("npm run build:browser", dockerfile)
+        self.assertIn("npm run build -- --mode academic", dockerfile)
+        self.assertNotIn("npm run dev", dockerfile)
+
+    def test_academic_edge_rewrites_legacy_urls_before_same_origin_redirect(self) -> None:
+        academic = self.read("Caddyfile.academic")
+        self.assertIn("@legacyDemo path /demo /demo/*", academic)
+        self.assertRegex(
+            academic,
+            r"handle @legacyDemo \{\s+route \{\s+uri strip_prefix /demo\s+"
+            r"redir https://\{\$ACADEMIC_HOST\}\{uri\} 308",
+        )
 
     def test_certificate_data_requires_preexisting_persistent_mount(self) -> None:
         compose = self.read("compose.edge.yaml")

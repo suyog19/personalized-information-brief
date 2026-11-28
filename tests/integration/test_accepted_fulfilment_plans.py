@@ -116,6 +116,11 @@ async def service_fixture(*, valid_for=None, invalid_fingerprint=False):
     research = SimpleNamespace(
         program=program, versions=research_versions(program), available=available, briefs=None
     )
+
+    async def current_versions():
+        return research.versions
+
+    research.current_versions = current_versions
     from pib.adapters.postgres.capabilities import PostgresCapabilities
 
     service = FulfilmentService(
@@ -130,7 +135,7 @@ async def service_fixture(*, valid_for=None, invalid_fingerprint=False):
 
 
 @pytest.mark.parametrize(
-    "damage", ["missing", "revoked", "expired", "invalid", "programme", "rights"]
+    "damage", ["missing", "revoked", "expired", "invalid", "programme", "rights", "model"]
 )
 def test_resume_fails_closed_without_current_valid_accepted_authority(damage):
     async def exercise():
@@ -160,6 +165,10 @@ def test_resume_fails_closed_without_current_valid_accepted_authority(damage):
             service.research.program = service.research.program.model_copy(
                 update={"approval_ref": "different"}
             )
+        elif damage == "model":
+            service.research.versions = service.research.versions.model_copy(
+                update={"model": "gpt-6.2-sol"}
+            )
         elif damage == "rights":
 
             async def denied(*args):
@@ -170,7 +179,7 @@ def test_resume_fails_closed_without_current_valid_accepted_authority(damage):
             await service.control(owner, record.id, record.edit_token, "resume")
         assert (await repo.current(owner, record.id)).status == "PAUSED"
         assert await repo.due(owner, paused, plan.recurrence.starts_at) is None
-        if damage not in {"programme", "rights"}:
+        if damage not in {"programme", "rights", "model"}:
             with pytest.raises(ProductError):
                 await repo.transition(owner, paused, "ACTIVE", "Invalid direct activation")
 

@@ -35,7 +35,7 @@ def test_shared_or_unknown_boundary_enables_all_checks(path):
 
 
 def test_frontend_keeps_real_consent_boundary():
-    assert classify(["web/src/App.tsx"]) == dict(python=False, web=True, integration=True)
+    assert classify(["pib-app/src/App.tsx"]) == dict(python=False, web=True, integration=True)
 
 
 def test_rename_out_of_code_cannot_be_hidden_by_docs_destination():

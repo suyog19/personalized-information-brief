@@ -62,6 +62,27 @@ changes before persistence. Receipt/checkpoint compatibility still checks every
 other deployed contract. Subsequent steps and SDK attempts cannot use a stale pair.
 Historical records, operation IDs, fingerprints and reservations are not rewritten.
 
+### Academic Demo model selection v0.1
+
+The owner approved using each Academic Demo installation's existing allowance
+for the enabled OpenAI model selected in Administration when its standard input
+and output rates fit the programme's existing tariff ceilings. The approval
+covers localhost and Cloud Dev on `pib-dev`, which uses the dedicated
+HTTPS origin and proxy configuration. The model saved at setup is the initial
+selection and remains part of the original programme fingerprint. For new work,
+the active Admin selection supplies the runtime model identity. The original
+programme and source witness continue to govern Research and retain their
+original identity, expiry, and accounting limits.
+
+New Intent Formation and Research admissions record the exact provider/model
+in their version envelopes. The existing attempt gate rechecks the selection.
+An attempt admitted before a switch can finish with its original attribution.
+Further attempts on the old model stop while the selection differs. Exact
+research command replays recover the original admission. New monitoring plans
+use their assessment's model version. Existing plans require a matching model
+selection to dispatch. The Platform DEV application and other funded programmes
+continue to use their own approved model requirements.
+
 ## Anthropic wire schema v1
 
 The owner explicitly approved a versioned wire projection with full local validation

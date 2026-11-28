@@ -5,7 +5,7 @@ from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager, AsyncExitStack
 from dataclasses import asdict
 from typing import Any, Protocol, TypeVar
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, unquote
 from uuid import uuid4
 
 from pydantic import ValidationError
@@ -19,6 +19,10 @@ from pib.application.knowledge_product import (
     KnowledgeProduct,
     OwnerMutation,
 )
+from pib.application.library import MAX_FILE_BYTES as LIBRARY_MAX_FILE_BYTES
+from pib.application.library import LibraryIngestion, LibraryService
+from pib.application.library_answers import LibraryAnswers
+from pib.application.library_assumptions import AssumptionWatch
 from pib.application.models import (
     AnswerTracking,
     CreateTracking,
@@ -96,6 +100,50 @@ ERRORS = {
         503,
         "Credential change unconfirmed. Refresh status before retrying.",
     ),
+    "LIBRARY_UNAVAILABLE": (503, "Your document library is not available in this installation."),
+    "LIBRARY_FILE_TOO_LARGE": (413, "This file is larger than the 25 MB limit."),
+    "LIBRARY_UNSUPPORTED_TYPE": (
+        415,
+        "Upload a PDF, Word (.docx), PowerPoint (.pptx), Markdown or plain text file.",
+    ),
+    "LIBRARY_STORAGE_LIMIT": (
+        409,
+        "Your library has reached its 500 MB limit. Delete documents to add more.",
+    ),
+    "LIBRARY_DOCUMENT_LIMIT": (409, "Your library has reached its document limit."),
+    "LIBRARY_COLLECTION_LIMIT": (409, "You have reached the collection limit."),
+    "LIBRARY_LIMIT_ABOVE_WALLET": (
+        409,
+        "The Ask My Knowledge limit cannot be higher than the shared model allowance.",
+    ),
+    "LIBRARY_DOCUMENT_NOT_READY": (409, "This document is still being processed."),
+    "ASSUMPTION_QUERY_PRIVATE": (
+        422,
+        "A search phrase may reveal private details. Edit it to a general topic first.",
+    ),
+    "ASSUMPTION_WATCH_LIMIT": (
+        409,
+        "You are watching the most statements allowed (10). Stop watching one first.",
+    ),
+    "ASSUMPTION_QUOTE_NOT_FOUND": (
+        422,
+        "Those words are not in the current version of this document. Copy them exactly, "
+        "or leave the quote empty.",
+    ),
+    "ASSUMPTION_DUPLICATE": (409, "This document already has that statement."),
+    "ASSUMPTION_OWN_LIMIT": (
+        409,
+        "This document has the most statements of your own allowed (30). Remove one first.",
+    ),
+    "WATCH_LIMIT_ABOVE_ANSWERS": (
+        409,
+        "The Assumption Watch monthly limit cannot be higher than the Ask My Knowledge limit.",
+    ),
+    "LIBRARY_BUSY": (429, "Several questions are being answered. Try again in a moment."),
+    "LIBRARY_QUEUE_LIMIT": (
+        429,
+        "Several documents are still being processed. Try again when they finish.",
+    ),
     "NOT_AUTHENTICATED": (401, "Please sign in to continue."),
     "NOT_FOUND": (404, "We couldn't find that item."),
     "CONFLICT": (409, "This has changed since you opened it. Please refresh and try again."),
@@ -123,7 +171,15 @@ class ProductAPI:
         source_policy: SourcePolicyService | None = None,
         execution_readiness: Callable[[], Awaitable[str | None]] | None = None,
         academic_source_selection: bool = False,
+        library: LibraryService | None = None,
+        library_ingestion: LibraryIngestion | None = None,
+        library_answers: LibraryAnswers | None = None,
+        library_assumptions: AssumptionWatch | None = None,
     ) -> None:
+        self.library = library
+        self.library_assumptions = library_assumptions
+        self.library_ingestion = library_ingestion
+        self.library_answers = library_answers
         self.trace_service = trace_service
         self.execution_readiness = execution_readiness
         self.academic_source_selection = academic_source_selection
@@ -252,6 +308,42 @@ class ProductAPI:
                     return
                 if scope.get("query_string", b""):
                     raise ProductError("INVALID_REQUEST")
+                if path == "/api/v1/admin/assumption-watch-limit":
+                    if self.library_assumptions is None:
+                        raise ProductError("NOT_FOUND")
+                    if method == "GET":
+                        cap = await self.library_assumptions.limit()
+                    elif method == "PATCH":
+                        if (
+                            headers.get(b"content-type", b"").split(b";", 1)[0]
+                            != b"application/json"
+                        ):
+                            raise ProductError("INVALID_REQUEST")
+                        cap = await self.library_assumptions.change_limit(
+                            principal, await self.body(receive)
+                        )
+                    else:
+                        raise ProductError("NOT_FOUND")
+                    await self.reply(send, 200, cap)
+                    return
+                if path == "/api/v1/admin/library-limit":
+                    if self.library_answers is None:
+                        raise ProductError("NOT_FOUND")
+                    if method == "GET":
+                        limit = await self.library_answers.limit()
+                    elif method == "PATCH":
+                        if (
+                            headers.get(b"content-type", b"").split(b";", 1)[0]
+                            != b"application/json"
+                        ):
+                            raise ProductError("INVALID_REQUEST")
+                        limit = await self.library_answers.change_limit(
+                            principal, await self.body(receive)
+                        )
+                    else:
+                        raise ProductError("NOT_FOUND")
+                    await self.reply(send, 200, limit)
+                    return
                 if path == "/api/v1/admin/capabilities":
                     if self.capabilities is None:
                         raise ProductError("UNAVAILABLE")
@@ -448,6 +540,7 @@ class ProductAPI:
                             if self.administration is not None and is_admin(principal)
                             else {}
                         ),
+                        **({"library": True} if self.library is not None else {}),
                         **(
                             {"llm_execution_trace": True}
                             if self.execution_trace is not None and is_admin(principal)
@@ -484,6 +577,61 @@ class ProductAPI:
                     principal, feedback_route[1], feedback_route[2], feedback
                 )
                 await self.reply(send, 200, {"recorded": True})
+                return
+            topic_library = re.fullmatch(
+                r"/api/v1/tracking/(trk_[a-f0-9]{32})"
+                r"(?:/briefs/(brf_[a-f0-9]{32}))?/library",
+                path,
+            )
+            if topic_library:
+                identity, brief_ref = topic_library.groups()
+                if scope.get("query_string", b""):
+                    raise ProductError("INVALID_REQUEST")
+                if self.library is None:
+                    raise ProductError("LIBRARY_UNAVAILABLE")
+                await self.service.owned(principal, identity)
+                if brief_ref is not None:
+                    if method != "GET":
+                        raise ProductError("INVALID_REQUEST")
+                    if self.research is None or self.research.briefs is None:
+                        raise ProductError("UNAVAILABLE")
+                    # Read with the owner's rights; only its findings' text is used,
+                    # locally, to search the documents linked to this item.
+                    brief = await self.research.briefs.read(principal, identity, brief_ref)
+                    findings = [
+                        (str(item["finding_ref"]), str(item["text"]))
+                        for item in brief["content"]["findings"]
+                    ]
+                    result = await self.library.related(principal, identity, findings)
+                elif method == "GET":
+                    result = await self.library.topic_links(principal, identity)
+                elif method == "PUT":
+                    content_type = headers.get(b"content-type", b"").split(b";", 1)[0]
+                    if content_type != b"application/json":
+                        raise ProductError("INVALID_REQUEST")
+                    result = await self.library.set_topic_links(
+                        principal, identity, await self.body(receive)
+                    )
+                else:
+                    raise ProductError("INVALID_REQUEST")
+                await self.reply(send, 200, result)
+                return
+            brief_checks = re.fullmatch(
+                r"/api/v1/tracking/(trk_[a-f0-9]{32})/briefs/(brf_[a-f0-9]{32})/assumptions",
+                path,
+            )
+            if brief_checks:
+                if method != "GET" or scope.get("query_string", b""):
+                    raise ProductError("INVALID_REQUEST")
+                if self.library_assumptions is None:
+                    raise ProductError("LIBRARY_UNAVAILABLE")
+                identity, brief_ref = brief_checks.groups()
+                await self.service.owned(principal, identity)
+                await self.reply(
+                    send,
+                    200,
+                    await self.library_assumptions.brief_checks(principal, identity, brief_ref),
+                )
                 return
             brief_route = re.fullmatch(
                 r"/api/v1/tracking/(trk_[a-f0-9]{32})/briefs"
@@ -612,17 +760,28 @@ class ProductAPI:
                         raise ProductError("INVALID_REQUEST")
                     command_body = await self.body(receive)
                     rerun_of = command_body.get("rerun_of")
+                    resume_from = command_body.get("resume_from")
                     source_command = "source_mode" in command_body
                     if source_command and (
                         run_ref is not None
                         or getattr(self.research, "demo_source_root", None) is None
-                        or set(command_body) != {"source_mode", "previous_run"}
+                        or not set(command_body).issubset(
+                            {"source_mode", "previous_run", "resume_from"}
+                        )
+                        or "previous_run" not in command_body
                         or not isinstance(command_body["source_mode"], str)
                         or command_body["source_mode"] not in {"LIVE", "SNAPSHOT"}
                         or command_body["previous_run"] is not None
                         and (
                             not isinstance(command_body["previous_run"], str)
                             or not re.fullmatch(r"res_[a-f0-9]{32}", command_body["previous_run"])
+                        )
+                        or (
+                            resume_from is not None
+                            and (
+                                not isinstance(resume_from, str)
+                                or not re.fullmatch(r"res_[a-f0-9]{32}", resume_from)
+                            )
                         )
                     ):
                         raise ProductError("INVALID_REQUEST")
@@ -631,9 +790,21 @@ class ProductAPI:
                         and command_body != {}
                         and (
                             run_ref is not None
-                            or set(command_body) != {"rerun_of"}
-                            or not isinstance(rerun_of, str)
-                            or not re.fullmatch(r"res_[a-f0-9]{32}", rerun_of)
+                            or set(command_body) not in ({"rerun_of"}, {"resume_from"})
+                            or (
+                                "rerun_of" in command_body
+                                and (
+                                    not isinstance(rerun_of, str)
+                                    or not re.fullmatch(r"res_[a-f0-9]{32}", rerun_of)
+                                )
+                            )
+                            or (
+                                "resume_from" in command_body
+                                and (
+                                    not isinstance(resume_from, str)
+                                    or not re.fullmatch(r"res_[a-f0-9]{32}", resume_from)
+                                )
+                            )
                         )
                     ):
                         raise ProductError("INVALID_REQUEST")
@@ -653,10 +824,11 @@ class ProductAPI:
                                 token[1:-1],
                                 source_mode=command_body["source_mode"],
                                 previous_run=command_body["previous_run"],
+                                resume_from=resume_from,
                             )
                         else:
                             research_result = await self.research.start(
-                                principal, identity, token[1:-1], rerun_of
+                                principal, identity, token[1:-1], rerun_of, resume_from=resume_from
                             )
                     else:
                         research_result = await self.research.cancel(principal, identity, run_ref)
@@ -664,6 +836,12 @@ class ProductAPI:
                 else:
                     raise ProductError("NOT_FOUND")
                 await self.reply(send, status, research_result)
+                return
+            if path == "/api/v1/library" or path.startswith("/api/v1/library/"):
+                if scope.get("query_string", b""):
+                    raise ProductError("INVALID_REQUEST")
+                result, status = await self.library_route(principal, method, path, headers, receive)
+                await self.reply(send, status, result)
                 return
             match = re.fullmatch(r"/api/v1/tracking/(trk_[a-f0-9]{32})(/responses|/changes)?", path)
             if method == "POST":
@@ -753,6 +931,202 @@ class ProductAPI:
                 "body": b"" if status == 204 else json.dumps(result).encode("utf-8"),
             }
         )
+
+    async def upload(self, receive: Receive, headers: dict[bytes, bytes]) -> bytes:
+        """Raw file body, bounded by the Library's per-file limit."""
+        declared = headers.get(b"content-length")
+        if declared is not None and (
+            not declared.isdigit() or int(declared) > LIBRARY_MAX_FILE_BYTES
+        ):
+            raise ProductError("LIBRARY_FILE_TOO_LARGE")
+        body = bytearray()
+        try:
+            async with asyncio.timeout(300):
+                while True:
+                    message = await receive()
+                    if message["type"] != "http.request":
+                        raise ProductError("INVALID_REQUEST")
+                    body.extend(message.get("body", b""))
+                    if len(body) > LIBRARY_MAX_FILE_BYTES:
+                        raise ProductError("LIBRARY_FILE_TOO_LARGE")
+                    if not message.get("more_body"):
+                        break
+        except TimeoutError:
+            raise ProductError("INVALID_REQUEST") from None
+        return bytes(body)
+
+    async def library_route(
+        self,
+        principal: Principal,
+        method: str,
+        path: str,
+        headers: dict[bytes, bytes],
+        receive: Receive,
+    ) -> tuple[dict[str, Any], int]:
+        if self.library is None:
+            raise ProductError("LIBRARY_UNAVAILABLE")
+        library = self.library
+
+        def header(name: bytes) -> str | None:
+            value = headers.get(name)
+            if value is None:
+                return None
+            try:
+                return unquote(value.decode("ascii"), errors="strict")
+            except (UnicodeError, ValueError):
+                raise ProductError("INVALID_REQUEST") from None
+
+        async def json_body() -> dict[str, Any]:
+            if headers.get(b"content-type", b"").split(b";", 1)[0] != b"application/json":
+                raise ProductError("INVALID_REQUEST")
+            return await self.body(receive)
+
+        if path == "/api/v1/library" and method == "GET":
+            overview = await library.overview(principal)
+            if self.library_answers is not None:
+                limit = await self.library_answers.limit()
+                overview["answers"] = {
+                    k: limit[k]
+                    for k in (
+                        "max_calls",
+                        "max_usd",
+                        "used_calls",
+                        "used_usd",
+                        "approximate_questions_left",
+                    )
+                }
+            if self.library_assumptions is not None:
+                freshness = await self.library_assumptions.freshness(principal)
+                empty = {"watched": 0, "challenged": 0, "proposed": 0}
+                for item in overview["documents"]:
+                    item["assumptions"] = freshness.get(item["id"], empty)
+                overview["assumption_watch"] = {
+                    "watched": sum(v["watched"] for v in freshness.values()),
+                    "challenged": sum(v["challenged"] for v in freshness.values()),
+                }
+            return overview, 200
+        if path == "/api/v1/library/documents" and method == "POST":
+            filename = header(b"x-pib-filename")
+            if filename is None:
+                raise ProductError("INVALID_REQUEST")
+            content = await self.upload(receive, headers)
+            return (
+                await library.upload(
+                    principal,
+                    filename,
+                    content,
+                    header(b"x-pib-title"),
+                    header(b"x-pib-collection"),
+                ),
+                202,
+            )
+        document = re.fullmatch(r"/api/v1/library/documents/(doc_[a-f0-9]{32})(/content)?", path)
+        if document:
+            identity, content_route = document.groups()
+            if content_route:
+                if method != "PUT":
+                    raise ProductError("NOT_FOUND")
+                filename = header(b"x-pib-filename")
+                if filename is None:
+                    raise ProductError("INVALID_REQUEST")
+                content = await self.upload(receive, headers)
+                return await library.replace(principal, identity, filename, content), 202
+            if method == "GET":
+                return await library.document(principal, identity), 200
+            if method == "PATCH":
+                return await library.rename(principal, identity, await json_body()), 200
+            if method == "DELETE":
+                return await library.delete(principal, identity), 200
+            raise ProductError("NOT_FOUND")
+        watch = self.library_assumptions
+        assumptions = re.fullmatch(
+            r"/api/v1/library/documents/(doc_[a-f0-9]{32})/assumptions(/own)?", path
+        )
+        if assumptions:
+            if watch is None:
+                raise ProductError("LIBRARY_UNAVAILABLE")
+            owned_doc, own = assumptions.group(1), assumptions.group(2)
+            if own and method == "POST":
+                return await watch.add_own(principal, owned_doc, await json_body()), 200
+            if own:
+                raise ProductError("NOT_FOUND")
+            if method == "GET":
+                return await watch.document(principal, owned_doc), 200
+            if method == "POST":
+                return await watch.extract(principal, owned_doc), 200
+            raise ProductError("NOT_FOUND")
+        if path == "/api/v1/library/watch" and method == "GET":
+            if watch is None:
+                raise ProductError("LIBRARY_UNAVAILABLE")
+            return await watch.watch_list(principal), 200
+        if path == "/api/v1/library/watch/preferences":
+            if watch is None:
+                raise ProductError("LIBRARY_UNAVAILABLE")
+            if method == "GET":
+                return await watch.preferences(principal), 200
+            if method == "PATCH":
+                return await watch.set_preferences(principal, await json_body()), 200
+            raise ProductError("NOT_FOUND")
+        assumption = re.fullmatch(
+            r"/api/v1/library/assumptions/(asm_[a-f0-9]{32})"
+            r"(/watch|/unwatch|/screen|/settings|/check)?",
+            path,
+        )
+        if assumption:
+            if watch is None:
+                raise ProductError("LIBRARY_UNAVAILABLE")
+            identity, action = assumption.groups()
+            if action is None and method == "PATCH":
+                return await watch.set_status(principal, identity, await json_body()), 200
+            if action == "/screen" and method == "POST":
+                return await watch.screen(principal, identity, await json_body()), 200
+            if action == "/watch" and method == "POST":
+                body = await json_body()
+                if self.execution_readiness is not None and await self.execution_readiness():
+                    raise ProductError("PROVIDER_CONFIGURATION_REQUIRED")
+                return await watch.watch(principal, identity, body), 200
+            if action == "/unwatch" and method == "POST":
+                return await watch.unwatch(principal, identity), 200
+            if action == "/settings" and method == "PATCH":
+                return await watch.update_settings(principal, identity, await json_body()), 200
+            if action == "/check" and method == "POST":
+                return await watch.check_now(principal, identity), 200
+            raise ProductError("NOT_FOUND")
+        if path.startswith("/api/v1/library/answers"):
+            answers = self.library_answers
+            if answers is None:
+                raise ProductError("LIBRARY_UNAVAILABLE")
+            if path == "/api/v1/library/answers" and method == "POST":
+                return await answers.ask(principal, await json_body()), 200
+            if path == "/api/v1/library/answers" and method == "GET":
+                return await answers.history(principal), 200
+            answer = re.fullmatch(r"/api/v1/library/answers/(ans_[a-f0-9]{32})", path)
+            if answer and method == "GET":
+                return await answers.read(principal, answer.group(1)), 200
+            if answer and method == "DELETE":
+                return await answers.delete(principal, answer.group(1)), 200
+            raise ProductError("NOT_FOUND")
+        if path == "/api/v1/library/search" and method == "POST":
+            return await library.search(principal, await json_body()), 200
+        if path == "/api/v1/library/collections" and method == "POST":
+            return await library.create_collection(principal, await json_body()), 201
+        collection = re.fullmatch(
+            r"/api/v1/library/collections/(col_[a-f0-9]{32})"
+            r"(?:/documents/(doc_[a-f0-9]{32}))?",
+            path,
+        )
+        if collection:
+            identity, member = collection.groups()
+            if member is not None and method in {"PUT", "DELETE"}:
+                return (
+                    await library.set_member(principal, identity, member, method == "PUT"),
+                    200,
+                )
+            if member is None and method == "PATCH":
+                return await library.rename_collection(principal, identity, await json_body()), 200
+            if member is None and method == "DELETE":
+                return await library.delete_collection(principal, identity), 200
+        raise ProductError("NOT_FOUND")
 
     async def reply(self, send: Send, status: int, result: dict[str, Any]) -> None:
         await send(

@@ -18,6 +18,8 @@ from pib.agents.brief_qualification_rendering import (
     QUALIFIED_RENDERING_INSTRUCTIONS,
 )
 from pib.agents.brief_selected_writing import (
+    INCREMENTAL_FIDELITY_GUIDANCE,
+    INCREMENTAL_WRITING_GUIDANCE,
     QUOTATION_DELIVERY_POLICY,
     QUOTATION_FIDELITY_GUIDANCE,
     QUOTED_WRITING_INSTRUCTIONS,
@@ -38,6 +40,9 @@ from pib.core.final_brief import (
     BRIEF_SCHEMA,
     COMPOSER_PROMPT,
     FIDELITY_VERSION,
+    INCREMENTAL_FIDELITY,
+    INCREMENTAL_WRITING_PROMPT,
+    INCREMENTAL_WRITING_VERSION,
     QUOTED_FIDELITY,
     QUOTED_RENDERING_SCHEMA,
     QUOTED_WRITING_PROMPT,
@@ -333,7 +338,12 @@ class BriefComposer:
         ):
             raise ValueError("unknown reader composition version")
         self.reader_composition_version = reader_composition_version
-        if selected_writing_version not in {None, SELECTED_WRITING_VERSION, "v0.2"}:
+        if selected_writing_version not in {
+            None,
+            SELECTED_WRITING_VERSION,
+            "v0.2",
+            INCREMENTAL_WRITING_VERSION,
+        }:
             raise ValueError("unknown selected writing version")
         self.selected_writing_version = selected_writing_version
         self.mechanical_coverage_enabled = mechanical_coverage_enabled
@@ -529,11 +539,21 @@ qualification makes communication ineligible, independent fidelity must withhold
                 ):
                     compose_prompt = SELECTED_WRITING_PROMPT
                     composition_instructions = SELECTED_WRITING_INSTRUCTIONS_V01
+                    if self.selected_writing_version == INCREMENTAL_WRITING_VERSION:
+                        compose_prompt = INCREMENTAL_WRITING_PROMPT
+                        fidelity_version = INCREMENTAL_FIDELITY
+                        composition_instructions += INCREMENTAL_WRITING_GUIDANCE
             if quoted:
                 compose_prompt = QUOTED_WRITING_PROMPT
                 fidelity_version = QUOTED_FIDELITY
                 schema_version = QUOTED_RENDERING_SCHEMA
                 composition_instructions = QUOTED_WRITING_INSTRUCTIONS
+        if (
+            selection is not None
+            and selection.incremental is not None
+            and compose_prompt != INCREMENTAL_WRITING_PROMPT
+        ):
+            raise ValueError("incremental selection requires the admitted writing profile")
         render_qualifications = self.qualification_rendering and selection is None
         if render_qualifications:
             compose_prompt = "brief-composition-v0.12"
@@ -727,6 +747,7 @@ qualification makes communication ineligible, independent fidelity must withhold
                                 "brief-composition-v0.11",
                                 SELECTED_WRITING_PROMPT,
                                 QUOTED_WRITING_PROMPT,
+                                INCREMENTAL_WRITING_PROMPT,
                             }
                             else ""
                         )
@@ -737,7 +758,13 @@ qualification makes communication ineligible, independent fidelity must withhold
                                 "brief-composition-v0.11",
                                 SELECTED_WRITING_PROMPT,
                                 QUOTED_WRITING_PROMPT,
+                                INCREMENTAL_WRITING_PROMPT,
                             }
+                            else ""
+                        )
+                        + (
+                            INCREMENTAL_FIDELITY_GUIDANCE
+                            if compose_prompt == INCREMENTAL_WRITING_PROMPT
                             else ""
                         )
                         + (
@@ -931,6 +958,7 @@ Objections may cite exact qualification_ref identifiers as well as original evid
                     "brief-composition-v0.11",
                     SELECTED_WRITING_PROMPT,
                     QUOTED_WRITING_PROMPT,
+                    INCREMENTAL_WRITING_PROMPT,
                 }
                 and review is not None
                 and rights_objection is None

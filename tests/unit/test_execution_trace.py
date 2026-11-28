@@ -163,7 +163,12 @@ def test_agents_and_provider_hooks_do_not_own_trace_policy_or_sinks():
 
 
 def test_supported_production_model_transports_cannot_bypass_trace_hooks():
-    transports = {"adapters/openai/model.py", "adapters/model/anthropic.py"}
+    transports = {
+        "adapters/openai/model.py",
+        "adapters/model/anthropic.py",
+        "adapters/model/gemini.py",
+        "adapters/model/openai_compatible.py",
+    }
     vendor_roots = {"openai", "anthropic", "litellm", "cohere", "mistralai", "google.genai"}
     http_roots = {"httpx", "requests", "aiohttp", "urllib.request"}
     for path in Path("src/pib").rglob("*.py"):

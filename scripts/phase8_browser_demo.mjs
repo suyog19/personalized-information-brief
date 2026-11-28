@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-const require = createRequire(resolve('web/package.json'))
+const require = createRequire(resolve('pib-app/package.json'))
 const { chromium, expect } = require('@playwright/test')
 const [port, output] = process.argv.slice(2)
 const sample = JSON.parse(readFileSync('evals/user-understanding/phase8/scenarios.json', 'utf8'))

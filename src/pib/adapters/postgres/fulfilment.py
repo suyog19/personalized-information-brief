@@ -87,7 +87,8 @@ class PostgresMonitoring:
                 return current
             event = await (
                 await cx.execute(
-                    "SELECT e.body FROM pii.research_events e JOIN pii.research_launches l "
+                    "SELECT e.body,l.body->'start'->'versions' AS versions "
+                    "FROM pii.research_events e JOIN pii.research_launches l "
                     "USING(owner_scope,run_ref) JOIN pii.research_runs r "
                     "USING(owner_scope,run_ref) "
                     "JOIN pii.runs x ON x.run_id=r.runtime_run_ref AND x.owner_scope=r.owner_scope "
@@ -108,6 +109,7 @@ class PostgresMonitoring:
             if (
                 event is None
                 or fingerprint(event["body"]["data"]["proposal"]) != plan.proposal_fingerprint
+                or fingerprint(event["versions"]) != plan.research_versions_fingerprint
                 or plan.proposal_fingerprint != schedule.plan_fingerprint
                 or plan.plan_ref != schedule.plan_ref
                 or plan.schedule_ref != schedule.schedule_ref

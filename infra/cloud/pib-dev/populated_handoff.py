@@ -349,6 +349,7 @@ def verify_sources(args: Any) -> str:
         if actual != manifests[tag]:
             raise ValueError("Source archive differs from pinned reviewed inventory")
     old, new = manifests[args.previous_tag], manifests[args.tag]
+    # This historical handoff is pinned to its reviewed legacy release pair.
     allowed = {
         "src/pib/adapters/postgres/execution_trace.py",
         "src/pib/api/product_api.py",
@@ -361,8 +362,8 @@ def verify_sources(args: Any) -> str:
         for p in changed
         if p.startswith(("src/", "migrations/"))
         or (
-            p.startswith(("web/src/", "consumer/src/"))
-            and not re.fullmatch(r"(?:web|consumer)/src/.+\.(?:test|spec)\.tsx?", p)
+            p.startswith(("web/src/", "consumer/src/", "pib-app/src/"))
+            and not re.fullmatch(r"(?:web|consumer|pib-app)/src/.+\.(?:test|spec)\.tsx?", p)
         )
         or p in {"Dockerfile", "requirements-runtime.lock", "pyproject.toml"}
     }

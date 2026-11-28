@@ -21,13 +21,17 @@ from pib.core.brief_qualifications import (
     project_partition,
     validate_coverage,
 )
-from pib.core.brief_selection import BriefSelection, FindingCoverage
+from pib.core.brief_selection import (
+    BriefSelection,
+    FindingCoverage,
+    IncrementalCommunication,
+)
 from pib.core.communication_meaning import (
     CommunicationMeaning,
     validate_meaning,
     validate_research_gap_presence,
 )
-from pib.core.final_brief import BriefInput, brief_basis_refs
+from pib.core.final_brief import BriefInput, brief_basis_refs, required_qualifications
 from pib.core.final_brief import fingerprint as fingerprint
 from pib.core.fulfilment import HistoricalResearchContext
 from pib.core.types import Contract, Reference
@@ -108,6 +112,7 @@ class Exposure(Contract):
     run_ref: Reference
     finding_refs: tuple[Reference, ...] = Field(max_length=30)
     published_at: AwareDatetime
+    same_intent_version: bool | None = Field(default=None, exclude_if=lambda value: value is None)
     # Opaque candidate associations; never model-authored finding prose or reading/comprehension.
 
 
@@ -244,6 +249,14 @@ class AttentionProposalV03(AttentionProposal):
     )
 
 
+class IncrementalNeedAttention(NeedAttention):
+    incremental: IncrementalCommunication | None
+
+
+class IncrementalAttentionProposal(AttentionProposalV03):
+    needs: tuple[IncrementalNeedAttention, ...] = Field(min_length=1, max_length=3)
+
+
 class AttentionProposalV04(AttentionProposal):
     communication_meanings: tuple[CommunicationMeaning, ...] = Field(min_length=1, max_length=3)
 
@@ -302,7 +315,13 @@ class AttentionDecision(Contract):
     decision_ref: Reference
     context_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     review_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
-    proposal: AttentionProposalV04 | AttentionProposalV03 | AttentionProposalV02 | AttentionProposal
+    proposal: (
+        AttentionProposalV04
+        | IncrementalAttentionProposal
+        | AttentionProposalV03
+        | AttentionProposalV02
+        | AttentionProposal
+    )
     review: AttentionReviewV04 | AttentionReviewV03 | AttentionReviewV02 | AttentionReview
     operation_refs: tuple[Reference, Reference]
     provider_models: tuple[Reference, Reference]
@@ -313,17 +332,22 @@ class AttentionDecision(Contract):
     @classmethod
     def parse_versioned_proposal(cls, value: object, info: ValidationInfo) -> AttentionProposal:
         version = info.data.get("version", ATTENTION_VERSION)
+        if isinstance(value, AttentionProposal):
+            value = value.model_dump(mode="json")
+        needs = value.get("needs") if isinstance(value, dict) else None
         kind = (
             AttentionProposalV04
             if version == "attention-v0.4"
+            else IncrementalAttentionProposal
+            if version == "attention-v0.3"
+            and isinstance(needs, (list, tuple))
+            and any(isinstance(need, dict) and "incremental" in need for need in needs)
             else AttentionProposalV03
             if version == "attention-v0.3"
             else AttentionProposalV02
             if version == "attention-v0.2"
             else AttentionProposal
         )
-        if isinstance(value, AttentionProposal):
-            value = value.model_dump(mode="json")
         return kind.model_validate(value)
 
     @field_validator("review", mode="before")
@@ -434,6 +458,8 @@ def validate_attention(
     proposal_type = (
         AttentionProposalV04
         if isinstance(proposal, AttentionProposalV04)
+        else IncrementalAttentionProposal
+        if isinstance(proposal, IncrementalAttentionProposal)
         else AttentionProposalV03
         if isinstance(proposal, AttentionProposalV03)
         else AttentionProposalV02
@@ -615,6 +641,26 @@ def validate_attention(
         ):
             raise ValueError("blocked obligation lacks bounded reconsideration")
         blocked = semantic and n.communication == "BLOCKED"
+        incremental = n.incremental if isinstance(n, IncrementalNeedAttention) else None
+        if incremental is not None:
+            if (
+                len(context.needs) != 1
+                or n.communication != "SEND"
+                or n.policy_status != "ASSESSED"
+                or not any(
+                    item.brief_ref == incremental.baseline_brief_ref
+                    and item.same_intent_version is True
+                    and item.run_ref != need.brief.outcome.run_ref
+                    and item.published_at <= need.brief.outcome.evaluated_at
+                    and item.finding_refs
+                    for item in context.exposures
+                )
+            ):
+                raise ValueError(
+                    "incremental communication requires an eligible same-version baseline"
+                )
+            if incremental.kind != "UPDATE" and obligation != "REQUIRED":
+                raise ValueError("acknowledgment requires a canonical communication obligation")
         if (
             need.permitted
             and obligation != "OPTIONAL"
@@ -625,6 +671,7 @@ def validate_attention(
         if (
             n.communication == "SEND"
             and need.brief.outcome.findings
+            and incremental is None
             and not any(
                 c.action == "SEND" and candidates[c.candidate_ref][0].need_ref == need.need_ref
                 for c in proposal.candidates
@@ -758,14 +805,20 @@ def attention_selection(need: AttentionNeed, decision: AttentionDecision) -> Bri
                 if q.qualification_ref in own
             ),
         )
-    return BriefSelection.model_validate(
+    selection = BriefSelection.model_validate(
         {
             **extra,
             "decision_ref": decision.decision_ref,
             "context_fingerprint": decision.context_fingerprint,
             "outcome_fingerprint": fingerprint(need.brief.outcome.model_dump(mode="json")),
             "communicate": judgment.communication == "SEND",
+            "incremental": judgment.incremental
+            if isinstance(judgment, IncrementalNeedAttention)
+            else None,
             "protected_finding_refs": tuple(sorted(protected)) if need.permitted else (),
             "coverage": tuple(coverage),
         }
     )
+    if selection.incremental is not None:
+        required_qualifications(need.brief, selection)
+    return selection

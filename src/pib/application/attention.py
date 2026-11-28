@@ -21,6 +21,7 @@ from pib.core.attention import (
 )
 from pib.core.errors import ErrorCategory
 from pib.core.fulfilment import HistoricalResearchContext
+from pib.core.research import CanonicalIntentLink
 from pib.core.world import WorldRevision
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
@@ -48,7 +49,11 @@ class AttentionRepository(Protocol):
         self, principal: Principal, decision_ref: str, request_fingerprint: str
     ) -> AttentionDecision | None: ...
     async def history(
-        self, principal: Principal, tracking_refs: tuple[str, ...]
+        self,
+        principal: Principal,
+        tracking_refs: tuple[str, ...],
+        *,
+        comparison_intent: CanonicalIntentLink | None = None,
     ) -> tuple[
         tuple[Exposure, ...], tuple[AttentionCommitment, ...], tuple[AttentionFeedback, ...]
     ]: ...
@@ -195,6 +200,7 @@ class AttentionIntelligence:
         qualifications: bool = False,
         qualification_shared_scope: bool = False,
         qualification_partitions: bool = False,
+        incremental_communication: bool = False,
         qualification_source_scopes: bool = False,
         qualification_mechanical_coverage: bool = False,
         semantic_meaning: bool = False,
@@ -218,6 +224,10 @@ class AttentionIntelligence:
             raise ValueError("source-scope catalog requires qualification partitions")
         if qualification_partitions and not qualifications:
             raise ValueError("qualification partitions require qualification coverage")
+        if incremental_communication and (not qualification_source_scopes or len(needs) != 1):
+            raise ValueError(
+                "incremental communication requires one need with source-scoped qualifications"
+            )
         await self._authorize(principal, needs)
         request_digest = fingerprint(
             [
@@ -248,6 +258,8 @@ class AttentionIntelligence:
             request_digest = fingerprint([request_digest, "qualification-catalog-v0.3"])
         if qualification_mechanical_coverage:
             request_digest = fingerprint([request_digest, "qualification-mechanical-coverage-v0.1"])
+        if incremental_communication:
+            request_digest = fingerprint([request_digest, "attention-incremental-v0.2"])
         if correction:
             request_digest = fingerprint([request_digest, "attention-correction-v0.1"])
         if commitment_authority:
@@ -317,8 +329,11 @@ class AttentionIntelligence:
                 )
             )
         history_epoch = await self.repository.epoch(principal)
+        tracking_refs = tuple(n.tracking_ref for n in needs)
         exposures, commitments, feedback = await self.repository.history(
-            principal, tuple(n.tracking_ref for n in needs)
+            principal,
+            tracking_refs,
+            **({"comparison_intent": needs[0].brief.intent} if incremental_communication else {}),
         )
         if not settings.enable_feedback_adaptation:
             feedback = ()
@@ -397,6 +412,7 @@ class AttentionIntelligence:
             qualifications=qualifications,
             qualification_shared_scope=qualification_shared_scope,
             qualification_partitions=qualification_partitions,
+            incremental_communication=incremental_communication,
             qualification_mechanical_coverage=qualification_mechanical_coverage,
             semantic_meaning=semantic_meaning,
             commitment_authority=commitment_authority,

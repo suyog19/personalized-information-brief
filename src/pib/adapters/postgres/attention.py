@@ -24,6 +24,7 @@ from pib.core.attention import (
 )
 from pib.core.brief_selection import BriefSelection
 from pib.core.errors import ErrorCategory
+from pib.core.research import CanonicalIntentLink
 from pib.identity.models import Principal
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.persistence.research_execution import ResearchProgram
@@ -276,11 +277,18 @@ class PostgresAttentionRepository:
             return AttentionDecision.model_validate(row["body"])
 
     async def history(
-        self, principal: Principal, tracking_refs: tuple[str, ...]
+        self,
+        principal: Principal,
+        tracking_refs: tuple[str, ...],
+        *,
+        comparison_intent: CanonicalIntentLink | None = None,
     ) -> tuple[
         tuple[Exposure, ...], tuple[AttentionCommitment, ...], tuple[AttentionFeedback, ...]
     ]:
         scope = owner_scope(principal)
+        intent = (
+            comparison_intent.model_dump(mode="json") if comparison_intent is not None else None
+        )
         async with self.database.transaction() as cx:
             rows = await (
                 await cx.execute(
@@ -326,6 +334,9 @@ class PostgresAttentionRepository:
                         for f in r["body"]["content"]["findings"]
                     ),
                     published_at=r["body"]["published_at"],
+                    same_intent_version=r["body"]["intent"] == intent
+                    if intent is not None
+                    else None,
                 )
                 for r in rows
             ),

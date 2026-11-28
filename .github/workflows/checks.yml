@@ -90,18 +90,10 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: pib-app/package-lock.json
       - run: npm ci
-        working-directory: web
-      - run: npm ci
-        working-directory: consumer
+        working-directory: pib-app
       - run: python3 scripts/verify.py fast --part web
-      - run: npm ci
-        working-directory: demo-ui
-      - run: npm test
-        working-directory: demo-ui
-      - run: npm run build
-        working-directory: demo-ui
 
   postgres-integration:
     name: PostgreSQL integration Python 3.11 (${{ matrix.shard }})
@@ -322,32 +314,19 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: pib-app/package-lock.json
       - uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-ubuntu24.04-${{ runner.arch }}-${{ hashFiles('web/package-lock.json', 'demo-ui/package-lock.json') }}
-      - name: Prepare browser regression and synthetic consent boundary
-        working-directory: web
+          key: playwright-ubuntu24.04-${{ runner.arch }}-${{ hashFiles('pib-app/package-lock.json') }}
+      - name: Prepare unified application browser regression and synthetic consent boundary
+        working-directory: pib-app
         run: |
-          # Admin browser fixtures launch the repository-local Python interpreter.
-          python -m venv --system-site-packages ../.venv
           npm ci
           npm run build
-          npm run build:admin
-          npm ci --prefix ../consumer
-          npm run build --prefix ../consumer
-          # Use the named runner's libraries; fail closed if native launch fails.
+          npm run build:browser
           npx --no-install playwright install chromium
           node ../scripts/ci_chromium_smoke.cjs
-      - name: Prepare Academic Demo UI browser tests
-        working-directory: demo-ui
-        run: |
-          npm ci
-          npx --no-install playwright install chromium
-      - name: Academic Demo UI browser regression at / and /demo/
-        working-directory: demo-ui
-        run: npm run test:browser
       - name: Browser regression and synthetic owner HTTP consent (once)
         env:
           PIB_CONSENT_TEST_ID: ci-${{ github.run_id }}-${{ github.run_attempt }}
@@ -363,19 +342,27 @@ jobs:
             sleep 1
           done
           test "$ready" = 1
-          cd web
-          npm run test:browser
-          npm run test:browser:admin
-          npm run test:browser --prefix ../consumer
+          npm --prefix pib-app run test:browser
+      - name: Platform cookie session over isolated HTTPS
+        run: |
+          python -m tests.browser_session_https.server > /tmp/pib-dapr/browser-session-https.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            kill -0 "$server_pid" || break
+            if curl --insecure --fail --silent https://localhost:18443/ >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          node tests/browser_session_https/verify.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: browser-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             /tmp/pib-dapr/*.log
-            web/test-results/
-            consumer/test-results/
-            demo-ui/test-results/
+            pib-app/test-results/
       - name: Stop owned disposable PostgreSQL and Dapr
         if: always()
         run: |
@@ -405,24 +392,24 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: pib-app/package-lock.json
       - name: Prepare Linux ACL and TEST image prerequisites
         timeout-minutes: 2
         run: |
           # Included in the named hosted image. Missing prerequisites fail closed.
           command -v getfacl
           command -v setfacl
-          docker pull postgres:17.6-alpine
+          docker build -t pii-postgres:local-dev infra/postgres
           for target in sidecar placement scheduler; do
             docker build --target "$target" -t "pii-dapr-$target:local-dev" -f infra/dapr/Dockerfile infra/dapr
           done
       - uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-ubuntu24.04-${{ runner.arch }}-${{ hashFiles('web/package-lock.json') }}
+          key: playwright-ubuntu24.04-${{ runner.arch }}-${{ hashFiles('pib-app/package-lock.json') }}
       - name: Prepare isolated cohort browser and matching UI assets
         timeout-minutes: 3
-        working-directory: web
+        working-directory: pib-app
         run: |
           npm ci
           npm run build

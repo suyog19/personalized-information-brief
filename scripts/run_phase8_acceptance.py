@@ -197,7 +197,7 @@ class LocalSurface:
                 self.evidence["reflection"] = body
                 save(self.output / "journey.json", self.evidence)
         elif scope["method"] == "GET" and not path.startswith(("/auth", "/acceptance")):
-            root = Path("web/dist").resolve()
+            root = Path("pib-app/dist").resolve()
             asset = (root / path.lstrip("/")).resolve()
             if not asset.is_relative_to(root):
                 status = 404

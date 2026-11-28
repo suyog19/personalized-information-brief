@@ -65,12 +65,25 @@ def formation_recovery(snapshot: RunSnapshot) -> tuple[FormationRecovery, str]:
                 }
             )
         elif error.diagnostics or error.category in {"TIMEOUT", "PERSISTENCE_UNAVAILABLE"}:
-            message = (
-                "Saving was interrupted. The last operation needs to be checked before "
-                "further work. Refresh this request; if it stays interrupted, contact the "
-                "demo operator with the reference below."
+            http_fail = error.diagnostics.http_failure if error.diagnostics else None
+            if http_fail and getattr(http_fail, "error_code", None) == "credit_balance_exhausted":
+                message = (
+                    "The selected LLM provider reported insufficient quota / exhausted "
+                    "credit balance (HTTP 429). Switch providers or update your API key "
+                    "in Administration, then edit or retry your request."
+                )
+            else:
+                message = (
+                    "The LLM provider could not complete this request (check your API key, "
+                    "model or quota in Administration). "
+                    "You can update Administration and edit the retained request below."
+                )
+            recovery = recovery.model_copy(
+                update={
+                    "reason": "reconciliation_required",
+                    "actions": ("refresh", "edit_request") if http_fail else ("refresh",),
+                }
             )
-            recovery = recovery.model_copy(update={"reason": "reconciliation_required"})
         elif error.category == "RESOURCE_LIMIT_REACHED":
             message = "This request reached an execution limit. Automatic work has stopped."
             recovery = recovery.model_copy(update={"reason": "limit_reached"})

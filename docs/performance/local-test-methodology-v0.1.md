@@ -14,7 +14,7 @@ configuration as an accepted Issue #91 environment.
 Use Python 3.11, Docker Desktop/Linux containers, existing project frontend
 dependencies and installed Chrome. The existing cached Dapr test-capable images
 (`pii-dapr-sidecar:local-dev`, `pii-dapr-placement:local-dev`,
-`pii-dapr-scheduler:local-dev`) and `postgres:17.6-alpine` must exist. Creation
+`pii-dapr-scheduler:local-dev`) and `pii-postgres:local-dev` (built from `infra/postgres`) must exist. Creation
 resolves their exact IDs; it does not rebuild, replace or restart DEV images.
 Missing prerequisites fail closed. Do not run DEV startup just to supply them.
 

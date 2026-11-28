@@ -51,6 +51,32 @@ def _result(payload: dict[str, Any], request: SearchRequest, cost: float, ref: s
     )
 
 
+_TAVILY_ISO2_COUNTRIES: dict[str, str] = {
+    "us": "united states",
+    "usa": "united states",
+    "gb": "united kingdom",
+    "uk": "united kingdom",
+    "in": "india",
+    "ca": "canada",
+    "au": "australia",
+    "de": "germany",
+    "fr": "france",
+    "jp": "japan",
+    "sg": "singapore",
+    "cn": "china",
+    "kr": "south korea",
+    "nl": "netherlands",
+    "se": "sweden",
+    "ch": "switzerland",
+    "es": "spain",
+    "it": "italy",
+    "br": "brazil",
+    "mx": "mexico",
+    "il": "israel",
+    "ie": "ireland",
+}
+
+
 class TavilySearchAdapter(PortfolioSearchAdapter):
     capability_ref = "tavily.search.v0.1"
     provider_ref = "tavily"
@@ -67,8 +93,50 @@ class TavilySearchAdapter(PortfolioSearchAdapter):
     ) -> tuple[str, dict[str, str], dict[str, JsonValue]]:
         parsed = TavilySearchRequest.model_validate(request.model_dump(mode="json"))
         body: dict[str, JsonValue] = parsed.options.model_dump(mode="json", exclude_none=True)
+        # Tavily REST API only accepts `country` when topic == "general" and requires a
+        # full lowercase country name (ISO-2 codes like "US" fail with HTTP 400).
+        country = body.get("country")
+        if isinstance(country, str):
+            if body.get("topic", "general") != "general":
+                body.pop("country", None)
+            else:
+                normalized = country.strip().lower()
+                mapped = _TAVILY_ISO2_COUNTRIES.get(normalized)
+                if mapped:
+                    body["country"] = mapped
+                elif len(normalized) <= 3:
+                    body.pop("country", None)
+                else:
+                    body["country"] = normalized
+        # Tavily REST API rejects path patterns ("openai.com/research") and wildcards ("*")
+        # in include_domains/exclude_domains for topic="news" (and expects plain domains).
+        for domain_key in ("include_domains", "exclude_domains"):
+            raw_domains = body.get(domain_key)
+            if isinstance(raw_domains, list):
+                cleaned_domains: list[JsonValue] = []
+                for entry in raw_domains:
+                    if not isinstance(entry, str):
+                        continue
+                    dom = entry.strip().lower()
+                    if "://" in dom:
+                        dom = dom.split("://", 1)[1]
+                    dom = dom.split("/", 1)[0].split("?", 1)[0].split("#", 1)[0]
+                    dom = dom.lstrip("*.").rstrip(".")
+                    if dom and "*" not in dom and "." in dom and dom not in cleaned_domains:
+                        cleaned_domains.append(dom)
+                        if len(cleaned_domains) >= 20:
+                            break
+                if cleaned_domains:
+                    body[domain_key] = cleaned_domains
+                else:
+                    body.pop(domain_key, None)
+        if not body.get("include_domains"):
+            body.pop("include_domains_mode", None)
+        query_text = parsed.query
+        if len(query_text) > 400:
+            query_text = query_text[:400].rsplit(" ", 1)[0].strip() or query_text[:400]
         body.update(
-            query=parsed.query,
+            query=query_text,
             max_results=parsed.max_results,
             auto_parameters=False,
             include_answer=False,

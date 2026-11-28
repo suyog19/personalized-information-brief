@@ -75,10 +75,31 @@ def test_catalog_models_persist_with_audit_and_unchanged_authority(upgrade):
                         ).fetchall()
                 await migrate_database(database, migrations_directory=Path("migrations"))
                 if upgrade:
-                    # The demo review migration appends one default-off setting to the retained row.
+                    # The demo review migration appends one default-off setting to the retained row,
+                    # and migration 0066 adds four default-off LLM provider rows.
                     for row in before_upgrade["admin_capabilities"]:
                         row["continue_after_review_rejection"] = False
-                    assert await protected_state(database) == before_upgrade
+                    after_upgrade = await protected_state(database)
+                    added_providers = {"gemini", "groq", "cerebras", "openrouter"}
+                    new_rows = [
+                        row
+                        for row in after_upgrade["provider_administration"]
+                        if row["provider"] in added_providers
+                    ]
+                    assert {row["provider"] for row in new_rows} == added_providers
+                    assert all(
+                        not row["enabled"]
+                        and row["model_id"] is None
+                        and row["version"] == 0
+                        and row["updated_by"] == "migration"
+                        for row in new_rows
+                    )
+                    after_upgrade["provider_administration"] = [
+                        row
+                        for row in after_upgrade["provider_administration"]
+                        if row["provider"] not in added_providers
+                    ]
+                    assert after_upgrade == before_upgrade
                     async with database.transaction() as cx:
                         markers = await (
                             await cx.execute("SELECT * FROM pii.schema_migrations ORDER BY version")

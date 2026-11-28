@@ -1,5 +1,7 @@
 **Academic Demo Research correction (#244).** Fresh installations take the saved demo correction profile. An existing demo uses the explicit amendment after updating. [Operator procedure](../development/teammate-demo-setup.md#research-correction).
 
+New Academic Demo intent and research runs use the enabled OpenAI model saved in Administration, within the demo's tariff ceilings. [Teammate setup guide](../development/teammate-demo-setup.md).
+
 **17 November 2026 ? #212 Composer instruction candidate:** New reader v0.3 admissions use one coherent Composer v0.15 instruction set with unchanged Fidelity v0.16, input and qualified schema. Retained reader versions keep their existing behavior. The latest external candidate passed 10/11 Development cases; full-corpus acceptance remains unproven. A portable, offline-by-default evaluator is included. [Implementation, evidence and limits](../implementation/issue-212-composer-instructions-2026-11-17.md).
 
 **Teammate demo onboarding:** install Git, Python 3.11 and Docker Desktop, download `pib-local.py`, then run its `setup` command. Windows and macOS commands, automatic `main` selection, demo defaults and own-key setup are in the [teammate guide](../development/teammate-demo-setup.md). Existing Platform/operator instructions below retain their separate scope.
@@ -7,6 +9,8 @@
 For local review demos, the [teammate guide](../development/teammate-demo-setup.md) also shows how to enable review reports and the standalone Brief tab's withheld draft preview.
 
 **Research inspection diagnostics (#243).** For a new configured Research run, `research.inspection.declined` identifies the prior denied attempt, its scope, and whether the proposed request matched exactly. Run `python -m pytest -q tests/unit/test_research_inspection_denials.py` for unpaid scripted tests. [Contract and Dapr verification](../contracts/research-sufficiency-v0.1.md#inspection-denial-guard-v01)
+
+To verify HTML extraction and the payment-card false-positive regression locally, run `python -m pytest -q tests/unit/test_html_content_selection.py`. The tests use an in-memory HTTPS fixture.
 
 **Academic demonstrations:** teammates can use a fresh local clone and `python dev.py up --demo` without Platform IAM/AWS setup. Supply your own provider key through the existing Admin UI. This owner-approved localhost exception does not change the normal Platform onboarding below. [Demo quickstart](../development/developer-quickstart.md#academic-demo-mode) · [design and limits](../architecture/academic-demo-mode-v0.1.md).
 
@@ -77,7 +81,7 @@ Routes are `/admin/executions`, `/admin/providers`, `/admin/capabilities` and
 `/admin/trace-settings`. Explorer selections, retries and filters are bookmarkable;
 refresh requires sign-in again. Old workbench trace bookmarks translate automatically.
 For unpaid browser evidence, run `npx playwright test browser-tests/admin-explorer.spec.ts`
-from `web/` against Vite. All API traffic in that spec is intercepted with synthetic
+from `pib-app/` against Vite. All API traffic in that spec is intercepted with synthetic
 fixtures; never substitute owner records. No backend/container rollout is part of
 this candidate. [Walkthrough and evidence](../implementation/admin-explorer-increment1.md).
 
@@ -417,6 +421,8 @@ and rejection of unauthorized actions. The isolated PostgreSQL regression in
 `tests/integration/test_attention_commitment_replay.py` verifies that reconsidered
 commitments remain open until publication. [Schema versions and provider acceptance status](../contracts/attention-obligation-semantics-v0.1.md#model-facing-commitment-authority-19-november-2026).
 
+With qualified Attention and Brief Composition enabled, use **Published briefs** to inspect a follow-up acknowledgment beside the earlier substantive brief. The accepted intent determines whether PIB should acknowledge a comparison or may stay silent. The saved run shows any failure or withholding. [Incremental communication and test scope](../contracts/incremental-brief-communication-v0.1.md)
+
 **Relationship-aware continuity admission (16 October):** new admissions retrieve
 relevant retained relationships and Event history under normal IAM/rights even when optional
 agent retrieval is skipped. A remains successful retained evidence; B-only readiness and
@@ -490,7 +496,7 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip setuptools
 python -m pip install -e '.[dev,openai,runtime,iam,evaluation]'
-cd web
+cd pib-app
 npm ci
 cd ..
 ```
@@ -523,7 +529,9 @@ The launcher builds images, starts PostgreSQL and applies pending SQL migrations
 Start the UI in a second terminal:
 
 ```powershell
-cd web
+cd pib-app
+$env:VITE_PIB_LOCAL_AUTH = '0'
+$env:PIB_API_TARGET = 'http://127.0.0.1:8123'
 npm run dev
 ```
 
@@ -567,7 +575,7 @@ The candidate branches originate from `sj-integrated`. Do not apply the lifecycl
 change to a shared deployment before its independent review. No existing private
 configuration or research budget has been changed by implementation.
 
-Unpaid deterministic tests:
+Unpaid deterministic tests on the original Cluster 1 candidate revision:
 
 ```powershell
 python -m pytest tests/unit -q
@@ -727,7 +735,7 @@ For an explicitly approved controlled RES browser witness, the TEST-only
 `python -m tests.res_browser_local_server` adapter exposes the existing specialized
 Cricket/sequential-provider fixtures through the existing frontend/authentication
 surface and RuntimeAPI lifecycle. It requires `PIB_TEST_DAPR=1`, an isolated TEST
-`PIB_TEST_POSTGRES_DSN`, the usual TEST Dapr settings and built `web/dist`;
+`PIB_TEST_POSTGRES_DSN`, the usual TEST Dapr settings and built `pib-app/dist`;
 `PIB_TEST_BROWSER_PORT` selects its container port. Use a loopback-only TEST gateway
 and private execution network; never pass real model/provider credentials or DEV
 state. All model/provider/source/identity behavior is simulated. See the
@@ -767,29 +775,13 @@ Capacity accounting v0.2 needs no configuration, dependency or migration. Use
 [controlled capacity fixtures](../implementation/research-capacity-v0.2.md) and
 disposable PostgreSQL/Runtime checks without provider credentials. Existing launches
 keep their admitted version; do not upgrade checkpoints or retry historical operations.
-**Issue #145 Increment A frontend setup:** install both lockfiles with
-`npm ci --prefix web` and `npm ci --prefix consumer`. Start consumer with
-`npm run dev --prefix consumer` at port 5174; it proxies existing Platform DEV IAM
-and the existing local PIB API. Start independent admin with
-`npm run dev:admin --prefix web -- --port 5175`. Existing `web` port 5173 remains
-the legacy compatibility app. Consumer requires authorized email OTP after refresh;
-never test real capture without an approved model/provider budget. Build and
-hosting instructions, topology gaps and rollback are in the
-[Increment A record](../implementation/consumer-increment-a.md).
+## Unified frontend and Platform browser sessions
 
-Consumer Research and Brief reading now use the existing DEV Product routes.
-`npm run check:dev --prefix consumer` checks live reachability/unauthenticated
-boundaries without credentials, interception or response-body exports. Use
-`$env:PIB_CONSUMER_TEST_PORT='5176'` before consumer Playwright to keep fixture
-tests separate from a real signed-in 5174 browser. Do not start paid capture or
-research without explicit scope/ceiling. [Live acceptance limits](../implementation/consumer-research-brief.md).
-# Secure consumer session transport
+Install dependencies with `npm ci --prefix pib-app` and run `npm run build --prefix pib-app`.
+The local launcher and private operator ingress serve the unified application with their existing authentication modes.
+For the public Platform DEV build, use `npm run build:browser --prefix pib-app` with the approved same-origin HTTPS
+`/browser` bridge and existing Platform IAM. See [frontend setup and verification](../../pib-app/README.md).
 
-The independent consumer now targets `/browser` on its own origin. Configure
-`PIB_BROWSER_ORIGIN` to the approved HTTPS origin on the existing runtime, route
-`/browser` there, and retain real Platform IAM. Plain HTTP Vite is insufficient
-for the Secure cookie. Read [Issue #143 setup and acceptance gates](../implementation/issue-143-persistent-browser-session.md)
-before enabling it; do not relax cookie or Origin protections for local tests.
 **8 November 2026: Admin Explorer discovery (#161).** In the Admin application,
 open `/admin/executions`. **User ID** is the exact opaque Platform `userId`, up to
 240 visible characters without whitespace; emails and PIB owner hashes are not
