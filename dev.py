@@ -360,6 +360,10 @@ def environment(state: dict, *, require_iam: bool = False) -> dict[str, str]:
     workbench_owners = "PIB_RESEARCH_WORKBENCH_DEV_OWNERS"
     if state.get("demo") and state["iam"] == "simulated_email" and workbench_owners in os.environ:
         env[workbench_owners] = os.environ[workbench_owners]
+        # Owner-only retained excerpts for offline evaluation; never set outside the demo.
+        evaluation_excerpts = "PIB_RESEARCH_WORKBENCH_EVALUATION_EXCERPTS"
+        if os.environ.get(evaluation_excerpts) == "1":
+            env[evaluation_excerpts] = "1"
     if state["iam"] == "platform":
         for name in (
             "AWS_ACCESS_KEY_ID",
