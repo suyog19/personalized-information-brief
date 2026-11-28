@@ -174,6 +174,12 @@ variable when launching the backend. Use a comma-separated list of exact `userId
 values returned by `GET /me` after email sign-in on that installation. Each listed
 user can read their own Workbench from either UI.
 
+For offline brief evaluation, those Workbench owners can additionally set
+`PIB_RESEARCH_WORKBENCH_EVALUATION_EXCERPTS=1` at launch. The Workbench then returns
+the retained source excerpts that the passage policy otherwise shows as
+`[Source passage withheld]`, only to the run's owner and only in the diagnostic view.
+See [Workbench evaluation excerpts](workbench-evaluation-excerpts.md).
+
 ## Branches, directories and ports
 
 Examples below use `python3.11`; on Windows substitute `py -3.11`.

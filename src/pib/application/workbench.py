@@ -44,11 +44,22 @@ class WorkbenchView(Contract):
 
 class ResearchDetailsPort(Protocol):
     async def read(
-        self, principal: Principal, identity: str, run_ref: str, *, diagnostics: bool = False
+        self,
+        principal: Principal,
+        identity: str,
+        run_ref: str,
+        *,
+        diagnostics: bool = False,
+        evaluation_excerpts: bool = False,
     ) -> dict[str, Any]: ...
 
     async def current(
-        self, principal: Principal, identity: str, *, diagnostics: bool = False
+        self,
+        principal: Principal,
+        identity: str,
+        *,
+        diagnostics: bool = False,
+        evaluation_excerpts: bool = False,
     ) -> dict[str, Any]: ...
 
 
@@ -63,11 +74,18 @@ class ResearchWorkbench:
         dev_owners: frozenset[Principal] = frozenset(),
         research: ResearchDetailsPort | None = None,
         monitoring: FulfilmentService | None = None,
+        evaluation_excerpts: bool = False,
     ) -> None:
+        # Explicit opt-in: retained excerpts for the owner's own offline evaluation.
+        self.evaluation_excerpts = evaluation_excerpts
         self.monitoring = monitoring
         self.tracking, self.canonical, self.history = tracking, canonical, history
         self.authorization, self.dev_owners = authorization, dev_owners
         self.research = research
+
+    def _excerpts(self) -> dict[str, bool]:
+        # Passed only when enabled, so the default read is byte-for-byte unchanged.
+        return {"evaluation_excerpts": True} if self.evaluation_excerpts else {}
 
     async def permitted(self, principal: Principal) -> bool:
         if principal not in self.dev_owners:
@@ -114,7 +132,9 @@ class ResearchWorkbench:
         if run_ref is not None:
             if self.research is None:
                 raise ProductError("NOT_FOUND")
-            selected = await self.research.read(principal, identity, run_ref, diagnostics=True)
+            selected = await self.research.read(
+                principal, identity, run_ref, diagnostics=True, **self._excerpts()
+            )
             if (
                 selected.get("canonical_ref") != intent.canonical_ref
                 or selected.get("canonical_version") != intent.version
@@ -125,7 +145,9 @@ class ResearchWorkbench:
             research = {"available": False, "run": selected}
         else:
             research = (
-                await self.research.current(principal, identity, diagnostics=True)
+                await self.research.current(
+                    principal, identity, diagnostics=True, **self._excerpts()
+                )
                 if self.research
                 else {"available": False, "run": None}
             )
