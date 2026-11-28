@@ -1,6 +1,6 @@
 # Brief quality check (on-demand LLM judge, Academic Demo)
 
-A published brief gets a **Quality check** tab. On request, Claude Opus 5.5 scores the brief against the evidence frozen with it, using the digest-locked rubric `brief-judge-v0.2-20261122` (the same file as `scripts/brief_judge_evaluation/`). The judge is evaluation only: it never changes, withholds or republishes a brief, and its result is stored as the owner's history of checks.
+A published brief gets a **Quality check** tab. On request, Claude Opus 5.5 scores the brief against the page text PIB retained for its sources, using the digest-locked rubric `brief-judge-v0.2-20261122` (the same file as `scripts/brief_judge_evaluation/`). The judge is evaluation only: it never changes, withholds or republishes a brief, and its result is stored as the owner's history of checks.
 
 ## What a user sees
 
@@ -22,7 +22,7 @@ A published brief gets a **Quality check** tab. On request, Claude Opus 5.5 scor
 | --- | --- |
 | Rubric, answer contract, case builder, code-enforced rules | `src/pib/judge/` |
 | Service: estimate, one attempt, validation, storage | `src/pib/application/brief_judge.py` |
-| Brief evidence for the judge (owner-checked, frozen excerpts) | `BriefApplicationService.evaluation_record` |
+| Brief and its source list (owner-checked); page text from the run's retained observations | `BriefApplicationService.evaluation_record`, `ResearchSessions.observations` |
 | Anthropic-only port, independent of the active provider | `src/pib/adapters/model/fixed_provider.py` |
 | Composition (Academic Demo only) | `src/pib/bootstrap/brief_judge.py` |
 | History table (append-only for the app role) | `migrations/0078_brief_judgments.sql`, `0079_brief_judgment_privileges.sql` |
@@ -32,7 +32,7 @@ A published brief gets a **Quality check** tab. On request, Claude Opus 5.5 scor
 **Judge input:**
 - the accepted intent;
 - the published brief;
-- the observations stored with it, with their retained excerpts (up to 6,000 characters each);
+- its source list, with each source's page text read from the research run's retained observations (up to 6,000 characters each). The published brief snapshot keeps no page text by design, so it is never the text source. A source whose text is gone (for example past its permit) is sent empty, and the tab says so before a check;
 - the run's search and page-read record;
 - code-computed counts.
 

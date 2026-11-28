@@ -31,7 +31,7 @@ const overview = (over: Partial<JudgeOverview> = {}): JudgeOverview => ({
   available: true, unavailable_reason: null, model: 'claude-opus-5-5', rubric_version: 'brief-judge-v0.2-20261122',
   budget: { max_usd: 5, spent_usd: 0.12, remaining_usd: 4.88, checks_left: 13, max_total_usd: 100, top_up_range_usd: [1, 20], increases: [{ at: '2026-11-28T03:00:00Z', usd: 5 }] },
   can_add_budget: true,
-  estimate: { typical_usd: '0.0812', max_usd: '0.3611' }, findings: 1, sources: 1, judgments: [], ...over,
+  estimate: { typical_usd: '0.0812', max_usd: '0.3611' }, findings: 1, sources: 1, sources_with_text: 1, judgments: [], ...over,
 })
 const brief = {
   brief_id: BRF, title: 'Dapr vs Temporal', published_at: '2026-11-22T05:50:00Z',
@@ -107,6 +107,13 @@ describe('QualityTab', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Confirm $10' }))
     expect(await screen.findByText('$10.00')).toBeInTheDocument()
     expect(screen.getByText(/about 27 checks/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Run quality check' })).toBeEnabled()
+  })
+
+  it('warns before a run when page text is missing for some sources', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => reply(overview({ sources: 2, sources_with_text: 0 }))))
+    render(wrap(<QualityTab trackingId={TRK} brief={brief} onOpenSource={vi.fn()} />))
+    expect(await screen.findByText('Page text is available for 0 of 2 sources.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Run quality check' })).toBeEnabled()
   })
 

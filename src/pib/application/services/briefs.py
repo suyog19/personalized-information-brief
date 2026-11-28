@@ -196,8 +196,9 @@ class BriefApplicationService:
     ) -> dict[str, Any]:
         """Trusted brief-judge caller only: the owner's brief with its frozen evidence.
 
-        Same ownership and liveness checks as `read`. Retained excerpts are returned for
-        the owner's own evaluation; they grant no display or redistribution right.
+        Same ownership and liveness checks as `read`. The published snapshot keeps its
+        source list but not page text (`excerpt` is None); the judge reads the text from
+        the run's retained observations. Nothing here grants a display right.
         """
         await self._owned(principal, identity)
         brief = await self.repository.get(principal, identity, brief_ref)
