@@ -1,15 +1,19 @@
-﻿# Replace PIB DEV with Academic Demo
+﻿# Cloud Dev environment
 
-The approved direction is to retire the Platform application on the existing pib-dev host and serve
-the unified Academic Demo at <https://pib-dev.suyogjoshi.com/>. Earlier `/demo/` bookmarks redirect into
-the same application. Phase A prepares and reviews the replacement. Execute the runbook after merge
-and explicit deployment approval.
+Cloud Dev is the hosted PIB development environment at <https://pib-dev.suyogjoshi.com/>.
+It uses the Academic Demo deployment profile on the existing `pib-dev` host.
+Earlier `/demo/` bookmarks redirect into the unified application. Use an approved
+merged `main` revision for deployment.
 
 The new Compose project has one Caddy edge on 443. Caddy serves one static
 build and proxies the same-origin product API and email-only sign-in to one
 Academic Demo runtime on its own bridge. The only public Docker publication is
-443. The application uses fresh PostgreSQL, Dapr scheduler, installation
+443. The installation has its own PostgreSQL, Dapr scheduler, installation
 identity, source witness, encrypted provider credentials and financial state.
+The launcher enables the runtime PostgreSQL connection pool on each deployment,
+using the default limit of four connections per pool. It serves API requests and
+reconciliation on the runtime loop. Dapr activities continue to open fresh
+connections.
 Caddy reuses the existing domain, TLS certificate store and TLS-ALPN challenge
 on TCP 443. The new backend receives bearer authentication without cookies
 from the previous site. [Caddy automatic HTTPS](https://caddyserver.com/docs/automatic-https)
@@ -39,7 +43,7 @@ existing AWS resources and monitor CPU credits and disk in the faculty window.
 The expired Platform research programme remains historical evidence. Its expiry
 does not gate retirement or admission into the fresh demo.
 
-## 1. Retire the existing Platform project
+## 1. Initial cutover only — retire the legacy Platform project
 
 1. Verify the approved remote `main` SHA, current EC2 ID, existing DNS/TLS,
    encrypted EBS UUID, local Docker context and SSM operator access. On the
@@ -235,7 +239,24 @@ launcher start after a host reboot. To restart only the runtime in an idle
 window, use `python3 dev.py restart-app` with the same protected Workbench
 environment. Recovery focuses on the Academic Demo installation.
 
-## 3. Accept the public demo
+## Updating a retained Cloud Dev installation
+
+Advance the clean pinned checkout to the approved `main` revision by fast-forward
+only. Hold the installation lock across the idle check and release replacement.
+Start the retained PostgreSQL service if the host was stopped, verify the existing
+stores, and use the launcher’s `prepare_demo_update` check before advancing the
+checkout and its recorded `cloud.sha` together. Start with `dev.py up` in the
+same protected operator environment so it regenerates the Compose configuration,
+uses the unified frontend build and enables pooling. Preserve the existing
+installation settings, provider stores, source witness, accounts and accounting.
+Use the stopped/idle checkpoint and preserve the state for diagnosis if an update
+fails.
+
+Verify the running runtime uses `PIB_POSTGRES_POOL_ENABLED=true`. Check that
+`/` serves the unified application and `/demo/` redirects to it. Verify the
+release revision and sign-in with read-only requests.
+
+## 3. Accept the initial public installation
 
 - Check valid TLS, the root and compatibility redirect, fixed paths and assets. Verify email-only
   sign-in with one disposable identity. Check reload, sign-out

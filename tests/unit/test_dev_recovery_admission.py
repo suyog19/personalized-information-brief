@@ -111,7 +111,9 @@ def test_pins_are_dev_only_validate_dependencies_and_do_not_change_defaults(monk
             "dev_recovery": {**value.dev_recovery.model_dump(), "version": version},
         }
     )
-    baseline = research_capability_snapshot(inspection_denial_guard=True)
+    baseline = research_capability_snapshot(
+        inspection_denial_guard=True, selected_writing_version="v0.3"
+    )
     monkeypatch.delenv("PIB_DEPLOYMENT_ENVIRONMENT", raising=False)
     with pytest.raises(ValueError, match="DEV environment"):
         configured_research_capabilities(value)

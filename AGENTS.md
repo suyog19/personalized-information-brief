@@ -4,6 +4,12 @@
 
 Maintain the existing **integrated development application** described in [current system architecture](docs/architecture/current-working-system.md). PII's six conceptual responsibilities are semantic goals, not a mandated six-step deterministic workflow or six independent services. PIB is not a production deployment.
 
+**Cloud Dev** is the canonical name of the hosted PIB development environment at
+`https://pib-dev.suyogjoshi.com`. In historical requests and records, “cloud demo”
+and “Academic Cloud Demo” refer to this same installation. Use **Cloud Dev** in new
+work and follow its [deployment runbook](docs/deployment/pib-dev-academic-cloud-demo.md).
+**Academic Demo Mode** remains the feature and localhost setup name.
+
 ## Authority and precedence
 
 Preserve established contracts. When guidance conflicts, resolve in this order:

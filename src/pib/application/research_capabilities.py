@@ -15,7 +15,7 @@ from pib.agents.research.skills import WORLD_SYNTHESIS_VERSION
 from pib.application.capabilities import CapabilitySettings
 from pib.core.brief_quotation import QUOTATION_DELIVERY_CAPABILITY, QUOTATION_DELIVERY_VERSION
 from pib.core.errors import ErrorCategory
-from pib.core.final_brief import READER_COMPOSITION_VERSIONS
+from pib.core.final_brief import INCREMENTAL_WRITING_VERSION, READER_COMPOSITION_VERSIONS
 from pib.core.world import WORLD_CONTEXT_VERSION, WORLD_RETRIEVAL_VERSION
 from pib.runtime.models import StartRequest
 from pib.runtime.policy import fail
@@ -42,6 +42,7 @@ def research_capability_snapshot(
     reader_composition: bool = True,
     reader_composition_version: Literal["v0.1", "v0.2", "v0.3"] = "v0.3",
     selected_writing: bool = True,
+    selected_writing_version: Literal["v0.1", "v0.3"] = "v0.1",
 ) -> dict[str, JsonValue]:
     """Supported optional contracts for new admissions; not another enable switch.
 
@@ -52,7 +53,7 @@ def research_capability_snapshot(
         "version": "research-capabilities-v0.1",
         "versions": {
             **(
-                {"brief-selected-writing": "v0.1"}
+                {"brief-selected-writing": selected_writing_version}
                 if selected_writing and qualified_rendering
                 else {}
             ),
@@ -181,7 +182,8 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         )
         if isinstance(pinned_versions, dict) and "brief-selected-writing" in pinned_versions:
             if (
-                pinned_versions["brief-selected-writing"] not in ("v0.1", "v0.2")
+                pinned_versions["brief-selected-writing"]
+                not in ("v0.1", "v0.2", INCREMENTAL_WRITING_VERSION)
                 or pinned_versions.get("brief-qualified-rendering") != "v0.1"
                 or pinned_versions.get("brief-rendering") != "v0.2"
             ):

@@ -362,24 +362,43 @@ def retained_qualifications(
     selected: set[str],
     *,
     catalog_version: CatalogVersion = "qualification-catalog-v0.2",
+    omitted_historical_parts: frozenset[tuple[str, int]] = frozenset(),
 ) -> tuple[set[str], set[str], set[str]]:
     validate_coverage(input, coverage, catalog_version=catalog_version)
     by_ref = {c.qualification_ref: c for c in coverage}
     retained = []
+    checked_omissions: set[tuple[str, int]] = set()
     for q in catalog(input, version=catalog_version):
         row = by_ref[q.qualification_ref]
         if isinstance(row, QualificationPartitionCoverage):
+            omitted = {
+                index for ref, index in omitted_historical_parts if ref == q.qualification_ref
+            }
+            if omitted:
+                if (
+                    q.global_required
+                    or q.minimum_finding_refs
+                    or not omitted < set(range(len(row.parts)))
+                    or any(row.parts[index].scope == "FINDINGS" for index in omitted)
+                ):
+                    raise ValueError("historical omission narrows protected qualification coverage")
+                checked_omissions.update((q.qualification_ref, index) for index in omitted)
             parts = [
                 p
-                for p in row.parts
-                if p.scope != "FINDINGS" or selected.intersection(p.finding_refs)
+                for index, p in enumerate(row.parts)
+                if index not in omitted
+                and (p.scope != "FINDINGS" or selected.intersection(p.finding_refs))
             ]
+            if omitted and not parts:
+                raise ValueError("historical omission needs a retained qualification")
             if len(parts) == len(row.parts):
                 retained.append((q.kind, q.text))
             else:
                 retained.extend((q.kind, q.text[p.start : p.end]) for p in parts)
         elif row.scope != "FINDINGS" or selected.intersection(row.finding_refs):
             retained.append((q.kind, q.text))
+    if checked_omissions != omitted_historical_parts:
+        raise ValueError("historical omission lacks exact partition coverage")
     return (
         {text for kind, text in retained if kind == "UNCERTAINTY"},
         {text for kind, text in retained if kind == "LIMITATION"},
@@ -391,12 +410,15 @@ def deferred_partition_texts(
     input: BriefInput,
     coverage: tuple[QualificationCoverage | QualificationPartitionCoverage, ...],
     selected: set[str],
+    *,
+    omitted_historical_parts: frozenset[tuple[str, int]] = frozenset(),
 ) -> set[str]:
     by_ref = {q.qualification_ref: q for q in catalog(input)}
     return {
         by_ref[row.qualification_ref].text[p.start : p.end]
         for row in coverage
         if isinstance(row, QualificationPartitionCoverage)
-        for p in row.parts
-        if p.scope == "FINDINGS" and not selected.intersection(p.finding_refs)
+        for index, p in enumerate(row.parts)
+        if (row.qualification_ref, index) in omitted_historical_parts
+        or (p.scope == "FINDINGS" and not selected.intersection(p.finding_refs))
     }

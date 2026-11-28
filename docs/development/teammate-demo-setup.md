@@ -137,8 +137,8 @@ Sign in with an email. In **Administration → LLM Providers**, store your own f
 OpenAI key. The initial programme uses `gpt-6-sol` and the repository tariff.
 There is no OTP. Email ownership is unverified and every email has Admin access:
 use only localhost and throwaway data. Do not expose this installation via a tunnel.
-The [Academic Cloud Demo candidate](../deployment/pib-dev-academic-cloud-demo.md)
-uses a dedicated operator-managed pib-dev installation and its own rollout approval.
+The [Cloud Dev environment](../deployment/pib-dev-academic-cloud-demo.md)
+uses a dedicated operator-managed `pib-dev` installation and its own rollout approval.
 
 Setup and key storage make no provider calls. A missing key does not prevent
 installation; the readiness summary explicitly says it is required. A stored key
@@ -230,6 +230,12 @@ python3.11 pib-local.py update
 Add the same `--directory` for a non-default installation. `--no-open` suppresses
 browser opening for setup, start and update. Browser failure does not stop a healthy
 application. Sign in again after a browser refresh or backend restart.
+
+New monitoring assessments need an executable schedule to report feasibility.
+If a response fails local validation, the assessment fails and the demo can still
+account for the call when verified usage and tariff are available. Previously retained
+accounting holds require separate operator reconciliation.
+[Monitoring response contract](../contracts/recurring-fulfilment-v0.1.md#academic-demo-monitoring-response)
 
 `start` runs the retained revision and settings. Images rebuild when the recorded
 source revision differs from the last successfully started build. `stop` removes

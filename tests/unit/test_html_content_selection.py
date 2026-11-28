@@ -111,6 +111,37 @@ def test_tables_lists_code_and_hostile_source_are_faithful_not_instructions():
     assert not any(link.evidence_eligible for link in result.nav_candidates)
 
 
+def test_adjacent_calendar_fields_do_not_look_like_one_payment_card():
+    html = (
+        "<main><h1>Publication and end dates</h1><ul><li>"
+        "<span>2025-03-05</span>\n<span>2028-03</span>"
+        "</li></ul><h2>Published items</h2><p>Revision 7.</p></main>"
+    )
+    result = inspect_html(html)
+    assert result.status == "OK"
+    assert "2025-03-05\t2028-03" in result.observation.excerpt
+    assert inspect_html(html, section="Published items").observation.excerpt.startswith(
+        "Published items"
+    )
+
+
+@pytest.mark.parametrize(
+    "markup",
+    [
+        "<span>2025-03-05 2028-03</span>",
+        "<span>2025-03-05</span> <span>2028-29</span>",
+        "<span>4111</span> <span>1111</span> <span>1111</span> <span>1111</span>",
+        "<span>2025-03-05</span> <span>2028-03</span><p>password: synthetic-example</p>",
+    ],
+    ids=["same-field", "invalid-calendar-field", "styled-test-card", "credential"],
+)
+def test_inline_markup_does_not_bypass_privacy_checks(markup):
+    result = inspect_html(f"<main>{markup}</main>")
+    assert result.status == "DENIED"
+    assert result.reason == "Original-source passage privacy gate denied"
+    assert result.observation is None
+
+
 def test_prose_navigation_is_not_indiscriminately_discarded_or_moved():
     html = (
         "<p>Before.</p><nav><p>Critical qualification: samples are biased. "

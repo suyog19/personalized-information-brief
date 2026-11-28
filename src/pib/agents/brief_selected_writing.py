@@ -31,6 +31,42 @@ UNRENDERABLE response. Independent Fidelity and application vetoes remain bindin
 """
 )
 
+INCREMENTAL_WRITING_GUIDANCE = """
+Apply this guidance only when incremental_outcome is supplied. Lead with the result
+of this investigation.
+For UPDATE, lead with meaningful new information or the correction. For
+NO_MEANINGFUL_CHANGE, acknowledge the result within the bounds of the reviewed
+comparison. For INCONCLUSIVE, explain briefly that the evidence could not establish
+whether meaningful change occurred and retain the reason. An acknowledgment can
+have zero findings; use empty finding references and do not invent a finding or
+citation. Keep all selected findings and required qualifications as supplied.
+Add past information only where necessary to explain an approved change, correction
+or limitation. A minimal comparison detail integral to a SEND correction or a
+retained qualification belongs to that approved message in that context. It does
+not authorize a standalone restatement. A statement about whether a source was
+rechecked can convey an evidence boundary without repeating the prior factual result. Apply this
+distinction in every field. Keep omissions private.
+"""
+
+INCREMENTAL_FIDELITY_GUIDANCE = """
+Apply this guidance only when the selection carries an incremental decision. Check
+the actual outcome statement against the accepted
+follow-up obligation, reviewed investigation summary, cited inspected evidence and
+binding qualifications. A reviewed, supported acknowledgment can be the entire
+message with zero selected findings. Reject a no-change claim based on same-source
+reinspection alone, suppressed findings, an empty selection or insufficient coverage.
+An inconclusive comparison must disclose material gaps and cannot imply stability.
+Check every field for unnecessary historical repetition, including historical-only
+clauses without a current finding ID and information excluded by the reviewed
+partition. Reject omissions of required information or details necessary to explain
+a correction, meaningful change or scope limitation. An independently reviewed
+past detail integral to the selected comparison is permitted in that bounded role
+even when the prior finding as a whole was suppressed. Permit a materially relevant
+report of reinspection or its absence.
+Those do not authorize repeating an unnecessary prior result elsewhere. These
+checks supplement factual support, permission and the independent veto.
+"""
+
 QUOTATION_DELIVERY_POLICY = """
 Show a usable example whenever the accepted request asks to see one and the selected
 material supports it. Preserve syntax and indentation. Distinguish a source's exact

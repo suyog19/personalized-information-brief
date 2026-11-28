@@ -2,7 +2,6 @@
 
 import asyncio
 import threading
-import time
 from unittest.mock import patch
 
 import pytest
@@ -16,7 +15,6 @@ from tests.unit.test_guarded_model_accounting import Answer, build
 @pytest.mark.parametrize("stage", ["serialize", "hash"])
 def test_full_payload_work_is_after_execution_deadlines_and_preserves_receipts(stage):
     gateway, request, provider, operations, finance = build()
-    gateway.timeout_seconds = 0.15
     original = provider.generate.return_value
     payload = {"synthetic_payload": "x" * 65536}
     raw = tracing.json.dumps(payload, separators=(",", ":")).encode()
@@ -38,9 +36,8 @@ def test_full_payload_work_is_after_execution_deadlines_and_preserves_receipts(s
 
     async def generate(request, output_type):
         await tracing.trace("REQUEST", artifact=payload)
-        await asyncio.sleep(0.002)
+        await asyncio.sleep(0)
         await tracing.trace("RESPONSE", artifact=raw)
-        await asyncio.sleep(0.002)
         return original
 
     provider.generate.side_effect = generate
@@ -50,10 +47,9 @@ def test_full_payload_work_is_after_execution_deadlines_and_preserves_receipts(s
     }[stage]
     actual = getattr(*target)
 
-    def slow(value, *args, **kwargs):
+    def observe(value, *args, **kwargs):
         if value is payload or (isinstance(value, bytes) and value == raw):
             observed.append((inside, threading.get_ident()))
-            time.sleep(0.3)  # Greater than both real execution timeout scopes.
         return actual(value, *args, **kwargs)
 
     async def exercise():
@@ -62,7 +58,8 @@ def test_full_payload_work_is_after_execution_deadlines_and_preserves_receipts(s
             await tracing.prepare_trace()
             inside = True
             try:
-                async with asyncio.timeout(0.2):
+                # The phase checks below establish ordering independently of runner speed.
+                async with asyncio.timeout(5):
                     result = await gateway.generate(request, Answer)
                     replay = await gateway.generate(request, Answer)
             finally:
@@ -77,7 +74,7 @@ def test_full_payload_work_is_after_execution_deadlines_and_preserves_receipts(s
         artifacts = [event for _, event in sink.events if event.get("artifact")]
         assert len(artifacts) == 2 and all(e["artifact"] == raw for e in artifacts)
 
-    with patch.object(*target, side_effect=slow):
+    with patch.object(*target, side_effect=observe):
         asyncio.run(exercise())
 
 

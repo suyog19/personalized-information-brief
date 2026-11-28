@@ -51,7 +51,7 @@ def validate_local_mode(*, dedicated: bool) -> None:
         academic_cloud_host(cloud_origin)
         proxy = ipaddress.IPv4Address(cloud_proxy)
         if not proxy.is_private or proxy.is_loopback or proxy.is_link_local or proxy.is_unspecified:
-            raise ValueError("Academic Cloud Demo requires one private non-loopback proxy IP")
+            raise ValueError("Cloud Dev requires one private non-loopback proxy IP")
 
 
 class UnavailableLocalModel:

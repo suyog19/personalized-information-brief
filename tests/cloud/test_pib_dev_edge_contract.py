@@ -53,7 +53,15 @@ class PibDevCloudEdgeContract(unittest.TestCase):
         self.assertIn("npm run build:browser", dockerfile)
         self.assertIn("npm run build -- --mode academic", dockerfile)
         self.assertNotIn("npm run dev", dockerfile)
-        self.assertIn("uri strip_prefix /demo", self.read("Caddyfile.academic"))
+
+    def test_academic_edge_rewrites_legacy_urls_before_same_origin_redirect(self) -> None:
+        academic = self.read("Caddyfile.academic")
+        self.assertIn("@legacyDemo path /demo /demo/*", academic)
+        self.assertRegex(
+            academic,
+            r"handle @legacyDemo \{\s+route \{\s+uri strip_prefix /demo\s+"
+            r"redir https://\{\$ACADEMIC_HOST\}\{uri\} 308",
+        )
 
     def test_certificate_data_requires_preexisting_persistent_mount(self) -> None:
         compose = self.read("compose.edge.yaml")
