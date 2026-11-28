@@ -1,4 +1,4 @@
-import type { Answer, BriefPage, Capabilities, FinalBrief, JudgeBudget, JudgeOverview, Judgment, KnowledgeChange, KnowledgeCorrection, KnowledgeView, ResearchAvailability, ResearchView, Session, Tracking, TraceListing, User, Workbench } from './types'
+import type { Answer, BriefPage, Capabilities, FinalBrief, JudgeBudget, JudgeOverview, Judgment, KnowledgeChange, KnowledgeCorrection, KnowledgeView, ResearchAvailability, ResearchView, RunOutcomeListing, Session, TraceListing, Tracking, User, Workbench } from './types'
 import { browserSession } from './config'
 
 export class ApiError extends Error {
@@ -68,6 +68,7 @@ export function createApi(token: string) {
       }),
     correction: (id: string, signal: AbortSignal) => call<KnowledgeCorrection>(`${knowledge}/corrections/${seg(id)}`, token, { signal }),
     traces: (params: URLSearchParams, signal?: AbortSignal) => call<TraceListing>(`/api/v1/admin/llm-traces${params.size ? `?${params}` : ''}`, token, { signal }),
+    traceOutcomes: (params: URLSearchParams, signal?: AbortSignal) => call<RunOutcomeListing>(`/api/v1/admin/llm-traces/outcomes${params.size ? `?${params}` : ''}`, token, { signal }),
     logout: () => call<void>('/auth/logout', token, { body: {} }),
   }
 }

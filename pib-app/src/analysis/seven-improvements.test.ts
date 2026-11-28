@@ -1,72 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import { createElement } from 'react'
-import { CALIBRATION, INTENT_EVALUATION, PERSONALIZATION, PUBLICATION_QUALITY } from './historical-evidence'
-import { STUDIES } from './historical-study-metadata'
-import { HistoricalEvidence } from '../pages/Evidence'
 import { buildEvidenceGraph, citationIntegrity } from './evidence-graph-model'
 import { LATENCY_BOUNDS_S, latencyHistogram, loadedMetrics, mergeEvents, percentile, stageFor, tokenFamily, tokenSummary } from './trace-metrics'
 import { trace } from '../test/fixtures'
-
-const total = (xs: { count: number }[]) => xs.reduce((n, x) => n + x.count, 0)
-
-describe('historical evidence: denominators and separation', () => {
-  it('Development and Validation keep separate denominators and outcome categories sum to them', () => {
-    expect(total(INTENT_EVALUATION.development.outcomes)).toBe(INTENT_EVALUATION.development.total)
-    expect(total(INTENT_EVALUATION.validation.outcomes)).toBe(INTENT_EVALUATION.validation.total)
-    expect(INTENT_EVALUATION.development.total).toBe(35); expect(INTENT_EVALUATION.validation.total).toBe(36)
-    expect(INTENT_EVALUATION.development.outcomes[0].count).toBe(28); expect(INTENT_EVALUATION.validation.outcomes[0].count).toBe(25)
-  })
-  it('Validation trials are 12 scenarios × 3, and repeatability is a scenario-level result of 5/12', () => {
-    const v = INTENT_EVALUATION.validation
-    expect(v.scenarios * v.trialsEach).toBe(v.total)
-    expect(total(INTENT_EVALUATION.repeatability.groups)).toBe(INTENT_EVALUATION.repeatability.scenarios)
-    expect(INTENT_EVALUATION.repeatability.groups[0]).toMatchObject({ label: 'All three trials PASS', count: 5 })
-  })
-  it('publication categories are mutually exclusive and total exactly the cohort; 7/10 is only an annotation', () => {
-    expect(PUBLICATION_QUALITY.categories).toHaveLength(3)
-    expect(total(PUBLICATION_QUALITY.categories)).toBe(PUBLICATION_QUALITY.total)
-    expect(PUBLICATION_QUALITY.categories.some(c => c.count === 7)).toBe(false)
-    expect(PUBLICATION_QUALITY.categories[0].count + PUBLICATION_QUALITY.categories[1].count).toBe(PUBLICATION_QUALITY.publishedAnnotation.published)
-  })
-  it('calibration agreement counts stay within the sample and name the exact criteria', () => {
-    expect(CALIBRATION.records).toBe(12); expect([CALIBRATION.wholeBefore, CALIBRATION.wholeAfter]).toEqual([9, 12])
-    expect(CALIBRATION.criteria).toHaveLength(10)
-    for (const k of CALIBRATION.criteria) { expect(k.before).toBeLessThanOrEqual(12); expect(k.after).toBeLessThanOrEqual(12) }
-    expect(CALIBRATION.criteria.filter(k => k.after === 11).map(k => k.name)).toEqual(CALIBRATION.remaining.criteria)
-    expect(CALIBRATION.limits).toMatch(/does not prove the evaluator is generally reliable/)
-  })
-  it('personalization stays three separate groups with no pooled uplift and honest causal status', () => {
-    expect(PERSONALIZATION.map(g => g.id)).toEqual(['pers-a', 'pers-b', 'pers-c'])
-    const b = PERSONALIZATION[1]; const c = PERSONALIZATION[2]
-    expect(b.journeys).toHaveLength(8); expect(b.journeys.every(j => j.result === 'PARTIAL')).toBe(true)
-    expect(b.journeys.reduce((n, j) => n + (j.calls ?? 0), 0)).toBe(149)
-    expect(Math.round(b.journeys.reduce((n, j) => n + (j.usd ?? 0), 0) * 1e6) / 1e6).toBe(3.244614)
-    expect(c.journeys.filter(j => j.result === 'SUFFICIENT')).toHaveLength(3); expect(c.journeys.filter(j => j.result === 'PARTIAL')).toHaveLength(3)
-    expect(Math.round(c.journeys.reduce((n, j) => n + (j.usd ?? 0), 0) * 1e6) / 1e6).toBe(2.299612)
-    expect(c.causal).toMatch(/cannot be established/i); expect(PERSONALIZATION.every(g => g.causal !== 'Established')).toBe(true)
-  })
-  it('the staged protocol is no longer described as entirely unexecuted, nor as a completed study', () => {
-    const s = STUDIES.find(x => x.id === 'personalization-staged-18')!
-    expect(s.kind).toBe('PARTIALLY_EXECUTED'); expect(s.headline).not.toMatch(/Planned, not executed/)
-    expect(s.headline).toMatch(/Stage C.*Holdout were not executed/)
-  })
-})
-
-describe('historical evidence page', () => {
-  it('renders all four improvements with their limits, and no uplift claim', () => {
-    render(createElement(HistoricalEvidence))
-    expect(screen.getAllByText(/not 36 independent scenarios/).length).toBeGreaterThan(0)
-    expect(screen.getByText(/Only 5 of 12 scenarios passed all three trials/)).toBeInTheDocument()
-    expect(screen.getByText(/Whole-result agreement: 9\/12 before, 12\/12 after/)).toBeInTheDocument()
-    expect(screen.getByText(/7 of 10 were published, but only 3 were fully supported/)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Personalization evidence' })).toBeInTheDocument()
-    expect(screen.getAllByText(/Development evidence|Development, /i).length).toBeGreaterThan(0)
-    expect(document.body.textContent).not.toMatch(/uplift of|% (better|improvement)/i)
-    const pers = within(screen.getByRole('region', { name: 'Personalization evidence' }) as HTMLElement)
-    expect(pers.getAllByRole('article')).toHaveLength(3)
-  })
-})
 
 describe('latency percentile and histogram', () => {
   it('uses linear interpolation on sorted values', () => {

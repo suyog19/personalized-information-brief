@@ -9,7 +9,6 @@ import { AuthContext, routeHref, useRoute } from './hooks'
 import type { Auth } from './hooks'
 import { Home } from './pages/Home'
 import { RequestDetail } from './pages/RequestDetail'
-import { EvidencePage } from './pages/Evidence'
 import { KnowledgePage } from './pages/Knowledge'
 import { KnowledgeProvider } from './knowledge'
 import { LibraryHome } from './library/LibraryHome'
@@ -133,7 +132,6 @@ export function App() {
         {hasUserRole && link('/', 'My requests')}
         {hasUserRole && caps?.library && link('/documents', 'My documents')}
         {hasUserRole && !browserSession && link('/knowledge', 'My knowledge')}
-        {hasUserRole && link('/evidence', 'Evaluation evidence')}
         {caps?.admin && link('/admin', 'Administration')}
       </nav>}
       {session && <><small>{session.user.emailId}</small><button className="quiet" onClick={() => void signOut()}>Sign out</button></>}</header>
@@ -153,7 +151,7 @@ export function App() {
           {inLibrary && auth.capabilities.library ? (libraryAnswer ? <LibraryAnswer key={libraryAnswer[1]} id={libraryAnswer[1]} go={go} />
             : libraryDocument ? <LibraryDocument key={libraryDocument[1]} id={libraryDocument[1]} go={go} />
             : route.path === '/documents/watching' ? <Watching go={go} /> : <LibraryHome go={go} />) :
-          route.path === '/knowledge' && !browserSession ? <KnowledgePage /> : route.path === '/evidence' ? <EvidencePage /> : detail ?
+          route.path === '/knowledge' && !browserSession ? <KnowledgePage /> : detail ?
             <RequestDetail key={detail[1]} id={detail[1]} tab={briefParam ? 'brief' : route.path.endsWith('/research') ? 'analysis' : tab} briefParam={briefParam}
               runParam={route.query.get('run') ?? route.query.get('run_id') ?? ''} go={go} onSignOut={() => void signOut()} /> : <Home go={go} />}
         </KnowledgeProvider>}

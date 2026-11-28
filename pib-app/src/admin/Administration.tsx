@@ -6,7 +6,6 @@ import type { ProviderNavigationState } from './ProviderAdmin'
 import { CapabilityAdmin } from './CapabilityAdmin'
 import { TraceSettingsAdmin } from './TraceSettingsAdmin'
 import { ExecutionTraceAdmin } from './ExecutionTraceAdmin'
-import { OverallAnalysisAdmin } from './OverallAnalysisAdmin'
 
 const DemoAnalysis = lazy(async () => ({ default: (await import('../pages/Admin')).Admin }))
 
@@ -30,12 +29,13 @@ export default function Administration({ path, search, go, onNavigationState }: 
     { path: '/admin/capabilities', label: 'Capabilities' },
     ...(capabilities.trace ? [
       { path: '/admin/executions', label: 'LLM Execution Explorer' },
-      { path: '/admin/analysis', label: 'Overall Analysis & Benchmarks' },
       { path: '/admin/trace-settings', label: 'Trace Settings' },
     ] : []),
   ]
   const token = session.accessToken
-  const active = path === '/admin' && !capabilities.trace ? '/admin/providers' : path
+  // The former Overall Analysis & Benchmarks tab was merged into Overall analysis; keep its links working.
+  const requested = path === '/admin/analysis' ? '/admin' : path
+  const active = requested === '/admin' && !capabilities.trace ? '/admin/providers' : requested
   const onBack = () => go('/')
   const allowed = (active === '/admin' && capabilities.trace) || pages.some(page => page.path === active)
   // Saving provider/capability settings can change server-derived readiness for the current session.
@@ -63,7 +63,6 @@ export default function Administration({ path, search, go, onNavigationState }: 
           onNavigationState={onNavigationState} onSaved={refreshCapabilities} /></> :
         active === '/admin/trace-settings' ? <><h1>Trace Settings</h1><TraceSettingsAdmin token={token} onExpired={onExpired}
           onNavigationState={onNavigationState} /></> :
-        active === '/admin/analysis' ? <OverallAnalysisAdmin token={token} onExpired={onExpired} navigate={go} /> :
         <ExecutionTraceAdmin token={token} onExpired={onExpired} location={active + search} navigate={go} />}
     </div>
   </section>
