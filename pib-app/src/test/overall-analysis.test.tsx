@@ -19,7 +19,7 @@ function outcome(run: string, topic: string, tracking: string, outcome: RunOutco
 const outcomes: RunOutcomeListing = {
   more: false, basis: 'RUNTIME_RUN_SNAPSHOT_AND_OPERATION_RECEIPTS',
   items: [
-    outcome('res_pep', 'Free-threaded CPython', 'trk_pep', 'FAILED', { stage: 'proposal', reason: { code: 'RESEARCH_OUTPUT_INVALID', category: 'INVALID_STRUCTURED_OUTPUT' },
+    outcome('res_pep', 'Free-threaded CPython', 'trk_pep', 'FAILED', { stage: 'proposal', reason: { code: 'RESEARCH_OUTPUT_INVALID', category: 'INVALID_STRUCTURED_OUTPUT', detail: 'briefing finding absent from outcome' },
       usage: { model_calls: 5, tool_calls: 4, steps: 5, input_tokens: 5000, output_tokens: 300, cost_usd: 0.005 },
       trace_coverage: { status: 'PARTIAL', expected_model_attempts: 5, captured_model_attempts: 4, usage_input_tokens: 5000, captured_input_tokens: 4000, missing_stages: ['brief fidelity'] } }),
     outcome('res_metr', 'METR study findings', 'trk_metr', 'PUBLISHED', { review: { verdict: 'ACCEPT', issues: {} }, evidence: { findings: 2, requirements: 2, established: 2 }, tools: { searches: 1, search_failures: 0, inspections: 2, inspections_blocked: 0 }, source_mode: 'SNAPSHOT' }),
@@ -71,6 +71,8 @@ it('orders bordered sections Runs, context growth, outcomes, then trace panels, 
   const outcomesPanel = screen.getByRole('region', { name: 'Outcomes, quality and failures' })
   const failures = within(outcomesPanel).getByRole('table', { name: /grouped by error code/ })
   expect(within(failures).getByRole('row', { name: /RESEARCH_OUTPUT_INVALID/ })).toHaveTextContent('proposal')
+  expect(within(failures).getByRole('row', { name: /RESEARCH_OUTPUT_INVALID/ })).toHaveTextContent('briefing finding absent from outcome')
+  expect(pep).toHaveTextContent('— briefing finding absent from outcome')
   const growth = screen.getByRole('table', { name: /Median input tokens of the research-decision call/ })
   expect(within(growth).getByRole('row', { name: /^Step 2 / })).toHaveTextContent('+300 vs previous step')
   const stages = screen.getByRole('table', { name: 'Model calls, tokens, time and cost by stage' })

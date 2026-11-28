@@ -147,6 +147,7 @@ export function OutcomesPanel({ items }: { items: RunOutcomeItem[] }) {
   const ev = evidenceTotals(items), tools = toolTotals(items)
   const maxFail = Math.max(0, ...summary.failure_groups.map(g => g.runs))
   const failures = allFailures ? summary.failure_groups : summary.failure_groups.slice(0, FAILURE_ROWS)
+  const hasDetail = summary.failure_groups.some(g => g.detail)
   const reviewed = Object.entries(v).filter(([k]) => k !== 'NOT_REVIEWED').reduce((a, [, n]) => a + n, 0)
   return <Panel id="outcomes-h" title="Outcomes, quality and failures" purpose="How runs ended, how the independent review judged them, why runs failed, how the agent used its tools, and whether trace data is complete."
     source="runtime run records, review verdicts and issue counts (no review text), research events and operation receipts">
@@ -174,8 +175,8 @@ export function OutcomesPanel({ items }: { items: RunOutcomeItem[] }) {
       <h3>Failures by error type</h3>
       {summary.failure_groups.length ? <><div className="scroll-x"><table>
         <caption className="sr-only">Failed runs grouped by error code, category and stage</caption>
-        <thead><tr><th>Error code</th><th>Category</th><th>Stage where it failed</th><th>Runs</th></tr></thead>
-        <tbody>{failures.map(g => <tr key={`${g.code}|${g.stage}`}><td><code>{g.code}</code></td><td>{g.category ?? UNKNOWN}</td><td>{g.stage}</td><td><InlineBar value={g.runs} max={maxFail} /></td></tr>)}</tbody>
+        <thead><tr><th>Error code</th><th>Category</th><th>Stage where it failed</th>{hasDetail && <th>Why the output was rejected</th>}<th>Runs</th></tr></thead>
+        <tbody>{failures.map(g => <tr key={`${g.code}|${g.stage}|${g.detail ?? ''}`}><td><code>{g.code}</code></td><td>{g.category ?? UNKNOWN}</td><td>{g.stage}</td>{hasDetail && <td><small className="wrap-any">{g.detail ?? '—'}</small></td>}<td><InlineBar value={g.runs} max={maxFail} /></td></tr>)}</tbody>
       </table></div>
       {summary.failure_groups.length > FAILURE_ROWS && <p><button type="button" className="quiet" onClick={() => setAllFailures(x => !x)}>{allFailures ? `Show the top ${FAILURE_ROWS}` : `Show all ${summary.failure_groups.length} error types`}</button></p>}</>
         : <p className="note">No failed runs in this selection.</p>}

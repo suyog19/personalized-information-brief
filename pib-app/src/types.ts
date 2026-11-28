@@ -183,7 +183,7 @@ export type TraceCoverage = 'COMPLETE' | 'PARTIAL' | 'NOT_CAPTURED' | 'NO_MODEL_
 export type RunOutcomeItem = {
   research_run_ref: string; runtime_run_ref: string; tracking_ref: string; title?: string | null
   created_at: string; updated_at: string; runtime_status: string; outcome: RunOutcome; stage: string
-  reason: { code?: string | null; category?: string | null; top_issue?: { category: string; severity: string } | null } | null
+  reason: { code?: string | null; category?: string | null; detail?: string | null; top_issue?: { category: string; severity: string } | null } | null
   usage: { model_calls?: number | null; tool_calls?: number | null; steps?: number | null; input_tokens?: number | null; output_tokens?: number | null; cost_usd?: number | null; latency_ms?: number | null }
   trace_coverage: { status: TraceCoverage; expected_model_attempts: number; captured_model_attempts: number; usage_input_tokens: number | null; captured_input_tokens: number | null; missing_stages: string[] }
   model_operations: { step: number | null; stage: string; status?: string | null; error_code?: string | null; input_tokens: number | null; output_tokens: number | null; latency_ms?: number | null; cost_usd?: number | null }[]
@@ -194,7 +194,7 @@ export type RunOutcomeItem = {
   source_mode?: string | null
   costs?: { model_usd: number | null; tool_usd: number | null } | null
 }
-export type OutcomeGroup = { code: string; category: string | null; stage: string; runs: number }
+export type OutcomeGroup = { code: string; category: string | null; stage: string; runs: number; detail?: string | null }
 export type RunOutcomeListing = {
   items: RunOutcomeItem[]; more: boolean; basis: string
   summary: { runs: number; outcomes: Partial<Record<RunOutcome, number>>; failure_groups: OutcomeGroup[]; withheld_groups: OutcomeGroup[]; trace_coverage: Partial<Record<TraceCoverage, number>>; review_verdicts?: Record<string, number> }

@@ -121,6 +121,8 @@ def project_run(row: dict[str, Any]) -> dict[str, Any]:
     if status == "FAILED":
         outcome, stage = "FAILED", _failure_stage(row)
         reason = {"code": error.get("code") or "UNKNOWN", "category": error.get("category")}
+        if isinstance(row.get("rejection"), str):
+            reason["detail"] = row["rejection"][:300]
     elif status == "CANCELLED":
         outcome, stage, reason = "CANCELLED", _failure_stage(row), None
     elif status == "COMPLETED":
@@ -240,12 +242,13 @@ def project_run(row: dict[str, Any]) -> dict[str, Any]:
 
 def summarize(items: list[dict[str, Any]]) -> dict[str, Any]:
     outcomes = Counter(item["outcome"] for item in items)
-    failures: Counter[tuple[str, str | None, str]] = Counter()
+    failures: Counter[tuple[str, str | None, str, str | None]] = Counter()
     withheld: Counter[tuple[str, str | None, str]] = Counter()
     for item in items:
         reason = item.get("reason") or {}
         if item["outcome"] == "FAILED":
-            failures[(reason.get("code") or "UNKNOWN", reason.get("category"), item["stage"])] += 1
+            key = (reason.get("code") or "UNKNOWN", reason.get("category"), item["stage"])
+            failures[(*key, reason.get("detail"))] += 1
         elif item["outcome"] == "WITHHELD":
             top = reason.get("top_issue") or {}
             withheld[(reason.get("code") or "UNKNOWN", top.get("category"), item["stage"])] += 1
@@ -254,13 +257,14 @@ def summarize(items: list[dict[str, Any]]) -> dict[str, Any]:
         (item.get("review") or {}).get("verdict") or "NOT_REVIEWED" for item in items
     )
 
-    def groups(counter: Counter[tuple[str, str | None, str]]) -> list[dict[str, Any]]:
-        return [
-            {"code": code, "category": category, "stage": stage, "runs": runs}
-            for (code, category, stage), runs in sorted(
-                counter.items(), key=lambda kv: (-kv[1], kv[0][0], kv[0][2])
-            )
-        ]
+    def groups(counter: Counter[Any]) -> list[dict[str, Any]]:
+        rows = []
+        for key, runs in sorted(counter.items(), key=lambda kv: (-kv[1], kv[0][0], kv[0][2])):
+            row = {"code": key[0], "category": key[1], "stage": key[2], "runs": runs}
+            if len(key) > 3 and key[3]:
+                row["detail"] = key[3]
+            rows.append(row)
+        return rows
 
     return {
         "runs": len(items),

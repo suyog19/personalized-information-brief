@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from collections.abc import Awaitable, Callable
 from contextlib import AbstractContextManager, nullcontext
 from typing import Any, Literal, Protocol, cast
@@ -515,6 +516,29 @@ class InspectionGate:
     async def check(self) -> None:
         await self.gate.check()
         await self.source_check()
+
+
+_FIXED_MESSAGE = re.compile(r"^[A-Za-z][A-Za-z ,/'()-]{3,160}$")
+
+
+def output_rejection_reason(error: Exception) -> str:
+    """A content-free reason: schema locations/types, or a validator's fixed message.
+
+    Model output and source text never appear: Pydantic errors keep only field paths and
+    error types, and free-form messages are kept only when they look like the fixed
+    validator sentences (letters and punctuation, no quotes, digits or identifiers).
+    """
+    if isinstance(error, ValidationError):
+        parts = []
+        for item in error.errors(include_input=False, include_context=False)[:3]:
+            location = ".".join(str(part) for part in item["loc"]) or "output"
+            parts.append(f"{location}: {item['type']}")
+        more = error.error_count() - len(parts)
+        return "schema " + "; ".join(parts) + (f" (+{more} more)" if more > 0 else "")
+    message = str(error).strip()
+    if isinstance(error, ValueError) and _FIXED_MESSAGE.fullmatch(message):
+        return message
+    return type(error).__name__
 
 
 class ResearchSessionRepository(Protocol):
@@ -1340,14 +1364,35 @@ class ResearchExecution:
                     }
                 )
             return await self._step(record)
-        except (ValidationError, ValueError, TypeError, KeyError):
+        except (ValidationError, ValueError, TypeError, KeyError) as error:
             if isinstance(self.model, LocalAcceptanceBudget):
                 await self.model.stop_campaign("EXECUTION_FAILED")
+            await self._record_output_rejection(record, error)
             raise fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "RESEARCH_OUTPUT_INVALID") from None
         except BaseException:
             if isinstance(self.model, LocalAcceptanceBudget):
                 await self.model.stop_campaign("EXECUTION_FAILED")
             raise
+
+    async def _record_output_rejection(self, record: AgentRunRecord, error: Exception) -> None:
+        """Keep the specific reason a research output was rejected; never mask the failure."""
+        try:
+            run_ref = str(record.working_state["run_ref"])
+            reason = output_rejection_reason(error)
+            await self.sessions.event(
+                record.principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=f"{run_ref}:{self.step_identity(record)}:output-rejected",
+                    actor="runtime",
+                    kind="research.output_rejected",
+                    summary="Research output failed validation: " + reason,
+                    occurred_at=utc_now(),
+                    data={"reason": reason, "error_type": type(error).__name__},
+                ),
+            )
+        except Exception:  # noqa: BLE001 - diagnostics must never replace the real failure
+            return
 
     async def _directory_condition(
         self, source: CuratedSource, principal: Principal, run_ref: str, action_ref: str
