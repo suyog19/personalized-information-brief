@@ -52,7 +52,7 @@ export type JudgeBudget = {
 export type JudgeOverview = {
   available: boolean; unavailable_reason: 'NOT_ENABLED' | 'SIMULATED' | 'ALLOWANCE_LOW' | null; model: string; rubric_version: string
   budget: JudgeBudget | null; can_add_budget: boolean
-  estimate: { typical_usd: string; max_usd: string }; findings: number; sources: number; judgments: Judgment[]
+  estimate: { typical_usd: string; max_usd: string }; findings: number; sources: number; sources_with_text: number; judgments: Judgment[]
 }
 
 export type Observation = {

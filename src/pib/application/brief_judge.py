@@ -70,6 +70,22 @@ class BriefEvidence(Protocol):
 
 class RunEvents(Protocol):
     async def events(self, principal: Principal, run_ref: str) -> Any: ...
+    async def observations(self, principal: Principal, run_ref: str) -> Any: ...
+
+
+def _text_of(observation: Any) -> str | None:
+    value = (
+        observation.get("excerpt")
+        if isinstance(observation, dict)
+        else getattr(observation, "excerpt", None)
+    )
+    return value if isinstance(value, str) and value.strip() else None
+
+
+def _ref_of(observation: Any) -> str | None:
+    if isinstance(observation, dict):
+        return observation.get("observation_ref")
+    return getattr(observation, "observation_ref", None)
 
 
 class JudgeBudget(Protocol):
@@ -153,6 +169,19 @@ class BriefJudge:
             events = list(await self.runs.events(principal, record["run_ref"]) or ())
         except PortError:
             events = []  # The judge then sees no retrieval record; the brief is unaffected.
+        # A published brief keeps its source list but deliberately not the page text;
+        # the text lives with the run's retained observations while their permit lasts.
+        try:
+            retained = {
+                _ref_of(o): _text_of(o)
+                for o in await self.runs.observations(principal, record["run_ref"]) or ()
+            }
+        except PortError:
+            retained = {}
+        observations = [
+            o | {"excerpt": retained.get(o["observation_ref"]) or _text_of(o) or ""}
+            for o in record["observations"]
+        ]
         intent = await self.intents.get_version(
             principal, record["conversation_id"], record["intent"]["canonical_version"]
         )
@@ -164,7 +193,7 @@ class BriefJudge:
         run = {
             "final_brief_status": "PUBLISHED",
             "publication": {"disposition": "PUBLISHED", "reason": "Published brief."},
-            "observations": record["observations"],
+            "observations": observations,
             "events": events,
             "briefing": None,
         }
@@ -236,6 +265,8 @@ class BriefJudge:
             "estimate": estimate,
             "findings": len(core.findings_of(case)),
             "sources": len(case["sources_read"]),
+            # Grounding and citations can only be checked against sources with text.
+            "sources_with_text": sum(bool(s["excerpt"]) for s in case["sources_read"]),
             "judgments": [judgment_view(r) for r in rows],
         }
 

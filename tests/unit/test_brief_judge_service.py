@@ -42,15 +42,26 @@ class Briefs:
                     "source_url": "https://docs.example.org/a",
                     "source_title": "A",
                     "retrieved_at": "2026-11-22T05:00:00Z",
-                    "excerpt": "Retained text.",
+                    # Like a real published snapshot: the brief keeps no page text.
+                    "excerpt": None,
                 }
             ],
         }
 
 
 class Runs:
+    """The run's retained observations hold the page text while their permit lasts."""
+
+    def __init__(self, text: str | None = "Retained text.") -> None:
+        self.text = text
+
     async def events(self, principal: Any, run_ref: str) -> tuple:
         return ({"kind": "research.inspect", "data": {"status": "OK"}},)
+
+    async def observations(self, principal: Any, run_ref: str) -> tuple:
+        if self.text is None:
+            return ()
+        return (SimpleNamespace(observation_ref="obs_1", excerpt=self.text),)
 
 
 class Intents:
@@ -206,3 +217,20 @@ def test_unavailable_busy_and_foreign_briefs_are_refused() -> None:
         run(judge(Model(valid_output()), store).run(OWNER, TRACKING, BRIEF))
     with pytest.raises(ProductError, match="NOT_FOUND"):
         run(judge(Model(valid_output())).run(OWNER, TRACKING, "brf_" + "9" * 32))
+
+
+def test_page_text_comes_from_retained_run_observations_not_the_brief_snapshot() -> None:
+    model = Model(valid_output())
+    run(judge(model).run(OWNER, TRACKING, BRIEF))
+    assert '"excerpt":"Retained text."' in model.requests[0][0].input_json
+    view = run(judge(model).overview(OWNER, TRACKING, BRIEF))
+    assert (view["sources"], view["sources_with_text"]) == (1, 1)
+
+
+def test_missing_page_text_is_reported_before_any_check() -> None:
+    service = BriefJudge(
+        Briefs(), Runs(text=None), Intents(), Store(), Model(valid_output()),
+        input_price_usd=0.000004, output_price_usd=0.00002,
+    )  # fmt: skip
+    view = run(service.overview(OWNER, TRACKING, BRIEF))
+    assert (view["sources"], view["sources_with_text"]) == (1, 0)

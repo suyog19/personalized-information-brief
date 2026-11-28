@@ -117,6 +117,7 @@ function Launcher({ data, onRun }: { data: JudgeOverview; onRun: () => void }) {
     {data.unavailable_reason === 'SIMULATED' && <Callout><p style={{ margin: 0 }}><strong>AI judge unavailable with simulated providers.</strong> No result is shown without a real model.</p></Callout>}
     {data.unavailable_reason === 'NOT_ENABLED' && <Callout tone="caution"><p style={{ margin: 0 }}><strong>Quality checks need a budget first.</strong> {data.can_add_budget ? 'Add one below; it is separate from the research allowance.' : 'An administrator can add one.'}</p></Callout>}
     {data.unavailable_reason === 'ALLOWANCE_LOW' && <Callout tone="caution"><p style={{ margin: 0 }}><strong>The quality-check budget is too low for another check.</strong> {data.can_add_budget ? 'Add budget below to continue.' : 'An administrator can add budget.'}</p></Callout>}
+    {data.sources > 0 && data.sources_with_text < data.sources && <Callout tone="caution"><p style={{ margin: 0 }}><strong>Page text is available for {data.sources_with_text} of {data.sources} sources.</strong> Grounding and citations can only be checked against sources with stored text; the rest will be marked not checkable.</p></Callout>}
     <div className="quality-launch">
       <p className="quality-cost">Estimated cost <b>about ${Number(data.estimate.typical_usd).toFixed(2)}</b> <span className="note">(at most ${Number(data.estimate.max_usd).toFixed(2)}) · 1–2 minutes · uses the quality-check allowance</span></p>
       <button onClick={onRun} disabled={!data.available}>Run quality check</button>
