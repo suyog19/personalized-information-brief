@@ -125,7 +125,13 @@ class InspectRequest(Contract):
 
 
 class ScopedInspectRequest(InspectRequest):
+    """Tool arguments only; never part of the research agent's locked input schema."""
+
     denial_scope_version: Literal["v0.1"]
+    # research-access-challenge; omitted when absent so existing receipts are unchanged.
+    challenge_version: Literal["v0.1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class OriginalNavigationLocator(Contract):

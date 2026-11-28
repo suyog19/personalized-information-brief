@@ -208,6 +208,7 @@ from pib.source_directory import (
 )
 from pib.specialization import Responsibility, SkillCatalogSnapshot, SkillRef, SpecializationCatalog
 from pib.specialization.consumption import SpecializationSession, selection_privacy_document
+from pib.tools.access_challenge import ACCESS_CHALLENGE, ACCESS_CHALLENGE_VERSION
 from pib.tools.discovery import DISCOVERY_CATALOG_VERSION, DiscoveryCapability, DiscoveryChoice
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.ports import ToolProvider
@@ -4105,7 +4106,14 @@ class ResearchExecution:
             arguments = inspect_request.model_dump(mode="json")
             if denial_guard:
                 arguments = ScopedInspectRequest.model_validate(
-                    {**arguments, "denial_scope_version": DENIAL_GUARD_VERSION}
+                    {
+                        **arguments,
+                        "denial_scope_version": DENIAL_GUARD_VERSION,
+                        # Tool-only argument; the agent's input schema is unchanged.
+                        "challenge_version": ACCESS_CHALLENGE_VERSION
+                        if optional_versions.get(ACCESS_CHALLENGE) == ACCESS_CHALLENGE_VERSION
+                        else None,
+                    }
                 ).model_dump(mode="json")
             request = ToolRequest(
                 operation_ref=tool_operation_ref(action_ref, name),

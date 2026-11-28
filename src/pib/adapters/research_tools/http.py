@@ -32,6 +32,7 @@ from pib.core.research import RetrievalStatus, SourceObservation
 from pib.core.types import Contract
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
+from pib.tools.access_challenge import ACCESS_CHALLENGE_REASON, looks_like_access_challenge
 from pib.tools.discovery import EXA_CAPABILITY, DiscoveryAdapter, DiscoveryCapability
 from pib.tools.models import ToolRequest, ToolResponse
 from pib.tools.research import (
@@ -84,6 +85,10 @@ class SourceTooLarge(SourceUnavailable):
     def __init__(self, pdf: bool) -> None:
         self.pdf = pdf
         super().__init__("Source exceeds acquisition size limit")
+
+
+class AccessChallenge(SourceUnavailable):
+    """The site answered with a bot-challenge interstitial, not the document."""
 
 
 def admitted_url(url: str) -> tuple[str, str]:
@@ -607,6 +612,12 @@ class PublicSourceInspector:
                 if request.feedback_version
                 else None,
             )
+        except AccessChallenge:
+            return InspectionResult(
+                status=SourceToolStatus.UNAVAILABLE,
+                reason=ACCESS_CHALLENGE_REASON,
+                failure_category="UNAVAILABLE" if request.feedback_version else None,
+            )
         except (httpx.TransportError, OSError, TimeoutError):
             return InspectionResult(
                 status=SourceToolStatus.UNAVAILABLE,
@@ -710,6 +721,14 @@ class PublicSourceInspector:
                     raise SourceDenied("Source lineage grant revoked during acquisition")
         else:
             raise UnsupportedSourceFormat("Unsupported source type; no passage admitted")
+        # The whole extracted page, not only the window, decides: an interstitial is short.
+        if (
+            isinstance(request, ScopedInspectRequest)
+            and request.challenge_version == "v0.1"
+            and pdf is None
+            and looks_like_access_challenge(text, title)
+        ):
+            raise AccessChallenge("Automated-access challenge page")
         offset = request.offset
         if request.section and pdf is None:
             match = next((pos for name, pos in sections if name == request.section), None)

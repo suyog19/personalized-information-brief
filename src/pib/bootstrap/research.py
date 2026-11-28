@@ -109,6 +109,11 @@ from pib.runtime.execution import RuntimeService
 from pib.runtime.models import ResourceLimits
 from pib.runtime.policy import fail, fingerprint
 from pib.source_directory import configured_source_directory
+from pib.tools.access_challenge import (
+    ACCESS_CHALLENGE,
+    ACCESS_CHALLENGE_VERSION,
+    access_challenge_requested,
+)
 from pib.tools.discovery import DiscoveryAdapter, DiscoveryCapability
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.provider_authority import ProviderDiscoveryAuthority
@@ -379,6 +384,13 @@ def configured_research_capabilities(configuration: ResearchConfiguration) -> di
         versions = snapshot["versions"]
         assert isinstance(versions, dict)
         versions[INSPECTION_RETRY] = INSPECTION_RETRY_VERSION
+    if access_challenge_requested():
+        # Opt-in, localhost Academic Demo only until measured.
+        if not academic_snapshot_environment():
+            raise ValueError("Access-challenge recognition requires the localhost Academic Demo")
+        versions = snapshot["versions"]
+        assert isinstance(versions, dict)
+        versions[ACCESS_CHALLENGE] = ACCESS_CHALLENGE_VERSION
     return snapshot
 
 

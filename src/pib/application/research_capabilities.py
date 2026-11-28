@@ -20,6 +20,7 @@ from pib.core.final_brief import INCREMENTAL_WRITING_VERSION, READER_COMPOSITION
 from pib.core.world import WORLD_CONTEXT_VERSION, WORLD_RETRIEVAL_VERSION
 from pib.runtime.models import StartRequest
 from pib.runtime.policy import fail
+from pib.tools.access_challenge import ACCESS_CHALLENGE, ACCESS_CHALLENGE_VERSION
 
 FEEDBACK_VERSIONS: tuple[Literal["v0.1", "v0.2"], ...] = ("v0.1", "v0.2")
 
@@ -130,6 +131,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             COMMITMENT_AUTHORITY_CAPABILITY,
             DENIAL_GUARD,
             INSPECTION_RETRY,
+            ACCESS_CHALLENGE,
         }
         & result.keys()
     ):
@@ -176,6 +178,16 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             isinstance(pinned_versions, dict) and "research-review-acquisition" in pinned_versions
         )
         inspection_retry = isinstance(pinned_versions, dict) and INSPECTION_RETRY in pinned_versions
+        access_challenge = isinstance(pinned_versions, dict) and ACCESS_CHALLENGE in pinned_versions
+        if access_challenge and (
+            not isinstance(pinned_versions, dict)
+            or pinned_versions[ACCESS_CHALLENGE] != ACCESS_CHALLENGE_VERSION
+            # Recognition travels only with denial-guarded (scoped) tool arguments.
+            or pinned_versions.get(DENIAL_GUARD) != DENIAL_GUARD_VERSION
+        ):
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+            )
         # The retry credit borrows the recovery quota, so it is admitted only where
         # sequence feasibility declines ordinary recovery and nothing else acquires.
         if inspection_retry and (
@@ -309,6 +321,8 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 candidate_versions.pop("research-review-acquisition")
             if inspection_retry:
                 candidate_versions.pop(INSPECTION_RETRY)
+            if access_challenge:
+                candidate_versions.pop(ACCESS_CHALLENGE)
             if qualified_gap:
                 candidate_versions["research-evidence-gap-recovery"] = "v0.2"
             candidate_versions.pop("snapshot-locator-metadata", None)
@@ -392,6 +406,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                     "research-review-acquisition",
                     "research-locator-judgment",
                     INSPECTION_RETRY,
+                    ACCESS_CHALLENGE,
                 }
                 else admitted.enable_brief_composition
                 if key in {"brief-source-rights-correction", "brief-reader-composition"}
