@@ -26,6 +26,18 @@ from tests.unit.test_research_agent import Model, context
 SEARCH = {"action": "search", "skill": "discovery", "summary": "Find the report", "query": "q"}
 
 
+class WireModel(Model):
+    """Records the schema an adapter would send, as adapters build it at call time."""
+
+    def __init__(self, output):
+        super().__init__(output)
+        self.wire_schemas = []
+
+    async def generate(self, request, output_type):
+        self.wire_schemas.append(structured_schema(output_type))
+        return await super().generate(request, output_type)
+
+
 def schema_tokens(output_type) -> int:
     return len(json.dumps(structured_schema(output_type), separators=(",", ":"))) // 4
 
@@ -92,7 +104,7 @@ def test_disabled_provider_options_are_rejected_by_the_narrowed_type():
 
 
 def test_v019_decide_sends_compact_text_narrow_schema_and_returns_the_full_type():
-    model = Model(SEARCH)
+    model = WireModel(SEARCH)
     agent = ResearchAgent(model=model, decision_prompt_version=COMPACT_PROMPT_VERSION)
     decision = run(agent.decide(context(), operation_ref="step:0:decide"))
     request, output_type = model.calls[0]
@@ -100,7 +112,14 @@ def test_v019_decide_sends_compact_text_narrow_schema_and_returns_the_full_type(
     assert request.instructions.startswith(COMPACT_DECISION_CORE)
     assert RESEARCH_GUIDANCE not in request.instructions
     assert WORLD_GUIDANCE not in request.instructions
-    assert output_type is not ResearchDecision and issubclass(output_type, ResearchDecision)
+    # Adapters and the runtime receive (and validate) the full type; only the schema
+    # sent on the wire is narrowed.
+    assert output_type is ResearchDecision
+    assert model.wire_schemas[0] == structured_schema(
+        narrowed_decision_type(ResearchDecision, context())
+    )
+    assert model.wire_schemas[0] != structured_schema(ResearchDecision)
+    assert structured_schema(ResearchDecision) == structured_schema(output_type)  # reset after
     assert type(decision) is ResearchDecision
     assert decision.action == "search"
 
@@ -112,6 +131,20 @@ def test_v016_is_unchanged():
     assert request.prompt_version.startswith(PROMPT_VERSION)
     assert RESEARCH_GUIDANCE in request.instructions
     assert output_type is ResearchDecision
+
+
+def test_full_type_output_beyond_the_narrowed_schema_is_still_accepted():
+    """A valid answer of the full type (as test fakes and some providers return) must not
+    fail only because the model was shown a narrower schema."""
+    from tests.unit.test_research_review import proposal_fixture
+
+    _, proposal, observations = proposal_fixture()
+    for model in (Model(SEARCH), Model(proposal.model_dump(mode="json"))):
+        agent = _compact_agent(model)
+        if model.output is SEARCH:
+            assert run(agent.decide(context(), operation_ref="d")).action == "search"
+        else:
+            assert run(agent.propose(context(observations=observations), operation_ref="p"))
 
 
 def test_compact_prompt_is_much_smaller_than_v016():
@@ -141,7 +174,7 @@ def test_v019_proposal_sends_evidence_contract_not_decision_tactics_and_narrow_s
     from tests.unit.test_research_review import proposal_fixture
 
     _, proposal, observations = proposal_fixture()
-    model = Model(proposal.model_dump(mode="json"))
+    model = WireModel(proposal.model_dump(mode="json"))
     result = run(
         _compact_agent(model).propose(context(observations=observations), operation_ref="p")
     )
@@ -151,8 +184,9 @@ def test_v019_proposal_sends_evidence_contract_not_decision_tactics_and_narrow_s
     assert RESEARCH_CONTRADICTION_GUIDANCE not in request.instructions
     assert WORLD_GUIDANCE not in request.instructions
     assert request.prompt_version.startswith("synthesis-research-prompt-v0.19")
-    assert output_type is not ResearchPublication and issubclass(output_type, ResearchPublication)
-    assert "WorldUpdate" not in json.dumps(structured_schema(output_type))
+    assert output_type is ResearchPublication
+    assert "WorldUpdate" not in json.dumps(model.wire_schemas[0])
+    assert "WorldUpdate" in json.dumps(structured_schema(ResearchPublication))
     assert result == proposal
 
 

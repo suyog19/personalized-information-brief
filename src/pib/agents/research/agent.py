@@ -116,6 +116,7 @@ from pib.core.research_sufficiency import SUFFICIENCY_VERSION, sufficiency_conce
 from pib.core.world import WorldProposal
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
+from pib.model.schema import with_wire_schema
 from pib.persistence.research import ResearchPublication
 from pib.specialization import selection_guidance, validate_selection
 from pib.specialization.consumption import SpecializationSession
@@ -770,7 +771,7 @@ class ResearchAgent:
                 denial.model_dump(mode="json") for denial in inspection_denials
             ]
             input_json = json.dumps(body)
-        response = await self._scoped_model(input).generate(
+        call = self._scoped_model(input).generate(
             ModelRequest(
                 operation_ref=operation_ref,
                 instructions=(
@@ -820,9 +821,12 @@ class ResearchAgent:
                 ),
                 max_output_tokens=self._max_output_tokens,
             ),
-            # v0.19 generates with a schema narrowed to this run's capabilities; the
-            # output is still validated with the full decision type below.
-            narrowed_decision_type(decision_type, input) if self._compact else decision_type,
+            decision_type,
+        )
+        # v0.19 shows the model a schema narrowed to this run's capabilities; adapters
+        # and the runtime still validate the full decision type.
+        response = await with_wire_schema(
+            narrowed_decision_type(decision_type, input) if self._compact else None, call
         )
         decision = decision_type.model_validate(response.output)
         if isinstance(decision, DirectoryResearchDecision):
@@ -902,7 +906,7 @@ class ResearchAgent:
         world_synthesis = input.world_knowledge_available
         # v0.19 compact proposal: evidence contract only, narrowed schema, lineage by code.
         compact = self._compact and not world_synthesis and not input.world_context
-        response = await self._scoped_model(input, synthesis=True).generate(
+        call = self._scoped_model(input, synthesis=True).generate(
             ModelRequest(
                 operation_ref=operation_ref,
                 instructions=(
@@ -1048,11 +1052,10 @@ class ResearchAgent:
                 else "research-publication-v0.2",
                 max_output_tokens=self._max_output_tokens,
             ),
-            WorldResearchSynthesis
-            if world_synthesis
-            else narrowed_publication_type(ResearchPublication)
-            if compact
-            else ResearchPublication,
+            WorldResearchSynthesis if world_synthesis else ResearchPublication,
+        )
+        response = await with_wire_schema(
+            narrowed_publication_type(ResearchPublication) if compact else None, call
         )
         if world_synthesis:
             synthesized = WorldResearchSynthesis.model_validate(response.output)
