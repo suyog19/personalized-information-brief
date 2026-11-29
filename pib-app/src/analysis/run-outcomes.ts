@@ -27,7 +27,8 @@ export function reasonText(item: RunOutcomeItem): string {
     const issue = r.top_issue ? ` · top issue: ${r.top_issue.category} (${r.top_issue.severity.toLowerCase()})` : ''
     return `Review verdict ${r.category ?? 'unknown'}${issue}`
   }
-  return [r.code, r.category].filter(Boolean).join(' · ') || '—'
+  const base = [r.code, r.category].filter(Boolean).join(' · ') || '—'
+  return r.detail ? `${base} — ${r.detail}` : base
 }
 
 /** Input tokens of each research-decision call, in step order. */
@@ -92,14 +93,14 @@ export function summarizeOutcomes(items: RunOutcomeItem[]): OutcomeSummary {
   const failures = new Map<string, OutcomeGroup>(), withheld = new Map<string, OutcomeGroup>()
   const verdicts: Record<string, number> = {}
   const add = (map: Map<string, OutcomeGroup>, g: Omit<OutcomeGroup, 'runs'>) => {
-    const key = `${g.code}|${g.category}|${g.stage}`
+    const key = `${g.code}|${g.category}|${g.stage}|${g.detail ?? ''}`
     map.set(key, { ...g, runs: (map.get(key)?.runs ?? 0) + 1 })
   }
   for (const i of items) {
     outcomes[i.outcome] = (outcomes[i.outcome] ?? 0) + 1
     coverage[i.trace_coverage.status] = (coverage[i.trace_coverage.status] ?? 0) + 1
     const verdict = i.review?.verdict ?? 'NOT_REVIEWED'; verdicts[verdict] = (verdicts[verdict] ?? 0) + 1
-    if (i.outcome === 'FAILED') add(failures, { code: i.reason?.code ?? 'UNKNOWN', category: i.reason?.category ?? null, stage: i.stage })
+    if (i.outcome === 'FAILED') add(failures, { code: i.reason?.code ?? 'UNKNOWN', category: i.reason?.category ?? null, stage: i.stage, ...(i.reason?.detail ? { detail: i.reason.detail } : {}) })
     if (i.outcome === 'WITHHELD') add(withheld, { code: i.reason?.code ?? 'UNKNOWN', category: i.reason?.top_issue?.category ?? null, stage: i.stage })
   }
   const sorted = (map: Map<string, OutcomeGroup>) => [...map.values()].sort((a, b) => b.runs - a.runs || a.code.localeCompare(b.code) || a.stage.localeCompare(b.stage))

@@ -27,6 +27,7 @@ from pib.model.execution import execution_failure
 from pib.model.execution_trace import trace
 from pib.model.models import ModelRequest, ModelResponse, ModelUsage
 from pib.model.schema import structured_schema
+from pib.model.structured_normalize import normalize_structured_output
 
 
 class OpenAIModelAdapter:
@@ -300,7 +301,16 @@ class OpenAIModelAdapter:
             return execution_failure(error, request, "AFTER_RESPONSE")
 
         try:
-            value = output_type.model_validate_json(response.output_text)
+            try:
+                decoded = json.loads(response.output_text)
+            except ValueError:
+                decoded = None
+            if decoded is None:
+                # Keep Pydantic's own json_invalid diagnostics for unparseable text.
+                value = output_type.model_validate_json(response.output_text)
+            else:
+                decoded = normalize_structured_output(decoded, output_type)
+                value = output_type.model_validate_json(json.dumps(decoded))
             output = json.loads(value.model_dump_json())
             if not isinstance(output, dict):
                 raise ValueError("structured output must be an object")

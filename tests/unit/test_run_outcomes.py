@@ -232,3 +232,48 @@ def test_review_evidence_tools_and_verdict_summary():
     assert (unreviewed["review"], unreviewed["evidence"], unreviewed["tools"]) == (None, None, None)
     assert unreviewed["costs"] == {"model_usd": None, "tool_usd": None}
     assert summarize([reviewed, unreviewed])["review_verdicts"] == {"NOT_REVIEWED": 1, "REJECT": 1}
+
+
+def test_rejection_detail_is_kept_and_grouped():
+    from pib.bootstrap.research_execution import output_rejection_reason
+
+    failed = project_run(
+        row(
+            status="FAILED",
+            error={"code": "RESEARCH_OUTPUT_INVALID", "category": "INVALID_STRUCTURED_OUTPUT"},
+            last_event={
+                "kind": "operation.completed",
+                "operation_ref": f"{RUN}:research-action:2:propose",
+            },
+            rejection="briefing finding absent from outcome",
+        )
+    )
+    assert failed["reason"]["detail"] == "briefing finding absent from outcome"
+    assert failed["stage"] == "proposal"
+    group = summarize([failed])["failure_groups"][0]
+    assert group["detail"] == "briefing finding absent from outcome"
+    # Fixed validator sentences are kept; anything that could carry content is not.
+    assert output_rejection_reason(ValueError("briefing finding absent from outcome")) == (
+        "briefing finding absent from outcome"
+    )
+    assert (
+        output_rejection_reason(ValueError('claim "Python 3.14 is out" mismatch')) == "ValueError"
+    )
+    assert output_rejection_reason(KeyError("assessment:3")) == "KeyError"
+
+
+def test_rejection_reason_for_schema_errors_keeps_paths_not_values():
+    from pydantic import BaseModel, ValidationError
+
+    from pib.bootstrap.research_execution import output_rejection_reason
+
+    class Finding(BaseModel):
+        claim: str
+        count: int
+
+    try:
+        Finding.model_validate({"claim": 7, "count": "secret text"})
+    except ValidationError as error:
+        reason = output_rejection_reason(error)
+    assert reason.startswith("schema claim: string_type; count: int_parsing")
+    assert "secret" not in reason

@@ -8,6 +8,17 @@ from pydantic import BaseModel, Field, JsonValue, create_model
 
 from pib.agents.pdf_guidance import PDF_EVIDENCE_GUIDANCE, PDF_INSPECTION_GUIDANCE
 from pib.agents.research.audit_repair import repair_audit
+from pib.agents.research.compact import (
+    COMPACT_PROMPT_VERSION,
+    COMPACT_SYNTHESIS_VERSION,
+    compact_decision_instructions,
+    compact_synthesis_instructions,
+    evidence_guard,
+    inject_proposal_lineage,
+    narrowed_decision_type,
+    narrowed_publication_type,
+    trim_parallel_search,
+)
 from pib.agents.research.contradictions import (
     RESEARCH_CONTRADICTION_GUIDANCE,
     REVIEW_CONTRADICTION_GUIDANCE,
@@ -41,7 +52,7 @@ from pib.agents.research.models import (
     WorldResearchSynthesis,
 )
 from pib.agents.research.personalization import GUIDANCE, REVIEW_GUIDANCE
-from pib.agents.research.quote_suggestions import exact_source_suggestion
+from pib.agents.research.quote_suggestions import exact_source_suggestion, source_span_for_quote
 from pib.agents.research.review_references import (
     REFERENCE_CONSTRAINT_VERSION,
     constrain_checkpoint_references,
@@ -87,7 +98,12 @@ from pib.core.brief_quotation import DeliveryInstruction
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.conversation import FocusedInvestigationScope
 from pib.core.fulfilment import HistoricalResearchContext
-from pib.core.research import SourceObservation, SupportStatus, supporting_excerpt_present
+from pib.core.research import (
+    BriefingFinding,
+    SourceObservation,
+    SupportStatus,
+    supporting_excerpt_present,
+)
 from pib.core.research_isolation import isolate_invalid_evidence
 from pib.core.research_review import (
     IndependentResearchReview,
@@ -108,6 +124,7 @@ from pib.core.research_sufficiency import SUFFICIENCY_VERSION, sufficiency_conce
 from pib.core.world import WorldProposal
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
+from pib.model.schema import with_wire_schema
 from pib.persistence.research import ResearchPublication
 from pib.specialization import selection_guidance, validate_selection
 from pib.specialization.consumption import SpecializationSession
@@ -157,6 +174,64 @@ or treat historical summaries/assistant answers as fresh inspected evidence.
 Use only explicitly admitted inspected observations/permits, preserving age,
 contradictions, rights and uncertainty. Missing evidence is not negative evidence.
 """
+
+
+def align_briefing_findings(
+    proposal: ResearchPublication,
+) -> tuple[ResearchPublication, dict[str, int]]:
+    """Fix purely mechanical briefing defects before validation; never repair a claim.
+
+    The briefing must show every outcome finding under the same reference with the
+    exact claim text. Two mechanical slips are fixed deterministically:
+
+    - renamed references (``briefing_finding:1`` for ``finding:1``) when the briefing
+      text is exactly one finding's claim: the item takes that finding's reference;
+    - an outcome finding the briefing omitted: an item with the exact claim is added,
+      cited only to that finding's supported evidence.
+
+    Anything that would change meaning is left for validation to reject, as before:
+    altered or paraphrased text, a briefing item that matches no finding, and foreign
+    citations. Valid proposals pass through unchanged. Counts go to the reviewer.
+    """
+    findings = proposal.outcome.findings
+    finding_refs = {f.finding_ref for f in findings}
+    items = list(proposal.briefing.findings)
+    counts = {"renamed": 0, "added": 0}
+    for index, item in enumerate(items):
+        if item.finding_ref in finding_refs:
+            continue
+        matches = [f for f in findings if f.claim == item.text]
+        taken = {i.finding_ref for i in items}
+        if len(matches) == 1 and matches[0].finding_ref not in taken:
+            items[index] = item.model_copy(update={"finding_ref": matches[0].finding_ref})
+            counts["renamed"] += 1
+    shown = {i.finding_ref for i in items}
+    supported = {
+        a.assessment_ref: a.observation_ref
+        for a in proposal.assessments
+        if a.support == SupportStatus.SUPPORTED
+    }
+    for finding in findings:
+        if finding.finding_ref in shown:
+            continue
+        citations = tuple(
+            dict.fromkeys(supported[r] for r in finding.assessment_refs if r in supported)
+        )
+        if citations:
+            items.append(
+                BriefingFinding(
+                    finding_ref=finding.finding_ref,
+                    text=finding.claim,
+                    citation_observation_refs=citations,
+                )
+            )
+            counts["added"] += 1
+    if not any(counts.values()):
+        return proposal, {}
+    briefing = proposal.briefing.model_copy(update={"findings": tuple(items)})
+    return proposal.model_copy(update={"briefing": briefing}), {
+        k: v for k, v in counts.items() if v
+    }
 
 
 def project_declared_publication(
@@ -584,9 +659,9 @@ class ResearchAgent:
         *,
         model: ModelPort,
         max_output_tokens: int = 7000,
-        decision_prompt_version: Literal["research-prompt-v0.15", "research-prompt-v0.16"] = (
-            PROMPT_VERSION
-        ),
+        decision_prompt_version: Literal[
+            "research-prompt-v0.15", "research-prompt-v0.16", "research-prompt-v0.19"
+        ] = (PROMPT_VERSION),
         world_synthesis_version: Literal["v0.2", "v0.3"] = WORLD_SYNTHESIS_VERSION,
         synthesis_prompt_version: Literal["research-prompt-v0.15", "research-prompt-v0.17"] = (
             SYNTHESIS_PROMPT_VERSION
@@ -604,7 +679,12 @@ class ResearchAgent:
     ) -> None:
         if max_output_tokens < 1:
             raise ValueError("positive model output limit required")
-        self._decision_instructions = decision_instructions(decision_prompt_version)
+        self._compact = decision_prompt_version == COMPACT_PROMPT_VERSION
+        self._decision_instructions = (
+            compact_decision_instructions()
+            if self._compact
+            else decision_instructions(decision_prompt_version)
+        )
         self._decision_prompt_version = decision_prompt_version
         self._quotation_delivery = quotation_delivery
         if synthesis_prompt_version not in (
@@ -626,6 +706,7 @@ class ResearchAgent:
         self._evidence_isolation = evidence_isolation
         self.evidence_isolation_context: dict[str, JsonValue] | None = None
         self.quote_reconciliations: list[dict[str, JsonValue]] = []
+        self.briefing_alignments: dict[str, int] = {}
         self._qualification_provenance_version = qualification_provenance_version
 
     def _scoped_model(self, input: ResearchInput, *, synthesis: bool = False) -> ModelPort:
@@ -713,13 +794,17 @@ class ResearchAgent:
                 denial.model_dump(mode="json") for denial in inspection_denials
             ]
             input_json = json.dumps(body)
-        response = await self._scoped_model(input).generate(
+        call = self._scoped_model(input).generate(
             ModelRequest(
                 operation_ref=operation_ref,
-                instructions=self._decision_instructions
-                + RESEARCH_GUIDANCE
-                + locator_guidance(input)
-                + RESEARCH_CONTRADICTION_GUIDANCE
+                instructions=(
+                    compact_decision_instructions(input) + locator_guidance(input)
+                    if self._compact
+                    else self._decision_instructions
+                    + RESEARCH_GUIDANCE
+                    + locator_guidance(input)
+                    + RESEARCH_CONTRADICTION_GUIDANCE
+                )
                 + inspection_feedback_guidance(input)
                 + pdf_inspection_guidance(input)
                 + (DIRECTORY_GUIDANCE if input.curated_sources is not None else "")
@@ -762,6 +847,11 @@ class ResearchAgent:
                 max_output_tokens=self._max_output_tokens,
             ),
             decision_type,
+        )
+        # v0.19 shows the model a schema narrowed to this run's capabilities; adapters
+        # and the runtime still validate the full decision type.
+        response = await with_wire_schema(
+            narrowed_decision_type(decision_type, input) if self._compact else None, call
         )
         decision = decision_type.model_validate(response.output)
         if isinstance(decision, DirectoryResearchDecision):
@@ -812,6 +902,15 @@ class ResearchAgent:
             raise ValueError("world knowledge is not an admitted capability")
         if decision.action in {"search", "search_parallel"} and not input.discovery_available:
             raise ValueError("discovery is not an admitted capability")
+        if self._compact:
+            decision = trim_parallel_search(decision, input.remaining_actions)
+            # Never steer back to a URL this run already tried (all attempts failed so far).
+            attempted = frozenset(
+                str(item.inspection.request.url)
+                for item in input.history
+                if item.action == "inspect" and item.inspection and item.inspection.request
+            )
+            decision = evidence_guard(decision, input, attempted)
         if decision.action in {"search", "search_parallel"}:
             requests = discovery_requests(decision, input.discovery_capabilities, operation_ref)
             if len(requests) > input.remaining_actions:
@@ -830,7 +929,9 @@ class ResearchAgent:
         input = type(input).model_validate_json(input.model_dump_json())
         authority = world_authority_context(input)
         world_synthesis = input.world_knowledge_available
-        response = await self._scoped_model(input, synthesis=True).generate(
+        # v0.19 compact proposal: evidence contract only, narrowed schema, lineage by code.
+        compact = self._compact and not world_synthesis and not input.world_context
+        call = self._scoped_model(input, synthesis=True).generate(
             ModelRequest(
                 operation_ref=operation_ref,
                 instructions=(
@@ -857,6 +958,8 @@ class ResearchAgent:
                             else ""
                         )
                         if world_synthesis
+                        else compact_synthesis_instructions(input)
+                        if compact
                         else SYNTHESIS_INSTRUCTIONS
                     )
                     + (
@@ -865,9 +968,9 @@ class ResearchAgent:
                         else ""
                     )
                     + (GUIDANCE if input.advisory else "")
-                    + RESEARCH_GUIDANCE
+                    + ("" if compact else RESEARCH_GUIDANCE)
                     + locator_guidance(input)
-                    + RESEARCH_CONTRADICTION_GUIDANCE
+                    + ("" if compact else RESEARCH_CONTRADICTION_GUIDANCE)
                     + (QUOTATION_RESEARCH_GUIDANCE if self._quotation_delivery else "")
                     + (
                         " Copy every supporting excerpt as an exact continuous substring of its "
@@ -939,6 +1042,8 @@ class ResearchAgent:
                             )
                         )
                         if world_synthesis
+                        else f"synthesis-{COMPACT_SYNTHESIS_VERSION}"
+                        if compact
                         else f"synthesis-{self._synthesis_prompt_version}"
                     )
                     + ("-personalization-v0.1" if input.advisory else "")
@@ -974,6 +1079,9 @@ class ResearchAgent:
             ),
             WorldResearchSynthesis if world_synthesis else ResearchPublication,
         )
+        response = await with_wire_schema(
+            narrowed_publication_type(ResearchPublication) if compact else None, call
+        )
         if world_synthesis:
             synthesized = WorldResearchSynthesis.model_validate(response.output)
             proposal = ResearchPublication(
@@ -991,6 +1099,8 @@ class ResearchAgent:
             )
         else:
             proposal = ResearchPublication.model_validate(response.output)
+            if compact:
+                proposal = inject_proposal_lineage(proposal, input)
         # Reconciliation is a new-admission-only capability. Preserve the
         # provider receipt unchanged; use only a unique exact source span from
         # the already cited observation and tell the independent reviewer.
@@ -1007,7 +1117,7 @@ class ResearchAgent:
             for assessment in proposal.assessments:
                 source = by_observation.get(assessment.observation_ref)
                 span = (
-                    exact_source_suggestion(source.excerpt, assessment.supporting_excerpt)
+                    source_span_for_quote(source.excerpt, assessment.supporting_excerpt)
                     if source is not None
                     and not supporting_excerpt_present(
                         source.excerpt, assessment.supporting_excerpt
@@ -1053,6 +1163,7 @@ class ResearchAgent:
                 for a in proposal.assessments
             ):
                 raise ValueError("quote correction cannot change its admitted observation binding")
+        proposal, self.briefing_alignments = align_briefing_findings(proposal)
         if proposal.outcome.run_ref != input.run_ref:
             raise ValueError("proposal run mismatch")
         if (
@@ -1304,7 +1415,7 @@ class ResearchReviewer:
                 or not isinstance(original, str)
                 or not isinstance(span, str)
                 or assessment.supporting_excerpt != span
-                or exact_source_suggestion(source.excerpt, original) != span
+                or source_span_for_quote(source.excerpt, original) != span
                 or assessment.assessment_ref in reconciled_refs
             ):
                 raise ValueError("invalid quote reconciliation context")
