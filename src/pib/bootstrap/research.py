@@ -115,6 +115,11 @@ from pib.tools.access_challenge import (
     access_challenge_requested,
 )
 from pib.tools.discovery import DiscoveryAdapter, DiscoveryCapability
+from pib.tools.host_denials import (
+    INSPECTION_HOST_DENIALS,
+    INSPECTION_HOST_DENIALS_VERSION,
+    inspection_host_denials_requested,
+)
 from pib.tools.inspection_find import (
     INSPECTION_FIND,
     INSPECTION_FIND_VERSION,
@@ -403,6 +408,13 @@ def configured_research_capabilities(configuration: ResearchConfiguration) -> di
         versions = snapshot["versions"]
         assert isinstance(versions, dict)
         versions[INSPECTION_FIND] = INSPECTION_FIND_VERSION
+    if inspection_host_denials_requested():
+        # Opt-in, localhost Academic Demo only until measured.
+        if not academic_snapshot_environment():
+            raise ValueError("Inspection host denials require the localhost Academic Demo")
+        versions = snapshot["versions"]
+        assert isinstance(versions, dict)
+        versions[INSPECTION_HOST_DENIALS] = INSPECTION_HOST_DENIALS_VERSION
     return snapshot
 
 

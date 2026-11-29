@@ -34,6 +34,7 @@ from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 from pib.tools.access_challenge import ACCESS_CHALLENGE_REASON, looks_like_access_challenge
 from pib.tools.discovery import EXA_CAPABILITY, DiscoveryAdapter, DiscoveryCapability
+from pib.tools.host_denials import url_host
 from pib.tools.inspection_find import (
     FIND_NOT_APPLIED_TO_PDF,
     MAX_REPORTED_MATCHES,
@@ -76,9 +77,11 @@ class SourceDenied(Exception):
 
 
 class _PreWindowDenied(SourceDenied):
-    def __init__(self, reason: str, *, recheckable: bool = False) -> None:
+    def __init__(self, reason: str, *, recheckable: bool = False, host: str | None = None) -> None:
         super().__init__(reason)
         self.recheckable = recheckable
+        # Set only when the host's whole robots policy refuses every page.
+        self.host = host
 
 
 class SourceUnavailable(Exception):
@@ -567,9 +570,12 @@ class PublicSourceInspector:
         if status == 404:
             return
         if status != 200:
+            recheckable = status in {502, 503, 504} and "retry-after" not in headers
             raise _PreWindowDenied(
                 "Robots policy unavailable or redirected; fail closed",
-                recheckable=status in {502, 503, 504} and "retry-after" not in headers,
+                recheckable=recheckable,
+                # A transient gateway failure keeps its own bounded recheck instead.
+                host=None if recheckable else url_host(url),
             )
         parser = RobotFileParser()
         parser.parse(body.decode("utf-8", errors="replace").splitlines())
@@ -577,7 +583,9 @@ class PublicSourceInspector:
             raise _PreWindowDenied("Robots policy denies acquisition")
         # Without a persisted host scheduler, fail closed on explicit pacing policy.
         if parser.crawl_delay(USER_AGENT) or parser.request_rate(USER_AGENT):
-            raise _PreWindowDenied("Robots pacing requires an admitted host scheduler")
+            raise _PreWindowDenied(
+                "Robots pacing requires an admitted host scheduler", host=url_host(url)
+            )
 
     async def inspect(self, request: InspectRequest, operation_ref: str) -> InspectionResult:
         try:
@@ -585,9 +593,13 @@ class PublicSourceInspector:
                 return await self._inspect(request, operation_ref)
         except (SourceDenied, ValueError) as exc:
             denial_scope = None
+            denied_host = None
             if isinstance(request, ScopedInspectRequest) and isinstance(exc, _PreWindowDenied):
                 denial_scope = "ROBOTS_UNAVAILABLE" if exc.recheckable else "PRE_WINDOW"
+                if request.host_denial_version == "v0.1":
+                    denied_host = exc.host or None
             return InspectionResult(
+                denied_host=denied_host,
                 status=SourceToolStatus.DENIED,
                 reason=str(exc)[:500],
                 failure_category="DENIED" if request.feedback_version else None,

@@ -211,6 +211,11 @@ from pib.specialization import Responsibility, SkillCatalogSnapshot, SkillRef, S
 from pib.specialization.consumption import SpecializationSession, selection_privacy_document
 from pib.tools.access_challenge import ACCESS_CHALLENGE, ACCESS_CHALLENGE_VERSION
 from pib.tools.discovery import DISCOVERY_CATALOG_VERSION, DiscoveryCapability, DiscoveryChoice
+from pib.tools.host_denials import (
+    INSPECTION_HOST_DENIALS,
+    INSPECTION_HOST_DENIALS_VERSION,
+    url_host,
+)
 from pib.tools.inspection_find import INSPECTION_FIND, INSPECTION_FIND_VERSION
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.ports import ToolProvider
@@ -2371,6 +2376,10 @@ class ResearchExecution:
         inspection_find = (
             denial_guard and optional_versions.get(INSPECTION_FIND) == INSPECTION_FIND_VERSION
         )
+        host_denials = (
+            denial_guard
+            and optional_versions.get(INSPECTION_HOST_DENIALS) == INSPECTION_HOST_DENIALS_VERSION
+        )
         if gap_original is not None:
             if (
                 optional_versions.get("research-evidence-gap-recovery")
@@ -3585,17 +3594,23 @@ class ResearchExecution:
                 context,
                 operation_ref=action_ref + ":decide",
                 inspection_denials=candidate_denials(
-                    context.candidates, denials, inspection_policy_key, rechecked_urls
+                    context.candidates,
+                    denials,
+                    inspection_policy_key,
+                    rechecked_urls,
+                    host_denials=host_denials,
                 )
                 if denial_guard
                 else None,
                 inspection_find=inspection_find,
+                inspection_host_denials=host_denials,
             )
         find = decision_find(decision) if inspection_find else None
         inspect_request: InspectRequest | None = None
         denied_match = None
         recheck = False
         url_key = request_key = ""
+        host_key: str | None = None
         if decision.action == "inspect":
             inspect_request = InspectRequest.model_validate(
                 {
@@ -3625,10 +3640,12 @@ class ResearchExecution:
             if denial_guard:
                 url_key = fingerprint(inspection_url(inspect_request.url))
                 request_key = fingerprint(inspection_parameters(inspect_request))
+                if host_denials:
+                    host_key = fingerprint(url_host(inspect_request.url))
                 matches = [
                     denial
                     for denial in denials
-                    if denial.matches(url_key, request_key, inspection_policy_key)
+                    if denial.matches(url_key, request_key, inspection_policy_key, host_key)
                 ]
                 if matches:
                     denied_match = next(
@@ -4015,6 +4032,7 @@ class ResearchExecution:
                         "scope": denied_match.scope or "EXACT_REQUEST",
                         "same_request": denied_match.request_key == request_key,
                         "finishes_investigation": finish_decline,
+                        **({"host_wide": denied_match.url_key != url_key} if host_denials else {}),
                     },
                 ),
             )
@@ -4137,6 +4155,9 @@ class ResearchExecution:
                         "challenge_version": ACCESS_CHALLENGE_VERSION
                         if optional_versions.get(ACCESS_CHALLENGE) == ACCESS_CHALLENGE_VERSION
                         else None,
+                        "host_denial_version": INSPECTION_HOST_DENIALS_VERSION
+                        if host_denials
+                        else None,
                     }
                 ).model_dump(mode="json")
             request = ToolRequest(
@@ -4191,13 +4212,16 @@ class ResearchExecution:
                             request_key=request_key,
                             policy_key=inspection_policy_key,
                             scope=result.denial_scope,
+                            host_key=fingerprint(result.denied_host)
+                            if host_denials and result.denied_host
+                            else None,
                         ),
                     )
                 elif result.status == SourceToolStatus.OK and result.observation:
                     denials = tuple(
                         denial
                         for denial in denials
-                        if not denial.matches(url_key, request_key, inspection_policy_key)
+                        if not denial.matches(url_key, request_key, inspection_policy_key, host_key)
                     )
                 state["inspection_denials"] = [denial.model_dump(mode="json") for denial in denials]
                 if recheck:
