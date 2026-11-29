@@ -27,10 +27,18 @@ from pib.agents.research.discovery import discovery_requests
 from pib.agents.research.inspection_denials import (
     DENIAL_GUARD_GUIDANCE,
     DENIAL_GUARD_SUFFIX,
+    INSPECTION_HOST_DENIALS_GUIDANCE,
+    INSPECTION_HOST_DENIALS_SUFFIX,
     UNSUITABLE_PASSAGE_GUIDANCE,
     CandidateDenial,
     DirectoryGuardedResearchDecision,
     GuardedResearchDecision,
+)
+from pib.agents.research.inspection_find import (
+    INSPECTION_FIND_GUIDANCE,
+    INSPECTION_FIND_SUFFIX,
+    DirectoryFindGuardedResearchDecision,
+    FindGuardedResearchDecision,
 )
 from pib.agents.research.models import (
     DirectoryGapResearchDecision,
@@ -719,7 +727,11 @@ class ResearchAgent:
         *,
         operation_ref: str,
         inspection_denials: tuple[CandidateDenial, ...] | None = None,
+        inspection_find: bool = False,
+        inspection_host_denials: bool = False,
     ) -> ResearchDecision:
+        if (inspection_find or inspection_host_denials) and inspection_denials is None:
+            raise ValueError("Inspection find and host denials require the denial guard")
         input = ResearchInput.model_validate_json(input.model_dump_json())
         decision_type: type[ResearchDecision] = (
             (
@@ -756,16 +768,27 @@ class ResearchAgent:
                 summary="Investigation allowance exhausted; synthesize retained evidence and gaps.",
             )
         input_json = research_input_json(input, directory=True)
-        guard_suffix = ""
+        guard_suffix = prompt_suffix = ""
         if inspection_denials is not None:
             if input.gap_requirement_refs is not None:
                 raise ValueError("Inspection denial guard requires ordinary investigation")
             decision_type = (
-                DirectoryGuardedResearchDecision
-                if input.curated_sources is not None
-                else GuardedResearchDecision
+                (
+                    DirectoryFindGuardedResearchDecision
+                    if input.curated_sources is not None
+                    else FindGuardedResearchDecision
+                )
+                if inspection_find
+                else (
+                    DirectoryGuardedResearchDecision
+                    if input.curated_sources is not None
+                    else GuardedResearchDecision
+                )
             )
-            guard_suffix = DENIAL_GUARD_SUFFIX
+            guard_suffix = DENIAL_GUARD_SUFFIX + (INSPECTION_FIND_SUFFIX if inspection_find else "")
+            prompt_suffix = guard_suffix + (
+                INSPECTION_HOST_DENIALS_SUFFIX if inspection_host_denials else ""
+            )
             body = json.loads(input_json)
             body["inspection_denials"] = [
                 denial.model_dump(mode="json") for denial in inspection_denials
@@ -789,7 +812,9 @@ class ResearchAgent:
                 + (GUIDANCE if input.advisory else "")
                 + (FOCUSED_GUIDANCE if input.focused_scope else "")
                 + gap_recovery_guidance(input)
-                + (DENIAL_GUARD_GUIDANCE + UNSUITABLE_PASSAGE_GUIDANCE if guard_suffix else ""),
+                + (DENIAL_GUARD_GUIDANCE + UNSUITABLE_PASSAGE_GUIDANCE if guard_suffix else "")
+                + (INSPECTION_FIND_GUIDANCE if inspection_find else "")
+                + (INSPECTION_HOST_DENIALS_GUIDANCE if inspection_host_denials else ""),
                 # The audit is context for a single bounded pass, never new evidence.
                 input_json=input_json,
                 prompt_version=self._decision_prompt_version
@@ -804,7 +829,7 @@ class ResearchAgent:
                 + ("-curated-directory-v0.2" if input.curated_sources is not None else "")
                 + gap_recovery_suffix(input)
                 + locator_suffix(input)
-                + guard_suffix,
+                + prompt_suffix,
                 output_schema_version=(
                     "research-decision-directory-gap-v0.3"
                     if input.curated_sources is not None

@@ -32,7 +32,17 @@ from pib.core.research import RetrievalStatus, SourceObservation
 from pib.core.types import Contract
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
+from pib.tools.access_challenge import ACCESS_CHALLENGE_REASON, looks_like_access_challenge
 from pib.tools.discovery import EXA_CAPABILITY, DiscoveryAdapter, DiscoveryCapability
+from pib.tools.host_denials import url_host
+from pib.tools.inspection_find import (
+    FIND_NOT_APPLIED_TO_PDF,
+    MAX_REPORTED_MATCHES,
+    find_missing_reason,
+    find_phrase,
+    find_reason,
+    find_window_start,
+)
 from pib.tools.models import ToolRequest, ToolResponse
 from pib.tools.research import (
     RESEARCH_TOOL_VERSION,
@@ -67,9 +77,11 @@ class SourceDenied(Exception):
 
 
 class _PreWindowDenied(SourceDenied):
-    def __init__(self, reason: str, *, recheckable: bool = False) -> None:
+    def __init__(self, reason: str, *, recheckable: bool = False, host: str | None = None) -> None:
         super().__init__(reason)
         self.recheckable = recheckable
+        # Set only when the host's whole robots policy refuses every page.
+        self.host = host
 
 
 class SourceUnavailable(Exception):
@@ -84,6 +96,10 @@ class SourceTooLarge(SourceUnavailable):
     def __init__(self, pdf: bool) -> None:
         self.pdf = pdf
         super().__init__("Source exceeds acquisition size limit")
+
+
+class AccessChallenge(SourceUnavailable):
+    """The site answered with a bot-challenge interstitial, not the document."""
 
 
 def same_host_https_upgrade(current: str, target: str) -> str:
@@ -577,9 +593,12 @@ class PublicSourceInspector:
         if status == 404:
             return
         if status != 200:
+            recheckable = status in {502, 503, 504} and "retry-after" not in headers
             raise _PreWindowDenied(
                 "Robots policy unavailable or redirected; fail closed",
-                recheckable=status in {502, 503, 504} and "retry-after" not in headers,
+                recheckable=recheckable,
+                # A transient gateway failure keeps its own bounded recheck instead.
+                host=None if recheckable else url_host(url),
             )
         parser = RobotFileParser()
         parser.parse(body.decode("utf-8", errors="replace").splitlines())
@@ -587,7 +606,9 @@ class PublicSourceInspector:
             raise _PreWindowDenied("Robots policy denies acquisition")
         # Without a persisted host scheduler, fail closed on explicit pacing policy.
         if parser.crawl_delay(USER_AGENT) or parser.request_rate(USER_AGENT):
-            raise _PreWindowDenied("Robots pacing requires an admitted host scheduler")
+            raise _PreWindowDenied(
+                "Robots pacing requires an admitted host scheduler", host=url_host(url)
+            )
 
     async def inspect(self, request: InspectRequest, operation_ref: str) -> InspectionResult:
         try:
@@ -595,9 +616,13 @@ class PublicSourceInspector:
                 return await self._inspect(request, operation_ref)
         except (SourceDenied, ValueError) as exc:
             denial_scope = None
+            denied_host = None
             if isinstance(request, ScopedInspectRequest) and isinstance(exc, _PreWindowDenied):
                 denial_scope = "ROBOTS_UNAVAILABLE" if exc.recheckable else "PRE_WINDOW"
+                if request.host_denial_version == "v0.1":
+                    denied_host = exc.host or None
             return InspectionResult(
+                denied_host=denied_host,
                 status=SourceToolStatus.DENIED,
                 reason=str(exc)[:500],
                 failure_category="DENIED" if request.feedback_version else None,
@@ -629,6 +654,12 @@ class PublicSourceInspector:
                 else "UNAVAILABLE"
                 if request.feedback_version
                 else None,
+            )
+        except AccessChallenge:
+            return InspectionResult(
+                status=SourceToolStatus.UNAVAILABLE,
+                reason=ACCESS_CHALLENGE_REASON,
+                failure_category="UNAVAILABLE" if request.feedback_version else None,
             )
         except (httpx.TransportError, OSError, TimeoutError):
             return InspectionResult(
@@ -733,6 +764,14 @@ class PublicSourceInspector:
                     raise SourceDenied("Source lineage grant revoked during acquisition")
         else:
             raise UnsupportedSourceFormat("Unsupported source type; no passage admitted")
+        # The whole extracted page, not only the window, decides: an interstitial is short.
+        if (
+            isinstance(request, ScopedInspectRequest)
+            and request.challenge_version == "v0.1"
+            and pdf is None
+            and looks_like_access_challenge(text, title)
+        ):
+            raise AccessChallenge("Automated-access challenge page")
         offset = request.offset
         if request.section and pdf is None:
             match = next((pos for name, pos in sections if name == request.section), None)
@@ -794,6 +833,34 @@ class PublicSourceInspector:
                         )
                 return failed
             offset += match
+        found_reason = None
+        if isinstance(request, ScopedInspectRequest) and request.find_version == "v0.1":
+            assert request.find is not None
+            # Echo the agent's phrase only when it is safe to retain in timelines.
+            shown = (
+                None
+                if contains_obvious_secret_or_payment_data(request.find)
+                or contains_research_secret_or_payment_data(request.find)
+                else request.find
+            )
+            if pdf is not None:
+                found_reason = FIND_NOT_APPLIED_TO_PDF
+            else:
+                matches = find_phrase(text, request.find, offset, MAX_REPORTED_MATCHES + 1)
+                if not matches:
+                    return InspectionResult(
+                        extraction_version=extraction_version,
+                        status=SourceToolStatus.UNAVAILABLE,
+                        reason=find_missing_reason(shown, offset, len(text)),
+                        # A locator the agent chose was absent, like a missing section.
+                        failure_category="SECTION_UNAVAILABLE",
+                    )
+                window_start = find_window_start(offset, matches[0])
+                window_end = window_start + request.max_characters
+                found_reason = find_reason(
+                    shown, matches[0], tuple(p for p in matches[1:] if p >= window_end)
+                )
+                offset = window_start
         excerpt = (
             pdf_excerpt
             if pdf_excerpt is not None
@@ -857,7 +924,7 @@ class PublicSourceInspector:
             pdf=pdf,
             extraction_version=extraction_version,
             status=SourceToolStatus.OK,
-            reason="Authorized original-source passage inspected",
+            reason=found_reason or "Authorized original-source passage inspected",
             display_excerpt=all(self.display_allowed(item) for item in lineage_urls),
             observation=observation,
             original_url=original,

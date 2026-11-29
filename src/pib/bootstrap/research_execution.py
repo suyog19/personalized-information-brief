@@ -3,7 +3,7 @@
 import json
 import os
 import re
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from contextlib import AbstractContextManager, nullcontext
 from typing import Any, Literal, Protocol, cast
 
@@ -43,6 +43,13 @@ from pib.agents.research.inspection_feedback import (
     inspection_parameters,
     inspection_url,
     project_history,
+)
+from pib.agents.research.inspection_find import decision_find
+from pib.agents.research.inspection_retry import (
+    INSPECTION_RETRY,
+    INSPECTION_RETRY_VERSION,
+    record_inspection_outcome,
+    retry_credit,
 )
 from pib.agents.research.models import (
     DirectoryResearchDecision,
@@ -204,9 +211,22 @@ from pib.source_directory import (
 )
 from pib.specialization import Responsibility, SkillCatalogSnapshot, SkillRef, SpecializationCatalog
 from pib.specialization.consumption import SpecializationSession, selection_privacy_document
+from pib.tools.access_challenge import ACCESS_CHALLENGE, ACCESS_CHALLENGE_VERSION
 from pib.tools.discovery import DISCOVERY_CATALOG_VERSION, DiscoveryCapability, DiscoveryChoice
+from pib.tools.host_denials import (
+    INSPECTION_HOST_DENIALS,
+    INSPECTION_HOST_DENIALS_VERSION,
+    url_host,
+)
+from pib.tools.inspection_find import INSPECTION_FIND, INSPECTION_FIND_VERSION
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.ports import ToolProvider
+from pib.tools.query_refusal import (
+    QUERY_REFUSAL,
+    QUERY_REFUSAL_CODE,
+    QUERY_REFUSAL_VERSION,
+    QUERY_REFUSED_SUMMARY,
+)
 from pib.tools.research import (
     InspectionResult,
     InspectRequest,
@@ -247,6 +267,19 @@ def model_inspection_windows(
     return tuple(result)
 
 
+def private_discovery_arguments(requests: Sequence[ToolRequest], principal: Principal) -> bool:
+    """Discovery arguments that must never reach a provider."""
+    for request in requests:
+        public_arguments = json.dumps(request.arguments, sort_keys=True)
+        if contains_research_secret_or_payment_data(request.arguments) or any(
+            identity in public_arguments
+            for identity in (principal.user_id, principal.tenant_id)
+            if identity
+        ):
+            return True
+    return False
+
+
 def inspection_feedback(
     request: InspectRequest,
     result: InspectionResult,
@@ -274,7 +307,10 @@ def inspection_feedback(
         try:
             admitted_url(str(request.url))
             if not contains_research_secret_or_payment_data(parameters):
-                safe_request = InspectRequest.model_validate(parameters)
+                # Tool-only arguments (such as find) never enter the agent's locked schema.
+                safe_request = InspectRequest.model_validate(
+                    {k: v for k, v in parameters.items() if k in InspectRequest.model_fields}
+                )
         except (SourceDenied, ValueError):
             pass
     return identity, InspectionAttempt(
@@ -1436,14 +1472,8 @@ class ResearchExecution:
             decision.discovery_choices if decision.action == "search_parallel" else (decision,)
         )
         principal, run_ref = record.principal, context.run_ref
-        for request in requests:
-            public_arguments = json.dumps(request.arguments, sort_keys=True)
-            if contains_research_secret_or_payment_data(request.arguments) or any(
-                identity in public_arguments
-                for identity in (principal.user_id, principal.tenant_id)
-                if identity
-            ):
-                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PRIVATE_IDENTIFIER_QUERY")
+        if private_discovery_arguments(requests, principal):
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, QUERY_REFUSAL_CODE)
         await context_check()
         outcomes: dict[str, ToolResponse | BaseException] = {}
         active = []
@@ -1717,6 +1747,12 @@ class ResearchExecution:
             raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_TOOL_ALLOCATION_MISMATCH")
         # Focused children have their own smaller limits and no acquisition route.
         allocation = pinned_allocation if launch.focused_scope is None else None
+        # Failed page reads draw on the recovery quota only where recovery cannot
+        # use it; component_versions admits the pin only with that pairing.
+        inspection_retry = (
+            allocation is not None
+            and optional_versions.get(INSPECTION_RETRY) == INSPECTION_RETRY_VERSION
+        )
         remedy_enabled = optional_versions.get("research-review-remedy") == "v0.1"
         acquisition_enabled = optional_versions.get("research-review-acquisition") == "v0.1"
         qualified_gap_enabled = optional_versions.get("research-evidence-gap-recovery") == "v0.3"
@@ -2364,10 +2400,20 @@ class ResearchExecution:
                 record.limits.max_model_calls - record.snapshot.usage.model_calls - finishing_calls,
             ),
         )
+        initial_retry_credit = (
+            retry_credit(working, allocation.recovery_tool_calls)
+            if inspection_retry and allocation is not None
+            else 0
+        )
         if allocation is not None and not working.get("gap_recovery_used"):
             remaining = min(
                 remaining,
-                max(0, allocation.initial_tool_calls - record.snapshot.usage.tool_calls),
+                max(
+                    0,
+                    allocation.initial_tool_calls
+                    + initial_retry_credit
+                    - record.snapshot.usage.tool_calls,
+                ),
             )
         if correction_feedback is not None:
             remaining = 0  # Retained evidence only; independently enforced below before dispatch.
@@ -2386,6 +2432,14 @@ class ResearchExecution:
             and gap_original is None
             and correction_feedback is None
             and not working.get("gap_recovery_declined")
+        )
+        # Find travels only on denial-guarded (scoped) tool arguments.
+        inspection_find = (
+            denial_guard and optional_versions.get(INSPECTION_FIND) == INSPECTION_FIND_VERSION
+        )
+        host_denials = (
+            denial_guard
+            and optional_versions.get(INSPECTION_HOST_DENIALS) == INSPECTION_HOST_DENIALS_VERSION
         )
         if gap_original is not None:
             if (
@@ -2407,7 +2461,8 @@ class ResearchExecution:
                     max(
                         0,
                         allocation.recovery_tool_calls
-                        - int(working.get("gap_recovery_actions", 0)),
+                        - int(working.get("gap_recovery_actions", 0))
+                        - initial_retry_credit,  # Already spent by failed reads.
                     ),
                 )
             if review_acquisition:
@@ -3321,13 +3376,24 @@ class ResearchExecution:
                         record.limits,
                         record.snapshot.versions.model_dump(mode="json"),
                     ),
-                    plan_fingerprint=fingerprint([allocation.model_dump(mode="json"), "initial"]),
+                    plan_fingerprint=fingerprint(
+                        [
+                            allocation.model_dump(mode="json"),
+                            "initial",
+                            *(
+                                [INSPECTION_RETRY, INSPECTION_RETRY_VERSION, initial_retry_credit]
+                                if inspection_retry
+                                else []
+                            ),
+                        ]
+                    ),
                     funding_fingerprint=fingerprint(launch.program.model_dump(mode="json")),
                     operation_ref=operation.operation_ref,
                     tail_tokens=0,
                     tail_cost_usd=0,
                     tail_model_calls=0,
-                    tail_tool_calls=allocation.recovery_tool_calls,
+                    # Failed reads already spent part of the recovery quota.
+                    tail_tool_calls=allocation.recovery_tool_calls - initial_retry_credit,
                 )
                 current = await getter(principal, record.snapshot.agent_run_id)
                 check_sequence_capacity(current, plan, 0, 0, model_calls=0, tool_calls=1)
@@ -3595,15 +3661,23 @@ class ResearchExecution:
                 context,
                 operation_ref=action_ref + ":decide",
                 inspection_denials=candidate_denials(
-                    context.candidates, denials, inspection_policy_key, rechecked_urls
+                    context.candidates,
+                    denials,
+                    inspection_policy_key,
+                    rechecked_urls,
+                    host_denials=host_denials,
                 )
                 if denial_guard
                 else None,
+                inspection_find=inspection_find,
+                inspection_host_denials=host_denials,
             )
+        find = decision_find(decision) if inspection_find else None
         inspect_request: InspectRequest | None = None
         denied_match = None
         recheck = False
         url_key = request_key = ""
+        host_key: str | None = None
         if decision.action == "inspect":
             inspect_request = InspectRequest.model_validate(
                 {
@@ -3620,13 +3694,25 @@ class ResearchExecution:
                     "feedback_version": context.inspection_feedback_version,
                 }
             )
+            if find is not None:
+                # The phrase is part of request identity for denials and feedback.
+                inspect_request = ScopedInspectRequest.model_validate(
+                    {
+                        **inspect_request.model_dump(mode="json"),
+                        "denial_scope_version": DENIAL_GUARD_VERSION,
+                        "find_version": INSPECTION_FIND_VERSION,
+                        "find": find,
+                    }
+                )
             if denial_guard:
                 url_key = fingerprint(inspection_url(inspect_request.url))
                 request_key = fingerprint(inspection_parameters(inspect_request))
+                if host_denials:
+                    host_key = fingerprint(url_host(inspect_request.url))
                 matches = [
                     denial
                     for denial in denials
-                    if denial.matches(url_key, request_key, inspection_policy_key)
+                    if denial.matches(url_key, request_key, inspection_policy_key, host_key)
                 ]
                 if matches:
                     denied_match = next(
@@ -3640,6 +3726,16 @@ class ResearchExecution:
                         and url_key not in rechecked_urls
                     )
         declined_inspection = denied_match is not None and not recheck
+        query_refusal = optional_versions.get(QUERY_REFUSAL) == QUERY_REFUSAL_VERSION
+        # Decided before any retention, so refused text never enters action keys.
+        refused_query = (
+            query_refusal
+            and decision.action in {"search", "search_parallel"}
+            and private_discovery_arguments(
+                discovery_requests(decision, context.discovery_capabilities, action_ref),
+                record.principal,
+            )
+        )
         action_keys = (
             [
                 "search:" + " ".join(choice.query.casefold().split())
@@ -3648,10 +3744,15 @@ class ResearchExecution:
             if decision.action == "search_parallel"
             else ["search:" + " ".join((decision.query or "").casefold().split())]
             if decision.action == "search"
-            else [f"inspect:{decision.url}:{decision.offset}:{decision.section}"]
+            else [
+                f"inspect:{decision.url}:{decision.offset}:{decision.section}"
+                + (f":find:{' '.join(find.casefold().split())}" if find is not None else "")
+            ]
             if decision.action == "inspect" and not declined_inspection
             else []
         )
+        if refused_query:
+            action_keys = []
         if gap_original is not None and optional_versions.get("research-evidence-gap-recovery") in {
             "v0.2",
             "v0.3",
@@ -3844,6 +3945,8 @@ class ResearchExecution:
         state["iteration"] = int(state["iteration"]) + 1
         if denial_guard:
             state.pop("inspection_previous_decline", None)
+        if query_refusal:
+            state.pop("search_previous_refusal", None)
         next_history = list(history)
         if isinstance(decision, DirectoryResearchDecision):
             state["curated_source_selection"] = list(decision.curated_source_ids)
@@ -3972,6 +4075,43 @@ class ResearchExecution:
                 ),
             )
             return StepResult(working_state=state)
+        if refused_query:
+            # Nothing is sent. The refused text never enters history or events.
+            finish_refusal = remaining <= 1 or working.get("search_previous_refusal") is True
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":query-refusal",
+                    actor="runtime",
+                    kind="research.search.declined",
+                    summary="Search declined before dispatch; the query was not sent.",
+                    occurred_at=utc_now(),
+                    data={
+                        "version": QUERY_REFUSAL_VERSION,
+                        "code": QUERY_REFUSAL_CODE,
+                        "finishes_investigation": finish_refusal,
+                    },
+                ),
+            )
+            next_history.append(
+                ResearchHistoryItem(
+                    action_ref=action_ref + ":query-refusal",
+                    action="search",
+                    summary=QUERY_REFUSED_SUMMARY,
+                    specializations=context.selected_specializations,
+                )
+            )
+            if not finish_refusal:
+                state["search_previous_refusal"] = True
+                state["history"] = [item.model_dump(mode="json") for item in next_history[-40:]]
+                return StepResult(working_state=state)
+            decision = ResearchDecision(
+                action="finish",
+                skill="synthesis",
+                summary="Investigation closed after a declined search; disclose remaining gaps.",
+                specializations=context.selected_specializations,
+            )
         if decision.action in {"search", "search_parallel"}:
             return await self._discover(
                 record,
@@ -4010,6 +4150,7 @@ class ResearchExecution:
                         "scope": denied_match.scope or "EXACT_REQUEST",
                         "same_request": denied_match.request_key == request_key,
                         "finishes_investigation": finish_decline,
+                        **({"host_wide": denied_match.url_key != url_key} if host_denials else {}),
                     },
                 ),
             )
@@ -4125,7 +4266,17 @@ class ResearchExecution:
             arguments = inspect_request.model_dump(mode="json")
             if denial_guard:
                 arguments = ScopedInspectRequest.model_validate(
-                    {**arguments, "denial_scope_version": DENIAL_GUARD_VERSION}
+                    {
+                        **arguments,
+                        "denial_scope_version": DENIAL_GUARD_VERSION,
+                        # Tool-only argument; the agent's input schema is unchanged.
+                        "challenge_version": ACCESS_CHALLENGE_VERSION
+                        if optional_versions.get(ACCESS_CHALLENGE) == ACCESS_CHALLENGE_VERSION
+                        else None,
+                        "host_denial_version": INSPECTION_HOST_DENIALS_VERSION
+                        if host_denials
+                        else None,
+                    }
                 ).model_dump(mode="json")
             request = ToolRequest(
                 operation_ref=tool_operation_ref(action_ref, name),
@@ -4179,13 +4330,16 @@ class ResearchExecution:
                             request_key=request_key,
                             policy_key=inspection_policy_key,
                             scope=result.denial_scope,
+                            host_key=fingerprint(result.denied_host)
+                            if host_denials and result.denied_host
+                            else None,
                         ),
                     )
                 elif result.status == SourceToolStatus.OK and result.observation:
                     denials = tuple(
                         denial
                         for denial in denials
-                        if not denial.matches(url_key, request_key, inspection_policy_key)
+                        if not denial.matches(url_key, request_key, inspection_policy_key, host_key)
                     )
                 state["inspection_denials"] = [denial.model_dump(mode="json") for denial in denials]
                 if recheck:
@@ -4299,6 +4453,9 @@ class ResearchExecution:
                 ]
             data["status"] = result.status
             data["reason"] = result.reason
+            if inspection_retry:
+                # Only a dispatched read reaches here; curated blocks return earlier.
+                record_inspection_outcome(state, result.status, result.failure_category)
             if denial_guard and result.denial_scope is not None:
                 data["denial_scope"] = result.denial_scope
             if curated is not None:
