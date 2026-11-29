@@ -21,6 +21,7 @@ from pib.core.world import WORLD_CONTEXT_VERSION, WORLD_RETRIEVAL_VERSION
 from pib.runtime.models import StartRequest
 from pib.runtime.policy import fail
 from pib.tools.access_challenge import ACCESS_CHALLENGE, ACCESS_CHALLENGE_VERSION
+from pib.tools.inspection_find import INSPECTION_FIND, INSPECTION_FIND_VERSION
 
 FEEDBACK_VERSIONS: tuple[Literal["v0.1", "v0.2"], ...] = ("v0.1", "v0.2")
 
@@ -132,6 +133,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             DENIAL_GUARD,
             INSPECTION_RETRY,
             ACCESS_CHALLENGE,
+            INSPECTION_FIND,
         }
         & result.keys()
     ):
@@ -179,6 +181,16 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         )
         inspection_retry = isinstance(pinned_versions, dict) and INSPECTION_RETRY in pinned_versions
         access_challenge = isinstance(pinned_versions, dict) and ACCESS_CHALLENGE in pinned_versions
+        inspection_find = isinstance(pinned_versions, dict) and INSPECTION_FIND in pinned_versions
+        if inspection_find and (
+            not isinstance(pinned_versions, dict)
+            or pinned_versions[INSPECTION_FIND] != INSPECTION_FIND_VERSION
+            # Find travels only with denial-guarded (scoped) tool arguments and decisions.
+            or pinned_versions.get(DENIAL_GUARD) != DENIAL_GUARD_VERSION
+        ):
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+            )
         if access_challenge and (
             not isinstance(pinned_versions, dict)
             or pinned_versions[ACCESS_CHALLENGE] != ACCESS_CHALLENGE_VERSION
@@ -323,6 +335,8 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 candidate_versions.pop(INSPECTION_RETRY)
             if access_challenge:
                 candidate_versions.pop(ACCESS_CHALLENGE)
+            if inspection_find:
+                candidate_versions.pop(INSPECTION_FIND)
             if qualified_gap:
                 candidate_versions["research-evidence-gap-recovery"] = "v0.2"
             candidate_versions.pop("snapshot-locator-metadata", None)
@@ -407,6 +421,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                     "research-locator-judgment",
                     INSPECTION_RETRY,
                     ACCESS_CHALLENGE,
+                    INSPECTION_FIND,
                 }
                 else admitted.enable_brief_composition
                 if key in {"brief-source-rights-correction", "brief-reader-composition"}

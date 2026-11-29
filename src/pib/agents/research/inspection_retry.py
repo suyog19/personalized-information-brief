@@ -37,7 +37,13 @@ def retry_credit(state: Mapping[str, Any], recovery_tool_calls: int) -> int:
     return min(failed, recovery_tool_calls)
 
 
-def record_inspection_outcome(state: dict[str, Any], status: SourceToolStatus) -> None:
-    """Count one dispatched page read that ended without usable content."""
-    if status in RETRYABLE_STATUSES:
+# A section or find phrase the agent chose was absent: the source answered, so no credit.
+AGENT_LOCATOR_MISSES = frozenset({"SECTION_UNAVAILABLE"})
+
+
+def record_inspection_outcome(
+    state: dict[str, Any], status: SourceToolStatus, failure_category: str | None = None
+) -> None:
+    """Count one dispatched page read that the source failed to serve."""
+    if status in RETRYABLE_STATUSES and failure_category not in AGENT_LOCATOR_MISSES:
         state[FAILED_INSPECTIONS] = int(state.get(FAILED_INSPECTIONS, 0)) + 1

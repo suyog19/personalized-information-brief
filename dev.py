@@ -365,7 +365,11 @@ def environment(state: dict, *, require_iam: bool = False) -> dict[str, str]:
         if os.environ.get(evaluation_excerpts) == "1":
             env[evaluation_excerpts] = "1"
     # Opt-in research behaviour for the Academic Demo only; the runtime refuses it elsewhere.
-    for opt_in in ("PIB_RESEARCH_INSPECTION_RETRY_ALLOWANCE", "PIB_RESEARCH_ACCESS_CHALLENGE"):
+    for opt_in in (
+        "PIB_RESEARCH_INSPECTION_RETRY_ALLOWANCE",
+        "PIB_RESEARCH_ACCESS_CHALLENGE",
+        "PIB_RESEARCH_INSPECTION_FIND",
+    ):
         if state.get("demo") and os.environ.get(opt_in) == "1":
             env[opt_in] = "1"
     if state["iam"] == "platform":

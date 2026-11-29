@@ -25,6 +25,7 @@ With `research-inspection-retry-allowance` v0.1 pinned on a run, a page read tha
 - **Runtime reserve.** The reserve held during the ordinary phase (`RemainingSequence.tail_tool_calls`) shrinks by the same credit. The Runtime's own atomic claim still enforces the limit of 6.
 - **What counts as a failed read.** Only reads that were actually dispatched and returned `DENIED` or `UNAVAILABLE` are counted, in `working_state.failed_inspection_calls`. The following still count as ordinary calls:
   - `INVALID` requests;
+  - locator misses (`SECTION_UNAVAILABLE`): a requested section, or an [inspection find](inspection-find.md) phrase, that is absent from a page the site did serve;
   - curated-source blocks, which make no call;
   - claimed-but-undispatched operations.
 - **Unchanged:**

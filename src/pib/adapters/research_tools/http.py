@@ -34,6 +34,14 @@ from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 from pib.tools.access_challenge import ACCESS_CHALLENGE_REASON, looks_like_access_challenge
 from pib.tools.discovery import EXA_CAPABILITY, DiscoveryAdapter, DiscoveryCapability
+from pib.tools.inspection_find import (
+    FIND_NOT_APPLIED_TO_PDF,
+    MAX_REPORTED_MATCHES,
+    find_missing_reason,
+    find_phrase,
+    find_reason,
+    find_window_start,
+)
 from pib.tools.models import ToolRequest, ToolResponse
 from pib.tools.research import (
     RESEARCH_TOOL_VERSION,
@@ -790,6 +798,34 @@ class PublicSourceInspector:
                         )
                 return failed
             offset += match
+        found_reason = None
+        if isinstance(request, ScopedInspectRequest) and request.find_version == "v0.1":
+            assert request.find is not None
+            # Echo the agent's phrase only when it is safe to retain in timelines.
+            shown = (
+                None
+                if contains_obvious_secret_or_payment_data(request.find)
+                or contains_research_secret_or_payment_data(request.find)
+                else request.find
+            )
+            if pdf is not None:
+                found_reason = FIND_NOT_APPLIED_TO_PDF
+            else:
+                matches = find_phrase(text, request.find, offset, MAX_REPORTED_MATCHES + 1)
+                if not matches:
+                    return InspectionResult(
+                        extraction_version=extraction_version,
+                        status=SourceToolStatus.UNAVAILABLE,
+                        reason=find_missing_reason(shown, offset, len(text)),
+                        # A locator the agent chose was absent, like a missing section.
+                        failure_category="SECTION_UNAVAILABLE",
+                    )
+                window_start = find_window_start(offset, matches[0])
+                window_end = window_start + request.max_characters
+                found_reason = find_reason(
+                    shown, matches[0], tuple(p for p in matches[1:] if p >= window_end)
+                )
+                offset = window_start
         excerpt = (
             pdf_excerpt
             if pdf_excerpt is not None
@@ -853,7 +889,7 @@ class PublicSourceInspector:
             pdf=pdf,
             extraction_version=extraction_version,
             status=SourceToolStatus.OK,
-            reason="Authorized original-source passage inspected",
+            reason=found_reason or "Authorized original-source passage inspected",
             display_excerpt=all(self.display_allowed(item) for item in lineage_urls),
             observation=observation,
             original_url=original,

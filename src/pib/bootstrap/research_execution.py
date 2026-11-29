@@ -42,6 +42,7 @@ from pib.agents.research.inspection_feedback import (
     inspection_url,
     project_history,
 )
+from pib.agents.research.inspection_find import decision_find
 from pib.agents.research.inspection_retry import (
     INSPECTION_RETRY,
     INSPECTION_RETRY_VERSION,
@@ -210,6 +211,7 @@ from pib.specialization import Responsibility, SkillCatalogSnapshot, SkillRef, S
 from pib.specialization.consumption import SpecializationSession, selection_privacy_document
 from pib.tools.access_challenge import ACCESS_CHALLENGE, ACCESS_CHALLENGE_VERSION
 from pib.tools.discovery import DISCOVERY_CATALOG_VERSION, DiscoveryCapability, DiscoveryChoice
+from pib.tools.inspection_find import INSPECTION_FIND, INSPECTION_FIND_VERSION
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.ports import ToolProvider
 from pib.tools.research import (
@@ -279,7 +281,10 @@ def inspection_feedback(
         try:
             admitted_url(str(request.url))
             if not contains_research_secret_or_payment_data(parameters):
-                safe_request = InspectRequest.model_validate(parameters)
+                # Tool-only arguments (such as find) never enter the agent's locked schema.
+                safe_request = InspectRequest.model_validate(
+                    {k: v for k, v in parameters.items() if k in InspectRequest.model_fields}
+                )
         except (SourceDenied, ValueError):
             pass
     return identity, InspectionAttempt(
@@ -2362,6 +2367,10 @@ class ResearchExecution:
             and correction_feedback is None
             and not working.get("gap_recovery_declined")
         )
+        # Find travels only on denial-guarded (scoped) tool arguments.
+        inspection_find = (
+            denial_guard and optional_versions.get(INSPECTION_FIND) == INSPECTION_FIND_VERSION
+        )
         if gap_original is not None:
             if (
                 optional_versions.get("research-evidence-gap-recovery")
@@ -3580,7 +3589,9 @@ class ResearchExecution:
                 )
                 if denial_guard
                 else None,
+                inspection_find=inspection_find,
             )
+        find = decision_find(decision) if inspection_find else None
         inspect_request: InspectRequest | None = None
         denied_match = None
         recheck = False
@@ -3601,6 +3612,16 @@ class ResearchExecution:
                     "feedback_version": context.inspection_feedback_version,
                 }
             )
+            if find is not None:
+                # The phrase is part of request identity for denials and feedback.
+                inspect_request = ScopedInspectRequest.model_validate(
+                    {
+                        **inspect_request.model_dump(mode="json"),
+                        "denial_scope_version": DENIAL_GUARD_VERSION,
+                        "find_version": INSPECTION_FIND_VERSION,
+                        "find": find,
+                    }
+                )
             if denial_guard:
                 url_key = fingerprint(inspection_url(inspect_request.url))
                 request_key = fingerprint(inspection_parameters(inspect_request))
@@ -3629,7 +3650,10 @@ class ResearchExecution:
             if decision.action == "search_parallel"
             else ["search:" + " ".join((decision.query or "").casefold().split())]
             if decision.action == "search"
-            else [f"inspect:{decision.url}:{decision.offset}:{decision.section}"]
+            else [
+                f"inspect:{decision.url}:{decision.offset}:{decision.section}"
+                + (f":find:{' '.join(find.casefold().split())}" if find is not None else "")
+            ]
             if decision.action == "inspect" and not declined_inspection
             else []
         )
@@ -4289,7 +4313,7 @@ class ResearchExecution:
             data["reason"] = result.reason
             if inspection_retry:
                 # Only a dispatched read reaches here; curated blocks return earlier.
-                record_inspection_outcome(state, result.status)
+                record_inspection_outcome(state, result.status, result.failure_category)
             if denial_guard and result.denial_scope is not None:
                 data["denial_scope"] = result.denial_scope
             if curated is not None:

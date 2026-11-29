@@ -132,6 +132,23 @@ class ScopedInspectRequest(InspectRequest):
     challenge_version: Literal["v0.1"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    # research-inspection-find; both omitted when absent so existing receipts are unchanged.
+    find_version: Literal["v0.1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    find: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=80,
+        pattern=r"\S",
+        exclude_if=lambda value: value is None,
+    )
+
+    @model_validator(mode="after")
+    def versioned_find(self) -> "ScopedInspectRequest":
+        if (self.find is None) != (self.find_version is None):
+            raise ValueError("find requires its version, and the version requires a phrase")
+        return self
 
 
 class OriginalNavigationLocator(Contract):
