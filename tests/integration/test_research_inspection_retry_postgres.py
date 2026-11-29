@@ -4,6 +4,8 @@ import asyncio
 import faulthandler
 import json
 import os
+import sys
+import time
 from uuid import uuid4
 
 import pytest
@@ -53,7 +55,11 @@ class AllowanceHonouringModel(ResearchModel):
 
 
 @pytest.mark.parametrize("retry", [False, True])
-def test_refused_read_no_longer_ends_the_ordinary_investigation(retry):
+def test_refused_read_no_longer_ends_the_ordinary_investigation(retry, capfd):
+    def mark(step):
+        # Uncaptured, so a stalled CI shard still shows how far this test got.
+        print(f"[retry-itest {retry}] {time.strftime('%H:%M:%S')} {step}", flush=True)
+
     async def exercise():
         owner = Principal(user_id="runtime-test:" + uuid4().hex)
         stored = (await setup(principal=owner))[4]
@@ -101,14 +107,19 @@ def test_refused_read_no_longer_ends_the_ordinary_investigation(retry):
             ),
             {},
         )
+        mark("start")
         view = await research.start(owner, stored.id, stored.edit_token)
+        mark("started")
         launch = await research.sessions.launch(owner, view["run_id"])
         service = app.runtime.execution_services[research.versions.agent_definition]
         for _ in range(16):
             current = await service.repository.get(owner, launch.start.agent_run_id)
+            iteration = current.working_state.get("iteration")
+            mark(f"status={current.snapshot.status} iteration={iteration}")
             if current.snapshot.status in {"FAILED", "COMPLETED"}:
                 break
             await service.advance(launch.start.agent_run_id)
+        mark("advanced")
         final = await service.repository.get(owner, launch.start.agent_run_id)
         events = await research.sessions.events(owner, launch.admission.run_ref)
         allowances = [
@@ -158,8 +169,10 @@ def test_refused_read_no_longer_ends_the_ordinary_investigation(retry):
 
     # Bounded so a stuck run fails with a traceback instead of hanging the CI shard;
     # a blocking (non-awaiting) stall still dumps every thread's stack.
-    faulthandler.dump_traceback_later(330, exit=False)
-    try:
-        run(asyncio.wait_for(exercise(), timeout=300))
-    finally:
-        faulthandler.cancel_dump_traceback_later()
+    with capfd.disabled():
+        faulthandler.dump_traceback_later(330, exit=False, file=sys.stderr)
+        try:
+            run(asyncio.wait_for(exercise(), timeout=300))
+        finally:
+            faulthandler.cancel_dump_traceback_later()
+            mark("done")
