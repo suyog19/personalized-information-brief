@@ -3517,12 +3517,13 @@ class ResearchExecution:
                 ),
             )
             return StepResult(working_state=working, result_ref="fulfilment-result:" + run_ref)
+        compact_prompts: dict[str, Any] = (
+            {"decision_prompt_version": COMPACT_PROMPT_VERSION}
+            if optional_versions.get(COMPACT_CAPABILITY) == "v0.1"
+            else {}
+        )
         agent = ResearchAgent(
-            **(
-                {"decision_prompt_version": COMPACT_PROMPT_VERSION}
-                if optional_versions.get(COMPACT_CAPABILITY) == "v0.1"
-                else {}
-            ),
+            **compact_prompts,
             quotation_delivery=optional_versions.get("brief-selected-writing") == "v0.2",
             evidence_isolation=optional_versions.get("research-evidence-isolation") == "v0.1",
             quote_source_span=optional_versions.get("research-quote-source-span") == "v0.1",

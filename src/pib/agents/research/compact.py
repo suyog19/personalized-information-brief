@@ -146,22 +146,20 @@ def _narrow_options(fields: frozenset[str]) -> type[BaseModel] | None:
 @lru_cache(maxsize=64)
 def _narrow_choice(fields: frozenset[str]) -> type[BaseModel]:
     options = _narrow_options(fields)
-    return create_model(
-        "DiscoveryChoice",
-        __base__=DiscoveryChoice,
-        provider_options=((options | None) if options else None, None),  # type: ignore[operator]
-    )
+    overrides: dict[str, Any] = {
+        "provider_options": ((options | None) if options else None, None),
+    }
+    return create_model("DiscoveryChoice", __base__=DiscoveryChoice, **overrides)
 
 
 @lru_cache(maxsize=64)
 def _narrow(base: type[ResearchDecision], fields: frozenset[str], world: bool) -> type[BaseModel]:
     options = _narrow_options(fields)
+    choice: Any = _narrow_choice(fields)
+    variadic: Any = tuple
     overrides: dict[str, Any] = {
-        "provider_options": ((options | None) if options else None, None),  # type: ignore[operator]
-        "discovery_choices": (
-            tuple[_narrow_choice(fields), ...],  # type: ignore[valid-type]
-            Field(default=(), max_length=3),
-        ),
+        "provider_options": ((options | None) if options else None, None),
+        "discovery_choices": (variadic[choice, ...], Field(default=(), max_length=3)),
     }
     if not world:
         overrides["knowledge_query"] = (None, None)
