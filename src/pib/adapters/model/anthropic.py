@@ -24,6 +24,7 @@ from pib.model.execution import execution_failure
 from pib.model.execution_trace import trace
 from pib.model.models import ModelRequest, ModelResponse, ModelUsage
 from pib.model.schema import structured_schema
+from pib.model.structured_normalize import normalize_structured_output
 
 # Standard global first-party USD/token; cache writes are never requested.
 # Source and update/retirement policy: docs/implementation/issue-129-llm-routing.md.
@@ -222,6 +223,7 @@ class AnthropicModelAdapter:
             decoded = projection.decode(wire_value)
             if contains_credential(decoded, self._credential.get_secret_value()):
                 raise failure(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "provider_credential_echo")
+            decoded = normalize_structured_output(decoded, output_type)
             value = output_type.model_validate_json(json.dumps(decoded), strict=True)
             output = json.loads(value.model_dump_json())
             if not isinstance(output, dict):

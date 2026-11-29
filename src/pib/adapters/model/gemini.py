@@ -20,14 +20,9 @@ from pib.model.execution import execution_failure
 from pib.model.execution_trace import trace
 from pib.model.models import ModelRequest, ModelResponse, ModelUsage
 from pib.model.schema import structured_schema
+from pib.model.structured_normalize import loads_structured_json, normalize_structured_output
 
 GEMINI_PRICES = STANDARD_TOKEN_PRICES["gemini"]
-
-
-def _null_only_provider_options(container: dict[str, Any]) -> None:
-    options = container.get("provider_options")
-    if isinstance(options, dict) and all(value is None for value in options.values()):
-        container["provider_options"] = None
 
 
 class GeminiModelAdapter:
@@ -245,76 +240,10 @@ class GeminiModelAdapter:
                 lines = raw_text.splitlines()
                 if len(lines) >= 3 and lines[-1].strip() == "```":
                     raw_text = "\n".join(lines[1:-1]).strip()
-            decoded = json.loads(raw_text)
+            decoded = loads_structured_json(raw_text)
             if contains_credential(decoded, self._credential.get_secret_value()):
                 raise failure(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "provider_credential_echo")
-            if isinstance(decoded, dict):
-                for key, field_info in output_type.model_fields.items():
-                    if decoded.get(key) is None and field_info.default is not None:
-                        decoded[key] = field_info.default
-                # Gemini writes "no provider options" as an object of all-null providers;
-                # the contract's absence is null, so normalize before validation.
-                _null_only_provider_options(decoded)
-                choices_in = decoded.get("discovery_choices")
-                if isinstance(choices_in, list):
-                    for choice in choices_in:
-                        if isinstance(choice, dict):
-                            _null_only_provider_options(choice)
-                action = decoded.get("action")
-                if action == "search_parallel":
-                    for key in (
-                        "query",
-                        "url",
-                        "section",
-                        "knowledge_query",
-                        "discovery_capability_ref",
-                        "registry_options",
-                        "provider_options",
-                        "revalidation_reason",
-                        "recheck_denial",
-                    ):
-                        if key in decoded:
-                            decoded[key] = None
-                    decoded["offset"] = 0
-                    choices = decoded.get("discovery_choices")
-                    if isinstance(choices, list):
-                        for choice in choices:
-                            if isinstance(choice, dict):
-                                if choice.get("discovery_capability_ref") != "test.registry.v0.1":
-                                    choice["registry_options"] = None
-                elif action in {"inspect", "retrieve_knowledge", "finish"}:
-                    for key in (
-                        "discovery_capability_ref",
-                        "registry_options",
-                        "provider_options",
-                        "revalidation_reason",
-                    ):
-                        if key in decoded:
-                            decoded[key] = None
-                    if "discovery_choices" in decoded:
-                        decoded["discovery_choices"] = []
-                if action == "search":
-                    decoded["url"] = None
-                    decoded["offset"] = 0
-                    decoded["section"] = None
-                    decoded["knowledge_query"] = None
-                    if decoded.get("discovery_capability_ref") != "test.registry.v0.1":
-                        decoded["registry_options"] = None
-                    if "recheck_denial" in decoded:
-                        decoded["recheck_denial"] = None
-                    if "discovery_choices" in decoded:
-                        decoded["discovery_choices"] = []
-                elif action == "inspect":
-                    decoded["query"] = None
-                    decoded["knowledge_query"] = None
-                elif action == "finish":
-                    decoded["query"] = None
-                    decoded["url"] = None
-                    decoded["offset"] = 0
-                    decoded["section"] = None
-                    decoded["knowledge_query"] = None
-                    if "recheck_denial" in decoded:
-                        decoded["recheck_denial"] = None
+            decoded = normalize_structured_output(decoded, output_type)
             value = output_type.model_validate_json(json.dumps(decoded))
             output = json.loads(value.model_dump_json())
             if not isinstance(output, dict):

@@ -2,7 +2,9 @@
 
 import hashlib
 import json
-from typing import Any
+from collections.abc import Awaitable
+from contextvars import ContextVar
+from typing import Any, TypeVar
 
 from pydantic import BaseModel
 from pydantic.json_schema import GenerateJsonSchema, JsonSchemaMode, JsonSchemaValue
@@ -52,7 +54,30 @@ class ExplicitObjectSchema(GenerateJsonSchema):
         return result
 
 
+_WIRE_SCHEMA_TYPE: ContextVar[type[BaseModel] | None] = ContextVar(
+    "pib_wire_schema_type", default=None
+)
+_T = TypeVar("_T")
+
+
+async def with_wire_schema(schema_type: type[BaseModel] | None, call: Awaitable[_T]) -> _T:
+    """Await a structured model call that shows the model a narrower schema.
+
+    ``schema_type`` must be a subtype of the requested output type. Only the schema
+    sent on the wire changes: every adapter and the runtime still receive and
+    validate with the full output type, so a valid full-type answer is accepted.
+    """
+    token = _WIRE_SCHEMA_TYPE.set(schema_type)
+    try:
+        return await call
+    finally:
+        _WIRE_SCHEMA_TYPE.reset(token)
+
+
 def structured_schema(output_type: type[BaseModel]) -> dict[str, Any]:
+    narrowed = _WIRE_SCHEMA_TYPE.get()
+    if narrowed is not None and narrowed is not output_type and issubclass(narrowed, output_type):
+        output_type = narrowed
     return output_type.model_json_schema(schema_generator=ExplicitObjectSchema)
 
 

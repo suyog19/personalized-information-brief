@@ -38,6 +38,7 @@ def main() -> None:
     baseline.add_argument("--agent-provider", default=settings.model_provider)
     baseline.add_argument("--grader-provider", default=settings.model_provider)
     baseline.add_argument("--grader-concurrency", type=int, default=4)
+    baseline.add_argument("--intent-prompt", choices=("v0.13", "v0.14"), default="v0.13")
     baseline.add_argument("--output", type=type(settings.corpus_path), required=True)
     packet = subcommands.add_parser("calibration-packet")
     packet.add_argument("--run", type=type(settings.corpus_path), required=True)
@@ -106,6 +107,7 @@ def main() -> None:
                     trials=args.trials,
                     concurrency=args.grader_concurrency,
                     partition=Partition(args.partition.upper()),
+                    intent_prompt=args.intent_prompt,
                 )
             )
             return

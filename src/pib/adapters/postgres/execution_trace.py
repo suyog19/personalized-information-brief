@@ -737,7 +737,10 @@ class PostgresExecutionTrace:
             "(SELECT jsonb_build_object('kind',e.body->>'kind','operation_ref',"
             "e.body->'data'->>'operation_ref') FROM pii.research_events e "
             "WHERE e.owner_scope=s.owner_scope AND e.run_ref=s.run_ref "
+            "AND e.body->>'kind'<>'research.output_rejected' "
             "ORDER BY e.sequence DESC LIMIT 1) AS last_event,"
+            + latest("'research.output_rejected'", "e.body->'data'->>'reason'")
+            + " AS rejection,"
             "(SELECT COALESCE(jsonb_agg(jsonb_build_object('operation_ref',o.operation_ref,"
             "'status',o.record->>'status','error_code',o.record->>'error_code',"
             "'attempt_count',(o.record->>'attempt_count')::integer,"

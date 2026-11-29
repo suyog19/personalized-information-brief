@@ -254,7 +254,7 @@ def test_rollout_and_rollback_preserve_run_catalog_and_selected_version(monkeypa
 
         async def generate(request, output_type):
             response = await original(request, output_type)
-            if output_type is ResearchDecision:
+            if isinstance(output_type, type) and issubclass(output_type, ResearchDecision):
                 payload = json.loads(request.input_json)
                 observed_catalogs.append(payload["specialization_catalog"][0]["reference"])
                 # Avoid synthesis; a selected bounded knowledge action is not admitted here.

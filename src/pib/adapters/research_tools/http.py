@@ -16,7 +16,7 @@ from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from html.parser import HTMLParser
 from typing import cast
-from urllib.parse import parse_qsl, unquote, urljoin, urlsplit
+from urllib.parse import parse_qsl, unquote, urljoin, urlsplit, urlunsplit
 from urllib.robotparser import RobotFileParser
 
 import httpx
@@ -84,6 +84,29 @@ class SourceTooLarge(SourceUnavailable):
     def __init__(self, pdf: bool) -> None:
         self.pdf = pdf
         super().__init__("Source exceeds acquisition size limit")
+
+
+def same_host_https_upgrade(current: str, target: str) -> str:
+    """Upgrade a same-host ``http://`` redirect to ``https://`` before admission.
+
+    Some sites redirect an HTTPS page to the plain-HTTP form of the same host (for
+    example adding a trailing slash). Fetching that over HTTPS keeps the HTTPS-only rule:
+    the upgraded URL still goes through ``admitted_url`` and every other check. A redirect
+    to a different host is left unchanged, so a cross-host HTTP target is still denied.
+    """
+    before, after = urlsplit(current), urlsplit(target)
+    if (
+        after.scheme == "http"
+        and before.scheme == "https"
+        and after.hostname is not None
+        and before.hostname is not None
+        and after.hostname.lower() == before.hostname.lower()
+        and after.port in {None, 80}
+        and after.username is None
+        and after.password is None
+    ):
+        return urlunsplit(("https", after.hostname, after.path, after.query, after.fragment))
+    return target
 
 
 def admitted_url(url: str) -> tuple[str, str]:
@@ -647,7 +670,7 @@ class PublicSourceInspector:
                     location = headers.get("location")
                     if not location:
                         raise SourceUnavailable("Redirect has no location")
-                    url = urljoin(url, location)
+                    url = same_host_https_upgrade(url, urljoin(url, location))
                     continue
                 if status != 200:
                     raise SourceUnavailable("Source returned a non-success status")
