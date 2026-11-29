@@ -1,5 +1,7 @@
 """Actual PostgreSQL claims: a refused page read borrows the declined recovery quota."""
 
+import asyncio
+import faulthandler
 import json
 import os
 from uuid import uuid4
@@ -154,4 +156,10 @@ def test_refused_read_no_longer_ends_the_ordinary_investigation(retry):
             assert FAILED_INSPECTIONS not in final.working_state
             assert tails == [1, 1]
 
-    run(exercise())
+    # Bounded so a stuck run fails with a traceback instead of hanging the CI shard;
+    # a blocking (non-awaiting) stall still dumps every thread's stack.
+    faulthandler.dump_traceback_later(330, exit=False)
+    try:
+        run(asyncio.wait_for(exercise(), timeout=300))
+    finally:
+        faulthandler.cancel_dump_traceback_later()
