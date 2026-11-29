@@ -1,15 +1,12 @@
 """Actual PostgreSQL claims: a refused page read borrows the declined recovery quota."""
 
-import asyncio
-import faulthandler
 import json
 import os
-import sys
-import time
 from uuid import uuid4
 
 import pytest
 
+from pib.adapters.dapr.runtime import DaprAgentRuntimeAdapter
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.agents.research.inspection_retry import (
     FAILED_INSPECTIONS,
@@ -28,6 +25,17 @@ from tests.runtime.integrated_research_support import ResearchModel, application
 
 DSN = os.environ.get("PIB_TEST_POSTGRES_DSN")
 pytestmark = pytest.mark.skipif(not DSN, reason="isolated PostgreSQL required")
+
+
+@pytest.fixture(autouse=True)
+def direct_runtime_delivery(monkeypatch):
+    # This test advances the Runtime explicitly. Dispatching to a live sidecar
+    # without a worker can wait for actor activation indefinitely (it hung both
+    # CI shards); real delivery is covered by the workflow suites.
+    async def defer_delivery(self):
+        return None
+
+    monkeypatch.setattr(DaprAgentRuntimeAdapter, "_try_reconcile", defer_delivery)
 
 
 class AllowanceHonouringModel(ResearchModel):
@@ -55,11 +63,7 @@ class AllowanceHonouringModel(ResearchModel):
 
 
 @pytest.mark.parametrize("retry", [False, True])
-def test_refused_read_no_longer_ends_the_ordinary_investigation(retry, capfd):
-    def mark(step):
-        # Uncaptured, so a stalled CI shard still shows how far this test got.
-        print(f"[retry-itest {retry}] {time.strftime('%H:%M:%S')} {step}", flush=True)
-
+def test_refused_read_no_longer_ends_the_ordinary_investigation(retry):
     async def exercise():
         owner = Principal(user_id="runtime-test:" + uuid4().hex)
         stored = (await setup(principal=owner))[4]
@@ -107,19 +111,14 @@ def test_refused_read_no_longer_ends_the_ordinary_investigation(retry, capfd):
             ),
             {},
         )
-        mark("start")
         view = await research.start(owner, stored.id, stored.edit_token)
-        mark("started")
         launch = await research.sessions.launch(owner, view["run_id"])
         service = app.runtime.execution_services[research.versions.agent_definition]
         for _ in range(16):
             current = await service.repository.get(owner, launch.start.agent_run_id)
-            iteration = current.working_state.get("iteration")
-            mark(f"status={current.snapshot.status} iteration={iteration}")
             if current.snapshot.status in {"FAILED", "COMPLETED"}:
                 break
             await service.advance(launch.start.agent_run_id)
-        mark("advanced")
         final = await service.repository.get(owner, launch.start.agent_run_id)
         events = await research.sessions.events(owner, launch.admission.run_ref)
         allowances = [
@@ -167,12 +166,4 @@ def test_refused_read_no_longer_ends_the_ordinary_investigation(retry, capfd):
             assert FAILED_INSPECTIONS not in final.working_state
             assert tails == [1, 1]
 
-    # Bounded so a stuck run fails with a traceback instead of hanging the CI shard;
-    # a blocking (non-awaiting) stall still dumps every thread's stack.
-    with capfd.disabled():
-        faulthandler.dump_traceback_later(330, exit=False, file=sys.stderr)
-        try:
-            run(asyncio.wait_for(exercise(), timeout=300))
-        finally:
-            faulthandler.cancel_dump_traceback_later()
-            mark("done")
+    run(exercise())
