@@ -18,13 +18,34 @@ class PostgresBriefJudgments:
     def __init__(self, database: Database) -> None:
         self.database = database
 
-    async def admit(self, principal: Principal, record: dict[str, Any]) -> bool:
+    async def admit(
+        self,
+        principal: Principal,
+        record: dict[str, Any],
+        *,
+        abandon_after_seconds: int | None = None,
+    ) -> bool:
         """Record a RUNNING check; False when this brief already has one in flight.
 
         The database wrapper maps driver errors to PortError, so the single-flight
         index is honoured with ON CONFLICT DO NOTHING rather than a caught violation.
+
+        With ``abandon_after_seconds``, a RUNNING row of this brief older than that is
+        first settled as FAILED / JUDGE_ABANDONED with an UNKNOWN cost: no live check
+        can last that long, so the row was left behind by a restart or crash. The row
+        stays in history (the app role cannot delete), and the database clock decides
+        age. A concurrent admission waits on the row lock and then sees it settled.
         """
         async with self.database.transaction() as cx:
+            if abandon_after_seconds is not None:
+                await cx.execute(
+                    "UPDATE pii.brief_judgments SET status='FAILED',"
+                    " failure_code='JUDGE_ABANDONED', model_calls=1, cost_status='UNKNOWN',"
+                    " cost_usd=NULL, completed_at=now() WHERE tenant_scope=%s"
+                    " AND owner_scope=%s AND brief_ref=%s AND status='RUNNING'"
+                    " AND started_at < now() - make_interval(secs => %s)",
+                    (*_scope(principal), record["brief_ref"], abandon_after_seconds),
+                )
             result = await cx.execute(
                 "INSERT INTO pii.brief_judgments(tenant_scope,owner_scope,judgment_id,"
                 "tracking_id,brief_ref,run_ref,status,rubric_version,prompt_version,"

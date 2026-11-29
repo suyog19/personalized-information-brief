@@ -1,11 +1,13 @@
 """Brief judge service with a scripted model: control paths only, no provider call."""
 
+import asyncio
 from decimal import Decimal
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
+from pib.application import brief_judge
 from pib.application.brief_judge import BriefJudge
 from pib.application.models import ProductError
 from pib.core.errors import ErrorCategory
@@ -73,8 +75,12 @@ class Intents:
 class Store:
     def __init__(self) -> None:
         self.rows: dict[str, dict] = {}
+        self.abandon_after: list[int | None] = []
 
-    async def admit(self, principal: Any, record: dict) -> bool:
+    async def admit(
+        self, principal: Any, record: dict, *, abandon_after_seconds: int | None = None
+    ) -> bool:
+        self.abandon_after.append(abandon_after_seconds)
         if any(
             r["status"] == "RUNNING" and r["brief_ref"] == record["brief_ref"]
             for r in self.rows.values()
@@ -234,3 +240,87 @@ def test_missing_page_text_is_reported_before_any_check() -> None:
     )  # fmt: skip
     view = run(service.overview(OWNER, TRACKING, BRIEF))
     assert (view["sources"], view["sources_with_text"]) == (1, 0)
+
+
+class Hanging:
+    """A provider call that never answers until its task is cancelled."""
+
+    def __init__(self) -> None:
+        self.started = asyncio.Event()
+
+    async def generate(self, request: Any, output_type: Any) -> ModelResponse:
+        self.started.set()
+        await asyncio.Event().wait()
+        raise AssertionError("unreachable")
+
+
+def only_row(store: Store) -> dict:
+    (row,) = store.rows.values()
+    return row
+
+
+def test_cancelled_check_is_settled_so_the_brief_can_be_checked_again() -> None:
+    model, store = Hanging(), Store()
+    service = judge(model, store)
+
+    async def scenario() -> None:
+        task = asyncio.create_task(service.run(OWNER, TRACKING, BRIEF))
+        await model.started.wait()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+
+    run(scenario())
+    row = only_row(store)
+    # Whether the call reached the provider is unknown, so its cost is never zero.
+    assert (row["status"], row["failure_code"], row["cost_status"], row["cost_usd"]) == (
+        "FAILED",
+        "JUDGE_INTERRUPTED",
+        "UNKNOWN",
+        None,
+    )
+    assert run(judge(Model(valid_output()), store).run(OWNER, TRACKING, BRIEF))["status"] == (
+        "COMPLETED"
+    )
+
+
+def test_unexpected_error_is_settled_and_still_raised() -> None:
+    store = Store()
+    with pytest.raises(RuntimeError, match="bug"):
+        run(judge(Model(RuntimeError("bug")), store).run(OWNER, TRACKING, BRIEF))
+    row = only_row(store)
+    assert (row["status"], row["failure_code"], row["cost_status"]) == (
+        "FAILED",
+        "JUDGE_INTERRUPTED",
+        "UNKNOWN",
+    )
+
+
+def test_waiting_for_a_judge_slot_is_bounded_and_records_no_cost(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(brief_judge, "QUEUE_TIMEOUT_SECONDS", 0.01)
+    model = Model(valid_output())
+    service = judge(model)
+
+    async def scenario() -> dict:
+        for _ in range(2):  # Both of the process's slots are taken.
+            await service._in_flight.acquire()
+        return await service.run(OWNER, TRACKING, BRIEF)
+
+    view = run(scenario())
+    assert (view["status"], view["failure_code"], view["cost_status"]) == (
+        "FAILED",
+        "JUDGE_QUEUE_TIMEOUT",
+        "NONE",
+    )
+    assert model.requests == []
+
+
+def test_admission_reclaims_only_rows_older_than_any_live_check() -> None:
+    store = Store()
+    run(judge(Model(valid_output()), store).run(OWNER, TRACKING, BRIEF))
+    assert store.abandon_after == [brief_judge.ABANDONED_AFTER_SECONDS]
+    assert brief_judge.ABANDONED_AFTER_SECONDS > (
+        brief_judge.QUEUE_TIMEOUT_SECONDS + brief_judge.JUDGE_TIMEOUT_SECONDS
+    )

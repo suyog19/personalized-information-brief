@@ -8,6 +8,7 @@ the provider-reported cost, or UNKNOWN when a dispatched call reports none.
 """
 
 import asyncio
+import contextlib
 import hashlib
 import json
 from decimal import Decimal
@@ -36,7 +37,23 @@ MAX_INPUT_BYTES = 120_000
 # Above the adapter's own 300 s HTTP timeout, so the provider's timeout (with its
 # usage evidence) normally wins; this only bounds a stuck call.
 JUDGE_TIMEOUT_SECONDS = 330
+# Waiting for one of the process's two judge slots is bounded too, so a check that is
+# genuinely still in progress never stays RUNNING longer than both limits together.
+QUEUE_TIMEOUT_SECONDS = 330
+# A RUNNING row older than this cannot belong to a live check (restart, crash or a
+# failed settlement left it behind). The next check of that brief settles it as
+# JUDGE_ABANDONED with an UNKNOWN cost instead of refusing as busy forever.
+ABANDONED_AFTER_SECONDS = QUEUE_TIMEOUT_SECONDS + JUDGE_TIMEOUT_SECONDS + 120
 MAX_HISTORY = 20
+# Settlement for a check whose task was cancelled or failed unexpectedly. Whether the
+# provider call was sent is not known, so the cost is UNKNOWN, never assumed zero.
+INTERRUPTED = {
+    "status": "FAILED",
+    "failure_code": "JUDGE_INTERRUPTED",
+    "model_calls": 1,
+    "cost_status": "UNKNOWN",
+    "cost_usd": None,
+}
 NOT_DISPATCHED = {
     ErrorCategory.AUTHORIZATION_DENIED,
     ErrorCategory.RESOURCE_LIMIT_REACHED,
@@ -53,7 +70,13 @@ FAILURES = {
 
 
 class BriefJudgeStore(Protocol):
-    async def admit(self, principal: Principal, record: dict[str, Any]) -> bool: ...
+    async def admit(
+        self,
+        principal: Principal,
+        record: dict[str, Any],
+        *,
+        abandon_after_seconds: int | None = None,
+    ) -> bool: ...
     async def complete(
         self, principal: Principal, judgment_id: str, result: dict[str, Any]
     ) -> None: ...
@@ -303,10 +326,19 @@ class BriefJudge:
                 "input_sha256": hashlib.sha256(request.input_json.encode()).hexdigest(),
                 "reserved_usd": self._estimate(request)["max_usd"],
             },
+            abandon_after_seconds=ABANDONED_AFTER_SECONDS,
         )
         if not admitted:
             raise ProductError("JUDGE_BUSY")
-        result = await self._judge(request, case)
+        try:
+            result = await self._judge(request, case)
+        except BaseException:
+            # Cancellation or an unexpected error must not leave the row RUNNING, which
+            # would block every later check of this brief. Shield the settlement from a
+            # repeated cancellation; if it still fails, admission reclaims the row later.
+            with contextlib.suppress(BaseException):
+                await asyncio.shield(self.store.complete(principal, judgment_id, INTERRUPTED))
+            raise
         await self.store.complete(principal, judgment_id, result)
         rows = await self.store.list(principal, identity, brief_ref, MAX_HISTORY)
         return next(judgment_view(r) for r in rows if r["judgment_id"] == judgment_id)
@@ -317,12 +349,19 @@ class BriefJudge:
         usage: ModelUsage | None = None
         dispatched = False
         try:
-            async with self._in_flight:
+            async with asyncio.timeout(QUEUE_TIMEOUT_SECONDS):
+                await self._in_flight.acquire()
+        except TimeoutError:
+            return self._failed("JUDGE_QUEUE_TIMEOUT", False, None)
+        try:
+            try:
                 with model_binding(binding), model_call_context(request):
                     response = await asyncio.wait_for(
                         self.model.generate(request, core.JudgeAssessment),
                         JUDGE_TIMEOUT_SECONDS,
                     )
+            finally:
+                self._in_flight.release()
             dispatched, usage = True, response.usage
             assessment = core.JudgeAssessment.model_validate(response.output)
         except PortError as error:

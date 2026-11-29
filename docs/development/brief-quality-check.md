@@ -12,7 +12,8 @@ A published brief gets a **Quality check** tab. On request, Claude Opus 5.5 scor
 - **Unavailable states are explicit:**
   - *needs a budget* (none added yet) or *budget too low*;
   - *simulated providers*;
-  - *timeout*, *invalid answer*.
+  - *timeout*, *invalid answer*;
+  - *interrupted* (the check's task was cancelled or failed unexpectedly), *abandoned* (a check that never finished, for example because the app restarted mid-check), and *queue timeout* (both of the process's judge slots stayed busy). Interrupted and abandoned checks record their cost as `UNKNOWN`; a queue timeout makes no call and records none.
 
   No result is ever fabricated. An answer that breaks a marking rule is shown as recorded, with the broken rules listed.
 
@@ -68,4 +69,5 @@ The judge has its **own budget**: `judge-ledger.json` beside the demo's model le
 - Academic Demo only (`PIB_DEV_AUTH=simulated_email`, DEV).
 - Published briefs only; withheld drafts are not judged in the UI.
 - Not exposed in browser-session mode.
-- One check per brief at a time per owner; at most two concurrent checks per process.
+- One check per brief at a time per owner; at most two concurrent checks per process. Waiting for a slot is bounded (330 s), as is the call (330 s).
+- A check cannot stay `RUNNING` forever. A cancelled or unexpectedly failing check settles itself as `JUDGE_INTERRUPTED`. If even that write is lost (for example, the backend stops mid-check), the next check of that brief settles the leftover row as `JUDGE_ABANDONED` once it is older than 780 s, longer than any live check can last. The row stays in history; until then a new check reports the brief as busy.
