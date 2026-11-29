@@ -23,6 +23,7 @@ from pib.runtime.policy import fail
 from pib.tools.access_challenge import ACCESS_CHALLENGE, ACCESS_CHALLENGE_VERSION
 from pib.tools.host_denials import INSPECTION_HOST_DENIALS, INSPECTION_HOST_DENIALS_VERSION
 from pib.tools.inspection_find import INSPECTION_FIND, INSPECTION_FIND_VERSION
+from pib.tools.query_refusal import QUERY_REFUSAL, QUERY_REFUSAL_VERSION
 
 FEEDBACK_VERSIONS: tuple[Literal["v0.1", "v0.2"], ...] = ("v0.1", "v0.2")
 
@@ -136,6 +137,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             ACCESS_CHALLENGE,
             INSPECTION_FIND,
             INSPECTION_HOST_DENIALS,
+            QUERY_REFUSAL,
         }
         & result.keys()
     ):
@@ -187,6 +189,14 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         host_denials = (
             isinstance(pinned_versions, dict) and INSPECTION_HOST_DENIALS in pinned_versions
         )
+        query_refusal = isinstance(pinned_versions, dict) and QUERY_REFUSAL in pinned_versions
+        if query_refusal and (
+            not isinstance(pinned_versions, dict)
+            or pinned_versions[QUERY_REFUSAL] != QUERY_REFUSAL_VERSION
+        ):
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+            )
         if host_denials and (
             not isinstance(pinned_versions, dict)
             or pinned_versions[INSPECTION_HOST_DENIALS] != INSPECTION_HOST_DENIALS_VERSION
@@ -353,6 +363,8 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 candidate_versions.pop(INSPECTION_FIND)
             if host_denials:
                 candidate_versions.pop(INSPECTION_HOST_DENIALS)
+            if query_refusal:
+                candidate_versions.pop(QUERY_REFUSAL)
             if qualified_gap:
                 candidate_versions["research-evidence-gap-recovery"] = "v0.2"
             candidate_versions.pop("snapshot-locator-metadata", None)
@@ -439,6 +451,7 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                     ACCESS_CHALLENGE,
                     INSPECTION_FIND,
                     INSPECTION_HOST_DENIALS,
+                    QUERY_REFUSAL,
                 }
                 else admitted.enable_brief_composition
                 if key in {"brief-source-rights-correction", "brief-reader-composition"}

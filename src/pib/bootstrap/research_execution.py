@@ -2,7 +2,7 @@
 
 import json
 import os
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from contextlib import AbstractContextManager, nullcontext
 from typing import Any, Literal, Protocol, cast
 
@@ -219,6 +219,12 @@ from pib.tools.host_denials import (
 from pib.tools.inspection_find import INSPECTION_FIND, INSPECTION_FIND_VERSION
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.ports import ToolProvider
+from pib.tools.query_refusal import (
+    QUERY_REFUSAL,
+    QUERY_REFUSAL_CODE,
+    QUERY_REFUSAL_VERSION,
+    QUERY_REFUSED_SUMMARY,
+)
 from pib.tools.research import (
     InspectionResult,
     InspectRequest,
@@ -257,6 +263,19 @@ def model_inspection_windows(
         else:
             result.append(window)
     return tuple(result)
+
+
+def private_discovery_arguments(requests: Sequence[ToolRequest], principal: Principal) -> bool:
+    """Discovery arguments that must never reach a provider."""
+    for request in requests:
+        public_arguments = json.dumps(request.arguments, sort_keys=True)
+        if contains_research_secret_or_payment_data(request.arguments) or any(
+            identity in public_arguments
+            for identity in (principal.user_id, principal.tenant_id)
+            if identity
+        ):
+            return True
+    return False
 
 
 def inspection_feedback(
@@ -1405,14 +1424,8 @@ class ResearchExecution:
             decision.discovery_choices if decision.action == "search_parallel" else (decision,)
         )
         principal, run_ref = record.principal, context.run_ref
-        for request in requests:
-            public_arguments = json.dumps(request.arguments, sort_keys=True)
-            if contains_research_secret_or_payment_data(request.arguments) or any(
-                identity in public_arguments
-                for identity in (principal.user_id, principal.tenant_id)
-                if identity
-            ):
-                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PRIVATE_IDENTIFIER_QUERY")
+        if private_discovery_arguments(requests, principal):
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, QUERY_REFUSAL_CODE)
         await context_check()
         outcomes: dict[str, ToolResponse | BaseException] = {}
         active = []
@@ -3659,6 +3672,16 @@ class ResearchExecution:
                         and url_key not in rechecked_urls
                     )
         declined_inspection = denied_match is not None and not recheck
+        query_refusal = optional_versions.get(QUERY_REFUSAL) == QUERY_REFUSAL_VERSION
+        # Decided before any retention, so refused text never enters action keys.
+        refused_query = (
+            query_refusal
+            and decision.action in {"search", "search_parallel"}
+            and private_discovery_arguments(
+                discovery_requests(decision, context.discovery_capabilities, action_ref),
+                record.principal,
+            )
+        )
         action_keys = (
             [
                 "search:" + " ".join(choice.query.casefold().split())
@@ -3674,6 +3697,8 @@ class ResearchExecution:
             if decision.action == "inspect" and not declined_inspection
             else []
         )
+        if refused_query:
+            action_keys = []
         if gap_original is not None and optional_versions.get("research-evidence-gap-recovery") in {
             "v0.2",
             "v0.3",
@@ -3866,6 +3891,8 @@ class ResearchExecution:
         state["iteration"] = int(state["iteration"]) + 1
         if denial_guard:
             state.pop("inspection_previous_decline", None)
+        if query_refusal:
+            state.pop("search_previous_refusal", None)
         next_history = list(history)
         if isinstance(decision, DirectoryResearchDecision):
             state["curated_source_selection"] = list(decision.curated_source_ids)
@@ -3994,6 +4021,43 @@ class ResearchExecution:
                 ),
             )
             return StepResult(working_state=state)
+        if refused_query:
+            # Nothing is sent. The refused text never enters history or events.
+            finish_refusal = remaining <= 1 or working.get("search_previous_refusal") is True
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":query-refusal",
+                    actor="runtime",
+                    kind="research.search.declined",
+                    summary="Search declined before dispatch; the query was not sent.",
+                    occurred_at=utc_now(),
+                    data={
+                        "version": QUERY_REFUSAL_VERSION,
+                        "code": QUERY_REFUSAL_CODE,
+                        "finishes_investigation": finish_refusal,
+                    },
+                ),
+            )
+            next_history.append(
+                ResearchHistoryItem(
+                    action_ref=action_ref + ":query-refusal",
+                    action="search",
+                    summary=QUERY_REFUSED_SUMMARY,
+                    specializations=context.selected_specializations,
+                )
+            )
+            if not finish_refusal:
+                state["search_previous_refusal"] = True
+                state["history"] = [item.model_dump(mode="json") for item in next_history[-40:]]
+                return StepResult(working_state=state)
+            decision = ResearchDecision(
+                action="finish",
+                skill="synthesis",
+                summary="Investigation closed after a declined search; disclose remaining gaps.",
+                specializations=context.selected_specializations,
+            )
         if decision.action in {"search", "search_parallel"}:
             return await self._discover(
                 record,

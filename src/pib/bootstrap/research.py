@@ -127,6 +127,11 @@ from pib.tools.inspection_find import (
 )
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.provider_authority import ProviderDiscoveryAuthority
+from pib.tools.query_refusal import (
+    QUERY_REFUSAL,
+    QUERY_REFUSAL_VERSION,
+    query_refusal_requested,
+)
 from pib.tools.research import DiscoveryRightsGrant, SourceRightsGrant
 from pib.tools.source_policy import (
     PolicyUnavailable,
@@ -415,6 +420,13 @@ def configured_research_capabilities(configuration: ResearchConfiguration) -> di
         versions = snapshot["versions"]
         assert isinstance(versions, dict)
         versions[INSPECTION_HOST_DENIALS] = INSPECTION_HOST_DENIALS_VERSION
+    if query_refusal_requested():
+        # Opt-in, localhost Academic Demo only until measured.
+        if not academic_snapshot_environment():
+            raise ValueError("Search query refusal requires the localhost Academic Demo")
+        versions = snapshot["versions"]
+        assert isinstance(versions, dict)
+        versions[QUERY_REFUSAL] = QUERY_REFUSAL_VERSION
     return snapshot
 
 

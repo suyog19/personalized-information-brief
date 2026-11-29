@@ -370,6 +370,7 @@ def environment(state: dict, *, require_iam: bool = False) -> dict[str, str]:
         "PIB_RESEARCH_ACCESS_CHALLENGE",
         "PIB_RESEARCH_INSPECTION_FIND",
         "PIB_RESEARCH_INSPECTION_HOST_DENIALS",
+        "PIB_RESEARCH_QUERY_REFUSAL",
     ):
         if state.get("demo") and os.environ.get(opt_in) == "1":
             env[opt_in] = "1"
