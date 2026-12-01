@@ -1,0 +1,86 @@
+{
+  "candidate": "6bda8a12e0acd1b3c4d36668c07bb28195c1e513",
+  "browser": "156.0.8078.81",
+  "results": [
+    {
+      "finding": "UX-R02",
+      "width": 1440,
+      "variants": {
+        "sameBriefURLResolvesDifferentContent": true,
+        "missingThreadAdoptsPriorSelection": true
+      },
+      "reproduced": true
+    },
+    {
+      "finding": "UX-R08",
+      "width": 1440,
+      "variants": {
+        "nativeValidityMissesRetainedLength": true,
+        "falseSuccessClearsDraft": true
+      },
+      "reproduced": true
+    },
+    {
+      "finding": "UX-R09",
+      "width": 1440,
+      "variants": {
+        "explicitInvestigationResetsToQuestion": true
+      },
+      "reproduced": true
+    },
+    {
+      "finding": "UX-R02",
+      "width": 360,
+      "variants": {
+        "sameBriefURLResolvesDifferentContent": true,
+        "missingThreadAdoptsPriorSelection": true
+      },
+      "reproduced": true
+    },
+    {
+      "finding": "UX-R08",
+      "width": 360,
+      "variants": {
+        "nativeValidityMissesRetainedLength": true,
+        "falseSuccessClearsDraft": true
+      },
+      "reproduced": true
+    },
+    {
+      "finding": "UX-R09",
+      "width": 360,
+      "variants": {
+        "explicitInvestigationResetsToQuestion": true
+      },
+      "reproduced": true
+    },
+    {
+      "finding": "UX-R02",
+      "width": 320,
+      "variants": {
+        "sameBriefURLResolvesDifferentContent": true,
+        "missingThreadAdoptsPriorSelection": true
+      },
+      "reproduced": true
+    },
+    {
+      "finding": "UX-R08",
+      "width": 320,
+      "variants": {
+        "nativeValidityMissesRetainedLength": true,
+        "falseSuccessClearsDraft": true
+      },
+      "reproduced": true
+    },
+    {
+      "finding": "UX-R09",
+      "width": 320,
+      "variants": {
+        "explicitInvestigationResetsToQuestion": true
+      },
+      "reproduced": true
+    }
+  ],
+  "externalRequests": 0,
+  "pageErrors": []
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "49b2d8d1414713450ffb75cf3508c4022e2010c8",
+  "result": "PASS",
+  "unchangedGuardFunctions": {
+    "conversationAdmissionIssue": "af99d19d41e1627a2cae4a72efc2fd6026ebe37dcb0d0ef747892971d2a13bb4",
+    "confirmationStateIssue": "fa69a0fa37993a268d08bfaaed8de74549c2b13d178872eba21078f47550ca65",
+    "investigationAdmissionIssue": "5be63fd7d7a66aeefc73aba2c4b0f4a201d1fffc9832459307b72e2db7c83597",
+    "conversation": "4df2561a70916308019451ded9edd70bd45c0eff6d3338693ac6237813e512ee",
+    "confirm": "38d9c91a3983e92e82afc913cb528f5f827d96150c8e1b323e4e47011afca339",
+    "submit": "4d6852e01bbf72a5a75e45e085be2cdf9017f9a102e07faa4158bcf3c1cb8521",
+    "parseRoute": "91452ba98377011b893fb2ba6f661df5715acddd335a805fd809102412ffcfeb",
+    "readRoute": "5524cb76e5a33fd7eb47375872e25830d3cbe8d5a3d3e8fb6ca0f79ce4762255"
+  },
+  "unchangedCorrectionModules": [
+    "correction-regressions.cjs",
+    "targeted-regressions-v0.4.cjs",
+    "r10-regressions.cjs"
+  ],
+  "priorEvidenceFilesUnchanged": 122,
+  "verificationArchive": "byte-identical",
+  "scope": "Static preservation evidence; does not replace executing R01-R10 or prove live security"
+}

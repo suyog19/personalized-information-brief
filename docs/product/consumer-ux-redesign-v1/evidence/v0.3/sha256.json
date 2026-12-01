@@ -1,0 +1,28 @@
+{
+  "algorithm": "sha256",
+  "prototype_sources": {
+    "check-prototype.cjs": "023ad6ac36f2d3801c290bf006909232b23edf0afb210019690930bf15ced9f5",
+    "correction-regressions.cjs": "bd9f7e2cbb53b0a3f410b6e0f0b5dc4844344bc9b9fee40c45c2e006e7207521",
+    "index.html": "9b49e35f9dc6b150b621e04b54b1b34dddc4dbedfc3d5c8d9a44da74d301029a",
+    "prototype.css": "828e2650cac22c84edf31f512a9cd0375b52a970a5df46c80f94f189558e4c03",
+    "prototype.js": "3a27f2c4453edc9fefa744df99ea2da336eead02f34fce48a504d9d3c0abfe9b",
+    "reproduce-original.cjs": "df0e4c7dbc2e4e8f9a8e749875162faec07f7cf19c48ad2c1c7bb764a5d37310",
+    "wireframes.html": "7ac716a5db5d5d0711f7be1f83e1dbbf6a756dedb9ed41f3182948c241797ecd"
+  },
+  "evidence": {
+    "brief-1440.png": "f7a3094c81d404568146704113a209582e881aeff944c4751d2e81e8a52d8481",
+    "brief-360.png": "875463e7f890532c3e19add22c2c332a9f4576cdcde1a0ebaf76925b248e2e68",
+    "browser-results.json": "679de2f89c8877968db26b4161f444ff878f912b824583d91dc71feae7579d76",
+    "choice-error-1440.png": "388b03ded39c6d8b0c0616750d0c3f4304d54f2590b32ae23666424bb50b2b4a",
+    "choice-error-320.png": "8d8a44d6fc2e4322500d4ecbd898cac59357469191e55f3976e386a023e056d9",
+    "choice-error-360.png": "9d5eac5b6be5f4b58e1b3fbe70a94e2fdbc17406c15c49fc7e0a2ddae9de5255",
+    "home-1440.png": "6800b4e7ca02489b7da78d60cc2f5b665e80a292dc8ed0d8de965fb3142565fc",
+    "home-360.png": "c4219d7b5a3fa194e6c6ce260c3607c19fb0d11512f14d4429cd01fcceb45a40",
+    "monitor-1440.png": "25ade6799927f59b5b1d508512ea5602097a0e2df12ef41ea684c4eea1ee5162",
+    "monitor-360.png": "ad814d1ef32465228ad9c846f3986804c597dc68c5228ff5d41488054f5bb5e8",
+    "original-reproduction.json": "79224e7783059f6983f8881340e5f400004017038a346ef45e54260e276481cb",
+    "privacy-1440.png": "0d0e21547a382801f05f26d31eb14e9cf74c265c3c5f5a67f67872b4cac23b73",
+    "privacy-360.png": "6abf4a8567977d93446dbd120f6d21b467779c3714d6e180ecf1633ea4511854",
+    "wireframes-1440.png": "5058d09bb2fe32a2c45f4dd7b0c570e29a51636164ce5f1cc16b67a37871d66a"
+  }
+}

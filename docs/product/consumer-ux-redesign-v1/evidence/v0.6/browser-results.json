@@ -1,0 +1,210 @@
+{
+  "result": "PASS",
+  "existingAssertions": 185,
+  "correctionAssertions": 605,
+  "targetedAssertions": 548,
+  "r10Assertions": 194,
+  "onboardingAssertions": 185,
+  "totalAssertions": 1717,
+  "correctionGroups": [
+    {
+      "finding": "UX-R01",
+      "width": 1440,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R02",
+      "width": 1440,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R03",
+      "width": 1440,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R04",
+      "width": 1440,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R05",
+      "width": 1440,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R06",
+      "width": 1440,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R07",
+      "width": 1440,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R01",
+      "width": 360,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R02",
+      "width": 360,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R03",
+      "width": 360,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R04",
+      "width": 360,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R05",
+      "width": 360,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R06",
+      "width": 360,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R07",
+      "width": 360,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R01",
+      "width": 320,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R02",
+      "width": 320,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R03",
+      "width": 320,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R04",
+      "width": 320,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R05",
+      "width": 320,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R06",
+      "width": 320,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R07",
+      "width": 320,
+      "result": "PASS"
+    }
+  ],
+  "targetedGroups": [
+    {
+      "finding": "UX-R02-strict-routes",
+      "width": 1440,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R08-mode-length",
+      "width": 1440,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R09-entry-action",
+      "width": 1440,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R02-strict-routes",
+      "width": 360,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R08-mode-length",
+      "width": 360,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R09-entry-action",
+      "width": 360,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R02-strict-routes",
+      "width": 320,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R08-mode-length",
+      "width": 320,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R09-entry-action",
+      "width": 320,
+      "result": "PASS"
+    }
+  ],
+  "r10Groups": [
+    {
+      "finding": "UX-R10",
+      "width": 1440,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R10",
+      "width": 360,
+      "result": "PASS"
+    },
+    {
+      "finding": "UX-R10",
+      "width": 320,
+      "result": "PASS"
+    }
+  ],
+  "onboardingGroups": [
+    {
+      "scenario": "Example-led onboarding and Home",
+      "width": 1440,
+      "result": "PASS"
+    },
+    {
+      "scenario": "Example-led onboarding and Home",
+      "width": 360,
+      "result": "PASS"
+    },
+    {
+      "scenario": "Example-led onboarding and Home",
+      "width": 320,
+      "result": "PASS"
+    }
+  ],
+  "staticChecks": {
+    "localMarkdownTargets": 199,
+    "journeyIds": 46,
+    "noNetworkOrPersistentStorageAPIs": true
+  },
+  "browser": "156.0.8078.81",
+  "viewports": [
+    1440,
+    360,
+    320
+  ],
+  "externalRequests": 0,
+  "pageErrors": 0
+}
