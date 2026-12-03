@@ -14,10 +14,11 @@ consent-based personalization, and questions over a user's own documents.
 
 ## Review the demo
 
-![Academic Demo showing a qualified brief with citations, uncertainties, and unanswered questions](pib-app/docs/screenshots/01-brief-desktop.png)
+![Published PIB brief on when to try free-threaded CPython, marked sufficient and showing source citations](docs/implementation/assets/capstone-published-brief.png)
 
-*This screenshot uses synthetic test data. It shows how PIB presents a partial
-result and links readers to its sources and run analysis.*
+*Captured at 4:16 in the capstone demonstration. The published brief shows the
+evidence PIB found sufficient for the stated scope, with citations and remaining
+uncertainties visible to the reader.*
 
 ### Run locally
 
