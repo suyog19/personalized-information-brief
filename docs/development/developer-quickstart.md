@@ -1,10 +1,10 @@
-**Research instruction versions (18 November 2026):** New Research decisions use v0.16; explicit internal replay can select v0.15 without changing its inputs or schemas. Existing Runtime version-mismatch recovery refusals remain binding; updating code does not authorize a retained run or provider spend. [Integration details](../implementation/research-instructions-218-219.md).
-
-**Teammate setup (Windows/macOS):** use the [standalone setup guide](teammate-demo-setup.md) for automatic checkout selection (`main` by default), Academic Demo Mode defaults, readiness checks and retained daily commands. The direct checkout launcher commands below remain supported.
-
 ## Academic Demo Mode
 
-For the academic demonstration, use a **fresh checkout** with Python 3.11+ and Docker Desktop's Linux engine:
+Use your GitHub access to clone the private repository. For a direct launch, use a
+fresh checkout with Python 3.11 and Docker's Linux engine with Compose v2. Use
+`py -3.11` on Windows or `python3.11` on macOS and Linux if `python` points to
+another version. The [standalone setup guide](teammate-demo-setup.md) covers the
+managed installation and its daily commands.
 
 ```sh
 git clone https://github.com/suyog19/personalized-information-brief.git pib-demo
@@ -12,15 +12,45 @@ cd pib-demo
 python dev.py up --demo
 ```
 
-Open http://127.0.0.1:5174 and choose **Sign in**. Enter any syntactically valid email; no OTP/account registration. Case and surrounding whitespace are normalized. Every email has USER and ADMIN capabilities. The same email recovers the same installation-scoped history after re-login/restart; another email has separate ordinary history and knowledge. Email ownership is unverified: anyone with access can impersonate another email or change global Admin settings. Use only your own localhost installation and throwaway data. No public hosting or tunnels.
+Open [http://127.0.0.1:5174](http://127.0.0.1:5174), choose **Sign in**, and enter
+a throwaway email address. The demo normalizes case and surrounding whitespace,
+and each email has its own installation-scoped history and knowledge. The demo
+does not verify email ownership, and every email has USER and ADMIN access. Keep
+this installation on localhost and use only throwaway data.
 
-In **Administration → LLM Providers**, add your own OpenAI API key. Startup and credential storage make no provider calls. The initial complete demo programme is pinned to the repository's OpenAI `gpt-6-sol` model and tariff. Existing provider administration remains available; changing the active model/provider can make that immutable programme incompatible. No automatic programme replacement or allowance refill occurs.
+In **Administration → LLM Providers**, add your own funded OpenAI API key. Startup
+and credential storage make no provider calls. The initial model selection is
+`gpt-6-sol`. New Intent Formation and Research runs use the enabled OpenAI model
+saved in Administration when its rates fit the existing tariff ceilings. Each run
+records its admitted model, and the programme keeps its original expiry and
+allowance. [Model selection](../contracts/llm-provider-selection-v0.1.md#academic-demo-model-selection-v01)
 
-Create a short request with a **direct public HTTPS original-source URL**. Clarify as requested, save the canonical request, open Research and start it. Discovery is disabled. Original-source inspection still checks source restrictions, DNS/SSRF, robots, redirects, provenance and retention. Independent review, brief composition and Fidelity must permit publication; a supplied URL does not guarantee a brief. Restricted/unsupported sources, insufficient evidence and denied outcomes remain visible. Avoid paid discovery and private URLs.
+Create a short request, answer any clarification, and save it. For a known public
+HTTPS original-source URL, include the URL and select **Live Internet**. For a
+frozen evidence collection, select **Snapshot Library**. Choose **Research now**
+to start. Source access checks, independent review, and Brief Fidelity Review
+govern publication. **Run analysis** records the outcome and any withholding reason.
 
-In **Knowledge**, explicitly enable learning and personalization (both initially OFF). Enable learning for an eligible conversation and disclose a permissible preference, such as “I prefer concise explanations.” Existing independent minimization/privacy and the Learning Agent decide what to retain. A later request can retrieve eligible advisory context; it does not override the user's current intent. Revocation/generation checks remain active.
+Fresh installations enable Exa discovery in the shared allowance. Live discovery
+requires an enabled provider and your Exa key. Retained installations use their
+recorded settings. Snapshot search uses local data, and the research workflow
+still uses the funded model. [Discovery and retained setup](../implementation/shared-demo-web-discovery.md)
 
-Default internal allowance: **USD100 total model spend / 1000 calls**, Research **USD4/run**, one attempt, 90-day programme. This is PIB accounting, **not provider credit or an external billing cap**. Your provider account pays its own charges. Set `--demo-budget-usd 50` only on first initialization if desired (USD4 minimum). No manual approval command is needed inside the demo. Exhausted, uncertain or expired authority is never replenished automatically.
+In **My knowledge**, learning and personalization start off. Enable them if you
+want to try personalization, then enable learning for an eligible conversation
+and share a preference such as “I prefer concise explanations.” The Learning
+Agent and independent privacy checks determine what to retain. A later request
+can use eligible retained preferences as context. The user's current intent
+remains authoritative, and consent and revocation checks still apply.
+
+The default 90-day programme has a shared internal allowance of **USD 100 and
+1,000 calls**. The fresh-installation Research profile allows up to **USD 12,
+5 million cumulative tokens, 60 model calls and 50 steps per run**, with one
+attempt and the remaining shared allowance still applying. Set
+`--demo-budget-usd 50` on first initialization to choose a smaller allowance
+(USD 4 minimum). Providers bill your own account for usage. Exhausted, uncertain
+or expired authority is never replenished automatically.
+[Research profile and retained installations](teammate-demo-setup.md#research-correction)
 
 ```sh
 python dev.py up --demo --providers simulated  # no model dispatch; truthful unavailable state
