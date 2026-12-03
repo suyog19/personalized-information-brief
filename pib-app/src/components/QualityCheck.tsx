@@ -29,6 +29,9 @@ const FAILED: Record<string, string> = {
   JUDGE_UNAVAILABLE: 'The AI judge could not be reached. Check the Claude key in Administration › Providers.',
   JUDGE_TIMEOUT: 'The judge did not answer in time. Its cost may be unknown.',
   JUDGE_ANSWER_INVALID: 'The judge returned an answer that could not be read.',
+  JUDGE_QUEUE_TIMEOUT: 'Other checks were still running, so this one did not start. No cost was recorded.',
+  JUDGE_INTERRUPTED: 'The check was interrupted before it finished. Its cost may be unknown.',
+  JUDGE_ABANDONED: 'This check never finished (for example, the app restarted). Its cost may be unknown.',
 }
 const TOP_UPS = [5, 10, 20]
 const STEPS = ['Loading the brief and its sources', 'Checking findings against their sources', 'Scoring 8 dimensions', 'Validating the result']

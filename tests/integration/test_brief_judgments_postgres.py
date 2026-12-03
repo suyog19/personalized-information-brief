@@ -85,3 +85,44 @@ def test_judgments_are_owner_scoped_single_flight_and_never_deleted_by_the_app()
                 )
 
     asyncio.run(scenario())
+
+
+def test_admission_settles_only_abandoned_running_checks() -> None:
+    async def scenario() -> None:
+        assert DSN
+        name = "pii_brief_judgment_tests_" + uuid4().hex
+        async with await psycopg.AsyncConnection.connect(DSN, autocommit=True) as admin:
+            await admin.execute(
+                SQL("CREATE DATABASE {} TEMPLATE template0").format(Identifier(name))
+            )
+            try:
+                dsn = make_conninfo(DSN, dbname=name)
+                await migrate_database(Database(dsn), migrations_directory=Path("migrations"))
+                store = PostgresBriefJudgments(Database(make_conninfo(dsn, user="pii_app")))
+                first, second = "bjg_" + "a" * 32, "bjg_" + "b" * 32
+                assert await store.admit(OWNER, record(first))
+                # A recent RUNNING check may still be live: it keeps blocking.
+                assert not await store.admit(OWNER, record(second), abandon_after_seconds=780)
+                # Age it past any live check, as a restart mid-check would leave it.
+                async with await psycopg.AsyncConnection.connect(dsn, autocommit=True) as owner:
+                    await owner.execute(
+                        "UPDATE pii.brief_judgments SET started_at = now() - interval '1 hour'"
+                        " WHERE judgment_id = %s",
+                        (first,),
+                    )
+                assert await store.admit(OTHER, record(second))  # Other owners untouched.
+                assert await store.admit(OWNER, record(second), abandon_after_seconds=780)
+                rows = {r["judgment_id"]: r for r in await store.list(OWNER, TRACKING, BRIEF)}
+                assert rows[first]["status"] == "FAILED"
+                assert rows[first]["failure_code"] == "JUDGE_ABANDONED"
+                assert (rows[first]["cost_status"], rows[first]["cost_usd"]) == ("UNKNOWN", None)
+                assert rows[first]["completed_at"] is not None
+                assert rows[second]["status"] == "RUNNING"
+                other = await store.list(OTHER, TRACKING, BRIEF)
+                assert [r["status"] for r in other] == ["RUNNING"]
+            finally:
+                await admin.execute(
+                    SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(Identifier(name))
+                )
+
+    asyncio.run(scenario())
