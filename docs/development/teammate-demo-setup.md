@@ -1,46 +1,4 @@
-In the Academic Demo, open **Administration → Providers** and save an enabled OpenAI model, such as `gpt-6.2-sol`. New intent and research runs use the saved selection within the existing tariff ceilings. Each admitted run keeps its model, so switch between runs. The original expiry and allowance apply after the switch. [Model selection contract](../contracts/llm-provider-selection-v0.1.md#academic-demo-model-selection-v01).
-
-In the Academic Demo, use **My knowledge** for learning and knowledge-use settings and to review, add, correct or remove knowledge. On saved requests, use **Request & settings → Edit intent**. [PIB application setup and user flows](../../pib-app/README.md#personalization-knowledge-and-intent-edits)
-
-Open **Administration → Capabilities** to enable **Continue after review rejection** for new localhost demo research runs. The setting starts off. The run uses the correction and re-review paths allowed by its admitted profile. The demo shows a review report after the run, including any standing veto and checks the run never reached. Use Run analysis for reviewer details when your account has Research Workbench access.
-
-The **Brief** tab can show the final Fidelity-rejected composition as a **Withheld draft** beside the review report. When source-display or privacy checks block the draft, the review report remains available.
-
-**18 November 2026 writing attribution:** New qualified Attention-selected admissions pin selected-writing v0.1 / Composer v0.16 / Fidelity v0.13. Attention OFF keeps reader v0.3 / Composer v0.15 / Fidelity v0.16. Read `writing_profile` and prompt/Fidelity versions in the composition events to identify the effective route. Retained admissions keep their original versions; setup settings and provider authorization are unchanged. This implementation does not deploy to an existing demo. [Routing and limits](../implementation/issue-223-selected-writing.md).
-
-**16 November 2026 local reader-policy candidate:** This source branch defaults new eligible composition admissions to reader v0.2; retained runs keep their admitted versions. Review in a separate developer checkout on `fix/fidelity-optional-qualification-mappings`; do not repoint a managed installation or run paid verification under this engineering authorization. No setup defaults, credentials, funding or provider permissions change. [Version and verification notes](../implementation/fidelity-optional-qualification-mappings-2026-11-16.md).
-
-**#194 complete-baseline follow-up:** fresh setup now automatically prepares the licensed eighteen-source Snapshot Library and source access through the existing initializer. To review before merge, use a new directory with `--branch feat/issue-194-complete-t0` and unused ports; after merge, ordinary main setup receives the same default. Run `scripts/demo_users.py seed` and `verify` from that new installation's source checkout for the ten reviewed users. No source-policy commands or topic/T0 controls are needed. Existing installations are not upgraded. [Exact setup commands, provenance and acceptance](../implementation/issue-194-t0-complete.md).
-
 # Teammate demo setup
-
-For the separately reviewed #189 engineering candidate, use a dedicated developer
-checkout and explicit `dev.py up --demo --providers simulated
---demo-snapshot-library t0-rebench-engineering-v1`. Never change a managed/retained
-installation's bundle. Ordinary Live/Snapshot mode switching remains in the Research
-selector without restart or Admin edits. Active-release selection is a distinct
-idle operator action; [procedure and failure handling](../implementation/issue-189-dual-release-engineering-2026-11-16.md).
-
-**Historical #194 partial-baseline setup (superseded for fresh defaults by the completion above):** in a separate new developer checkout/installation, `python dev.py up --demo --demo-snapshot-library t0-v1` selects the reviewed 11-record eligible subset and automatically prepares only its pinned permissions. This flag is not a managed-install upgrade command. At that earlier revision default setup remained Cedar; never run this to change an existing installation. The normal Research source selector and workflow are unchanged. All six cricket records and one AI record remain BLOCKED. [Status and reproducible commands](../implementation/issue-194-t0-ingestion.md).
-
-**Optional reviewed synthetic users (#193, draft #192):** after normal setup, open
-this installation's `source/` checkout and run `python scripts/demo_users.py seed`,
-then `python scripts/demo_users.py verify` (Windows: `py -3.11`; macOS:
-`python3.11`). All ten users seed without login, provider calls, manual source-policy
-operations or restart. [Profiles, offline inspection, safe reset and controls](demo-users.md).
-
-
-**Epic #187 feature-branch candidate:** clean Academic Demo startup automatically
-prepares the bundled synthetic Snapshot Library and its narrow local source rights.
-On Research, choose Live Internet (default) or Snapshot Library, enter an ordinary
-need and use Research now / Research again. No topic/release/round control, policy
-loading, manual grant activation, configuration edit or restart is required between
-runs or users. The Cedar runtime sources are explicitly fictional. Live discovery
-retains its actual configuration (initially disabled); it is not enabled by the
-selector. Model simulation still reports unavailable AI rather than invented briefs.
-Use your own funded key only for separately authorized real model execution.
-Retained earlier installations are not silently upgraded. [Verification and remaining
-acceptance](../implementation/epic-187-snapshot-pilot-v0.1.md).
 
 The standalone `pib-local.py` command prepares and starts the existing Academic
 Demo Mode on Windows, macOS and Linux. Fresh setup selects **main** unless
@@ -56,7 +14,7 @@ knowledge and source-authority initialization to the existing demo launcher.
 | Docker | Install/start Docker Desktop, enable its virtualization backend and select Linux containers | Install/start Docker Desktop and allow file sharing for the installation directory |
 | Compose | Compose v2 supplied by Docker Desktop | Compose v2 supplied by Docker Desktop |
 
-Use your own GitHub access if the repository requires authentication. Internet
+Use your authorized GitHub account to access the private repository. Internet
 access is needed for Git, image and dependency downloads. Use a local filesystem,
 not a network share, cloud-synchronized directory, symlink or junction. Containers
 use the existing pinned Linux amd64 images and Python 3.11 runtime. Apple Silicon
@@ -66,27 +24,25 @@ No host Node/npm, PostgreSQL, Dapr, application Python packages, AWS tools or
 Platform account is needed. Installation does not install system prerequisites,
 change Docker permissions or alter global Git settings.
 
-Download **pib-local.py** from this repository's `main` branch into a convenient
-folder. Once this change is merged, a public-repository download is:
+Sign in to GitHub, open [`pib-local.py` on `main`](../../pib-local.py), and use
+**Download raw file** to save it as `pib-local.py`. You can also use the script in
+an existing authorized checkout. Configure Git on your machine to fetch the
+private repository using your own credentials.
 
-Windows PowerShell:
+In PowerShell on Windows, run the following from the folder containing the script.
 
 ```powershell
-Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/suyog19/personalized-information-brief/refs/heads/main/pib-local.py' -OutFile pib-local.py
 py -3.11 .\pib-local.py setup
 ```
 
-macOS Terminal:
+On macOS or Linux, run the following from the folder containing the script.
 
 ```sh
-curl --fail --location 'https://raw.githubusercontent.com/suyog19/personalized-information-brief/refs/heads/main/pib-local.py' --output pib-local.py
 python3.11 ./pib-local.py setup
 ```
 
-For private access, download the file through your own authenticated GitHub
-session, or run the script from an existing authorized checkout. Do not copy
-another person's credentials. The script always creates/uses the selected managed
-installation; it does not change the checkout from which it was invoked.
+The script creates a separate managed installation. To run the exact commit
+specified for a capstone submission, use the [direct checkout launch](../../README.md#run-locally).
 
 ## First run
 
@@ -134,7 +90,11 @@ on Windows), with its managed checkout under `source/`. The command:
 7. Opens `http://127.0.0.1:5174` and prints the source revision and next action.
 
 Sign in with an email. In **Administration → LLM Providers**, store your own funded
-OpenAI key. The initial programme uses `gpt-6-sol` and the repository tariff.
+OpenAI key for live AI use. The initial selection is `gpt-6-sol`. New Intent
+Formation and Research runs use the enabled OpenAI model saved in Administration
+within the programme's existing tariff ceilings. Each run records its admitted
+model. [Model selection contract](../contracts/llm-provider-selection-v0.1.md#academic-demo-model-selection-v01)
+
 There is no OTP. Email ownership is unverified and every email has Admin access:
 use only localhost and throwaway data. Do not expose this installation via a tunnel.
 The [Cloud Dev environment](../deployment/pib-dev-academic-cloud-demo.md)
@@ -149,14 +109,19 @@ billing cap. No automatic paid verification is performed.
 All [academic defaults](../architecture/academic-demo-mode-v0.1.md) are installed
 once: finite shared allowance, immutable programme/90-day lifetime, the approved
 capacity profile, source-policy enrollment/witness, public source operations,
-brief composition and personalized Research. Exa metadata discovery is enabled for fresh installations with shared accounting; learning
-and personalization consent stay OFF until the owner enables them. Recurring,
-world, Attention and feedback switches retain their demo defaults. Privacy,
-source restrictions, independent review, publication and accounting remain enforced.
+brief composition and personalized Research. Fresh installations enable Exa
+metadata discovery within the shared allowance. Searches require a configured
+Exa credential and an enabled provider. Learning and personalization consent stay
+OFF until the owner enables them. Recurring, World, Attention and feedback
+switches retain their demo defaults. Privacy, source restrictions, independent
+review, publication and accounting remain enforced.
 
-For a real journey, use a direct public HTTPS original-source URL, clarify and
-save your request, then explicitly start Research. A URL does not guarantee a
-publishable brief. Provider/model availability and source rights remain real constraints.
+For a live-provider journey, write and save a request. Choose **Live Internet**
+for a direct public HTTPS original-source URL or **Snapshot Library** for the
+frozen collection. Fresh installations prepare the complete 18-source T0
+release. Snapshot search runs locally and the research workflow uses the funded
+model. Provider availability, source rights, and independent review govern the
+outcome. [T0 release and provenance](../../evals/capstone-demo/t0/README-v2.md)
 
 **Research now** starts a manual investigation. For a recurring request, the
 **Monitoring** view reports the schedule and its next investigation. Monitoring
@@ -167,6 +132,22 @@ promptly, ask to start as soon as monitoring is ready. After the feasibility
 assessment, check **Request & settings → Monitoring** for **Next investigation**
 and refresh to see the occurrence. To reassess an older unsupported request,
 save an edit in **Request & settings**.
+
+### Optional review and personalization tools
+
+Use **My knowledge** for learning and knowledge-use settings and to review,
+add, correct, or remove knowledge. On a saved request, choose **Request & settings → Edit intent**.
+See the [application user flows](../../pib-app/README.md#personalization-knowledge-and-intent-edits).
+
+To use the ten reviewed synthetic users, run `python scripts/demo_users.py seed`
+then `python scripts/demo_users.py verify` from the managed `source/` checkout.
+Use `py -3.11` on Windows or `python3.11` on macOS and Linux if needed. Seeding
+requires no provider calls or source-policy edits. [Profiles and controls](demo-users.md)
+
+In **Administration → Capabilities**, **Continue after review rejection** starts
+off. Enable it to see the checks that ran, any standing veto, and which checks
+the run did not reach. When source-display and privacy checks permit it, the
+**Brief** tab can show the Fidelity-rejected composition as a **Withheld draft**.
 
 Research Workbench access is off by default. To opt in for specific users on a
 local Academic Demo, set the existing `PIB_RESEARCH_WORKBENCH_DEV_OWNERS` environment
@@ -299,3 +280,11 @@ Optional DEV recovery admission v0.3 supports bounded privacy accounting for
 eligible retained Research correction with finite existing profiles and one
 attempt. Existing v0.1/v0.2 settings and installed programmes are preserved; source
 updates never amend them. [Admission and exclusions](../contracts/research-correction-privacy-v0.1.md).
+
+Earlier demo configurations and their evidence remain documented in the
+[Cedar pilot](../implementation/epic-187-snapshot-pilot-v0.1.md),
+[partial T0 ingestion](../implementation/issue-194-t0-ingestion.md), and
+[dual-release engineering report](../implementation/issue-189-dual-release-engineering-2026-11-16.md).
+See the [selected-brief writing report](../implementation/issue-223-selected-writing.md)
+and [reader-policy verification](../implementation/fidelity-optional-qualification-mappings-2026-11-16.md)
+for historical Composer and Fidelity versions.
