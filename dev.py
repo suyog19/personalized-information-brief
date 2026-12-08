@@ -364,6 +364,16 @@ def environment(state: dict, *, require_iam: bool = False) -> dict[str, str]:
         evaluation_excerpts = "PIB_RESEARCH_WORKBENCH_EVALUATION_EXCERPTS"
         if os.environ.get(evaluation_excerpts) == "1":
             env[evaluation_excerpts] = "1"
+    # Opt-in research behaviour for the Academic Demo only; the runtime refuses it elsewhere.
+    for opt_in in (
+        "PIB_RESEARCH_INSPECTION_RETRY_ALLOWANCE",
+        "PIB_RESEARCH_ACCESS_CHALLENGE",
+        "PIB_RESEARCH_INSPECTION_FIND",
+        "PIB_RESEARCH_INSPECTION_HOST_DENIALS",
+        "PIB_RESEARCH_QUERY_REFUSAL",
+    ):
+        if state.get("demo") and os.environ.get(opt_in) == "1":
+            env[opt_in] = "1"
     if state["iam"] == "platform":
         for name in (
             "AWS_ACCESS_KEY_ID",

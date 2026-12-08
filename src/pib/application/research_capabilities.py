@@ -11,6 +11,7 @@ from pib.agents.research.attention import (
     COMMITMENT_AUTHORITY_VERSION,
 )
 from pib.agents.research.inspection_denials import DENIAL_GUARD, DENIAL_GUARD_VERSION
+from pib.agents.research.inspection_retry import INSPECTION_RETRY, INSPECTION_RETRY_VERSION
 from pib.agents.research.skills import WORLD_SYNTHESIS_VERSION
 from pib.application.capabilities import CapabilitySettings
 from pib.core.brief_quotation import QUOTATION_DELIVERY_CAPABILITY, QUOTATION_DELIVERY_VERSION
@@ -19,6 +20,10 @@ from pib.core.final_brief import INCREMENTAL_WRITING_VERSION, READER_COMPOSITION
 from pib.core.world import WORLD_CONTEXT_VERSION, WORLD_RETRIEVAL_VERSION
 from pib.runtime.models import StartRequest
 from pib.runtime.policy import fail
+from pib.tools.access_challenge import ACCESS_CHALLENGE, ACCESS_CHALLENGE_VERSION
+from pib.tools.host_denials import INSPECTION_HOST_DENIALS, INSPECTION_HOST_DENIALS_VERSION
+from pib.tools.inspection_find import INSPECTION_FIND, INSPECTION_FIND_VERSION
+from pib.tools.query_refusal import QUERY_REFUSAL, QUERY_REFUSAL_VERSION
 
 FEEDBACK_VERSIONS: tuple[Literal["v0.1", "v0.2"], ...] = ("v0.1", "v0.2")
 
@@ -128,6 +133,11 @@ def component_versions(start: StartRequest) -> dict[str, str]:
             QUOTATION_DELIVERY_CAPABILITY,
             COMMITMENT_AUTHORITY_CAPABILITY,
             DENIAL_GUARD,
+            INSPECTION_RETRY,
+            ACCESS_CHALLENGE,
+            INSPECTION_FIND,
+            INSPECTION_HOST_DENIALS,
+            QUERY_REFUSAL,
         }
         & result.keys()
     ):
@@ -173,6 +183,60 @@ def component_versions(start: StartRequest) -> dict[str, str]:
         acquisition = (
             isinstance(pinned_versions, dict) and "research-review-acquisition" in pinned_versions
         )
+        inspection_retry = isinstance(pinned_versions, dict) and INSPECTION_RETRY in pinned_versions
+        access_challenge = isinstance(pinned_versions, dict) and ACCESS_CHALLENGE in pinned_versions
+        inspection_find = isinstance(pinned_versions, dict) and INSPECTION_FIND in pinned_versions
+        host_denials = (
+            isinstance(pinned_versions, dict) and INSPECTION_HOST_DENIALS in pinned_versions
+        )
+        query_refusal = isinstance(pinned_versions, dict) and QUERY_REFUSAL in pinned_versions
+        if query_refusal and (
+            not isinstance(pinned_versions, dict)
+            or pinned_versions[QUERY_REFUSAL] != QUERY_REFUSAL_VERSION
+        ):
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+            )
+        if host_denials and (
+            not isinstance(pinned_versions, dict)
+            or pinned_versions[INSPECTION_HOST_DENIALS] != INSPECTION_HOST_DENIALS_VERSION
+            # Host denials extend the denial guard's retained denials and scoped arguments.
+            or pinned_versions.get(DENIAL_GUARD) != DENIAL_GUARD_VERSION
+        ):
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+            )
+        if inspection_find and (
+            not isinstance(pinned_versions, dict)
+            or pinned_versions[INSPECTION_FIND] != INSPECTION_FIND_VERSION
+            # Find travels only with denial-guarded (scoped) tool arguments and decisions.
+            or pinned_versions.get(DENIAL_GUARD) != DENIAL_GUARD_VERSION
+        ):
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+            )
+        if access_challenge and (
+            not isinstance(pinned_versions, dict)
+            or pinned_versions[ACCESS_CHALLENGE] != ACCESS_CHALLENGE_VERSION
+            # Recognition travels only with denial-guarded (scoped) tool arguments.
+            or pinned_versions.get(DENIAL_GUARD) != DENIAL_GUARD_VERSION
+        ):
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+            )
+        # The retry credit borrows the recovery quota, so it is admitted only where
+        # sequence feasibility declines ordinary recovery and nothing else acquires.
+        if inspection_retry and (
+            not isinstance(pinned_versions, dict)
+            or pinned_versions[INSPECTION_RETRY] != INSPECTION_RETRY_VERSION
+            or not sequence
+            or not correction_privacy
+            or acquisition
+            or pinned_versions.get("research-evidence-gap-recovery") != "v0.2"
+        ):
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CAPABILITY_VERSION_UNSUPPORTED"
+            )
         qualified_gap = (
             isinstance(pinned_versions, dict)
             and pinned_versions.get("research-evidence-gap-recovery") == "v0.3"
@@ -291,6 +355,16 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                 candidate_versions.pop("research-correction-privacy")
             if acquisition:
                 candidate_versions.pop("research-review-acquisition")
+            if inspection_retry:
+                candidate_versions.pop(INSPECTION_RETRY)
+            if access_challenge:
+                candidate_versions.pop(ACCESS_CHALLENGE)
+            if inspection_find:
+                candidate_versions.pop(INSPECTION_FIND)
+            if host_denials:
+                candidate_versions.pop(INSPECTION_HOST_DENIALS)
+            if query_refusal:
+                candidate_versions.pop(QUERY_REFUSAL)
             if qualified_gap:
                 candidate_versions["research-evidence-gap-recovery"] = "v0.2"
             candidate_versions.pop("snapshot-locator-metadata", None)
@@ -373,6 +447,11 @@ def component_versions(start: StartRequest) -> dict[str, str]:
                     "research-correction-privacy",
                     "research-review-acquisition",
                     "research-locator-judgment",
+                    INSPECTION_RETRY,
+                    ACCESS_CHALLENGE,
+                    INSPECTION_FIND,
+                    INSPECTION_HOST_DENIALS,
+                    QUERY_REFUSAL,
                 }
                 else admitted.enable_brief_composition
                 if key in {"brief-source-rights-correction", "brief-reader-composition"}

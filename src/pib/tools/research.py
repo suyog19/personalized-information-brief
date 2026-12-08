@@ -125,7 +125,34 @@ class InspectRequest(Contract):
 
 
 class ScopedInspectRequest(InspectRequest):
+    """Tool arguments only; never part of the research agent's locked input schema."""
+
     denial_scope_version: Literal["v0.1"]
+    # research-access-challenge; omitted when absent so existing receipts are unchanged.
+    challenge_version: Literal["v0.1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    # research-inspection-host-denials; omitted when absent.
+    host_denial_version: Literal["v0.1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    # research-inspection-find; both omitted when absent so existing receipts are unchanged.
+    find_version: Literal["v0.1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    find: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=80,
+        pattern=r"\S",
+        exclude_if=lambda value: value is None,
+    )
+
+    @model_validator(mode="after")
+    def versioned_find(self) -> "ScopedInspectRequest":
+        if (self.find is None) != (self.find_version is None):
+            raise ValueError("find requires its version, and the version requires a phrase")
+        return self
 
 
 class OriginalNavigationLocator(Contract):
@@ -144,6 +171,10 @@ class OriginalNavigationLocator(Contract):
 class InspectionResult(Contract):
     denial_scope: InspectionDenialScope | None = Field(
         default=None, exclude_if=lambda value: value is None
+    )
+    # research-inspection-host-denials: the host whose whole robots policy refused reading.
+    denied_host: str | None = Field(
+        default=None, min_length=1, max_length=253, exclude_if=lambda value: value is None
     )
     snapshot: SnapshotProvenance | None = Field(default=None, exclude_if=lambda v: v is None)
     pdf: PdfPageProvenance | None = Field(default=None, exclude_if=lambda v: v is None)

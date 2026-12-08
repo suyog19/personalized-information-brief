@@ -56,6 +56,11 @@ from pib.adapters.research_tools.web_portfolio import (
 )
 from pib.adapters.secrets.configuration import configured_secret_store
 from pib.adapters.source_policy_witness import FileSourcePolicyWitness
+from pib.agents.research.inspection_retry import (
+    INSPECTION_RETRY,
+    INSPECTION_RETRY_VERSION,
+    inspection_retry_requested,
+)
 from pib.agents.research.models import ResearchSourceScope
 from pib.application.attention import AttentionIntelligence
 from pib.application.capabilities import CapabilitySettings
@@ -104,9 +109,29 @@ from pib.runtime.execution import RuntimeService
 from pib.runtime.models import ResourceLimits
 from pib.runtime.policy import fail, fingerprint
 from pib.source_directory import configured_source_directory
+from pib.tools.access_challenge import (
+    ACCESS_CHALLENGE,
+    ACCESS_CHALLENGE_VERSION,
+    access_challenge_requested,
+)
 from pib.tools.discovery import DiscoveryAdapter, DiscoveryCapability
+from pib.tools.host_denials import (
+    INSPECTION_HOST_DENIALS,
+    INSPECTION_HOST_DENIALS_VERSION,
+    inspection_host_denials_requested,
+)
+from pib.tools.inspection_find import (
+    INSPECTION_FIND,
+    INSPECTION_FIND_VERSION,
+    inspection_find_requested,
+)
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.provider_authority import ProviderDiscoveryAuthority
+from pib.tools.query_refusal import (
+    QUERY_REFUSAL,
+    QUERY_REFUSAL_VERSION,
+    query_refusal_requested,
+)
 from pib.tools.research import DiscoveryRightsGrant, SourceRightsGrant
 from pib.tools.source_policy import (
     PolicyUnavailable,
@@ -364,6 +389,44 @@ def configured_research_capabilities(configuration: ResearchConfiguration) -> di
             )
         if configuration.dev_recovery.version == "dev-recovery-admission-v0.3":
             optional["research-correction-privacy"] = "v0.1"
+    if inspection_retry_requested():
+        # Opt-in: only where ordinary gap recovery cannot use the recovery quota.
+        if not configuration.academic_correction or configuration.dev_recovery is not None:
+            raise ValueError(
+                "Inspection retry allowance requires the Academic Demo correction profile "
+                "without DEV recovery admission"
+            )
+        versions = snapshot["versions"]
+        assert isinstance(versions, dict)
+        versions[INSPECTION_RETRY] = INSPECTION_RETRY_VERSION
+    if access_challenge_requested():
+        # Opt-in, localhost Academic Demo only until measured.
+        if not academic_snapshot_environment():
+            raise ValueError("Access-challenge recognition requires the localhost Academic Demo")
+        versions = snapshot["versions"]
+        assert isinstance(versions, dict)
+        versions[ACCESS_CHALLENGE] = ACCESS_CHALLENGE_VERSION
+    if inspection_find_requested():
+        # Opt-in, localhost Academic Demo only until measured.
+        if not academic_snapshot_environment():
+            raise ValueError("Inspection find requires the localhost Academic Demo")
+        versions = snapshot["versions"]
+        assert isinstance(versions, dict)
+        versions[INSPECTION_FIND] = INSPECTION_FIND_VERSION
+    if inspection_host_denials_requested():
+        # Opt-in, localhost Academic Demo only until measured.
+        if not academic_snapshot_environment():
+            raise ValueError("Inspection host denials require the localhost Academic Demo")
+        versions = snapshot["versions"]
+        assert isinstance(versions, dict)
+        versions[INSPECTION_HOST_DENIALS] = INSPECTION_HOST_DENIALS_VERSION
+    if query_refusal_requested():
+        # Opt-in, localhost Academic Demo only until measured.
+        if not academic_snapshot_environment():
+            raise ValueError("Search query refusal requires the localhost Academic Demo")
+        versions = snapshot["versions"]
+        assert isinstance(versions, dict)
+        versions[QUERY_REFUSAL] = QUERY_REFUSAL_VERSION
     return snapshot
 
 
