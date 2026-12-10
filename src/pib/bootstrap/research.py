@@ -1292,11 +1292,11 @@ def compose_research(
             else None
         ),
     )
+    provider.inspection.source_policy = tools.source_policy
     if restricted_snapshot:
         if tools.source_policy is None:
             raise ValueError("Companion E001 requires its retained source-policy witness")
         tools = tools._snapshot_tools(E001_RELEASE)
-    provider.inspection.source_policy = tools.source_policy
     from pib.bootstrap.developer_auth import identity_versions
 
     versions = identity_versions(
