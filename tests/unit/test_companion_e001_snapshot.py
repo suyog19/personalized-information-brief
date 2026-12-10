@@ -14,6 +14,7 @@ from pib.adapters.research_tools.snapshots import (
     SnapshotInspector,
     SnapshotToolProvider,
 )
+from pib.application.fulfilment import FulfilmentService
 from pib.application.models import ProductError
 from pib.application.services.research import ResearchApplicationService
 from pib.bootstrap.demo_snapshots import (
@@ -157,3 +158,8 @@ def test_companion_declines_rescheduled_paid_research_before_model(checkpoint):
     record = SimpleNamespace(working_state={checkpoint: {"ref": "fixture"}})
     with pytest.raises(PortError, match="E001_PAID_REPAIR_NOT_ADMITTED"):
         asyncio.run(ResearchExecution._research_step(execution, record))
+
+
+def test_companion_assessment_mode_does_not_dispatch_occurrences():
+    service = SimpleNamespace(research=object(), assessment_only=True)
+    assert asyncio.run(FulfilmentService.dispatch(service, None, None, None, None)) is None

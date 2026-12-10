@@ -98,6 +98,7 @@ def product_api(
         research,
         capabilities=PostgresCapabilities(application.database),
         demo_cadence=research is not None and research.demo_source_root is not None,
+        assessment_only=os.environ.get("PIB_COMPANION_E001_SNAPSHOT_ONLY") == "1",
     )
     configuration = application.repository.deployed_versions
     # Presentation invalidation follows presentation-relevant model identity only.
@@ -120,6 +121,7 @@ def product_api(
         ),
         application.telemetry,
         trace_service=execution_trace_service(application.database),
+        allow_revision=os.environ.get("PIB_COMPANION_E001_SNAPSHOT_ONLY") != "1",
     )
     from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
 

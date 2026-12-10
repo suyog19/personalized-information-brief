@@ -105,9 +105,11 @@ class FulfilmentService:
         capabilities: CapabilityReader | None = None,
         *,
         demo_cadence: bool = False,
+        assessment_only: bool = False,
     ) -> None:
         self.capabilities = capabilities or DisabledCapabilities()
         self.demo_cadence = demo_cadence
+        self.assessment_only = assessment_only
         self.repository, self.tracking, self.canonical = repository, tracking, canonical
         self.authorization, self.research = authorization, research
         self.cursor = ""
@@ -166,7 +168,10 @@ class FulfilmentService:
         payload = intent.semantic_payload
         if payload.lifecycle not in {Lifecycle.RECURRING, Lifecycle.BOUNDED}:
             return
-        if not (await self.capabilities.current()).enable_recurring_monitoring:
+        if (
+            not self.assessment_only
+            and not (await self.capabilities.current()).enable_recurring_monitoring
+        ):
             return
         research = self.research
         programme = research.program.model_dump(mode="json") if research else None
@@ -400,6 +405,8 @@ class FulfilmentService:
                     "The accepted execution plan is unavailable or no longer valid.",
                 )
                 return
+            if self.assessment_only:
+                return
             occurrence = await self.repository.due(principal, schedule, utc_now())
             if occurrence:
                 await self.dispatch(principal, schedule, occurrence, active_plan)
@@ -412,7 +419,10 @@ class FulfilmentService:
         plan: AcceptedFulfilmentPlan,
     ) -> None:
         assert self.research is not None
-        if not (await self.capabilities.current()).enable_recurring_monitoring:
+        if (
+            self.assessment_only
+            or not (await self.capabilities.current()).enable_recurring_monitoring
+        ):
             return
         ref = str(occurrence["occurrence_ref"])
         stable = research_start_fingerprint(

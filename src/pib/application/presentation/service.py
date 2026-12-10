@@ -90,6 +90,7 @@ class IntentPresentationService:
         fidelity: IntentPresentationFidelityPort,
         telemetry: TelemetryPort,
         trace_service: ExecutionTraceService | None = None,
+        allow_revision: bool = True,
     ) -> None:
         self.canonical = canonical
         self.repository = repository
@@ -97,6 +98,7 @@ class IntentPresentationService:
         self.fidelity = fidelity
         self.telemetry = telemetry
         self.trace_service = trace_service
+        self.allow_revision = allow_revision
 
     def key(self, ref: str, version: int, context: PresentationContext) -> PresentationKey:
         return PresentationKey(
@@ -254,7 +256,7 @@ class IntentPresentationService:
         approved = False
         try:
             async with asyncio.timeout(180):
-                for attempt in range(2):
+                for attempt in range(2 if self.allow_revision else 1):
                     rendered = await self.renderer.render(
                         canonical,
                         context,

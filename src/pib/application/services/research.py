@@ -537,7 +537,14 @@ class ResearchApplicationService:
     ) -> dict[str, Any]:
         if self.external_activity_only:
             raise ProductError("UNAVAILABLE")
-        if self.required_snapshot_release and source_mode != "SNAPSHOT":
+        assessment_only = bool(
+            self.required_snapshot_release
+            and purpose == "fulfilment"
+            and source_mode is None
+            and execution_key is not None
+            and fulfilment_version == DEMO_FULFILMENT_VERSION
+        )
+        if self.required_snapshot_release and source_mode != "SNAPSHOT" and not assessment_only:
             raise ProductError("SNAPSHOT_UNAVAILABLE")
         if resume_from is not None and (rerun_of is not None or execution_key is not None):
             raise ProductError("INVALID_REQUEST")
@@ -550,6 +557,7 @@ class ResearchApplicationService:
             raise ProductError("INVALID_REQUEST")
         if (
             execution_key is not None
+            and not assessment_only
             and not (await self.capabilities.current()).enable_recurring_monitoring
         ):
             raise ProductError("RECURRING_MONITORING_DISABLED")
@@ -560,7 +568,11 @@ class ResearchApplicationService:
             raise ProductError("NOT_FOUND")
         if not await self.available(principal, identity):
             raise ProductError("UNAVAILABLE")
-        source_binding = None
+        source_binding = (
+            ResearchSourceBinding(mode="SNAPSHOT", release_sha256=self.required_snapshot_release)
+            if assessment_only
+            else None
+        )
         demo_stable = None
         if source_mode is not None:
             if (
