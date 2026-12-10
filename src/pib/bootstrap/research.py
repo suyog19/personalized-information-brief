@@ -68,7 +68,7 @@ from pib.application.services.research import ResearchApplicationService
 from pib.application.source_policy import SourcePolicyAccess, SourcePolicyService
 from pib.application.user_understanding import PrivacyReview
 from pib.application.world import WorldKnowledge
-from pib.bootstrap.demo_snapshots import academic_snapshot_environment
+from pib.bootstrap.demo_snapshots import E001_RELEASE, academic_snapshot_environment
 from pib.bootstrap.durable_runtime import DurableApplication
 from pib.bootstrap.execution_trace import execution_trace_service
 from pib.bootstrap.model_selection import selected_versions, uses_demo_model_selection
@@ -446,6 +446,19 @@ class AuthorizedResearchTools:
 
     def for_run(self, launch: ResearchLaunch) -> "AuthorizedResearchTools":
         binding = launch.admission.source_binding
+        if self.snapshot_release:
+            if (
+                binding is None
+                or binding.mode != "SNAPSHOT"
+                or binding.release_sha256 != self.snapshot_release
+            ):
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SNAPSHOT_RELEASE_UNAVAILABLE")
+            locator_metadata = (
+                component_versions(launch.start).get("snapshot-locator-metadata") == "v0.1"
+            )
+            if locator_metadata == self.snapshot_locator_metadata:
+                return self
+            return self._snapshot_tools(self.snapshot_release, locator_metadata=locator_metadata)
         if binding is None or binding.mode == "LIVE":
             return self
         if binding.release_sha256 is None:
@@ -1074,6 +1087,16 @@ def compose_research(
         return None
     if configuration.academic_correction and not academic_snapshot_environment():
         return None
+    restricted_snapshot = os.environ.get("PIB_COMPANION_E001_SNAPSHOT_ONLY") == "1"
+    if restricted_snapshot and (
+        not academic_snapshot_environment()
+        or os.environ.get("PIB_ACADEMIC_CLOUD_ORIGIN")
+        or configuration.discovery_mode != "DISABLED"
+        or configuration.shared_discovery is not None
+        or configuration.source_rights
+        or configuration.quotation_policy is not None
+    ):
+        raise ValueError("Companion E001 requires an isolated snapshot-only configuration")
     demo_model_selection = funded_model is None and uses_demo_model_selection(configuration.program)
     if not demo_model_selection and (
         application.repository.deployed_versions.model_provider
@@ -1270,6 +1293,10 @@ def compose_research(
         ),
     )
     provider.inspection.source_policy = tools.source_policy
+    if restricted_snapshot:
+        if tools.source_policy is None:
+            raise ValueError("Companion E001 requires its retained source-policy witness")
+        tools = tools._snapshot_tools(E001_RELEASE)
     from pib.bootstrap.developer_auth import identity_versions
 
     versions = identity_versions(
@@ -1329,6 +1356,8 @@ def compose_research(
                 source_directory=configured_source_directory(),
                 telemetry=application.telemetry,
                 demo_cadence=tools.snapshot_root is not None,
+                composition_attempts=1 if restricted_snapshot else 2,
+                allow_paid_repair=not restricted_snapshot,
                 bind_run_model=demo_model_selection,
                 tracking=PostgresTrackingRepository(application.database),
                 history=PostgresConversationHistory(application.database),
@@ -1359,6 +1388,7 @@ def compose_research(
         authorization=application.service.authorization,
         rights=tools,
         demo_source_root=tools.snapshot_root,
+        required_snapshot_release=E001_RELEASE if restricted_snapshot else None,
         program=configuration.program,
         token_capacity=configuration.token_capacity,
         capabilities=PostgresCapabilities(application.database),

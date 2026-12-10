@@ -293,6 +293,11 @@ class SnapshotToolProvider(ResearchToolProvider):
         result = InspectionResult.model_validate(response.content)
         if result.status != SourceToolStatus.OK:
             return
+        document = self.snapshot_inspector.document(str(request.arguments.get("url", "")))
+        if result.snapshot != document.provenance(
+            self.snapshot_inspector.library.digest
+        ) or result.text_offset != request.arguments.get("offset", 0):
+            raise SourceDenied("Snapshot receipt does not match the requested passage")
         if (
             result.observation is None
             or not result.observation.excerpt

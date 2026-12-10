@@ -50,7 +50,7 @@ def review(status="PASS", revision=1):
     return {"status": status, "reviewed_revision": revision}
 
 
-def execute(outputs, *, changes=None, max_cycles=4):
+def execute(outputs, *, changes=None, max_cycles=4, allow_review_retry=True):
     scenario = load_corpus(Path("evals/intent-formation/corpus-v0.1/scenarios-v0.1.jsonl"))[0]
     input = scenario_input(scenario, Settings(model="fixture"))
     data = input.model_dump(mode="json")
@@ -64,6 +64,7 @@ def execute(outputs, *, changes=None, max_cycles=4):
         memory=DevelopmentMemory(scenario, input.principal),
         telemetry=telemetry,
         max_cycles=max_cycles,
+        allow_review_retry=allow_review_retry,
     )
     result = asyncio.run(agent.step(input))
     return result, model, telemetry
@@ -85,6 +86,12 @@ def test_revise_requires_new_review_of_new_revision():
     assert result.decision.proposal.fidelity_review.reviewed_revision == 2
     assert len(model.calls) == 4
     assert json.loads(model.calls[2][0].input_json)["previous_review"]["status"] == "REVISE"
+
+
+def test_single_pass_profile_stops_after_rejected_review():
+    # The fixture has exactly two replies. A new paid formation would exhaust it.
+    with pytest.raises(PortError, match="intent_review_retry_not_admitted"):
+        execute([formed(), review("REVISE")], allow_review_retry=False)
 
 
 def test_review_receives_material_open_meaning_before_and_after_revision():

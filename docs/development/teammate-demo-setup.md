@@ -106,6 +106,15 @@ has **unverified validity/credit** until you explicitly use a funded capability.
 Internal USD100/1000-call accounting is not external provider credit or an account
 billing cap. No automatic paid verification is performed.
 
+The internal allowance reserves a conservative quote before dispatch. An ambiguous
+OpenAI timeout, connection loss or provider failure retains that reservation across
+restart and blocks new paid work. A proved pre-dispatch refusal releases it. A
+confirmed zero-charge rejection settles at zero and keeps the operation identity
+so it cannot be replayed. A completed OpenAI response requires matching
+standard-tier usage and tariff evidence to settle. If a supported receipt exceeds
+the quote, the ledger keeps the known cost and blocks further work. Preserve the
+ledger for review whenever charge status or quote validity is unresolved.
+
 All [academic defaults](../architecture/academic-demo-mode-v0.1.md) are installed
 once: finite shared allowance, immutable programme/90-day lifetime, the approved
 capacity profile, source-policy enrollment/witness, public source operations,
@@ -122,6 +131,12 @@ frozen collection. Fresh installations prepare the complete 18-source T0
 release. Snapshot search runs locally and the research workflow uses the funded
 model. Provider availability, source rights, and independent review govern the
 outcome. [T0 release and provenance](../../evals/capstone-demo/t0/README-v2.md)
+
+The opt-in `--demo-snapshot-library companion-e001-python-t0-v1` choice is for
+a fresh, disposable localhost installation used by the Companion E001 experiment.
+It prepares only the six approved Python T0 v2 members and gives Research no
+live-source path. Use the Snapshot Library option. The normal 18-member T0 v2
+demo remains the default.
 
 **Research now** starts a manual investigation. For a recurring request, the
 **Monitoring** view reports the schedule and its next investigation. Monitoring

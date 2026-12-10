@@ -132,6 +132,7 @@ class IntentExecution:
         specialization_session: (
             Callable[[Principal, str], Awaitable["SpecializationSession | None"]] | None
         ) = None,
+        allow_paid_repair: bool = True,
     ) -> None:
         self.model = model
         self.runtime_state = runtime_state
@@ -148,6 +149,7 @@ class IntentExecution:
         self.personalization = personalization
         self.personalization_task = personalization_task
         self.specialization_session = specialization_session
+        self.allow_paid_repair = allow_paid_repair
 
     async def prepare_start(self, request: StartRequest) -> Intake:
         value = IntentStartInput.model_validate(request.input)
@@ -299,6 +301,8 @@ class IntentExecution:
 
     async def _step(self, record: AgentRunRecord) -> StepResult:
         semantic_input = IntentFormationInput.model_validate(record.working_state["semantic_input"])
+        if semantic_input.repair_round and not self.allow_paid_repair:
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "E001_PAID_REPAIR_NOT_ADMITTED")
         if record.working_state.get("pending_proposal"):
             step = AgentStep.model_validate(record.working_state["last_step"])
             reviewed = WorkingIntent.model_validate(record.working_state["reviewed_payload"])
@@ -493,6 +497,7 @@ class IntentExecution:
             memory=memory,
             telemetry=self.telemetry,
             max_output_tokens=record.limits.max_output_tokens,
+            allow_review_retry=self.allow_paid_repair,
             personalization=self.personalization if task_ref is not None else None,
             personalization_task_ref=task_ref,
             specialization=specialization,
@@ -752,7 +757,7 @@ class IntentExecution:
         }
         state["pending_proposal"] = False
         state["recovery_route"] = "repair"
-        if repeated or semantic_input.repair_round >= 2:
+        if not self.allow_paid_repair or repeated or semantic_input.repair_round >= 2:
             state["interruption"] = "REPAIR_EXHAUSTED"
             return StepResult(working_state=state, semantic_terminal=True)
         revised = IntentFormationInput.model_validate(

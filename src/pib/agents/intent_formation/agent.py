@@ -92,12 +92,14 @@ class IntentFormationAgent:
         specialization: "SpecializationSession | None" = None,
         progress: Callable[[WorkingIntent, FidelityReview | None], Awaitable[None]] | None = None,
         candidate_check: Callable[[WorkingIntent], Awaitable[None]] | None = None,
+        allow_review_retry: bool = True,
     ) -> None:
         if max_cycles < 1 or max_output_tokens < 1:
             raise ValueError("positive Agent operation limits required")
         self._model = model
         self._progress = progress
         self._candidate_check = candidate_check
+        self._allow_review_retry = allow_review_retry
         self._specialization = specialization
         self._memory = memory
         self._telemetry = telemetry
@@ -464,6 +466,8 @@ class IntentFormationAgent:
                 await self._progress(working, review)
             event(f"fidelity_review_{review.status.value.lower()}", working.revision)
             if review.status != ReviewStatus.PASS:
+                if not self._allow_review_retry:
+                    raise invalid("intent_review_retry_not_admitted")
                 continue
             refs = tuple(sorted(_support_refs(working)))
             try:
