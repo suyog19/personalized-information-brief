@@ -1,5 +1,6 @@
 """Concrete production composition; secrets/configuration stay at the boundary."""
 
+import os
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
@@ -126,6 +127,7 @@ def compose_durable(
         telemetry=telemetry,
         input_token_price_usd=input_token_price_usd,
         output_token_price_usd=output_token_price_usd,
+        allow_paid_repair=os.environ.get("PIB_COMPANION_E001_SNAPSHOT_ONLY") != "1",
         personalization=personalization,
         personalization_task=personalization_task,
         specialization_session=(

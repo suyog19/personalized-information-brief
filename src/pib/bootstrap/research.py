@@ -1356,6 +1356,8 @@ def compose_research(
                 source_directory=configured_source_directory(),
                 telemetry=application.telemetry,
                 demo_cadence=tools.snapshot_root is not None,
+                composition_attempts=1 if restricted_snapshot else 2,
+                allow_paid_repair=not restricted_snapshot,
                 bind_run_model=demo_model_selection,
                 tracking=PostgresTrackingRepository(application.database),
                 history=PostgresConversationHistory(application.database),

@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import tempfile
 import time
 from collections.abc import Awaitable, Callable
@@ -28,6 +29,27 @@ from pib.model.prospective import ProspectiveModelTail, current_model_tail
 from pib.model.wire_schema import accounting_schema_bytes, wire_schema_evidence
 from pib.runtime.policy import fail, fingerprint
 from pib.tools.models import ToolRequest, ToolResponse
+
+
+def _companion_admission(
+    request: ModelRequest, quoted_input_bytes: int, input_price: float, output_price: float
+) -> None:
+    # GPT-6 Sol Standard global, below its 272K input-token tariff change.
+    binding = current_binding()
+    if (
+        binding is None
+        or (binding.provider, binding.model) != ("openai", "gpt-6-sol")
+        or (binding.input_price_usd, binding.output_price_usd) != (0.000002, 0.000010)
+        or (input_price, output_price) != (0.000002, 0.000010)
+        or quoted_input_bytes > 240000
+        or request.max_output_tokens > 128000
+    ):
+        raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "E001_TARIFF_BOUND_NOT_ADMITTED")
+    if re.search(
+        r":(?:repair|reference-repair|audit-repair|compose|fidelity):[1-9]\d*(?::|$)",
+        request.operation_ref,
+    ):
+        raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "E001_PAID_REPAIR_NOT_ADMITTED")
 
 
 class LocalBudgetContinuation(Contract):
@@ -550,12 +572,14 @@ class LocalAcceptanceBudget:
                 )
             ):
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_ACCEPTANCE_TARIFF_INVALID")
+            quoted_input_bytes = input_bytes(request, output_type)
+            if os.environ.get("PIB_COMPANION_E001_SNAPSHOT_ONLY") == "1":
+                if not academic_demo or ledger["max_usd"] != 5:
+                    raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "E001_ALLOWANCE_NOT_ADMITTED")
+                _companion_admission(request, quoted_input_bytes, input_price, output_price)
             reservation = (
-                len(request.instructions.encode())
-                + len(request.input_json.encode())
-                + accounting_schema_bytes(output_type)
-                + 1024
-            ) * input_price + request.max_output_tokens * output_price
+                quoted_input_bytes * input_price + request.max_output_tokens * output_price
+            )
             prospective = current_model_tail()
             if prospective is not None:
                 try:

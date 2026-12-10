@@ -25,6 +25,7 @@ from pib.bootstrap.demo_snapshots import (
     replay_rules,
 )
 from pib.bootstrap.research import AuthorizedResearchTools
+from pib.bootstrap.research_execution import ResearchExecution
 from pib.core.errors import PortError
 from pib.core.snapshots import ResearchSourceBinding
 from pib.tools.research import InspectionResult, SearchResult
@@ -146,3 +147,13 @@ def test_companion_admission_and_replay_reject_unpinned_source_commands():
         else:
             with pytest.raises(PortError, match="SNAPSHOT_RELEASE_UNAVAILABLE"):
                 AuthorizedResearchTools.for_run(tools, launch)
+
+
+@pytest.mark.parametrize(
+    "checkpoint", ["correction_feedback", "review_remedy", "gap_recovery_original"]
+)
+def test_companion_declines_rescheduled_paid_research_before_model(checkpoint):
+    execution = SimpleNamespace(allow_paid_repair=False)
+    record = SimpleNamespace(working_state={checkpoint: {"ref": "fixture"}})
+    with pytest.raises(PortError, match="E001_PAID_REPAIR_NOT_ADMITTED"):
+        asyncio.run(ResearchExecution._research_step(execution, record))

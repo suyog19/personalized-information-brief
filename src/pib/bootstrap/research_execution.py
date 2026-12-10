@@ -950,10 +950,12 @@ class ResearchExecution:
         specialization_session: Callable[[Principal, str], Awaitable[SpecializationSession | None]]
         | None = None,
         bind_run_model: bool = False,
+        allow_paid_repair: bool = True,
     ) -> None:
         self.capabilities = capabilities or DisabledCapabilities()
         self.demo_cadence = demo_cadence
         self.bind_run_model = bind_run_model
+        self.allow_paid_repair = allow_paid_repair
         self.specialization_catalog = specialization_catalog or default_specialization_catalog()
         self.source_directory = source_directory or SourceDirectory()
         self.specialization_session = specialization_session
@@ -1700,6 +1702,11 @@ class ResearchExecution:
 
     async def _research_step(self, record: AgentRunRecord) -> StepResult:
         working: dict[str, Any] = dict(record.working_state)
+        if not self.allow_paid_repair and any(
+            working.get(key) is not None
+            for key in ("correction_feedback", "review_remedy", "gap_recovery_original")
+        ):
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "E001_PAID_REPAIR_NOT_ADMITTED")
         principal = record.principal
         run_ref = str(record.working_state["run_ref"])
         launch = await self.sessions.launch(principal, run_ref)
