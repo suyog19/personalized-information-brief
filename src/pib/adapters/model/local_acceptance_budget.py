@@ -363,6 +363,8 @@ class LocalAcceptanceBudget:
             raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "DISCOVERY_COST_BOUND_REQUIRED")
         async with self._lock:
             ledger = json.loads(self.path.read_text(encoding="utf-8-sig"))
+            if ledger.get("reservation_bound_exceeded"):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_ACCEPTANCE_BOUND_EXCEEDED")
             if ledger.get("conversation_binding_fingerprint") or self._conversation_pre_dispatch:
                 raise fail(
                     ErrorCategory.RESOURCE_LIMIT_REACHED, "DISCOVERY_SHARED_FUNDING_REQUIRED"
@@ -439,8 +441,11 @@ class LocalAcceptanceBudget:
         check_capacity(request, output_type)
         # A local runtime has one worker process. Serialize its reservations and
         # persist before provider dispatch; restart retains used/ambiguous slots.
+        academic_demo = os.environ.get("PIB_ACADEMIC_DEMO") == "1"
         async with self._lock:
             ledger = json.loads(self.path.read_text(encoding="utf-8-sig"))
+            if ledger.get("reservation_bound_exceeded"):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_ACCEPTANCE_BOUND_EXCEEDED")
             if (
                 self.require_single_attempt
                 and ledger.get("single_attempt_per_operation") is not True
@@ -676,7 +681,7 @@ class LocalAcceptanceBudget:
                 # failed operation or release its conservative reservation.
                 if ledger.get("conversation_continuation"):
                     ledger["conversation_campaign_stopped"] = "PROVIDER_AMBIGUOUS_OR_FAILED"
-                if os.environ.get("PIB_ACADEMIC_DEMO") == "1":
+                if academic_demo:
                     ev = call.get("execution_evidence", {})
                     if (
                         ev.get("phase") == "AFTER_RESPONSE"
@@ -690,12 +695,18 @@ class LocalAcceptanceBudget:
                         call["output_tokens"] = ev["output_tokens"]
                         settled_cost = ev["cost_usd"]
                         call["charged_usd"] = settled_cost
+                        if settled_cost > reservation:
+                            ledger["reservation_bound_exceeded"] = True
                     elif (
-                        call.get("diagnostics", {}).get("financial_exposure") == "UNCONFIRMED"
+                        ev.get("phase") == "BEFORE_DISPATCH"
+                        and ev.get("provider_response_ref") is None
                         and ev.get("input_tokens") is None
+                        and ev.get("output_tokens") is None
+                        and ev.get("cost_usd") is None
                     ):
-                        # Pre-generation HTTP rejection (e.g. 401/403/429 insufficient_quota)
+                        # A trusted dispatch guard refused the operation before transport.
                         ledger["calls"].pop()
+                        settled_cost = 0.0
                 self._save(ledger)
                 await trace(
                     "LOCAL_LEDGER_OUTCOME",
@@ -705,8 +716,18 @@ class LocalAcceptanceBudget:
                     held_reservation_ceiling_usd=reservation if settled_cost is None else 0.0,
                     operation_hash=call["operation_hash"],
                 )
+                if academic_demo and settled_cost is None and isinstance(error, PortError):
+                    raise execution_failure(error, request, "DISPATCH") from None
                 raise
-            if response.usage.input_tokens is not None and response.usage.output_tokens is not None:
+            counted = (
+                response.usage.input_tokens is not None and response.usage.output_tokens is not None
+            )
+            priced = counted and (
+                not academic_demo
+                or response.provider != "openai"
+                or response.usage.cost_usd is not None
+            )
+            if priced:
                 call.update(
                     input_tokens=response.usage.input_tokens,
                     output_tokens=response.usage.output_tokens,
@@ -721,7 +742,11 @@ class LocalAcceptanceBudget:
                 )
             if response.usage.reasoning_tokens is not None:
                 call["reasoning_tokens"] = response.usage.reasoning_tokens
-            call["status"] = "COMPLETED"
+            settled = priced or not academic_demo
+            call["status"] = "COMPLETED" if settled else "AMBIGUOUS_OR_FAILED"
+            over_bound = academic_demo and call["charged_usd"] > reservation
+            if over_bound:
+                ledger["reservation_bound_exceeded"] = True
             call.update(provider=response.provider, model=response.model)
             if response.schema_evidence is not None:
                 call["provider_schema"] = response.schema_evidence.model_dump(mode="json")
@@ -733,15 +758,31 @@ class LocalAcceptanceBudget:
             await trace(
                 "LOCAL_LEDGER_OUTCOME",
                 accounting_source="LOCAL_LEDGER",
-                financial_outcome="SETTLED",
-                settled_accounting_usd=call["charged_usd"],
-                held_reservation_ceiling_usd=0.0,
+                financial_outcome="SETTLED" if settled else "UNRESOLVED",
+                settled_accounting_usd=call["charged_usd"] if settled else None,
+                held_reservation_ceiling_usd=0.0 if settled else reservation,
                 operation_hash=call["operation_hash"],
-                cost_basis="USAGE_TARIFF"
-                if response.usage.input_tokens is not None
-                and response.usage.output_tokens is not None
-                else "CONSERVATIVE_CEILING",
+                cost_basis="USAGE_TARIFF" if priced else "CONSERVATIVE_CEILING",
             )
+            if over_bound:
+                raise execution_failure(
+                    fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_ACCEPTANCE_BOUND_EXCEEDED"),
+                    request,
+                    "AFTER_RESPONSE",
+                    response.model_copy(
+                        update={
+                            "usage": response.usage.model_copy(
+                                update={"cost_usd": call["charged_usd"]}
+                            )
+                        }
+                    ),
+                )
+            if not settled:
+                raise execution_failure(
+                    fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_ACCEPTANCE_UNSETTLED"),
+                    request,
+                    "AFTER_RESPONSE",
+                )
             if self._conversation_output_check:
                 # Charge/usage is already durably recorded. Reject oversize
                 # semantics before privacy loops, critic calls or owner effects.

@@ -113,6 +113,19 @@ class OpenAIModelAdapter:
                 )
             )
 
+        def rejected_before_generation(error: PortError) -> PortError:
+            return execution_failure(
+                error,
+                request,
+                "AFTER_RESPONSE",
+                ModelResponse(
+                    output={},
+                    provider="openai",
+                    model=self._model,
+                    usage=ModelUsage(input_tokens=0, output_tokens=0, cost_usd=0),
+                ),
+            )
+
         try:
             # No SDK parse helper: that helper may rewrite schemas. Submit the
             # exact Pydantic-produced schema and validate locally with the type.
@@ -150,13 +163,19 @@ class OpenAIModelAdapter:
             response = raw_response.parse()
         except APITimeoutError:
             await trace("NO_RESPONSE_RECEIVED", financial_exposure="UNKNOWN")
-            raise fail(ErrorCategory.TIMEOUT, "provider_timeout") from None
+            raise execution_failure(
+                fail(ErrorCategory.TIMEOUT, "provider_timeout"), request, "DISPATCH"
+            ) from None
         except APIConnectionError:
             await trace("NO_RESPONSE_RECEIVED", financial_exposure="UNKNOWN")
-            raise fail(ErrorCategory.MODEL_UNAVAILABLE, "provider_connection") from None
+            raise execution_failure(
+                fail(ErrorCategory.MODEL_UNAVAILABLE, "provider_connection"), request, "DISPATCH"
+            ) from None
         except (AuthenticationError, PermissionDeniedError) as error:
             await capture_response(error.response)
-            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "provider_access_denied") from None
+            raise rejected_before_generation(
+                fail(ErrorCategory.AUTHORIZATION_DENIED, "provider_access_denied")
+            ) from None
         except BadRequestError as error:
             await capture_response(error.response)
             code = (
@@ -164,26 +183,33 @@ class OpenAIModelAdapter:
                 if error.code == "invalid_json_schema"
                 else ("provider_invalid_request")
             )
-            raise fail(ErrorCategory.INVALID_OPERATION, code) from None
+            failure = fail(ErrorCategory.INVALID_OPERATION, code)
+            if code == "provider_schema_rejected":
+                raise rejected_before_generation(failure) from None
+            raise failure from None
         except APIStatusError as error:
             await capture_response(error.response)
-            self.last_response_metadata = {
-                "http_failure": http_failure(
-                    error.status_code,
-                    error.body,
-                    error.response.headers,
-                    self._credential.get_secret_value(),
-                ).model_dump(mode="json")
-            }
+            diagnostic = http_failure(
+                error.status_code,
+                error.body,
+                error.response.headers,
+                self._credential.get_secret_value(),
+            )
+            self.last_response_metadata = {"http_failure": diagnostic.model_dump(mode="json")}
             category = (
                 ErrorCategory.MODEL_UNAVAILABLE
                 if error.status_code == 429 or error.status_code >= 500
                 else ErrorCategory.INVALID_OPERATION
             )
-            raise fail(category, f"provider_http_{error.status_code}") from None
+            failure = fail(category, f"provider_http_{error.status_code}")
+            if diagnostic.recovery_condition == "RESTORE_PROVIDER_CAPACITY":
+                raise rejected_before_generation(failure) from None
+            raise failure from None
         except APIError:
             await trace("NO_RESPONSE_RECEIVED", financial_exposure="UNKNOWN")
-            raise fail(ErrorCategory.MODEL_UNAVAILABLE, "provider_api_error") from None
+            raise execution_failure(
+                fail(ErrorCategory.MODEL_UNAVAILABLE, "provider_api_error"), request, "DISPATCH"
+            ) from None
 
         self.last_response_metadata = {
             "response_id": response.id,
@@ -242,13 +268,6 @@ class OpenAIModelAdapter:
             self.last_response_metadata["incomplete_reason"] = (
                 reason if reason in {"max_output_tokens", "content_filter"} else "other"
             )
-        if response.status != "completed":
-            raise fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "provider_incomplete")
-        if any(
-            item.type == "message" and any(part.type == "refusal" for part in item.content)
-            for item in response.output
-        ):
-            raise fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "provider_refusal")
         input_details = getattr(response.usage, "input_tokens_details", None)
         cache_write_tokens = getattr(input_details, "cache_write_tokens", None)
         usage = ModelUsage(
@@ -261,44 +280,58 @@ class OpenAIModelAdapter:
             latency_ms=round((time.monotonic() - started) * 1000),
         )
 
-        def schema_failure() -> PortError:
-            error = fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "local_schema_validation")
-            binding = current_binding()
-            if (
-                self._standard_pricing
-                and self._disable_cache_writes
-                and response.service_tier == "default"
-                and (
-                    cache_write_tokens is None
-                    or type(cache_write_tokens) is int
-                    and cache_write_tokens == 0
-                )
-                and binding is not None
-                and binding.provider == "openai"
-                and binding.model == self._model == response.model
-                and isfinite(binding.input_price_usd)
-                and isfinite(binding.output_price_usd)
-                and binding.input_price_usd > 0
-                and binding.output_price_usd > 0
-                and usage.input_tokens is not None
-                and usage.output_tokens is not None
-            ):
-                # Use the dispatch tariff at the same undiscounted rates as governed usage.
-                cost = (
-                    usage.input_tokens * binding.input_price_usd
-                    + usage.output_tokens * binding.output_price_usd
-                )
-                if isfinite(cost):
-                    receipt = ModelResponse(
-                        output={},
-                        provider="openai",
-                        model=response.model,
-                        provider_response_ref=response.id,
-                        usage=usage.model_copy(update={"cost_usd": cost}),
-                    )
-                    return execution_failure(error, request, "AFTER_RESPONSE", receipt)
-            # Diagnostic counts alone cannot be used as a priced accounting receipt.
-            return execution_failure(error, request, "AFTER_RESPONSE")
+        binding = current_binding()
+        if (
+            self._standard_pricing
+            and self._disable_cache_writes
+            and response.service_tier == "default"
+            and (
+                cache_write_tokens is None
+                or type(cache_write_tokens) is int
+                and cache_write_tokens == 0
+            )
+            and binding is not None
+            and binding.provider == "openai"
+            and binding.model == self._model == response.model
+            and isfinite(binding.input_price_usd)
+            and isfinite(binding.output_price_usd)
+            and binding.input_price_usd > 0
+            and binding.output_price_usd > 0
+            and usage.input_tokens is not None
+            and usage.output_tokens is not None
+        ):
+            # Use the dispatch tariff at undiscounted rates.
+            cost = (
+                usage.input_tokens * binding.input_price_usd
+                + usage.output_tokens * binding.output_price_usd
+            )
+            if isfinite(cost):
+                usage = usage.model_copy(update={"cost_usd": cost})
+
+        def response_failure(code: str) -> PortError:
+            error = fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, code)
+            if usage.cost_usd is None:
+                return execution_failure(error, request, "AFTER_RESPONSE")
+            return execution_failure(
+                error,
+                request,
+                "AFTER_RESPONSE",
+                ModelResponse(
+                    output={},
+                    provider="openai",
+                    model=response.model,
+                    provider_response_ref=response.id,
+                    usage=usage,
+                ),
+            )
+
+        if response.status != "completed":
+            raise response_failure("provider_incomplete")
+        if any(
+            item.type == "message" and any(part.type == "refusal" for part in item.content)
+            for item in response.output
+        ):
+            raise response_failure("provider_refusal")
 
         try:
             try:
@@ -324,9 +357,9 @@ class OpenAIModelAdapter:
                 }
                 for item in error.errors(include_input=False, include_context=False)
             ]
-            raise schema_failure() from None
+            raise response_failure("local_schema_validation") from None
         except (ValueError, TypeError):
-            raise schema_failure() from None
+            raise response_failure("local_schema_validation") from None
         return ModelResponse(
             output=output,
             provider="openai",
