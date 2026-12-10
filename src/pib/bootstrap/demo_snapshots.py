@@ -19,13 +19,18 @@ T0_RELEASE = "5ae229c632b0a528d204f8ee9bf96b3fb1c36329818534713a3c74f7a96da0a4"
 COMPLETE_T0_RELEASE = "f6e5bf2975016634639d84b0cf24d285e7ff9286fc82994776ceaa913fb5a5c9"
 DUAL_CHOICE: Literal["t0-rebench-engineering-v1"] = "t0-rebench-engineering-v1"
 REBENCH_RELEASE = "fa50e6a72d901d99397f8685c08dc6ee15b030b05891d6f60494e39ae9976e38"
-SnapshotChoice = Literal["pilot-v1", "t0-v1", "t0-v2", "t0-rebench-engineering-v1"]
+E001_CHOICE: Literal["companion-e001-python-t0-v1"] = "companion-e001-python-t0-v1"
+E001_RELEASE = "2fec2c905f14543ac2e575989da8cf89e1b9f3dc418773d6e705cf14862b2119"
+SnapshotChoice = Literal[
+    "pilot-v1", "t0-v1", "t0-v2", "t0-rebench-engineering-v1", "companion-e001-python-t0-v1"
+]
 DEFAULT_SNAPSHOT_CHOICE: SnapshotChoice = "t0-v2"
 APPROVED_RELEASES = {
     "pilot-v1": PILOT_RELEASE,
     "t0-v1": T0_RELEASE,
     "t0-v2": COMPLETE_T0_RELEASE,
     DUAL_CHOICE: COMPLETE_T0_RELEASE,
+    E001_CHOICE: E001_RELEASE,
 }
 
 
@@ -180,6 +185,8 @@ async def prepare_replay_policy(
         if additional
         else "epic-187:owner-approved-authored-local-pilot-v1"
         if library.digest == PILOT_RELEASE
+        else "companion:epic-3:e001:frozen-witnesses:fc42eae"
+        if choice == E001_CHOICE
         else "issue-194:reviewed-licensed-t0-eligible-v1"
         if choice == "t0-v1"
         else "issue-194:owner-revised-initial-baseline-reviewed-v2",

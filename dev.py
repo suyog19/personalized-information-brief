@@ -106,7 +106,13 @@ def parser() -> argparse.ArgumentParser:
     )
     up.add_argument(
         "--demo-snapshot-library",
-        choices=("pilot-v1", "t0-v1", "t0-v2", "t0-rebench-engineering-v1"),
+        choices=(
+            "pilot-v1",
+            "t0-v1",
+            "t0-v2",
+            "t0-rebench-engineering-v1",
+            "companion-e001-python-t0-v1",
+        ),
         help="Initial reviewed snapshot bundle; new isolated Academic Demo only",
     )
     up.add_argument("--web-port", type=int, help="Initial loopback web port (default 5174)")
@@ -423,6 +429,9 @@ def overlay(state: dict, args: argparse.Namespace | None = None) -> Path:
                 "PIB_DEV_INSTALLATION_ID": state["owner"],
                 "PIB_LOCAL_KNOWLEDGE_AUTHORITY": "/demo/knowledge/authority.json",
                 "PIB_SOURCE_POLICY_WITNESS": "/source-policy-witness",
+                "PIB_COMPANION_E001_SNAPSHOT_ONLY": "1"
+                if state.get("demo_snapshot_library") == "companion-e001-python-t0-v1"
+                else "",
             }
         )
         if state["providers"] == "live":
@@ -814,6 +823,8 @@ def up(state: dict, args: argparse.Namespace) -> None:
     ):
         raise Rejected("Quotation policy requires a new isolated demo installation.")
     snapshot_choice = args.demo_snapshot_library or state.get("demo_snapshot_library")
+    if snapshot_choice == "companion-e001-python-t0-v1" and cloud:
+        raise Rejected("Companion E001 requires a disposable localhost installation.")
     if (
         state.get("demo")
         and args.demo_snapshot_library

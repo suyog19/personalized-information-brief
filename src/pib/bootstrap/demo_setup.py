@@ -35,6 +35,7 @@ from pib.bootstrap.demo_snapshots import (
     APPROVED_RELEASES,
     DEFAULT_SNAPSHOT_CHOICE,
     DUAL_CHOICE,
+    E001_CHOICE,
     SnapshotChoice,
     bundle_digests,
 )
@@ -364,8 +365,8 @@ async def verify(
             SnapshotLibrary(root / "snapshots", digest).validate()
         active = SnapshotLibrary.active(root / "snapshots")
         active.validate()
-        if settings.snapshot_library == DUAL_CHOICE and active.digest not in bundle_digests(
-            settings.snapshot_library
+        if settings.snapshot_library in {DUAL_CHOICE, E001_CHOICE} and active.digest not in (
+            bundle_digests(settings.snapshot_library)
         ):
             raise ValueError("Active release is outside this installation's engineering bundle")
 
@@ -385,6 +386,9 @@ async def setup(
 ) -> None:
     if os.name != "posix" or getattr(os, "geteuid", lambda: -1)() != 0:
         raise ValueError("Demo initialization requires the isolated container operator")
+    restricted_snapshot = snapshot_library == E001_CHOICE
+    if restricted_snapshot and india_quotation_pilot:
+        raise ValueError("Companion E001 uses only its admitted snapshot excerpts")
     proposed = DemoSettings(
         india_quotation_pilot=india_quotation_pilot,
         installation=instance,
@@ -392,7 +396,7 @@ async def setup(
         budget_usd=budget_usd,
         capacity_profile=ACADEMIC_DEMO_CORRECTION_PROFILE,
         snapshot_library=snapshot_library or DEFAULT_SNAPSHOT_CHOICE,
-        web_discovery="shared-exa-v1",
+        web_discovery=None if restricted_snapshot else "shared-exa-v1",
     )
     for path in (root, witness):
         if path.is_symlink() or not path.is_dir():
@@ -409,6 +413,8 @@ async def setup(
         if india_quotation_pilot and not settings.india_quotation_pilot:
             raise ValueError("Quotation policy requires a new isolated demo installation")
         await verify(database, settings, root, witness)
+        if settings.snapshot_library == E001_CHOICE and enable_web_discovery:
+            raise ValueError("Companion E001 does not admit live discovery")
         if enable_web_discovery and settings.web_discovery is None:
             await upgrade_discovery(database, settings, root, witness)
             return
@@ -512,9 +518,9 @@ async def setup(
         actor,
         CapabilityPatch(
             expected_version=before.version,
-            allow_fetch_all_public=True,
-            allow_inspect_all_public=True,
-            allow_store_all_public=True,
+            allow_fetch_all_public=not restricted_snapshot,
+            allow_inspect_all_public=not restricted_snapshot,
+            allow_store_all_public=not restricted_snapshot,
             enable_brief_composition=True,
             enable_personalized_research=True,
         ),
@@ -537,7 +543,7 @@ async def setup(
                     expected_version=next(
                         r["version"] for r in before_providers["items"] if r["provider"] == "exa"
                     ),
-                    enabled=True,
+                    enabled=not restricted_snapshot,
                 ),
             ),
             active_llm=ActiveLLMUpdate(
@@ -776,7 +782,7 @@ def validate_serving(root: Path, instance: str) -> DemoSettings:
     with control.guard():
         if control.state() is None or control.pending() is not None:
             raise ValueError("Retained source witness missing or pending")
-    if settings.snapshot_library == DUAL_CHOICE:
+    if settings.snapshot_library in {DUAL_CHOICE, E001_CHOICE}:
         from pib.snapshots import SnapshotLibrary
 
         allowed = bundle_digests(settings.snapshot_library)
