@@ -48,7 +48,7 @@ New intent and research admissions in the localhost and `pib-dev` Academic Demos
 
 **21 November 2026 - Exa query translation:** `ExaSearchAdapter` translates valid `site:` / `-site:` hosts into Exa `includeDomains` / `excludeDomains` (domain only, at most 10) before dispatch. Recorded queries, grants, tariffs and candidate admission are unchanged.
 
-**Cloud Dev:** One Caddy edge terminates HTTPS and serves the unified PIB application at `pib-dev.suyogjoshi.com`. The runtime accepts the exact configured origin through that edge and uses the bounded application PostgreSQL pool for API requests and reconciliation on its persistent event loop. [Deployment topology](../deployment/pib-dev-academic-cloud-demo.md)
+**Cloud Dev retired on 29 December 2026.** The hosted academic installation used one Caddy edge and an origin-bound runtime with PostgreSQL pooling. The public endpoint is no longer serving the application. [Retirement and historical topology](../deployment/pib-dev-academic-cloud-demo.md)
 
 Both demo UIs use the same owner-scoped knowledge controls, generation-fenced mutations, asynchronous correction review, and ETag-fenced intent editing. The standalone UI uses its existing base-aware routes. [Academic Demo UI guide](../../pib-app/README.md#personalization-knowledge-and-intent-edits)
 

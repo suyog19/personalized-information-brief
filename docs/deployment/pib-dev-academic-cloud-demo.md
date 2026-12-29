@@ -1,9 +1,34 @@
 ﻿# Cloud Dev environment
 
-Cloud Dev is the hosted PIB development environment at <https://pib-dev.suyogjoshi.com/>.
-It uses the Academic Demo deployment profile on the existing `pib-dev` host.
-Earlier `/demo/` bookmarks redirect into the unified application. Use an approved
-merged `main` revision for deployment.
+## Permanent retirement on 29 December 2026
+
+The founder ended the hosted academic exercise and authorized permanent removal
+of disposable demo state. The public service has been retired. The procedures
+below describe its history. They no longer provide a working login, update or
+restart path. Local Academic Demo Mode remains available through the
+[teammate guide](../development/teammate-demo-setup.md).
+
+The operator closed web access, stopped the runtime and sidecar, then stopped
+the scheduler, placement and database. All exited cleanly. The launcher removed
+the seven project containers and their network. The six project volumes and
+their disposable backing data were removed, including demo accounts and
+content, PostgreSQL, scheduler state, local credential store and its key.
+Demo build images, temporary rollout bundles and launch configuration were
+removed. Host verification found no running containers or application listeners.
+
+Accounting, source rights, audit and research evidence remain under restricted
+custody. Pending work was retired without redispatch or financial adjustment.
+The retained records are for evidence only. There is no supported restoration
+of the discarded demo. Earlier installations and the integrated development
+application outside this installation were left intact. The owner retained
+the host, storage and management access for separate Dev use. The former DNS
+name may still resolve. It no longer identifies an available PIB application.
+See [retirement record #282](https://github.com/suyog19/personalized-information-brief/issues/282).
+
+## Historical installation
+
+Cloud Dev used the Academic Demo deployment profile at `pib-dev.suyogjoshi.com`.
+The following instructions describe the installation before retirement.
 
 The new Compose project has one Caddy edge on 443. Caddy serves one static
 build and proxies the same-origin product API and email-only sign-in to one
